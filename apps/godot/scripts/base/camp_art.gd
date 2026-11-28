@@ -4,8 +4,10 @@ extends RefCounted
 ## looks, each a body, the shade it adds to the ground, its tap outline and its base line. Places come from data/camp-art.json in
 ## painting px; everything here is given in world units (half that). Which look a level shows is art, not a rule.
 
-const DIR := "res://art/camp/"
-const DATA_PATH := "res://data/camp-art.json"
+const DIR_LIBERATION := "res://art/camp/"
+const DATA_LIBERATION := "res://data/camp-art.json"
+const DIR_MODERN := "res://art/camp_modern/"
+const DATA_MODERN := "res://data/camp-art-modern.json"
 ## The first level each look shows at.
 const LOOK_FROM: Array[int] = [1, 3, 6, 9]
 ## The ground's tiles.
@@ -15,9 +17,25 @@ const ROWS := 4
 const WORLD_PER_PX := 0.5
 
 static var _data: Dictionary = {}
+## The modern camp (one look per building, no people) is drawn once the server is in the modern era.
+static var modern := false
+static var DIR := DIR_LIBERATION
+static var DATA_PATH := DATA_LIBERATION
+
+## Picks the camp's art for the era ("modern" or any other id for the liberation camp).
+static func use_era(era: String) -> void:
+	var now_modern := era == "modern"
+	if now_modern == modern:
+		return
+	modern = now_modern
+	DIR = DIR_MODERN if modern else DIR_LIBERATION
+	DATA_PATH = DATA_MODERN if modern else DATA_LIBERATION
+	_data = {}
 
 ## The look (1 to 4) a building has at `level`.
 static func look_for(level: int) -> int:
+	if modern:
+		return 1
 	var look := 1
 	for i in LOOK_FROM.size():
 		if level >= LOOK_FROM[i]:

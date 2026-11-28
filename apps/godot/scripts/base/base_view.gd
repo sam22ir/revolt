@@ -75,7 +75,7 @@ func build() -> void:
 	add_child(_picture)
 	_life.build()
 	add_child(_life)
-	for id in CampLayout.BUILDINGS:
+	for id in CampLayout.buildings():
 		_labels[id] = _make_label()
 		add_child(_labels[id])
 	_talk = _make_label()
@@ -188,7 +188,7 @@ func hit_building(world: Vector2) -> String:
 		if Rect2(label.position, label.size * _label_scale()).has_point(world):
 			return id
 	var looks := {}
-	for id in CampLayout.BUILDINGS:
+	for id in CampLayout.buildings():
 		looks[id] = look(id)
 	return CampLayout.building_at(world, looks)
 
@@ -292,7 +292,7 @@ func _on_press(index: int, pos: Vector2, pressed: bool) -> void:
 		building_tapped.emit(id)
 
 func _draw_overlay() -> void:
-	for id in CampLayout.BUILDINGS:
+	for id in CampLayout.buildings():
 		if is_shaded(id):
 			_draw_progress(CampLayout.label_at(id, look(id)))
 		if selected == id:

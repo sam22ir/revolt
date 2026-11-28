@@ -34,7 +34,7 @@ static func build(levels: Dictionary, queue: Variant, state: Dictionary, amounts
 			if m is Dictionary and m.has("departAt") and m.has("returnAt"):
 				marches.append({"depart": int(m["departAt"]), "back": int(m["returnAt"])})
 	var looks := {}
-	for id: String in CampLayout.BUILDINGS:
+	for id: String in CampLayout.buildings():
 		looks[id] = CampArt.look_for(int(levels.get(id, 1)))
 	return {
 		"upgrading": "" if queue == null else String(queue["building"]),
