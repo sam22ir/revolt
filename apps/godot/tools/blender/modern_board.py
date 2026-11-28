@@ -17,8 +17,8 @@ from mathutils import Euler, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import icons_modern as im  # noqa: E402  (its helpers: mat, box, cylinder, sphere, put, mesh_from)
 
-SIZE = int(os.environ.get("SIZE", "768"))
-SAMPLES = int(os.environ.get("SAMPLES", "128"))
+SIZE = int(os.environ.get("SIZE", "1024"))
+SAMPLES = int(os.environ.get("SAMPLES", "192"))
 
 OLIVE = (0.2, 0.26, 0.1)
 OLIVE_DARK = (0.1, 0.13, 0.05)
@@ -44,8 +44,9 @@ def scene(scale, mid):
     sc.view_settings.look = "Medium High Contrast"
     world = bpy.data.worlds.new("w")
     world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs[0].default_value = (0.6, 0.66, 0.75, 1)
-    world.node_tree.nodes["Background"].inputs[1].default_value = 0.4
+    world.node_tree.nodes["Background"].inputs[0].default_value = (0.52, 0.62, 0.78, 1)
+    world.node_tree.nodes["Background"].inputs[1].default_value = 0.55
+    sc.cycles.use_fast_gi = False
     sc.world = world
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     cam.data.type = "ORTHO"
@@ -59,7 +60,7 @@ def scene(scale, mid):
     back.rotate(cam.rotation_euler)
     cam.location = back * 60 + Vector((0, 0, mid))
     sun = bpy.data.lights.new("sun", "SUN")
-    sun.energy = 3.0
+    sun.energy = 4.2
     sun.angle = math.radians(4)
     sun.color = (1.0, 0.95, 0.85)
     so = bpy.data.objects.new("sun", sun)
@@ -100,6 +101,39 @@ def camo(name, base, dark, sand, scale=2.2):
     e2.color = (*sand, 1)
     nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
     nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    return weather(m, 0.7, 9.0)
+
+
+def weather(m, amount=0.55, scale=6.0):
+    """Dirt and wear on any material: a fine noise darkens the base colour and raises the roughness in patches."""
+    nt = m.node_tree
+    bsdf = nt.nodes["Principled BSDF"]
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = scale
+    noise.inputs["Detail"].default_value = 8
+    nt.links.new(coord.outputs["Object"], noise.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.38
+    ramp.color_ramp.elements[0].color = (0.32, 0.29, 0.25, 1)
+    ramp.color_ramp.elements[1].position = 0.7
+    ramp.color_ramp.elements[1].color = (1, 1, 1, 1)
+    nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    base = bsdf.inputs["Base Color"]
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.blend_type = "MULTIPLY"
+    mix.inputs[0].default_value = amount
+    if base.links:
+        nt.links.new(base.links[0].from_socket, mix.inputs[6])
+    else:
+        mix.inputs[6].default_value = base.default_value
+    nt.links.new(ramp.outputs["Color"], mix.inputs[7])
+    nt.links.new(mix.outputs[2], base)
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.25
+    nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return m
 
 
@@ -147,6 +181,32 @@ def tank():
     # Stowage on the back deck.
     facets("box", (-1.75, 0.6, 1.2), (0.5, 0.45, 0.3), paint, bevel=0.03)
     facets("roll", (-1.7, -0.6, 1.2), (0.45, 0.45, 0.3), im.mat("tarp", (0.32, 0.27, 0.16), 0.9), bevel=0.1)
+    # Detail: track links and return rollers, fenders, tow cables, jerrycans, smoke launchers, sights, exhaust, engine grille.
+    for side in (-1, 1):
+        y = side * 1.3
+        for k in range(28):
+            x = -2.2 + k * 0.165
+            facets("link", (x, y - side * 0.33, 0.9 + 0.0), (0.12, 0.66, 0.05), steel, bevel=0.01)
+        for k in range(4):
+            im.cylinder("roller", Vector((-1.2 + k * 0.85, y - side * 0.34, 0.95)), 0.1, 0.12, steel, rot=(math.radians(90), 0, 0), segs=12)
+        facets("fender", (1.9, y - side * 0.4, 1.0), (0.7, 0.55, 0.05), paint, rot=(0, math.radians(-12), 0), bevel=0.02)
+        for k in range(3):
+            facets("bolt", (0.6 - k * 1.2, y - side * 0.455, 1.0), (0.1, 0.03, 0.1), steel, bevel=0.01)
+    for side in (-1, 1):
+        for k in range(3):
+            im.cylinder("smoke", Vector((0.3 - k * 0.0, side * 1.05, 1.28 + k * 0.1)), 0.05, 0.35, steel, rot=(math.radians(90), math.radians(20), 0), segs=10)
+        facets("jerry1", (-1.55, 0.0, 1.35), (0.26, 0.4, 0.34), im.mat("jerry", (0.28, 0.3, 0.15), 0.6), bevel=0.03)
+        facets("jerry2", (-1.55, -0.3, 1.35), (0.26, 0.4, 0.34), im.mat("jerry", (0.28, 0.3, 0.15), 0.6), bevel=0.03)
+    facets("grille", (-2.05, 0, 0.98), (0.04, 1.4, 0.4), steel, bevel=0.0)
+    for k in range(6):
+        facets("slat", (-2.08, -0.55 + k * 0.22, 0.98), (0.03, 0.04, 0.34), im.mat("dark", (0.01, 0.01, 0.01), 0.9), bevel=0.0)
+    im.cylinder("exhaust", Vector((-2.0, 0.9, 1.15)), 0.08, 0.5, steel, rot=(0, math.radians(90), 0), segs=12)
+    facets("sight", (0.75, -0.55, 1.78), (0.28, 0.2, 0.2), steel, bevel=0.03)
+    im.sphere("lens", Vector((0.92, -0.55, 1.8)), (0.06, 0.06, 0.06), glow("lens", (0.3, 0.7, 1.0), 2.0), segs=12)
+    facets("antenna_base", (-1.6, -0.7, 1.4), (0.16, 0.16, 0.12), steel, bevel=0.02)
+    facets("splash", (1.9, 0, 0.98), (0.3, 1.7, 0.04), steel, rot=(0, math.radians(35), 0), bevel=0.01)
+    for k in range(5):
+        facets("armour_bolt", (0.35, -0.7 + k * 0.35, 1.78), (0.06, 0.06, 0.04), steel, bevel=0.01)
     return 8.2
 
 
@@ -186,11 +246,28 @@ def truck():
             im.cylinder("rim", Vector((x, side * 1.08, 0.5)), 0.27, 0.06, steel, rot=(math.radians(90), 0, 0), segs=20)
     for side in (-1, 1):
         facets("fender", (2.1, side * 0.9, 0.98), (1.2, 0.5, 0.08), paint, bevel=0.03)
+    # Detail: grille bars, door handles, steps, fuel tank, spare wheel, tow hook, tail lights, ladder frame, wheel arches, load straps.
+    for k in range(7):
+        facets("bar", (3.0, -0.45 + k * 0.15, 1.15), (0.03, 0.05, 0.4), steel, bevel=0.0)
+    for side in (-1, 1):
+        facets("handle", (1.35, side * 0.83, 1.5), (0.18, 0.03, 0.04), steel, bevel=0.01)
+        facets("step", (1.1, side * 0.95, 0.85), (0.5, 0.2, 0.05), steel, bevel=0.01)
+        im.cylinder("tank", Vector((-0.4, side * 0.95, 0.75)), 0.26, 0.9, steel, rot=(0, math.radians(90), 0), segs=24)
+        facets("arch", (-1.75, side * 0.93, 0.98), (1.6, 0.04, 0.06), steel, bevel=0.01)
+        facets("taillight", (-3.12, side * 0.7, 1.25), (0.04, 0.2, 0.1), glow("tail", (1, 0.1, 0.05), 1.5), bevel=0.0)
+        facets("mudflap", (-2.9, side * 0.9, 0.55), (0.04, 0.3, 0.35), rubber, bevel=0.01)
+    im.cylinder("spare", Vector((0.25, 0.0, 0.62)), 0.4, 0.3, rubber, rot=(math.radians(90), 0, 0), segs=32, bevel=0.03)
+    facets("hook", (3.1, 0, 0.62), (0.18, 0.1, 0.1), steel, bevel=0.02)
+    for x in (-2.4, -1.6, -0.8):
+        facets("strap", (x, 0, 1.6), (0.07, 1.85, 0.04), steel, bevel=0.0)
+    for k in range(3):
+        facets("crossmember", (-2.2 + k * 1.3, 0, 0.62), (0.12, 1.4, 0.1), steel, bevel=0.01)
+    facets("plate", (3.07, 0, 0.82), (0.03, 0.4, 0.14), im.mat("plate", (0.7, 0.7, 0.62), 0.5), bevel=0.0)
     return 8.4
 
 
 def hq():
-    wall = im.mat("concrete", CONCRETE, 0.8, noise=(22, (0.5, 0.48, 0.43)))
+    wall = weather(im.mat("concrete", CONCRETE, 0.8, noise=(22, (0.5, 0.48, 0.43))), 0.8, 4.0)
     trim = im.mat("trim", (0.28, 0.3, 0.32), 0.5, metal=0.4)
     olive = im.mat("olive", OLIVE, 0.6)
     roof = im.mat("roof", (0.22, 0.23, 0.24), 0.85)
@@ -249,6 +326,40 @@ def hq():
         im.sphere("lamp", Vector((x, 3.6, 3.25)), (0.18, 0.18, 0.1), lit, segs=16)
     # A plain pole with no flag: the national colours are the player's to choose later.
     im.cylinder("flagpole", Vector((-4.4, -3.0, 2.2)), 0.04, 4.2, steel, segs=8)
+    # Detail: window mullions and sills, floor bands, roof parapet, pipes, generator, satellite dish, antennas, guard booth, jersey barriers, crates, vehicle, cable runs.
+    for floor in range(3):
+        z = 0.9 + floor * 1.25
+        for k in range(6):
+            x = -2.7 + k * 0.97
+            facets("sill", (x, -2.06, z + 0.1), (0.8, 0.12, 0.05), trim, bevel=0.01)
+            facets("mull", (x, -2.05, z + 0.45), (0.03, 0.04, 0.62), trim, bevel=0.0)
+    for k in range(3):
+        facets("band", (-0.4, 0, 1.55 + k * 1.25), (6.12, 4.12, 0.05), trim, bevel=0.01)
+    for y in (-1.8, 1.8):
+        facets("parapet", (-0.4, y, 4.5), (5.9, 0.18, 0.3), wall, bevel=0.02)
+    for x in (-3.2, 2.4):
+        facets("parapet", (x, 0, 4.5), (0.18, 3.9, 0.3), wall, bevel=0.02)
+    im.cylinder("pipe", Vector((3.0, -2.15, 2.0)), 0.07, 4.0, steel, segs=10)
+    im.cylinder("pipe2", Vector((-3.25, -2.1, 2.0)), 0.07, 4.0, steel, segs=10)
+    facets("generator", (4.2, 2.3, 0.55), (1.6, 0.9, 0.9), olive, bevel=0.06)
+    for k in range(5):
+        facets("gen_vent", (3.5 + k * 0.3, 1.83, 0.6), (0.18, 0.03, 0.5), steel, bevel=0.0)
+    im.cylinder("gen_pipe", Vector((4.8, 2.3, 1.3)), 0.07, 0.5, steel, segs=10)
+    facets("booth", (-4.1, -2.0, 0.9), (1.0, 1.0, 1.6), wall, bevel=0.05)
+    facets("booth_roof", (-4.1, -2.0, 1.75), (1.2, 1.2, 0.1), roof, bevel=0.02)
+    facets("booth_win", (-3.59, -2.0, 1.1), (0.04, 0.7, 0.5), glass, bevel=0.0)
+    for k in range(4):
+        facets("jersey", (-1.5 + k * 1.1, -5.0, 0.35), (0.95, 0.4, 0.7), wall, bevel=0.06)
+        facets("jersey_base", (-1.5 + k * 1.1, -5.0, 0.1), (1.0, 0.55, 0.2), wall, bevel=0.03)
+    for k, (cx, cy) in enumerate(((4.3, -3.0), (4.9, -3.0), (4.5, -3.0))):
+        facets("crate", (cx, cy, 0.3 + (0.3 if k == 2 else 0)), (0.5, 0.5, 0.5), im.mat("crate", (0.34, 0.28, 0.16), 0.9), bevel=0.03)
+    for x, y in ((0.9, 1.0), (1.3, 1.6)):
+        im.cylinder("wire", Vector((x, y, 6.0)), 0.015, 3.5, steel, rot=(math.radians(70), 0, math.radians(30)), segs=6)
+    sat = im.cylinder("sat", Vector((-1.2, 0.8, 5.0)), 0.35, 0.06, steel, rot=(math.radians(55), 0, math.radians(30)), segs=24, cone_top=0.2)
+    im.cylinder("sat_post", Vector((-1.2, 0.8, 4.75)), 0.04, 0.5, steel, segs=8)
+    facets("hvac", (-2.6, -0.3, 4.65), (0.8, 0.8, 0.45), steel, bevel=0.03)
+    for k in range(4):
+        im.cylinder("fan", Vector((-2.6 + k * 0.0, -0.3 - k * 0.0, 4.9)), 0.28, 0.03, glow("fan", (0.05, 0.05, 0.05), 0.0), segs=20) if k == 0 else None
     return 15.5
 
 
