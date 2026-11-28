@@ -593,6 +593,12 @@ export const en = {
       infirmary: { name: "Hospital" },
       academy: { name: "Science building" },
     },
+    npc: {
+      patrol: { name: "Ash Legion patrol", desc: "Militiamen sent by the Iron Crown to unsettle the roads. Lightly armed, hard to pin down." },
+      convoy: { name: "Ash Legion convoy", desc: "Trucks carrying weapons and supplies to the Iron Crown's militias, lightly guarded." },
+      outpost: { name: "Ash Legion camp", desc: "A fortified camp where the Iron Crown's militia gathers. Snipers cover the approach." },
+      fortified_line: { name: "Ash Legion stronghold", desc: "A chain of fortified camps held by the Ash Legion, with armour behind it. Too strong for one column: it takes an alliance rally." },
+    },
     troop: {
       infantry: { name: "Infantry" },
       sniper: { name: "Sniper" },

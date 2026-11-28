@@ -56,3 +56,11 @@ func test_troops_of_era() -> void:
 	assert_eq(EraModel.troops_of("liberation"), ["infantry"])
 	assert_eq(EraModel.troops_of(""), ["infantry"])
 	assert_eq(EraModel.troops_of("modern"), ["infantry", "sniper", "tank"])
+
+func test_the_enemy_is_the_ash_legion_in_the_modern_era() -> void:
+	TranslationServer.set_locale("en")
+	Loc.era_id = ""
+	assert_eq(Loc.t("npc.patrol.name"), "Colonial patrol")
+	Loc.era_id = "modern"
+	assert_string_contains(Loc.t("npc.patrol.name"), "Ash Legion")
+	assert_string_contains(Loc.t("npc.outpost.desc"), "Iron Crown")
