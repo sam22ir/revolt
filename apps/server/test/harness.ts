@@ -132,6 +132,7 @@ export const testMapApi = (tm: TestMap, server: string): MapApi => {
     setHq: (v, x, y, now) => run(now, (s) => s.setHq(v, x, y, now)),
     hqOf: async (allianceId) => tm.host.service.hqOf(allianceId),
     hqAllianceIds: async () => tm.host.service.hqAllianceIds(),
+    hqs: async () => tm.host.service.hqs(),
     setAlliance: (v, now) => run(now, (s) => s.setAlliance(v)).then(() => undefined),
     removeAlliance: (allianceId, now) => run(now, (s) => s.removeAlliance(allianceId)).then(() => undefined),
     removeAccounts: (ids, now) => run(now, (s) => s.removeAccounts(ids)),

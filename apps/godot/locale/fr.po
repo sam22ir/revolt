@@ -307,6 +307,42 @@ msgstr "Cette case est déjà occupée"
 msgid "reason.hq_cooldown"
 msgstr "Le QG a été déplacé récemment. Réessayez plus tard."
 
+msgid "reason.buildings_will_be_lost"
+msgstr "Déplacer le QG détruit tous les bâtiments de l’alliance. Confirmez pour le déplacer quand même."
+
+msgid "reason.no_hq"
+msgstr "Placez d’abord le QG de l’alliance"
+
+msgid "reason.unknown_building"
+msgstr "Ce bâtiment n’existe pas"
+
+msgid "reason.wrong_era"
+msgstr "Ce bâtiment n’est pas disponible à cette époque"
+
+msgid "reason.already_built"
+msgstr "Votre alliance possède déjà ce bâtiment"
+
+msgid "reason.slots_full"
+msgstr "Votre alliance n’a plus d’emplacement libre. Montez de niveau pour en ajouter."
+
+msgid "reason.no_build"
+msgstr "Ce bâtiment n’a pas été commencé"
+
+msgid "reason.build_done"
+msgstr "Ce bâtiment est déjà terminé"
+
+msgid "reason.nothing_offered"
+msgstr "Rien à donner"
+
+msgid "reason.not_ready"
+msgstr "Le bâtiment a besoin de ses dons avant l’envoi des ouvriers"
+
+msgid "reason.not_connected"
+msgstr "Cet emplacement doit toucher le territoire de votre alliance"
+
+msgid "reason.off_map"
+msgstr "Cet emplacement est hors de la carte"
+
 msgid "reason.no_job"
 msgstr "Rien n’est en cours pour demander de l’aide"
 
@@ -1182,6 +1218,9 @@ msgstr "Lancer un ralliement"
 
 msgid "alliance.action.disband"
 msgstr "Dissoudre l’alliance"
+
+msgid "alliance.action.start_build"
+msgstr "Commencer la construction"
 
 msgid "alliance.you"
 msgstr "vous"

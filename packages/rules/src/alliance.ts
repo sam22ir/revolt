@@ -3,7 +3,7 @@ import { ALLIANCE_NAME_MAX, ALLIANCE_NAME_MIN, ALLIANCE_TAG_MAX, ALLIANCE_TAG_MI
 export const ALLIANCE_RANKS = ["leader", "officer", "member"] as const;
 export type AllianceRank = (typeof ALLIANCE_RANKS)[number];
 
-export const ALLIANCE_ACTIONS = ["kick", "promote", "demote", "transfer", "set_hq", "start_rally", "disband"] as const;
+export const ALLIANCE_ACTIONS = ["kick", "promote", "demote", "transfer", "set_hq", "start_rally", "disband", "start_build"] as const;
 export type AllianceAction = (typeof ALLIANCE_ACTIONS)[number];
 
 /** Why an alliance, help or rally request was refused. Shown to the player as `reason.<code>`. */
@@ -34,6 +34,7 @@ export const ALLIANCE_BLOCK_REASONS = [
   "rally_closed",
   "rally_full",
   "already_in_rally",
+  "buildings_will_be_lost",
 ] as const;
 export type AllianceBlockReason = (typeof ALLIANCE_BLOCK_REASONS)[number];
 
@@ -48,6 +49,7 @@ const PERMISSIONS: Readonly<Record<AllianceAction, readonly AllianceRank[]>> = {
   set_hq: ["leader"],
   start_rally: ["leader", "officer"],
   disband: ["leader"],
+  start_build: ["leader"],
 };
 
 export const canPerform = (rank: AllianceRank, action: AllianceAction): boolean => PERMISSIONS[action].includes(rank);

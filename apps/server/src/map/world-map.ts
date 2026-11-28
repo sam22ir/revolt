@@ -108,6 +108,10 @@ export class WorldMap extends DurableObject<Env> {
     return this.mapHost().service.hqOf(allianceId);
   }
 
+  async hqs(_map: string): Promise<{ allianceId: string; x: number; y: number }[]> {
+    return this.mapHost().service.hqs();
+  }
+
   async hqAllianceIds(_map: string): Promise<string[]> {
     return this.mapHost().service.hqAllianceIds();
   }

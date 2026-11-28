@@ -19,6 +19,7 @@ export interface MapStub {
   setHq(map: string, viewer: MapViewer, x: number, y: number, now: number): Promise<HqResult>;
   hqOf(map: string, allianceId: string): Promise<MapPoint | null>;
   hqAllianceIds(map: string): Promise<string[]>;
+  hqs(map: string): Promise<{ allianceId: string; x: number; y: number }[]>;
   setAlliance(map: string, viewer: MapViewer, now: number): Promise<void>;
   removeAlliance(map: string, allianceId: string, now: number): Promise<void>;
   removeAccounts(ids: string[], now: number): Promise<number>;
@@ -43,6 +44,8 @@ export interface MapApi {
   setHq(viewer: MapViewer, x: number, y: number, now: number): Promise<HqResult>;
   hqOf(allianceId: string): Promise<MapPoint | null>;
   hqAllianceIds(): Promise<string[]>;
+  /** Every alliance HQ on the map. */
+  hqs(): Promise<{ allianceId: string; x: number; y: number }[]>;
   /** Tells the map a player's name or alliance changed, so everyone's snapshot shows it. */
   setAlliance(viewer: MapViewer, now: number): Promise<void>;
   removeAlliance(allianceId: string, now: number): Promise<void>;
@@ -65,6 +68,7 @@ export const durableMap = (env: Env, server: string): MapApi => {
     setHq: (v, x, y, now) => stub.setHq(server, v, x, y, now),
     hqOf: (allianceId) => stub.hqOf(server, allianceId),
     hqAllianceIds: () => stub.hqAllianceIds(server),
+    hqs: () => stub.hqs(server),
     setAlliance: (v, now) => stub.setAlliance(server, v, now),
     removeAlliance: (allianceId, now) => stub.removeAlliance(server, allianceId, now),
     removeAccounts: (ids, now) => stub.removeAccounts(ids, now),

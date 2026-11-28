@@ -109,7 +109,7 @@ export class AllianceRoom extends DurableObject<Env> {
   }
 
   /** RPC from the Worker: tell every connected member that something changed. */
-  async notify(type: Extract<AllianceServerMessage["type"], "members_changed" | "help_changed">): Promise<void> {
+  async notify(type: Extract<AllianceServerMessage["type"], "members_changed" | "help_changed" | "buildings_changed">): Promise<void> {
     this.roomHost().broadcast({ type });
   }
 

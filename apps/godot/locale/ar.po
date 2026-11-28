@@ -307,6 +307,42 @@ msgstr "هذه الخانة مشغولة بالفعل"
 msgid "reason.hq_cooldown"
 msgstr "نُقل المقر مؤخرًا. حاول لاحقًا."
 
+msgid "reason.buildings_will_be_lost"
+msgstr "نقل المقر يُفقد كل مباني التحالف. أكِّد لتنقله رغم ذلك."
+
+msgid "reason.no_hq"
+msgstr "ضع مقر التحالف أولًا"
+
+msgid "reason.unknown_building"
+msgstr "هذا المبنى غير موجود"
+
+msgid "reason.wrong_era"
+msgstr "هذا المبنى غير متاح في هذا العصر"
+
+msgid "reason.already_built"
+msgstr "يملك تحالفك هذا المبنى بالفعل"
+
+msgid "reason.slots_full"
+msgstr "لا توجد خانة مبانٍ فارغة في تحالفك. ارفع المستوى لإضافة المزيد."
+
+msgid "reason.no_build"
+msgstr "لم يبدأ بناء هذا المبنى"
+
+msgid "reason.build_done"
+msgstr "اكتمل هذا المبنى بالفعل"
+
+msgid "reason.nothing_offered"
+msgstr "لا شيء لتقديمه"
+
+msgid "reason.not_ready"
+msgstr "يحتاج المبنى إلى التبرعات أولًا قبل إرسال العمال"
+
+msgid "reason.not_connected"
+msgstr "يجب أن يلامس هذا الموقع أراضي تحالفك"
+
+msgid "reason.off_map"
+msgstr "هذا الموقع خارج الخريطة"
+
 msgid "reason.no_job"
 msgstr "لا يوجد عمل جارٍ لطلب المساعدة عليه"
 
@@ -1182,6 +1218,9 @@ msgstr "بدء حشد"
 
 msgid "alliance.action.disband"
 msgstr "حلّ التحالف"
+
+msgid "alliance.action.start_build"
+msgstr "بدء البناء"
 
 msgid "alliance.you"
 msgstr "أنت"

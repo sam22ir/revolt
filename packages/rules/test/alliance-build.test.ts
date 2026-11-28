@@ -7,6 +7,7 @@ import {
   ALLIANCE_WORKER_TROOP,
   allianceLevelFor,
   allianceTerritoryOf,
+  claimedTiles,
   deliverWorkers,
   donate,
   donationLeft,
@@ -17,6 +18,7 @@ import {
   RESOURCE_IDS,
   slotsFor,
   startBuild,
+  workersWanted,
   TROOP_IDS,
   tileKey,
   type AllianceBuildings,
@@ -235,4 +237,31 @@ test("deliverWorkers: needs the donation first; adds progress; completes at the 
     e(deliverWorkers(ready, "field_hospital", 1, NOW), "done").toEqual({ ok: false, reason: "build_done" });
     e(deliverWorkers(fresh(), "field_hospital", 1, NOW), "no build").toEqual({ ok: false, reason: "no_build" });
   }
+});
+
+
+test("workers wanted: the need less delivered and on the way, never below zero", () => {
+  const b = startBuild(fresh(), { actor: "leader", era: "liberation", building: "field_hospital", x: 50, y: 52, now: NOW });
+  if (!b.ok) throw new Error("setup");
+  const site = b.site;
+  const need = ALLIANCE_BUILDINGS.field_hospital.workers;
+  const e = ex("workers still wanted");
+  e(workersWanted(site, 0)).toBe(need);
+  e(workersWanted(site, 10)).toBe(need - 10);
+  e(workersWanted({ ...site, workers: 5 }, 5)).toBe(need - 10);
+  e(workersWanted(site, need + 50)).toBe(0);
+  e(workersWanted(site, Number.NaN)).toBe(need);
+  e(workersWanted(site, -3)).toBe(need);
+});
+
+test("claimed tiles: other alliances' territory and build spots, not the own alliance's", () => {
+  const other = fresh({ hq: { x: 20, y: 20 }, builds: [] });
+  const claimed = claimedTiles([other]);
+  const e = ex("claimed tiles");
+  e(claimed.has(tileKey(20, 20))).toBe(true);
+  e(claimed.has(tileKey(20 + ALLIANCE_LEVELS[0]!.hqRadius, 20))).toBe(true);
+  e(claimed.has(tileKey(40, 40))).toBe(false);
+  const withBuild = fresh({ hq: { x: 20, y: 20 }, builds: [{ building: "command_post", x: 40, y: 40, donated: mapResources(() => 0), workers: 0, startedAt: NOW, completedAt: null }] });
+  e(claimedTiles([withBuild]).has(tileKey(40, 40)), "an unfinished build claims its spot").toBe(true);
+  e(claimedTiles([]).size).toBe(0);
 });

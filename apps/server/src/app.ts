@@ -11,6 +11,7 @@ import {
   getAlliances,
   postCreateAlliance,
   postDemote,
+  postDisband,
   postHq,
   postJoinAlliance,
   postKick,
@@ -18,6 +19,7 @@ import {
   postPromote,
   postTransfer,
 } from "./handlers/alliance.ts";
+import { postBuildDonate, postBuildStart, postBuildWorkers } from "./handlers/alliance-buildings.ts";
 import { postHelpGive, postHelpRequest } from "./handlers/help.ts";
 import { connectMap, getMap, getReports } from "./handlers/map.ts";
 import { getState } from "./handlers/state.ts";
@@ -50,6 +52,10 @@ const ROUTES: Record<string, Handler> = {
   "POST /v1/alliance/demote": postDemote,
   "POST /v1/alliance/transfer": postTransfer,
   "POST /v1/alliance/hq": postHq,
+  "POST /v1/alliance/disband": postDisband,
+  "POST /v1/alliance/building/start": postBuildStart,
+  "POST /v1/alliance/building/donate": postBuildDonate,
+  "POST /v1/alliance/building/workers": postBuildWorkers,
   "POST /v1/help/request": postHelpRequest,
   "POST /v1/help/give": postHelpGive,
   "GET /v1/events": getEvents,

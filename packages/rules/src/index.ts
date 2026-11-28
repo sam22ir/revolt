@@ -22,6 +22,8 @@ export * from "./data/alliance-buildings.ts";
 export {
   allianceTerritoryOf,
   allianceLevelFor,
+  claimedTiles,
+  workersWanted,
   ALLIANCE_BUILD_BLOCK_REASONS,
   deliverWorkers,
   donate,
@@ -192,6 +194,7 @@ export {
   type AllianceClientMessage,
   type AllianceListItem,
   type AllianceMemberView,
+  type AllianceBuildingView,
   type AllianceServerMessage,
   type AllianceView,
   type BattleReport,
