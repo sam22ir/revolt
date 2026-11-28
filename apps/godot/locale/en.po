@@ -1192,6 +1192,9 @@ msgstr "Help"
 msgid "alliance.tab.rallies"
 msgstr "Rallies"
 
+msgid "alliance.tab.buildings"
+msgstr "Buildings"
+
 msgid "alliance.rank.leader"
 msgstr "Leader"
 
@@ -1257,6 +1260,138 @@ msgstr "Confirm"
 
 msgid "alliance.confirmNo"
 msgstr "Cancel"
+
+msgid "alliance.buildings.title"
+msgstr "Buildings"
+
+msgid "alliance.buildings.empty"
+msgstr "No alliance buildings yet. The leader can start one on the territory."
+
+msgid "alliance.buildings.noHq"
+msgstr "Place the alliance HQ first. Buildings stand on its territory."
+
+msgid "alliance.buildings.build"
+msgstr "Start a building"
+
+msgid "alliance.buildings.buildTitle"
+msgstr "Start a building"
+
+msgid "alliance.buildings.buildHint"
+msgstr "The spot must be free and touch the alliance territory. The HQ is where you start."
+
+msgid "alliance.buildings.nothingLeft"
+msgstr "Nothing else can be built in this era."
+
+msgid "alliance.buildings.spotX"
+msgstr "Column"
+
+msgid "alliance.buildings.spotY"
+msgstr "Row"
+
+msgid "alliance.buildings.start"
+msgstr "Start building"
+
+msgid "alliance.buildings.status.building"
+msgstr "Being built"
+
+msgid "alliance.buildings.status.done"
+msgstr "Finished"
+
+msgid "alliance.buildings.status.inactive"
+msgstr "Cut off from the HQ"
+
+msgid "alliance.buildings.progressDonation"
+msgstr "Donations: {count} of {max}"
+
+msgid "alliance.buildings.progressWorkers"
+msgstr "Workers: {count} of {max}"
+
+msgid "alliance.buildings.onTheWay"
+msgstr "{count} on the way"
+
+msgid "alliance.buildings.donate"
+msgstr "Donate"
+
+msgid "alliance.buildings.donateTitle"
+msgstr "Donate to {name}"
+
+msgid "alliance.buildings.donateHint"
+msgstr "Your gift is cut to what the build still needs and to what you hold."
+
+msgid "alliance.buildings.donateLine"
+msgstr "{resource}: {given} of {need} (you have {held})"
+
+msgid "alliance.buildings.give"
+msgstr "Give"
+
+msgid "alliance.buildings.donationDone"
+msgstr "Donations are complete."
+
+msgid "alliance.buildings.sendWorkers"
+msgstr "Send workers"
+
+msgid "alliance.buildings.sendTitle"
+msgstr "Send workers to {name}"
+
+msgid "alliance.buildings.sendHint"
+msgstr "Workers are {troop}. They stay at the site until it is finished, then go home."
+
+msgid "alliance.buildings.sendCount"
+msgstr "Workers to send"
+
+msgid "alliance.buildings.send"
+msgstr "Send"
+
+msgid "alliance.buildings.workersNeeded"
+msgstr "{count} more workers are needed."
+
+msgid "alliance.buildings.noWorkersNeeded"
+msgstr "No more workers are needed."
+
+msgid "alliance.buildings.noTroops"
+msgstr "No {troop} at home."
+
+msgid "alliance.buildings.close"
+msgstr "Close"
+
+msgid "alliance.buildings.done"
+msgstr "Finished"
+
+msgid "alliance.buildingDef.field_hospital.name"
+msgstr "Field hospital"
+
+msgid "alliance.buildingDef.field_hospital.effect"
+msgstr "Heals {percent}% more of the wounded after each battle."
+
+msgid "alliance.buildingDef.command_post.name"
+msgstr "Command post"
+
+msgid "alliance.buildingDef.command_post.effect"
+msgstr "Rallies take {riders} more troops and gather {percent}% faster."
+
+msgid "alliance.buildingDef.training_camp.name"
+msgstr "Training camp"
+
+msgid "alliance.buildingDef.training_camp.effect"
+msgstr "Training is {percent}% faster for members nearby."
+
+msgid "alliance.buildingDef.radio_tower.name"
+msgstr "Radio tower"
+
+msgid "alliance.buildingDef.radio_tower.effect"
+msgstr "Shows Ash Legion movements within {tiles} tiles."
+
+msgid "alliance.buildingDef.supply_depot.name"
+msgstr "Supply depot"
+
+msgid "alliance.buildingDef.supply_depot.effect"
+msgstr "Members draw {percent}% of the shared water and fuel from it."
+
+msgid "alliance.hqMoveTitle"
+msgstr "Move the HQ?"
+
+msgid "alliance.hqMoveWarning"
+msgstr "Moving the HQ destroys these alliance buildings: {buildings}."
 
 msgid "chat.log"
 msgstr "Alliance chat"

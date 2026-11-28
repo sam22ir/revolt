@@ -114,6 +114,10 @@ func _ready() -> void:
 func overlay() -> MapOverlay:
 	return _objects
 
+## The viewer's alliance territory and buildings (see MapOverlay.set_zone).
+func set_alliance_zone(tiles: Array[Vector2i], buildings: Array) -> void:
+	_objects.set_zone(tiles, buildings)
+
 ## The marching columns, drawn above the objects.
 ## Takes the villages helped today; the objects are drawn again only when the set changed.
 func set_helped_villages(ids: Dictionary) -> void:

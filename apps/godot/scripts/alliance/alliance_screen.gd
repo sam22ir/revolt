@@ -7,7 +7,7 @@ extends PageFrame
 
 const MUTED := HudTheme.TEXT_SECOND
 const GOLD := HudTheme.GOLD
-const TAB_ICONS := {"members": "support", "chat": "chat", "help": "hourglass", "rallies": "marches"}
+const TAB_ICONS := {"members": "support", "chat": "chat", "help": "hourglass", "rallies": "marches", "buildings": "base"}
 const HELP_ICONS := {"upgrade": "upgrade", "training": "train"}
 const FILLED := Color("7d9a3a")
 ## A rank's badge.
@@ -70,6 +70,9 @@ var _help_scroll := ScrollContainer.new()
 var _rallies_scroll := ScrollContainer.new()
 var _rallies_rows := VBoxContainer.new()
 var _rallies_empty := EmptyState.new("marches")
+var _buildings_panel := AllianceBuildingsPanel.new()
+## The sheet for one building action (start, donate, send workers); it covers the page.
+var _sheet := AllianceBuildingSheet.new()
 var _rallies_key := ""
 ## rally id to its countdown label, while the Rallies tab shows it.
 var _rally_timers := {}
@@ -110,6 +113,7 @@ func _ready() -> void:
 	column.add_child(_note)
 	add_child(_confirm_box)
 	_confirm_box.answered.connect(_on_answered)
+	add_child(_sheet)
 	_search_timer.one_shot = true
 	_search_timer.wait_time = AllianceModel.SEARCH_DEBOUNCE_S
 	_search_timer.timeout.connect(_run_search)
@@ -130,6 +134,8 @@ func _on_visibility_changed() -> void:
 ## Connects the screen to the session it shows.
 func setup(session: Session) -> void:
 	_session = session
+	_sheet.setup(session)
+	_buildings_panel.action_requested.connect(_on_building_action)
 	session.alliance_refreshed.connect(_render_state)
 	session.chat_changed.connect(_on_chat_changed)
 
@@ -229,6 +235,7 @@ func _build_joined() -> void:
 	_joined.add_child(_help_scroll)
 	_build_rallies()
 	_joined.add_child(_rallies_scroll)
+	_joined.add_child(_buildings_panel)
 
 ## A tab: its icon over its name, on a game button that is amber when chosen.
 func _tab_button(id: String, group: ButtonGroup) -> Button:
@@ -446,6 +453,7 @@ func _apply_tab() -> void:
 	_chat_panel.visible = _tab == "chat"
 	_help_scroll.visible = _tab == "help"
 	_rallies_scroll.visible = _tab == "rallies"
+	_buildings_panel.visible = _tab == "buildings"
 	_rallies_key = ""
 	_help_key = ""
 	for t: String in _tab_buttons:
@@ -454,6 +462,8 @@ func _apply_tab() -> void:
 	_sync_chat_open()
 	if joined and _tab == "chat":
 		_render_chat()
+	if joined and _tab == "buildings":
+		_render_buildings()
 
 func _sync_chat_open() -> void:
 	if _session != null:
@@ -472,6 +482,7 @@ func _retranslate() -> void:
 	_tab_labels["chat"].text = Loc.t("alliance.tab.chat")
 	_tab_labels["help"].text = Loc.t("alliance.tab.help")
 	_tab_labels["rallies"].text = Loc.t("alliance.tab.rallies")
+	_tab_labels["buildings"].text = Loc.t("alliance.tab.buildings")
 	_rallies_key = ""
 	_help_key = ""
 	UiKit.set_warning(_status, Loc.t("chat.reconnecting"))
@@ -511,6 +522,7 @@ func _render_state() -> void:
 	if joined:
 		_status.visible = not _connected
 		_render_members()
+		_render_buildings()
 		_apply_tab()
 		_update_chat_badge()
 	elif view == "browse" and _view != "browse" and is_visible_in_tree():
@@ -555,6 +567,16 @@ func _render_members() -> void:
 	for m: Dictionary in a["members"]:
 		_rows_box.add_child(_member(m, String(a["myRank"])))
 	_render_leave()
+
+## The Buildings tab, from the alliance view and the era now (the sheet reads the rest from the session).
+func _render_buildings() -> void:
+	if _session == null or not _session.alliance is Dictionary:
+		return
+	_buildings_panel.render(_session.alliance, EraModel.era_of(_session.era))
+
+## A building row asked for a sheet: the start, donate or workers sheet for that building.
+func _on_building_action(kind: String, building: String) -> void:
+	_sheet.open(kind, building)
 
 ## A member's row and, under it, what the player may do about them: closed until the row is tapped, so a long list stays short.
 func _member(m: Dictionary, my_rank: String) -> Control:

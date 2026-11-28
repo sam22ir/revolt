@@ -1942,6 +1942,121 @@
     "speed": 2,
     "startRanks": ["leader","officer"]
   },
+  "allianceBuildingIds": ["field_hospital","command_post","training_camp","radio_tower","supply_depot"],
+  "allianceBuildings": {
+    "field_hospital": {
+      "era": "liberation",
+      "donation": {
+        "food": 300,
+        "materiel": 200,
+        "funds": 200,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 40,
+      "radius": 3,
+      "effect": {
+        "healShare": 0.2
+      }
+    },
+    "command_post": {
+      "era": "liberation",
+      "donation": {
+        "food": 500,
+        "materiel": 400,
+        "funds": 400,
+        "support": 50,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 80,
+      "radius": 4,
+      "effect": {
+        "riderCapBonus": 2,
+        "gatherTimeShare": 0.2
+      }
+    },
+    "training_camp": {
+      "era": "liberation",
+      "donation": {
+        "food": 250,
+        "materiel": 300,
+        "funds": 250,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 50,
+      "radius": 3,
+      "effect": {
+        "trainSpeedBonus": 0.1
+      }
+    },
+    "radio_tower": {
+      "era": "modern",
+      "donation": {
+        "food": 600,
+        "materiel": 800,
+        "funds": 900,
+        "support": 100,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 60,
+      "radius": 4,
+      "effect": {
+        "revealRadius": 10
+      }
+    },
+    "supply_depot": {
+      "era": "modern",
+      "donation": {
+        "food": 800,
+        "materiel": 600,
+        "funds": 500,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 90,
+      "radius": 4,
+      "effect": {
+        "supplyShare": 0.1
+      }
+    }
+  },
+  "allianceLevels": [
+    {
+      "slots": 1,
+      "donationPoints": 0,
+      "hqRadius": 5
+    },
+    {
+      "slots": 2,
+      "donationPoints": 1000,
+      "hqRadius": 6
+    },
+    {
+      "slots": 3,
+      "donationPoints": 3000,
+      "hqRadius": 6
+    },
+    {
+      "slots": 4,
+      "donationPoints": 7000,
+      "hqRadius": 7
+    },
+    {
+      "slots": 5,
+      "donationPoints": 12000,
+      "hqRadius": 7
+    }
+  ],
+  "allianceWorkerTroop": {
+    "liberation": "infantry",
+    "modern": "truck"
+  },
   "npcLevels": [
     {
       "level": 1,
