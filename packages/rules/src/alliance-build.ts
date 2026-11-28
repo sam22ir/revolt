@@ -4,7 +4,8 @@ import { ALLIANCE_BUILDINGS, ALLIANCE_LEVELS, ALLIANCE_MAX_LEVEL } from "./data/
 import type { EraId } from "./era-id.ts";
 import { RESOURCE_IDS, type ResourceId } from "./resource-id.ts";
 import { ZERO_RESOURCES, type Resources } from "./resources.ts";
-import { allianceTerritory, checkBuildingSpot, TERRITORY_BLOCK_REASONS, tileKey, type TerritoryBlockReason, type TileKey } from "./alliance-territory.ts";
+import { allianceTerritory, checkBuildingSpot, growTerritory, TERRITORY_BLOCK_REASONS, tileKey, type TerritoryBlockReason, type TerritoryCheck, type TileKey } from "./alliance-territory.ts";
+import type { CapturedZone } from "./alliance-zones.ts";
 import type { MapPoint } from "./base-state.ts";
 
 /** One alliance building on the map. Each kind is built once, so the kind is its key. */
@@ -24,6 +25,8 @@ export interface AllianceBuildings {
   /** Total donation points earned by the alliance. The level follows from this. */
   readonly donationPoints: number;
   readonly builds: readonly AllianceBuildSite[];
+  /** Captured colonial zones. Optional: absent means none. They join the territory like finished buildings do. */
+  readonly zones?: readonly CapturedZone[];
 }
 
 export const ALLIANCE_BUILD_BLOCK_REASONS = [
@@ -39,6 +42,7 @@ export const ALLIANCE_BUILD_BLOCK_REASONS = [
   "bad_amount",
   "not_enough_troops",
   "no_hq",
+  "not_enough_fuel",
   ...TERRITORY_BLOCK_REASONS,
 ] as const;
 export type AllianceBuildBlockReason = (typeof ALLIANCE_BUILD_BLOCK_REASONS)[number];
@@ -73,13 +77,42 @@ const finishedCentres = (state: AllianceBuildings): (MapPoint & { readonly radiu
     .filter((b) => b.completedAt !== null)
     .map((b) => ({ x: b.x, y: b.y, radius: ALLIANCE_BUILDINGS[b.building].radius, building: b.building }));
 
-/** The alliance's territory from its HQ and finished, linked buildings. `blocked` holds tiles other alliances claim. */
-export const allianceTerritoryOf = (state: AllianceBuildings, blocked: ReadonlySet<TileKey> = new Set()) =>
-  allianceTerritory(
-    { x: state.hq.x, y: state.hq.y, radius: hqRadiusFor(allianceLevelFor(state.donationPoints)) },
-    finishedCentres(state),
-    blocked,
-  );
+/** The alliance's territory: its HQ, finished linked buildings and captured zones, grown from the HQ through each other. */
+export interface AllianceTerritoryOf {
+  readonly tiles: ReadonlySet<TileKey>;
+  /** Finished buildings still linked to the HQ. */
+  readonly active: readonly { readonly building: AllianceBuildingId }[];
+  /** Finished buildings cut off from the HQ. They return when reconnected. */
+  readonly inactive: readonly { readonly building: AllianceBuildingId }[];
+  /** Regions of the captured zones linked to the HQ. */
+  readonly zonesHeld: readonly number[];
+  /** Regions of the captured zones cut off from the HQ. */
+  readonly zonesCut: readonly number[];
+}
+
+/** The alliance's territory from its HQ, finished buildings and captured zones. `blocked` holds tiles other alliances claim. */
+export const allianceTerritoryOf = (state: AllianceBuildings, blocked: ReadonlySet<TileKey> = new Set()): AllianceTerritoryOf => {
+  const hq = { x: state.hq.x, y: state.hq.y, radius: hqRadiusFor(allianceLevelFor(state.donationPoints)) };
+  const buildings = finishedCentres(state);
+  const zones = state.zones ?? [];
+  const g = growTerritory<(typeof buildings)[number] | CapturedZone>(hq, [...buildings, ...zones], blocked);
+  // growTerritory hands back the candidates themselves, so identity tells a building from a zone.
+  const reached = new Set<unknown>(g.reached);
+  return {
+    tiles: g.tiles,
+    active: buildings.filter((c) => reached.has(c)).map((c) => ({ building: c.building })),
+    inactive: buildings.filter((c) => !reached.has(c)).map((c) => ({ building: c.building })),
+    zonesHeld: zones.filter((z) => reached.has(z)).map((z) => z.id),
+    zonesCut: zones.filter((z) => !reached.has(z)).map((z) => z.id),
+  };
+};
+
+/**
+ * Can an alliance attack a colonial zone whose stronghold is at (x, y)? The stronghold's tile must be on the map, not held by
+ * another alliance, and inside or touching the alliance's territory. Zones captured earlier count as territory.
+ */
+export const checkZoneAttack = (state: AllianceBuildings, x: number, y: number, blocked: ReadonlySet<TileKey> = new Set()): TerritoryCheck =>
+  checkBuildingSpot(x, y, allianceTerritoryOf(state, blocked).tiles, blocked);
 
 /**
  * Start a build. Leaders only. The kind must belong to this era, be unbuilt, fit the level's slot cap, and sit on a spot

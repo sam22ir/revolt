@@ -22,6 +22,7 @@ export * from "./data/alliance-buildings.ts";
 export {
   allianceTerritoryOf,
   allianceLevelFor,
+  checkZoneAttack,
   claimedTiles,
   workersWanted,
   ALLIANCE_BUILD_BLOCK_REASONS,
@@ -36,7 +37,9 @@ export {
   type AllianceBuildResult,
   type AllianceBuildSite,
   type AllianceBuildings,
+  type AllianceTerritoryOf,
 } from "./alliance-build.ts";
+export { capturedZoneOf, type CapturedZone } from "./alliance-zones.ts";
 export {
   allianceTerritory,
   checkBuildingSpot,
@@ -96,6 +99,7 @@ export { importM1Save } from "./import-m1.ts";
 export { M1_IMPORT_MAX_LEVEL } from "./data/m1-import.ts";
 export {
   checkMarch,
+  checkTransport,
   marchFuelCost,
   MARCH_BLOCK_REASONS,
   marchSpeed,
