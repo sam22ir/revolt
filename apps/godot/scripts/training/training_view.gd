@@ -145,8 +145,12 @@ func update_context(ctx: Dictionary) -> void:
 	_help_button.visible = m["help"]
 	_help_note.visible = _help_note_code != ""
 	_help_note.text = Loc.t("reason." + _help_note_code) if _help_note_code != "" else ""
+	var allowed := EraModel.troops_of(Loc.era_id)
 	for row: Dictionary in m["rows"]:
 		(_tiles[row["id"]] as TroopTile).update_row(row, lang)
+		(_tiles[row["id"]] as TroopTile).visible = allowed.has(row["id"])
+	if not allowed.has(_troop):
+		_troop = "infantry"
 	_title.text = Loc.t("troop.%s.name" % _troop)
 	_role.text = Loc.t("troop.%s.desc" % _troop)
 	UiKit.set_chip(_home_chip, "%s %s" % [Loc.t("train.home"), Fmt.amount(lang, m["home"])])

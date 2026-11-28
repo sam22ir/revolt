@@ -1,4 +1,4 @@
-import { claimChapter, createBaseState, levelUpHero, recruitHero, seededRng, type BaseState, type HeroLoadout } from "@revolt/rules";
+import { claimChapter, createBaseState, levelUpHero, recruitHero, seededRng, type BaseState, type HeroLoadout, ZERO_TROOPS } from "@revolt/rules";
 import { NO_WORLD } from "@revolt/rules";
 import { describe, expect, test } from "vitest";
 import { ApiError, type AccountView, type Api, type HeroReply, type MarchReply, type StoryReply } from "../src/net/api.ts";
@@ -145,10 +145,10 @@ describe("hero actions in the game store", () => {
     const f = fakeApi(createBaseState(T0));
     const store = await connect(f);
     const loadout: HeroLoadout = { lead: "hill_commander", deputies: ["dock_foreman"] };
-    const out = await store.march("npc-1", { infantry: 5 }, loadout);
+    const out = await store.march("npc-1", { ...ZERO_TROOPS, infantry: 5 }, loadout);
     expect(out).toEqual({ ok: false, reason: "hero_busy" });
     expect(f.marchHeroes).toEqual([loadout]);
-    await store.march("npc-1", { infantry: 5 });
+    await store.march("npc-1", { ...ZERO_TROOPS, infantry: 5 });
     expect(f.marchHeroes[1]).toBeNull();
   });
 

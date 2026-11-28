@@ -1,4 +1,4 @@
-import { type AllianceMemberView, type MarchState, type RallyView } from "@revolt/rules";
+import { type AllianceMemberView, type MarchState, type RallyView, ZERO_TROOPS } from "@revolt/rules";
 import { expect } from "vitest";
 import { drawableTag, ralliesAt, tileInfo } from "../src/state/tile-info.ts";
 import { canHelp } from "../src/ui/alliance-help.ts";
@@ -89,7 +89,7 @@ const march = (over: Partial<MarchState>): MarchState => ({
   id: "m",
   target: { npcId: "npc-2", level: 4, x: 1, y: 1 },
   from: { x: 0, y: 0 },
-  troops: { infantry: 1 },
+  troops: { ...ZERO_TROOPS, infantry: 1 },
   departAt: 1000,
   arriveAt: 2000,
   returnAt: 3000,

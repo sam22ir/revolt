@@ -1,3 +1,4 @@
+import { ZERO_TROOPS } from "@revolt/rules";
 import { FORECAST_LOSSES_LEVEL, healingQuote, isBaseState, type Troops } from "@revolt/rules";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { startServer, type Server } from "./harness.ts";
@@ -10,7 +11,7 @@ beforeEach(async () => {
 });
 afterEach(() => server.dispose());
 
-const troops = (infantry: number): Troops => ({ infantry });
+const troops = (infantry: number): Troops => ({ ...ZERO_TROOPS, infantry });
 const heal = async (token: string) => (await intent(server, token, { type: "heal" })).json() as Promise<Record<string, any>>;
 
 describe("infirmary", () => {

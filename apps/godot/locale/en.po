@@ -145,6 +145,9 @@ msgstr "Protect them by beating a colonial target nearby"
 msgid "reason.not_enough_carry"
 msgstr "Not enough carry room: send more infantry"
 
+msgid "reason.not_in_era"
+msgstr "That unit is not available in this era yet"
+
 msgid "reason.infirmary_level"
 msgstr "Requires infirmary level {level}"
 
@@ -444,6 +447,18 @@ msgstr "Infantry"
 
 msgid "troop.infantry.desc"
 msgstr "Frontline fighters. They march, fight and carry the loot home."
+
+msgid "troop.sniper.name"
+msgstr "Sniper"
+
+msgid "troop.sniper.desc"
+msgstr "Long-range marksmen. Strong against infantry, weak against tanks."
+
+msgid "troop.tank.name"
+msgstr "Tank"
+
+msgid "troop.tank.desc"
+msgstr "Armoured and heavy. Strong against snipers, weak against infantry."
 
 msgid "site.farmland.name"
 msgstr "Farmland"
@@ -1636,6 +1651,18 @@ msgstr "Light infantry"
 msgid "background.vietnam.troop.infantry.desc"
 msgstr "Frontline fighters. They march, fight and carry the loot home."
 
+msgid "background.vietnam.troop.sniper.name"
+msgstr "Sharpshooter"
+
+msgid "background.vietnam.troop.sniper.desc"
+msgstr "Long-range marksmen. Strong against infantry, weak against tanks."
+
+msgid "background.vietnam.troop.tank.name"
+msgstr "Armoured vehicle"
+
+msgid "background.vietnam.troop.tank.desc"
+msgstr "Armoured and heavy. Strong against snipers, weak against infantry."
+
 msgid "camp.talk.worker.one"
 msgstr "Hold it steady, nearly done."
 
@@ -1806,6 +1833,12 @@ msgstr "Science building"
 
 msgid "modern.troop.infantry.name"
 msgstr "Infantry"
+
+msgid "modern.troop.sniper.name"
+msgstr "Sniper"
+
+msgid "modern.troop.tank.name"
+msgstr "Tank"
 
 msgid "settings.language"
 msgstr "Language"

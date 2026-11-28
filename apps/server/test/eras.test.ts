@@ -1,6 +1,7 @@
 import { ERA_NOTICE_MS, ERA_TRANSITION_MS } from "@revolt/rules";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { serverOpenedAt } from "../src/db/servers.ts";
+import { intent } from "./map-helpers.ts";
 import { body, newGuest, startServer, T0, type Server } from "./harness.ts";
 
 let server: Server;
@@ -42,4 +43,14 @@ test("a server with no recorded opening stays in the first era", async () => {
   const g = await newGuest(server);
   await server.env.DB.prepare("DELETE FROM servers").run();
   expect(await era(g.token)).toEqual({ era: "liberation", openedAt: null, noticeAt: null, transitionAt: null, noticeActive: false });
+});
+
+test("snipers and tanks can only be trained once the server is in the modern era", async () => {
+  server.now = T0;
+  const g = await newGuest(server);
+  const train = async (troop: string) => body(await intent(server, g.token, { type: "train", troop, count: 1 }));
+  expect(await train("sniper")).toMatchObject({ ok: false, reason: "not_in_era" });
+  expect(await train("tank")).toMatchObject({ ok: false, reason: "not_in_era" });
+  server.now = T0 + ERA_TRANSITION_MS;
+  expect(await train("sniper")).not.toMatchObject({ reason: "not_in_era" });
 });

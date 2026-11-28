@@ -1,4 +1,5 @@
 import { test } from "vitest";
+import { ZERO_TROOPS } from "../src/index.ts";
 import {
   apportion,
   isGatherOption,
@@ -16,7 +17,7 @@ import {
 } from "../src/index.ts";
 import { ex, MIN, T0 } from "./helpers.ts";
 
-const t = (infantry: number): Troops => ({ infantry });
+const t = (infantry: number): Troops => ({ ...ZERO_TROOPS, infantry });
 
 test("rally timing and gather options", () => {
   {

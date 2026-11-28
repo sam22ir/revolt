@@ -17,5 +17,5 @@ test("a base saved with legacy troop types loads with its units folded into infa
     .bind(JSON.stringify(legacy), accountId)
     .run();
   const state = await getState(server, d.token);
-  expect(state.troops).toEqual({ infantry: 11 });
+  expect(state.troops).toEqual({ infantry: 11, sniper: 0, tank: 0 });
 });

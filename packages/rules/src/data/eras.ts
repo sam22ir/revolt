@@ -10,12 +10,9 @@ export const ERA_TRANSITION_MS = 14 * DAY_MS;
 /** The coming transition is announced this long before it (era plan: day 11), with its scenario. */
 export const ERA_NOTICE_MS = 3 * DAY_MS;
 
-/**
- * Troop types each era can train. The modern era's own types (snipers, tanks, trucks) come with its first batch;
- * until then it keeps the liberation era's infantry.
- */
+/** Troop types each era can train: infantry only in the first, plus snipers and tanks in the modern era. Trucks are logistics, not troops. */
 export const ERA_TROOPS: Readonly<Record<EraId, readonly TroopId[]>> = {
-  liberation: TROOP_IDS,
+  liberation: ["infantry"],
   modern: TROOP_IDS,
 };
 

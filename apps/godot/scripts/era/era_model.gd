@@ -33,3 +33,8 @@ static func ms_to_transition(timeline: Dictionary, now_ms: int) -> int:
 ## so the first era and none ("" on a fresh install) draw the same.
 static func redraw_needed(drawn: String, now: String) -> bool:
 	return (drawn == "modern") != (now == "modern")
+
+## The troop ids this era trains, from the generated balance data; an unknown era (or none yet) is the first era.
+static func troops_of(era: String) -> Array:
+	var by_era: Dictionary = Balance.data()["eraTroops"]
+	return by_era.get(era if by_era.has(era) else "liberation", ["infantry"])

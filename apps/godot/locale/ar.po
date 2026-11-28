@@ -145,6 +145,9 @@ msgstr "احمِهم بالانتصار على هدف استعماري قريب"
 msgid "reason.not_enough_carry"
 msgstr "سعة الحمل لا تكفي: أرسل مشاة أكثر"
 
+msgid "reason.not_in_era"
+msgstr "هذه الوحدة غير متاحة في هذا العصر بعد"
+
 msgid "reason.infirmary_level"
 msgstr "يتطلب المستوصف من المستوى {level}"
 
@@ -444,6 +447,18 @@ msgstr "المشاة"
 
 msgid "troop.infantry.desc"
 msgstr "مقاتلو الصفوف الأمامية. يسيرون ويقاتلون ويحملون الغنائم إلى القاعدة."
+
+msgid "troop.sniper.name"
+msgstr "القناص"
+
+msgid "troop.sniper.desc"
+msgstr "رماة بعيدو المدى. أقوياء ضد المشاة وضعفاء أمام الدبابات."
+
+msgid "troop.tank.name"
+msgstr "الدبابة"
+
+msgid "troop.tank.desc"
+msgstr "مدرعة وثقيلة. قوية ضد القناصين وضعيفة أمام المشاة."
 
 msgid "site.farmland.name"
 msgstr "حقل زراعي"
@@ -1636,6 +1651,18 @@ msgstr "المشاة الخفيفة"
 msgid "background.vietnam.troop.infantry.desc"
 msgstr "مقاتلو الصفوف الأمامية. يسيرون ويقاتلون ويحملون الغنائم إلى القاعدة."
 
+msgid "background.vietnam.troop.sniper.name"
+msgstr "الرامي المتمرس"
+
+msgid "background.vietnam.troop.sniper.desc"
+msgstr "رماة بعيدو المدى. أقوياء ضد المشاة وضعفاء أمام الدبابات."
+
+msgid "background.vietnam.troop.tank.name"
+msgstr "عربة مدرعة"
+
+msgid "background.vietnam.troop.tank.desc"
+msgstr "مدرعة وثقيلة. قوية ضد القناصين وضعيفة أمام المشاة."
+
 msgid "camp.talk.worker.one"
 msgstr "ثبّتها جيدًا، أوشكنا على الانتهاء."
 
@@ -1806,6 +1833,12 @@ msgstr "مبنى العلوم"
 
 msgid "modern.troop.infantry.name"
 msgstr "المشاة"
+
+msgid "modern.troop.sniper.name"
+msgstr "القناص"
+
+msgid "modern.troop.tank.name"
+msgstr "الدبابة"
 
 msgid "settings.language"
 msgstr "اللغة"

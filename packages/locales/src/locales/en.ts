@@ -43,6 +43,7 @@ export const en = {
     already_on_the_way: "Your help is already on the way",
     not_this_need: "Protect them by beating a colonial target nearby",
     not_enough_carry: "Not enough carry room: send more infantry",
+    not_in_era: "That unit is not available in this era yet",
     infirmary_level: "Requires infirmary level {{level}}",
     labor_troops: "Send at least {{count}} troops",
     unknown_lesson: "That lesson does not exist",
@@ -135,6 +136,8 @@ export const en = {
   nav: { missions: "Missions", map: "Map", base: "Base", reports: "Reports", alliance: "Alliance", heroes: "Heroes", story: "Story", live: "Live", settings: "Settings", bag: "Bag" },
   troop: {
     infantry: { name: "Infantry", desc: "Frontline fighters. They march, fight and carry the loot home." },
+    sniper: { name: "Sniper", desc: "Long-range marksmen. Strong against infantry, weak against tanks." },
+    tank: { name: "Tank", desc: "Armoured and heavy. Strong against snipers, weak against infantry." },
   },
   site: { farmland: { name: "Farmland" }, quarry: { name: "Quarry" }, depot: { name: "Supply depot" } },
   harvest: {
@@ -530,6 +533,8 @@ export const en = {
       },
       troop: {
         infantry: { name: "Light infantry", desc: "Frontline fighters. They march, fight and carry the loot home." },
+        sniper: { name: "Sharpshooter", desc: "Long-range marksmen. Strong against infantry, weak against tanks." },
+        tank: { name: "Armoured vehicle", desc: "Armoured and heavy. Strong against snipers, weak against infantry." },
       },
     },
   },
@@ -588,6 +593,8 @@ export const en = {
     },
     troop: {
       infantry: { name: "Infantry" },
+      sniper: { name: "Sniper" },
+      tank: { name: "Tank" },
     },
   },
   settings: {

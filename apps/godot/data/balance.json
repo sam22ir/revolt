@@ -1,10 +1,14 @@
 {
   "resourceIds": ["food","materiel","funds","support"],
   "buildingIds": ["hq","farm","armory","treasury","barracks","hero_hall","watchtower","infirmary","academy"],
-  "troopIds": ["infantry"],
-  "combatTroopIds": ["infantry"],
+  "troopIds": ["infantry","sniper","tank"],
+  "combatTroopIds": ["infantry","sniper","tank"],
   "cosmeticIds": ["skin_olive","skin_sand","skin_slate","banner_plain","banner_stripes","banner_dawn","march_dust","march_lantern","outfit_field","outfit_scarf","outfit_coat"],
   "maxBuildingLevel": 10,
+  "eraTroops": {
+    "liberation": ["infantry"],
+    "modern": ["infantry","sniper","tank"]
+  },
   "liberation": {
     "bonusPerRegion": 0.01,
     "bonusCap": 0.2
@@ -1037,7 +1041,9 @@
       "support": 0
     },
     "troops": {
-      "infantry": 10
+      "infantry": 10,
+      "sniper": 0,
+      "tank": 0
     }
   },
   "troops": {
@@ -1054,7 +1060,37 @@
       "hp": 30,
       "speed": 2,
       "carry": 20,
-      "counters": null
+      "counters": "tank"
+    },
+    "sniper": {
+      "tier": 1,
+      "cost": {
+        "food": 25,
+        "materiel": 20,
+        "funds": 15,
+        "support": 0
+      },
+      "trainSecPerUnit": 9,
+      "attack": 16,
+      "hp": 20,
+      "speed": 2,
+      "carry": 10,
+      "counters": "infantry"
+    },
+    "tank": {
+      "tier": 1,
+      "cost": {
+        "food": 40,
+        "materiel": 70,
+        "funds": 40,
+        "support": 0
+      },
+      "trainSecPerUnit": 24,
+      "attack": 22,
+      "hp": 90,
+      "speed": 3,
+      "carry": 0,
+      "counters": "sniper"
     }
   },
   "trainingBatchPerLevel": 20,
@@ -1421,7 +1457,9 @@
       "level": 1,
       "kind": "patrol",
       "defenders": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "loot": {
         "food": 300,
@@ -1435,7 +1473,9 @@
       "level": 2,
       "kind": "convoy",
       "defenders": {
-        "infantry": 29
+        "infantry": 29,
+        "sniper": 0,
+        "tank": 0
       },
       "loot": {
         "food": 800,
@@ -1449,7 +1489,9 @@
       "level": 3,
       "kind": "outpost",
       "defenders": {
-        "infantry": 92
+        "infantry": 92,
+        "sniper": 0,
+        "tank": 0
       },
       "loot": {
         "food": 2000,
@@ -1463,7 +1505,9 @@
       "level": 4,
       "kind": "fortified_line",
       "defenders": {
-        "infantry": 184
+        "infantry": 184,
+        "sniper": 0,
+        "tank": 0
       },
       "loot": {
         "food": 6000,

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { ZERO_TROOPS } from "../src/index.ts";
 import {
   battleOdds,
   CLOSE_FROM,
@@ -12,7 +13,7 @@ import {
   type Troops,
 } from "../src/index.ts";
 
-const troops = (infantry: number): Troops => ({ infantry });
+const troops = (infantry: number): Troops => ({ ...ZERO_TROOPS, infantry });
 
 describe("battle odds", () => {
   test("a big march wins against a patrol, a tiny one loses against an outpost", () => {

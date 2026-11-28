@@ -1,4 +1,4 @@
-import { createBaseState } from "@revolt/rules";
+import { createBaseState, ZERO_TROOPS } from "@revolt/rules";
 import { expect } from "vitest";
 import { carryCapacity, ownBase, previewMarch, tileInfo } from "../src/tile-info.ts";
 import { SNAPSHOT } from "./fixtures.ts";
@@ -6,7 +6,7 @@ import { test } from "vitest";
 import { rows, type Row } from "./rows.ts";
 const RA: Row[] = [];
 
-const troops = (infantry: number) => ({ infantry });
+const troops = (infantry: number) => ({ ...ZERO_TROOPS, infantry });
 
 RA.push(["tells own camp, other camp, NPC and empty land apart", () => {
   expect(tileInfo(SNAPSHOT, 10, 12).kind).toBe("own");

@@ -4,7 +4,9 @@
       "name": "nobody wounded",
       "infirmary": 1,
       "wounded": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "resources": {
         "food": 500,
@@ -15,7 +17,9 @@
       "busy": false,
       "expected": {
         "plan": {
-          "infantry": 0
+          "infantry": 0,
+          "sniper": 0,
+          "tank": 0
         },
         "quote": {
           "cost": {
@@ -33,7 +37,9 @@
       "name": "a few, plenty of resources",
       "infirmary": 1,
       "wounded": {
-        "infantry": 8
+        "infantry": 8,
+        "sniper": 0,
+        "tank": 0
       },
       "resources": {
         "food": 5000,
@@ -44,7 +50,9 @@
       "busy": false,
       "expected": {
         "plan": {
-          "infantry": 8
+          "infantry": 8,
+          "sniper": 0,
+          "tank": 0
         },
         "quote": {
           "cost": {
@@ -62,7 +70,9 @@
       "name": "more than one batch",
       "infirmary": 1,
       "wounded": {
-        "infantry": 52
+        "infantry": 52,
+        "sniper": 0,
+        "tank": 0
       },
       "resources": {
         "food": 5000,
@@ -73,7 +83,9 @@
       "busy": false,
       "expected": {
         "plan": {
-          "infantry": 15
+          "infantry": 15,
+          "sniper": 0,
+          "tank": 0
         },
         "quote": {
           "cost": {
@@ -91,7 +103,9 @@
       "name": "a bigger infirmary",
       "infirmary": 4,
       "wounded": {
-        "infantry": 52
+        "infantry": 52,
+        "sniper": 0,
+        "tank": 0
       },
       "resources": {
         "food": 5000,
@@ -102,7 +116,9 @@
       "busy": false,
       "expected": {
         "plan": {
-          "infantry": 52
+          "infantry": 52,
+          "sniper": 0,
+          "tank": 0
         },
         "quote": {
           "cost": {
@@ -120,7 +136,9 @@
       "name": "resources pay for some",
       "infirmary": 3,
       "wounded": {
-        "infantry": 40
+        "infantry": 40,
+        "sniper": 0,
+        "tank": 0
       },
       "resources": {
         "food": 97.6,
@@ -131,7 +149,9 @@
       "busy": false,
       "expected": {
         "plan": {
-          "infantry": 6
+          "infantry": 6,
+          "sniper": 0,
+          "tank": 0
         },
         "quote": {
           "cost": {
@@ -149,7 +169,9 @@
       "name": "nothing can be paid",
       "infirmary": 2,
       "wounded": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "resources": {
         "food": 3,
@@ -160,7 +182,9 @@
       "busy": false,
       "expected": {
         "plan": {
-          "infantry": 0
+          "infantry": 0,
+          "sniper": 0,
+          "tank": 0
         },
         "quote": {
           "cost": {
@@ -178,7 +202,9 @@
       "name": "a batch is already in",
       "infirmary": 2,
       "wounded": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "resources": {
         "food": 5000,
@@ -189,7 +215,9 @@
       "busy": true,
       "expected": {
         "plan": {
-          "infantry": 5
+          "infantry": 5,
+          "sniper": 0,
+          "tank": 0
         },
         "quote": {
           "cost": {
