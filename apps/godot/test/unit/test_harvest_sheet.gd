@@ -85,5 +85,5 @@ func test_send_posts_the_harvest_and_closes_when_it_is_accepted() -> void:
 	send.pressed.emit()
 	await (Engine.get_main_loop() as SceneTree).process_frame
 	await (Engine.get_main_loop() as SceneTree).process_frame
-	assert_eq(api.posted[0], {"type": "harvest_start", "site": "quarry:0", "troops": {"infantry": 2, "sniper": 0, "tank": 0}})
+	assert_eq(api.posted[0], {"type": "harvest_start", "site": "quarry:0", "troops": {"infantry": 2, "sniper": 0, "tank": 0, "truck": 0}})
 	assert_false(sheet.is_open(), "an accepted harvest closes the sheet")

@@ -142,6 +142,7 @@ export const en = {
     infantry: { name: "Infantry", desc: "Frontline fighters. They march, fight and carry the loot home." },
     sniper: { name: "Sniper", desc: "Long-range marksmen. Strong against infantry, weak against tanks." },
     tank: { name: "Tank", desc: "Armoured and heavy. Strong against snipers, weak against infantry." },
+    truck: { name: "Transport truck", desc: "Carries loot on marches. It does not fight and takes hits with the column." },
   },
   site: { farmland: { name: "Farmland" }, quarry: { name: "Quarry" }, depot: { name: "Supply depot" } },
   harvest: {
@@ -541,6 +542,7 @@ export const en = {
         infantry: { name: "Light infantry", desc: "Frontline fighters. They march, fight and carry the loot home." },
         sniper: { name: "Sharpshooter", desc: "Long-range marksmen. Strong against infantry, weak against tanks." },
         tank: { name: "Armoured vehicle", desc: "Armoured and heavy. Strong against snipers, weak against infantry." },
+        truck: { name: "Supply truck", desc: "Carries loot on marches. It does not fight and takes hits with the column." },
       },
     },
   },
@@ -613,6 +615,7 @@ export const en = {
       infantry: { name: "Infantry" },
       sniper: { name: "Sniper" },
       tank: { name: "Tank" },
+      truck: { name: "Transport truck" },
     },
   },
   settings: {

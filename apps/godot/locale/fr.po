@@ -478,6 +478,12 @@ msgstr "Char"
 msgid "troop.tank.desc"
 msgstr "Blindé et lourd. Fort contre les tireurs d’élite, faible contre l’infanterie."
 
+msgid "troop.truck.name"
+msgstr "Camion de transport"
+
+msgid "troop.truck.desc"
+msgstr "Transporte le butin en marche. Il ne combat pas et encaisse les coups avec la colonne."
+
 msgid "site.farmland.name"
 msgstr "Champ agricole"
 
@@ -1693,6 +1699,12 @@ msgstr "Véhicule blindé"
 msgid "background.vietnam.troop.tank.desc"
 msgstr "Blindé et lourd. Fort contre les tireurs d’élite, faible contre l’infanterie."
 
+msgid "background.vietnam.troop.truck.name"
+msgstr "Camion de ravitaillement"
+
+msgid "background.vietnam.troop.truck.desc"
+msgstr "Transporte le butin en marche. Il ne combat pas et encaisse les coups avec la colonne."
+
 msgid "camp.talk.worker.one"
 msgstr "Tiens bon, on a presque fini."
 
@@ -1911,6 +1923,9 @@ msgstr "Tireur d’élite"
 
 msgid "modern.troop.tank.name"
 msgstr "Char"
+
+msgid "modern.troop.truck.name"
+msgstr "Camion de transport"
 
 msgid "settings.language"
 msgstr "Langue"

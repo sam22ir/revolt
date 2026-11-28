@@ -478,6 +478,12 @@ msgstr "Tank"
 msgid "troop.tank.desc"
 msgstr "Armoured and heavy. Strong against snipers, weak against infantry."
 
+msgid "troop.truck.name"
+msgstr "Transport truck"
+
+msgid "troop.truck.desc"
+msgstr "Carries loot on marches. It does not fight and takes hits with the column."
+
 msgid "site.farmland.name"
 msgstr "Farmland"
 
@@ -1693,6 +1699,12 @@ msgstr "Armoured vehicle"
 msgid "background.vietnam.troop.tank.desc"
 msgstr "Armoured and heavy. Strong against snipers, weak against infantry."
 
+msgid "background.vietnam.troop.truck.name"
+msgstr "Supply truck"
+
+msgid "background.vietnam.troop.truck.desc"
+msgstr "Carries loot on marches. It does not fight and takes hits with the column."
+
 msgid "camp.talk.worker.one"
 msgstr "Hold it steady, nearly done."
 
@@ -1911,6 +1923,9 @@ msgstr "Sniper"
 
 msgid "modern.troop.tank.name"
 msgstr "Tank"
+
+msgid "modern.troop.truck.name"
+msgstr "Transport truck"
 
 msgid "settings.language"
 msgstr "Language"
