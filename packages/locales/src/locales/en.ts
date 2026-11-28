@@ -473,18 +473,20 @@ export const en = {
     algeria: {
       ch1: {
         title: "[Draft] Preparations",
-        scene1: "[Draft, needs historian review] The community meets after sunset. The first task is clear: the command post must grow so that plans can be made and kept in order.",
-        scene2: "[Draft, needs historian review] Work begins at dawn. Everyone has a part to play, however small.",
+        scene1: "[Draft, needs historian review] Autumn 1954, in the Aurès mountains. After years of petitions, rigged elections and arrests, many families no longer believe that freedom will come by asking for it.",
+        scene2: "[Draft, needs historian review] Word comes from the towns: a few young militants have broken with the old party and decided to act. Here, the first task is to get organized. The command post must grow before anything else can be planned.",
       },
       ch2: {
-        title: "[Draft] A Trusted Helper",
-        scene1: "[Draft, needs historian review] Word spreads that a trusted person is ready to help. Someone with the right skills could guide the community's efforts.",
-        scene2: "[Draft, needs historian review] A first small group is ready to be organized. They will need training, and someone to lead them.",
+        title: "[Draft] The Night of 1 November",
+        scene1: "[Draft, needs historian review] On the night of 1 November 1954, small groups strike police posts, barracks and depots across Algeria. The heaviest blows fall here, in the Aurès.",
+        scene2: "[Draft, needs historian review] A proclamation signed by a new name, the National Liberation Front, calls for independence. The colonial authorities answer with arrests and more troops.",
+        scene3: "[Draft, needs historian review] The fighters are few and poorly armed. They need someone they trust to lead them, and enough volunteers to form a first unit.",
       },
       ch3: {
-        title: "[Draft] The First Outing",
-        scene1: "[Draft, needs historian review] The first outing is planned with care. The leader and the group set out to test what they have prepared.",
-        scene2: "[Draft, needs historian review] Back home, the group reflects on what went well, and on what to improve.",
+        title: "[Draft] Winter in the Mountains",
+        scene1: "[Draft, needs historian review] Through the winter of 1954–55, the colonial army sends reinforcements into the Aurès and sweeps the valleys. The fighters avoid open battle and strike where they are least expected.",
+        scene2: "[Draft, needs historian review] The first target is a supply column on a mountain road. The unit strikes fast and disappears into the ridges before help can arrive.",
+        scene3: "[Draft, needs historian review] Back at camp, the leader takes stock. The villages that feed and hide the fighters pay a heavy price in searches and reprisals; protecting them is part of the struggle.",
       },
     },
     vietnam: {

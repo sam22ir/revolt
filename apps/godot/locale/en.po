@@ -1505,28 +1505,34 @@ msgid "story.algeria.ch1.title"
 msgstr "[Draft] Preparations"
 
 msgid "story.algeria.ch1.scene1"
-msgstr "[Draft, needs historian review] The community meets after sunset. The first task is clear: the command post must grow so that plans can be made and kept in order."
+msgstr "[Draft, needs historian review] Autumn 1954, in the Aurès mountains. After years of petitions, rigged elections and arrests, many families no longer believe that freedom will come by asking for it."
 
 msgid "story.algeria.ch1.scene2"
-msgstr "[Draft, needs historian review] Work begins at dawn. Everyone has a part to play, however small."
+msgstr "[Draft, needs historian review] Word comes from the towns: a few young militants have broken with the old party and decided to act. Here, the first task is to get organized. The command post must grow before anything else can be planned."
 
 msgid "story.algeria.ch2.title"
-msgstr "[Draft] A Trusted Helper"
+msgstr "[Draft] The Night of 1 November"
 
 msgid "story.algeria.ch2.scene1"
-msgstr "[Draft, needs historian review] Word spreads that a trusted person is ready to help. Someone with the right skills could guide the community's efforts."
+msgstr "[Draft, needs historian review] On the night of 1 November 1954, small groups strike police posts, barracks and depots across Algeria. The heaviest blows fall here, in the Aurès."
 
 msgid "story.algeria.ch2.scene2"
-msgstr "[Draft, needs historian review] A first small group is ready to be organized. They will need training, and someone to lead them."
+msgstr "[Draft, needs historian review] A proclamation signed by a new name, the National Liberation Front, calls for independence. The colonial authorities answer with arrests and more troops."
+
+msgid "story.algeria.ch2.scene3"
+msgstr "[Draft, needs historian review] The fighters are few and poorly armed. They need someone they trust to lead them, and enough volunteers to form a first unit."
 
 msgid "story.algeria.ch3.title"
-msgstr "[Draft] The First Outing"
+msgstr "[Draft] Winter in the Mountains"
 
 msgid "story.algeria.ch3.scene1"
-msgstr "[Draft, needs historian review] The first outing is planned with care. The leader and the group set out to test what they have prepared."
+msgstr "[Draft, needs historian review] Through the winter of 1954–55, the colonial army sends reinforcements into the Aurès and sweeps the valleys. The fighters avoid open battle and strike where they are least expected."
 
 msgid "story.algeria.ch3.scene2"
-msgstr "[Draft, needs historian review] Back home, the group reflects on what went well, and on what to improve."
+msgstr "[Draft, needs historian review] The first target is a supply column on a mountain road. The unit strikes fast and disappears into the ridges before help can arrive."
+
+msgid "story.algeria.ch3.scene3"
+msgstr "[Draft, needs historian review] Back at camp, the leader takes stock. The villages that feed and hide the fighters pay a heavy price in searches and reprisals; protecting them is part of the struggle."
 
 msgid "story.vietnam.ch1.title"
 msgstr "[Draft] Preparations"
