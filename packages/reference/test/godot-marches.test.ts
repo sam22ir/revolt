@@ -7,11 +7,11 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import type { MarchState } from "@revolt/rules";
 import { describe, expect, test } from "vitest";
-import { compactJson } from "../../../packages/rules/src/export/compact-json.ts";
-import { marchStage } from "../src/ui/marches-list.ts";
-import { marchPosition } from "../src/scene/world-layout.ts";
+import { compactJson } from "../../rules/src/export/compact-json.ts";
+import { marchStage } from "../src/alliance-actions.ts";
+import { marchPosition } from "../src/world-layout.ts";
 
-const godot = (rel: string): URL => new URL(`../../godot/${rel}`, import.meta.url);
+const godot = (rel: string): URL => new URL(`../../../apps/godot/${rel}`, import.meta.url);
 
 const T0 = 1_700_000_000_000;
 const ROUTES = [

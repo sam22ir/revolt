@@ -1,4 +1,5 @@
 import type { RallyView } from "@revolt/rules";
+import { canJoinRally } from "@revolt/reference";
 import { formatAmount, formatDuration } from "../format.ts";
 import { currentLanguage, t } from "../i18n/i18n.ts";
 import { userText } from "./alliance-rows.ts";
@@ -13,9 +14,6 @@ interface RalliesDeps {
   /** Opens the troop picker for this rally. */
   readonly onJoin: (rally: RallyView) => void;
 }
-
-/** A rally can be joined while it gathers and while it has room. */
-export const canJoinRally = (r: RallyView, now: number): boolean => !r.joined && now < r.gatherUntil && r.participants < r.maxParticipants;
 
 const rowKey = (r: RallyView, now: number): string =>
   `${r.id}:${r.joined ? 1 : 0}:${r.participants}:${now < r.gatherUntil ? 1 : 0}:${canJoinRally(r, now) ? 1 : 0}`;

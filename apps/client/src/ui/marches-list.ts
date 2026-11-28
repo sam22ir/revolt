@@ -1,19 +1,8 @@
 import { loadoutIds, npcLevel, type BaseState, type MarchState } from "@revolt/rules";
+import { marchStage, type MarchStage } from "@revolt/reference";
 import { formatAmount, formatDuration } from "../format.ts";
 import { currentLanguage, t } from "../i18n/i18n.ts";
 import { el } from "./dom.ts";
-
-export type MarchStage = "gathering" | "outbound" | "fighting" | "returning";
-
-/**
- * Where a march of the player's base is: waiting for its rally to gather, out, waiting for its battle
- * result, or coming home. A rally's troops leave home when it starts but only march at `departAt`.
- */
-export const marchStage = (m: MarchState, now: number): MarchStage => {
-  if (m.outcome !== null) return "returning";
-  if (m.rallyId !== undefined && now < m.departAt) return "gathering";
-  return now < m.arriveAt ? "outbound" : "fighting";
-};
 
 export interface MarchesList {
   readonly root: HTMLElement;

@@ -11,7 +11,7 @@ Mobile MMO strategy game set in real anti-colonial revolutions (Algeria first, V
 - Client: **Godot 4.7, GDScript** (`apps/godot`). Mobile renderer, `gl_compatibility`. Versions of npm packages are whatever is in `package.json`; check with `npm view <pkg> version` before adding one, don't assume from memory.
 - Mobile: Godot's Android export (`pnpm godot:android`, debug APK). Android first.
 - Backend (from M2): Cloudflare Workers + D1 + Durable Objects + Cron Triggers. Auth: guest account per device, then link Google; self-hosted on Workers + D1 (see GDD §10).
-- Tests: Vitest for `packages/rules` and `apps/server`; GUT for `apps/godot` (`pnpm godot:test`). No browser e2e.
+- Tests: Vitest for `packages/*` and `apps/server`; GUT for `apps/godot` (`pnpm godot:test`). No browser e2e.
 - i18n: `ar`, `fr`, `en`. Source strings live in `packages/locales/src/locales/*.ts` (`@revolt/locales`); `pnpm godot:export` writes them to `apps/godot/locale/*.po`. Godot reads them with `Loc.t(key, vars, background)`.
 - Package manager: pnpm workspaces.
 
@@ -20,10 +20,11 @@ Mobile MMO strategy game set in real anti-colonial revolutions (Algeria first, V
 ```
 packages/rules/   pure game rules shared by client and server (no engine, no DOM, no I/O)
 packages/locales/ the game's text in ar, fr and en (source of apps/godot/locale/*.po)
+packages/reference/ pure TS reference logic the Godot ports copy; writes the golden fixtures
 apps/godot/       the game client (Godot 4, GDScript, GUT tests in test/unit/)
 apps/server/      Cloudflare Worker + Durable Objects
-apps/client/      LEGACY Phaser client. No new features. Still the source of the art
-                  manifests and some Godot fixtures (see "Generated data"), until those move out.
+apps/client/      LEGACY Phaser client. No new features. Nothing Godot needs comes from it any more;
+                  deleting it waits for phone acceptance and the user's yes (deploy:prod still builds it).
 docs/             GDD and design notes
 ```
 
@@ -40,7 +41,7 @@ docs/             GDD and design notes
 
 ## Generated data
 
-- `pnpm godot:export` (`scripts/export-godot.mjs`) writes `apps/godot/data/*.json` (balance and golden fixtures), `apps/godot/locale/*.po` and the terrain art. Never edit those files by hand; change the source and re-export.
+- `pnpm godot:export` (`scripts/export-godot.mjs`) writes `apps/godot/data/*.json` (balance and golden fixtures from `packages/reference`), `apps/godot/locale/*.po` and `art/buildings-manifest.json`. `pnpm art:process` / `pnpm art:terrain` write the art and its manifests into `apps/godot/art/`. Never edit those files by hand; change the source and re-export.
 - Run it after any change to `packages/rules` data, the locales or the art manifests. Vitest freshness tests fail when the committed files are stale.
 - `apps/godot/data/captured-*.json` are real mock-server replies saved by hand, not generated.
 

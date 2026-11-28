@@ -7,10 +7,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createBaseState, drawHero, HEROES, heroesFor, MAX_HERO_LEVEL, type BackgroundId, type BaseState, type HeroEntry, type HeroId } from "@revolt/rules";
 import { describe, expect, test } from "vitest";
-import { compactJson } from "../../../packages/rules/src/export/compact-json.ts";
-import { heroCards, recruitBlock, skillPct } from "../src/state/hero-view.ts";
+import { compactJson } from "../../rules/src/export/compact-json.ts";
+import { heroCards, recruitBlock, skillPct } from "../src/hero-view.ts";
 
-const godot = (rel: string): URL => new URL(`../../godot/${rel}`, import.meta.url);
+const godot = (rel: string): URL => new URL(`../../../apps/godot/${rel}`, import.meta.url);
 
 const BACKGROUNDS: BackgroundId[] = ["algeria", "vietnam"];
 const HALLS = [1, 2, 5];

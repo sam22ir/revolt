@@ -1,8 +1,8 @@
 import { expect } from "vitest";
 import { TERRAIN_IDS } from "@revolt/rules";
 import { artPack } from "../src/art/pack.ts";
-import manifest from "../src/art/manifest.json";
-import terrainManifest from "../src/art/terrain-manifest.json";
+import manifest from "../../godot/art/manifest.json";
+import terrainManifest from "../../godot/art/terrain-manifest.json";
 import { groupManifestKeys, packEntries, packKeySet, readLang, seamTiles, themeSwatches } from "../src/gallery/gallery-data.ts";
 import { theme } from "../src/theme/theme.ts";
 import { test } from "vitest";

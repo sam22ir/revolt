@@ -8,11 +8,11 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createBaseState, heroesFor, ZERO_TROOPS, type BackgroundId, type BaseState, type HeroId, type HeroLoadout, type Troops } from "@revolt/rules";
 import { describe, expect, test } from "vitest";
-import { compactJson } from "../../../packages/rules/src/export/compact-json.ts";
-import { availableHeroes, bonusSummary } from "../src/state/hero-view.ts";
-import { carryCapacity, previewMarch } from "../src/state/tile-info.ts";
+import { compactJson } from "../../rules/src/export/compact-json.ts";
+import { availableHeroes, bonusSummary } from "../src/hero-view.ts";
+import { carryCapacity, previewMarch } from "../src/tile-info.ts";
 
-const godot = (rel: string): URL => new URL(`../../godot/${rel}`, import.meta.url);
+const godot = (rel: string): URL => new URL(`../../../apps/godot/${rel}`, import.meta.url);
 
 const troops = (t: Partial<Troops>): Troops => ({ ...ZERO_TROOPS, ...t });
 

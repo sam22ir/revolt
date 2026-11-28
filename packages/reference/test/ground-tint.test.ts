@@ -1,6 +1,6 @@
 import { expect } from "vitest";
 import { GEO_OASIS_RING } from "@revolt/rules";
-import { blendedGround, landTint, MAX_DRIFT } from "../src/scene/world/ground-tint.ts";
+import { blendedGround, landTint, MAX_DRIFT } from "../src/ground-tint.ts";
 import { test } from "vitest";
 import { rows, type Row } from "./rows.ts";
 const RA: Row[] = [];

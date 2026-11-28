@@ -1,6 +1,6 @@
 import { expect } from "vitest";
 import { TERRAIN_IDS } from "@revolt/rules";
-import { applyThemeToCss, hex, theme } from "../src/theme/theme.ts";
+import { applyThemeToCss, hex, theme } from "../src/theme.ts";
 import { test } from "vitest";
 import { rows, type Row } from "./rows.ts";
 const RA: Row[] = [];
@@ -36,7 +36,7 @@ RA.push(["round-trips through hex", () => {
 
 RA.push(["sets every expected CSS variable on the root", () => {
   const set = new Map<string, string>();
-  const root = { style: { setProperty: (name: string, value: string) => set.set(name, value) } } as unknown as HTMLElement;
+  const root = { style: { setProperty: (name: string, value: string) => set.set(name, value) } };
   applyThemeToCss(root);
   expect(Object.fromEntries(set)).toEqual({
     "--bg-base": "#4a3a2c",
