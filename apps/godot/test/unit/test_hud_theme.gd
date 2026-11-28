@@ -66,6 +66,9 @@ func test_a_toggled_button_shows_its_chosen_kind_and_nothing_is_drawn_over_it() 
 	assert_eq(button.get_theme_stylebox("hover_pressed"), HudTheme.button_box("amber"))
 	assert_is(button.get_theme_stylebox("focus"), StyleBoxEmpty)
 
+func after_each() -> void:
+	HudTheme.use_era("")
+
 func _luminance(c: Color) -> float:
 	var l := c.srgb_to_linear()
 	return 0.2126 * l.r + 0.7152 * l.g + 0.0722 * l.b
@@ -92,3 +95,28 @@ func test_the_theme_styles_panels_and_buttons() -> void:
 func test_every_icon_of_the_set_loads() -> void:
 	for id in HudIcon.NAMES:
 		assert_not_null(HudIcon.load_texture(id), id)
+
+func test_the_modern_kit_has_every_piece_of_the_camp_kit() -> void:
+	for file: String in DirAccess.get_files_at(HudTheme.KIT_CAMP):
+		if file.ends_with(".svg") or file.ends_with(".webp"):
+			assert_true(ResourceLoader.exists(HudTheme.KIT_MODERN + file), file)
+
+func test_the_modern_era_takes_its_pieces_from_its_kit() -> void:
+	HudTheme.use_era("modern")
+	assert_eq(HudTheme.sheet().frame.resource_path, HudTheme.KIT_MODERN + "frame_sheet.svg")
+	assert_eq(HudTheme.button_box("green").texture.resource_path, HudTheme.KIT_MODERN + "btn_green.svg")
+	HudTheme.use_era("liberation")
+	assert_eq(HudTheme.button_box("green").texture.resource_path, HudTheme.KIT_CAMP + "btn_green.svg", "the cached boxes are dropped")
+
+func test_text_reads_on_the_modern_materials() -> void:
+	for row: Array in [["cloth", HudTheme.TEXT_SECOND], ["board", HudTheme.TEXT_SECOND], ["board", HudTheme.RING], ["cloth", HudTheme.LACKING]]:
+		var image: Image = (load(HudTheme.KIT_MODERN + "fill_%s.webp" % row[0]) as Texture2D).get_image()
+		image.decompress()
+		var light: Array = []
+		for x in range(0, image.get_width(), 3):
+			for y in range(0, image.get_height(), 3):
+				light.append(_luminance(image.get_pixel(x, y)))
+		light.sort()
+		var worst: float = light[int(light.size() * 0.95)]
+		var text := _luminance(row[1])
+		assert_gt((maxf(text, worst) + 0.05) / (minf(text, worst) + 0.05), 4.5, "%s on modern %s" % [row[1], row[0]])

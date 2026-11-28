@@ -43,3 +43,11 @@ func test_the_session_keeps_the_newest_era() -> void:
 	assert_eq(EraModel.era_of(s.era), "modern")
 	s.apply({"now": 3_500, "era": _timeline("liberation", true)})
 	assert_eq(EraModel.era_of(s.era), "modern", "an older reply does not move the era back")
+
+func test_the_screens_are_built_again_only_when_the_look_changes() -> void:
+	assert_false(EraModel.redraw_needed("", "liberation"), "a fresh install in the first era draws as it is")
+	assert_false(EraModel.redraw_needed("liberation", ""))
+	assert_true(EraModel.redraw_needed("liberation", "modern"))
+	assert_true(EraModel.redraw_needed("", "modern"))
+	assert_true(EraModel.redraw_needed("modern", "liberation"), "a server that goes back (the test switch) draws the camp again")
+	assert_false(EraModel.redraw_needed("modern", "modern"))
