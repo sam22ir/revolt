@@ -143,7 +143,7 @@ msgid "reason.not_this_need"
 msgstr "Protégez-les en battant une cible coloniale proche"
 
 msgid "reason.not_enough_carry"
-msgstr "Pas assez de capacité de port : envoyez plus de porteurs"
+msgstr "Pas assez de capacité de transport : envoyez plus de porteurs"
 
 msgid "reason.infirmary_level"
 msgstr "Nécessite l’infirmerie niveau {level}"
@@ -173,16 +173,16 @@ msgid "reason.no_wounded"
 msgstr "Personne n’est blessé"
 
 msgid "reason.hero_hall_level"
-msgstr "Requiert la salle des héros niveau {level}"
+msgstr "Nécessite la salle des héros niveau {level}"
 
 msgid "reason.hall_cap"
 msgstr "Le plafond de niveau de la salle des héros est atteint"
 
 msgid "reason.duplicate_hero"
-msgstr "Ce héros est déjà dans cette expédition"
+msgstr "Ce héros est déjà dans cette marche"
 
 msgid "reason.too_many_deputies"
-msgstr "Une expédition emmène deux adjoints au maximum"
+msgstr "Une marche emmène deux adjoints au maximum"
 
 msgid "reason.queue_busy"
 msgstr "Une autre amélioration est en cours"
@@ -230,7 +230,7 @@ msgid "reason.not_harvest"
 msgstr "Cette marche n’est pas une récolte"
 
 msgid "reason.rally_only"
-msgstr "Seul un rassemblement d’alliance peut attaquer cette cible"
+msgstr "Seul un ralliement d’alliance peut attaquer cette cible"
 
 msgid "reason.target_gone"
 msgstr "Cette cible a déjà disparu"
@@ -245,25 +245,25 @@ msgid "reason.already_member"
 msgstr "Vous êtes déjà dans une alliance"
 
 msgid "reason.not_member"
-msgstr "Vous n'êtes dans aucune alliance"
+msgstr "Vous n’êtes dans aucune alliance"
 
 msgid "reason.bad_name"
 msgstr "Le nom doit avoir de 3 à 24 caractères, sans caractères spéciaux"
 
 msgid "reason.bad_tag"
-msgstr "Le tag doit avoir de 2 à 4 lettres ou chiffres"
+msgstr "Le sigle doit avoir de 2 à 4 lettres ou chiffres"
 
 msgid "reason.name_taken"
 msgstr "Ce nom est déjà pris"
 
 msgid "reason.tag_taken"
-msgstr "Ce tag est déjà pris"
+msgstr "Ce sigle est déjà pris"
 
 msgid "reason.alliance_full"
 msgstr "Cette alliance est complète"
 
 msgid "reason.alliance_gone"
-msgstr "Cette alliance n'existe plus"
+msgstr "Cette alliance n’existe plus"
 
 msgid "reason.no_permission"
 msgstr "Votre rang ne permet pas cette action"
@@ -272,7 +272,7 @@ msgid "reason.leader_must_transfer"
 msgstr "Un chef doit céder la direction avant de partir"
 
 msgid "reason.target_not_found"
-msgstr "Ce joueur n'est pas dans votre alliance"
+msgstr "Ce joueur n’est pas dans votre alliance"
 
 msgid "reason.target_rank"
 msgstr "Votre rang ne suffit pas pour ce joueur"
@@ -287,16 +287,16 @@ msgid "reason.hq_cooldown"
 msgstr "Le QG a été déplacé récemment. Réessayez plus tard."
 
 msgid "reason.no_job"
-msgstr "Rien n'est en cours pour demander de l'aide"
+msgstr "Rien n’est en cours pour demander de l’aide"
 
 msgid "reason.already_requested"
-msgstr "Vous avez déjà demandé de l'aide pour cela"
+msgstr "Vous avez déjà demandé de l’aide pour cela"
 
 msgid "reason.already_helped"
 msgstr "Vous avez déjà aidé cette demande"
 
 msgid "reason.help_full"
-msgstr "Cette demande a reçu toute l'aide possible"
+msgstr "Cette demande a reçu toute l’aide possible"
 
 msgid "reason.own_request"
 msgstr "Vous ne pouvez pas aider votre propre demande"
@@ -305,10 +305,10 @@ msgid "reason.request_gone"
 msgstr "Cette demande est terminée"
 
 msgid "reason.bad_gather"
-msgstr "Choisissez l'une des durées de rassemblement"
+msgstr "Choisissez l’une des durées de rassemblement"
 
 msgid "reason.rally_gone"
-msgstr "Ce ralliement n'existe plus"
+msgstr "Ce ralliement n’existe plus"
 
 msgid "reason.rally_closed"
 msgstr "Ce ralliement est déjà parti"
@@ -530,7 +530,7 @@ msgid "npc.fortified_line.name"
 msgstr "Ligne fortifiée"
 
 msgid "npc.fortified_line.desc"
-msgstr "Une chaîne de postes fortifiés tenus par l’armée coloniale. Trop forte pour une seule colonne : il faut un rassemblement d’alliance."
+msgstr "Une chaîne de postes fortifiés tenus par l’armée coloniale. Trop forte pour une seule colonne : il faut un ralliement d’alliance."
 
 msgid "terrain.plain"
 msgstr "Plaine"
@@ -557,7 +557,7 @@ msgid "search.level"
 msgstr "Niveau {level}"
 
 msgid "search.none"
-msgstr "Aucune cible de niveau {level} pour l'instant."
+msgstr "Aucune cible de niveau {level} pour l’instant."
 
 msgid "map.minimap"
 msgstr "Aperçu de la carte. Touchez pour vous y rendre."
@@ -599,10 +599,10 @@ msgid "map.campAlliance"
 msgstr "Camp {tag} [{alliance}]"
 
 msgid "map.hq"
-msgstr "QG d'alliance [{tag}]"
+msgstr "QG d’alliance [{tag}]"
 
 msgid "map.hqDesc"
-msgstr "Le quartier général d'une alliance."
+msgstr "Le quartier général d’une alliance."
 
 msgid "map.hqOwnDesc"
 msgstr "Le quartier général de votre alliance."
@@ -611,10 +611,10 @@ msgid "map.allianceName"
 msgstr "Alliance"
 
 msgid "map.placeHq"
-msgstr "Placer le QG de l'alliance"
+msgstr "Placer le QG de l’alliance"
 
 msgid "map.moveHq"
-msgstr "Déplacer le QG de l'alliance"
+msgstr "Déplacer le QG de l’alliance"
 
 msgid "map.findTitle"
 msgstr "Chercher sur la carte"
@@ -926,7 +926,7 @@ msgid "study.button"
 msgstr "Étudier"
 
 msgid "study.from"
-msgstr "Du {village}"
+msgstr "Source : {village}"
 
 msgid "aid.title"
 msgstr "Aider un village"
@@ -935,7 +935,7 @@ msgid "aid.send"
 msgstr "Envoyer de l’aide"
 
 msgid "aid.carry"
-msgstr "Capacité de port : {have} sur {need}"
+msgstr "Capacité de transport : {have} sur {need}"
 
 msgid "aid.stays"
 msgstr "Ils restent {time} pour aider"
@@ -989,7 +989,7 @@ msgid "forecast.unavailable"
 msgstr "Pas de prévision pour le moment"
 
 msgid "train.title"
-msgstr "Formation"
+msgstr "Entraînement"
 
 msgid "train.unit"
 msgstr "Unité"
@@ -1004,7 +1004,7 @@ msgid "train.start"
 msgstr "Former"
 
 msgid "train.inProgress"
-msgstr "Formation de {count} × {troop}"
+msgstr "Entraînement de {count} × {troop}"
 
 msgid "train.home"
 msgstr "À la base"
@@ -1079,13 +1079,13 @@ msgid "alliance.loading"
 msgstr "Chargement…"
 
 msgid "alliance.none"
-msgstr "Vous n'êtes dans aucune alliance. Rejoignez-en une ou fondez la vôtre."
+msgstr "Vous n’êtes dans aucune alliance. Rejoignez-en une ou fondez la vôtre."
 
 msgid "alliance.searchLabel"
 msgstr "Chercher une alliance par son nom"
 
 msgid "alliance.searchPlaceholder"
-msgstr "Nom de l'alliance"
+msgstr "Nom de l’alliance"
 
 msgid "alliance.searching"
 msgstr "Recherche…"
@@ -1106,16 +1106,16 @@ msgid "alliance.createTitle"
 msgstr "Fonder une alliance"
 
 msgid "alliance.createHint"
-msgstr "Le nom compte de 3 à 24 caractères. Le tag compte de 2 à 4 lettres ou chiffres et apparaît sur la carte."
+msgstr "Le nom compte de 3 à 24 caractères. Le sigle compte de 2 à 4 lettres ou chiffres et apparaît sur la carte."
 
 msgid "alliance.nameLabel"
 msgstr "Nom"
 
 msgid "alliance.tagLabel"
-msgstr "Tag"
+msgstr "Sigle"
 
 msgid "alliance.create"
-msgstr "Fonder l'alliance"
+msgstr "Fonder l’alliance"
 
 msgid "alliance.tab.members"
 msgstr "Membres"
@@ -1151,13 +1151,13 @@ msgid "alliance.action.transfer"
 msgstr "Céder la direction"
 
 msgid "alliance.action.set_hq"
-msgstr "Placer le QG de l'alliance"
+msgstr "Placer le QG de l’alliance"
 
 msgid "alliance.action.start_rally"
 msgstr "Lancer un ralliement"
 
 msgid "alliance.action.disband"
-msgstr "Dissoudre l'alliance"
+msgstr "Dissoudre l’alliance"
 
 msgid "alliance.you"
 msgstr "vous"
@@ -1166,25 +1166,25 @@ msgid "alliance.hqAt"
 msgstr "Quartier général : X {x} · Y {y}"
 
 msgid "alliance.hqNone"
-msgstr "Aucun QG placé pour l'instant. Le chef peut en placer un sur la carte."
+msgstr "Aucun QG placé pour l’instant. Le chef peut en placer un sur la carte."
 
 msgid "alliance.leave"
-msgstr "Quitter l'alliance"
+msgstr "Quitter l’alliance"
 
 msgid "alliance.leaderMustTransfer"
 msgstr "Un chef doit céder la direction avant de partir."
 
 msgid "alliance.confirmKick"
-msgstr "Exclure {handle} de l'alliance ?"
+msgstr "Exclure {handle} de l’alliance ?"
 
 msgid "alliance.confirmTransfer"
 msgstr "Céder la direction à {handle} ? Vous deviendrez officier."
 
 msgid "alliance.confirmLeave"
-msgstr "Quitter l'alliance ?"
+msgstr "Quitter l’alliance ?"
 
 msgid "alliance.confirmDisband"
-msgstr "Vous êtes le dernier membre. Partir dissout l'alliance. Continuer ?"
+msgstr "Vous êtes le dernier membre. Partir dissout l’alliance. Continuer ?"
 
 msgid "alliance.confirmYes"
 msgstr "Confirmer"
@@ -1193,10 +1193,10 @@ msgid "alliance.confirmNo"
 msgstr "Annuler"
 
 msgid "chat.log"
-msgstr "Discussion de l'alliance"
+msgstr "Discussion de l’alliance"
 
 msgid "chat.empty"
-msgstr "Aucun message pour l'instant. Dites bonjour."
+msgstr "Aucun message pour l’instant. Dites bonjour."
 
 msgid "chat.input"
 msgstr "Message"
@@ -1220,10 +1220,10 @@ msgid "help.kind.training"
 msgstr "Entraînement"
 
 msgid "help.list"
-msgstr "Demandes d'aide"
+msgstr "Demandes d’aide"
 
 msgid "help.empty"
-msgstr "Personne n'a besoin d'aide pour le moment."
+msgstr "Personne n’a besoin d’aide pour le moment."
 
 msgid "help.progress"
 msgstr "Aidé {count} fois sur {max}"
@@ -1241,13 +1241,13 @@ msgid "help.yours"
 msgstr "Votre demande"
 
 msgid "help.ask"
-msgstr "Demander de l'aide"
+msgstr "Demander de l’aide"
 
 msgid "rally.list"
 msgstr "Ralliements"
 
 msgid "rally.empty"
-msgstr "Aucun ralliement pour l'instant. Un officier ou le chef peut en lancer un contre une cible de la carte."
+msgstr "Aucun ralliement pour l’instant. Un officier ou le chef peut en lancer un contre une cible de la carte."
 
 msgid "rally.led"
 msgstr "Mené par"
@@ -1280,7 +1280,7 @@ msgid "rally.gatherTime"
 msgstr "Durée du rassemblement"
 
 msgid "rally.needed"
-msgstr "Cette cible exige un ralliement d'alliance."
+msgstr "Cette cible exige un ralliement d’alliance."
 
 msgid "rarity.common"
 msgstr "Commun"
@@ -1325,7 +1325,7 @@ msgid "hero.hill_commander.role"
 msgstr "Tient la ligne quand d’autres cèdent"
 
 msgid "hero.hill_commander.desc"
-msgstr "Un vétéran qui tient la ligne quand d'autres céderaient. Inspiré par les vétérans qui menaient de petites unités sur le terrain."
+msgstr "Un vétéran qui tient la ligne quand d’autres céderaient. Inspiré par les vétérans qui menaient de petites unités sur le terrain."
 
 msgid "hero.trail_scout.name"
 msgstr "Éclaireur des pistes"
@@ -1373,7 +1373,7 @@ msgid "hero.skill.unlocksAt"
 msgstr "Se débloque au niveau {level}"
 
 msgid "hero.skill.attack_pct"
-msgstr "Attaque des {troop} +{pct} %"
+msgstr "Attaque : {troop} +{pct} %"
 
 msgid "hero.skill.defense_pct"
 msgstr "Dégâts subis −{pct} %"
@@ -1382,7 +1382,7 @@ msgid "heroes.title"
 msgstr "Héros"
 
 msgid "heroes.intro"
-msgstr "Les héros mènent les marches et renforcent les troupes qu'ils commandent. Le recrutement tire un héros dans la liste de votre camp ; un héros tiré de nouveau et les chapitres de l'histoire donnent des fragments pour monter de niveau."
+msgstr "Les héros mènent les marches et renforcent les troupes qu’ils commandent. Le recrutement tire un héros dans la liste de votre camp ; un héros tiré de nouveau et les chapitres de l’histoire donnent des fragments pour monter de niveau."
 
 msgid "heroes.drawn"
 msgstr "{name} vous a rejoint."
@@ -1481,7 +1481,7 @@ msgid "story.progress"
 msgstr "{have} / {need}"
 
 msgid "story.objective.building_level"
-msgstr "Amener {building} au niveau {level}"
+msgstr "Améliorer : {building}, niveau {level}"
 
 msgid "story.objective.troops_owned"
 msgstr "Avoir {count} soldats"
@@ -1499,7 +1499,7 @@ msgid "story.objective.hero_level_named"
 msgstr "Amener {hero} au niveau {level}"
 
 msgid "story.objective.victories"
-msgstr "Gagner {count} avec un héros à la tête de la marche"
+msgstr "Remporter {count} victoire(s) avec un héros à la tête de la marche"
 
 msgid "story.algeria.ch1.title"
 msgstr "[Brouillon] Préparatifs"
@@ -1586,7 +1586,7 @@ msgid "background.vietnam.name"
 msgstr "Viêt Nam"
 
 msgid "background.vietnam.desc"
-msgstr "Jungle dense et hautes terres d'une zone de base isolée. Les communautés bâtissent et se déplacent sous les arbres."
+msgstr "Jungle dense et hautes terres d’une zone de base isolée. Les communautés bâtissent et se déplacent sous les arbres."
 
 msgid "background.vietnam.resource.food"
 msgstr "Riz"
@@ -1712,13 +1712,13 @@ msgid "camp.talk.watch.two"
 msgstr "Rien ne bouge là-bas."
 
 msgid "camp.talk.fields.one"
-msgstr "La récolte s'annonce bien."
+msgstr "La récolte s’annonce bien."
 
 msgid "camp.talk.fields.two"
 msgstr "Un peu de pluie ferait du bien."
 
 msgid "camp.talk.carry.one"
-msgstr "Lourde charge aujourd'hui."
+msgstr "Lourde charge aujourd’hui."
 
 msgid "camp.talk.carry.two"
 msgstr "Cette mule a son caractère."
@@ -1838,7 +1838,7 @@ msgid "resourceSheet.fullIn"
 msgstr "Plein dans {time}"
 
 msgid "resourceSheet.full"
-msgstr "Les réserves sont pleines : la production s'est arrêtée. Dépensez-en, ou améliorez le {building} pour avoir plus de place."
+msgstr "Les réserves sont pleines : la production s’est arrêtée. Dépensez-en, ou améliorez {building} pour avoir plus de place."
 
 msgid "resourceSheet.noProduction"
 msgstr "Rien ne produit encore cette ressource."
@@ -1862,7 +1862,7 @@ msgid "resourceSheet.percent"
 msgstr "+{amount} %"
 
 msgid "resourceSheet.storage"
-msgstr "La place en réserve vient du {building} (niveau {level})."
+msgstr "La place en réserve vient de {building} (niveau {level})."
 
 msgid "resourceSheet.goTo"
 msgstr "Ouvrir : {building}"
@@ -1880,7 +1880,7 @@ msgid "resourceSheet.use.funds"
 msgstr "Paie les constructions et la formation des troupes."
 
 msgid "resourceSheet.use.support"
-msgstr "Le peuple derrière la lutte : nécessaire pour élever le {building}."
+msgstr "Le peuple derrière la lutte : nécessaire pour améliorer {building}."
 
 msgid "account.button"
 msgstr "Compte"
@@ -2177,19 +2177,19 @@ msgid "mission.daily_help"
 msgstr "Aider des membres de l’alliance {count} fois"
 
 msgid "quest.first_farm"
-msgstr "Améliorer {building} au niveau {count}"
+msgstr "Améliorer : {building}, niveau {count}"
 
 msgid "quest.first_armory"
-msgstr "Améliorer {building} au niveau {count}"
+msgstr "Améliorer : {building}, niveau {count}"
 
 msgid "quest.first_treasury"
-msgstr "Améliorer {building} au niveau {count}"
+msgstr "Améliorer : {building}, niveau {count}"
 
 msgid "quest.first_troops"
 msgstr "Avoir {count} soldats prêts"
 
 msgid "quest.first_barracks"
-msgstr "Améliorer {building} au niveau {count}"
+msgstr "Améliorer : {building}, niveau {count}"
 
 msgid "quest.first_hero"
 msgstr "Recruter votre premier héros"
@@ -2204,7 +2204,7 @@ msgid "quest.first_alliance"
 msgstr "Rejoindre ou fonder une alliance"
 
 msgid "quest.first_hq"
-msgstr "Améliorer {building} au niveau {count}"
+msgstr "Améliorer : {building}, niveau {count}"
 
 msgid "reward.missionDone"
 msgstr "Mission accomplie !"
@@ -2222,7 +2222,7 @@ msgid "reward.close"
 msgstr "Fermer"
 
 msgid "reward.overflow"
-msgstr "Vos réserves sont presque pleines : une partie ne rentrera pas. Améliorez le {building} pour avoir plus de place."
+msgstr "Vos réserves sont presque pleines : une partie ne rentrera pas. Améliorez {building} pour avoir plus de place."
 
 msgid "reward.itemShards"
 msgstr "Fragments de héros"
@@ -2378,7 +2378,7 @@ msgid "skill.crowd_rush.name"
 msgstr "Ruée de la foule"
 
 msgid "skill.crowd_rush.desc"
-msgstr "L'infanterie frappe plus fort tant que ce héros commande."
+msgstr "L’infanterie frappe plus fort tant que ce héros commande."
 
 msgid "skill.union_discipline.name"
 msgstr "Discipline syndicale"
@@ -2390,7 +2390,7 @@ msgid "skill.steady_hands.name"
 msgstr "Mains sûres"
 
 msgid "skill.steady_hands.desc"
-msgstr "L'infanterie frappe plus fort."
+msgstr "L’infanterie frappe plus fort."
 
 msgid "skill.breach_charge.name"
 msgstr "Charge de percée"
@@ -2414,7 +2414,7 @@ msgid "skill.last_stand.name"
 msgstr "Dernier rempart"
 
 msgid "skill.last_stand.desc"
-msgstr "L'infanterie frappe beaucoup plus fort tant que ce héros commande."
+msgstr "L’infanterie frappe beaucoup plus fort tant que ce héros commande."
 
 msgid "skill.iron_line.name"
 msgstr "Ligne de fer"
@@ -2426,7 +2426,7 @@ msgid "skill.veteran_drill.name"
 msgstr "Exercice des vétérans"
 
 msgid "skill.veteran_drill.desc"
-msgstr "L'infanterie frappe bien plus fort."
+msgstr "L’infanterie frappe bien plus fort."
 
 msgid "skill.jungle_signal.name"
 msgstr "Signal de la jungle"
