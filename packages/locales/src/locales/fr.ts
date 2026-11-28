@@ -76,6 +76,7 @@ export const fr: LocaleShape = {
     no_troops: "Envoyez au moins une unité de combat",
     not_enough_troops: "Pas assez de troupes à la base",
     too_many_marches: "Tous les emplacements de marche sont occupés",
+    not_enough_fuel: "Pas assez de carburant pour les véhicules",
     no_such_site: "Ce site n’existe plus",
     site_taken: "Une autre marche récolte déjà ce site",
     not_at_site: "La marche n’est pas encore sur le site",

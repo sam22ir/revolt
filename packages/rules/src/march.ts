@@ -11,6 +11,7 @@ export const MARCH_BLOCK_REASONS = [
   "no_troops",
   "not_enough_troops",
   "too_many_marches",
+  "not_enough_fuel",
   "rally_only",
   ...HERO_LOADOUT_BLOCK_REASONS,
 ] as const;
@@ -49,11 +50,19 @@ export const planMarch = (from: MapPoint, to: MapPoint, troops: Troops, now: num
   return { departAt: now, arriveAt: now + leg, returnAt: now + 2 * leg };
 };
 
+/** The fuel a march burns on leaving: the vehicles in it, at their rate each. Zero for troops on foot. */
+export const marchFuelCost = (troops: Troops): number => {
+  let fuel = 0;
+  for (const id of TROOP_IDS) fuel += troops[id] * TROOPS[id].fuelPerMarch;
+  return fuel;
+};
+
 /** Checks a march against an already-advanced state. `loadout` is the heroes it takes, if any. */
 export const checkMarch = (state: BaseState, troops: Troops, loadout: HeroLoadout | null = null): MarchBlockReason | null => {
   if (!COMBAT_TROOP_IDS.some((id) => troops[id] > 0)) return "no_troops";
   if (!hasTroops(state.troops, troops)) return "not_enough_troops";
   if (state.marches.length >= MAX_MARCHES) return "too_many_marches";
+  if (state.resources.fuel < marchFuelCost(troops)) return "not_enough_fuel";
   return loadout === null ? null : checkLoadout(state, loadout);
 };
 
@@ -73,7 +82,7 @@ export const startMarch = (
   if (reason !== null) return { ok: false, reason, state: s };
   const heroes = loadout === null ? undefined : snapshotHeroes(s.heroes, loadout);
   const entry: MarchState = { ...march, ...(heroes === undefined ? {} : { heroes }), outcome: null };
-  return { ok: true, state: { ...s, troops: subtractTroops(s.troops, march.troops), marches: [...s.marches, entry] } };
+  return { ok: true, state: { ...s, troops: subtractTroops(s.troops, march.troops), resources: { ...s.resources, fuel: s.resources.fuel - marchFuelCost(march.troops) }, marches: [...s.marches, entry] } };
 };
 
 /**

@@ -96,6 +96,7 @@ export { importM1Save } from "./import-m1.ts";
 export { M1_IMPORT_MAX_LEVEL } from "./data/m1-import.ts";
 export {
   checkMarch,
+  marchFuelCost,
   MARCH_BLOCK_REASONS,
   marchSpeed,
   planMarch,
