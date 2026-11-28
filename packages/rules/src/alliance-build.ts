@@ -1,0 +1,186 @@
+import { isAllianceBuildingId, type AllianceBuildingId } from "./alliance-building-id.ts";
+import type { AllianceRank } from "./alliance.ts";
+import { ALLIANCE_BUILDINGS, ALLIANCE_LEVELS, ALLIANCE_MAX_LEVEL } from "./data/alliance-buildings.ts";
+import type { EraId } from "./era-id.ts";
+import { RESOURCE_IDS, type ResourceId } from "./resource-id.ts";
+import { ZERO_RESOURCES, type Resources } from "./resources.ts";
+import { allianceTerritory, checkBuildingSpot, TERRITORY_BLOCK_REASONS, type TerritoryBlockReason, type TileKey } from "./alliance-territory.ts";
+import type { MapPoint } from "./base-state.ts";
+
+/** One alliance building on the map. Each kind is built once, so the kind is its key. */
+export interface AllianceBuildSite extends MapPoint {
+  readonly building: AllianceBuildingId;
+  /** Resources donated so far, per resource. Never above the building's donation. */
+  readonly donated: Resources;
+  /** Worker strength delivered so far. Never above the building's worker need. */
+  readonly workers: number;
+  readonly startedAt: number;
+  /** Epoch ms when the build finished, or null while in progress. */
+  readonly completedAt: number | null;
+}
+
+export interface AllianceBuildings {
+  readonly hq: MapPoint;
+  /** Total donation points earned by the alliance. The level follows from this. */
+  readonly donationPoints: number;
+  readonly builds: readonly AllianceBuildSite[];
+}
+
+export const ALLIANCE_BUILD_BLOCK_REASONS = [
+  "no_permission",
+  "unknown_building",
+  "wrong_era",
+  "already_built",
+  "slots_full",
+  "no_build",
+  "build_done",
+  "nothing_offered",
+  "not_ready",
+  "bad_amount",
+  ...TERRITORY_BLOCK_REASONS,
+] as const;
+export type AllianceBuildBlockReason = (typeof ALLIANCE_BUILD_BLOCK_REASONS)[number];
+
+export type AllianceBuildResult<T> = ({ readonly ok: true } & T) | { readonly ok: false; readonly reason: AllianceBuildBlockReason };
+
+const isCount = (v: number): boolean => Number.isFinite(v) && Number.isInteger(v) && v > 0;
+/** A non-negative whole amount; anything else counts as zero. */
+const wholeOrZero = (v: number): number => (Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+
+/** The alliance level for a donation total: the highest level whose points are reached. Level 1 for zero or less. */
+export const allianceLevelFor = (points: number): number => {
+  const p = wholeOrZero(points);
+  let level = 1;
+  ALLIANCE_LEVELS.forEach((row, i) => {
+    if (p >= row.donationPoints) level = i + 1;
+  });
+  return level;
+};
+
+/** The building slot cap for a level. Out-of-range levels clamp to the nearest row. */
+export const slotsFor = (level: number): number => ALLIANCE_LEVELS[clampLevel(level) - 1]?.slots ?? 1;
+
+const clampLevel = (level: number): number => Math.min(ALLIANCE_MAX_LEVEL, Math.max(1, Math.floor(Number.isFinite(level) ? level : 1)));
+
+/** The HQ's territory radius at a level. */
+export const hqRadiusFor = (level: number): number => ALLIANCE_LEVELS[clampLevel(level) - 1]?.hqRadius ?? 0;
+
+/** A finished building's disc, with the building's radius. */
+const finishedCentres = (state: AllianceBuildings): (MapPoint & { readonly radius: number; readonly building: AllianceBuildingId })[] =>
+  state.builds
+    .filter((b) => b.completedAt !== null)
+    .map((b) => ({ x: b.x, y: b.y, radius: ALLIANCE_BUILDINGS[b.building].radius, building: b.building }));
+
+/** The alliance's territory from its HQ and finished, linked buildings. `blocked` holds tiles other alliances claim. */
+export const allianceTerritoryOf = (state: AllianceBuildings, blocked: ReadonlySet<TileKey> = new Set()) =>
+  allianceTerritory(
+    { x: state.hq.x, y: state.hq.y, radius: hqRadiusFor(allianceLevelFor(state.donationPoints)) },
+    finishedCentres(state),
+    blocked,
+  );
+
+/**
+ * Start a build. Leaders only. The kind must belong to this era, be unbuilt, fit the level's slot cap, and sit on a spot
+ * that is connected to the territory and not held by another alliance or already used by another build.
+ */
+export const startBuild = (
+  state: AllianceBuildings,
+  input: { readonly actor: AllianceRank; readonly era: EraId; readonly building: string; readonly x: number; readonly y: number; readonly now: number },
+  blocked: ReadonlySet<TileKey> = new Set(),
+): AllianceBuildResult<{ readonly state: AllianceBuildings; readonly site: AllianceBuildSite }> => {
+  if (input.actor !== "leader") return { ok: false, reason: "no_permission" };
+  if (!isAllianceBuildingId(input.building)) return { ok: false, reason: "unknown_building" };
+  const def = ALLIANCE_BUILDINGS[input.building];
+  if (def.era !== input.era) return { ok: false, reason: "wrong_era" };
+  if (state.builds.some((b) => b.building === input.building)) return { ok: false, reason: "already_built" };
+  if (state.builds.length >= slotsFor(allianceLevelFor(state.donationPoints))) return { ok: false, reason: "slots_full" };
+  if (state.builds.some((b) => b.x === input.x && b.y === input.y)) return { ok: false, reason: "tile_taken" };
+  const spot = checkBuildingSpot(input.x, input.y, allianceTerritoryOf(state, blocked).tiles, blocked);
+  if (!spot.ok) return spot;
+  const site: AllianceBuildSite = {
+    building: input.building,
+    x: input.x,
+    y: input.y,
+    donated: ZERO_RESOURCES,
+    workers: 0,
+    startedAt: input.now,
+    completedAt: null,
+  };
+  return { ok: true, state: { ...state, builds: [...state.builds, site] }, site };
+};
+
+/** The donation still needed per resource for a build. */
+export const donationLeft = (site: AllianceBuildSite): Resources => {
+  const need = ALLIANCE_BUILDINGS[site.building].donation;
+  const out: Record<ResourceId, number> = { ...ZERO_RESOURCES };
+  for (const id of RESOURCE_IDS) out[id] = Math.max(0, need[id] - site.donated[id]);
+  return out;
+};
+
+/** True once every resource of the donation is in. */
+export const donationMet = (site: AllianceBuildSite): boolean => RESOURCE_IDS.every((id) => donationLeft(site)[id] === 0);
+
+/**
+ * Donate to a build. Each resource is clamped to what the build still needs and to what the donor holds. Negative, zero or
+ * non-finite amounts give nothing. Accepted amounts add to the build and to the alliance's donation points (1 per unit).
+ */
+export const donate = (
+  state: AllianceBuildings,
+  building: string,
+  offer: Partial<Resources>,
+  donor: Resources,
+): AllianceBuildResult<{ readonly state: AllianceBuildings; readonly donor: Resources; readonly accepted: Resources }> => {
+  const site = state.builds.find((b) => b.building === building);
+  if (site === undefined) return { ok: false, reason: "no_build" };
+  if (site.completedAt !== null) return { ok: false, reason: "build_done" };
+  const left = donationLeft(site);
+  const accepted: Record<ResourceId, number> = { ...ZERO_RESOURCES };
+  const after: Record<ResourceId, number> = { ...donor };
+  for (const id of RESOURCE_IDS) {
+    accepted[id] = Math.min(wholeOrZero(offer[id] ?? 0), left[id], wholeOrZero(donor[id]));
+    after[id] = donor[id] - accepted[id];
+  }
+  const total = RESOURCE_IDS.reduce((sum, id) => sum + accepted[id], 0);
+  if (total === 0) return { ok: false, reason: "nothing_offered" };
+  const donated = { ...site.donated };
+  for (const id of RESOURCE_IDS) donated[id] = site.donated[id] + accepted[id];
+  const next: AllianceBuildSite = { ...site, donated };
+  return {
+    ok: true,
+    state: {
+      ...state,
+      donationPoints: state.donationPoints + total,
+      builds: state.builds.map((b) => (b.building === building ? next : b)),
+    },
+    donor: after,
+    accepted,
+  };
+};
+
+/**
+ * Deliver worker strength to a build whose donation is complete. Progress adds up to the building's worker need; the build
+ * completes at `now` when the need is reached. Extra strength is not kept.
+ */
+export const deliverWorkers = (
+  state: AllianceBuildings,
+  building: string,
+  strength: number,
+  now: number,
+): AllianceBuildResult<{ readonly state: AllianceBuildings; readonly added: number; readonly completed: boolean }> => {
+  const site = state.builds.find((b) => b.building === building);
+  if (site === undefined) return { ok: false, reason: "no_build" };
+  if (site.completedAt !== null) return { ok: false, reason: "build_done" };
+  if (!donationMet(site)) return { ok: false, reason: "not_ready" };
+  if (!isCount(strength)) return { ok: false, reason: "bad_amount" };
+  const need = ALLIANCE_BUILDINGS[site.building].workers;
+  const added = Math.min(strength, Math.max(0, need - site.workers));
+  const workers = site.workers + added;
+  const completed = workers >= need;
+  const next: AllianceBuildSite = { ...site, workers, completedAt: completed ? now : null };
+  return {
+    ok: true,
+    state: { ...state, builds: state.builds.map((b) => (b.building === building ? next : b)) },
+    added,
+    completed,
+  };
+};
