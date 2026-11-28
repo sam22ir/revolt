@@ -1,3 +1,4 @@
+import { ZERO_TROOPS } from "@revolt/rules";
 import { FORECAST_LOSSES_LEVEL, STUDY_MS, studyQuote, travelMs } from "@revolt/rules";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { startServer, type Server } from "./harness.ts";
@@ -43,7 +44,7 @@ describe("the academy", () => {
     });
     const r = await march(server, f.token, npc.id, { infantry: 20 });
     const m = r.state.marches.at(-1);
-    const plain = travelMs(mine, npc, { infantry: 20 });
+    const plain = travelMs(mine, npc, { ...ZERO_TROOPS, infantry: 20 });
     expect(m.arriveAt - m.departAt).toBeLessThan(plain);
   });
 

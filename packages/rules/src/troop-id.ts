@@ -1,13 +1,13 @@
 /**
- * Troop types of the liberation era: infantry only, for historical accuracy (docs: era plan, phase 1).
- * Kept as a list so a later era can add its own types without reshaping `Troops`.
+ * Every troop type. The liberation era trains infantry only, for historical accuracy; the modern era adds snipers and tanks
+ * (data/eras.ts says which era trains what; era plan, phase 6).
  */
-export const TROOP_IDS = ["infantry"] as const;
+export const TROOP_IDS = ["infantry", "sniper", "tank"] as const;
 
 export type TroopId = (typeof TROOP_IDS)[number];
 
-/** Troops that fight. Every type does in this era. */
-export const COMBAT_TROOP_IDS = ["infantry"] as const satisfies readonly TroopId[];
+/** Troops that fight. Every type does so far; transport trucks (logistics) will not be one of them. */
+export const COMBAT_TROOP_IDS = ["infantry", "sniper", "tank"] as const satisfies readonly TroopId[];
 
 export type CombatTroopId = (typeof COMBAT_TROOP_IDS)[number];
 

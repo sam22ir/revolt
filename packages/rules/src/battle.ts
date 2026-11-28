@@ -33,7 +33,7 @@ export interface BattleModifier {
 }
 
 export const NO_BATTLE_MODIFIER: BattleModifier = {
-  attack: { infantry: 1 },
+  attack: { infantry: 1, sniper: 1, tank: 1 },
   damageTaken: 1,
 };
 

@@ -34,7 +34,7 @@ const heroPlayer = async (owned: Partial<Record<HeroId, number>>) => {
   const accountId = d.res.account.id as string;
   const stored = await loadBase(server.env.DB, accountId);
   if (stored === null) throw new Error("no base");
-  const army = { infantry: 55 };
+  const army = { ...ZERO_TROOPS, infantry: 55 };
   await saveBase(server.env.DB, accountId, { ...stored.state, heroes: withHeroes(owned).heroes, troops: army }, stored.version, T0);
   const snap = await getMap(server, d.token);
   return { token: d.token, npc: nearestNpc(snap) };
@@ -141,8 +141,8 @@ describe("march with heroes: the battle on arrival", () => {
     server.now = m.arriveAt;
     await server.fireAlarm();
     const [report] = await reports(p.token);
-    const first = fightNpc({ infantry: 11 }, 1, report!.seed!, heroBattleModifier(m.heroes));
-    const replay = fightNpc({ infantry: 11 }, 1, report!.seed!, heroBattleModifier(m.heroes));
+    const first = fightNpc({ ...ZERO_TROOPS, infantry: 11 }, 1, report!.seed!, heroBattleModifier(m.heroes));
+    const replay = fightNpc({ ...ZERO_TROOPS, infantry: 11 }, 1, report!.seed!, heroBattleModifier(m.heroes));
     expect(replay).toEqual(first);
     expect(report!.rounds).toBe(first.battle?.rounds.length);
   });

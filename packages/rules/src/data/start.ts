@@ -1,6 +1,6 @@
 import type { BuildingId } from "../building-id.ts";
 import type { Resources } from "../resources.ts";
-import type { Troops } from "../troops.ts";
+import { ZERO_TROOPS, type Troops } from "../troops.ts";
 
 export const START_RESOURCES: Resources = { food: 500, materiel: 500, funds: 500, support: 0 };
 
@@ -17,4 +17,4 @@ export const START_LEVELS: Readonly<Record<BuildingId, number>> = {
 };
 
 /** A small starting force so the first march needs no wait. Placeholder. */
-export const START_TROOPS: Troops = { infantry: 10 };
+export const START_TROOPS: Troops = { ...ZERO_TROOPS, infantry: 10 };

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { ZERO_TROOPS } from "../src/index.ts";
 import {
   advance,
   aidOutcome,
@@ -28,7 +29,7 @@ import { rich, T0 } from "./helpers.ts";
 
 const NO_WORLD = { liberations: [] };
 const VILLAGE = { id: "village:3", kind: "healers" as const };
-const troops = (infantry: number): Troops => ({ infantry });
+const troops = (infantry: number): Troops => ({ ...ZERO_TROOPS, infantry });
 const DAY = 100;
 /** A rich base with a large army at home. */
 const stocked = (): BaseState => ({ ...rich(), troops: troops(50) });

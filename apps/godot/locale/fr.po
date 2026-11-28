@@ -145,6 +145,9 @@ msgstr "Protégez-les en battant une cible coloniale proche"
 msgid "reason.not_enough_carry"
 msgstr "Pas assez de capacité de transport : envoyez plus d’infanterie"
 
+msgid "reason.not_in_era"
+msgstr "Cette unité n’est pas encore disponible à cette époque"
+
 msgid "reason.infirmary_level"
 msgstr "Nécessite l’infirmerie niveau {level}"
 
@@ -444,6 +447,18 @@ msgstr "Infanterie"
 
 msgid "troop.infantry.desc"
 msgstr "Combattants de première ligne. Ils marchent, combattent et rapportent le butin."
+
+msgid "troop.sniper.name"
+msgstr "Tireur d’élite"
+
+msgid "troop.sniper.desc"
+msgstr "Tireurs à longue portée. Forts contre l’infanterie, faibles contre les chars."
+
+msgid "troop.tank.name"
+msgstr "Char"
+
+msgid "troop.tank.desc"
+msgstr "Blindé et lourd. Fort contre les tireurs d’élite, faible contre l’infanterie."
 
 msgid "site.farmland.name"
 msgstr "Champ agricole"
@@ -1636,6 +1651,18 @@ msgstr "Infanterie légère"
 msgid "background.vietnam.troop.infantry.desc"
 msgstr "Combattants de première ligne. Ils marchent, combattent et rapportent le butin."
 
+msgid "background.vietnam.troop.sniper.name"
+msgstr "Tireur embusqué"
+
+msgid "background.vietnam.troop.sniper.desc"
+msgstr "Tireurs à longue portée. Forts contre l’infanterie, faibles contre les chars."
+
+msgid "background.vietnam.troop.tank.name"
+msgstr "Véhicule blindé"
+
+msgid "background.vietnam.troop.tank.desc"
+msgstr "Blindé et lourd. Fort contre les tireurs d’élite, faible contre l’infanterie."
+
 msgid "camp.talk.worker.one"
 msgstr "Tiens bon, on a presque fini."
 
@@ -1806,6 +1833,12 @@ msgstr "Bâtiment des sciences"
 
 msgid "modern.troop.infantry.name"
 msgstr "Infanterie"
+
+msgid "modern.troop.sniper.name"
+msgstr "Tireur d’élite"
+
+msgid "modern.troop.tank.name"
+msgstr "Char"
 
 msgid "settings.language"
 msgstr "Langue"

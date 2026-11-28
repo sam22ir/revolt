@@ -14,7 +14,7 @@ const NAMES: Array[String] = ["food", "materiel", "funds", "support", "heroes", 
 ## `bag`, `water` and `fuel` have no camp icon: they are only asked for in the modern era (the Bag page, the modern resources).
 const MODERN_DIR := "res://art/icons_modern/"
 const MODERN := {"food": "wheat", "materiel": "crates", "support": "population", "heroes": "heroes", "map": "map", "hammer": "build",
-	"builders": "build", "train": "army", "bag": "bag", "water": "water", "fuel": "fuel"}
+	"builders": "build", "train": "army", "bag": "bag", "troop_tank": "army", "troop_sniper": "heroes", "water": "water", "fuel": "fuel"}
 
 static var _cache := {}
 
@@ -49,4 +49,6 @@ static func load_texture(name_id: String) -> Texture2D:
 static func path_of(name_id: String) -> String:
 	if HudTheme.KIT == HudTheme.KIT_MODERN and MODERN.has(name_id):
 		return MODERN_DIR + String(MODERN[name_id]) + ".webp"
+	if name_id.begins_with("troop_") and not NAMES.has(name_id):
+		return DIR + "troop_infantry.svg" # the modern troops have no camp icon; the camp era never trains them
 	return DIR + name_id + ".svg"

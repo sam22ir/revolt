@@ -1,5 +1,5 @@
 import type { Resources } from "../resources.ts";
-import type { Troops } from "../troops.ts";
+import { ZERO_TROOPS, type Troops } from "../troops.ts";
 
 /**
  * Colonial NPC targets (GDD §2.1, §4.5): an army and its institutions, never a people (GDD §6).
@@ -18,7 +18,7 @@ export interface NpcLevelDef {
   readonly rallyOnly: boolean;
 }
 
-const t = (infantry: number): Troops => ({ infantry });
+const t = (infantry: number): Troops => ({ ...ZERO_TROOPS, infantry });
 const r = (food: number, materiel: number, funds: number): Resources => ({ food, materiel, funds, support: 0 });
 
 // Placeholder balance for M3. Row `i` is level `i + 1`.

@@ -51,3 +51,8 @@ func test_the_screens_are_built_again_only_when_the_look_changes() -> void:
 	assert_true(EraModel.redraw_needed("", "modern"))
 	assert_true(EraModel.redraw_needed("modern", "liberation"), "a server that goes back (the test switch) draws the camp again")
 	assert_false(EraModel.redraw_needed("modern", "modern"))
+
+func test_troops_of_era() -> void:
+	assert_eq(EraModel.troops_of("liberation"), ["infantry"])
+	assert_eq(EraModel.troops_of(""), ["infantry"])
+	assert_eq(EraModel.troops_of("modern"), ["infantry", "sniper", "tank"])

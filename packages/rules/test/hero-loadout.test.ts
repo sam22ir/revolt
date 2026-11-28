@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { ZERO_TROOPS } from "../src/index.ts";
 import { NO_WORLD } from "../src/index.ts";
 import {
   fightNpc,
@@ -28,7 +29,7 @@ import {
 } from "../src/index.ts";
 import { base, MIN, rich, T0, SEC } from "./helpers.ts";
 
-const t = (infantry: number): Troops => ({ infantry });
+const t = (infantry: number): Troops => ({ ...ZERO_TROOPS, infantry });
 const FROM = { x: 10, y: 10 };
 const TO = { x: 16, y: 18 };
 const roster = (levels: Partial<Record<keyof typeof HEROES, number>>): HeroRoster => ({

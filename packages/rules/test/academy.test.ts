@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { ZERO_TROOPS } from "../src/index.ts";
 import {
   ACADEMY_LEVEL_FOR,
   accrue,
@@ -78,7 +79,7 @@ describe("what lessons do", () => {
   test("shepherds: marches are faster", () => {
     const from = { x: 0, y: 0 };
     const to = { x: 30, y: 0 };
-    const t = { infantry: 10 };
+    const t = { ...ZERO_TROOPS, infantry: 10 };
     expect(travelMs(from, to, t, 0.2)).toBeLessThan(travelMs(from, to, t));
   });
 
@@ -93,14 +94,14 @@ describe("what lessons do", () => {
 
   test("healers: healing is cheaper, bigger and faster", () => {
     const l = healingLessons(knowing(rich(), "herbal_remedies", "bone_setting", "convalescence"));
-    const w = { infantry: 10 };
+    const w = { ...ZERO_TROOPS, infantry: 10 };
     expect(healingQuote(w, l).cost.food).toBeLessThan(healingQuote(w).cost.food);
     expect(healingQuote(w, l).durationMs).toBeLessThan(healingQuote(w).durationMs);
     expect(maxHealingBatch(2, l)).toBeGreaterThan(maxHealingBatch(2));
   });
 
   test("weavers: every unit carries more, storage holds more and production fills it", () => {
-    const t = { infantry: 10 };
+    const t = { ...ZERO_TROOPS, infantry: 10 };
     expect(carryCapacity(t, 0.15)).toBeCloseTo(carryCapacity(t) * 1.15, 6);
     expect(carryCapacity(t, 0.5)).toBe(carryCapacity(t) * 1.5);
     const s = knowing(rich(), "grain_sacks", "woven_stores");

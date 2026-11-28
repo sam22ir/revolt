@@ -45,6 +45,7 @@ export const ar: LocaleShape = {
     already_on_the_way: "مساعدتك في الطريق بالفعل",
     not_this_need: "احمِهم بالانتصار على هدف استعماري قريب",
     not_enough_carry: "سعة الحمل لا تكفي: أرسل مشاة أكثر",
+    not_in_era: "هذه الوحدة غير متاحة في هذا العصر بعد",
     infirmary_level: "يتطلب المستوصف من المستوى {{level}}",
     labor_troops: "أرسل {{count}} من الجنود على الأقل",
     unknown_lesson: "هذا الدرس غير موجود",
@@ -137,6 +138,8 @@ export const ar: LocaleShape = {
   nav: { missions: "المهام", map: "الخريطة", base: "القاعدة", reports: "التقارير", alliance: "التحالف", heroes: "الأبطال", story: "القصة", live: "مباشر", settings: "الإعدادات", bag: "الحقيبة" },
   troop: {
     infantry: { name: "المشاة", desc: "مقاتلو الصفوف الأمامية. يسيرون ويقاتلون ويحملون الغنائم إلى القاعدة." },
+    sniper: { name: "القناص", desc: "رماة بعيدو المدى. أقوياء ضد المشاة وضعفاء أمام الدبابات." },
+    tank: { name: "الدبابة", desc: "مدرعة وثقيلة. قوية ضد القناصين وضعيفة أمام المشاة." },
   },
   site: { farmland: { name: "حقل زراعي" }, quarry: { name: "محجر" }, depot: { name: "مستودع تموين" } },
   harvest: {
@@ -532,6 +535,8 @@ export const ar: LocaleShape = {
       },
       troop: {
         infantry: { name: "المشاة الخفيفة", desc: "مقاتلو الصفوف الأمامية. يسيرون ويقاتلون ويحملون الغنائم إلى القاعدة." },
+        sniper: { name: "الرامي المتمرس", desc: "رماة بعيدو المدى. أقوياء ضد المشاة وضعفاء أمام الدبابات." },
+        tank: { name: "عربة مدرعة", desc: "مدرعة وثقيلة. قوية ضد القناصين وضعيفة أمام المشاة." },
       },
     },
   },
@@ -590,6 +595,8 @@ export const ar: LocaleShape = {
     },
     troop: {
       infantry: { name: "المشاة" },
+      sniper: { name: "القناص" },
+      tank: { name: "الدبابة" },
     },
   },
   settings: {

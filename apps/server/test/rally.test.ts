@@ -23,7 +23,7 @@ import { getMap, getState, intent, march } from "./map-helpers.ts";
 import { LONG, rows } from "./rows.ts";
 
 const GATHER = RALLY_GATHER_OPTIONS_MS[0]!;
-const t = (infantry: number): Troops => ({ infantry });
+const t = (infantry: number): Troops => ({ ...ZERO_TROOPS, infantry });
 
 const startRally = async (s: Server, p: Player, target: string, troops: unknown, gather: unknown = GATHER): Promise<Json> =>
   body(await intent(s, p.token, { type: "rally_start", target, troops, gather }));

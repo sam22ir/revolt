@@ -1,4 +1,4 @@
-import type { BattleReport, MapSnapshot } from "@revolt/rules";
+import { ZERO_TROOPS, type BattleReport, type MapSnapshot } from "@revolt/rules";
 import type { Api } from "../src/net/api.ts";
 
 export const SNAPSHOT: MapSnapshot = {
@@ -25,12 +25,12 @@ export const REPORT: BattleReport = {
   at: 5000,
   target: { kind: "patrol", level: 1, x: 3, y: 4 },
   result: "victory",
-  sent: { infantry: 5 },
-  survivors: { infantry: 4 },
-  wounded: { infantry: 1 },
-  lost: { infantry: 0 },
-  defenders: { infantry: 7 },
-  defendersKilled: { infantry: 7 },
+  sent: { ...ZERO_TROOPS, infantry: 5 },
+  survivors: { ...ZERO_TROOPS, infantry: 4 },
+  wounded: { ...ZERO_TROOPS, infantry: 1 },
+  lost: { ...ZERO_TROOPS, infantry: 0 },
+  defenders: { ...ZERO_TROOPS, infantry: 7 },
+  defendersKilled: { ...ZERO_TROOPS, infantry: 7 },
   rounds: 2,
   loot: { food: 50, materiel: 0, funds: 0, support: 0 },
   seed: 9,

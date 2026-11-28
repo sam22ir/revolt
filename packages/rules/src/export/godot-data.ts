@@ -4,9 +4,11 @@
  * and a test fails when the committed files are stale.
  */
 import { accrue, productionPerHour, storageCap } from "../production.ts";
+import { ERA_TROOPS } from "../data/eras.ts";
 import { LIBERATION_BONUS_CAP, LIBERATION_BONUS_PER_REGION } from "../data/liberation.ts";
 import { NAME_CHANGE_COOLDOWN_MS, PLAYER_NAME_MAX, PLAYER_NAME_MIN } from "../data/player-name.ts";
 import { liberatedCount, productionMultiplier, type Liberation, type World } from "../liberation.ts";
+import { ZERO_TROOPS } from "../troops.ts";
 import type { BaseState } from "../base-state.ts";
 import { createBaseState } from "../base-state.ts";
 import { checkUpgrade, nextLevelQuote } from "../upgrade.ts";
@@ -63,6 +65,7 @@ export const buildGodotBalance = (): unknown => ({
   combatTroopIds: [...COMBAT_TROOP_IDS],
   cosmeticIds: [...COSMETIC_IDS],
   maxBuildingLevel: MAX_BUILDING_LEVEL,
+  eraTroops: ERA_TROOPS,
   liberation: { bonusPerRegion: LIBERATION_BONUS_PER_REGION, bonusCap: LIBERATION_BONUS_CAP },
   buildings: BUILDINGS,
   storageCaps: STORAGE_CAPS,
@@ -277,7 +280,7 @@ export const buildGodotUpgradeFixtures = (): unknown => ({
  * what the real `planHealing`, `healingQuote` and `checkHealing` say about it.
  */
 export const buildGodotHealFixtures = (): unknown => {
-  const t = (infantry: number) => ({ infantry });
+  const t = (infantry: number) => ({ ...ZERO_TROOPS, infantry });
   const r = (food: number, materiel: number, funds: number) => ({ food, materiel, funds, support: 0 });
   const inputs = [
     { name: "nobody wounded", infirmary: 1, wounded: t(0), resources: r(500, 500, 500), busy: false },

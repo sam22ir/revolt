@@ -11,8 +11,7 @@ import {
   type TroopId,
   type Troops,
   NO_WORLD,
-  type World,
-} from "@revolt/rules";
+  type World, ZERO_TROOPS } from "@revolt/rules";
 import { expect } from "vitest";
 import { ApiError, type AccountView, type Api, type IntentResult, type MarchReply, type TrainReply } from "../src/net/api.ts";
 import { SESSION_KEY } from "../src/net/session.ts";
@@ -196,7 +195,7 @@ RB.push(["a failed training request falls back to the server's state", async () 
 RB.push(["a march is not predicted: the state changes only with the server's answer", async () => {
   const f = fakeApi(createBaseState(T0));
   const store = await connect(f.api);
-  const pending = store.march("npc-1", { infantry: 4 });
+  const pending = store.march("npc-1", { ...ZERO_TROOPS, infantry: 4 });
   expect(store.state().marches).toHaveLength(0);
   expect(await pending).toEqual({ ok: true });
   expect(store.state().marches).toHaveLength(1);
@@ -206,14 +205,14 @@ RB.push(["a march is not predicted: the state changes only with the server's ans
 RB.push(["a refused march returns the server's reason", async () => {
   const f = fakeApi(createBaseState(T0));
   const store = await connect(f.api);
-  expect(await store.march("npc-1", { infantry: 99 })).toEqual({ ok: false, reason: "not_enough_troops" });
-  expect(await store.march("gone", { infantry: 1 })).toEqual({ ok: false, reason: "target_gone" });
+  expect(await store.march("npc-1", { ...ZERO_TROOPS, infantry: 99 })).toEqual({ ok: false, reason: "not_enough_troops" });
+  expect(await store.march("gone", { ...ZERO_TROOPS, infantry: 1 })).toEqual({ ok: false, reason: "target_gone" });
   expect(store.state().marches).toHaveLength(0);
 }]);
 
 RB.push(["starting and joining a rally take the server's state, with the rally's march in it", async () => {
   const f = fakeApi(createBaseState(T0));
-  const troops = { infantry: 3 };
+  const troops = { ...ZERO_TROOPS, infantry: 3 };
   const sent: string[] = [];
   const store = await connect({
     ...f.api,
@@ -238,7 +237,7 @@ RB.push(["starting and joining a rally take the server's state, with the rally's
 RB.push(["an unreachable server is reported, not thrown", async () => {
   const f = fakeApi(createBaseState(T0));
   const store = await connect({ ...f.api, march: async () => Promise.reject(new Error("network")) });
-  expect(await store.march("npc-1", { infantry: 1 })).toEqual({ ok: false, reason: "unreachable" });
+  expect(await store.march("npc-1", { ...ZERO_TROOPS, infantry: 1 })).toEqual({ ok: false, reason: "unreachable" });
 }]);
 
 RB.push(["session listeners hear about a token change", async () => {

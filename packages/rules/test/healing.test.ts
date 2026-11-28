@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { ZERO_TROOPS } from "../src/index.ts";
 import {
   advance,
   checkHealing,
@@ -18,7 +19,7 @@ import {
 import { base, DAY, MIN, rich, T0 } from "./helpers.ts";
 
 const NO_WORLD = { liberations: [] };
-const troops = (infantry: number): Troops => ({ infantry });
+const troops = (infantry: number): Troops => ({ ...ZERO_TROOPS, infantry });
 const hurt = (s: BaseState, w: Troops): BaseState => ({ ...s, wounded: w });
 
 describe("planning a batch", () => {

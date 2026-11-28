@@ -3,7 +3,7 @@ import { LEGACY_TROOP_IDS, TROOP_IDS, type TroopId } from "./troop-id.ts";
 /** Unit counts per troop type. Always non-negative integers. */
 export type Troops = Readonly<Record<TroopId, number>>;
 
-export const ZERO_TROOPS: Troops = { infantry: 0 };
+export const ZERO_TROOPS: Troops = { infantry: 0, sniper: 0, tank: 0 };
 
 export const mapTroops = (fn: (id: TroopId) => number): Troops => {
   const out: Record<TroopId, number> = { ...ZERO_TROOPS };
@@ -46,7 +46,8 @@ export const parseTroops = (v: unknown): Troops | null => {
 export const migrateTroops = (v: unknown): unknown => {
   if (typeof v !== "object" || v === null || Array.isArray(v)) return v;
   const rec = v as Record<string, unknown>;
-  if (!LEGACY_TROOP_IDS.some((id) => id in rec)) return v;
+  const legacy = LEGACY_TROOP_IDS.some((id) => id in rec);
+  if (!legacy && TROOP_IDS.every((id) => id in rec)) return v;
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(rec)) if (!LEGACY_TROOP_IDS.some((id) => id === key)) out[key] = value;
   let infantry = rec.infantry ?? 0;
@@ -57,5 +58,7 @@ export const migrateTroops = (v: unknown): unknown => {
     infantry += n;
   }
   out.infantry = infantry;
+  // Counts saved before a type existed (snipers and tanks came with the modern era) are zero.
+  for (const id of TROOP_IDS) if (!(id in out)) out[id] = 0;
   return out;
 };

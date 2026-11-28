@@ -48,6 +48,7 @@ export const fr: LocaleShape = {
     already_on_the_way: "Votre aide est déjà en route",
     not_this_need: "Protégez-les en battant une cible coloniale proche",
     not_enough_carry: "Pas assez de capacité de transport : envoyez plus d’infanterie",
+    not_in_era: "Cette unité n’est pas encore disponible à cette époque",
     infirmary_level: "Nécessite l’infirmerie niveau {{level}}",
     labor_troops: "Envoyez au moins {{count}} soldats",
     unknown_lesson: "Cette leçon n’existe pas",
@@ -140,6 +141,8 @@ export const fr: LocaleShape = {
   nav: { missions: "Missions", map: "Carte", base: "Base", reports: "Rapports", alliance: "Alliance", heroes: "Héros", story: "Histoire", live: "En direct", settings: "Réglages", bag: "Sac" },
   troop: {
     infantry: { name: "Infanterie", desc: "Combattants de première ligne. Ils marchent, combattent et rapportent le butin." },
+    sniper: { name: "Tireur d’élite", desc: "Tireurs à longue portée. Forts contre l’infanterie, faibles contre les chars." },
+    tank: { name: "Char", desc: "Blindé et lourd. Fort contre les tireurs d’élite, faible contre l’infanterie." },
   },
   site: { farmland: { name: "Champ agricole" }, quarry: { name: "Carrière" }, depot: { name: "Dépôt de ravitaillement" } },
   harvest: {
@@ -535,6 +538,8 @@ export const fr: LocaleShape = {
       },
       troop: {
         infantry: { name: "Infanterie légère", desc: "Combattants de première ligne. Ils marchent, combattent et rapportent le butin." },
+        sniper: { name: "Tireur embusqué", desc: "Tireurs à longue portée. Forts contre l’infanterie, faibles contre les chars." },
+        tank: { name: "Véhicule blindé", desc: "Blindé et lourd. Fort contre les tireurs d’élite, faible contre l’infanterie." },
       },
     },
   },
@@ -593,6 +598,8 @@ export const fr: LocaleShape = {
     },
     troop: {
       infantry: { name: "Infanterie" },
+      sniper: { name: "Tireur d’élite" },
+      tank: { name: "Char" },
     },
   },
   settings: {

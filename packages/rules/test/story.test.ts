@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { ZERO_TROOPS } from "../src/index.ts";
 import { NO_WORLD } from "../src/index.ts";
 import {
   advance,
@@ -23,7 +24,7 @@ const chapters = chaptersFor();
 
 describe("objectives", () => {
   const s = withHeroes(
-    { ...base(), troops: { infantry: 15 }, story: { chapter: 0, victories: 2 } },
+    { ...base(), troops: { ...ZERO_TROOPS, infantry: 15 }, story: { chapter: 0, victories: 2 } },
     { dock_foreman: { level: 3, shards: 0 } },
   );
 
@@ -44,8 +45,8 @@ describe("objectives", () => {
   test("troops away on a march still count as owned", () => {
     const away: BaseState = {
       ...s,
-      troops: { infantry: 0 },
-      marches: [{ id: "m", target: { npcId: "n", level: 1, x: 1, y: 1 }, from: { x: 0, y: 0 }, troops: { infantry: 30 }, departAt: 0, arriveAt: 1, returnAt: 2, outcome: null }],
+      troops: { ...ZERO_TROOPS, infantry: 0 },
+      marches: [{ id: "m", target: { npcId: "n", level: 1, x: 1, y: 1 }, from: { x: 0, y: 0 }, troops: { ...ZERO_TROOPS, infantry: 30 }, departAt: 0, arriveAt: 1, returnAt: 2, outcome: null }],
     };
     expect(objectiveProgress(away, { kind: "troops_owned", count: 30 }).done).toBe(true);
   });

@@ -1,5 +1,6 @@
-import { ERA_NOTICE_MS, ERA_TRANSITION_MS } from "./data/eras.ts";
+import { ERA_NOTICE_MS, ERA_TRANSITION_MS, ERA_TROOPS } from "./data/eras.ts";
 import { FIRST_ERA, type EraId } from "./era-id.ts";
+import type { TroopId } from "./troop-id.ts";
 
 /**
  * Where a server stands in its eras at `now`, from the time it opened (both epoch ms, passed in by the caller).
@@ -27,3 +28,6 @@ export const eraTimeline = (openedAt: number | null, now: number): EraTimeline =
   const era: EraId = now >= transitionAt ? "modern" : FIRST_ERA;
   return { era, openedAt, noticeAt, transitionAt, noticeActive: now >= noticeAt && now < transitionAt };
 };
+
+/** Whether `troop` can be trained in `era`: infantry in both, snipers and tanks only once the modern era has begun. */
+export const eraTrainsTroop = (era: EraId, troop: TroopId): boolean => ERA_TROOPS[era].includes(troop);

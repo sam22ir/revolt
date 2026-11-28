@@ -1,3 +1,4 @@
+import { ZERO_TROOPS } from "@revolt/rules";
 import {
   baseSiteOk,
   geographyOf,
@@ -25,7 +26,7 @@ import { editBase, getMap, getState, intent, march, nearestNpc } from "./map-hel
 import { LONG, rows } from "./rows.ts";
 import { sqliteDb } from "./sqlite-db.ts";
 
-const troops = (infantry: number): Troops => ({ infantry });
+const troops = (infantry: number): Troops => ({ ...ZERO_TROOPS, infantry });
 
 const mineOf = (snap: MapSnapshot): MapPoint => {
   const base = snap.bases.find((b) => b.mine);

@@ -4,6 +4,8 @@ import {
   backgroundOfServer,
   canPerform,
   claimChapter,
+  eraTimeline,
+  eraTrainsTroop,
   HERO_IDS,
   isHelpKind,
   type HelpKind,
@@ -30,6 +32,7 @@ import {
 import type { Account } from "../db/accounts.ts";
 import { loadBase, saveBase } from "../db/bases.ts";
 import { loadWorld } from "../db/liberations.ts";
+import { serverOpenedAt } from "../db/servers.ts";
 import { writeTicks } from "../db/missions.ts";
 import { speedUpIntent } from "./speedup.ts";
 import { syncSnapshot } from "./live-support.ts";
@@ -163,16 +166,19 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
           return [job === null ? null : missionTick(backgroundOfServer(account.server), ctx.now, "upgrades_started", `upgrade:${job.building}:${job.toLevel}:${job.startedAt}`, 1)];
         },
       );
-    case "train":
+    case "train": {
+      // The era is the server's, not the base's: a modern type is refused until the server has made the jump.
+      const era = eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now).era;
       return changeBase(
         ctx,
         account,
-        (s, w) => startTraining(s, intent.troop, intent.count, ctx.now, w),
+        (s, w) => (eraTrainsTroop(era, intent.troop) ? startTraining(s, intent.troop, intent.count, ctx.now, w) : { ok: false, reason: "not_in_era", state: advance(s, ctx.now, w) }),
         (next) => {
           const job = next.training;
           return [job === null ? null : missionTick(backgroundOfServer(account.server), ctx.now, "troops_trained", `train:${job.troop}:${job.startedAt}`, job.count)];
         },
       );
+    }
     case "study":
       return changeBase(ctx, account, (s, w) => startStudy(s, intent.lesson, ctx.now, w));
     case "heal":
