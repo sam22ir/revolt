@@ -5,12 +5,29 @@ Live URL: **https://revolt-server.nafaa-store.workers.dev** (one Worker serves t
 ## What exists (account samirsaadi610@gmail.com, all new, all `revolt-` prefixed)
 
 - Worker `revolt-server` (`apps/server/src/index.ts`; never the e2e entry, so `/__test/*` returns 404).
-- D1 database `revolt-db` (id in `apps/server/wrangler.jsonc`), migrations `0001`–`0005` applied remotely. **M7 adds `0006_live.sql`** (events, passes, store, boards): apply it with `wrangler d1 migrations apply DB --remote` before deploying the M7 Worker. It only creates tables, so it is safe to apply first.
+- D1 database `revolt-db` (id in `apps/server/wrangler.jsonc`). Migrations `0001`–`0005` were applied remotely at the first deploy (2026-10-20). **Still pending remotely:** `0006_live.sql` through `0010_liberations.sql` (see "Deploy the server" below). Nothing in the repo shows any of them applied, so treat them as pending.
 - Durable Objects `WorldMap` and `AllianceRoom`, SQLite-backed (migrations v1, v2), Free-plan compatible.
 - Cron trigger `0 3 * * *` (daily cleanup).
 - Static assets: `apps/client/dist`, uploaded with the Worker via `--assets`.
 
 Google sign-in is off (`GOOGLE_CLIENT_IDS` empty, client built without `VITE_GOOGLE_CLIENT_ID`): the app is guest-only and shows no Google button. To enable it, follow `google-oauth-setup.md`, add the web client ID to `wrangler.jsonc` and build with `VITE_GOOGLE_CLIENT_ID`.
+
+## Deploy the server (checklist)
+
+Production has not been changed by the Godot work. Do these in order, and only with the user's approval (CLAUDE.md: never deploy without it).
+
+1. **Check locally, nothing remote:** `pnpm --filter @revolt/server deploy:check` (a dry-run bundle of the Worker and the local migration list). Then `pnpm test` and `pnpm typecheck`.
+2. **Read the pending list (read-only):** `cd apps/server && npx wrangler d1 migrations list DB --remote`.
+3. **Apply migrations before the Worker.** `cd apps/server && npx wrangler d1 migrations apply DB --remote` applies, in filename order, `0006_live.sql` (events, passes, store, boards; tables only), `0007_missions.sql`, `0008_player_names.sql`, `0009_servers.sql` (records each existing server as opened now, so its 14-day era starts at this deploy) and `0010_liberations.sql`. None of them depends on another's data; `0009` only reads `accounts`. None drops game data (`0008` only swaps an index and fills `handle_key`), so the old Worker keeps working until step 5.
+4. **Secrets and vars:**
+   - `REVENUECAT_SECRET`: `cd apps/server && npx wrangler secret put REVENUECAT_SECRET` (RevenueCat secret API key). Unset means the store is browse-only and `POST /v1/store/redeem` answers 503 `billing_not_configured`. Never set `BILLING_ALLOW_SANDBOX` on production.
+   - `GOOGLE_CLIENT_IDS`: a plain var in `apps/server/wrangler.jsonc`, not a secret (it is the public web client ID, read as `env.GOOGLE_CLIENT_IDS` in `src/handlers/google.ts`). Empty keeps Google sign-in off. Setting it with `wrangler secret put` would clash with the var of the same name, so put the ID in `wrangler.jsonc` (see `docs/google-oauth-setup.md`).
+5. **Deploy the Worker:** `pnpm --filter @revolt/server deploy:prod`. It builds the **legacy Phaser client** (`apps/client`) with `VITE_API_URL=same-origin`, applies pending migrations again (a no-op after step 3), and uploads the Worker with `apps/client/dist` as static assets. The Godot client is not in this deploy yet; its Android build is a separate APK.
+6. **Smoke test** the live URL in a browser (guest sign-in, base screen) and check `GET /v1/map` answers 200.
+
+**Legacy client:** `deploy:prod` ships `apps/client`, which the Godot client replaces. Do not delete `apps/client` or change `deploy:prod` until the Godot build is accepted on a phone and the user says yes. Until then, `deploy:prod` stays as it is.
+
+**Migration numbering:** the files must be numbered `0001`–`0010` with no repeats or gaps. `apps/server/test/migrations.test.ts` checks this in `pnpm test`. `0006_live.sql` is the number that `docs/deploy.md` and `docs/godot-migration.md` refer to, so it keeps its name. `0006_liberations.sql` was renamed to `0010_liberations.sql` before any remote apply: wrangler records applied migrations by filename, and a file that was never applied remotely can be renamed safely. If `0006_liberations` was in fact applied remotely, the rename would make wrangler try to create `liberations` again and fail; check with step 2 first.
 
 ## Redeploy
 
