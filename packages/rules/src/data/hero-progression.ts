@@ -20,7 +20,7 @@ export const SHARDS_PER_DUPLICATE = 4;
 export const HERO_DRAW_MIN_HALL = 2;
 
 /** Cost of one recruitment draw. */
-export const HERO_DRAW_COST: Resources = { food: 0, materiel: 0, funds: 200, support: 0 };
+export const HERO_DRAW_COST: Resources = { food: 0, materiel: 0, funds: 200, support: 0, water: 0, fuel: 0 };
 
 /**
  * Published odds of a draw. Weights are relative; a draw picks a rarity by weight, then a hero of

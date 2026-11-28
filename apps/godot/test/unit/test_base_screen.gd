@@ -39,16 +39,17 @@ func _view() -> BaseView:
 
 func test_a_point_on_each_building_hits_that_building_and_empty_ground_hits_nothing() -> void:
 	var view := _view()
-	for id: String in Balance.data()["buildingIds"]:
+	for id: String in CampLayout.BUILDINGS:
 		assert_eq(view.hit_building(view.building_point(id)), id, "the walls of " + id)
 	assert_eq(view.hit_building(Vector2(0, -300)), "", "above the base")
 	assert_eq(view.hit_building(Vector2(-900, 100)), "", "far to the side")
 
 func test_every_building_has_an_outline_at_every_look_and_no_two_overlap() -> void:
-	var ids: Array = Balance.data()["buildingIds"]
-	assert_eq(CampLayout.BUILDINGS.size(), ids.size())
+	var ids: Array = CampLayout.BUILDINGS
+	var all_ids: Array = Balance.data()["buildingIds"]
+	assert_eq(ids.size(), all_ids.filter(func(id: String) -> bool: return ids.has(id)).size(), "every camp building is a known building")
 	for id: String in ids:
-		assert_true(CampLayout.BUILDINGS.has(id), id)
+		assert_true(all_ids.has(id), id)
 		for look in range(1, 5):
 			assert_true(Geometry2D.is_point_in_polygon(CampLayout.point_of(id, look), CampArt.outline(id, look)), id + " point is inside")
 	for i in ids.size():

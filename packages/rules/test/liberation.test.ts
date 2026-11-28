@@ -106,7 +106,7 @@ test("production with liberations: mid-interval start/end, never before lastUpda
   {
     const e = ex("an amount already above the cap is not clamped down");
     const w = world([1, T0, null]);
-    const s = advance(base({ resources: { food: 9999, materiel: 0, funds: 0, support: 0 } }), T0 + HOUR, w);
+    const s = advance(base({ resources: { food: 9999, materiel: 0, funds: 0, support: 0, water: 0, fuel: 0 } }), T0 + HOUR, w);
     e(s.resources.food, "food kept").toBe(9999);
     e(s.resources.materiel, "materiel produced").toBeCloseTo(100 * (1 + B));
   }

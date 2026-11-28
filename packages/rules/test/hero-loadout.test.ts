@@ -164,7 +164,7 @@ describe("heroBattleModifier", () => {
 });
 
 describe("resolveBattle with hero modifiers", () => {
-  const LOOT = { food: 300, materiel: 200, funds: 100, support: 0 };
+  const LOOT = { food: 300, materiel: 200, funds: 100, support: 0, water: 0, fuel: 0 };
   const lead = snapshotHeroes(roster({ hill_commander: 10 }), { lead: "hill_commander", deputies: [] });
   const mod = heroBattleModifier(lead);
 

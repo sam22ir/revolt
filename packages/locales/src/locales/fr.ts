@@ -7,6 +7,8 @@ export const fr: LocaleShape = {
     materiel: "Armes",
     funds: "Fonds",
     support: "Soutien populaire",
+    water: "Eau",
+    fuel: "Carburant",
   },
   building: {
     hq: {
@@ -21,6 +23,8 @@ export const fr: LocaleShape = {
     watchtower: { name: "Tour de guet", desc: "Surveille les collines. Plus elle est haute, plus elle vous en dit sur l’issue d’une bataille avant la marche." },
     infirmary: { name: "Infirmerie", desc: "Remet les blessés sur pied. Un niveau plus élevé en soigne davantage à la fois." },
     academy: { name: "Académie", desc: "On y étudie les leçons que les villages vous enseignent. Une académie plus haute étudie des leçons plus profondes." },
+    well: { name: "Puits", desc: "Puise l’eau pour la troupe. Un niveau plus haut en puise plus." },
+    oil_depot: { name: "Dépôt de pétrole", desc: "Stocke et pompe le carburant des chars et des camions. Un niveau plus haut en pompe plus." },
   },
   panel: {
     level: "Niveau {{level}}",
@@ -535,6 +539,8 @@ export const fr: LocaleShape = {
         watchtower: { name: "Poste de guet", desc: "Surveille la vallée depuis les arbres. Plus il est haut, plus il vous en dit sur l’issue d’une bataille avant la marche." },
         infirmary: { name: "Clinique de campagne", desc: "Remet les blessés sur pied. Un niveau plus élevé en soigne davantage à la fois." },
         academy: { name: "École de la jungle", desc: "On y étudie les leçons que les villages vous enseignent. Une école plus haute étudie des leçons plus profondes." },
+        well: { name: "Citerne de source", desc: "Recueille l’eau pour les combattants. Un niveau plus haut en recueille plus." },
+        oil_depot: { name: "Cache de carburant", desc: "Cache le carburant des moteurs. Un niveau plus haut en garde plus." },
       },
       troop: {
         infantry: { name: "Infanterie légère", desc: "Combattants de première ligne. Ils marchent, combattent et rapportent le butin." },
@@ -586,6 +592,8 @@ export const fr: LocaleShape = {
       materiel: "Caisses",
       funds: "Argent",
       support: "Population",
+      water: "Eau",
+      fuel: "Carburant",
     },
     building: {
       hq: { name: "Bâtiment principal" },
@@ -597,6 +605,8 @@ export const fr: LocaleShape = {
       watchtower: { name: "Tour radar" },
       infirmary: { name: "Hôpital" },
       academy: { name: "Bâtiment des sciences" },
+      well: { name: "Puits d’eau" },
+      oil_depot: { name: "Puits de pétrole" },
     },
     npc: {
       patrol: { name: "Patrouille de la Légion de Cendre", desc: "Des miliciens envoyés par la Couronne de Fer pour troubler les routes. Légèrement armés, difficiles à fixer." },
@@ -676,6 +686,8 @@ export const fr: LocaleShape = {
       materiel: "Armes et outils : servent à former les troupes et à construire.",
       funds: "Paie les constructions et la formation des troupes.",
       support: "Le peuple derrière la lutte : nécessaire pour améliorer {{building}}.",
+      water: "Fait tenir la troupe : dépensée pour former des tireurs d’élite.",
+      fuel: "Fait tourner les machines : dépensé pour former des chars et faire rouler les camions.",
     },
   },
   account: {

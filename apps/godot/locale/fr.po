@@ -22,6 +22,12 @@ msgstr "Fonds"
 msgid "resource.support"
 msgstr "Soutien populaire"
 
+msgid "resource.water"
+msgstr "Eau"
+
+msgid "resource.fuel"
+msgstr "Carburant"
+
 msgid "building.hq.name"
 msgstr "Poste de commandement"
 
@@ -75,6 +81,18 @@ msgstr "Académie"
 
 msgid "building.academy.desc"
 msgstr "On y étudie les leçons que les villages vous enseignent. Une académie plus haute étudie des leçons plus profondes."
+
+msgid "building.well.name"
+msgstr "Puits"
+
+msgid "building.well.desc"
+msgstr "Puise l’eau pour la troupe. Un niveau plus haut en puise plus."
+
+msgid "building.oil_depot.name"
+msgstr "Dépôt de pétrole"
+
+msgid "building.oil_depot.desc"
+msgstr "Stocke et pompe le carburant des chars et des camions. Un niveau plus haut en pompe plus."
 
 msgid "panel.level"
 msgstr "Niveau {level}"
@@ -1645,6 +1663,18 @@ msgstr "École de la jungle"
 msgid "background.vietnam.building.academy.desc"
 msgstr "On y étudie les leçons que les villages vous enseignent. Une école plus haute étudie des leçons plus profondes."
 
+msgid "background.vietnam.building.well.name"
+msgstr "Citerne de source"
+
+msgid "background.vietnam.building.well.desc"
+msgstr "Recueille l’eau pour les combattants. Un niveau plus haut en recueille plus."
+
+msgid "background.vietnam.building.oil_depot.name"
+msgstr "Cache de carburant"
+
+msgid "background.vietnam.building.oil_depot.desc"
+msgstr "Cache le carburant des moteurs. Un niveau plus haut en garde plus."
+
 msgid "background.vietnam.troop.infantry.name"
 msgstr "Infanterie légère"
 
@@ -1810,6 +1840,12 @@ msgstr "Argent"
 msgid "modern.resource.support"
 msgstr "Population"
 
+msgid "modern.resource.water"
+msgstr "Eau"
+
+msgid "modern.resource.fuel"
+msgstr "Carburant"
+
 msgid "modern.building.hq.name"
 msgstr "Bâtiment principal"
 
@@ -1836,6 +1872,12 @@ msgstr "Hôpital"
 
 msgid "modern.building.academy.name"
 msgstr "Bâtiment des sciences"
+
+msgid "modern.building.well.name"
+msgstr "Puits d’eau"
+
+msgid "modern.building.oil_depot.name"
+msgstr "Puits de pétrole"
 
 msgid "modern.npc.patrol.name"
 msgstr "Patrouille de la Légion de Cendre"
@@ -2034,6 +2076,12 @@ msgstr "Paie les constructions et la formation des troupes."
 
 msgid "resourceSheet.use.support"
 msgstr "Le peuple derrière la lutte : nécessaire pour améliorer {building}."
+
+msgid "resourceSheet.use.water"
+msgstr "Fait tenir la troupe : dépensée pour former des tireurs d’élite."
+
+msgid "resourceSheet.use.fuel"
+msgstr "Fait tourner les machines : dépensé pour former des chars et faire rouler les camions."
 
 msgid "account.button"
 msgstr "Compte"

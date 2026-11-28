@@ -12,7 +12,9 @@
         "food": 500,
         "materiel": 500,
         "funds": 500,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "busy": false,
       "expected": {
@@ -26,7 +28,9 @@
             "food": 0,
             "materiel": 0,
             "funds": 0,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationMs": 0
         },
@@ -45,7 +49,9 @@
         "food": 5000,
         "materiel": 5000,
         "funds": 5000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "busy": false,
       "expected": {
@@ -59,7 +65,9 @@
             "food": 64,
             "materiel": 32,
             "funds": 16,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationMs": 24000
         },
@@ -78,7 +86,9 @@
         "food": 5000,
         "materiel": 5000,
         "funds": 5000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "busy": false,
       "expected": {
@@ -92,7 +102,9 @@
             "food": 120,
             "materiel": 60,
             "funds": 30,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationMs": 45000
         },
@@ -111,7 +123,9 @@
         "food": 5000,
         "materiel": 5000,
         "funds": 5000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "busy": false,
       "expected": {
@@ -125,7 +139,9 @@
             "food": 416,
             "materiel": 208,
             "funds": 104,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationMs": 156000
         },
@@ -144,7 +160,9 @@
         "food": 97.6,
         "materiel": 41.2,
         "funds": 13.9,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "busy": false,
       "expected": {
@@ -158,7 +176,9 @@
             "food": 48,
             "materiel": 24,
             "funds": 12,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationMs": 18000
         },
@@ -177,7 +197,9 @@
         "food": 3,
         "materiel": 1,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "busy": false,
       "expected": {
@@ -191,7 +213,9 @@
             "food": 0,
             "materiel": 0,
             "funds": 0,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationMs": 0
         },
@@ -210,7 +234,9 @@
         "food": 5000,
         "materiel": 5000,
         "funds": 5000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "busy": true,
       "expected": {
@@ -224,7 +250,9 @@
             "food": 40,
             "materiel": 20,
             "funds": 10,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationMs": 15000
         },

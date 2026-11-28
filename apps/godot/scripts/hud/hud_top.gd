@@ -9,6 +9,8 @@ signal chip_pressed
 signal resource_pressed(id: String)
 
 var cells := {}
+## The second row of the modern era (water, fuel).
+var modern_row := HBoxContainer.new()
 var chip := PlayerChip.new()
 var pill := QueuePill.new()
 var marches := MarchesStrip.new()
@@ -36,11 +38,17 @@ func _init() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", roundi(HudTheme.px(5)))
 	rows.add_child(row)
+	# Water and fuel are the modern era's: they get a second row of their own, shown only then, so the first era's bar and the
+	# width of its cells are untouched.
+	modern_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	modern_row.add_theme_constant_override("separation", roundi(HudTheme.px(5)))
+	modern_row.visible = false
 	for id: String in Balance.data()["resourceIds"]:
 		var cell := ResourceCell.new(id)
 		cell.pressed.connect(func() -> void: resource_pressed.emit(id))
-		row.add_child(cell)
+		(row if HudTop.shown_in_era(id, "") else modern_row).add_child(cell)
 		cells[id] = cell
+	rows.add_child(modern_row)
 	var strip := HBoxContainer.new()
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	strip.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
@@ -58,9 +66,14 @@ func _share_row() -> void:
 	marches.set_compact(pill.visible)
 	pill.set_compact(marches.visible)
 
+## Whether the top bar shows resource `id` in era `era`: the modern ones only from the modern era on.
+static func shown_in_era(id: String, era: String) -> bool:
+	return era == "modern" or not ["water", "fuel"].has(id)
+
 ## Fills the cells from the chips (HudModel.chips): the amounts accrued to now and how full each store is.
 func set_resources(chips: Array) -> void:
 	var lang := Fmt.lang()
+	modern_row.visible = Loc.era_id == "modern"
 	for c: Dictionary in chips:
 		cells[String(c["id"])].set_values(Fmt.amount(lang, c["amount"]), c["state"], float(c["fraction"]))
 

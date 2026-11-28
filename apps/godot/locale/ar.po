@@ -22,6 +22,12 @@ msgstr "الأموال"
 msgid "resource.support"
 msgstr "الدعم الشعبي"
 
+msgid "resource.water"
+msgstr "الماء"
+
+msgid "resource.fuel"
+msgstr "الوقود"
+
 msgid "building.hq.name"
 msgstr "مركز القيادة"
 
@@ -75,6 +81,18 @@ msgstr "الأكاديمية"
 
 msgid "building.academy.desc"
 msgstr "هنا تُدرَس الدروس التي تعلّمك إياها القرى. كلما ارتفع مستواها أمكنها دراسة دروس أعمق."
+
+msgid "building.well.name"
+msgstr "البئر"
+
+msgid "building.well.desc"
+msgstr "يستخرج الماء للجنود. كلما ارتفع مستواه استخرج أكثر."
+
+msgid "building.oil_depot.name"
+msgstr "مستودع النفط"
+
+msgid "building.oil_depot.desc"
+msgstr "يخزّن الوقود ويضخه للدبابات والشاحنات. كلما ارتفع مستواه ضخّ أكثر."
 
 msgid "panel.level"
 msgstr "المستوى {level}"
@@ -1645,6 +1663,18 @@ msgstr "مدرسة الغابة"
 msgid "background.vietnam.building.academy.desc"
 msgstr "هنا تُدرَس الدروس التي تعلّمك إياها القرى. كلما ارتفع مستواها أمكنها دراسة دروس أعمق."
 
+msgid "background.vietnam.building.well.name"
+msgstr "صهريج العين"
+
+msgid "background.vietnam.building.well.desc"
+msgstr "يجمع الماء للمقاتلين. كلما ارتفع مستواه جمع أكثر."
+
+msgid "background.vietnam.building.oil_depot.name"
+msgstr "مخبأ الوقود"
+
+msgid "background.vietnam.building.oil_depot.desc"
+msgstr "يخفي الوقود للمحركات. كلما ارتفع مستواه حفظ أكثر."
+
 msgid "background.vietnam.troop.infantry.name"
 msgstr "المشاة الخفيفة"
 
@@ -1810,6 +1840,12 @@ msgstr "المال"
 msgid "modern.resource.support"
 msgstr "السكان"
 
+msgid "modern.resource.water"
+msgstr "الماء"
+
+msgid "modern.resource.fuel"
+msgstr "الوقود"
+
 msgid "modern.building.hq.name"
 msgstr "المبنى الرئيسي"
 
@@ -1836,6 +1872,12 @@ msgstr "المستشفى"
 
 msgid "modern.building.academy.name"
 msgstr "مبنى العلوم"
+
+msgid "modern.building.well.name"
+msgstr "بئر الماء"
+
+msgid "modern.building.oil_depot.name"
+msgstr "بئر النفط"
 
 msgid "modern.npc.patrol.name"
 msgstr "دورية فيلق الرماد"
@@ -2034,6 +2076,12 @@ msgstr "تدفع تكاليف البناء وتدريب القوات."
 
 msgid "resourceSheet.use.support"
 msgstr "الشعب خلف النضال: ضروري لرفع مستوى {building}."
+
+msgid "resourceSheet.use.water"
+msgstr "يبقي الجنود على قيد الحياة: يُنفق على تدريب القناصة."
+
+msgid "resourceSheet.use.fuel"
+msgstr "يشغّل الآليات: يُنفق على تدريب الدبابات وتسيير الشاحنات."
 
 msgid "account.button"
 msgstr "الحساب"

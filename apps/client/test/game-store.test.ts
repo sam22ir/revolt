@@ -81,7 +81,7 @@ const fakeApi = (serverState: BaseState, validTokens = new Set(["tok-1"])) => {
 };
 
 RA.push(["first launch creates a guest, imports the M1 save once and removes it", async () => {
-  const m1 = { ...createBaseState(T0), levels: { hq: 2, farm: 1, armory: 1, treasury: 1, barracks: 1, hero_hall: 1, watchtower: 1, infirmary: 1, academy: 1 } };
+  const m1 = { ...createBaseState(T0), levels: { hq: 2, farm: 1, armory: 1, treasury: 1, barracks: 1, hero_hall: 1, watchtower: 1, infirmary: 1, academy: 1, well: 1, oil_depot: 1 } };
   const storage = memoryStorage({ [SAVE_KEY]: serializeSave(m1) });
   const f = fakeApi(createBaseState(T0));
   await connectGameStore({ api: f.api, storage, clock: () => T0 });
@@ -91,7 +91,7 @@ RA.push(["first launch creates a guest, imports the M1 save once and removes it"
 }]);
 
 RA.push(["with a session, the server's base is used and a local save is ignored", async () => {
-  const forged = { ...createBaseState(T0), resources: { food: 1e9, materiel: 1e9, funds: 1e9, support: 1e9 } };
+  const forged = { ...createBaseState(T0), resources: { food: 1e9, materiel: 1e9, funds: 1e9, support: 1e9, water: 1e9, fuel: 1e9 } };
   const storage = memoryStorage({ [SESSION_KEY]: "tok-1", [SAVE_KEY]: serializeSave(forged) });
   const f = fakeApi(createBaseState(T0));
   const store = await connectGameStore({ api: f.api, storage, clock: () => T0 });

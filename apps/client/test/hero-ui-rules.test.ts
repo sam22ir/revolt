@@ -10,7 +10,7 @@ import { objectiveText } from "../src/ui/story-panel.ts";
 const T0 = Date.UTC(2026, 9, 1);
 
 const withHeroes = (s: BaseState, owned: BaseState["heroes"]["owned"]): BaseState => ({ ...s, heroes: { ...s.heroes, owned } });
-const rich = (): BaseState => ({ ...createBaseState(T0), resources: { food: 900, materiel: 900, funds: 900, support: 200 }, levels: { ...createBaseState(T0).levels, hero_hall: 2 } });
+const rich = (): BaseState => ({ ...createBaseState(T0), resources: { food: 900, materiel: 900, funds: 900, support: 200, water: 0, fuel: 0 }, levels: { ...createBaseState(T0).levels, hero_hall: 2 } });
 
 describe("hero cards: which buttons are on", () => {
   test("the recruit draw needs the hall level and the funds; the reason says which", () => {

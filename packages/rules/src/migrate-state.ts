@@ -21,6 +21,24 @@ const migrateMarch = (march: unknown): unknown => {
   return { ...m, outcome };
 };
 
+const isNum = (v: unknown): boolean => typeof v === "number";
+
+/**
+ * Resource records saved before water and fuel existed have only the first four ids: they get 0 of each new one, wherever they
+ * sit in the state (stock, loot, aid costs), so older saves keep loading.
+ */
+export const fillResources = (v: unknown): unknown => {
+  if (Array.isArray(v)) return v.map(fillResources);
+  if (!isRecord(v)) return v;
+  const out: Record<string, unknown> = {};
+  for (const [k, x] of Object.entries(v)) out[k] = fillResources(x);
+  if (isNum(out.food) && isNum(out.materiel) && isNum(out.funds) && isNum(out.support)) {
+    if (out.water === undefined) out.water = 0;
+    if (out.fuel === undefined) out.fuel = 0;
+  }
+  return out;
+};
+
 /**
  * Brings a stored or saved base from an older shape up to the current one, filling only
  * what is missing: M2-era bases have no barracks, troops, training, marches or hero hall; bases before the watchtower and
@@ -30,7 +48,7 @@ const migrateMarch = (march: unknown): unknown => {
  */
 export const migrateBaseState = (v: unknown): unknown => {
   if (!isRecord(v) || !isRecord(v.levels)) return v;
-  return {
+  return fillResources({
     ...v,
     levels: {
       ...v.levels,
@@ -39,6 +57,8 @@ export const migrateBaseState = (v: unknown): unknown => {
       watchtower: v.levels.watchtower ?? START_LEVELS.watchtower,
       infirmary: v.levels.infirmary ?? START_LEVELS.infirmary,
       academy: v.levels.academy ?? START_LEVELS.academy,
+      well: v.levels.well ?? START_LEVELS.well,
+      oil_depot: v.levels.oil_depot ?? START_LEVELS.oil_depot,
     },
     heroes: v.heroes ?? EMPTY_HERO_ROSTER,
     story: v.story ?? START_STORY,
@@ -51,5 +71,5 @@ export const migrateBaseState = (v: unknown): unknown => {
     lessonsTaught: v.lessonsTaught ?? [],
     lessons: v.lessons ?? [],
     study: v.study === undefined ? null : v.study,
-  };
+  });
 };

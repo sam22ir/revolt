@@ -25,6 +25,8 @@ const c = (food: number, materiel: number, funds: number, support = 0): Resource
   materiel,
   funds,
   support,
+  water: 0,
+  fuel: 0,
 });
 
 const FREE = c(0, 0, 0);
@@ -169,6 +171,37 @@ export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = {
       { cost: c(5100, 5100, 8000), durationSec: 19800, ratePerHour: 0 },
       { cost: c(8500, 8500, 13300), durationSec: 34200, ratePerHour: 0 },
       { cost: c(14000, 14000, 22000), durationSec: 64800, ratePerHour: 0 },
+    ],
+  },
+  // The modern era's two producers (water and fuel). Level 1 is free; both exist from the start but only the modern era builds on them.
+  well: {
+    produces: "water",
+    levels: [
+      { cost: FREE, durationSec: 0, ratePerHour: 80 },
+      { cost: c(80, 60, 100), durationSec: 30, ratePerHour: 120 },
+      { cost: c(170, 130, 210), durationSec: 120, ratePerHour: 175 },
+      { cost: c(340, 260, 420), durationSec: 600, ratePerHour: 245 },
+      { cost: c(680, 520, 840), durationSec: 1800, ratePerHour: 330 },
+      { cost: c(1250, 1000, 1500), durationSec: 3600, ratePerHour: 440 },
+      { cost: c(2200, 1750, 2600), durationSec: 7200, ratePerHour: 580 },
+      { cost: c(3800, 3050, 4500), durationSec: 14400, ratePerHour: 750 },
+      { cost: c(6500, 5200, 7600), durationSec: 28800, ratePerHour: 960 },
+      { cost: c(10800, 8700, 12600), durationSec: 57600, ratePerHour: 1200 },
+    ],
+  },
+  oil_depot: {
+    produces: "fuel",
+    levels: [
+      { cost: FREE, durationSec: 0, ratePerHour: 60 },
+      { cost: c(90, 80, 110), durationSec: 30, ratePerHour: 90 },
+      { cost: c(190, 170, 230), durationSec: 120, ratePerHour: 130 },
+      { cost: c(380, 340, 460), durationSec: 600, ratePerHour: 185 },
+      { cost: c(760, 680, 920), durationSec: 1800, ratePerHour: 250 },
+      { cost: c(1400, 1250, 1700), durationSec: 3600, ratePerHour: 330 },
+      { cost: c(2450, 2200, 3000), durationSec: 7200, ratePerHour: 440 },
+      { cost: c(4250, 3800, 5200), durationSec: 14400, ratePerHour: 570 },
+      { cost: c(7300, 6500, 8800), durationSec: 28800, ratePerHour: 730 },
+      { cost: c(12000, 10800, 14500), durationSec: 57600, ratePerHour: 920 },
     ],
   },
 };

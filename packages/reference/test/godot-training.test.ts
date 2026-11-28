@@ -56,7 +56,7 @@ const buildChecks = (): unknown[] => {
       for (const count of counts(max)) {
         const cost = trainingQuote(troop, Number.isInteger(count) && count > 0 ? count : 1).cost;
         // A rich state with a busy barracks shows the busy reason, a rich free one shows the count reason or nothing.
-        const rich = { food: 1e9, materiel: 1e9, funds: 1e9, support: 1e9 };
+        const rich = { food: 1e9, materiel: 1e9, funds: 1e9, support: 1e9, water: 1e9, fuel: 1e9 };
         rows.push({ barracks, busy: true, troop, count, scenario: "rich", resources: rich, reason: reasonOf(barracks, true, troop, count, rich) });
         for (const s of scenarios(cost)) {
           rows.push({ barracks, busy: false, troop, count, scenario: s.name, resources: s.resources, reason: reasonOf(barracks, false, troop, count, s.resources) });

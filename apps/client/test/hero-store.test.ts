@@ -26,7 +26,7 @@ const memoryStorage = (): Storage => {
 /** A base whose hall is built up and that can pay for a draw. */
 const stocked = (): BaseState => {
   const s = createBaseState(T0);
-  return { ...s, levels: { ...s.levels, hero_hall: 3 }, resources: { food: 900, materiel: 900, funds: 900, support: 100 } };
+  return { ...s, levels: { ...s.levels, hero_hall: 3 }, resources: { food: 900, materiel: 900, funds: 900, support: 100, water: 0, fuel: 0 } };
 };
 
 /** An owned hero with shards, ready to level. */

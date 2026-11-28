@@ -4,7 +4,7 @@ import { addTroops, fightNpc, NPC_LEVELS, resolveBattle, seededRng, TROOPS, ZERO
 import { ex } from "./helpers.ts";
 
 const t = (infantry: number): Troops => ({ ...ZERO_TROOPS, infantry });
-const LOOT = { food: 300, materiel: 200, funds: 100, support: 0 };
+const LOOT = { food: 300, materiel: 200, funds: 100, support: 0, water: 0, fuel: 0 };
 
 test("seededRng: same seed same sequence, fixed known values", () => {
   {

@@ -104,7 +104,7 @@ func test_forecast_lines_follow_what_the_tower_shows() -> void:
 
 func test_a_forecast_needs_someone_sent() -> void:
 	assert_null(ForecastModel.request(2, {"infantry": 0}, null))
-	assert_eq(ForecastModel.request(2, {"infantry": 5, "scouts": -3}, {"lead": "hill_commander", "deputies": []}), {"level": 2, "troops": {"infantry": 5}, "heroes": {"lead": "hill_commander", "deputies": []}})
+	assert_eq(ForecastModel.request(2, {"infantry": 5, "scouts": -3}, {"lead": "hill_commander", "deputies": []}), {"level": 2, "troops": {"infantry": 5, "sniper": 0, "tank": 0}, "heroes": {"lead": "hill_commander", "deputies": []}})
 
 func test_the_session_asks_the_server_and_drops_a_bad_answer() -> void:
 	var api := FakeApi.new()

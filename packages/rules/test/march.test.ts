@@ -44,7 +44,7 @@ const win = (m: Omit<MarchState, "outcome">): MarchOutcome => ({
   survivors: t(m.troops.infantry - 2),
   wounded: t(2),
   lost: ZERO_TROOPS,
-  loot: { food: 300, materiel: 0, funds: 0, support: 0 },
+  loot: { food: 300, materiel: 0, funds: 0, support: 0, water: 0, fuel: 0 },
 });
 
 test("travel: slowest unit's speed, distance over speed, planMarch", () => {
@@ -105,7 +105,7 @@ test("march return: settle once, exact returnAt, loot cap, rescue, clock backwar
   {
     const e = ex("settleMarch records the outcome once; later calls change nothing");
     e(settled.changed, "first settle").toBe(true);
-    e(settleMarch(settled.state, m.id, { ...win(m), loot: { food: 9999, materiel: 0, funds: 0, support: 0 } }), "second settle").toEqual({
+    e(settleMarch(settled.state, m.id, { ...win(m), loot: { food: 9999, materiel: 0, funds: 0, support: 0, water: 0, fuel: 0 } }), "second settle").toEqual({
       state: settled.state,
       changed: false,
     });
@@ -128,9 +128,9 @@ test("march return: settle once, exact returnAt, loot cap, rescue, clock backwar
   {
     const e = ex("loot never pushes storage past the cap, and never lowers an amount above it");
     const cap = storageCap(2).food;
-    const full = settleMarch(sent(base({ resources: { food: cap - 100, materiel: 0, funds: 0, support: 0 } }), m), m.id, win(m)).state;
+    const full = settleMarch(sent(base({ resources: { food: cap - 100, materiel: 0, funds: 0, support: 0, water: 0, fuel: 0 } }), m), m.id, win(m)).state;
     e(advance(full, m.returnAt, NO_WORLD).resources.food, "near cap").toBe(cap);
-    const over = settleMarch(sent(base({ resources: { food: cap + 500, materiel: 0, funds: 0, support: 0 } }), m), m.id, win(m)).state;
+    const over = settleMarch(sent(base({ resources: { food: cap + 500, materiel: 0, funds: 0, support: 0, water: 0, fuel: 0 } }), m), m.id, win(m)).state;
     e(advance(over, m.returnAt, NO_WORLD).resources.food, "above cap").toBe(cap + 500);
   }
 
@@ -168,7 +168,7 @@ test("march return: settle once, exact returnAt, loot cap, rescue, clock backwar
     const cap1 = storageCap(1).food;
     const s0: BaseState = {
       ...createBaseState(T0),
-      resources: { food: cap1, materiel: 0, funds: 0, support: 0 },
+      resources: { food: cap1, materiel: 0, funds: 0, support: 0, water: 0, fuel: 0 },
       queue: { building: "hq", toLevel: 2, startedAt: T0, endsAt: T0 + MIN },
     };
     const s = settleMarch(sent(s0, m), m.id, win(m)).state;

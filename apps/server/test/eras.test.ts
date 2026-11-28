@@ -54,3 +54,13 @@ test("snipers and tanks can only be trained once the server is in the modern era
   server.now = T0 + ERA_TRANSITION_MS;
   expect(await train("sniper")).not.toMatchObject({ reason: "not_in_era" });
 });
+
+test("the well and the oil depot can only be upgraded once the server is in the modern era", async () => {
+  server.now = T0;
+  const g = await newGuest(server);
+  const upgrade = async (building: string) => body(await intent(server, g.token, { type: "upgrade", building }));
+  expect(await upgrade("well")).toMatchObject({ ok: false, reason: "not_in_era" });
+  expect(await upgrade("oil_depot")).toMatchObject({ ok: false, reason: "not_in_era" });
+  server.now = T0 + ERA_TRANSITION_MS;
+  expect(await upgrade("well")).not.toMatchObject({ reason: "not_in_era" });
+});

@@ -138,7 +138,7 @@ describe("beginner quests", () => {
       outcome: null,
     };
     expect(goalProgress(goal, { ...home, marches: [march] }, out)).toBe(18);
-    const back = { ...march, outcome: { result: "victory" as const, survivors: { ...ZERO_TROOPS, infantry: 6 }, wounded: march.troops, lost: march.troops, loot: { food: 0, materiel: 0, funds: 0, support: 0 } } };
+    const back = { ...march, outcome: { result: "victory" as const, survivors: { ...ZERO_TROOPS, infantry: 6 }, wounded: march.troops, lost: march.troops, loot: { food: 0, materiel: 0, funds: 0, support: 0, water: 0, fuel: 0 } } };
     expect(goalProgress(goal, { ...home, marches: [back] }, out)).toBe(14);
   });
 

@@ -32,7 +32,7 @@ export const REPORT: BattleReport = {
   defenders: { ...ZERO_TROOPS, infantry: 7 },
   defendersKilled: { ...ZERO_TROOPS, infantry: 7 },
   rounds: 2,
-  loot: { food: 50, materiel: 0, funds: 0, support: 0 },
+  loot: { food: 50, materiel: 0, funds: 0, support: 0, water: 0, fuel: 0 },
   seed: 9,
 };
 

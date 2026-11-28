@@ -32,11 +32,11 @@ describe("planning a batch", () => {
   });
 
   test("takes only what the resources pay for", () => {
-    const poor = hurt(base({ resources: { food: 20, materiel: 20, funds: 20, support: 0 } }), troops(10));
+    const poor = hurt(base({ resources: { food: 20, materiel: 20, funds: 20, support: 0, water: 0, fuel: 0 } }), troops(10));
     const per = healingQuote(troops(1)).cost;
     const n = Math.min(...(["food", "materiel", "funds"] as const).map((r) => Math.floor(20 / per[r])));
     expect(planHealing(poor)).toEqual(troops(n));
-    expect(checkHealing(hurt(base({ resources: { food: 0, materiel: 0, funds: 0, support: 0 } }), troops(10)))).toBe("insufficient");
+    expect(checkHealing(hurt(base({ resources: { food: 0, materiel: 0, funds: 0, support: 0, water: 0, fuel: 0 } }), troops(10)))).toBe("insufficient");
   });
 
   test("healing costs a share of training, never nothing, and takes a share of its time", () => {
@@ -44,7 +44,7 @@ describe("planning a batch", () => {
     expect(q.cost.food).toBeGreaterThan(0);
     expect(q.cost.food).toBeLessThan(TROOPS.infantry.cost.food);
     expect(q.durationMs).toBeLessThan(TROOPS.infantry.trainSecPerUnit * 1000);
-    expect(healingQuote(troops(0))).toEqual({ cost: { food: 0, materiel: 0, funds: 0, support: 0 }, durationMs: 0 });
+    expect(healingQuote(troops(0))).toEqual({ cost: { food: 0, materiel: 0, funds: 0, support: 0, water: 0, fuel: 0 }, durationMs: 0 });
   });
 });
 

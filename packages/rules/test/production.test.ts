@@ -8,6 +8,8 @@ test("production: rates, linear accrual, cap, and clock edge cases", () => {
     materiel: 100,
     funds: 110,
     support: 20,
+    water: 80,
+    fuel: 60,
   });
 
   {
@@ -32,7 +34,7 @@ test("production: rates, linear accrual, cap, and clock edge cases", () => {
 
   {
     const e = ex("an amount already above the cap is not clamped down");
-    const s = advance(base({ resources: { food: 9999, materiel: 0, funds: 0, support: 0 } }), T0 + HOUR, NO_WORLD);
+    const s = advance(base({ resources: { food: 9999, materiel: 0, funds: 0, support: 0, water: 0, fuel: 0 } }), T0 + HOUR, NO_WORLD);
     e(s.resources.food, "food kept").toBe(9999);
     e(s.resources.materiel, "materiel produced").toBeCloseTo(100);
   }
