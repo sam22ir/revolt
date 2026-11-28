@@ -57,7 +57,7 @@ func test_donating_stops_once_the_donation_is_met_or_the_build_is_done() -> void
 	assert_false(AllianceBuildingsModel.can_donate(_build("training_camp", {}, "done")))
 
 func test_workers_wanted_and_the_most_a_member_may_send() -> void:
-	var full := AllianceBuildingsModel.def_of("field_hospital")["donation"]
+	var full: Dictionary = AllianceBuildingsModel.def_of("field_hospital")["donation"]
 	var b := _build("field_hospital", full, "building", 10, 5)
 	assert_eq(AllianceBuildingsModel.workers_wanted(b), 25)
 	assert_true(AllianceBuildingsModel.can_send_workers(b))
