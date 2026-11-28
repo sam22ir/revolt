@@ -32,11 +32,18 @@ static func carry(troops: Dictionary) -> int:
 		total += int(troops.get(id, 0)) * int(_troops()[id]["carry"])
 	return total
 
+## The fuel a march burns on leaving (`marchFuelCost`): vehicles only.
+static func fuel_cost(troops: Dictionary) -> int:
+	var total := 0
+	for id: String in Balance.data()["troopIds"]:
+		total += int(troops.get(id, 0)) * int(_troops()[id]["fuelPerMarch"])
+	return total
+
 ## Heroes out on a march right now (the same rule as the Heroes screen).
 static func busy_ids(state: Dictionary) -> Dictionary:
 	return HeroesModel.busy_ids(state.get("marches", []))
 
-## "" when the march may go, else the reason in the rules' order (`checkMarch`): no_troops, not_enough_troops, too_many_marches, then the
+## "" when the march may go, else the reason in the rules' order (`checkMarch`): no_troops, not_enough_troops, too_many_marches, not_enough_fuel, then the
 ## loadout's (`checkLoadout`): too_many_deputies, duplicate_hero, not_owned, hero_busy. `loadout` is {lead, deputies} or null.
 static func check(state: Dictionary, troops: Dictionary, loadout: Variant) -> String:
 	var any_combat := false
@@ -51,6 +58,8 @@ static func check(state: Dictionary, troops: Dictionary, loadout: Variant) -> St
 			return "not_enough_troops"
 	if (state.get("marches", []) as Array).size() >= int(Balance.data()["map"]["maxMarches"]):
 		return "too_many_marches"
+	if int(state.get("resources", {}).get("fuel", 0)) < fuel_cost(troops):
+		return "not_enough_fuel"
 	if loadout == null:
 		return ""
 	var deputies: Array = loadout["deputies"]

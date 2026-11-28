@@ -13,6 +13,8 @@ export interface TroopDef {
   readonly speed: number;
   /** Resources one surviving unit carries home. */
   readonly carry: number;
+  /** Fuel burnt when one unit leaves on a march (vehicles only; the fuel is spent at departure and not given back). */
+  readonly fuelPerMarch: number;
   /** The type this one deals bonus damage to (the counter triangle), or null. */
   readonly counters: TroopId | null;
 }
@@ -22,12 +24,12 @@ const c = (food: number, materiel: number, funds: number): Resources => ({ food,
 // Placeholder balance: round numbers, to be tuned. Infantry carry the loot themselves (no porters in this era).
 export const TROOPS: Readonly<Record<TroopId, TroopDef>> = {
   // The counter triangle (era plan): snipers beat infantry, tanks beat snipers, infantry beat tanks.
-  infantry: { tier: 1, cost: c(20, 10, 5), trainSecPerUnit: 6, attack: 10, hp: 30, speed: 2, carry: 20, counters: "tank" },
+  infantry: { tier: 1, cost: c(20, 10, 5), trainSecPerUnit: 6, attack: 10, hp: 30, speed: 2, carry: 20, fuelPerMarch: 0, counters: "tank" },
   // Modern era. Snipers hit hard from cover but are fragile; tanks are slow to build, tough and carry nothing (trucks will carry).
-  sniper: { tier: 1, cost: { ...c(25, 20, 15), water: 10 }, trainSecPerUnit: 9, attack: 16, hp: 20, speed: 2, carry: 10, counters: "infantry" },
+  sniper: { tier: 1, cost: { ...c(25, 20, 15), water: 10 }, trainSecPerUnit: 9, attack: 16, hp: 20, speed: 2, carry: 10, fuelPerMarch: 0, counters: "infantry" },
   // External transport truck (logistics): no attack, carries a lot, costs fuel. It rides with a march and takes hits like the rest.
-  truck: { tier: 1, cost: { ...c(30, 60, 20), fuel: 15 }, trainSecPerUnit: 20, attack: 0, hp: 40, speed: 3, carry: 100, counters: null },
-  tank: { tier: 1, cost: { ...c(40, 70, 40), fuel: 25 }, trainSecPerUnit: 24, attack: 22, hp: 90, speed: 3, carry: 0, counters: "sniper" },
+  truck: { tier: 1, cost: { ...c(30, 60, 20), fuel: 15 }, trainSecPerUnit: 20, attack: 0, hp: 40, speed: 3, carry: 100, fuelPerMarch: 1, counters: null },
+  tank: { tier: 1, cost: { ...c(40, 70, 40), fuel: 25 }, trainSecPerUnit: 24, attack: 22, hp: 90, speed: 3, carry: 0, fuelPerMarch: 2, counters: "sniper" },
 };
 
 /** Damage multiplier against the countered type (see the triangle above). */

@@ -73,6 +73,7 @@ export const ar: LocaleShape = {
     no_troops: "أرسل وحدة قتالية واحدة على الأقل",
     not_enough_troops: "عدد المقاتلين في القاعدة غير كافٍ",
     too_many_marches: "جميع خانات الحملات مشغولة",
+    not_enough_fuel: "الوقود غير كافٍ للمركبات",
     no_such_site: "هذا الموقع لم يعد موجودًا",
     site_taken: "حملة أخرى تحصد هذا الموقع",
     not_at_site: "الحملة لم تصل إلى الموقع بعد",
