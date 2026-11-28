@@ -33,6 +33,8 @@ import { HEROES_BY_BACKGROUND } from "../hero-id.ts";
 import { MAX_DEPUTIES } from "../hero-loadout.ts";
 import { ALLIANCE_RANKS, canPerform } from "../alliance.ts";
 import { RALLY_GATHER_OPTIONS_MS, RALLY_SPEED } from "../data/alliance.ts";
+import { ALLIANCE_BUILDINGS, ALLIANCE_LEVELS, ALLIANCE_WORKER_TROOP } from "../data/alliance-buildings.ts";
+import { ALLIANCE_BUILDING_IDS } from "../alliance-building-id.ts";
 import { DEFAULT_BACKGROUND } from "../background.ts";
 import { SITE_KINDS, SITE_LEVELS, SITE_MAX_HARVEST_MS, SITE_RATE_PER_HOUR, SITE_RESOURCE } from "../data/sites.ts";
 import { BASE_EDGE_MARGIN, BASE_MOUNTAIN_CLEARANCE, MAP_SIZE, MARCH_RESCUE_GRACE_MS, MAX_MARCHES, NPC_COUNT_BY_LEVEL, PLACEMENT_SPACING, REGION_CELL } from "../data/map.ts";
@@ -97,6 +99,10 @@ export const buildGodotBalance = (): unknown => ({
   },
   hqRanks: ALLIANCE_RANKS.filter((r) => canPerform(r, "set_hq")),
   rally: { gatherOptionsMs: [...RALLY_GATHER_OPTIONS_MS], speed: RALLY_SPEED, startRanks: ALLIANCE_RANKS.filter((r) => canPerform(r, "start_rally")) },
+  allianceBuildingIds: [...ALLIANCE_BUILDING_IDS],
+  allianceBuildings: ALLIANCE_BUILDINGS,
+  allianceLevels: ALLIANCE_LEVELS,
+  allianceWorkerTroop: ALLIANCE_WORKER_TROOP,
   npcLevels: NPC_LEVELS,
   npcRespawnMs: NPC_RESPAWN_MS,
   map: {

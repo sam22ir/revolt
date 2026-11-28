@@ -1189,6 +1189,9 @@ msgstr "Aide"
 msgid "alliance.tab.rallies"
 msgstr "Ralliements"
 
+msgid "alliance.tab.buildings"
+msgstr "Bâtiments"
+
 msgid "alliance.rank.leader"
 msgstr "Chef"
 
@@ -1254,6 +1257,138 @@ msgstr "Confirmer"
 
 msgid "alliance.confirmNo"
 msgstr "Annuler"
+
+msgid "alliance.buildings.title"
+msgstr "Bâtiments"
+
+msgid "alliance.buildings.empty"
+msgstr "Aucun bâtiment d'alliance pour l'instant. Le chef peut en lancer un sur le territoire."
+
+msgid "alliance.buildings.noHq"
+msgstr "Placez d'abord le QG de l'alliance. Les bâtiments se dressent sur son territoire."
+
+msgid "alliance.buildings.build"
+msgstr "Lancer un bâtiment"
+
+msgid "alliance.buildings.buildTitle"
+msgstr "Lancer un bâtiment"
+
+msgid "alliance.buildings.buildHint"
+msgstr "L'emplacement doit être libre et toucher le territoire de l'alliance."
+
+msgid "alliance.buildings.nothingLeft"
+msgstr "Rien d'autre ne peut être construit à cette époque."
+
+msgid "alliance.buildings.spotX"
+msgstr "Colonne"
+
+msgid "alliance.buildings.spotY"
+msgstr "Ligne"
+
+msgid "alliance.buildings.start"
+msgstr "Lancer la construction"
+
+msgid "alliance.buildings.status.building"
+msgstr "En construction"
+
+msgid "alliance.buildings.status.done"
+msgstr "Terminé"
+
+msgid "alliance.buildings.status.inactive"
+msgstr "Coupé du QG"
+
+msgid "alliance.buildings.progressDonation"
+msgstr "Dons : {count} sur {max}"
+
+msgid "alliance.buildings.progressWorkers"
+msgstr "Ouvriers : {count} sur {max}"
+
+msgid "alliance.buildings.onTheWay"
+msgstr "{count} en route"
+
+msgid "alliance.buildings.donate"
+msgstr "Donner"
+
+msgid "alliance.buildings.donateTitle"
+msgstr "Donner pour {name}"
+
+msgid "alliance.buildings.donateHint"
+msgstr "Votre don est limité à ce qui manque au chantier et à ce que vous possédez."
+
+msgid "alliance.buildings.donateLine"
+msgstr "{resource} : {given} sur {need} (vous avez {held})"
+
+msgid "alliance.buildings.give"
+msgstr "Donner"
+
+msgid "alliance.buildings.donationDone"
+msgstr "Les dons sont complets."
+
+msgid "alliance.buildings.sendWorkers"
+msgstr "Envoyer des ouvriers"
+
+msgid "alliance.buildings.sendTitle"
+msgstr "Envoyer des ouvriers à {name}"
+
+msgid "alliance.buildings.sendHint"
+msgstr "Les ouvriers sont des {troop}. Ils restent sur place jusqu'à la fin des travaux, puis rentrent."
+
+msgid "alliance.buildings.sendCount"
+msgstr "Ouvriers à envoyer"
+
+msgid "alliance.buildings.send"
+msgstr "Envoyer"
+
+msgid "alliance.buildings.workersNeeded"
+msgstr "Il manque encore {count} ouvriers."
+
+msgid "alliance.buildings.noWorkersNeeded"
+msgstr "Plus aucun ouvrier n'est nécessaire."
+
+msgid "alliance.buildings.noTroops"
+msgstr "Aucun {troop} à la base."
+
+msgid "alliance.buildings.close"
+msgstr "Fermer"
+
+msgid "alliance.buildings.done"
+msgstr "Terminé"
+
+msgid "alliance.buildingDef.field_hospital.name"
+msgstr "Hôpital de campagne"
+
+msgid "alliance.buildingDef.field_hospital.effect"
+msgstr "Soigne {percent} % de blessés en plus après chaque bataille."
+
+msgid "alliance.buildingDef.command_post.name"
+msgstr "Poste de commandement"
+
+msgid "alliance.buildingDef.command_post.effect"
+msgstr "Les ralliements prennent {riders} troupes de plus et se rassemblent {percent} % plus vite."
+
+msgid "alliance.buildingDef.training_camp.name"
+msgstr "Camp d'entraînement"
+
+msgid "alliance.buildingDef.training_camp.effect"
+msgstr "L'entraînement est {percent} % plus rapide pour les membres proches."
+
+msgid "alliance.buildingDef.radio_tower.name"
+msgstr "Tour radio"
+
+msgid "alliance.buildingDef.radio_tower.effect"
+msgstr "Montre les mouvements de la Légion des cendres dans un rayon de {tiles} cases."
+
+msgid "alliance.buildingDef.supply_depot.name"
+msgstr "Dépôt de ravitaillement"
+
+msgid "alliance.buildingDef.supply_depot.effect"
+msgstr "Les membres puisent {percent} % de l'eau et du carburant communs dans ce dépôt."
+
+msgid "alliance.hqMoveTitle"
+msgstr "Déplacer le QG ?"
+
+msgid "alliance.hqMoveWarning"
+msgstr "Déplacer le QG détruit ces bâtiments de l'alliance : {buildings}."
 
 msgid "chat.log"
 msgstr "Discussion de l’alliance"

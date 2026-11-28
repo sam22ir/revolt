@@ -1189,6 +1189,9 @@ msgstr "المساعدة"
 msgid "alliance.tab.rallies"
 msgstr "الحشود"
 
+msgid "alliance.tab.buildings"
+msgstr "المباني"
+
 msgid "alliance.rank.leader"
 msgstr "قائد"
 
@@ -1254,6 +1257,138 @@ msgstr "تأكيد"
 
 msgid "alliance.confirmNo"
 msgstr "إلغاء"
+
+msgid "alliance.buildings.title"
+msgstr "المباني"
+
+msgid "alliance.buildings.empty"
+msgstr "لا توجد مباني للتحالف بعد. يستطيع القائد بدء مبنى على الأرض."
+
+msgid "alliance.buildings.noHq"
+msgstr "ضع مقر التحالف أولًا. تقوم المباني على أرض المقر."
+
+msgid "alliance.buildings.build"
+msgstr "بدء مبنى"
+
+msgid "alliance.buildings.buildTitle"
+msgstr "بدء مبنى"
+
+msgid "alliance.buildings.buildHint"
+msgstr "يجب أن تكون الخانة فارغة وأن تلامس أرض التحالف."
+
+msgid "alliance.buildings.nothingLeft"
+msgstr "لا يمكن بناء شيء آخر في هذا العصر."
+
+msgid "alliance.buildings.spotX"
+msgstr "العمود"
+
+msgid "alliance.buildings.spotY"
+msgstr "الصف"
+
+msgid "alliance.buildings.start"
+msgstr "بدء البناء"
+
+msgid "alliance.buildings.status.building"
+msgstr "قيد البناء"
+
+msgid "alliance.buildings.status.done"
+msgstr "مكتمل"
+
+msgid "alliance.buildings.status.inactive"
+msgstr "مقطوع عن المقر"
+
+msgid "alliance.buildings.progressDonation"
+msgstr "التبرعات: {count} من {max}"
+
+msgid "alliance.buildings.progressWorkers"
+msgstr "العمال: {count} من {max}"
+
+msgid "alliance.buildings.onTheWay"
+msgstr "{count} في الطريق"
+
+msgid "alliance.buildings.donate"
+msgstr "تبرّع"
+
+msgid "alliance.buildings.donateTitle"
+msgstr "التبرع لـ {name}"
+
+msgid "alliance.buildings.donateHint"
+msgstr "يُقتصر تبرعك على ما يحتاجه البناء وعلى ما تملكه."
+
+msgid "alliance.buildings.donateLine"
+msgstr "{resource}: {given} من {need} (لديك {held})"
+
+msgid "alliance.buildings.give"
+msgstr "تبرّع"
+
+msgid "alliance.buildings.donationDone"
+msgstr "اكتملت التبرعات."
+
+msgid "alliance.buildings.sendWorkers"
+msgstr "إرسال عمال"
+
+msgid "alliance.buildings.sendTitle"
+msgstr "إرسال عمال إلى {name}"
+
+msgid "alliance.buildings.sendHint"
+msgstr "العمال من {troop}. يبقون في الموقع حتى يكتمل البناء ثم يعودون."
+
+msgid "alliance.buildings.sendCount"
+msgstr "عدد العمال المرسلين"
+
+msgid "alliance.buildings.send"
+msgstr "إرسال"
+
+msgid "alliance.buildings.workersNeeded"
+msgstr "ما زال ينقص {count} من العمال."
+
+msgid "alliance.buildings.noWorkersNeeded"
+msgstr "لا حاجة لمزيد من العمال."
+
+msgid "alliance.buildings.noTroops"
+msgstr "لا يوجد {troop} في القاعدة."
+
+msgid "alliance.buildings.close"
+msgstr "إغلاق"
+
+msgid "alliance.buildings.done"
+msgstr "مكتمل"
+
+msgid "alliance.buildingDef.field_hospital.name"
+msgstr "مستشفى ميداني"
+
+msgid "alliance.buildingDef.field_hospital.effect"
+msgstr "يعالج {percent}% إضافية من الجرحى بعد كل معركة."
+
+msgid "alliance.buildingDef.command_post.name"
+msgstr "مركز القيادة"
+
+msgid "alliance.buildingDef.command_post.effect"
+msgstr "تحمل الحشود {riders} مقاتلين إضافيين وتتجمع أسرع بنسبة {percent}%."
+
+msgid "alliance.buildingDef.training_camp.name"
+msgstr "معسكر تدريب"
+
+msgid "alliance.buildingDef.training_camp.effect"
+msgstr "التدريب أسرع بنسبة {percent}% للأعضاء القريبين."
+
+msgid "alliance.buildingDef.radio_tower.name"
+msgstr "برج اللاسلكي"
+
+msgid "alliance.buildingDef.radio_tower.effect"
+msgstr "يُظهر تحركات جيش الرماد ضمن {tiles} خانة."
+
+msgid "alliance.buildingDef.supply_depot.name"
+msgstr "مستودع الإمداد"
+
+msgid "alliance.buildingDef.supply_depot.effect"
+msgstr "يسحب الأعضاء {percent}% من الماء والوقود المشترك من المستودع."
+
+msgid "alliance.hqMoveTitle"
+msgstr "نقل المقر؟"
+
+msgid "alliance.hqMoveWarning"
+msgstr "نقل المقر يدمّر مباني التحالف هذه: {buildings}."
 
 msgid "chat.log"
 msgstr "دردشة التحالف"
