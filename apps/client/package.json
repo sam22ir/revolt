@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@revolt/locales": "workspace:*",
     "@revolt/rules": "workspace:*",
     "i18next": "26.4.4",
     "phaser": "4.2.1"

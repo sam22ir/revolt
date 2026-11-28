@@ -1,11 +1,7 @@
 import type { BackgroundId } from "@revolt/rules";
 import i18next from "i18next";
 import { activeBackground } from "../state/background.ts";
-import { bgKeys } from "./bg-keys.ts";
-import { isLanguage, textDirection, type Language } from "./languages.ts";
-import { ar } from "./locales/ar.ts";
-import { en } from "./locales/en.ts";
-import { fr } from "./locales/fr.ts";
+import { ar, bgKeys, en, fr, isLanguage, textDirection, type Language } from "@revolt/locales";
 
 export const LOCALES = { en, fr, ar } as const;
 

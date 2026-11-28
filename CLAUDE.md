@@ -12,16 +12,17 @@ Mobile MMO strategy game set in real anti-colonial revolutions (Algeria first, V
 - Mobile: Godot's Android export (`pnpm godot:android`, debug APK). Android first.
 - Backend (from M2): Cloudflare Workers + D1 + Durable Objects + Cron Triggers. Auth: guest account per device, then link Google; self-hosted on Workers + D1 (see GDD §10).
 - Tests: Vitest for `packages/rules` and `apps/server`; GUT for `apps/godot` (`pnpm godot:test`). No browser e2e.
-- i18n: `ar`, `fr`, `en`. Source strings live in `apps/client/src/i18n/locales/*.ts` for now; `pnpm godot:export` writes them to `apps/godot/locale/*.po`. Godot reads them with `Loc.t(key, vars, background)`.
+- i18n: `ar`, `fr`, `en`. Source strings live in `packages/locales/src/locales/*.ts` (`@revolt/locales`); `pnpm godot:export` writes them to `apps/godot/locale/*.po`. Godot reads them with `Loc.t(key, vars, background)`.
 - Package manager: pnpm workspaces.
 
 ## Layout
 
 ```
 packages/rules/   pure game rules shared by client and server (no engine, no DOM, no I/O)
+packages/locales/ the game's text in ar, fr and en (source of apps/godot/locale/*.po)
 apps/godot/       the game client (Godot 4, GDScript, GUT tests in test/unit/)
 apps/server/      Cloudflare Worker + Durable Objects
-apps/client/      LEGACY Phaser client. No new features. Still the source of the locales, the art
+apps/client/      LEGACY Phaser client. No new features. Still the source of the art
                   manifests and some Godot fixtures (see "Generated data"), until those move out.
 docs/             GDD and design notes
 ```

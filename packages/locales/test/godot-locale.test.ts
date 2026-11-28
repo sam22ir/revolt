@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { buildPo, flattenLocale, PO_LANGUAGES, toGodotPlaceholders } from "../src/i18n/export-po.ts";
-import { en } from "../src/i18n/locales/en.ts";
+import { buildPo, flattenLocale, PO_LANGUAGES, toGodotPlaceholders } from "../src/export-po.ts";
+import { en } from "../src/locales/en.ts";
 
 const committed = (lang: string): string =>
-  readFileSync(new URL(`../../godot/locale/${lang}.po`, import.meta.url), "utf8");
+  readFileSync(new URL(`../../../apps/godot/locale/${lang}.po`, import.meta.url), "utf8");
 
 describe("Godot locales", () => {
   test.each(PO_LANGUAGES)("%s.po is up to date (run `pnpm godot:export`)", (lang) => {

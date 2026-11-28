@@ -1,6 +1,6 @@
 # Algeria story: claims and sources for the reviewer
 
-Draft text for chapters 1 to 3 (`story.algeria.ch1` to `ch3` in `apps/client/src/i18n/locales/{en,ar,fr}.ts`). Every
+Draft text for chapters 1 to 3 (`story.algeria.ch1` to `ch3` in `packages/locales/src/locales/{en,ar,fr}.ts`). Every
 chapter is still `reviewed: false` and carries the draft marker (see `docs/story-review.md` for the gate and how to
 flip a chapter). The text was written by an AI assistant from general historical knowledge, not from archival work:
 please check every claim below, and correct or cut whatever does not hold.

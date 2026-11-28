@@ -35,10 +35,10 @@ import {
   PRODUCTS,
 } from "@revolt/rules";
 import { describe, expect } from "vitest";
-import { detectLanguage, LANGUAGES, textDirection } from "../src/i18n/languages.ts";
-import { ar } from "../src/i18n/locales/ar.ts";
-import { en } from "../src/i18n/locales/en.ts";
-import { fr } from "../src/i18n/locales/fr.ts";
+import { detectLanguage, LANGUAGES, textDirection } from "../src/languages.ts";
+import { ar } from "../src/locales/ar.ts";
+import { en } from "../src/locales/en.ts";
+import { fr } from "../src/locales/fr.ts";
 import { test } from "vitest";
 import { rows, type Row } from "./rows.ts";
 const RA: Row[] = [];

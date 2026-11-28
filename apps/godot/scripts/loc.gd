@@ -2,7 +2,7 @@ class_name Loc
 extends RefCounted
 ## Translation lookup. Keys are the dotted i18n keys from the TypeScript locales (exported to locale/*.po).
 ## Background-specific text overrides the shared key: `background.<id>.<key>` beats `<key>`
-## (same rule as bgKeys in apps/client/src/i18n/bg-keys.ts). `{name}` placeholders are filled from `vars`.
+## (same rule as bgKeys in packages/locales/src/bg-keys.ts). `{name}` placeholders are filled from `vars`.
 ## A missing key returns the key itself so it is visible on screen.
 
 ## The account's background, set by Session when the server says it; texts follow it unless a call names another.
