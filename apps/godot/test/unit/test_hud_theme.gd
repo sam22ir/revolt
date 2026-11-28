@@ -120,3 +120,14 @@ func test_text_reads_on_the_modern_materials() -> void:
 		var worst: float = light[int(light.size() * 0.95)]
 		var text := _luminance(row[1])
 		assert_gt((maxf(text, worst) + 0.05) / (minf(text, worst) + 0.05), 4.5, "%s on modern %s" % [row[1], row[0]])
+
+func test_the_modern_era_shows_its_painted_icons() -> void:
+	for camp: String in HudIcon.MODERN:
+		assert_true(ResourceLoader.exists(HudIcon.MODERN_DIR + String(HudIcon.MODERN[camp]) + ".webp"), camp)
+	for later: String in ["water", "fuel", "bag"]:
+		assert_true(ResourceLoader.exists(HudIcon.MODERN_DIR + later + ".webp"), later)
+	assert_eq(HudIcon.path_of("food"), HudIcon.DIR + "food.svg", "the camp keeps its icons")
+	HudTheme.use_era("modern")
+	assert_eq(HudIcon.path_of("food"), HudIcon.MODERN_DIR + "wheat.webp")
+	assert_eq(HudIcon.path_of("funds"), HudIcon.DIR + "funds.svg", "an icon with no modern picture keeps the camp's")
+	assert_eq(HudIcon.load_texture("food").resource_path, HudIcon.MODERN_DIR + "wheat.webp")

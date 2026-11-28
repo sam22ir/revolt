@@ -10,6 +10,12 @@ const NAMES: Array[String] = ["food", "materiel", "funds", "support", "heroes", 
 	"chat", "hourglass", "offline", "search", "hero_mountain_guide", "hero_dock_foreman", "hero_iron_quartermaster", "hero_hill_commander", "hero_trail_scout",
 	"hero_field_medic", "hero_porter_chief", "hero_column_commander"]
 
+## The modern era's painted icons (art/icons_modern/*.webp, cut by tools/icons/cut_modern_icons.py), by the camp icon they replace.
+## water, fuel and bag are there too, for the modern resources and the bag screen to come.
+const MODERN_DIR := "res://art/icons_modern/"
+const MODERN := {"food": "wheat", "materiel": "crates", "support": "population", "heroes": "heroes", "map": "map", "hammer": "build",
+	"builders": "build", "train": "army"}
+
 static var _cache := {}
 
 var icon_name := ""
@@ -34,6 +40,13 @@ func set_icon(name_id: String) -> void:
 static func load_texture(name_id: String) -> Texture2D:
 	if name_id == "":
 		return null
-	if not _cache.has(name_id):
-		_cache[name_id] = load(DIR + name_id + ".svg")
-	return _cache[name_id]
+	var path := path_of(name_id)
+	if not _cache.has(path):
+		_cache[path] = load(path)
+	return _cache[path]
+
+## The file an icon is drawn from: the modern one while the HUD wears the modern kit (HudTheme.use_era), else the camp's.
+static func path_of(name_id: String) -> String:
+	if HudTheme.KIT == HudTheme.KIT_MODERN and MODERN.has(name_id):
+		return MODERN_DIR + String(MODERN[name_id]) + ".webp"
+	return DIR + name_id + ".svg"
