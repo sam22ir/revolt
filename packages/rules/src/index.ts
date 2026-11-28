@@ -17,6 +17,41 @@ export {
   type AllianceRank,
 } from "./alliance.ts";
 export * from "./data/alliance.ts";
+export { ALLIANCE_BUILDING_IDS, isAllianceBuildingId, type AllianceBuildingId } from "./alliance-building-id.ts";
+export * from "./data/alliance-buildings.ts";
+export {
+  allianceTerritoryOf,
+  allianceLevelFor,
+  ALLIANCE_BUILD_BLOCK_REASONS,
+  deliverWorkers,
+  donate,
+  donationLeft,
+  donationMet,
+  hqRadiusFor,
+  slotsFor,
+  startBuild,
+  type AllianceBuildBlockReason,
+  type AllianceBuildResult,
+  type AllianceBuildSite,
+  type AllianceBuildings,
+} from "./alliance-build.ts";
+export {
+  allianceTerritory,
+  checkBuildingSpot,
+  checkHqSpot,
+  discTiles,
+  growTerritory,
+  moveHq,
+  tileKey,
+  TERRITORY_BLOCK_REASONS,
+  type AllianceTerritory,
+  type HqMoveResult,
+  type TerritoryBlockReason,
+  type TerritoryCentre,
+  type TerritoryCheck,
+  type TerritoryGrowth,
+  type TileKey,
+} from "./alliance-territory.ts";
 export * from "./player-name.ts";
 export * from "./data/player-name.ts";
 export { HELP_KINDS, helpableJob, isHelpKind, reduceJob, type HelpKind, type HelpableJob } from "./help.ts";
@@ -103,7 +138,7 @@ export { zoneAt, zonesOf, type Zone } from "./zones.ts";
 export { migrateBaseState } from "./migrate-state.ts";
 export { fightNpc, npcLevel, targetGone } from "./npc-battle.ts";
 export { RESOURCE_IDS, type ResourceId } from "./resource-id.ts";
-export { canAfford, ZERO_RESOURCES, type Resources } from "./resources.ts";
+export { canAfford, mapResources, ZERO_RESOURCES, type Resources } from "./resources.ts";
 export { hash32, isSeed, seededRng } from "./rng.ts";
 export { isOnMap, terrainAt, TERRAIN_IDS, valueNoise, type TerrainId } from "./terrain.ts";
 export { fertilityAt, GEO_BANK, GEO_OASIS, GEO_OASIS_RING, GEO_OASIS_SHORE, GEO_ROAD, GEO_WADI, geographyOf, type GeoTile, type Geography } from "./geography.ts";
