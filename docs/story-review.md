@@ -5,7 +5,7 @@ GDD §6: historian review is a release gate. No story content ships before revie
 ## State today
 
 - Every chapter in `packages/rules/src/data/story.ts` has `reviewed: false`.
-- The text (`story.algeria.*` in `ar`, `fr`, `en`) is neutral placeholder scene-setting: no dates, battles, places, real names or atrocities. Titles start with a draft marker and every scene starts with "Draft, needs historian review". The story panel always shows a draft notice.
+- Algeria's text (`story.algeria.*` in `ar`, `fr`, `en`) is a historically grounded draft set in the Aurès, autumn 1954 to winter 1954–55. It names events and institutions but no real people, and its claims and sources for the historian are listed in `docs/story-review-algeria.md`. Titles start with a draft marker and every scene starts with "Draft, needs historian review". The story panel always shows a draft notice.
 - `apps/client/test/i18n.test.ts` fails if chapter text lacks the draft marker while the chapter is `reviewed: false`, or if story text exists that no chapter uses.
 - Heroes are role-only ("inspired by", GDD §4.4, §6): no real names or portraits.
 - Chapter 1 asks for command post level 2 (60 s), because a producer cannot be raised before the command post.
