@@ -22,3 +22,10 @@ export const openLiberation = (db: Db, server: string, region: number, allianceI
     )
     .bind(server, region, allianceId, from, server, region)
     .run();
+
+/**
+ * Closes a region's liberation at `until` (the region returns to the Iron Crown). Idempotent: a region already colonial again
+ * changes nothing. The map writes this first, then drops the zone from the alliance's territory.
+ */
+export const closeLiberation = (db: Db, server: string, region: number, until: number): Promise<{ meta: { changes: number } }> =>
+  db.prepare("UPDATE liberations SET until_at = ? WHERE server = ? AND region = ? AND until_at IS NULL").bind(until, server, region).run();

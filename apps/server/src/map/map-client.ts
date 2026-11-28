@@ -22,6 +22,7 @@ export interface MapStub {
   hqs(map: string): Promise<{ allianceId: string; x: number; y: number }[]>;
   setAlliance(map: string, viewer: MapViewer, now: number): Promise<void>;
   removeAlliance(map: string, allianceId: string, now: number): Promise<void>;
+  releaseZones(map: string, allianceId: string, regions: readonly number[] | null, now: number): Promise<number>;
   removeAccounts(ids: string[], now: number): Promise<number>;
   fetch(req: Request): Promise<Response>;
 }
@@ -49,6 +50,8 @@ export interface MapApi {
   /** Tells the map a player's name or alliance changed, so everyone's snapshot shows it. */
   setAlliance(viewer: MapViewer, now: number): Promise<void>;
   removeAlliance(allianceId: string, now: number): Promise<void>;
+  /** Zones go back to the Iron Crown (all of the alliance's, or the given regions). Returns how many. */
+  releaseZones(allianceId: string, regions: readonly number[] | null, now: number): Promise<number>;
   removeAccounts(ids: string[], now: number): Promise<number>;
   /** Hands an authenticated WebSocket upgrade to the map. */
   connect(req: Request, viewer: MapViewer, now: number): Promise<Response>;
@@ -71,6 +74,7 @@ export const durableMap = (env: Env, server: string): MapApi => {
     hqs: () => stub.hqs(server),
     setAlliance: (v, now) => stub.setAlliance(server, v, now),
     removeAlliance: (allianceId, now) => stub.removeAlliance(server, allianceId, now),
+    releaseZones: (allianceId, regions, now) => stub.releaseZones(server, allianceId, regions, now),
     removeAccounts: (ids, now) => stub.removeAccounts(ids, now),
     connect: (req, v, now) => {
       const headers = new Headers(req.headers);

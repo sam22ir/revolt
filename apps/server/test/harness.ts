@@ -135,6 +135,7 @@ export const testMapApi = (tm: TestMap, server: string): MapApi => {
     hqs: async () => tm.host.service.hqs(),
     setAlliance: (v, now) => run(now, (s) => s.setAlliance(v)).then(() => undefined),
     removeAlliance: (allianceId, now) => run(now, (s) => s.removeAlliance(allianceId)).then(() => undefined),
+    releaseZones: (allianceId, regions, now) => run(now, (s) => s.releaseZones(allianceId, regions, now)),
     removeAccounts: (ids, now) => run(now, (s) => s.removeAccounts(ids)),
     connect: async (_req, v, now) => {
       const socket: TestSocket = { accountId: v.accountId, received: [], open: true };

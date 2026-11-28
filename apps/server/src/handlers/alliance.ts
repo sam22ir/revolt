@@ -1,9 +1,11 @@
 import {
   ALLIANCE_NAME_MAX,
+  allianceLevelFor,
   canKick,
   canPerform,
   claimedTiles,
   demotedRank,
+  hqRadiusFor,
   moveHq,
   promotedRank,
   validateAllianceName,
@@ -118,6 +120,7 @@ export const postLeaveAlliance = async (ctx: Ctx): Promise<Response> => {
   if (r.disbanded) {
     await commitPlanned(async () => endAllianceBuildingsStatements(ctx.env.DB, await loadWorld(ctx.env.DB, account.server), m.allianceId, ctx.now), ctx.env.DB);
     await bestEffort("room disband", () => room.disband());
+    await bestEffort("map zones", () => ctx.deps.map(ctx.env, account.server).releaseZones(m.allianceId, null, ctx.now));
     await bestEffort("map alliance removal", () => ctx.deps.map(ctx.env, account.server).removeAlliance(m.allianceId, ctx.now));
   } else {
     await bestEffort("room leave", () => room.memberChanged(account.id, null));
@@ -195,19 +198,21 @@ export const postHq = async (ctx: Ctx): Promise<Response> => {
   const db = ctx.env.DB;
   const map = ctx.deps.map(ctx.env, account.server);
   const current = await hqOfAlliance(ctx, account.server, m.allianceId);
-  const lost = current === null ? [] : (await loadBuildings(db, m.allianceId, current)).builds.map((b) => b.building);
+  const state = current === null ? null : await loadBuildings(db, m.allianceId, current);
+  const lost = state === null ? [] : state.builds.map((b) => b.building);
   if (lost.length > 0 && confirm !== true) return json({ ok: false, reason: "buildings_will_be_lost", buildings: lost, now: ctx.now });
   const others = [...(await loadServerBuildings(db, account.server, await hqsOfServer(ctx, account.server)))]
     .filter(([k]) => k !== m.allianceId)
     .map(([, v]) => v);
-  // The spot must be free of other alliances' territory (first claim wins). No zones are captured yet, so none are kept or
-  // returned here. Map-level refusals (off the map, a mountain, a crowded tile) come from the map itself, below.
-  const move = moveHq({ x, y, radius: 0 }, lost, [], claimedTiles(others));
+  // The new territory is the HQ's disc at the alliance's level. Captured zones are kept if they still connect to it.
+  const radius = hqRadiusFor(allianceLevelFor(state?.donationPoints ?? 0));
+  const move = moveHq({ x, y, radius }, lost, state?.zones ?? [], claimedTiles(others));
   // Off the map or on a mountain, the map's own check below gives the reason.
   if (!move.ok && move.reason === "tile_taken") return refuse(ctx, "tile_taken");
   const zones = move.ok ? { zonesKept: move.zonesKept, zonesReturned: move.zonesReturned } : { zonesKept: [], zonesReturned: [] };
   const r = await map.setHq(viewer, x, y, ctx.now);
   if (!r.ok) return refuse(ctx, r.reason);
+  if (zones.zonesReturned.length > 0) await map.releaseZones(m.allianceId, zones.zonesReturned, ctx.now);
   if (lost.length > 0) {
     await commitPlanned(async () => {
       const marches = await loadWorkerMarches(db, m.allianceId);
@@ -243,6 +248,7 @@ export const postDisband = async (ctx: Ctx): Promise<Response> => {
     db,
   );
   await bestEffort("room disband", () => ctx.deps.room(ctx.env, m.allianceId).disband());
+  await bestEffort("map zones", () => ctx.deps.map(ctx.env, account.server).releaseZones(m.allianceId, null, ctx.now));
   await bestEffort("map alliance removal", () => ctx.deps.map(ctx.env, account.server).removeAlliance(m.allianceId, ctx.now));
   await syncMap(ctx, account);
   return ok(ctx, account);

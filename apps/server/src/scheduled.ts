@@ -8,6 +8,7 @@ export const scheduled = async (scheduledTime: number, env: Env, deps: Pick<Deps
     await deps.map(env, server).removeAccounts(ids, scheduledTime);
     for (const id of endedAlliances) {
       await deps.room(env, id).disband();
+      await deps.map(env, server).releaseZones(id, null, scheduledTime);
       await deps.map(env, server).removeAlliance(id, scheduledTime);
     }
   });
@@ -17,7 +18,10 @@ export const scheduled = async (scheduledTime: number, env: Env, deps: Pick<Deps
   for (const { server } of servers.results) {
     try {
       const map = deps.map(env, server);
-      for (const id of await missingAlliances(env.DB, await map.hqAllianceIds())) await map.removeAlliance(id, scheduledTime);
+      for (const id of await missingAlliances(env.DB, await map.hqAllianceIds())) {
+        await map.releaseZones(id, null, scheduledTime);
+        await map.removeAlliance(id, scheduledTime);
+      }
     } catch (e) {
       console.error(`cleanup: ghost HQ sweep failed for ${server}`, e);
     }
