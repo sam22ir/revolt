@@ -61,6 +61,9 @@ var _resource_sheet := ResourceSheet.new()
 var _missions_fetched_ms := -100000
 const MISSIONS_REFETCH_MS := 20000
 var _tile_panel := TilePanel.new()
+## The leader's question before an HQ move that would lose alliance buildings, and the tile it is about (-1, -1 for none).
+var _hq_warning := KitDialog.new()
+var _hq_move_tile := Vector2i(-1, -1)
 var _march_sheet := MarchSheet.new()
 var _marches_list := MarchesList.new()
 var _toast := ReportToast.new()
@@ -112,6 +115,7 @@ func _ready() -> void:
 	_session.help_changed.connect(func() -> void: _session.refresh())
 	_session.chat_changed.connect(_update_dots)
 	_session.alliance_refreshed.connect(_update_dots)
+	_session.alliance_refreshed.connect(_update_alliance_zone)
 	_session.help_changed.connect(_update_dots)
 	_top.pill.help_pressed.connect(_ask_help.bind("upgrade"))
 	add_child(_base)
@@ -324,11 +328,47 @@ func _select_tile(tile: Vector2i) -> void:
 ## socket turns the tile into the HQ.
 func _place_hq(tile: Vector2i) -> void:
 	var verdict: Dictionary = await _session.place_hq(tile.x, tile.y)
+	if verdict["reason"] == "buildings_will_be_lost":
+		_ask_hq_move(tile, AllianceBuildingsModel.lost_ids(verdict))
+		return
+	_show_hq_verdict(tile, verdict)
+
+## The move would destroy these alliance buildings: the leader confirms or cancels (the server refuses without the confirmation).
+func _ask_hq_move(tile: Vector2i, lost: Array[String]) -> void:
+	_hq_move_tile = tile
+	var names := PackedStringArray()
+	for id: String in lost:
+		names.append(Loc.t("alliance.buildingDef.%s.name" % id))
+	_hq_warning.message.text = Loc.t("alliance.hqMoveTitle") + "\n\n" + Loc.t("alliance.hqMoveWarning", {"buildings": ", ".join(names)})
+	_hq_warning.yes.text = Loc.t("alliance.confirmYes")
+	_hq_warning.no.text = Loc.t("alliance.confirmNo")
+	_hq_warning.visible = true
+
+func _on_hq_warning_answered(yes: bool) -> void:
+	_hq_warning.visible = false
+	var tile := _hq_move_tile
+	_hq_move_tile = Vector2i(-1, -1)
+	if not yes or tile.x < 0:
+		return
+	var verdict: Dictionary = await _session.place_hq(tile.x, tile.y, true)
+	_show_hq_verdict(tile, verdict)
+
+## A refused placement shows its reason under the tile's button, while the sheet still shows that tile.
+func _show_hq_verdict(tile: Vector2i, verdict: Dictionary) -> void:
 	if verdict["ok"] or verdict["reason"] == "":
 		return
 	if _tile_panel.tile() != tile:
 		return
 	_tile_panel.show_notice("unreachable" if verdict["reason"] == "error" else String(verdict["reason"]))
+
+## The viewer's alliance territory and buildings go on the map (none without an alliance).
+func _update_alliance_zone() -> void:
+	var a: Variant = _session.alliance
+	if a is Dictionary:
+		var buildings: Array = a["buildings"] if a.get("buildings") is Array else []
+		_map.set_alliance_zone(AllianceBuildingsModel.territory_tiles(a.get("territory")), buildings)
+	else:
+		_map.set_alliance_zone(AllianceBuildingsModel.territory_tiles([]), [])
 
 ## Opens the march sheet for a target the tile sheet showed, from the player's own camp.
 func _open_march_sheet(npc: Dictionary, mode := "march", rally := {}) -> void:
@@ -589,6 +629,8 @@ func _build_hud() -> void:
 	_alliance_screen.home_requested.connect(func() -> void: _show_screen(_home))
 	_alliance_screen.send_chat = _send_chat
 	_hud_root.add_child(_alliance_screen)
+	_hud_root.add_child(_hq_warning)
+	_hq_warning.answered.connect(_on_hq_warning_answered)
 	# A tab of its own, and opened from the hero hall's card too; its back button goes home.
 	_heroes_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_heroes_screen.visible = false

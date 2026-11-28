@@ -23,6 +23,10 @@ const SITE_FLAG_OTHER := Color("9fb0d0")
 const SITE_FLAG_MINE := Color("e0b43c")
 const HQ_OWN := Color("2f9e8f")
 const HQ_OTHER := Color("6a55a8")
+const ZONE_FILL := Color(0.18, 0.62, 0.56, 0.22)
+const BUILDING_DONE := Color("e0b43c")
+const BUILDING_PENDING := Color("d9cfb0")
+const BUILDING_INACTIVE := Color("7a7770")
 const SELECTION_COLOR := Color(1.0, 0.97, 0.78)
 const TEXT_SUPERSAMPLE := 4
 const BADGE_FONT := 16
@@ -43,6 +47,9 @@ var mode := Mode.OBJECTS
 var draw_count := 0
 ## The selected target or tile (x, y), or (-1, -1): outlined above everything else.
 var selected := Vector2i(-1, -1)
+## The viewer's alliance territory (tiles) and its buildings (the view's entries), drawn on the ground under the camps.
+var zone_tiles: Array[Vector2i] = []
+var zone_buildings: Array = []
 var _name_re := RegEx.create_from_string(NAME_PATTERN)
 var _tag_re := RegEx.create_from_string(TAG_PATTERN)
 
@@ -59,6 +66,8 @@ func _draw() -> void:
 		# The ground draws the borders and the liberated wash now (map_ground.gdshader).
 		return
 	var snap := map.snapshot
+	for t: Vector2i in zone_tiles:
+		draw_colored_polygon(Iso.footprint(t.x, t.y, 1, 1), ZONE_FILL)
 	# Villages and sites first: they are scenery under the camps, NPCs and HQs.
 	for v: Dictionary in VillageModel.villages(snap):
 		_draw_village(v)
@@ -70,6 +79,9 @@ func _draw() -> void:
 		_draw_npc(n)
 	for h: Dictionary in snap["hqs"]:
 		_draw_hq(h)
+	for b: Variant in zone_buildings:
+		if b is Dictionary:
+			_draw_alliance_building(b)
 	_draw_selection(snap)
 
 func _draw_base(b: Dictionary) -> void:
@@ -223,6 +235,32 @@ func _draw_hq(h: Dictionary) -> void:
 	var tag := String(h["tag"])
 	if _tag_re.search(tag) != null:
 		_draw_text(tag, c + Vector2(0, -r - 22), 16, Color("fff8e6"))
+
+## An alliance building: a ring whose colour says its state (gold when finished, pale while built, grey when cut off from the HQ), with a
+## hammer over it while it is being built. Its name is in the building sheet (no canvas text).
+func _draw_alliance_building(b: Dictionary) -> void:
+	var c := Iso.tile_center(int(b["x"]), int(b["y"]))
+	var state := AllianceBuildingsModel.marker_state(b)
+	var colour := BUILDING_PENDING
+	if state == AllianceBuildingsModel.MARKER_DONE:
+		colour = BUILDING_DONE
+	elif state == AllianceBuildingsModel.MARKER_INACTIVE:
+		colour = BUILDING_INACTIVE
+	var r := 0.42 * Iso.TILE_H
+	draw_circle(c, r, BADGE_FILL)
+	draw_arc(c, r, 0.0, TAU, 24, colour, 3.0)
+	if state == AllianceBuildingsModel.MARKER_BUILDING:
+		var hammer := HudIcon.load_texture("hammer")
+		if hammer != null:
+			draw_texture_rect(hammer, Rect2(c - Vector2.ONE * r * 0.9, Vector2.ONE * r * 1.8), false)
+
+## Sets the viewer's alliance territory and buildings (from GET /v1/alliance). Empty lists clear them.
+func set_zone(tiles: Array[Vector2i], buildings: Array) -> void:
+	if tiles == zone_tiles and buildings == zone_buildings:
+		return
+	zone_tiles = tiles
+	zone_buildings = buildings
+	queue_redraw()
 
 ## Outlines the selected tile, or the whole square when it is a camp's tile.
 func _draw_selection(snap: Dictionary) -> void:

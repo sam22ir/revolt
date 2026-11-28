@@ -1,0 +1,165 @@
+class_name AllianceBuildingsModel
+extends RefCounted
+## The alliance buildings as the server reported them (alliance.buildings and alliance.territory): what can be started, how far each
+## build is, what a donation may give, how many workers may be sent and which buildings an HQ move would lose. Plain functions. The
+## server decides every rule and checks each action again; the numbers come from Balance (balance.json), never typed here.
+
+const STATUS_BUILDING := "building"
+const STATUS_DONE := "done"
+const MARKER_BUILDING := "building"
+const MARKER_DONE := "done"
+const MARKER_INACTIVE := "inactive"
+## The effect numbers a locale text can show as whole percentages (balance keys), and the ones shown as counts.
+const PERCENT_EFFECTS: Array[String] = ["healShare", "gatherTimeShare", "trainSpeedBonus", "supplyShare"]
+
+## Every building id, in the order the rules list them (the first era's first).
+static func ids() -> Array[String]:
+	var out: Array[String] = []
+	for id: Variant in Balance.data().get("allianceBuildingIds", []):
+		out.append(String(id))
+	return out
+
+## A building's balance row (era, donation, workers, radius, effect), or {} for an unknown id.
+static func def_of(building: String) -> Dictionary:
+	var table: Dictionary = Balance.data().get("allianceBuildings", {})
+	var row: Variant = table.get(building, {})
+	return row if row is Dictionary else {}
+
+## The era that offers a building ("liberation" or "modern"), or "" for an unknown id.
+static func era_of(building: String) -> String:
+	return String(def_of(building).get("era", ""))
+
+## The buildings of `era` the alliance has not started yet. `built` is the view's buildings list (each has a `building` id).
+static func startable(era: String, built: Array) -> Array[String]:
+	var taken := {}
+	for b: Variant in built:
+		if b is Dictionary:
+			taken[String(b.get("building", ""))] = true
+	var out: Array[String] = []
+	for id: String in ids():
+		if era_of(id) == era and not taken.has(id):
+			out.append(id)
+	return out
+
+## The worker troop of an era: the one that carries worker strength (infantry, or trucks in the modern era).
+static func worker_troop(era: String) -> String:
+	var table: Dictionary = Balance.data().get("allianceWorkerTroop", {})
+	return String(table.get(era, "infantry"))
+
+## The side of the square map (tiles run 0 to size - 1), for the spot steppers.
+static func map_size() -> int:
+	var map: Dictionary = Balance.data().get("map", {})
+	return int(map.get("size", 0))
+
+## A dictionary of whole numbers from a view's per-resource map; anything that is not a number is left out.
+static func ints(source: Variant) -> Dictionary:
+	var out := {}
+	if source is Dictionary:
+		for k: Variant in source:
+			var v: Variant = source[k]
+			if v is int or v is float:
+				out[String(k)] = int(v)
+	return out
+
+## Progress of one building as the screen shows it: donation given against needed (per resource and in total), the donation share
+## (0 to 1), the worker strength delivered, needed and on the way, and the switches the buttons follow.
+static func progress(b: Dictionary) -> Dictionary:
+	var need := ints(b.get("donationNeed", {}))
+	var donated := ints(b.get("donated", {}))
+	var total := 0
+	var given := 0
+	for r: String in need:
+		total += need[r]
+		given += mini(int(donated.get(r, 0)), need[r])
+	var workers := int(b.get("workers", 0))
+	var workers_need := int(b.get("workersNeed", 0))
+	return {
+		"donation_given": given,
+		"donation_total": total,
+		"donation_fraction": 1.0 if total <= 0 else float(given) / float(total),
+		"donation_met": given >= total,
+		"workers": workers,
+		"workers_need": workers_need,
+		"workers_on_way": int(b.get("workersOnWay", 0)),
+		"workers_fraction": 1.0 if workers_need <= 0 else clampf(float(workers) / float(workers_need), 0.0, 1.0),
+		"done": String(b.get("status", "")) == STATUS_DONE,
+	}
+
+## What is still missing of a building's donation, per resource (never below zero).
+static func donation_left(b: Dictionary) -> Dictionary:
+	var need := ints(b.get("donationNeed", {}))
+	var donated := ints(b.get("donated", {}))
+	var out := {}
+	for r: String in need:
+		out[r] = maxi(0, need[r] - int(donated.get(r, 0)))
+	return out
+
+## What a donation of `offer` gives, per resource: cut to what the build still needs and to what the donor `held`. Zero where nothing goes.
+static func donate_amounts(b: Dictionary, offer: Dictionary, held: Dictionary) -> Dictionary:
+	var left := donation_left(b)
+	var out := {}
+	for r: String in left:
+		out[r] = maxi(0, mini(int(offer.get(r, 0)), mini(left[r], int(held.get(r, 0)))))
+	return out
+
+## The sum of the amounts of a per-resource dictionary.
+static func total_of(amounts: Dictionary) -> int:
+	var sum := 0
+	for r: String in amounts:
+		sum += int(amounts[r])
+	return sum
+
+## Members may give while the building is being built and its donation is not complete.
+static func can_donate(b: Dictionary) -> bool:
+	return String(b.get("status", "")) == STATUS_BUILDING and not bool(progress(b)["donation_met"])
+
+## Worker strength the build still wants: what it needs less what is delivered and what is on the way.
+static func workers_wanted(b: Dictionary) -> int:
+	var p := progress(b)
+	return maxi(0, int(p["workers_need"]) - int(p["workers"]) - int(p["workers_on_way"]))
+
+## Workers may be sent once the donation is complete, while the build still wants some.
+static func can_send_workers(b: Dictionary) -> bool:
+	return String(b.get("status", "")) == STATUS_BUILDING and bool(progress(b)["donation_met"]) and workers_wanted(b) > 0
+
+## The most workers one member may send now: what the build wants, and the worker troops at home.
+static func workers_max(b: Dictionary, troops_home: int) -> int:
+	return mini(workers_wanted(b), maxi(0, troops_home))
+
+## The state a building's marker and row show: "inactive" while cut off from the HQ, else "done" or "building".
+static func marker_state(b: Dictionary) -> String:
+	if not bool(b.get("active", true)):
+		return MARKER_INACTIVE
+	return MARKER_DONE if String(b.get("status", "")) == STATUS_DONE else MARKER_BUILDING
+
+## The numbers a building's effect text shows: whole percentages, riders and tiles, from the balance row.
+static func effect_vars(building: String) -> Dictionary:
+	var effect: Dictionary = def_of(building).get("effect", {})
+	var out := {}
+	for key: String in PERCENT_EFFECTS:
+		if effect.has(key):
+			out["percent"] = roundi(float(effect[key]) * 100.0)
+	if effect.has("riderCapBonus"):
+		out["riders"] = int(effect["riderCapBonus"])
+	if effect.has("revealRadius"):
+		out["tiles"] = int(effect["revealRadius"])
+	return out
+
+## The building ids an HQ move would lose, from a `buildings_will_be_lost` refusal (`buildings`, ids), in the server's order.
+static func lost_ids(refusal: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	var list: Variant = refusal.get("buildings", [])
+	if list is Array:
+		for id: Variant in list:
+			if id is String:
+				out.append(id)
+	return out
+
+## The territory tiles of the alliance view as Vector2i; malformed entries are dropped.
+static func territory_tiles(territory: Variant) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	if territory is Array:
+		for t: Variant in territory:
+			if t is Dictionary and (t.get("x") is int or t.get("x") is float) and (t.get("y") is int or t.get("y") is float):
+				out.append(Vector2i(int(t["x"]), int(t["y"])))
+	return out

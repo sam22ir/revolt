@@ -89,6 +89,7 @@ var _rally_pending := false
 var _harvest_pending := false
 var _aid_pending := false
 var _hq_pending := false
+var _build_pending := {}
 var _refreshing := false
 var _alliance_refreshing := false
 var _alliance_again := false
@@ -470,12 +471,44 @@ func _harvest_intent(intent: Dictionary, not_found_is_gone: bool) -> Dictionary:
 
 ## Asks the server to put the alliance HQ on a tile (the leader only; the first placement is free, a move waits out a cooldown). Returns
 ## {"ok", "reason"} like an alliance action; "" as the reason means a placement is already out. The map socket brings the new HQ.
-func place_hq(x: int, y: int) -> Dictionary:
+## A move that would lose alliance buildings is refused with `buildings_will_be_lost` and their ids in `buildings`: the caller asks the
+## leader and calls again with `confirm` true.
+func place_hq(x: int, y: int, confirm := false) -> Dictionary:
 	if _hq_pending:
 		return {"ok": false, "reason": ""}
 	_hq_pending = true
-	var verdict: Dictionary = await _alliance_post("/v1/alliance/hq", {"x": x, "y": y})
+	var body := {"x": x, "y": y}
+	if confirm:
+		body["confirm"] = true
+	var verdict: Dictionary = await _alliance_post("/v1/alliance/hq", body)
 	_hq_pending = false
+	return verdict
+
+## Starts an alliance building on a spot (the leader only; `POST /v1/alliance/building/start`). Returns {"ok", "reason"} like an
+## alliance action; "" as the reason means a start of that building is already out.
+func start_build(building: String, x: int, y: int) -> Dictionary:
+	return await _build_post("start:" + building, "/v1/alliance/building/start", {"building": building, "x": x, "y": y})
+
+## Donates resources to a building (any member; `POST /v1/alliance/building/donate`). `offer` is per resource; the server clamps it to what
+## the build still needs and to what the donor holds. Returns {"ok", "reason"}; "" means a donation to it is already out.
+func donate_to_build(building: String, offer: Dictionary) -> Dictionary:
+	return await _build_post("donate:" + building, "/v1/alliance/building/donate", {"building": building, "offer": offer})
+
+## Sends worker troops to a building whose donation is complete (`POST /v1/alliance/building/workers`). The server counts the troops it
+## sends, never more than the build still wants. Returns {"ok", "reason"}; "" means a send to it is already out.
+func send_workers(building: String, count: int) -> Dictionary:
+	return await _build_post("workers:" + building, "/v1/alliance/building/workers", {"building": building, "count": count})
+
+## Disbands the alliance (the leader only; `POST /v1/alliance/disband`). Every member leaves; the view clears on success.
+func disband_alliance() -> Dictionary:
+	return await _alliance_post("/v1/alliance/disband", {})
+
+func _build_post(key: String, path: String, body: Dictionary) -> Dictionary:
+	if _build_pending.has(key):
+		return {"ok": false, "reason": ""}
+	_build_pending[key] = true
+	var verdict: Dictionary = await _alliance_post(path, body)
+	_build_pending.erase(key)
 	return verdict
 
 func _holds(id: String) -> bool:
@@ -533,7 +566,7 @@ func apply_alliance_message(msg: Dictionary) -> bool:
 				if _chat_open:
 					chat_seen = AllianceModel.top_id(chat)
 				chat_changed.emit()
-		"members_changed":
+		"members_changed", "buildings_changed":
 			alliance_changed.emit()
 		"help_changed":
 			alliance_changed.emit()
@@ -599,6 +632,7 @@ func member_action(action: String, handle: String) -> Dictionary:
 	return await _alliance_post("/v1/alliance/" + action, {"handle": handle})
 
 ## A refusal is HTTP 200 with {ok: false, reason}. On success the alliance is fetched again (the reply's view lacks the help requests).
+## A refusal that names alliance buildings (`buildings_will_be_lost`) carries their ids as `buildings`.
 func _alliance_post(path: String, body: Dictionary) -> Dictionary:
 	var result: Dictionary = await api.post_json(path, body)
 	_take(result)
@@ -607,7 +641,10 @@ func _alliance_post(path: String, body: Dictionary) -> Dictionary:
 		var ok := bool(data["ok"])
 		if ok:
 			await refresh_alliance()
-		return {"ok": ok, "reason": String(data.get("reason", ""))}
+		var verdict := {"ok": ok, "reason": String(data.get("reason", ""))}
+		if data.get("buildings") is Array:
+			verdict["buildings"] = data["buildings"]
+		return verdict
 	return {"ok": false, "reason": "unreachable" if int(result["status"]) == 0 else "error"}
 
 ## Asks the server for the name `name` (POST /v1/account/name). {"ok": true} when the account now has it; else {"ok": false,
