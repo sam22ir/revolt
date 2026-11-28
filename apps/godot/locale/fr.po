@@ -1708,6 +1708,9 @@ msgstr "Ouvriers libres — touchez un bâtiment"
 msgid "queue.busy"
 msgstr "{building} → niveau {level}"
 
+msgid "time.d"
+msgstr "{count} j"
+
 msgid "time.h"
 msgstr "{count} h"
 
@@ -1719,6 +1722,18 @@ msgstr "{count} s"
 
 msgid "time.done"
 msgstr "Terminé"
+
+msgid "era.countdown"
+msgstr "Libération dans {time}"
+
+msgid "era.noticeTitle"
+msgstr "La libération approche"
+
+msgid "era.noticeBody"
+msgstr "[Texte provisoire en attendant le scénario] Toute la région est sur le point d’être libérée. Dans {time}, ce serveur entre dans l’ère moderne. Votre base, vos héros et vos troupes vous suivent."
+
+msgid "era.noticeOk"
+msgstr "Compris"
 
 msgid "settings.language"
 msgstr "Langue"

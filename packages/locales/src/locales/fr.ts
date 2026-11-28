@@ -556,7 +556,13 @@ export const fr: LocaleShape = {
     },
   },
   queue: { idle: "Ouvriers libres — touchez un bâtiment", busy: "{{building}} → niveau {{level}}" },
-  time: { h: "{{count}} h", m: "{{count}} min", s: "{{count}} s", done: "Terminé" },
+  time: { d: "{{count}} j", h: "{{count}} h", m: "{{count}} min", s: "{{count}} s", done: "Terminé" },
+  era: {
+    countdown: "Libération dans {{time}}",
+    noticeTitle: "La libération approche",
+    noticeBody: "[Texte provisoire en attendant le scénario] Toute la région est sur le point d’être libérée. Dans {{time}}, ce serveur entre dans l’ère moderne. Votre base, vos héros et vos troupes vous suivent.",
+    noticeOk: "Compris",
+  },
   settings: {
     language: "Langue",
     analytics: "Partager des statistiques d’usage et des rapports de plantage anonymes",

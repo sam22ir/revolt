@@ -1,0 +1,42 @@
+class_name EraNoticeModel
+extends RefCounted
+## What the liberation notice shows (era plan, phase 3): from day 11 until the jump on day 14, a banner counts down to the
+## modern era, and a card tells the story of the last days once per server. Pure: built from the server's timeline
+## (`EraModel`) and `now`.
+
+const DAY_MS := 86_400_000
+const HOUR_MS := 3_600_000
+
+## True while the countdown shows: the server says the notice is on and the jump has not been reached by `now_ms`.
+static func showing(timeline: Dictionary, now_ms: int) -> bool:
+	return bool(timeline.get("noticeActive", false)) and EraModel.ms_to_transition(timeline, now_ms) > 0
+
+## Time left, coarse enough for a banner: days and hours from a day on, else the usual countdown (`Fmt.duration`).
+static func countdown(ms: int) -> String:
+	if ms < DAY_MS:
+		return Fmt.duration(ms)
+	var days := ms / DAY_MS
+	var hours := (ms % DAY_MS) / HOUR_MS
+	var parts: Array[String] = [Loc.t("time.d", {"count": days})]
+	if hours > 0:
+		parts.append(Loc.t("time.h", {"count": hours}))
+	return " ".join(parts)
+
+## The banner's line, or "" when it does not show.
+static func banner_text(timeline: Dictionary, now_ms: int) -> String:
+	if not showing(timeline, now_ms):
+		return ""
+	return Loc.t("era.countdown", {"time": countdown(EraModel.ms_to_transition(timeline, now_ms))})
+
+## The card's body at `now_ms`.
+static func body_text(timeline: Dictionary, now_ms: int) -> String:
+	return Loc.t("era.noticeBody", {"time": countdown(EraModel.ms_to_transition(timeline, now_ms))})
+
+## The key that marks the card as seen for this server's jump: its date, so a new server shows it again.
+static func seen_key(timeline: Dictionary) -> String:
+	var at: Variant = timeline.get("transitionAt")
+	return "" if at == null else str(int(at))
+
+## Whether the card opens by itself now: the notice is on and this jump's card was not seen yet.
+static func should_auto_open(timeline: Dictionary, now_ms: int, seen: String) -> bool:
+	return showing(timeline, now_ms) and seen_key(timeline) != "" and seen_key(timeline) != seen

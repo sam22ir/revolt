@@ -553,7 +553,13 @@ export const ar: LocaleShape = {
     },
   },
   queue: { idle: "العمال متفرغون — اضغط على مبنى", busy: "{{building}} ← المستوى {{level}}" },
-  time: { h: "{{count}} سا", m: "{{count}} د", s: "{{count}} ثا", done: "اكتمل" },
+  time: { d: "{{count}} يوم", h: "{{count}} سا", m: "{{count}} د", s: "{{count}} ثا", done: "اكتمل" },
+  era: {
+    countdown: "التحرير بعد {{time}}",
+    noticeTitle: "التحرير قريب",
+    noticeBody: "[نص مؤقت إلى أن يُكتب السيناريو] المنطقة كلها على وشك التحرر. بعد {{time}} يدخل هذا السيرفر العصر الحديث، وتنتقل معك قاعدتك وأبطالك وجنودك.",
+    noticeOk: "فهمت",
+  },
   settings: {
     language: "اللغة",
     analytics: "مشاركة إحصاءات الاستخدام وتقارير الأعطال دون كشف الهوية",

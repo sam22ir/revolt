@@ -30,6 +30,10 @@ var _bottom := HudBottom.new()
 var _settings := SettingsPage.new()
 var _billing := Billing.new()
 var _offline_badge := OfflineBadge.new()
+## The liberation countdown over the tab bar (day 11 to 14) and its story card.
+var _era_banner := EraBanner.new()
+var _era_notice := EraNotice.new()
+var _era_seen := ""
 var _loading_layer := CanvasLayer.new()
 var _loaded := false
 var _base := BaseScreen.new()
@@ -697,6 +701,8 @@ func _build_hud() -> void:
 	# Over everything, the tab bar included: the resource sheet, then the reward popup (its rewards fly up to the counters).
 	_resource_sheet.theme = theme
 	_hud_root.add_child(_resource_sheet)
+	_era_notice.theme = theme
+	_hud_root.add_child(_era_notice)
 	_top.resource_pressed.connect(_open_resource_sheet)
 	_resource_sheet.building_requested.connect(_go_to_building)
 	_reward_popup.theme = theme
@@ -793,6 +799,14 @@ func _build_offline_badge() -> void:
 	_offline_badge.offset_bottom = -NAV_HEIGHT - HudTheme.px(36.0)
 	_hud_root.add_child(_offline_badge)
 	_session.connection_changed.connect(_offline_badge.set_online)
+	# The countdown sits a row above the offline badge, so both can show.
+	_era_banner.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_era_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_era_banner.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_era_banner.offset_bottom = -NAV_HEIGHT - HudTheme.px(84.0)
+	_era_banner.pressed.connect(func() -> void: _era_notice.open(_session.era, _clock.now_ms(Time.get_ticks_msec())))
+	_hud_root.add_child(_era_banner)
+	_era_seen = EraSeen.load_seen()
 
 ## The player's marches float under the top bar, or under the report's notice while it shows.
 func _place_marches_list() -> void:
@@ -819,6 +833,7 @@ func _apply_language(lang: String) -> void:
 	TranslationServer.set_locale(lang)
 	_name_dialog.refresh()
 	_offline_badge.refresh()
+	_era_notice.close()
 	_bottom.refresh_language()
 	_bottom.set_screen(_screen)
 	_settings.set_language(lang)
@@ -938,6 +953,11 @@ func _process(_delta: float) -> void:
 	_top.chip.set_values(int(_session.levels["hq"]), HudModel.power(_session.state.get("troops", {})))
 	_settings.set_player(int(_session.levels["hq"]), HudModel.power(_session.state.get("troops", {})))
 	_top.marches.set_count(_session.state.get("marches", []).size())
+	_era_banner.show_for(_session.era, now)
+	if EraNoticeModel.should_auto_open(_session.era, now, _era_seen) and not _era_notice.visible:
+		_era_seen = EraNoticeModel.seen_key(_session.era)
+		EraSeen.save_seen(_era_seen)
+		_era_notice.open(_session.era, now)
 	# A help request can run out with nothing arriving, so the dots are looked at each frame (a tab ignores what it already shows).
 	_update_dots()
 	if _alliance_screen.is_visible_in_tree():
