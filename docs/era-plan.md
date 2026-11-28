@@ -89,7 +89,9 @@ Same structure per era, a different kit (`art/kit_modern/`, gold frames, nine-sl
 - Style: stylized low poly. No photoreal crowds.
 - Review: Samir approves one building as the style board first, then each batch is checked in game on the phone.
 - Design of the modern army: Claude proposes it in Blender, Samir approves (decided 2026-11-28).
-  Scripts: `apps/godot/tools/blender/modern_*.py`.
+  First style board (not approved yet): `apps/godot/tools/blender/modern_units.py` renders infantry, sniper, tank,
+  both trucks and the tank factory at levels 1/5/10 (`docs/design/concepts/modern-style-board.jpg`), and any unit in
+  8 directions (`modern-tank-8-directions.jpg`).
 
 ## Work order
 
