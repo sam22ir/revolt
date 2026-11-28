@@ -32,6 +32,14 @@ export const TROOPS: Readonly<Record<TroopId, TroopDef>> = {
   tank: { tier: 1, cost: { ...c(40, 70, 40), fuel: 25 }, trainSecPerUnit: 24, attack: 22, hp: 90, speed: 3, carry: 0, fuelPerMarch: 2, counters: "sniper" },
 };
 
+/**
+ * Internal trucks (era plan): a truck at home hauls production from the farm, wells and depots to the stores, so each one raises
+ * the base's hourly output by this share, up to INTERNAL_TRUCK_CAP trucks (+20%). A truck on a march is an external truck and
+ * does not count. Popular support is not hauled, so it is not raised.
+ */
+export const INTERNAL_TRUCK_BONUS = 0.02;
+export const INTERNAL_TRUCK_CAP = 10;
+
 /** Damage multiplier against the countered type (see the triangle above). */
 export const COUNTER_BONUS = 1.5;
 
