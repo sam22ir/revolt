@@ -2,6 +2,7 @@ import type { BaseState } from "./base-state.ts";
 import { BUILDING_IDS, type BuildingId } from "./building-id.ts";
 import { BUILDINGS } from "./data/buildings.ts";
 import { STORAGE_CAPS } from "./data/storage.ts";
+import { INTERNAL_TRUCK_BONUS, INTERNAL_TRUCK_CAP } from "./data/troops.ts";
 import { multiplierBreakpoints, productionMultiplier, type World } from "./liberation.ts";
 import { mapResources, ZERO_RESOURCES, type Resources } from "./resources.ts";
 import { lessonBonus } from "./effects.ts";
@@ -23,10 +24,17 @@ export const storageCapFor = (state: Pick<BaseState, "levels" | "lessons">): Res
   return mapResources((id) => Math.floor(base[id] * more));
 };
 
-/** Hourly output of a base: the buildings' production, with the messengers' support lesson on popular support. */
-export const productionFor = (state: Pick<BaseState, "levels" | "lessons">, multiplier: number): Resources => {
+/** What the trucks at home add to the base's output: INTERNAL_TRUCK_BONUS each, up to INTERNAL_TRUCK_CAP trucks. */
+export const internalTruckBonus = (trucksAtHome: number): number => INTERNAL_TRUCK_BONUS * Math.min(INTERNAL_TRUCK_CAP, Math.max(0, Math.floor(trucksAtHome)));
+
+/**
+ * Hourly output of a base: the buildings' production, raised by the trucks at home (not popular support), with the
+ * messengers' support lesson on popular support.
+ */
+export const productionFor = (state: Pick<BaseState, "levels" | "lessons" | "troops">, multiplier: number): Resources => {
   const rate = productionPerHour(state.levels, multiplier);
-  return { ...rate, support: rate.support * (1 + lessonBonus(state, "support_rate")) };
+  const hauled = 1 + internalTruckBonus(state.troops.truck);
+  return mapResources((id) => (id === "support" ? rate.support * (1 + lessonBonus(state, "support_rate")) : rate[id] * hauled));
 };
 
 /** Hourly output at the given levels; `multiplier` is the server-wide bonus (see `productionMultiplier`). */

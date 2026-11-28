@@ -90,7 +90,7 @@ export { baseSiteOk } from "./base-site.ts";
 export { MAX_NPC_LEVEL, NPC_KINDS, NPC_LEVELS, NPC_RESPAWN_MS, type NpcKind, type NpcLevelDef } from "./data/npcs.ts";
 export { STORAGE_CAPS } from "./data/storage.ts";
 export { START_LEVELS, START_RESOURCES, START_TROOPS } from "./data/start.ts";
-export { COUNTER_BONUS, LOST_SHARE, MAX_BATTLE_ROUNDS, TRAINING_BATCH_PER_LEVEL, TROOPS, type TroopDef } from "./data/troops.ts";
+export { COUNTER_BONUS, INTERNAL_TRUCK_BONUS, INTERNAL_TRUCK_CAP, LOST_SHARE, MAX_BATTLE_ROUNDS, TRAINING_BATCH_PER_LEVEL, TROOPS, type TroopDef } from "./data/troops.ts";
 export { accrue, productionPerHour, storageCap } from "./production.ts";
 export { importM1Save } from "./import-m1.ts";
 export { M1_IMPORT_MAX_LEVEL } from "./data/m1-import.ts";
@@ -387,7 +387,7 @@ export { AID_BLOCK_REASONS, aidOutcome, aidPlan, checkAid, recordHelp, startAid,
 export { ACADEMY_LEVEL_FOR, STUDY_COST, STUDY_MS } from "./data/academy.ts";
 export { checkStudy, startStudy, STUDY_BLOCK_REASONS, studyQuote, type StudyBlockReason, type StudyResult } from "./study.ts";
 export { lessonBonus } from "./effects.ts";
-export { productionFor, storageCapFor } from "./production.ts";
+export { internalTruckBonus, productionFor, storageCapFor } from "./production.ts";
 export { healingLessons, NO_HEALING_LESSONS, type HealingLessons } from "./healing.ts";
 export { NO_TRAINING_LESSONS, trainingLessons, type TrainingLessons } from "./training.ts";
 export { NEW_SERVER_EVERY_MS, serverNumber, serverToJoin, type ServerOpening } from "./server-join.ts";
