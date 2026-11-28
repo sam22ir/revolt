@@ -436,6 +436,9 @@ msgstr "مباشر"
 msgid "nav.settings"
 msgstr "الإعدادات"
 
+msgid "nav.bag"
+msgstr "الحقيبة"
+
 msgid "troop.infantry.name"
 msgstr "المشاة"
 
@@ -1722,6 +1725,24 @@ msgstr "{count} ثا"
 
 msgid "time.done"
 msgstr "اكتمل"
+
+msgid "bag.title"
+msgstr "الحقيبة"
+
+msgid "bag.empty"
+msgstr "حقيبتك فارغة. ستُحفظ هنا رموز التسريع وشظايا الأبطال التي تكسبها."
+
+msgid "bag.speedup.name"
+msgstr "رموز التسريع"
+
+msgid "bag.speedup.desc"
+msgstr "تُنقص وقت ترقية أو تدريب جارٍ من نافذته."
+
+msgid "bag.shards.name"
+msgstr "شظايا الأبطال"
+
+msgid "bag.shards.desc"
+msgstr "محفوظة عند أبطالك. أنفقها في صفحة الأبطال لرفع مستوى بطل."
 
 msgid "era.countdown"
 msgstr "التحرير بعد {time}"
