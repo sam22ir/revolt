@@ -82,6 +82,7 @@ static func _static_init() -> void:
 	var drawn := EraSeen.load_seen("drawn")
 	Loc.era_id = drawn
 	HudTheme.use_era(drawn)
+	CampArt.use_era(drawn)
 
 func _ready() -> void:
 	_drawn_era = EraSeen.load_seen("drawn")
@@ -985,6 +986,7 @@ func _process(_delta: float) -> void:
 		# The kit's boxes are handed out as the screens are built, so a new era's look takes a fresh scene.
 		EraSeen.save_seen(Loc.era_id, "drawn")
 		HudTheme.use_era(Loc.era_id)
+		CampArt.use_era(Loc.era_id)
 		set_process(false)
 		get_tree().reload_current_scene.call_deferred()
 		return
