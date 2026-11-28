@@ -43,13 +43,13 @@ describe("the academy", () => {
     });
     const r = await march(server, f.token, npc.id, { infantry: 20 });
     const m = r.state.marches.at(-1);
-    const plain = travelMs(mine, npc, { infantry: 20, scouts: 0, heavy: 0, porters: 0 });
+    const plain = travelMs(mine, npc, { infantry: 20 });
     expect(m.arriveAt - m.departAt).toBeLessThan(plain);
   });
 
   test("the messengers' lookout lesson sharpens the forecast like a higher watchtower", async () => {
     const f = await fighter(server);
-    const body = { level: 2, troops: { infantry: 20, scouts: 10, heavy: 0, porters: 0 } };
+    const body = { level: 2, troops: { infantry: 30 } };
     expect((await post(server, f.token, "/v1/scout", body)).forecast.lost).toBeNull();
     await editBase(server, f.id, (s) => {
       s.levels.watchtower = FORECAST_LOSSES_LEVEL - 1;

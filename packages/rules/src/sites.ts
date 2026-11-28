@@ -174,7 +174,7 @@ export type HarvestBlockReason = (typeof HARVEST_BLOCK_REASONS)[number];
 
 /**
  * Checks a harvest march against an already-advanced state. `takenSiteIds` are the sites other marches
- * occupy (server data). Troop checks are `checkMarch`'s, so a porters-only harvest is refused as `no_troops`.
+ * occupy (server data). Troop checks are `checkMarch`'s, so an empty harvest is refused as `no_troops`.
  */
 export const checkHarvest = (state: BaseState, troops: Troops, site: MapSite | undefined, takenSiteIds: ReadonlySet<string>): HarvestBlockReason | null => {
   if (site === undefined) return "no_such_site";
@@ -183,5 +183,5 @@ export const checkHarvest = (state: BaseState, troops: Troops, site: MapSite | u
 };
 
 /** Carry the troops can take home from a site: the capacity a battle loot uses, ZONE_CARRY_MULTIPLIER times that from a zone's site. */
-export const harvestCarry = (troops: Troops, site: { readonly zone?: number | null } = {}, porterBonus = 0): number =>
-  carryCapacity(troops, porterBonus) * (site.zone == null ? 1 : ZONE_CARRY_MULTIPLIER);
+export const harvestCarry = (troops: Troops, site: { readonly zone?: number | null } = {}, carryBonus = 0): number =>
+  carryCapacity(troops, carryBonus) * (site.zone == null ? 1 : ZONE_CARRY_MULTIPLIER);

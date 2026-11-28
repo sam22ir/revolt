@@ -77,9 +77,6 @@ export const algeriaPack: ArtPack = {
   },
   troops: {
     infantry: "units/troop_infantry",
-    scouts: "units/troop_scouts",
-    heavy: "units/troop_heavy",
-    porters: "units/troop_porters",
   },
   frames: {
     panel: "ui/frame_panel",

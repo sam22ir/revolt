@@ -19,16 +19,10 @@
       },
       "queue": null,
       "troops": {
-        "infantry": 16,
-        "scouts": 0,
-        "heavy": 0,
-        "porters": 0
+        "infantry": 16
       },
       "wounded": {
-        "infantry": 0,
-        "scouts": 0,
-        "heavy": 0,
-        "porters": 0
+        "infantry": 0
       },
       "training": {
         "troop": "infantry",
@@ -74,16 +68,10 @@
       },
       "queue": null,
       "troops": {
-        "infantry": 76,
-        "scouts": 0,
-        "heavy": 0,
-        "porters": 0
+        "infantry": 76
       },
       "wounded": {
-        "infantry": 0,
-        "scouts": 0,
-        "heavy": 0,
-        "porters": 0
+        "infantry": 0
       },
       "training": null,
       "heroes": {

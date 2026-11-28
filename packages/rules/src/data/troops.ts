@@ -19,15 +19,12 @@ export interface TroopDef {
 
 const c = (food: number, materiel: number, funds: number): Resources => ({ food, materiel, funds, support: 0 });
 
-// Placeholder balance for M3: round numbers, to be tuned.
+// Placeholder balance: round numbers, to be tuned. Infantry carry the loot themselves (no porters in this era).
 export const TROOPS: Readonly<Record<TroopId, TroopDef>> = {
-  infantry: { tier: 1, cost: c(20, 10, 5), trainSecPerUnit: 6, attack: 10, hp: 30, speed: 2, carry: 10, counters: "scouts" },
-  scouts: { tier: 1, cost: c(15, 15, 5), trainSecPerUnit: 5, attack: 8, hp: 20, speed: 4, carry: 5, counters: "heavy" },
-  heavy: { tier: 1, cost: c(30, 30, 10), trainSecPerUnit: 10, attack: 14, hp: 45, speed: 1, carry: 15, counters: "infantry" },
-  porters: { tier: 1, cost: c(10, 0, 10), trainSecPerUnit: 4, attack: 0, hp: 15, speed: 1.5, carry: 60, counters: null },
+  infantry: { tier: 1, cost: c(20, 10, 5), trainSecPerUnit: 6, attack: 10, hp: 30, speed: 2, carry: 20, counters: null },
 };
 
-/** Damage multiplier against the countered type. */
+/** Damage multiplier against the countered type. Unused while the only type counters nothing; kept for later eras. */
 export const COUNTER_BONUS = 1.5;
 
 /** Units one training batch may hold, per barracks level. */

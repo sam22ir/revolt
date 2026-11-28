@@ -25,7 +25,7 @@ const findNeed = async (f: Fighter, need: NeedKind, accept: (v: MapVillageView, 
 
 const stock = async (f: Fighter) => {
   await editBase(server, f.id, (s) => {
-    s.troops = { infantry: 200, scouts: 0, heavy: 0, porters: 60 };
+    s.troops = { infantry: 260 };
     s.resources = { food: 5000, materiel: 5000, funds: 5000, support: 0 };
   });
 };
@@ -53,12 +53,12 @@ describe("aid marches", () => {
     await stock(f);
     const { v } = await findNeed(f, "food");
     const before = await getState(server, f.token);
-    const r = await aid(f, v.id, { infantry: 5, porters: 10 });
+    const r = await aid(f, v.id, { infantry: 15 });
     expect(r.ok).toBe(true);
     const m = r.state.marches.at(-1);
     expect(m.aid).toMatchObject({ village: v.id, need: "food", day: v.day });
     expect(r.state.resources.food).toBeLessThan(before.resources.food - aidPlan("food", 0).cost.food + 50);
-    expect(await aid(f, v.id, { infantry: 5, porters: 10 })).toMatchObject({ ok: false, reason: "already_on_the_way" });
+    expect(await aid(f, v.id, { infantry: 15 })).toMatchObject({ ok: false, reason: "already_on_the_way" });
     await arrive(f, m);
     const s = await getState(server, f.token);
     expect(s.villages[v.id]).toMatchObject({ helpedDay: v.day });
@@ -66,8 +66,8 @@ describe("aid marches", () => {
     expect((await get(server, f.token, "/v1/reports")).reports).toEqual([]);
     server.now = m.returnAt;
     const home = await getState(server, f.token);
-    expect(home.troops).toMatchObject({ infantry: 200, porters: 60 });
-    expect(await aid(f, v.id, { infantry: 5, porters: 10 })).toMatchObject({ ok: false, reason: "already_helped_today" });
+    expect(home.troops).toMatchObject({ infantry: 260 });
+    expect(await aid(f, v.id, { infantry: 15 })).toMatchObject({ ok: false, reason: "already_helped_today" });
   });
 
   test("labor keeps the troops at the village for a while", async () => {
@@ -93,7 +93,7 @@ describe("aid marches", () => {
     expect((await getState(server, f.token)).villages[v.id]).toMatchObject({ helpedDay: v.day });
   });
 
-  test("an unknown village, too few porters, and bad input are refused", async () => {
+  test("an unknown village, too little carry, and bad input are refused", async () => {
     const f = await fighter(server);
     await stock(f);
     expect(await aid(f, "village:9999", { infantry: 5 })).toMatchObject({ ok: false, reason: "no_such_village" });

@@ -102,9 +102,11 @@ collect resources → spend on buildings / troops / research
 
 ### 4.3 Troops
 
-- Three basic types in a rock-paper-scissors triangle, plus a support type:
-  - `infantry` > `scouts`, `scouts` > `heavy`, `heavy` > `infantry`
-  - `porters` (logistics: carry capacity, no combat power)
+- **Liberation era: infantry only** (decided 2026-11-28, for historical accuracy). Infantry fight and carry the loot home;
+  there is no counter triangle and no porters. Saved scouts, heavy troops and porters were folded into infantry one for one.
+- **Modern era (planned, see the era plan):** combat units infantry, snipers and tanks (snipers > infantry, tanks > snipers,
+  infantry > tanks); internal and external transport trucks are logistics and take over carrying. Air defense, aircraft and
+  helicopters come later. Troop tables stay keyed by mechanical id so each era adds its own types.
 - Tiers 1–5 unlocked by barracks level and research.
 - Training costs resources and time; troops have food upkeep.
 - Losses in battle are mostly **wounded** (go to the infirmary), with a small share lost.

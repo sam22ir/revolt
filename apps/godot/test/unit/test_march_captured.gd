@@ -25,10 +25,10 @@ func test_the_session_takes_the_troops_and_the_march_the_server_sent() -> void:
 func test_the_slot_and_hero_rules_read_the_same_state() -> void:
 	var session := Session.new(RefCounted.new(), Clock.new())
 	session.apply(_reply())
-	var one := {"infantry": 5, "scouts": 0, "heavy": 0, "porters": 0}
+	var one := {"infantry": 5}
 	assert_eq(MarchModel.check(session.state, one, null), "", "one slot is still free")
 	assert_eq(MarchModel.check(session.state, one, {"lead": "mountain_guide", "deputies": []}), "hero_busy")
-	assert_eq(MarchModel.check(session.state, {"infantry": 77, "scouts": 0, "heavy": 0, "porters": 0}, null), "not_enough_troops")
+	assert_eq(MarchModel.check(session.state, {"infantry": 77}, null), "not_enough_troops")
 
 func _report() -> Dictionary:
 	var parsed := JSON.new()
@@ -49,7 +49,7 @@ func test_the_real_battle_report_reads_through_the_reports_model() -> void:
 	assert_eq(d["target_kind"], "patrol")
 	assert_eq([int(d["x"]), int(d["y"])], [32, 53])
 	assert_eq(d["mine"], [{"troop": "infantry", "sent": 30, "survivors": 28, "wounded": 2, "lost": 0}])
-	assert_eq(d["theirs"], [{"troop": "infantry", "defenders": 4, "defeated": 4}, {"troop": "scouts", "defenders": 3, "defeated": 3}])
+	assert_eq(d["theirs"], [{"troop": "infantry", "defenders": 7, "defeated": 7}], "the defenders are one troop now")
 	assert_eq(d["heroes"], ["mountain_guide"])
 	assert_eq(d["loot"].size(), 3, "food, materiel and funds; no support")
 	var row := ReportsModel.row(_report())

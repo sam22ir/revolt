@@ -28,7 +28,7 @@ import { base, HOUR, SEC, T0 } from "./helpers.ts";
 const SEEDS = [1, 42, 0xdeadbeef];
 const farm1 = { kind: "farmland", level: 1 } as const;
 const quarry3 = { kind: "quarry", level: 3 } as const;
-const t = (infantry: number, scouts = 0, heavy = 0, porters = 0): Troops => ({ infantry, scouts, heavy, porters });
+const t = (infantry: number): Troops => ({ infantry });
 
 /** The sites outside contested zones (zone sites have their own rules, test/zones.test.ts). */
 const sitesFor = (seed: number): readonly MapSite[] => placeSites(seed, geographyOf(seed, MAP_SIZE)).filter((s) => s.zone === null);
@@ -218,9 +218,9 @@ describe("recallTiming", () => {
 
 describe("checkHarvest", () => {
   const site: MapSite = { id: "farmland:0", kind: "farmland", level: 1, x: 3, y: 4, zone: null };
-  const troops = t(2, 0, 0, 1);
+  const troops = t((2) + (0) + (0) + (1));
   const free = new Set<string>();
-  const home = t(5, 0, 0, 5);
+  const home = t((5) + (0) + (0) + (5));
 
   test("passes with a site free, troops at home and marches to spare", () => {
     expect(checkHarvest(base({ troops: home }), troops, site, free)).toBeNull();
@@ -247,7 +247,8 @@ describe("checkHarvest", () => {
     expect(checkHarvest(base({ troops: home, marches }), troops, site, free)).toBe("too_many_marches");
   });
 
-  test("porters carry the load and count as carry", () => {
-    expect(harvestCarry(t(2, 0, 0, 1))).toBe(2 * 10 + 60);
+  test("every unit carries 20 and the carry bonus applies to all of them", () => {
+    expect(harvestCarry(t(2))).toBe(2 * 20);
+    expect(harvestCarry(t(2), {}, 0.5)).toBe(2 * 20 * 1.5);
   });
 });

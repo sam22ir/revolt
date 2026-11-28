@@ -78,7 +78,7 @@ describe("what lessons do", () => {
   test("shepherds: marches are faster", () => {
     const from = { x: 0, y: 0 };
     const to = { x: 30, y: 0 };
-    const t = { infantry: 10, scouts: 0, heavy: 0, porters: 0 };
+    const t = { infantry: 10 };
     expect(travelMs(from, to, t, 0.2)).toBeLessThan(travelMs(from, to, t));
   });
 
@@ -93,16 +93,16 @@ describe("what lessons do", () => {
 
   test("healers: healing is cheaper, bigger and faster", () => {
     const l = healingLessons(knowing(rich(), "herbal_remedies", "bone_setting", "convalescence"));
-    const w = { infantry: 10, scouts: 0, heavy: 0, porters: 0 };
+    const w = { infantry: 10 };
     expect(healingQuote(w, l).cost.food).toBeLessThan(healingQuote(w).cost.food);
     expect(healingQuote(w, l).durationMs).toBeLessThan(healingQuote(w).durationMs);
     expect(maxHealingBatch(2, l)).toBeGreaterThan(maxHealingBatch(2));
   });
 
-  test("weavers: porters carry more, storage holds more and production fills it", () => {
-    const t = { infantry: 0, scouts: 0, heavy: 0, porters: 10 };
+  test("weavers: every unit carries more, storage holds more and production fills it", () => {
+    const t = { infantry: 10 };
     expect(carryCapacity(t, 0.15)).toBeCloseTo(carryCapacity(t) * 1.15, 6);
-    expect(carryCapacity({ ...t, porters: 0, infantry: 10 }, 0.5)).toBe(carryCapacity({ ...t, porters: 0, infantry: 10 }));
+    expect(carryCapacity(t, 0.5)).toBe(carryCapacity(t) * 1.5);
     const s = knowing(rich(), "grain_sacks", "woven_stores");
     expect(storageCapFor(s).food).toBe(Math.floor(storageCap(s.levels.hq).food * 1.2));
     const full = { ...s, resources: { ...s.resources, food: storageCap(s.levels.hq).food } };

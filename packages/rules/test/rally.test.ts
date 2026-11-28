@@ -16,7 +16,7 @@ import {
 } from "../src/index.ts";
 import { ex, MIN, T0 } from "./helpers.ts";
 
-const t = (infantry: number, scouts = 0, heavy = 0, porters = 0): Troops => ({ infantry, scouts, heavy, porters });
+const t = (infantry: number): Troops => ({ infantry });
 
 test("rally timing and gather options", () => {
   {
@@ -75,7 +75,7 @@ test("rally outcome: shares add up to the whole, order independence, solo, deter
       const n = 1 + Math.floor(rng() * 9);
       const parts: RallyParticipant[] = Array.from({ length: n }, (_, i) => ({
         id: `p${i}`,
-        troops: t(Math.floor(rng() * 40), Math.floor(rng() * 30), Math.floor(rng() * 30), Math.floor(rng() * 10)),
+        troops: t((Math.floor(rng() * 40)) + (Math.floor(rng() * 30)) + (Math.floor(rng() * 30)) + (Math.floor(rng() * 10))),
       }));
       const level = 1 + Math.floor(rng() * 4);
       const r = resolveRally(parts, level, Math.floor(rng() * 0xffffffff));
@@ -106,20 +106,20 @@ test("rally outcome: shares add up to the whole, order independence, solo, deter
   }
 
   {
-    const a: RallyParticipant = { id: "a", troops: t(7, 3) };
-    const b: RallyParticipant = { id: "b", troops: t(5, 0, 4) };
-    const c: RallyParticipant = { id: "c", troops: t(9, 9, 9) };
+    const a: RallyParticipant = { id: "a", troops: t((7) + (3)) };
+    const b: RallyParticipant = { id: "b", troops: t((5) + (0) + (4)) };
+    const c: RallyParticipant = { id: "c", troops: t((9) + (9) + (9)) };
     ex("is independent of the order participants were given")(resolveRally([c, a, b], 3, 77).shares).toEqual(resolveRally([a, b, c], 3, 77).shares);
   }
 
   {
-    const only: RallyParticipant = { id: "solo", troops: t(30, 5, 5, 4) };
+    const only: RallyParticipant = { id: "solo", troops: t((30) + (5) + (5) + (4)) };
     const r = resolveRally([only], 2, 9);
     ex("a single participant gets the whole outcome")(r.shares).toEqual([{ id: "solo", outcome: r.outcome }]);
   }
 
   {
-    const parts: RallyParticipant[] = [{ id: "a", troops: t(40, 10) }, { id: "b", troops: t(30, 0, 20) }];
+    const parts: RallyParticipant[] = [{ id: "a", troops: t((40) + (10)) }, { id: "b", troops: t((30) + (0) + (20)) }];
     ex("the same seed gives the same rally result")(resolveRally(parts, 4, 1234)).toEqual(resolveRally(parts, 4, 1234));
   }
 });
@@ -129,12 +129,12 @@ test("the rally-only target: level 4 needs a rally", () => {
   const def = NPC_LEVELS[3]!;
   e(def.rallyOnly, "level 4 rallyOnly").toBe(true);
   e(NPC_LEVELS.slice(0, 3).every((d) => !d.rallyOnly), "levels 1-3 not rallyOnly").toBe(true);
-  // Two players with thirty infantry each beat it together far more often than one does alone.
+  // One big column of infantry loses to it alone far more often than two columns together.
   let alone = 0;
   let together = 0;
   for (let seed = 0; seed < 40; seed++) {
-    if (resolveRally([{ id: "a", troops: t(60, 30, 30) }], 4, seed).outcome.result === "victory") alone++;
-    if (resolveRally([{ id: "a", troops: t(60, 30, 30) }, { id: "b", troops: t(60, 40, 40) }], 4, seed).outcome.result === "victory") together++;
+    if (resolveRally([{ id: "a", troops: t(120) }], 4, seed).outcome.result === "victory") alone++;
+    if (resolveRally([{ id: "a", troops: t(120) }, { id: "b", troops: t(140) }], 4, seed).outcome.result === "victory") together++;
   }
   e(together, "together beat alone").toBeGreaterThan(alone);
 });

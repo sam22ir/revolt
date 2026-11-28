@@ -16,8 +16,8 @@ func _model(id: String) -> Dictionary:
 	return BuildingPanelModel.build(id, _levels(), _rich(), null, 0)
 
 func _context(lang: String) -> Dictionary:
-	return {"barracks": 2, "troops": {"infantry": 4, "scouts": 0, "heavy": 0, "porters": 0},
-		"wounded": {"infantry": 0, "scouts": 0, "heavy": 0, "porters": 0}, "training": null, "amounts": _rich(), "now_ms": 0, "lang": lang}
+	return {"barracks": 2, "troops": {"infantry": 4},
+		"wounded": {"infantry": 0}, "training": null, "amounts": _rich(), "now_ms": 0, "lang": lang}
 
 func test_a_farm_sheet_has_its_content_and_no_training_form() -> void:
 	var panel: BuildingPanel = add_child_autofree(BuildingPanel.new())
@@ -66,11 +66,11 @@ func test_the_training_form_follows_the_language() -> void:
 	var training: TrainingView = add_child_autofree(TrainingView.new())
 	TranslationServer.set_locale("en")
 	training.update_context(_context("en"))
-	var english := _tile(training, "scouts").title()
+	var english := _tile(training, "infantry").title()
 	TranslationServer.set_locale("ar")
 	training.update_context(_context("ar"))
-	assert_eq(_tile(training, "scouts").title(), Loc.t("troop.scouts.name"))
-	assert_ne(_tile(training, "scouts").title(), english, "the tiles are translated after a language switch")
+	assert_eq(_tile(training, "infantry").title(), Loc.t("troop.infantry.name"))
+	assert_ne(_tile(training, "infantry").title(), english, "the tiles are translated after a language switch")
 	assert_eq(training._submit.text, Loc.t("train.start"))
 
 func test_the_training_tiles_take_the_backgrounds_troop_names() -> void:
@@ -81,24 +81,20 @@ func test_the_training_tiles_take_the_backgrounds_troop_names() -> void:
 	training.update_context(_context("en"))
 	assert_eq(_tile(training, "infantry").title(), "Light infantry")
 
-func test_a_tile_chooses_the_troop_and_the_order_follows() -> void:
+func test_infantry_is_the_only_troop_and_submits_its_count() -> void:
 	var training: TrainingView = add_child_autofree(TrainingView.new())
 	training.update_context(_context("en"))
 	assert_true(_tile(training, "infantry").is_selected())
-	_tile(training, "porters").pressed.emit()
-	training.update_context(_context("en"))
-	assert_true(_tile(training, "porters").is_selected())
-	assert_false(_tile(training, "infantry").is_selected())
-	assert_false(training._cost_chips["materiel"].visible, "porters take no materiel")
+	assert_true(training._cost_chips["materiel"].visible, "infantry cost materiel")
 	watch_signals(training)
 	training._stepper.set_value(5)
 	training._on_submit()
-	assert_signal_emitted_with_parameters(training, "train_pressed", ["porters", 5])
+	assert_signal_emitted_with_parameters(training, "train_pressed", ["infantry", 5])
 
 func test_a_running_batch_hides_the_order_and_the_order_comes_back_after_it() -> void:
 	var training: TrainingView = add_child_autofree(TrainingView.new())
 	var ctx := _context("en")
-	ctx["training"] = {"troop": "heavy", "count": 5, "startedAt": 0, "endsAt": 600000}
+	ctx["training"] = {"troop": "infantry", "count": 5, "startedAt": 0, "endsAt": 600000}
 	training.update_context(ctx)
 	assert_false(training._order.visible)
 	assert_true(training._job_card.visible)
@@ -124,21 +120,6 @@ func test_the_train_card_fits_a_phone_without_scrolling() -> void:
 			assert_lt(panel.get_combined_minimum_size().y, 2339.0 - 313.0 - 290.0, "%s %s" % [background, lang])
 			assert_lte(panel.get_combined_minimum_size().x, 1040.0, "%s %s" % [background, lang])
 
-func test_the_card_keeps_its_height_when_another_troop_is_chosen() -> void:
-	for lang in ["en", "ar"]:
-		TranslationServer.set_locale(lang)
-		var panel: BuildingPanel = add_child_autofree(BuildingPanel.new())
-		panel.size.x = 1040.0
-		panel.open_for("barracks", "train")
-		var heights: Array = []
-		for troop in ["infantry", "porters"]:
-			panel.training.choose(troop)
-			for i in 4:
-				panel.update_model(_model("barracks"), "")
-				panel.update_training(_context(lang))
-				await wait_process_frames(1)
-			heights.append(panel.get_combined_minimum_size().y)
-		assert_almost_eq(heights[0], heights[1], 2.0, lang)
 
 func test_lacking_resources_block_the_order_with_the_reason() -> void:
 	var training: TrainingView = add_child_autofree(TrainingView.new())

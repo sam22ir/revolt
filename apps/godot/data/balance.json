@@ -1,8 +1,8 @@
 {
   "resourceIds": ["food","materiel","funds","support"],
   "buildingIds": ["hq","farm","armory","treasury","barracks","hero_hall","watchtower","infirmary","academy"],
-  "troopIds": ["infantry","scouts","heavy","porters"],
-  "combatTroopIds": ["infantry","scouts","heavy"],
+  "troopIds": ["infantry"],
+  "combatTroopIds": ["infantry"],
   "cosmeticIds": ["skin_olive","skin_sand","skin_slate","banner_plain","banner_stripes","banner_dawn","march_dust","march_lantern","outfit_field","outfit_scarf","outfit_coat"],
   "maxBuildingLevel": 10,
   "liberation": {
@@ -1037,10 +1037,7 @@
       "support": 0
     },
     "troops": {
-      "infantry": 10,
-      "scouts": 0,
-      "heavy": 0,
-      "porters": 0
+      "infantry": 10
     }
   },
   "troops": {
@@ -1056,52 +1053,7 @@
       "attack": 10,
       "hp": 30,
       "speed": 2,
-      "carry": 10,
-      "counters": "scouts"
-    },
-    "scouts": {
-      "tier": 1,
-      "cost": {
-        "food": 15,
-        "materiel": 15,
-        "funds": 5,
-        "support": 0
-      },
-      "trainSecPerUnit": 5,
-      "attack": 8,
-      "hp": 20,
-      "speed": 4,
-      "carry": 5,
-      "counters": "heavy"
-    },
-    "heavy": {
-      "tier": 1,
-      "cost": {
-        "food": 30,
-        "materiel": 30,
-        "funds": 10,
-        "support": 0
-      },
-      "trainSecPerUnit": 10,
-      "attack": 14,
-      "hp": 45,
-      "speed": 1,
-      "carry": 15,
-      "counters": "infantry"
-    },
-    "porters": {
-      "tier": 1,
-      "cost": {
-        "food": 10,
-        "materiel": 0,
-        "funds": 10,
-        "support": 0
-      },
-      "trainSecPerUnit": 4,
-      "attack": 0,
-      "hp": 15,
-      "speed": 1.5,
-      "carry": 60,
+      "carry": 20,
       "counters": null
     }
   },
@@ -1189,7 +1141,7 @@
     "strong_packs": {
       "village": "weavers",
       "level": 1,
-      "stat": "porter_carry",
+      "stat": "carry",
       "value": 0.15
     },
     "grain_sacks": {
@@ -1264,7 +1216,7 @@
   "heroes": {
     "mountain_guide": {
       "rarity": "common",
-      "specialty": "scouts",
+      "specialty": "infantry",
       "command": {
         "id": "ridge_signal",
         "stat": "attack",
@@ -1306,7 +1258,7 @@
     },
     "iron_quartermaster": {
       "rarity": "rare",
-      "specialty": "heavy",
+      "specialty": "infantry",
       "command": {
         "id": "breach_charge",
         "stat": "attack",
@@ -1348,7 +1300,7 @@
     },
     "trail_scout": {
       "rarity": "common",
-      "specialty": "scouts",
+      "specialty": "infantry",
       "command": {
         "id": "jungle_signal",
         "stat": "attack",
@@ -1390,7 +1342,7 @@
     },
     "porter_chief": {
       "rarity": "rare",
-      "specialty": "heavy",
+      "specialty": "infantry",
       "command": {
         "id": "bearer_march",
         "stat": "attack",
@@ -1469,10 +1421,7 @@
       "level": 1,
       "kind": "patrol",
       "defenders": {
-        "infantry": 4,
-        "scouts": 3,
-        "heavy": 0,
-        "porters": 0
+        "infantry": 6
       },
       "loot": {
         "food": 300,
@@ -1486,10 +1435,7 @@
       "level": 2,
       "kind": "convoy",
       "defenders": {
-        "infantry": 12,
-        "scouts": 8,
-        "heavy": 6,
-        "porters": 0
+        "infantry": 29
       },
       "loot": {
         "food": 800,
@@ -1503,10 +1449,7 @@
       "level": 3,
       "kind": "outpost",
       "defenders": {
-        "infantry": 30,
-        "scouts": 20,
-        "heavy": 25,
-        "porters": 0
+        "infantry": 92
       },
       "loot": {
         "food": 2000,
@@ -1520,10 +1463,7 @@
       "level": 4,
       "kind": "fortified_line",
       "defenders": {
-        "infantry": 60,
-        "scouts": 40,
-        "heavy": 50,
-        "porters": 0
+        "infantry": 184
       },
       "loot": {
         "food": 6000,

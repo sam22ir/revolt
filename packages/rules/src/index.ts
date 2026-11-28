@@ -127,11 +127,12 @@ export {
   type TrainingQuote,
   type TrainingResult,
 } from "./training.ts";
-export { COMBAT_TROOP_IDS, TROOP_IDS, type TroopId } from "./troop-id.ts";
+export { COMBAT_TROOP_IDS, LEGACY_TROOP_IDS, TROOP_IDS, type TroopId } from "./troop-id.ts";
 export {
   addTroops,
   hasTroops,
   isTroops,
+  migrateTroops,
   MAX_TROOP_COUNT,
   parseTroops,
   subtractTroops,

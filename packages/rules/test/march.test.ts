@@ -21,7 +21,7 @@ import {
 } from "../src/index.ts";
 import { base, DAY, ex, HOUR, MIN, SEC, T0 } from "./helpers.ts";
 
-const t = (infantry: number, scouts = 0, heavy = 0, porters = 0): Troops => ({ infantry, scouts, heavy, porters });
+const t = (infantry: number): Troops => ({ infantry });
 const FROM = { x: 10, y: 10 };
 const TO = { x: 16, y: 18 }; // 10 tiles away
 
@@ -51,16 +51,13 @@ test("travel: slowest unit's speed, distance over speed, planMarch", () => {
   {
     const e = ex("moves at the slowest unit's speed");
     e(marchSpeed(t(5)), "infantry").toBe(2);
-    e(marchSpeed(t(5, 5)), "infantry + scouts").toBe(2);
-    e(marchSpeed(t(5, 5, 1)), "with heavy").toBe(1);
-    e(marchSpeed(t(0, 5)), "scouts only").toBe(4);
+    e(marchSpeed(t(50)), "a big army moves no faster").toBe(2);
     e(marchSpeed(ZERO_TROOPS), "nobody").toBe(0);
   }
 
   {
     const e = ex("travel time is distance over speed, in whole ms, at least a second");
     e(travelMs(FROM, TO, t(5)), "infantry").toBe(5 * MIN); // 10 tiles at 2/min
-    e(travelMs(FROM, TO, t(0, 0, 1)), "heavy").toBe(10 * MIN);
     e(travelMs(FROM, FROM, t(5)), "zero distance").toBe(SEC);
     e(planMarch(FROM, TO, t(5), T0), "planMarch").toEqual({ departAt: T0, arriveAt: T0 + 5 * MIN, returnAt: T0 + 10 * MIN });
   }
@@ -77,14 +74,12 @@ test("startMarch: takes troops out, refusals, march limit, training troops", () 
   {
     const e = ex("refuses more troops than are home");
     e(startMarch(base(), march(t(11)), T0, NO_WORLD), "11 infantry").toMatchObject({ ok: false, reason: "not_enough_troops" });
-    e(startMarch(base(), march(t(0, 1)), T0, NO_WORLD), "1 scout").toMatchObject({ ok: false, reason: "not_enough_troops" });
+    e(startMarch(base({ troops: t(0) }), march(t(1)), T0, NO_WORLD), "none home").toMatchObject({ ok: false, reason: "not_enough_troops" });
   }
 
   {
     const e = ex("refuses a march with no fighting troops");
     e(startMarch(base(), march(ZERO_TROOPS), T0, NO_WORLD), "nobody").toMatchObject({ ok: false, reason: "no_troops" });
-    const withPorters = base({ troops: t(0, 0, 0, 5) });
-    e(startMarch(withPorters, march(t(0, 0, 0, 5)), T0, NO_WORLD), "porters only").toMatchObject({ ok: false, reason: "no_troops" });
   }
 
   {
@@ -160,12 +155,12 @@ test("march return: settle once, exact returnAt, loot cap, rescue, clock backwar
     const busy: BaseState = {
       ...settled.state,
       queue: { building: "farm", toLevel: 2, startedAt: T0, endsAt: T0 + 30 * SEC },
-      training: { troop: "scouts", count: 3, startedAt: T0, endsAt: T0 + HOUR },
+      training: { troop: "infantry", count: 3, startedAt: T0, endsAt: T0 + HOUR },
     };
     const later = advance(busy, T0 + 365 * DAY, NO_WORLD);
     e(later, "queues cleared").toMatchObject({ queue: null, training: null, marches: [] });
     e(later.levels.farm, "farm level").toBe(2);
-    e(later.troops, "troops").toEqual(t(8, 3));
+    e(later.troops, "troops").toEqual(t(11));
   }
 
   {
@@ -207,7 +202,7 @@ test("migrateBaseState and isBaseState: M2 base, current base, garbage, forged t
 
   {
     const e = ex("forged troop counts fail the shape check");
-    for (const troops of [{ ...ZERO_TROOPS, infantry: -1 }, { ...ZERO_TROOPS, infantry: 1.5 }, { ...ZERO_TROOPS, infantry: 1e12 }, { infantry: 1 }]) {
+    for (const troops of [{ ...ZERO_TROOPS, infantry: -1 }, { ...ZERO_TROOPS, infantry: 1.5 }, { ...ZERO_TROOPS, infantry: 1e12 }]) {
       e(isBaseState({ ...base(), troops }), JSON.stringify(troops)).toBe(false);
     }
   }

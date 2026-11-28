@@ -20,7 +20,7 @@ const V := {"id": "village:3", "kind": "healers", "x": 20, "y": 22, "need": "foo
 
 func _state(extra := {}) -> Dictionary:
 	var s := {"resources": {"food": 5000, "materiel": 5000, "funds": 5000, "support": 0}, "levels": {"infirmary": 1, "academy": 1, "hq": 3},
-		"troops": {"infantry": 30, "scouts": 0, "heavy": 0, "porters": 10}, "marches": [], "villages": {}, "lessonsTaught": [], "lessons": []}
+		"troops": {"infantry": 30}, "marches": [], "villages": {}, "lessonsTaught": [], "lessons": []}
 	s.merge(extra, true)
 	return s
 
@@ -51,7 +51,8 @@ func test_the_next_lesson_and_the_day_s_help() -> void:
 func test_aid_checks_follow_the_rules() -> void:
 	var s := _state()
 	var amounts: Dictionary = s["resources"]
-	assert_eq(VillageModel.check(s, V, {"infantry": 5, "porters": 10}, amounts, 0.0), "")
+	# Food for a level 0 village is 300; one infantry carries 20, so 15 are enough and 5 are not.
+	assert_eq(VillageModel.check(s, V, {"infantry": 15}, amounts, 0.0), "")
 	assert_eq(VillageModel.check(s, V, {"infantry": 5}, amounts, 0.0), "not_enough_carry")
 	assert_eq(VillageModel.check(s, V, {}, amounts, 0.0), "no_troops")
 	var protect := V.duplicate()
@@ -64,8 +65,8 @@ func test_aid_checks_follow_the_rules() -> void:
 	labor["need"] = "labor"
 	assert_eq(VillageModel.check(s, labor, {"infantry": 5}, amounts, 0.0), "labor_troops")
 	var going := _state({"marches": [{"aid": {"village": "village:3", "day": 100}}]})
-	assert_eq(VillageModel.check(going, V, {"infantry": 5, "porters": 10}, amounts, 0.0), "already_on_the_way")
-	assert_eq(VillageModel.check(s, V, {"infantry": 5, "porters": 10}, {"food": 1}, 0.0), "insufficient")
+	assert_eq(VillageModel.check(going, V, {"infantry": 15}, amounts, 0.0), "already_on_the_way")
+	assert_eq(VillageModel.check(s, V, {"infantry": 15}, {"food": 1}, 0.0), "insufficient")
 	assert_gt(int(VillageModel.plan("food", 2)["cost"]["food"]), int(VillageModel.plan("food", 0)["cost"]["food"]))
 
 func test_the_tile_sheet_shows_a_village_and_offers_help_unless_answered() -> void:
@@ -99,8 +100,7 @@ func test_the_aid_sheet_sends_the_aid_intent() -> void:
 	sheet.setup(session)
 	sheet.open(V, Vector2i(10, 10), "aid")
 	assert_has(_texts(sheet), Loc.t("village.healers.name"))
-	sheet.call("_set_count", "infantry", 5)
-	sheet.call("_set_count", "porters", 10)
+	sheet.call("_set_count", "infantry", 15)
 	api.replies = [{"ok": true, "status": 200, "data": {"ok": true, "state": _state(), "now": 6}}]
 	sheet.call("_on_send")
 	await wait_process_frames(4)

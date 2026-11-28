@@ -7,12 +7,12 @@ func _report(id: String, at: float, result := "victory", kind = "patrol", extra 
 		"at": at,
 		"target": {"kind": kind, "level": 3, "x": 12, "y": 40},
 		"result": result,
-		"sent": {"infantry": 10, "scouts": 0, "heavy": 2, "porters": 0},
-		"survivors": {"infantry": 8, "scouts": 0, "heavy": 2, "porters": 0},
-		"wounded": {"infantry": 1, "scouts": 0, "heavy": 0, "porters": 0},
-		"lost": {"infantry": 1, "scouts": 0, "heavy": 0, "porters": 0},
-		"defenders": {"infantry": 4, "scouts": 0, "heavy": 0, "porters": 0},
-		"defendersKilled": {"infantry": 4, "scouts": 0, "heavy": 0, "porters": 0},
+		"sent": {"infantry": 10},
+		"survivors": {"infantry": 8},
+		"wounded": {"infantry": 1},
+		"lost": {"infantry": 1},
+		"defenders": {"infantry": 4},
+		"defendersKilled": {"infantry": 4},
 		"rounds": 3,
 		"loot": {"food": 300, "materiel": 0, "funds": 150, "support": 0},
 		"seed": null,
@@ -57,9 +57,9 @@ func test_a_gone_target_has_no_kind_in_the_row() -> void:
 	var row := ReportsModel.row(_report("a", 1, "target_gone", null))
 	assert_eq(row["target_kind"], "")
 
-func test_detail_lists_only_the_troops_that_took_part_and_loot_above_zero() -> void:
+func test_detail_lists_the_troops_sent_and_loot_above_zero() -> void:
 	var d := ReportsModel.detail(_report("a", 1))
-	assert_eq(d["mine"], [{"troop": "infantry", "sent": 10, "survivors": 8, "wounded": 1, "lost": 1}, {"troop": "heavy", "sent": 2, "survivors": 2, "wounded": 0, "lost": 0}])
+	assert_eq(d["mine"], [{"troop": "infantry", "sent": 10, "survivors": 8, "wounded": 1, "lost": 1}])
 	assert_eq(d["theirs"], [{"troop": "infantry", "defenders": 4, "defeated": 4}])
 	assert_eq(d["loot"], [{"id": "food", "amount": 300}, {"id": "funds", "amount": 150}])
 	assert_eq(d["rounds"], 3)

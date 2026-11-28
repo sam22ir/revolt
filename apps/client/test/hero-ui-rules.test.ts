@@ -38,13 +38,13 @@ describe("hero cards: which buttons are on", () => {
   });
 
   test("a hero away on a march is busy and cannot be picked again", () => {
-    const base = withHeroes({ ...rich(), troops: { infantry: 20, scouts: 0, heavy: 0, porters: 0 } }, { mountain_guide: { level: 2, shards: 0 }, dock_foreman: { level: 1, shards: 0 } });
+    const base = withHeroes({ ...rich(), troops: { infantry: 20 } }, { mountain_guide: { level: 2, shards: 0 }, dock_foreman: { level: 1, shards: 0 } });
     expect(availableHeroes(base)).toEqual(["mountain_guide", "dock_foreman"]);
     const march: Omit<MarchState, "outcome"> = {
       id: "m1",
       target: { npcId: "n", level: 1, x: 1, y: 1 },
       from: { x: 0, y: 0 },
-      troops: { infantry: 5, scouts: 0, heavy: 0, porters: 0 },
+      troops: { infantry: 5 },
       departAt: T0,
       arriveAt: T0 + 1000,
       returnAt: T0 + 2000,
@@ -59,7 +59,7 @@ describe("hero cards: which buttons are on", () => {
 
 describe("march preview with heroes", () => {
   const s = withHeroes(rich(), { mountain_guide: { level: 2, shards: 0 }, dock_foreman: { level: 1, shards: 0 } });
-  const troops = { infantry: 5, scouts: 0, heavy: 0, porters: 0 };
+  const troops = { infantry: 5 };
   const from = { x: 0, y: 0 };
   const to = { x: 3, y: 4 };
 

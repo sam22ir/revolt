@@ -143,7 +143,7 @@ msgid "reason.not_this_need"
 msgstr "احمِهم بالانتصار على هدف استعماري قريب"
 
 msgid "reason.not_enough_carry"
-msgstr "سعة الحمل لا تكفي: أرسل حمّالين أكثر"
+msgstr "سعة الحمل لا تكفي: أرسل مشاة أكثر"
 
 msgid "reason.infirmary_level"
 msgstr "يتطلب المستوصف من المستوى {level}"
@@ -440,25 +440,7 @@ msgid "troop.infantry.name"
 msgstr "المشاة"
 
 msgid "troop.infantry.desc"
-msgstr "مقاتلو الصفوف الأمامية. أقوياء أمام المستطلعين، ضعفاء أمام القوات الثقيلة."
-
-msgid "troop.scouts.name"
-msgstr "المستطلعون"
-
-msgid "troop.scouts.desc"
-msgstr "سريعو الحركة. أقوياء أمام القوات الثقيلة، ضعفاء أمام المشاة."
-
-msgid "troop.heavy.name"
-msgstr "القوات الثقيلة"
-
-msgid "troop.heavy.desc"
-msgstr "بطيئة وصلبة. قوية أمام المشاة، ضعيفة أمام المستطلعين."
-
-msgid "troop.porters.name"
-msgstr "الحمّالون"
-
-msgid "troop.porters.desc"
-msgstr "ينقلون الموارد إلى القاعدة. لا يقاتلون."
+msgstr "مقاتلو الصفوف الأمامية. يسيرون ويقاتلون ويحملون الغنائم إلى القاعدة."
 
 msgid "site.farmland.name"
 msgstr "حقل زراعي"
@@ -878,7 +860,7 @@ msgid "lesson.strong_packs.name"
 msgstr "الأحمال المتينة"
 
 msgid "lesson.strong_packs.desc"
-msgstr "الحمّالون يحملون أكثر بنسبة 15٪."
+msgstr "الجنود يحملون أكثر بنسبة 15٪."
 
 msgid "lesson.grain_sacks.name"
 msgstr "أكياس الحبوب"
@@ -1649,25 +1631,7 @@ msgid "background.vietnam.troop.infantry.name"
 msgstr "المشاة الخفيفة"
 
 msgid "background.vietnam.troop.infantry.desc"
-msgstr "مقاتلو الصفوف الأمامية. أقوياء أمام المستطلعين، ضعفاء أمام القوات الثقيلة."
-
-msgid "background.vietnam.troop.scouts.name"
-msgstr "مستطلعو الدروب"
-
-msgid "background.vietnam.troop.scouts.desc"
-msgstr "سريعون وهادئون. أقوياء أمام القوات الثقيلة، ضعفاء أمام المشاة."
-
-msgid "background.vietnam.troop.heavy.name"
-msgstr "طواقم الأسلحة الثقيلة"
-
-msgid "background.vietnam.troop.heavy.desc"
-msgstr "بطيئة وصلبة. قوية أمام المشاة، ضعيفة أمام المستطلعين."
-
-msgid "background.vietnam.troop.porters.name"
-msgstr "أرتال الحمّالين"
-
-msgid "background.vietnam.troop.porters.desc"
-msgstr "ينقلون الموارد إلى القاعدة سيرًا على الأقدام. لا يقاتلون."
+msgstr "مقاتلو الصفوف الأمامية. يسيرون ويقاتلون ويحملون الغنائم إلى القاعدة."
 
 msgid "camp.talk.worker.one"
 msgstr "ثبّتها جيدًا، أوشكنا على الانتهاء."
@@ -2399,7 +2363,7 @@ msgid "skill.ridge_signal.name"
 msgstr "إشارة الذروة"
 
 msgid "skill.ridge_signal.desc"
-msgstr "يهاجم المستطلعون بقوة أكبر ما دام البطل يقود."
+msgstr "يهاجم المشاة بقوة أكبر ما دام البطل يقود."
 
 msgid "skill.night_march.name"
 msgstr "المسير ليلًا"
@@ -2411,7 +2375,7 @@ msgid "skill.local_knowledge.name"
 msgstr "معرفة المكان"
 
 msgid "skill.local_knowledge.desc"
-msgstr "يهاجم المستطلعون بقوة أكبر."
+msgstr "يهاجم المشاة بقوة أكبر."
 
 msgid "skill.crowd_rush.name"
 msgstr "اندفاع الحشد"
@@ -2435,7 +2399,7 @@ msgid "skill.breach_charge.name"
 msgstr "هجمة الاختراق"
 
 msgid "skill.breach_charge.desc"
-msgstr "تهاجم القوات الثقيلة بقوة أكبر بكثير ما دام البطل يقود."
+msgstr "يهاجم المشاة بقوة أكبر بكثير ما دام البطل يقود."
 
 msgid "skill.shield_wall.name"
 msgstr "جدار الدروع"
@@ -2444,10 +2408,10 @@ msgid "skill.shield_wall.desc"
 msgstr "يقلل الضرر الذي تتلقاه القوة كلها."
 
 msgid "skill.heavy_stock.name"
-msgstr "مخزون الثقيل"
+msgstr "مخزون وافر"
 
 msgid "skill.heavy_stock.desc"
-msgstr "تهاجم القوات الثقيلة بقوة أكبر."
+msgstr "يهاجم المشاة بقوة أكبر."
 
 msgid "skill.last_stand.name"
 msgstr "الصمود الأخير"
@@ -2471,7 +2435,7 @@ msgid "skill.jungle_signal.name"
 msgstr "إشارة الغابة"
 
 msgid "skill.jungle_signal.desc"
-msgstr "يهاجم المستطلعون بقوة أكبر ما دام هذا البطل يقود."
+msgstr "يهاجم المشاة بقوة أكبر ما دام هذا البطل يقود."
 
 msgid "skill.paddy_cover.name"
 msgstr "ساتر الحقول"
@@ -2483,7 +2447,7 @@ msgid "skill.tunnel_sense.name"
 msgstr "حسّ الأنفاق"
 
 msgid "skill.tunnel_sense.desc"
-msgstr "يهاجم المستطلعون بقوة أكبر."
+msgstr "يهاجم المشاة بقوة أكبر."
 
 msgid "skill.stretcher_run.name"
 msgstr "ركض النقّالة"
@@ -2507,7 +2471,7 @@ msgid "skill.bearer_march.name"
 msgstr "مسير الحمّالين"
 
 msgid "skill.bearer_march.desc"
-msgstr "تهاجم القوات الثقيلة بقوة أكبر بكثير ما دام هذا البطل يقود."
+msgstr "يهاجم المشاة بقوة أكبر بكثير ما دام هذا البطل يقود."
 
 msgid "skill.load_sharing.name"
 msgstr "تقاسم الحِمل"
@@ -2519,7 +2483,7 @@ msgid "skill.river_crossing.name"
 msgstr "عبور النهر"
 
 msgid "skill.river_crossing.desc"
-msgstr "تهاجم القوات الثقيلة بقوة أكبر."
+msgstr "يهاجم المشاة بقوة أكبر."
 
 msgid "skill.forward_command.name"
 msgstr "القيادة المتقدمة"

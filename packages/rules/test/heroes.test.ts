@@ -53,7 +53,7 @@ describe("hero data", () => {
     const ids = new Set<string>();
     for (const id of HERO_IDS) {
       const def = HEROES[id];
-      expect(["infantry", "scouts", "heavy"], id).toContain(def.specialty);
+      expect(def.specialty, id).toBe("infantry");
       expect(def.passives, id).toHaveLength(2);
       for (const skill of [def.command, ...def.passives]) {
         expect(SKILL_IDS, skill.id).toContain(skill.id);

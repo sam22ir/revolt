@@ -16,8 +16,8 @@ func _march(extra := {}) -> Dictionary:
 func test_fill_time_rounds_up_at_the_site_rate() -> void:
 	# 10 carry at 700 per hour is 51 428.57 ms: the server rounds up.
 	assert_eq(HarvestModel.fill_ms(10, "quarry", 3), 51429)
-	# One porter is 60 carry at 300 per hour: exactly 12 minutes.
-	assert_eq(HarvestModel.fill_ms(60, "farmland", 1), 720000)
+	# One infantry is 20 carry at 300 per hour: exactly 4 minutes.
+	assert_eq(HarvestModel.fill_ms(20, "farmland", 1), 240000)
 	assert_eq(HarvestModel.fill_ms(0, "farmland", 1), 0, "no carry, no fill")
 
 func test_fill_time_is_capped_at_the_harvest_window() -> void:
@@ -37,34 +37,34 @@ func test_rates_come_from_the_balance_data() -> void:
 	assert_eq(HarvestModel.rate_per_hour("farmland", 9), 0, "a level the table does not know")
 
 func test_preview_gives_travel_carry_fill_and_time_away() -> void:
-	var quarry := HarvestModel.preview(_state({"infantry": 10}), Vector2i(10, 10), QUARRY, {"infantry": 1, "scouts": 0, "heavy": 0, "porters": 0})
+	var quarry := HarvestModel.preview(_state({"infantry": 10}), Vector2i(10, 10), QUARRY, {"infantry": 1})
 	# Five tiles at two tiles a minute (the infantry's speed) is 150 000 ms one way.
 	assert_eq(quarry["travel_ms"], 150000)
-	assert_eq(quarry["carry"], 10)
+	assert_eq(quarry["carry"], 20)
 	assert_eq(quarry["rate"], 200)
-	# 10 carry at 200 per hour is 180 000 ms, three minutes, and the march is home one leg after it leaves.
-	assert_eq(quarry["fill_ms"], 180000)
-	assert_eq(quarry["away_ms"], 150000 * 2 + 180000)
-	assert_eq(quarry["load"], 10)
+	# 20 carry at 200 per hour is 360 000 ms, six minutes, and the march is home one leg after it leaves.
+	assert_eq(quarry["fill_ms"], 360000)
+	assert_eq(quarry["away_ms"], 150000 * 2 + 360000)
+	assert_eq(quarry["load"], 20)
 	assert_eq(quarry["reason"], "")
 
-func test_porters_only_is_refused_as_no_troops() -> void:
-	var p := HarvestModel.preview(_state({"porters": 5}), Vector2i(10, 10), FARM, {"infantry": 0, "scouts": 0, "heavy": 0, "porters": 5})
+func test_nobody_picked_is_refused_as_no_troops() -> void:
+	var p := HarvestModel.preview(_state({"infantry": 10}), Vector2i(10, 10), FARM, {"infantry": 0})
 	assert_eq(p["reason"], "no_troops")
 
 func test_too_many_troops_at_home_is_refused() -> void:
-	var p := HarvestModel.preview(_state({"infantry": 10}), Vector2i(10, 10), FARM, {"infantry": 11, "scouts": 0, "heavy": 0, "porters": 0})
+	var p := HarvestModel.preview(_state({"infantry": 10}), Vector2i(10, 10), FARM, {"infantry": 11})
 	assert_eq(p["reason"], "not_enough_troops")
 
 func test_harvest_marches_count_against_the_march_slots() -> void:
-	var troops := {"infantry": 1, "scouts": 0, "heavy": 0, "porters": 0}
+	var troops := {"infantry": 1}
 	var one := _state({"infantry": 10}, [_march({"siteId": "quarry:0"})])
 	assert_eq(HarvestModel.check(one, troops, FARM), "", "one march out leaves a slot")
 	var two := _state({"infantry": 10}, [_march({"siteId": "quarry:0"}), _march({})])
 	assert_eq(HarvestModel.check(two, troops, FARM), "too_many_marches", "two marches out is the limit, harvests included")
 
 func test_a_taken_site_is_refused_before_the_troops() -> void:
-	var troops := {"infantry": 1, "scouts": 0, "heavy": 0, "porters": 0}
+	var troops := {"infantry": 1}
 	var taken := FARM.duplicate()
 	taken["occupied"] = true
 	assert_eq(HarvestModel.check(_state({"infantry": 10}), troops, taken), "site_taken")
@@ -74,15 +74,15 @@ func test_a_taken_site_is_refused_before_the_troops() -> void:
 	assert_eq(HarvestModel.check(_state({"infantry": 10}), troops, mine), "site_taken", "your own harvest holds it too")
 
 func test_a_site_your_own_march_already_holds_is_taken_even_when_the_snapshot_lags() -> void:
-	var troops := {"infantry": 1, "scouts": 0, "heavy": 0, "porters": 0}
+	var troops := {"infantry": 1}
 	assert_eq(HarvestModel.check(_state({"infantry": 10}, [_march({"siteId": "farmland:0"})]), troops, FARM), "site_taken")
 
 func test_a_missing_site_is_refused() -> void:
-	assert_eq(HarvestModel.check(_state({"infantry": 10}), {"infantry": 1, "scouts": 0, "heavy": 0, "porters": 0}, {}), "no_such_site")
-	assert_eq(HarvestModel.preview(_state({"infantry": 10}), Vector2i(10, 10), {}, {"infantry": 1, "scouts": 0, "heavy": 0, "porters": 0})["travel_ms"], -1)
+	assert_eq(HarvestModel.check(_state({"infantry": 10}), {"infantry": 1}, {}), "no_such_site")
+	assert_eq(HarvestModel.preview(_state({"infantry": 10}), Vector2i(10, 10), {}, {"infantry": 1})["travel_ms"], -1)
 
 func test_a_zone_site_carries_three_times_as_much_and_may_hold_longer() -> void:
-	var troops := {"infantry": 10, "scouts": 0, "heavy": 0, "porters": 0}
+	var troops := {"infantry": 10}
 	var open := {"id": "farmland:0", "kind": "farmland", "level": 3, "x": 5, "y": 5, "occupied": false, "mine": false, "zone": null}
 	var rich := {"id": "farmland:z0.0", "kind": "farmland", "level": 5, "x": 5, "y": 5, "occupied": false, "mine": false, "zone": 0}
 	assert_eq(HarvestModel.site_carry(troops, rich), MarchModel.carry(troops) * int(Balance.data()["sites"]["zoneCarryMultiplier"]))

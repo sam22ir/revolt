@@ -125,14 +125,14 @@ test("M1 save import: bounded, troop-free, no import for existing accounts", asy
       ex(a.res.state.resources).toEqual(storageCap(M1_IMPORT_MAX_LEVEL));
     },
     "a save can never bring troops, wounded, training or marches": async (s, ex) => {
-      const army = { infantry: 1_000_000, scouts: 1_000_000, heavy: 1_000_000, porters: 0 };
+      const army = { infantry: 1_000_000 };
       const march = { id: "x", target: { npcId: "n", level: 1, x: 1, y: 1 }, from: { x: 0, y: 0 }, troops: army, departAt: T0, arriveAt: T0, returnAt: T0 + 1, outcome: null };
       const a = await newGuest(s, {
         ...forged,
         levels: { ...forged.levels, barracks: 10 },
         troops: army,
         wounded: army,
-        training: { troop: "heavy", count: 1_000_000, startedAt: T0 - DAY, endsAt: T0 - DAY + 1 },
+        training: { troop: "infantry", count: 1_000_000, startedAt: T0 - DAY, endsAt: T0 - DAY + 1 },
         marches: [march],
       });
       ex(a.res.imported).toBe(true);

@@ -75,7 +75,7 @@ test("no base, HQ or target near a zone; zone sites are rich, inside, apart; ope
 
 test("a zone site carries more and may hold a column longer", () => {
   const e = ex("zone harvest");
-  const troops = { infantry: 10, scouts: 0, heavy: 0, porters: 0 };
+  const troops = { infantry: 10 };
   const open = { kind: "farmland", level: 3, zone: null } as const;
   const rich = { kind: "farmland", level: 5, zone: 0 } as const;
   e(harvestCarry(troops, rich)).toBe(harvestCarry(troops) * ZONE_CARRY_MULTIPLIER);

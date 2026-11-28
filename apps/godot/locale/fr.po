@@ -143,7 +143,7 @@ msgid "reason.not_this_need"
 msgstr "Protégez-les en battant une cible coloniale proche"
 
 msgid "reason.not_enough_carry"
-msgstr "Pas assez de capacité de transport : envoyez plus de porteurs"
+msgstr "Pas assez de capacité de transport : envoyez plus d’infanterie"
 
 msgid "reason.infirmary_level"
 msgstr "Nécessite l’infirmerie niveau {level}"
@@ -440,25 +440,7 @@ msgid "troop.infantry.name"
 msgstr "Infanterie"
 
 msgid "troop.infantry.desc"
-msgstr "Combattants de première ligne. Forts contre les éclaireurs, faibles contre les troupes lourdes."
-
-msgid "troop.scouts.name"
-msgstr "Éclaireurs"
-
-msgid "troop.scouts.desc"
-msgstr "Rapides et mobiles. Forts contre les troupes lourdes, faibles contre l’infanterie."
-
-msgid "troop.heavy.name"
-msgstr "Troupes lourdes"
-
-msgid "troop.heavy.desc"
-msgstr "Lentes et robustes. Fortes contre l’infanterie, faibles contre les éclaireurs."
-
-msgid "troop.porters.name"
-msgstr "Porteurs"
-
-msgid "troop.porters.desc"
-msgstr "Rapportent les ressources à la base. Ils ne combattent pas."
+msgstr "Combattants de première ligne. Ils marchent, combattent et rapportent le butin."
 
 msgid "site.farmland.name"
 msgstr "Champ agricole"
@@ -878,7 +860,7 @@ msgid "lesson.strong_packs.name"
 msgstr "Charges solides"
 
 msgid "lesson.strong_packs.desc"
-msgstr "Les porteurs portent 15 % de plus."
+msgstr "Les troupes portent 15 % de plus."
 
 msgid "lesson.grain_sacks.name"
 msgstr "Sacs de grain"
@@ -1649,25 +1631,7 @@ msgid "background.vietnam.troop.infantry.name"
 msgstr "Infanterie légère"
 
 msgid "background.vietnam.troop.infantry.desc"
-msgstr "Combattants de première ligne. Forts contre les éclaireurs, faibles contre les troupes lourdes."
-
-msgid "background.vietnam.troop.scouts.name"
-msgstr "Éclaireurs des pistes"
-
-msgid "background.vietnam.troop.scouts.desc"
-msgstr "Rapides et silencieux. Forts contre les troupes lourdes, faibles contre l’infanterie."
-
-msgid "background.vietnam.troop.heavy.name"
-msgstr "Équipes d’armes lourdes"
-
-msgid "background.vietnam.troop.heavy.desc"
-msgstr "Lentes et robustes. Fortes contre l’infanterie, faibles contre les éclaireurs."
-
-msgid "background.vietnam.troop.porters.name"
-msgstr "Colonnes de porteurs"
-
-msgid "background.vietnam.troop.porters.desc"
-msgstr "Rapportent les ressources à pied. Ils ne combattent pas."
+msgstr "Combattants de première ligne. Ils marchent, combattent et rapportent le butin."
 
 msgid "camp.talk.worker.one"
 msgstr "Tiens bon, on a presque fini."
@@ -2399,7 +2363,7 @@ msgid "skill.ridge_signal.name"
 msgstr "Signal de crête"
 
 msgid "skill.ridge_signal.desc"
-msgstr "Les éclaireurs frappent plus fort tant que ce héros commande."
+msgstr "L’infanterie frappe plus fort tant que ce héros commande."
 
 msgid "skill.night_march.name"
 msgstr "Marche de nuit"
@@ -2411,7 +2375,7 @@ msgid "skill.local_knowledge.name"
 msgstr "Connaissance du terrain"
 
 msgid "skill.local_knowledge.desc"
-msgstr "Les éclaireurs frappent plus fort."
+msgstr "L’infanterie frappe plus fort."
 
 msgid "skill.crowd_rush.name"
 msgstr "Ruée de la foule"
@@ -2435,7 +2399,7 @@ msgid "skill.breach_charge.name"
 msgstr "Charge de percée"
 
 msgid "skill.breach_charge.desc"
-msgstr "Les unités lourdes frappent bien plus fort tant que ce héros commande."
+msgstr "L’infanterie frappe bien plus fort tant que ce héros commande."
 
 msgid "skill.shield_wall.name"
 msgstr "Mur de boucliers"
@@ -2444,10 +2408,10 @@ msgid "skill.shield_wall.desc"
 msgstr "Réduit les dégâts subis par toute la force."
 
 msgid "skill.heavy_stock.name"
-msgstr "Stock lourd"
+msgstr "Stock bien garni"
 
 msgid "skill.heavy_stock.desc"
-msgstr "Les unités lourdes frappent plus fort."
+msgstr "L’infanterie frappe plus fort."
 
 msgid "skill.last_stand.name"
 msgstr "Dernier rempart"
@@ -2471,7 +2435,7 @@ msgid "skill.jungle_signal.name"
 msgstr "Signal de la jungle"
 
 msgid "skill.jungle_signal.desc"
-msgstr "Les éclaireurs frappent plus fort tant que ce héros commande."
+msgstr "L’infanterie frappe plus fort tant que ce héros commande."
 
 msgid "skill.paddy_cover.name"
 msgstr "Abri des rizières"
@@ -2483,7 +2447,7 @@ msgid "skill.tunnel_sense.name"
 msgstr "Sens des tunnels"
 
 msgid "skill.tunnel_sense.desc"
-msgstr "Les éclaireurs frappent plus fort."
+msgstr "L’infanterie frappe plus fort."
 
 msgid "skill.stretcher_run.name"
 msgstr "Course au brancard"
@@ -2507,7 +2471,7 @@ msgid "skill.bearer_march.name"
 msgstr "Marche des porteurs"
 
 msgid "skill.bearer_march.desc"
-msgstr "Les troupes lourdes frappent bien plus fort tant que ce héros commande."
+msgstr "L’infanterie frappe bien plus fort tant que ce héros commande."
 
 msgid "skill.load_sharing.name"
 msgstr "Charge partagée"
@@ -2519,7 +2483,7 @@ msgid "skill.river_crossing.name"
 msgstr "Traversée de rivière"
 
 msgid "skill.river_crossing.desc"
-msgstr "Les troupes lourdes frappent plus fort."
+msgstr "L’infanterie frappe plus fort."
 
 msgid "skill.forward_command.name"
 msgstr "Commandement avancé"

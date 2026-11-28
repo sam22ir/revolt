@@ -10,7 +10,7 @@ beforeEach(async () => {
 });
 afterEach(() => server.dispose());
 
-const troops = (infantry: number, scouts = 0): Troops => ({ infantry, scouts, heavy: 0, porters: 0 });
+const troops = (infantry: number): Troops => ({ infantry });
 const heal = async (token: string) => (await intent(server, token, { type: "heal" })).json() as Promise<Record<string, any>>;
 
 describe("infirmary", () => {
@@ -25,20 +25,19 @@ describe("infirmary", () => {
     const f = await fighter(server);
     expect(await heal(f.token)).toMatchObject({ ok: false, reason: "no_wounded" });
     await editBase(server, f.id, (s) => {
-      s.wounded = troops(6, 2);
+      s.wounded = troops(8);
       s.resources = { food: 3000, materiel: 3000, funds: 3000, support: 0 };
     });
     const before = await getState(server, f.token);
     const r = await heal(f.token);
     expect(r.ok).toBe(true);
-    expect(r.state.wounded).toEqual(troops(0, 0));
-    expect(r.state.healing.troops).toEqual(troops(6, 2));
+    expect(r.state.wounded).toEqual(troops(0));
+    expect(r.state.healing.troops).toEqual(troops(8));
     expect(await heal(f.token)).toMatchObject({ ok: false, reason: "infirmary_busy" });
-    server.now += healingQuote(troops(6, 2)).durationMs;
+    server.now += healingQuote(troops(8)).durationMs;
     const after = await getState(server, f.token);
     expect(after.healing).toBeNull();
-    expect(after.troops.infantry).toBe(before.troops.infantry + 6);
-    expect(after.troops.scouts).toBe(before.troops.scouts + 2);
+    expect(after.troops.infantry).toBe(before.troops.infantry + 8);
   });
 
   test("a base stored before the two buildings existed still loads", async () => {
@@ -72,7 +71,7 @@ describe("watchtower forecast", () => {
     await editBase(server, f.id, (s) => {
       s.levels.watchtower = FORECAST_LOSSES_LEVEL;
     });
-    const high = await post(server, f.token, "/v1/scout", { level: 2, troops: troops(20, 10) });
+    const high = await post(server, f.token, "/v1/scout", { level: 2, troops: troops(30) });
     expect(typeof high.forecast.lost).toBe("number");
     expect(high.watchtower).toBe(FORECAST_LOSSES_LEVEL);
   });

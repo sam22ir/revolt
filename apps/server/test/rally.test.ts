@@ -23,7 +23,7 @@ import { getMap, getState, intent, march } from "./map-helpers.ts";
 import { LONG, rows } from "./rows.ts";
 
 const GATHER = RALLY_GATHER_OPTIONS_MS[0]!;
-const t = (infantry: number, scouts = 0, heavy = 0, porters = 0): Troops => ({ infantry, scouts, heavy, porters });
+const t = (infantry: number): Troops => ({ infantry });
 
 const startRally = async (s: Server, p: Player, target: string, troops: unknown, gather: unknown = GATHER): Promise<Json> =>
   body(await intent(s, p.token, { type: "rally_start", target, troops, gather }));
@@ -47,7 +47,7 @@ const fortified = (snap: MapSnapshot): MapNpcView => {
 
 /** An alliance of `n` armed members (leader first) and the level-4 target. */
 let teams = 0;
-const setup = async (s: Server, n: number, troops: Troops = t(300, 100, 100, 50)): Promise<{ tm: Team; all: Player[]; npc: MapNpcView }> => {
+const setup = async (s: Server, n: number, troops: Troops = t(550)): Promise<{ tm: Team; all: Player[]; npc: MapNpcView }> => {
   teams++;
   const tm = await team(s, n, `Alliance ${teams}`, `A${teams}`);
   const all = [tm.leader, ...tm.members];
@@ -57,13 +57,13 @@ const setup = async (s: Server, n: number, troops: Troops = t(300, 100, 100, 50)
 
 const started = async (s: Server, n = 3) => {
   const x = await setup(s, n);
-  const r = await startRally(s, x.tm.leader, x.npc.id, t(40, 10));
+  const r = await startRally(s, x.tm.leader, x.npc.id, t(50));
   return { ...x, rally: r.state.marches[0] as Json };
 };
 
 const sum = (ts: Troops[]): Troops => TROOP_IDS.reduce((acc, id) => ({ ...acc, [id]: ts.reduce((n, x) => n + x[id], 0) }), t(0));
-const ARMED = t(1000, 400, 400, 60);
-const MIX = [t(120, 40, 30), t(90, 0, 60, 5), t(200, 20, 0)];
+const ARMED = t(1860);
+const MIX = [t(190), t(155), t(220)];
 
 /** Everyone joins with their own mix, then the rally arrives. */
 const run = async (s: Server, troops: Troops[]) => {
@@ -84,16 +84,16 @@ test("rally: starting, permissions, refusals, tampering, secrecy", async () => {
       const { tm, npc } = await setup(s, 2);
       const snap = await getMap(s, tm.leader.token);
       const me = snap.bases.find((b) => b.mine)!;
-      const r = await startRally(s, tm.leader, npc.id, t(50, 10), GATHER);
+      const r = await startRally(s, tm.leader, npc.id, t(60), GATHER);
       ex(r.ok).toBe(true);
       const timing = rallyTiming(me, npc, T0 + GATHER);
-      ex(r.state.troops).toMatchObject({ infantry: 250, scouts: 90 });
+      ex(r.state.troops).toMatchObject({ infantry: 490 });
       ex(r.state.marches).toEqual([
         {
           id: expect.any(String),
           target: { npcId: npc.id, level: 4, x: npc.x, y: npc.y },
           from: { x: me.x, y: me.y },
-          troops: t(50, 10),
+          troops: t(60),
           rallyId: expect.any(String),
           ...timing,
           outcome: null,
@@ -124,7 +124,7 @@ test("rally: starting, permissions, refusals, tampering, secrecy", async () => {
       const stranger = await player(s);
       await arm(s, stranger, t(100));
       ex(await startRally(s, stranger, npc.id, t(10)), "stranger").toMatchObject({ ok: false, reason: "not_member" });
-      ex((await getState(s, member.token)).troops.infantry).toBe(300);
+      ex((await getState(s, member.token)).troops.infantry).toBe(550);
     },
     "refuses a bad gather time, an unknown target, troops it cannot send and a full march list": async (s, ex) => {
       const { tm, npc } = await setup(s, 1);
@@ -137,7 +137,6 @@ test("rally: starting, permissions, refusals, tampering, secrecy", async () => {
       ex(await startRally(s, tm.leader, "no-such-npc", t(10)), "unknown target").toMatchObject({ ok: false, reason: "target_gone" });
       ex(await startRally(s, tm.leader, npc.id, t(10000)), "too many troops").toMatchObject({ ok: false, reason: "not_enough_troops" });
       ex(await startRally(s, tm.leader, npc.id, ZERO_TROOPS), "no troops").toMatchObject({ ok: false, reason: "no_troops" });
-      ex(await startRally(s, tm.leader, npc.id, t(0, 0, 0, 5)), "only porters").toMatchObject({ ok: false, reason: "no_troops" });
       const near = (await getMap(s, tm.leader.token)).npcs.find((n) => n.level === 1)!;
       for (let i = 0; i < MAX_MARCHES; i++) ex((await march(s, tm.leader.token, near.id, t(1))).ok, `march ${i}`).toBe(true);
       ex(await startRally(s, tm.leader, npc.id, t(10)), "march list full").toMatchObject({ ok: false, reason: "too_many_marches" });
@@ -156,12 +155,12 @@ test("rally: starting, permissions, refusals, tampering, secrecy", async () => {
         { type: "rally_join", rally: 5, troops: { infantry: 5 } },
       ];
       for (const b of bad) ex((await intent(s, tm.leader.token, b)).status, JSON.stringify(b)).toBe(400);
-      ex((await getState(s, tm.leader.token)).troops.infantry).toBe(300);
+      ex((await getState(s, tm.leader.token)).troops.infantry).toBe(550);
     },
     "a solo march against a rally-only target is refused": async (s, ex) => {
       const { tm, npc } = await setup(s, 1);
       ex(await march(s, tm.leader.token, npc.id, t(50))).toMatchObject({ ok: false, reason: "rally_only" });
-      ex((await getState(s, tm.leader.token)).troops.infantry).toBe(300);
+      ex((await getState(s, tm.leader.token)).troops.infantry).toBe(550);
       ex(NPC_LEVELS[3]!.rallyOnly).toBe(true);
     },
     "the seed is never visible while the rally is out, and strangers see no rally": async (s, ex) => {
@@ -179,10 +178,10 @@ test("rally: joining, limits, permissions, races", async () => {
     "a member's troops leave home with the rally's timing": async (s, ex) => {
       const { tm, rally } = await started(s);
       const m = tm.members[0]!;
-      const r = await joinRally(s, m, rally.rallyId, t(30, 5, 5));
+      const r = await joinRally(s, m, rally.rallyId, t(40));
       ex(r.ok).toBe(true);
-      ex(r.state.troops).toMatchObject({ infantry: 270, scouts: 95, heavy: 95 });
-      ex(r.state.marches[0]).toMatchObject({ rallyId: rally.rallyId, departAt: rally.departAt, arriveAt: rally.arriveAt, returnAt: rally.returnAt, troops: t(30, 5, 5) });
+      ex(r.state.troops).toMatchObject({ infantry: 510 });
+      ex(r.state.marches[0]).toMatchObject({ rallyId: rally.rallyId, departAt: rally.departAt, arriveAt: rally.arriveAt, returnAt: rally.returnAt, troops: t(40) });
       ex((await getMap(s, m.token)).rallies[0]).toMatchObject({ participants: 2, joined: true });
     },
     "once only; not after the gathering; not a stranger or another alliance; not an unknown rally": async (s, ex) => {
@@ -200,7 +199,7 @@ test("rally: joining, limits, permissions, races", async () => {
       const late = tm.members[1]!;
       s.now = T0 + GATHER;
       ex(await joinRally(s, late, rally.rallyId, t(10)), "after the gathering").toMatchObject({ ok: false, reason: "rally_closed" });
-      ex((await getState(s, late.token)).troops.infantry).toBe(300);
+      ex((await getState(s, late.token)).troops.infantry).toBe(550);
     },
     "refuses troops it cannot send or nothing to fight with; joiners count against the march list": async (s, ex) => {
       const { tm, rally } = await started(s);
@@ -273,7 +272,7 @@ test("rally: arrival, shared battle, return, retries, determinism", async () => 
       ex((await getMap(s, all[0]!.token)).marches).toEqual([]);
     },
     "a strong rally wins, takes the target off the map and shares the loot": async (s, ex) => {
-      const strong = [t(900, 300, 300, 40), t(900, 300, 300, 40)];
+      const strong = [t(1540), t(1540)];
       const { all, npc } = await run(s, strong);
       const reports = await Promise.all(all.map(async (p) => (await reportsOf(s, p))[0]!));
       ex(reports.map((r) => r.result)).toEqual(["victory", "victory"]);
@@ -330,9 +329,9 @@ test("rally: arrival, shared battle, return, retries, determinism", async () => 
     },
     "a participant who left the alliance still fights and gets home with their share": async (s, ex) => {
       const x = await setup(s, 3);
-      const rally = (await startRally(s, x.tm.leader, x.npc.id, t(80, 20, 20))).state.marches[0] as Json;
+      const rally = (await startRally(s, x.tm.leader, x.npc.id, t(120))).state.marches[0] as Json;
       const m = x.tm.members[0]!;
-      await joinRally(s, m, rally.rallyId, t(80, 20, 20));
+      await joinRally(s, m, rally.rallyId, t(120));
       await post(s, m, "/v1/alliance/leave");
       s.now = rally.arriveAt;
       await s.fireAlarm();
@@ -342,7 +341,7 @@ test("rally: arrival, shared battle, return, retries, determinism", async () => 
 }, LONG);
 
 test("rally: liberating a region", async () => {
-  const BIG = t(1000, 400, 400, 60);
+  const BIG = t(1860);
   /** An alliance clears the level-4 stronghold with overwhelming force; a bystander's base predates the win. */
   const clear = async (s: Server) => {
     const bystander = await player(s);

@@ -29,13 +29,13 @@ const TARGETS = [
 const MIXES: Troops[] = [
   troops({}),
   troops({ infantry: 5 }),
-  troops({ scouts: 5 }),
-  troops({ heavy: 1 }),
-  troops({ porters: 9 }),
-  troops({ infantry: 3, scouts: 2 }),
-  troops({ scouts: 2, heavy: 2 }),
-  troops({ infantry: 1, scouts: 1, heavy: 1, porters: 1 }),
-  troops({ scouts: 7, porters: 1 }),
+  troops({ infantry: 5 }),
+  troops({ infantry: 1 }),
+  troops({ infantry: 9 }),
+  troops({ infantry: 5 }),
+  troops({ infantry: 4 }),
+  troops({ infantry: 4 }),
+  troops({ infantry: 8 }),
 ];
 
 const ids = (background: BackgroundId): readonly HeroId[] => heroesFor(background);
@@ -52,15 +52,15 @@ const A = ids("algeria");
 const own = (...heroes: [HeroId, number][]): Scenario["owned"] => Object.fromEntries(heroes.map(([id, level]) => [id, { level, shards: 0 }]));
 
 const SCENARIOS: Scenario[] = [
-  { name: "plenty", home: troops({ infantry: 20, scouts: 20, heavy: 20, porters: 20 }), marches: 0, owned: {}, busy: null },
-  { name: "few", home: troops({ infantry: 2, scouts: 1, heavy: 0, porters: 3 }), marches: 0, owned: {}, busy: null },
-  { name: "one_march", home: troops({ infantry: 20, scouts: 20, heavy: 20, porters: 20 }), marches: 1, owned: {}, busy: null },
-  { name: "full_marches", home: troops({ infantry: 20, scouts: 20, heavy: 20, porters: 20 }), marches: 2, owned: {}, busy: null },
-  { name: "three_marches", home: troops({ infantry: 20, scouts: 20, heavy: 20, porters: 20 }), marches: 3, owned: {}, busy: null },
-  { name: "heroes", home: troops({ infantry: 20, scouts: 20, heavy: 20, porters: 20 }), marches: 0, owned: own([A[0]!, 1], [A[1]!, 4], [A[3]!, 10]), busy: null },
+  { name: "plenty", home: troops({ infantry: 80 }), marches: 0, owned: {}, busy: null },
+  { name: "few", home: troops({ infantry: 6 }), marches: 0, owned: {}, busy: null },
+  { name: "one_march", home: troops({ infantry: 80 }), marches: 1, owned: {}, busy: null },
+  { name: "full_marches", home: troops({ infantry: 80 }), marches: 2, owned: {}, busy: null },
+  { name: "three_marches", home: troops({ infantry: 80 }), marches: 3, owned: {}, busy: null },
+  { name: "heroes", home: troops({ infantry: 80 }), marches: 0, owned: own([A[0]!, 1], [A[1]!, 4], [A[3]!, 10]), busy: null },
   {
     name: "heroes_one_out",
-    home: troops({ infantry: 20, scouts: 20, heavy: 20, porters: 20 }),
+    home: troops({ infantry: 80 }),
     marches: 0,
     owned: own([A[0]!, 1], [A[1]!, 4], [A[3]!, 10]),
     busy: { lead: A[1]!, deputies: [A[3]!] },
@@ -86,7 +86,7 @@ const stateOf = (sc: Scenario): BaseState => {
   return { ...base, troops: sc.home, heroes: { owned: sc.owned, pity: 0 }, marches: [...marches, ...busyMarch] } as BaseState;
 };
 
-const sendable: Troops[] = [troops({ infantry: 1 }), troops({ scouts: 3 }), troops({ porters: 2 }), troops({ infantry: 3, heavy: 2 }), troops({ infantry: 25 }), troops({ scouts: 21, heavy: 1 }), troops({})];
+const sendable: Troops[] = [troops({ infantry: 1 }), troops({ infantry: 3 }), troops({ infantry: 2 }), troops({ infantry: 5 }), troops({ infantry: 25 }), troops({ infantry: 22 }), troops({})];
 
 const buildFixtures = (): unknown => ({
   travel: TARGETS.flatMap((to) => MIXES.map((t) => ({ from: FROM, to, troops: t, travel_ms: previewMarch(createBaseState(0), FROM, to, t).travelMs, carry: carryCapacity(t) }))),

@@ -6,13 +6,13 @@ import { test } from "vitest";
 import { rows, type Row } from "./rows.ts";
 const RA: Row[] = [];
 
-const troops = (infantry: number, porters = 0) => ({ infantry, scouts: 0, heavy: 0, porters });
+const troops = (infantry: number) => ({ infantry });
 
 RA.push(["tells own camp, other camp, NPC and empty land apart", () => {
   expect(tileInfo(SNAPSHOT, 10, 12).kind).toBe("own");
   expect(tileInfo(SNAPSHOT, 30, 8).kind).toBe("camp");
   const npc = tileInfo(SNAPSHOT, 14, 16);
-  expect(npc.kind === "npc" && npc.def?.defenders.infantry).toBe(4);
+  expect(npc.kind === "npc" && npc.def?.defenders.infantry).toBe(6);
   const empty = tileInfo(SNAPSHOT, 1, 1);
   expect(empty.kind).toBe("empty");
   expect(["plain", "hills", "forest", "mountain"]).toContain(empty.terrain);
@@ -34,15 +34,15 @@ RA.push(["a valid march has travel time and carry capacity", () => {
   expect(p.reason).toBeNull();
   // 5 tiles at 2 tiles/min = 150 s.
   expect(p.travelMs).toBe(150_000);
-  expect(p.carry).toBe(50);
+  expect(p.carry).toBe(100);
 }]);
 
 RA.push(["more troops than at home is refused", () => {
   expect(previewMarch(state, { x: 0, y: 0 }, { x: 3, y: 4 }, troops(11)).reason).toBe("not_enough_troops");
 }]);
 
-RA.push(["porters carry more but slow the column", () => {
-  expect(carryCapacity(troops(0, 2))).toBe(120);
+RA.push(["every infantry unit carries 20", () => {
+  expect(carryCapacity(troops(2))).toBe(40);
 }]);
 
 
