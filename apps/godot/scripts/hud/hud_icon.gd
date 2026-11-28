@@ -11,10 +11,10 @@ const NAMES: Array[String] = ["food", "materiel", "funds", "support", "heroes", 
 	"hero_field_medic", "hero_porter_chief", "hero_column_commander"]
 
 ## The modern era's painted icons (art/icons_modern/*.webp, cut by tools/icons/cut_modern_icons.py), by the camp icon they replace.
-## water, fuel and bag are there too, for the modern resources and the bag screen to come.
+## `bag`, `water` and `fuel` have no camp icon: they are only asked for in the modern era (the Bag page, the modern resources).
 const MODERN_DIR := "res://art/icons_modern/"
 const MODERN := {"food": "wheat", "materiel": "crates", "support": "population", "heroes": "heroes", "map": "map", "hammer": "build",
-	"builders": "build", "train": "army"}
+	"builders": "build", "train": "army", "bag": "bag", "water": "water", "fuel": "fuel"}
 
 static var _cache := {}
 

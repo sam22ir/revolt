@@ -50,6 +50,7 @@ var _story_screen := StoryScreen.new()
 ## The base's Story button, above Missions; its dot says a chapter reward waits.
 var _story_button := RoundButton.new("info", 44.0)
 var _store_screen := StoreScreen.new()
+var _bag_screen := BagScreen.new()
 var _store_button := RoundButton.new("funds", 44.0)
 ## A reward being collected (missions and quests; any reward can use it), and the sheet a tapped resource counter opens.
 var _reward_popup := RewardPopup.new()
@@ -444,6 +445,7 @@ func _show_screen(screen: String) -> void:
 	_story_button.visible = screen == "base"
 	_store_screen.visible = screen == "store"
 	_store_button.visible = screen == "base"
+	_bag_screen.visible = screen == "bag"
 	_settings.visible = screen == "settings"
 	# The tab bar is on every screen; the resource bar is not on Settings.
 	_top.visible = screen != "settings"
@@ -492,6 +494,8 @@ func _refit() -> void:
 	_story_screen.offset_bottom = -NAV_HEIGHT
 	_store_screen.offset_top = top
 	_store_screen.offset_bottom = -NAV_HEIGHT
+	_bag_screen.offset_top = top
+	_bag_screen.offset_bottom = -NAV_HEIGHT
 	_place_missions_button()
 	_march_sheet.offset_top = top
 	_march_sheet.offset_bottom = -NAV_HEIGHT
@@ -622,6 +626,12 @@ func _build_hud() -> void:
 		_store_screen.refresh())
 	_hud_root.add_child(_store_screen)
 	_store_button.pressed.connect(func() -> void: _show_screen("store"))
+	# Bag (modern era): the bottom bar's last slot, where Settings was; its back button goes home.
+	_bag_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bag_screen.visible = false
+	_bag_screen.setup(_session)
+	_bag_screen.closed.connect(func() -> void: _show_screen(_home))
+	_hud_root.add_child(_bag_screen)
 	_session.missions_changed.connect(_update_dots)
 	# Progress moves with play (an upgrade, a battle, a help): fetch again when the base changes, at most every 20 s.
 	_session.state_changed.connect(func() -> void:
@@ -860,6 +870,7 @@ func _apply_language(lang: String) -> void:
 	_story_button.set_label(Loc.t("nav.story"))
 	_story_button.place_dot(lang)
 	_store_screen.refresh()
+	_bag_screen.refresh()
 	_store_button.set_label(Loc.t("live.tab.store"))
 	_place_missions_button()
 	_tile_panel.refresh()

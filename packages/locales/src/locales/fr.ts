@@ -137,7 +137,7 @@ export const fr: LocaleShape = {
     hq_job: "L’amélioration du poste de commandement ne peut pas être accélérée",
     daily_cap: "Vous avez atteint la limite d’accélération du jour",
   },
-  nav: { missions: "Missions", map: "Carte", base: "Base", reports: "Rapports", alliance: "Alliance", heroes: "Héros", story: "Histoire", live: "En direct", settings: "Réglages" },
+  nav: { missions: "Missions", map: "Carte", base: "Base", reports: "Rapports", alliance: "Alliance", heroes: "Héros", story: "Histoire", live: "En direct", settings: "Réglages", bag: "Sac" },
   troop: {
     infantry: { name: "Infanterie", desc: "Combattants de première ligne. Ils marchent, combattent et rapportent le butin." },
   },
@@ -557,6 +557,12 @@ export const fr: LocaleShape = {
   },
   queue: { idle: "Ouvriers libres — touchez un bâtiment", busy: "{{building}} → niveau {{level}}" },
   time: { d: "{{count}} j", h: "{{count}} h", m: "{{count}} min", s: "{{count}} s", done: "Terminé" },
+  bag: {
+    title: "Sac",
+    empty: "Votre sac est vide. Les jetons d’accélération et les éclats de héros que vous gagnez seront gardés ici.",
+    speedup: { name: "Jetons d’accélération", desc: "Retirent du temps à une amélioration ou une formation en cours, depuis sa fenêtre." },
+    shards: { name: "Éclats de héros", desc: "Gardés sur vos héros. Dépensez-les dans la page Héros pour monter un héros de niveau." },
+  },
   era: {
     countdown: "Libération dans {{time}}",
     noticeTitle: "La libération approche",

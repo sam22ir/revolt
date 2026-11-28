@@ -436,6 +436,9 @@ msgstr "Live"
 msgid "nav.settings"
 msgstr "Settings"
 
+msgid "nav.bag"
+msgstr "Bag"
+
 msgid "troop.infantry.name"
 msgstr "Infantry"
 
@@ -1722,6 +1725,24 @@ msgstr "{count} s"
 
 msgid "time.done"
 msgstr "Done"
+
+msgid "bag.title"
+msgstr "Bag"
+
+msgid "bag.empty"
+msgstr "Your bag is empty. Speed-up tokens and hero shards you earn will be kept here."
+
+msgid "bag.speedup.name"
+msgstr "Speed-up tokens"
+
+msgid "bag.speedup.desc"
+msgstr "Take time off a running upgrade or training from its sheet."
+
+msgid "bag.shards.name"
+msgstr "Hero shards"
+
+msgid "bag.shards.desc"
+msgstr "Banked on your heroes. Spend them on the Heroes page to level a hero up."
 
 msgid "era.countdown"
 msgstr "Liberation in {time}"

@@ -436,6 +436,9 @@ msgstr "En direct"
 msgid "nav.settings"
 msgstr "Réglages"
 
+msgid "nav.bag"
+msgstr "Sac"
+
 msgid "troop.infantry.name"
 msgstr "Infanterie"
 
@@ -1722,6 +1725,24 @@ msgstr "{count} s"
 
 msgid "time.done"
 msgstr "Terminé"
+
+msgid "bag.title"
+msgstr "Sac"
+
+msgid "bag.empty"
+msgstr "Votre sac est vide. Les jetons d’accélération et les éclats de héros que vous gagnez seront gardés ici."
+
+msgid "bag.speedup.name"
+msgstr "Jetons d’accélération"
+
+msgid "bag.speedup.desc"
+msgstr "Retirent du temps à une amélioration ou une formation en cours, depuis sa fenêtre."
+
+msgid "bag.shards.name"
+msgstr "Éclats de héros"
+
+msgid "bag.shards.desc"
+msgstr "Gardés sur vos héros. Dépensez-les dans la page Héros pour monter un héros de niveau."
 
 msgid "era.countdown"
 msgstr "Libération dans {time}"

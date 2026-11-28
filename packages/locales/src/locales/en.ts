@@ -132,7 +132,7 @@ export const en = {
     hq_job: "The command post upgrade cannot be sped up",
     daily_cap: "You reached today’s speed-up limit",
   },
-  nav: { missions: "Missions", map: "Map", base: "Base", reports: "Reports", alliance: "Alliance", heroes: "Heroes", story: "Story", live: "Live", settings: "Settings" },
+  nav: { missions: "Missions", map: "Map", base: "Base", reports: "Reports", alliance: "Alliance", heroes: "Heroes", story: "Story", live: "Live", settings: "Settings", bag: "Bag" },
   troop: {
     infantry: { name: "Infantry", desc: "Frontline fighters. They march, fight and carry the loot home." },
   },
@@ -552,6 +552,12 @@ export const en = {
   },
   queue: { idle: "Builders idle — tap a building", busy: "{{building}} → level {{level}}" },
   time: { d: "{{count}} d", h: "{{count}} h", m: "{{count}} min", s: "{{count}} s", done: "Done" },
+  bag: {
+    title: "Bag",
+    empty: "Your bag is empty. Speed-up tokens and hero shards you earn will be kept here.",
+    speedup: { name: "Speed-up tokens", desc: "Take time off a running upgrade or training from its sheet." },
+    shards: { name: "Hero shards", desc: "Banked on your heroes. Spend them on the Heroes page to level a hero up." },
+  },
   era: {
     countdown: "Liberation in {{time}}",
     noticeTitle: "Liberation is near",

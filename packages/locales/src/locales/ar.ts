@@ -134,7 +134,7 @@ export const ar: LocaleShape = {
     hq_job: "لا يمكن تسريع ترقية مركز القيادة",
     daily_cap: "بلغت حدّ التسريع اليومي",
   },
-  nav: { missions: "المهام", map: "الخريطة", base: "القاعدة", reports: "التقارير", alliance: "التحالف", heroes: "الأبطال", story: "القصة", live: "مباشر", settings: "الإعدادات" },
+  nav: { missions: "المهام", map: "الخريطة", base: "القاعدة", reports: "التقارير", alliance: "التحالف", heroes: "الأبطال", story: "القصة", live: "مباشر", settings: "الإعدادات", bag: "الحقيبة" },
   troop: {
     infantry: { name: "المشاة", desc: "مقاتلو الصفوف الأمامية. يسيرون ويقاتلون ويحملون الغنائم إلى القاعدة." },
   },
@@ -554,6 +554,12 @@ export const ar: LocaleShape = {
   },
   queue: { idle: "العمال متفرغون — اضغط على مبنى", busy: "{{building}} ← المستوى {{level}}" },
   time: { d: "{{count}} يوم", h: "{{count}} سا", m: "{{count}} د", s: "{{count}} ثا", done: "اكتمل" },
+  bag: {
+    title: "الحقيبة",
+    empty: "حقيبتك فارغة. ستُحفظ هنا رموز التسريع وشظايا الأبطال التي تكسبها.",
+    speedup: { name: "رموز التسريع", desc: "تُنقص وقت ترقية أو تدريب جارٍ من نافذته." },
+    shards: { name: "شظايا الأبطال", desc: "محفوظة عند أبطالك. أنفقها في صفحة الأبطال لرفع مستوى بطل." },
+  },
   era: {
     countdown: "التحرير بعد {{time}}",
     noticeTitle: "التحرير قريب",

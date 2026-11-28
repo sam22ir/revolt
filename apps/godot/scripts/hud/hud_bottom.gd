@@ -8,7 +8,9 @@ signal page_requested(page: String)
 signal switch_requested(target: String)
 
 const PAGES: Array[String] = ["heroes", "alliance", "reports", "settings"]
-const PAGE_ICONS := {"heroes": "heroes", "alliance": "alliance", "reports": "reports", "settings": "settings"}
+## In the modern era Settings sits inside the player's avatar (the top chip) and the Bag takes its slot.
+const MODERN_PAGES: Array[String] = ["heroes", "alliance", "reports", "bag"]
+const PAGE_ICONS := {"heroes": "heroes", "alliance": "alliance", "reports": "reports", "settings": "settings", "bag": "bag"}
 ## The switch's slot among the pages: the middle of five.
 const SWITCH_SLOT := 2
 ## Room the bar needs above the screen's bottom edge, in viewport px. The camp's fit, the pages and the map's panels all stop at it.
@@ -22,12 +24,16 @@ var switch := NavTab.new("map", true)
 var _target := "map"
 var _board := HudTheme.slice("tabbar", 44.0, 0.0, 0.0)
 
+## The pages of the four slots round the switch, for the era the HUD is dressed in.
+static func pages() -> Array[String]:
+	return MODERN_PAGES if HudTheme.KIT == HudTheme.KIT_MODERN else PAGES
+
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	layout_direction = Control.LAYOUT_DIRECTION_LOCALE
 	add_theme_constant_override("separation", 0)
 	switch.pressed.connect(func() -> void: switch_requested.emit(_target))
-	for id in PAGES:
+	for id in pages():
 		if get_child_count() == SWITCH_SLOT:
 			add_child(switch)
 		var tab := NavTab.new(PAGE_ICONS[id])
