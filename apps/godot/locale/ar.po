@@ -1708,6 +1708,9 @@ msgstr "العمال متفرغون — اضغط على مبنى"
 msgid "queue.busy"
 msgstr "{building} ← المستوى {level}"
 
+msgid "time.d"
+msgstr "{count} يوم"
+
 msgid "time.h"
 msgstr "{count} سا"
 
@@ -1719,6 +1722,18 @@ msgstr "{count} ثا"
 
 msgid "time.done"
 msgstr "اكتمل"
+
+msgid "era.countdown"
+msgstr "التحرير بعد {time}"
+
+msgid "era.noticeTitle"
+msgstr "التحرير قريب"
+
+msgid "era.noticeBody"
+msgstr "[نص مؤقت إلى أن يُكتب السيناريو] المنطقة كلها على وشك التحرر. بعد {time} يدخل هذا السيرفر العصر الحديث، وتنتقل معك قاعدتك وأبطالك وجنودك."
+
+msgid "era.noticeOk"
+msgstr "فهمت"
 
 msgid "settings.language"
 msgstr "اللغة"

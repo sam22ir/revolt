@@ -1708,6 +1708,9 @@ msgstr "Builders idle — tap a building"
 msgid "queue.busy"
 msgstr "{building} → level {level}"
 
+msgid "time.d"
+msgstr "{count} d"
+
 msgid "time.h"
 msgstr "{count} h"
 
@@ -1719,6 +1722,18 @@ msgstr "{count} s"
 
 msgid "time.done"
 msgstr "Done"
+
+msgid "era.countdown"
+msgstr "Liberation in {time}"
+
+msgid "era.noticeTitle"
+msgstr "Liberation is near"
+
+msgid "era.noticeBody"
+msgstr "[Placeholder until the scenario is written] The whole region is about to be free. In {time} this server enters the modern era. Your base, your heroes and your troops come with you."
+
+msgid "era.noticeOk"
+msgstr "Understood"
 
 msgid "settings.language"
 msgstr "Language"

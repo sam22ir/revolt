@@ -551,7 +551,13 @@ export const en = {
     },
   },
   queue: { idle: "Builders idle — tap a building", busy: "{{building}} → level {{level}}" },
-  time: { h: "{{count}} h", m: "{{count}} min", s: "{{count}} s", done: "Done" },
+  time: { d: "{{count}} d", h: "{{count}} h", m: "{{count}} min", s: "{{count}} s", done: "Done" },
+  era: {
+    countdown: "Liberation in {{time}}",
+    noticeTitle: "Liberation is near",
+    noticeBody: "[Placeholder until the scenario is written] The whole region is about to be free. In {{time}} this server enters the modern era. Your base, your heroes and your troops come with you.",
+    noticeOk: "Understood",
+  },
   settings: {
     language: "Language",
     analytics: "Share anonymous usage and crash reports",
