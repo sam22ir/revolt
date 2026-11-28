@@ -1517,6 +1517,7 @@
       "hp": 30,
       "speed": 2,
       "carry": 20,
+      "fuelPerMarch": 0,
       "counters": "tank"
     },
     "sniper": {
@@ -1534,6 +1535,7 @@
       "hp": 20,
       "speed": 2,
       "carry": 10,
+      "fuelPerMarch": 0,
       "counters": "infantry"
     },
     "truck": {
@@ -1551,6 +1553,7 @@
       "hp": 40,
       "speed": 3,
       "carry": 100,
+      "fuelPerMarch": 1,
       "counters": null
     },
     "tank": {
@@ -1568,6 +1571,7 @@
       "hp": 90,
       "speed": 3,
       "carry": 0,
+      "fuelPerMarch": 2,
       "counters": "sniper"
     }
   },

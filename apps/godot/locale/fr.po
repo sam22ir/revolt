@@ -235,6 +235,9 @@ msgstr "Pas assez de troupes à la base"
 msgid "reason.too_many_marches"
 msgstr "Tous les emplacements de marche sont occupés"
 
+msgid "reason.not_enough_fuel"
+msgstr "Pas assez de carburant pour les véhicules"
+
 msgid "reason.no_such_site"
 msgstr "Ce site n’existe plus"
 

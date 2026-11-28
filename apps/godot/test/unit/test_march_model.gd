@@ -12,7 +12,7 @@ func _state(c: Dictionary) -> Dictionary:
 		marches.append({})
 	if c["busy"] is Dictionary:
 		marches[marches.size() - 1] = {"heroes": {"lead": c["busy"]["lead"], "deputies": c["busy"]["deputies"], "levels": {}}}
-	return {"troops": c["home"], "marches": marches, "heroes": {"owned": c["owned"], "pity": 0}}
+	return {"troops": c["home"], "resources": {"fuel": c["fuel"]}, "marches": marches, "heroes": {"owned": c["owned"], "pity": 0}}
 
 func test_travel_time_and_carry_match_the_client() -> void:
 	var rows: Array = _fixtures()["travel"]
@@ -25,19 +25,19 @@ func test_travel_time_and_carry_match_the_client() -> void:
 
 func test_the_reason_matches_the_client_in_every_case() -> void:
 	var rows: Array = _fixtures()["checks"]
-	assert_eq(rows.size(), 392)
+	assert_eq(rows.size(), 720)
 	var seen := {}
 	for r: Dictionary in rows:
 		var want := String(r["reason"]) if r["reason"] != null else ""
 		seen[want] = true
 		var got := MarchModel.check(_state(r), r["troops"], r["loadout"])
 		assert_eq(got, want, "%s troops %s loadout %s" % [r["scenario"], r["troops"], r["loadout"]])
-	for reason in ["", "no_troops", "not_enough_troops", "too_many_marches", "too_many_deputies", "duplicate_hero", "not_owned", "hero_busy"]:
+	for reason in ["", "no_troops", "not_enough_troops", "too_many_marches", "not_enough_fuel", "too_many_deputies", "duplicate_hero", "not_owned", "hero_busy"]:
 		assert_true(seen.has(reason), "the fixtures cover " + reason)
 
 func test_available_heroes_match_the_client() -> void:
 	var rows: Array = _fixtures()["available"]
-	assert_eq(rows.size(), 14)
+	assert_eq(rows.size(), 18)
 	for r: Dictionary in rows:
 		var state := {"heroes": {"owned": r["owned"]}, "marches": []}
 		if r["busy"] is Dictionary:

@@ -235,6 +235,9 @@ msgstr "Not enough troops at home"
 msgid "reason.too_many_marches"
 msgstr "All march slots are in use"
 
+msgid "reason.not_enough_fuel"
+msgstr "Not enough fuel for the vehicles"
+
 msgid "reason.no_such_site"
 msgstr "That site no longer exists"
 

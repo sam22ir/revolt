@@ -71,6 +71,7 @@ export const en = {
     no_troops: "Send at least one fighting unit",
     not_enough_troops: "Not enough troops at home",
     too_many_marches: "All march slots are in use",
+    not_enough_fuel: "Not enough fuel for the vehicles",
     no_such_site: "That site no longer exists",
     site_taken: "Another march already harvests that site",
     not_at_site: "The march is not at the site yet",

@@ -46,6 +46,8 @@ interface Scenario {
   readonly marches: number;
   readonly owned: Partial<Record<HeroId, { level: number; shards: number }>>;
   readonly busy: HeroLoadout | null;
+  /** Fuel in store; the starting stock when left out. */
+  readonly fuel?: number;
 }
 
 const A = ids("algeria");
@@ -65,6 +67,9 @@ const SCENARIOS: Scenario[] = [
     owned: own([A[0]!, 1], [A[1]!, 4], [A[3]!, 10]),
     busy: { lead: A[1]!, deputies: [A[3]!] },
   },
+  // Vehicles burn fuel when they leave: with the stock to cover them, and without.
+  { name: "fuelled", home: troops({ infantry: 80, tank: 10, truck: 10 }), marches: 0, owned: {}, busy: null, fuel: 100 },
+  { name: "no_fuel", home: troops({ infantry: 80, tank: 10, truck: 10 }), marches: 0, owned: {}, busy: null, fuel: 0 },
 ];
 
 const LOADOUTS: (HeroLoadout | null)[] = [
@@ -83,10 +88,11 @@ const stateOf = (sc: Scenario): BaseState => {
   const heroes = sc.busy === null ? undefined : { ...sc.busy, levels: {} };
   const marches = Array.from({ length: sc.marches }, () => ({})) as unknown as BaseState["marches"];
   const busyMarch = heroes === undefined ? [] : ([{ heroes }] as unknown as BaseState["marches"]);
-  return { ...base, troops: sc.home, heroes: { owned: sc.owned, pity: 0 }, marches: [...marches, ...busyMarch] } as BaseState;
+  const resources = sc.fuel === undefined ? base.resources : { ...base.resources, fuel: sc.fuel };
+  return { ...base, resources, troops: sc.home, heroes: { owned: sc.owned, pity: 0 }, marches: [...marches, ...busyMarch] } as BaseState;
 };
 
-const sendable: Troops[] = [troops({ infantry: 1 }), troops({ infantry: 3 }), troops({ infantry: 2 }), troops({ infantry: 5 }), troops({ infantry: 25 }), troops({ infantry: 22 }), troops({})];
+const sendable: Troops[] = [troops({ infantry: 1 }), troops({ infantry: 3 }), troops({ infantry: 2 }), troops({ infantry: 5 }), troops({ infantry: 25 }), troops({ infantry: 22 }), troops({}), troops({ infantry: 5, tank: 3 }), troops({ tank: 10, truck: 10 }), troops({ infantry: 5, truck: 1 })];
 
 const buildFixtures = (): unknown => ({
   travel: TARGETS.flatMap((to) => MIXES.map((t) => ({ from: FROM, to, troops: t, travel_ms: previewMarch(createBaseState(0), FROM, to, t).travelMs, carry: carryCapacity(t) }))),
@@ -95,6 +101,7 @@ const buildFixtures = (): unknown => ({
       LOADOUTS.map((loadout) => ({
         scenario: sc.name,
         home: sc.home,
+        fuel: stateOf(sc).resources.fuel,
         marches: sc.marches + (sc.busy === null ? 0 : 1),
         owned: sc.owned,
         busy: sc.busy,
