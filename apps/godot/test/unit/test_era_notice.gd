@@ -12,6 +12,7 @@ func _timeline(notice: bool, era := "liberation") -> Dictionary:
 
 func after_each() -> void:
 	TranslationServer.set_locale("en")
+	Loc.era_id = ""
 
 func test_it_shows_only_while_the_notice_is_on_and_before_the_jump() -> void:
 	assert_false(EraNoticeModel.showing({}, OPEN))
@@ -59,3 +60,35 @@ func test_the_banner_and_card_show_the_text() -> void:
 	card.ok.pressed.emit()
 	assert_false(card.visible)
 	assert_signal_emitted(card, "closed")
+
+func test_the_welcome_opens_once_after_the_jump() -> void:
+	var modern := _timeline(false, "modern")
+	assert_true(EraNoticeModel.should_welcome(modern, ""))
+	assert_false(EraNoticeModel.should_welcome(modern, EraNoticeModel.seen_key(modern)))
+	assert_false(EraNoticeModel.should_welcome(_timeline(true), ""), "not before the jump")
+	assert_false(EraNoticeModel.should_welcome({}, ""))
+
+func test_the_welcome_card_in_en_and_ar() -> void:
+	var card := EraNotice.new()
+	add_child_autofree(card)
+	card.open_welcome()
+	assert_eq(card.title.text, "Welcome to your new base")
+	TranslationServer.set_locale("ar")
+	card.open_welcome()
+	assert_eq(card.title.text, "أهلًا بك في قاعدتك الجديدة")
+	assert_eq(card.ok.text, "هيا بنا")
+
+func test_modern_names_override_after_the_jump_only() -> void:
+	var before := Loc.era_id
+	TranslationServer.set_locale("en")
+	Loc.era_id = "liberation"
+	assert_eq(Loc.t("building.hq.name"), "Command post")
+	assert_eq(Loc.t("resource.food"), "Provisions")
+	Loc.era_id = "modern"
+	assert_eq(Loc.t("building.hq.name"), "Main building")
+	assert_eq(Loc.t("resource.food"), "Wheat")
+	assert_eq(Loc.t("building.hq.desc"), Loc.t("building.hq.desc"), "keys with no modern text keep the shared one")
+	assert_false(Loc.t("building.hq.desc").begins_with("modern."))
+	TranslationServer.set_locale("ar")
+	assert_eq(Loc.t("building.infirmary.name"), "المستشفى")
+	Loc.era_id = before

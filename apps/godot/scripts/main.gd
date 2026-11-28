@@ -34,6 +34,9 @@ var _offline_badge := OfflineBadge.new()
 var _era_banner := EraBanner.new()
 var _era_notice := EraNotice.new()
 var _era_seen := ""
+var _era_welcomed := ""
+## The era the texts were last drawn in: when the server makes the jump, every label is redrawn with the modern names.
+var _drawn_era := ""
 var _loading_layer := CanvasLayer.new()
 var _loaded := false
 var _base := BaseScreen.new()
@@ -807,6 +810,7 @@ func _build_offline_badge() -> void:
 	_era_banner.pressed.connect(func() -> void: _era_notice.open(_session.era, _clock.now_ms(Time.get_ticks_msec())))
 	_hud_root.add_child(_era_banner)
 	_era_seen = EraSeen.load_seen()
+	_era_welcomed = EraSeen.load_seen("welcomed")
 
 ## The player's marches float under the top bar, or under the report's notice while it shows.
 func _place_marches_list() -> void:
@@ -958,6 +962,13 @@ func _process(_delta: float) -> void:
 		_era_seen = EraNoticeModel.seen_key(_session.era)
 		EraSeen.save_seen(_era_seen)
 		_era_notice.open(_session.era, now)
+	if Loc.era_id != _drawn_era:
+		_drawn_era = Loc.era_id
+		_apply_language(TranslationServer.get_locale())
+	if EraNoticeModel.should_welcome(_session.era, _era_welcomed) and not _era_notice.visible:
+		_era_welcomed = EraNoticeModel.seen_key(_session.era)
+		EraSeen.save_seen(_era_welcomed, "welcomed")
+		_era_notice.open_welcome()
 	# A help request can run out with nothing arriving, so the dots are looked at each frame (a tab ignores what it already shows).
 	_update_dots()
 	if _alliance_screen.is_visible_in_tree():

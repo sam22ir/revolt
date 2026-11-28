@@ -562,6 +562,32 @@ export const fr: LocaleShape = {
     noticeTitle: "La libération approche",
     noticeBody: "[Texte provisoire en attendant le scénario] Toute la région est sur le point d’être libérée. Dans {{time}}, ce serveur entre dans l’ère moderne. Votre base, vos héros et vos troupes vous suivent.",
     noticeOk: "Compris",
+    welcomeTitle: "Bienvenue dans votre nouvelle base",
+    welcomeBody: "La région est libre et une nouvelle ère commence. Vos bâtiments gardent leur niveau sous leurs nouveaux noms, et vos héros, vos troupes et vos ressources sont tous là. De nouvelles unités et de nouveaux bâtiments arrivent.",
+    welcomeOk: "C’est parti",
+  },
+  /** The modern era's names (era plan): `modern.<key>` overrides `<key>` once the server has made the jump. */
+  modern: {
+    resource: {
+      food: "Blé",
+      materiel: "Caisses",
+      funds: "Argent",
+      support: "Population",
+    },
+    building: {
+      hq: { name: "Bâtiment principal" },
+      farm: { name: "Ferme" },
+      armory: { name: "Entrepôt de ravitaillement" },
+      treasury: { name: "Marché" },
+      barracks: { name: "Caserne" },
+      hero_hall: { name: "Salle des héros" },
+      watchtower: { name: "Tour radar" },
+      infirmary: { name: "Hôpital" },
+      academy: { name: "Bâtiment des sciences" },
+    },
+    troop: {
+      infantry: { name: "Infanterie" },
+    },
   },
   settings: {
     language: "Langue",

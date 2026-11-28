@@ -1735,6 +1735,57 @@ msgstr "[Placeholder until the scenario is written] The whole region is about to
 msgid "era.noticeOk"
 msgstr "Understood"
 
+msgid "era.welcomeTitle"
+msgstr "Welcome to your new base"
+
+msgid "era.welcomeBody"
+msgstr "The region is free and a new era begins. Your buildings keep their levels under their new names, and your heroes, troops and resources are all here. New units and buildings are on the way."
+
+msgid "era.welcomeOk"
+msgstr "Let's go"
+
+msgid "modern.resource.food"
+msgstr "Wheat"
+
+msgid "modern.resource.materiel"
+msgstr "Crates"
+
+msgid "modern.resource.funds"
+msgstr "Money"
+
+msgid "modern.resource.support"
+msgstr "Population"
+
+msgid "modern.building.hq.name"
+msgstr "Main building"
+
+msgid "modern.building.farm.name"
+msgstr "Farm"
+
+msgid "modern.building.armory.name"
+msgstr "Supply store"
+
+msgid "modern.building.treasury.name"
+msgstr "Market"
+
+msgid "modern.building.barracks.name"
+msgstr "Soldiers' barracks"
+
+msgid "modern.building.hero_hall.name"
+msgstr "Heroes' hall"
+
+msgid "modern.building.watchtower.name"
+msgstr "Radar tower"
+
+msgid "modern.building.infirmary.name"
+msgstr "Hospital"
+
+msgid "modern.building.academy.name"
+msgstr "Science building"
+
+msgid "modern.troop.infantry.name"
+msgstr "Infantry"
+
 msgid "settings.language"
 msgstr "Language"
 

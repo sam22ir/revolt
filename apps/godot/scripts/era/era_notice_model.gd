@@ -40,3 +40,7 @@ static func seen_key(timeline: Dictionary) -> String:
 ## Whether the card opens by itself now: the notice is on and this jump's card was not seen yet.
 static func should_auto_open(timeline: Dictionary, now_ms: int, seen: String) -> bool:
 	return showing(timeline, now_ms) and seen_key(timeline) != "" and seen_key(timeline) != seen
+
+## Whether the welcome card opens by itself now: the server is in the modern era and this jump's welcome was not seen yet.
+static func should_welcome(timeline: Dictionary, seen: String) -> bool:
+	return EraModel.era_of(timeline) == "modern" and seen_key(timeline) != "" and seen_key(timeline) != seen

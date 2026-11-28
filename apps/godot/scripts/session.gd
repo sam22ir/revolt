@@ -136,6 +136,7 @@ func apply(reply: Dictionary) -> void:
 		_era_now = maxi(_era_now, reply_now)
 		if timeline != era:
 			era = timeline
+			Loc.era_id = EraModel.era_of(era)
 			changed = true
 	if SpeedupModel.is_wallet(reply.get("wallet")) and _newer_than(reply_now, stamped, _wallet_now):
 		wallet = (reply["wallet"] as Dictionary).duplicate()

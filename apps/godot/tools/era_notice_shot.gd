@@ -1,6 +1,6 @@
 extends SceneTree
 ## The liberation countdown and its story card as the game draws them, for checking en and ar. Needs a display:
-##   godot --path . -s tools/era_notice_shot.gd -- <out.png> <lang> [card: 1 shows the card]
+##   godot --path . -s tools/era_notice_shot.gd -- <out.png> <lang> [card: 1 shows the notice, 2 the welcome after the jump]
 
 const DAY := 86_400_000
 const NOW := 1_793_800_000_000
@@ -9,7 +9,7 @@ func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var out := args[0]
 	TranslationServer.set_locale(args[1] if args.size() > 1 else "en")
-	var with_card := args.size() > 2 and args[2] == "1"
+	var card_kind := args[2] if args.size() > 2 else "0"
 	root.size = Vector2i(720, 1290)
 	var hud := Control.new()
 	hud.theme = HudTheme.build()
@@ -30,8 +30,11 @@ func _initialize() -> void:
 	banner.show_for(timeline, NOW)
 	var card := EraNotice.new()
 	hud.add_child(card)
-	if with_card:
+	if card_kind == "1":
 		card.open(timeline, NOW)
+	elif card_kind == "2":
+		banner.visible = false
+		card.open_welcome()
 	for i in 10:
 		await process_frame
 	await RenderingServer.frame_post_draw
