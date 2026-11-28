@@ -28,3 +28,8 @@ static func ms_to_transition(timeline: Dictionary, now_ms: int) -> int:
 	if at == null:
 		return -1
 	return maxi(0, int(at) - now_ms)
+
+## Whether the screens drawn for era `drawn` must be built again for era `now`: only the modern era has its own look and names,
+## so the first era and none ("" on a fresh install) draw the same.
+static func redraw_needed(drawn: String, now: String) -> bool:
+	return (drawn == "modern") != (now == "modern")

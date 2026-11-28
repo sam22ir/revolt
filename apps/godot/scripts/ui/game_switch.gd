@@ -8,7 +8,7 @@ const HEIGHT := 44.0
 const TRACK_H := 34.0
 const KNOB := 30.0
 const SLIDE_S := 0.14
-const KNOB_ART: Texture2D = preload("res://art/kit/switch_knob.svg")
+var _knob_art: Texture2D = load(HudTheme.KIT + "switch_knob.svg")
 
 ## Kept: a style made inside `_draw` is gone before the frame is drawn.
 var _tracks := {true: HudTheme.slice("switch_on", 34.0, 0.0, 0.0), false: HudTheme.slice("switch_off", 34.0, 0.0, 0.0)}
@@ -67,4 +67,4 @@ func _draw() -> void:
 	var base := Vector2(x + (room - width) * 0.5, track.get_center().y + font.get_ascent(font_size) * 0.36)
 	draw_string_outline(font, base, _word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, roundi(HudTheme.px(2.4)), HudTheme.BUTTON_INK)
 	draw_string(font, base, _word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, HudTheme.BUTTON_TEXT if _on else HudTheme.TEXT_SECOND)
-	draw_texture_rect(KNOB_ART, Rect2(Vector2(pad + travel * at, track.position.y + pad), Vector2.ONE * knob), false)
+	draw_texture_rect(_knob_art, Rect2(Vector2(pad + travel * at, track.position.y + pad), Vector2.ONE * knob), false)

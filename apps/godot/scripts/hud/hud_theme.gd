@@ -30,7 +30,11 @@ const FONT_BODY := 13.0
 const FONT_SMALL := 11.0
 const FONT_BIG := 15.0
 
-const KIT := "res://art/kit/"
+## The kit the pieces come from: the camp's, or the modern era's (tools/ui/build_modern_kit.py: the same names and sizes in navy
+## steel and gold). Chosen once before the HUD is built (`use_era`); the game reloads its scene when the era changes.
+const KIT_CAMP := "res://art/kit/"
+const KIT_MODERN := "res://art/kit_modern/"
+static var KIT := KIT_CAMP
 ## The pole frame's corner, in its own px.
 const SHEET_EDGE := 72.0
 ## The kinds of button: green goes, wood is neutral, blue is a tool, red leaves or stops, amber is the chosen one, grey is off;
@@ -42,6 +46,13 @@ const PRESS := 9.0
 const LIP := 14.0
 const BUTTON_TEXT := Color("fff3d6")
 const BUTTON_INK := Color("1a1109")
+
+## Takes the pieces from the era's kit. Boxes already handed out keep the old look, so call it before building anything.
+static func use_era(era: String) -> void:
+	var kit := KIT_MODERN if era == "modern" else KIT_CAMP
+	if kit != KIT:
+		KIT = kit
+		_buttons.clear()
 
 ## A mockup length in viewport px.
 static func px(value: float) -> float:

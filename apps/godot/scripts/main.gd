@@ -75,7 +75,15 @@ var _home := "base"
 var _reports_unseen := false
 var _failed := false
 
+## The era this device last drew picks the kit and the names before the screens are built: they are built in this script's member
+## initializers, before _ready. EraModel.redraw_needed reloads the scene when the server's era changes the look.
+static func _static_init() -> void:
+	var drawn := EraSeen.load_seen("drawn")
+	Loc.era_id = drawn
+	HudTheme.use_era(drawn)
+
 func _ready() -> void:
+	_drawn_era = EraSeen.load_seen("drawn")
 	RenderingServer.set_default_clear_color(GroundFrame.BACKGROUND)
 	# Under everything until the map is built, so loading is not an empty screen.
 	_loading_layer.layer = -10
@@ -962,9 +970,13 @@ func _process(_delta: float) -> void:
 		_era_seen = EraNoticeModel.seen_key(_session.era)
 		EraSeen.save_seen(_era_seen)
 		_era_notice.open(_session.era, now)
-	if Loc.era_id != _drawn_era:
-		_drawn_era = Loc.era_id
-		_apply_language(TranslationServer.get_locale())
+	if EraModel.redraw_needed(_drawn_era, Loc.era_id):
+		# The kit's boxes are handed out as the screens are built, so a new era's look takes a fresh scene.
+		EraSeen.save_seen(Loc.era_id, "drawn")
+		HudTheme.use_era(Loc.era_id)
+		set_process(false)
+		get_tree().reload_current_scene.call_deferred()
+		return
 	if EraNoticeModel.should_welcome(_session.era, _era_welcomed) and not _era_notice.visible:
 		_era_welcomed = EraNoticeModel.seen_key(_session.era)
 		EraSeen.save_seen(_era_welcomed, "welcomed")
