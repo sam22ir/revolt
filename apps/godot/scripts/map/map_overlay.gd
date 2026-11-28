@@ -154,8 +154,9 @@ func _draw_npc(n: Dictionary) -> void:
 	var diamond := PackedVector2Array([c + Vector2(0, -half_h), c + Vector2(half_w, 0), c + Vector2(0, half_h), c + Vector2(-half_w, 0)])
 	draw_colored_polygon(diamond, NPC_GROUND)
 	draw_polyline(PackedVector2Array([diamond[0], diamond[1], diamond[2], diamond[3], diamond[0]]), Color(NPC_HOSTILE, 0.7), 2.0)
-	if MapArt.has(kind):
-		_draw_piece(kind, c)
+	var piece := MapArt.npc_piece(kind)
+	if MapArt.has(piece):
+		_draw_piece(piece, c)
 	var ring := BADGE_RING_FORTIFIED if kind == "fortified_line" else BADGE_RING
 	_draw_level_badge(c + Vector2(half_w * 0.62, -half_h * 0.7), 11.0, str(int(n["level"])), ring, 16)
 
