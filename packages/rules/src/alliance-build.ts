@@ -4,7 +4,7 @@ import { ALLIANCE_BUILDINGS, ALLIANCE_LEVELS, ALLIANCE_MAX_LEVEL } from "./data/
 import type { EraId } from "./era-id.ts";
 import { RESOURCE_IDS, type ResourceId } from "./resource-id.ts";
 import { ZERO_RESOURCES, type Resources } from "./resources.ts";
-import { allianceTerritory, checkBuildingSpot, TERRITORY_BLOCK_REASONS, type TerritoryBlockReason, type TileKey } from "./alliance-territory.ts";
+import { allianceTerritory, checkBuildingSpot, TERRITORY_BLOCK_REASONS, tileKey, type TerritoryBlockReason, type TileKey } from "./alliance-territory.ts";
 import type { MapPoint } from "./base-state.ts";
 
 /** One alliance building on the map. Each kind is built once, so the kind is its key. */
@@ -37,6 +37,8 @@ export const ALLIANCE_BUILD_BLOCK_REASONS = [
   "nothing_offered",
   "not_ready",
   "bad_amount",
+  "not_enough_troops",
+  "no_hq",
   ...TERRITORY_BLOCK_REASONS,
 ] as const;
 export type AllianceBuildBlockReason = (typeof ALLIANCE_BUILD_BLOCK_REASONS)[number];
@@ -183,4 +185,23 @@ export const deliverWorkers = (
     added,
     completed,
   };
+};
+
+/** Worker strength a build still wants: its need less what is delivered and what is already on its way (never below 0). */
+export const workersWanted = (site: AllianceBuildSite, onTheWay: number): number => {
+  const need = ALLIANCE_BUILDINGS[site.building].workers;
+  return Math.max(0, need - site.workers - wholeOrZero(onTheWay));
+};
+
+/**
+ * Tiles other alliances hold: their territory, and the spot of each of their builds (a build claims its spot when it starts,
+ * finished or not). Pass every alliance on the server except the one building.
+ */
+export const claimedTiles = (others: readonly AllianceBuildings[]): Set<TileKey> => {
+  const out = new Set<TileKey>();
+  for (const o of others) {
+    for (const k of allianceTerritoryOf(o).tiles) out.add(k);
+    for (const b of o.builds) out.add(tileKey(b.x, b.y));
+  }
+  return out;
 };

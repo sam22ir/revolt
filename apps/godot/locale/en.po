@@ -307,6 +307,42 @@ msgstr "That tile is already taken"
 msgid "reason.hq_cooldown"
 msgstr "The HQ was moved recently. Try again later."
 
+msgid "reason.buildings_will_be_lost"
+msgstr "Moving the HQ destroys every alliance building. Confirm to move it anyway."
+
+msgid "reason.no_hq"
+msgstr "Place the alliance HQ first"
+
+msgid "reason.unknown_building"
+msgstr "That building does not exist"
+
+msgid "reason.wrong_era"
+msgstr "That building is not available in this era"
+
+msgid "reason.already_built"
+msgstr "Your alliance already has that building"
+
+msgid "reason.slots_full"
+msgstr "Your alliance has no building slot left. Raise its level for more."
+
+msgid "reason.no_build"
+msgstr "That building has not been started"
+
+msgid "reason.build_done"
+msgstr "That building is already finished"
+
+msgid "reason.nothing_offered"
+msgstr "There is nothing to give"
+
+msgid "reason.not_ready"
+msgstr "The building needs its donations before workers can be sent"
+
+msgid "reason.not_connected"
+msgstr "That spot must touch your alliance's territory"
+
+msgid "reason.off_map"
+msgstr "That spot is off the map"
+
 msgid "reason.no_job"
 msgstr "There is nothing running to ask help for"
 
@@ -1182,6 +1218,9 @@ msgstr "Start rally"
 
 msgid "alliance.action.disband"
 msgstr "Disband alliance"
+
+msgid "alliance.action.start_build"
+msgstr "Start building"
 
 msgid "alliance.you"
 msgstr "you"

@@ -192,6 +192,25 @@ export interface AllianceView {
   readonly maxMembers: number;
   /** Where the alliance HQ stands on the map, or null until the leader places it. */
   readonly hq: MapPoint | null;
+  /** Alliance buildings (their build status, donations and workers). Optional so older clients still read the view. */
+  readonly buildings?: readonly AllianceBuildingView[];
+  /** Every tile of the alliance's territory (HQ, finished linked buildings). Empty without an HQ. */
+  readonly territory?: readonly MapPoint[];
+}
+
+/** One alliance building as its members see it. */
+export interface AllianceBuildingView extends MapPoint {
+  readonly building: string;
+  readonly status: "building" | "done";
+  /** Donated so far, per resource, and the donation the build needs. */
+  readonly donated: Readonly<Record<string, number>>;
+  readonly donationNeed: Readonly<Record<string, number>>;
+  /** Worker strength delivered, the strength needed, and the troops on their way. */
+  readonly workers: number;
+  readonly workersNeed: number;
+  readonly workersOnWay: number;
+  /** False while the building is cut off from the HQ (its territory does not count). */
+  readonly active: boolean;
 }
 
 export interface AllianceListItem {
@@ -235,6 +254,8 @@ export type AllianceServerMessage =
   | { readonly type: "members_changed" }
   /** A help request was made or answered: fetch `GET /v1/alliance` again, and `/v1/state` if it was yours. */
   | { readonly type: "help_changed" }
+  /** Alliance buildings, donations or workers changed: fetch `GET /v1/alliance` again. */
+  | { readonly type: "buildings_changed" }
   /** The player is no longer in this alliance; the server closes the socket after this. */
   | { readonly type: "kicked" }
   | { readonly type: "error"; readonly reason: "rate_limited" | "bad_text" };
