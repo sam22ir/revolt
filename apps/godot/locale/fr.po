@@ -1807,6 +1807,45 @@ msgstr "Version {version}"
 msgid "settings.back"
 msgstr "Retour"
 
+msgid "playerName.title"
+msgstr "Choisissez votre nom"
+
+msgid "playerName.hint"
+msgstr "De 3 à 12 lettres ou chiffres. Les autres joueurs le voient sur la carte, dans les alliances et dans les classements."
+
+msgid "playerName.placeholder"
+msgstr "Votre nom"
+
+msgid "playerName.save"
+msgstr "Enregistrer"
+
+msgid "playerName.later"
+msgstr "Plus tard"
+
+msgid "playerName.change"
+msgstr "Changer de nom"
+
+msgid "playerName.weekly"
+msgstr "Vous pouvez le changer une fois par semaine."
+
+msgid "playerName.days"
+msgstr "{count} jours"
+
+msgid "playerName.error.bad_name"
+msgstr "Utilisez de 3 à 12 lettres latines ou arabes ou chiffres, séparés par une seule espace, _, - ou ."
+
+msgid "playerName.error.name_blocked"
+msgstr "Ce nom n’est pas autorisé. Choisissez-en un autre."
+
+msgid "playerName.error.name_taken"
+msgstr "Ce nom est déjà pris."
+
+msgid "playerName.error.too_soon"
+msgstr "Vous pouvez changer de nom une fois par semaine. Réessayez dans {time}."
+
+msgid "playerName.error.failed"
+msgstr "Le nom n’a pas pu être enregistré. Vérifiez votre connexion et réessayez."
+
 msgid "hud.full"
 msgstr "Plein"
 

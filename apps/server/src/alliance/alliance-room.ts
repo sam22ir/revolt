@@ -103,6 +103,11 @@ export class AllianceRoom extends DurableObject<Env> {
     this.roomHost().memberChanged(accountId, rank);
   }
 
+  /** RPC from the Worker: a member chose a new name. */
+  async renamed(accountId: string, handle: string): Promise<void> {
+    this.roomHost().renamed(accountId, handle);
+  }
+
   /** RPC from the Worker: tell every connected member that something changed. */
   async notify(type: Extract<AllianceServerMessage["type"], "members_changed" | "help_changed">): Promise<void> {
     this.roomHost().broadcast({ type });

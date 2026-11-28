@@ -30,6 +30,8 @@ signal alliance_id_changed(id: String)
 signal missions_changed
 ## The store view (GET /v1/store) arrived or the wardrobe changed.
 signal store_changed
+## The player's account (their name) arrived or changed.
+signal account_changed
 
 const MAX_REPORTS := 20
 const MAX_CHAT := 200
@@ -48,6 +50,9 @@ var ticks: Callable = func() -> int: return Time.get_ticks_msec()
 
 ## The account's background (`algeria`, `vietnam`): names and texts can be overridden per background (Loc.t).
 var background := ""
+## Who the player is, as the server last said ({id, handle, nameChosen, nameChangeAt, background, google}); {} until then.
+var account: Dictionary = {}
+var _rename_pending := false
 ## False after a state, intent or reports request failed (no answer, 429 or a server error); true again at the next answer, or at
 ## any well-formed socket frame. A 401 is `auth_lost`, not offline. The same rule as the Phaser store's status.
 var online := true
@@ -116,6 +121,9 @@ func apply(reply: Dictionary) -> void:
 	if reply.get("account") is Dictionary and reply["account"].get("background") is String:
 		background = reply["account"]["background"]
 		Loc.background_id = background
+	if reply.get("account") is Dictionary and reply["account"].get("handle") is String and reply["account"] != account:
+		account = (reply["account"] as Dictionary).duplicate()
+		account_changed.emit()
 	if reply.has("liberations") and _newer_than(reply_now, stamped, _liberations_now):
 		liberations = reply["liberations"]
 		_liberations_now = maxi(_liberations_now, reply_now)
@@ -591,6 +599,25 @@ func _alliance_post(path: String, body: Dictionary) -> Dictionary:
 			await refresh_alliance()
 		return {"ok": ok, "reason": String(data.get("reason", ""))}
 	return {"ok": false, "reason": "unreachable" if int(result["status"]) == 0 else "error"}
+
+## Asks the server for the name `name` (POST /v1/account/name). {"ok": true} when the account now has it; else {"ok": false,
+## "reason", "nameChangeAt"}, the reason one of PlayerNameModel.REASONS, or "unreachable"/"error" without a verdict, or "busy"
+## while another rename is on its way. The account (and `account_changed`) follows the reply.
+func rename(name: String) -> Dictionary:
+	if _rename_pending:
+		return {"ok": false, "reason": "busy", "nameChangeAt": 0}
+	_rename_pending = true
+	var result: Dictionary = await api.post_json("/v1/account/name", {"name": name})
+	_rename_pending = false
+	_take(result)
+	var data: Variant = result["data"]
+	if data is Dictionary and data.has("ok"):
+		var ok := bool(data["ok"])
+		# The roster shows the new name too (the room also says members_changed, but the socket may be closed).
+		if ok and alliance != null:
+			refresh_alliance()
+		return {"ok": ok, "reason": String(data.get("reason", "")), "nameChangeAt": int(data.get("nameChangeAt", 0)) if WireCheck.is_num(data.get("nameChangeAt")) else 0}
+	return {"ok": false, "reason": "unreachable" if int(result["status"]) == 0 else "error", "nameChangeAt": 0}
 
 func _trim_chat() -> void:
 	if chat.size() > MAX_CHAT:

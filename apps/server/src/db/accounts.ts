@@ -1,4 +1,4 @@
-import { HANDLE_ALPHABET, HANDLE_LENGTH, serverFor, type BackgroundId } from "@revolt/rules";
+import { HANDLE_ALPHABET, HANDLE_LENGTH, playerNameKey, serverFor, type BackgroundId } from "@revolt/rules";
 import { isUniqueViolation, type Db, type DbStatement } from "./db.ts";
 
 export interface Account {
@@ -7,8 +7,10 @@ export interface Account {
   readonly googleEmail: string | null;
   /** The map server this account plays on (GDD §5). */
   readonly server: string;
-  /** The player's public name until players can choose one. Unique per server. */
+  /** The player's public name: a random tag until they choose one. Unique per server (by `playerNameKey`). */
   readonly handle: string;
+  /** When the player last chose their name; null while they still have the random handle. */
+  readonly nameChangedAt: number | null;
 }
 
 interface AccountRow {
@@ -17,9 +19,19 @@ interface AccountRow {
   readonly google_email: string | null;
   readonly server: string;
   readonly handle: string;
+  readonly name_changed_at: number | null;
 }
 
-const toAccount = (r: AccountRow): Account => ({ id: r.id, googleSub: r.google_sub, googleEmail: r.google_email, server: r.server, handle: r.handle });
+const COLUMNS = "id, google_sub, google_email, server, handle, name_changed_at";
+
+const toAccount = (r: AccountRow): Account => ({
+  id: r.id,
+  googleSub: r.google_sub,
+  googleEmail: r.google_email,
+  server: r.server,
+  handle: r.handle,
+  nameChangedAt: r.name_changed_at,
+});
 
 /** The server of accounts that name no background (the column default from migration 0004). */
 export const DEFAULT_SERVER = "algeria-1";
@@ -32,8 +44,8 @@ export const insertAccount = (
   a: { id: string; handle: string; now: number; server?: string; googleSub?: string; googleEmail?: string | null; importedM1?: boolean },
 ): DbStatement =>
   db
-    .prepare("INSERT INTO accounts (id, created_at, google_sub, google_email, imported_m1, handle, server) VALUES (?, ?, ?, ?, ?, ?, ?)")
-    .bind(a.id, a.now, a.googleSub ?? null, a.googleEmail ?? null, a.importedM1 === true ? 1 : 0, a.handle, a.server ?? DEFAULT_SERVER);
+    .prepare("INSERT INTO accounts (id, created_at, google_sub, google_email, imported_m1, handle, handle_key, server) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(a.id, a.now, a.googleSub ?? null, a.googleEmail ?? null, a.importedM1 === true ? 1 : 0, a.handle, playerNameKey(a.handle), a.server ?? DEFAULT_SERVER);
 
 /** A random handle from the tag alphabet (32^6, about a billion). */
 export const newHandle = (): string => {
@@ -56,12 +68,12 @@ export const withNewHandle = async <T>(attempt: (handle: string) => Promise<T>):
 };
 
 export const findAccountById = async (db: Db, id: string): Promise<Account | null> => {
-  const r = await db.prepare("SELECT id, google_sub, google_email, server, handle FROM accounts WHERE id = ?").bind(id).first<AccountRow>();
+  const r = await db.prepare(`SELECT ${COLUMNS} FROM accounts WHERE id = ?`).bind(id).first<AccountRow>();
   return r === null ? null : toAccount(r);
 };
 
 export const findAccountByGoogleSub = async (db: Db, sub: string): Promise<Account | null> => {
-  const r = await db.prepare("SELECT id, google_sub, google_email, server, handle FROM accounts WHERE google_sub = ?").bind(sub).first<AccountRow>();
+  const r = await db.prepare(`SELECT ${COLUMNS} FROM accounts WHERE google_sub = ?`).bind(sub).first<AccountRow>();
   return r === null ? null : toAccount(r);
 };
 
@@ -72,4 +84,25 @@ export const linkGoogle = async (db: Db, id: string, sub: string, email: string 
     .bind(sub, email, id)
     .run();
   return r.meta.changes === 1;
+};
+
+/**
+ * Gives the account its chosen name. "taken" if another player on its server has the same `playerNameKey`; "stale"
+ * if the account's name changed since `prevChangedAt` was read (a second rename racing this one). The caller checks
+ * the name and the cooldown first.
+ */
+export const renameAccount = async (
+  db: Db,
+  a: { id: string; name: string; now: number; prevChangedAt: number | null },
+): Promise<"ok" | "taken" | "stale"> => {
+  try {
+    const r = await db
+      .prepare("UPDATE accounts SET handle = ?, handle_key = ?, name_changed_at = ? WHERE id = ? AND name_changed_at IS ?")
+      .bind(a.name, playerNameKey(a.name), a.now, a.id, a.prevChangedAt)
+      .run();
+    return r.meta.changes === 1 ? "ok" : "stale";
+  } catch (e) {
+    if (isHandleCollision(e)) return "taken";
+    throw e;
+  }
 };

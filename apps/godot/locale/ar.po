@@ -1807,6 +1807,45 @@ msgstr "الإصدار {version}"
 msgid "settings.back"
 msgstr "رجوع"
 
+msgid "playerName.title"
+msgstr "اختر اسمك"
+
+msgid "playerName.hint"
+msgstr "من 3 إلى 12 حرفًا أو رقمًا. يراه اللاعبون الآخرون على الخريطة وفي التحالفات وفي لوائح الترتيب."
+
+msgid "playerName.placeholder"
+msgstr "اسمك"
+
+msgid "playerName.save"
+msgstr "حفظ"
+
+msgid "playerName.later"
+msgstr "لاحقًا"
+
+msgid "playerName.change"
+msgstr "تغيير الاسم"
+
+msgid "playerName.weekly"
+msgstr "يمكنك تغييره مرة واحدة في الأسبوع."
+
+msgid "playerName.days"
+msgstr "{count} أيام"
+
+msgid "playerName.error.bad_name"
+msgstr "استخدم من 3 إلى 12 حرفًا عربيًا أو لاتينيًا أو رقمًا، بينها مسافة واحدة أو _ أو - أو ."
+
+msgid "playerName.error.name_blocked"
+msgstr "هذا الاسم غير مسموح به. اختر اسمًا آخر."
+
+msgid "playerName.error.name_taken"
+msgstr "هذا الاسم مستخدم من قبل."
+
+msgid "playerName.error.too_soon"
+msgstr "يمكنك تغيير اسمك مرة واحدة في الأسبوع. حاول مجددًا بعد {time}."
+
+msgid "playerName.error.failed"
+msgstr "تعذّر حفظ الاسم. تحقّق من اتصالك وحاول مجددًا."
+
 msgid "hud.full"
 msgstr "ممتلئ"
 

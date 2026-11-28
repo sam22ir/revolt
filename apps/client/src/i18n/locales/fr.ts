@@ -582,6 +582,24 @@ export const fr: LocaleShape = {
     version: "Version {{version}}",
     back: "Retour",
   },
+  playerName: {
+    title: "Choisissez votre nom",
+    hint: "De 3 à 12 lettres ou chiffres. Les autres joueurs le voient sur la carte, dans les alliances et dans les classements.",
+    placeholder: "Votre nom",
+    save: "Enregistrer",
+    later: "Plus tard",
+    change: "Changer de nom",
+    weekly: "Vous pouvez le changer une fois par semaine.",
+    /** Only for 3 to 7 days (shorter waits are shown in hours and minutes). */
+    days: "{{count}} jours",
+    error: {
+      bad_name: "Utilisez de 3 à 12 lettres latines ou arabes ou chiffres, séparés par une seule espace, _, - ou .",
+      name_blocked: "Ce nom n’est pas autorisé. Choisissez-en un autre.",
+      name_taken: "Ce nom est déjà pris.",
+      too_soon: "Vous pouvez changer de nom une fois par semaine. Réessayez dans {{time}}.",
+      failed: "Le nom n’a pas pu être enregistré. Vérifiez votre connexion et réessayez.",
+    },
+  },
   hud: {
     full: "Plein",
     rate: "+{{amount}}/h",

@@ -87,10 +87,11 @@ func set_values(level: int, power: int) -> void:
 	_level.text = Fmt.amount(lang, level)
 	_power.text = Fmt.amount(lang, power)
 
-## The player's name in the chip: their guest tag (#BAF466) until they link an account; Settings says "Guest #BAF466" in full.
+## The player's name in the chip (PlayerNameModel.display): their chosen name, or their random tag (#BAF466) until they pick one.
 func set_tag(tag: String) -> void:
 	_tag = tag
 	_name.text = _tag
+	_name.text_direction = Control.TEXT_DIRECTION_AUTO
 
 func level_text() -> String:
 	return _level.text

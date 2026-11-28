@@ -199,6 +199,7 @@ const testRoomApi = (room: TestRoom): RoomApi => ({
     return new Response(null, { status: 200, headers: { "x-test-socket": String(room.sockets.length - 1) } });
   },
   memberChanged: async (accountId, rank) => room.host.memberChanged(accountId, rank),
+  renamed: async (accountId, handle) => room.host.renamed(accountId, handle),
   notify: async (type) => {
     room.notices.push(type);
     room.host.broadcast({ type });

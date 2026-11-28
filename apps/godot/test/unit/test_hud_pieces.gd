@@ -252,12 +252,20 @@ func test_the_sound_toggles_flip_and_report() -> void:
 
 func test_the_account_card_shows_the_players_level_and_power() -> void:
 	var page: SettingsPage = add_child_autofree(SettingsPage.new())
-	page.set_guest_tag("#BAF466")
+	page.set_account({"handle": "BAF466", "nameChosen": false})
 	page.set_player(3, 1240)
 	var texts := page.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
 	assert_has(texts, Loc.t("hud.level", {"level": "3"}))
 	assert_has(texts, Loc.t("hud.power", {"amount": "1,240"}))
 	assert_has(texts, Loc.t("settings.guestId", {"id": "#BAF466"}))
+	assert_eq(page.rename_button().text, Loc.t("playerName.title"), "a guest is asked to choose")
+	page.set_account({"handle": "جميلة", "nameChosen": true})
+	texts = page.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	assert_has(texts, "جميلة", "a chosen name shows as it is")
+	assert_eq(page.rename_button().text, Loc.t("playerName.change"))
+	watch_signals(page)
+	page.rename_button().pressed.emit()
+	assert_signal_emitted(page, "rename_pressed")
 
 func test_the_settings_page_fits_a_phone_without_scrolling() -> void:
 	for lang in ["en", "ar"]:
@@ -310,14 +318,6 @@ func test_the_alliance_dot_is_one_mark_for_chat_or_help() -> void:
 	assert_false(HudModel.alliance_dot(0, 0))
 	assert_true(HudModel.alliance_dot(3, 0))
 	assert_true(HudModel.alliance_dot(0, 1))
-
-func test_the_guest_tag_never_shows_the_token() -> void:
-	assert_eq(HudModel.guest_tag(""), "")
-	var tag := HudModel.guest_tag("secret-token-value")
-	assert_eq(tag.length(), 7)
-	assert_true(tag.begins_with("#"))
-	assert_false("secret-token-value".contains(tag.substr(1).to_lower()))
-	assert_eq(HudModel.guest_tag("secret-token-value"), tag, "stable")
 
 func test_rates_follow_the_levels_and_the_liberation_bonus() -> void:
 	var levels := {"hq": 1, "farm": 1, "armory": 1, "treasury": 1, "barracks": 1, "hero_hall": 1}

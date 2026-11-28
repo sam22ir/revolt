@@ -17,6 +17,8 @@ export {
   type AllianceRank,
 } from "./alliance.ts";
 export * from "./data/alliance.ts";
+export * from "./player-name.ts";
+export * from "./data/player-name.ts";
 export { HELP_KINDS, helpableJob, isHelpKind, reduceJob, type HelpKind, type HelpableJob } from "./help.ts";
 export { apportion, isGatherOption, resolveRally, rallyTiming, splitOutcome, type RallyParticipant, type RallyShare } from "./rally.ts";
 export {

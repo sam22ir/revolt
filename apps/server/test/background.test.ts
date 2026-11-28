@@ -90,7 +90,7 @@ describe("separation of the two servers", () => {
 
   test("the same handle can exist on both servers but not twice on one", async () => {
     const insert = (id: string, server_: string): Promise<unknown> =>
-      server.env.DB.prepare("INSERT INTO accounts (id, created_at, handle, server) VALUES (?, 0, 'ABCDEF', ?)").bind(id, server_).run();
+      server.env.DB.prepare("INSERT INTO accounts (id, created_at, handle, handle_key, server) VALUES (?, 0, 'ABCDEF', 'abcdef', ?)").bind(id, server_).run();
     await insert("a1", "algeria-1");
     await insert("v1", "vietnam-1");
     await expect(insert("v2", "vietnam-1")).rejects.toThrow();

@@ -577,6 +577,24 @@ export const en = {
     version: "Version {{version}}",
     back: "Back",
   },
+  playerName: {
+    title: "Choose your name",
+    hint: "3 to 12 letters or digits. Other players see it on the map, in alliances and on the leaderboards.",
+    placeholder: "Your name",
+    save: "Save",
+    later: "Later",
+    change: "Change name",
+    weekly: "You can change it once a week.",
+    /** Only for 3 to 7 days (shorter waits are shown in hours and minutes). */
+    days: "{{count}} days",
+    error: {
+      bad_name: "Use 3 to 12 Latin or Arabic letters or digits, with a single space, _, - or . between them.",
+      name_blocked: "That name isn't allowed. Please choose another.",
+      name_taken: "That name is already taken.",
+      too_soon: "You can change your name once a week. Try again in {{time}}.",
+      failed: "The name couldn't be saved. Check your connection and try again.",
+    },
+  },
   hud: {
     full: "Full",
     rate: "+{{amount}}/h",

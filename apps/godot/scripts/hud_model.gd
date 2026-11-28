@@ -61,7 +61,3 @@ static func switch_target(screen: String) -> String:
 ## The one-dot attention mark on the Alliance button: unread chat, or a help request the player could answer.
 static func alliance_dot(unread: int, open_help: int) -> bool:
 	return unread > 0 or open_help > 0
-
-## A short guest tag from the device's session token, so the token itself is never shown ("#A3F9C2"; "" without a token).
-static func guest_tag(token: String) -> String:
-	return "" if token == "" else "#" + token.sha256_text().substr(0, 6).to_upper()

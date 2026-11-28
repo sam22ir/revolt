@@ -7,6 +7,7 @@ import type { Env } from "../env.ts";
  */
 export interface RoomStub {
   memberChanged(accountId: string, rank: AllianceRank | null): Promise<void>;
+  renamed(accountId: string, handle: string): Promise<void>;
   notify(type: "members_changed" | "help_changed"): Promise<void>;
   disband(): Promise<void>;
   fetch(req: Request): Promise<Response>;
@@ -29,6 +30,8 @@ export interface RoomApi {
   /** Hands an authenticated, membership-checked WebSocket upgrade to the room. */
   connect(req: Request, who: RoomMember): Promise<Response>;
   memberChanged(accountId: string, rank: AllianceRank | null): Promise<void>;
+  /** A member chose a new name. */
+  renamed(accountId: string, handle: string): Promise<void>;
   notify(type: "members_changed" | "help_changed"): Promise<void>;
   disband(): Promise<void>;
 }
@@ -45,6 +48,7 @@ export const durableRoom = (env: Env, allianceId: string): RoomApi => {
       return stub.fetch(new Request(req.url, { headers }));
     },
     memberChanged: (accountId, rank) => stub.memberChanged(accountId, rank),
+    renamed: (accountId, handle) => stub.renamed(accountId, handle),
     notify: (type) => stub.notify(type),
     disband: () => stub.disband(),
   };
