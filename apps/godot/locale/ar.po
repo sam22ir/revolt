@@ -149,7 +149,7 @@ msgid "reason.infirmary_level"
 msgstr "يتطلب المستوصف من المستوى {level}"
 
 msgid "reason.labor_troops"
-msgstr "أرسل {count} جنديًا على الأقل"
+msgstr "أرسل {count} من الجنود على الأقل"
 
 msgid "reason.unknown_lesson"
 msgstr "هذا الدرس غير موجود"
@@ -197,13 +197,13 @@ msgid "reason.insufficient"
 msgstr "الموارد غير كافية"
 
 msgid "reason.training_busy"
-msgstr "الثكنة تدرّب دفعة أخرى حالياً"
+msgstr "الثكنة تدرّب دفعة أخرى حاليًا"
 
 msgid "reason.barracks_level"
 msgstr "يتطلب ثكنة بمستوى أعلى"
 
 msgid "reason.bad_count"
-msgstr "أدخل عدداً صحيحاً من المقاتلين"
+msgstr "أدخل عددًا صحيحًا من المقاتلين"
 
 msgid "reason.no_troops"
 msgstr "أرسل وحدة قتالية واحدة على الأقل"
@@ -215,7 +215,7 @@ msgid "reason.too_many_marches"
 msgstr "جميع خانات الحملات مشغولة"
 
 msgid "reason.no_such_site"
-msgstr "هذا الموقع لم يعد موجودا"
+msgstr "هذا الموقع لم يعد موجودًا"
 
 msgid "reason.site_taken"
 msgstr "حملة أخرى تحصد هذا الموقع"
@@ -227,7 +227,7 @@ msgid "reason.already_leaving"
 msgstr "الحملة تغادر الموقع بالفعل"
 
 msgid "reason.not_harvest"
-msgstr "هذه الحملة ليست حصادا"
+msgstr "هذه الحملة ليست حصادًا"
 
 msgid "reason.rally_only"
 msgstr "لا يمكن مهاجمة هذا الهدف إلا بحشد من التحالف"
@@ -251,13 +251,13 @@ msgid "reason.bad_name"
 msgstr "يجب أن يتكوّن الاسم من 3 إلى 24 حرفًا دون رموز خاصة"
 
 msgid "reason.bad_tag"
-msgstr "يجب أن تتكوّن الوسمة من 2 إلى 4 أحرف أو أرقام"
+msgstr "يجب أن يتكوّن الوسم من 2 إلى 4 أحرف أو أرقام"
 
 msgid "reason.name_taken"
 msgstr "هذا الاسم مستخدم بالفعل"
 
 msgid "reason.tag_taken"
-msgstr "هذه الوسمة مستخدمة بالفعل"
+msgstr "هذا الوسم مستخدم بالفعل"
 
 msgid "reason.alliance_full"
 msgstr "هذا التحالف ممتلئ"
@@ -332,7 +332,7 @@ msgid "reason.already_recruited"
 msgstr "تم تجنيد هذا البطل من قبل"
 
 msgid "reason.not_recruited"
-msgstr "جنّد هذا البطل أولاً"
+msgstr "جنّد هذا البطل أولًا"
 
 msgid "reason.not_enough_shards"
 msgstr "الشظايا غير كافية"
@@ -353,7 +353,7 @@ msgid "reason.hero_not_owned"
 msgstr "هذا البطل غير مجنَّد"
 
 msgid "reason.hero_busy"
-msgstr "هذا البطل في مسيرة بالفعل"
+msgstr "هذا البطل في حملة بالفعل"
 
 msgid "reason.tier_unreached"
 msgstr "لم تبلغ هذا المستوى بعد"
@@ -521,7 +521,7 @@ msgid "npc.convoy.desc"
 msgstr "مركبات تنقل مؤن الحامية بحراسة خفيفة."
 
 msgid "npc.outpost.name"
-msgstr "مركز استعماري"
+msgstr "موقع استعماري"
 
 msgid "npc.outpost.desc"
 msgstr "موقع محصّن يشغله الجيش الاستعماري."
@@ -755,7 +755,7 @@ msgid "village.weavers.name"
 msgstr "قرية النساجين"
 
 msgid "village.weavers.desc"
-msgstr "نساجون للقماش والأكياس والسلال التي تحمل وتحفظ."
+msgstr "ينسجون القماش والأكياس والسلال التي تحمل وتحفظ."
 
 msgid "village.messengers.name"
 msgstr "قرية المراسلين"
@@ -812,7 +812,7 @@ msgid "need.labor.name"
 msgstr "أيدٍ للحصاد"
 
 msgid "need.labor.line"
-msgstr "أعرهم {count} جنديًا لمدة {time}"
+msgstr "أعرهم {count} من الجنود لمدة {time}"
 
 msgid "need.protection.name"
 msgstr "الحماية"
@@ -896,7 +896,7 @@ msgid "lesson.lookout_network.name"
 msgstr "شبكة الرصد"
 
 msgid "lesson.lookout_network.desc"
-msgstr "التوقعات كأن برج المراقبة أعلى بمستوى."
+msgstr "تُحسب التوقعات كما لو أن برج المراقبة أعلى بمستوى."
 
 msgid "lesson.relay_runners.name"
 msgstr "عدّاؤو التتابع"
@@ -947,7 +947,7 @@ msgid "heal.wounded"
 msgstr "الجرحى: {count}"
 
 msgid "heal.batch"
-msgstr "يعالج حتى {count} دفعة واحدة"
+msgstr "يعالج حتى {count} من الجرحى دفعة واحدة"
 
 msgid "heal.next"
 msgstr "المجموعة التالية: {count}"
@@ -1106,13 +1106,13 @@ msgid "alliance.createTitle"
 msgstr "تأسيس تحالف"
 
 msgid "alliance.createHint"
-msgstr "يتكوّن الاسم من 3 إلى 24 حرفًا. وتتكوّن الوسمة من 2 إلى 4 أحرف أو أرقام وتظهر على الخريطة."
+msgstr "يتكوّن الاسم من 3 إلى 24 حرفًا. ويتكوّن الوسم من 2 إلى 4 أحرف أو أرقام ويظهر على الخريطة."
 
 msgid "alliance.nameLabel"
 msgstr "الاسم"
 
 msgid "alliance.tagLabel"
-msgstr "الوسمة"
+msgstr "الوسم"
 
 msgid "alliance.create"
 msgstr "تأسيس التحالف"
@@ -1163,7 +1163,7 @@ msgid "alliance.you"
 msgstr "أنت"
 
 msgid "alliance.hqAt"
-msgstr "المقر الرئيسي: س {x} · ص {y}"
+msgstr "مقر التحالف: س {x} · ص {y}"
 
 msgid "alliance.hqNone"
 msgstr "لم يُقَم مقر بعد. يمكن للقائد إقامته على الخريطة."
@@ -1184,7 +1184,7 @@ msgid "alliance.confirmLeave"
 msgstr "مغادرة التحالف؟"
 
 msgid "alliance.confirmDisband"
-msgstr "أنت آخر الأعضاء. المغادرة تحلّ التحالف. هل تتابع؟"
+msgstr "أنت آخر عضو في التحالف. مغادرتك ستحلّه. هل تتابع؟"
 
 msgid "alliance.confirmYes"
 msgstr "تأكيد"
@@ -1307,7 +1307,7 @@ msgid "hero.dock_foreman.role"
 msgstr "يحوّل عمال الميناء إلى حشد منضبط"
 
 msgid "hero.dock_foreman.desc"
-msgstr "ينظّم عمال الميناء في حشد منضبط. مستوحى من عمال الميناء الذين نظّموا أنفسهم معاً."
+msgstr "ينظّم عمال الميناء في حشد منضبط. مستوحى من عمال الميناء الذين نظّموا أنفسهم معًا."
 
 msgid "hero.iron_quartermaster.name"
 msgstr "أمين المؤن الحديدي"
@@ -1316,7 +1316,7 @@ msgid "hero.iron_quartermaster.role"
 msgstr "يُبقي الأرتال الثقيلة مزوّدة بالمؤن"
 
 msgid "hero.iron_quartermaster.desc"
-msgstr "يُبقي الأرتال الثقيلة مزوّدة ومتحركة. مستوحى من الذين أداروا مؤناً شحيحة."
+msgstr "يُبقي الأرتال الثقيلة مزوّدة ومتحركة. مستوحى من الذين أداروا مؤنًا شحيحة."
 
 msgid "hero.hill_commander.name"
 msgstr "قائد التلال"
@@ -1382,7 +1382,7 @@ msgid "heroes.title"
 msgstr "الأبطال"
 
 msgid "heroes.intro"
-msgstr "يقود الأبطال المسيرات ويقوّون القوات التي يقودونها. يسحب التجنيد بطلاً من قائمة جانبك؛ والبطل المسحوب مرة أخرى وفصول القصة تمنح شظايا لرفع المستوى."
+msgstr "يقود الأبطال الحملات ويقوّون القوات التي يقودونها. يسحب التجنيد بطلًا من قائمة جانبك. والبطل الذي يُسحب مرة أخرى، وفصول القصة، تمنح شظايا لرفع المستوى."
 
 msgid "heroes.drawn"
 msgstr "انضمّ {name} إليك."
@@ -1406,13 +1406,13 @@ msgid "heroes.levelUp"
 msgstr "ترقية"
 
 msgid "heroes.busy"
-msgstr "في مسيرة"
+msgstr "في حملة"
 
 msgid "heroes.specialty"
 msgstr "التخصص"
 
 msgid "heroes.costShards"
-msgstr "{count} شظية"
+msgstr "{count} من الشظايا"
 
 msgid "heroes.hallCap"
 msgstr "تسمح قاعة الأبطال ببلوغ المستوى {cap}"
@@ -1487,19 +1487,19 @@ msgid "story.objective.troops_owned"
 msgstr "امتلك {count} من الجنود"
 
 msgid "story.objective.hero_recruited"
-msgstr "جنّد بطلاً"
+msgstr "جنّد بطلًا"
 
 msgid "story.objective.hero_recruited_named"
 msgstr "جنّد {hero}"
 
 msgid "story.objective.hero_level"
-msgstr "ارفع بطلاً إلى المستوى {level}"
+msgstr "ارفع بطلًا إلى المستوى {level}"
 
 msgid "story.objective.hero_level_named"
 msgstr "ارفع {hero} إلى المستوى {level}"
 
 msgid "story.objective.victories"
-msgstr "حقق {count} من الانتصارات بمسيرة يقودها بطل"
+msgstr "حقق {count} من الانتصارات بحملة يقودها بطل"
 
 msgid "story.algeria.ch1.title"
 msgstr "[مسودة] الاستعدادات"
@@ -1574,7 +1574,7 @@ msgid "background.pick.returning"
 msgstr "لدي حساب بالفعل"
 
 msgid "background.pick.note"
-msgstr "تلعب على جهاز آخر؟ ابدأ من هنا ثم سجّل الدخول عبر جوجل من لوحة الحساب."
+msgstr "تلعب على جهاز آخر؟ ابدأ من هنا ثم سجّل الدخول عبر Google من لوحة الحساب."
 
 msgid "background.algeria.name"
 msgstr "الجزائر"
@@ -1955,7 +1955,7 @@ msgid "live.tab.board"
 msgstr "الترتيب"
 
 msgid "live.tab.pass"
-msgstr "التصريح"
+msgstr "التذكرة"
 
 msgid "live.tab.store"
 msgstr "المتجر"
@@ -2084,7 +2084,7 @@ msgid "live.pass.locked"
 msgstr "مقفل"
 
 msgid "live.pass.fairNote"
-msgstr "الخبرة تأتي من اللعب. لا يبيع التصريح أي قوة قتالية."
+msgstr "الخبرة تأتي من اللعب. لا تبيع تذكرة الموسم أي قوة قتالية."
 
 msgid "live.store.fairNote"
 msgstr "لعب عادل: المال لا يشتري أبطالًا ولا شظايا أبطال ولا قوة قتالية. للتسريع حدّ يومي، ولا يسرّع مركز القيادة أبدًا."
@@ -2147,13 +2147,13 @@ msgid "missions.progress"
 msgstr "{have} / {need}"
 
 msgid "missions.claim"
-msgstr "استلم"
+msgstr "استلام"
 
 msgid "missions.claimed"
 msgstr "تم الاستلام"
 
 msgid "missions.passXp"
-msgstr "+{count} نقطة خبرة في التذكرة"
+msgstr "+{count} نقطة خبرة في تذكرة الموسم"
 
 msgid "missions.allDone"
 msgstr "أنهيت كل الخطوات الأولى. تعود المهام اليومية كل يوم."
@@ -2168,7 +2168,7 @@ msgid "mission.daily_build"
 msgstr "ابدأ {count} ترقيات"
 
 msgid "mission.daily_train"
-msgstr "درّب {count} جنديًا"
+msgstr "درّب {count} من الجنود"
 
 msgid "mission.daily_fight"
 msgstr "انتصر على {count} من الدوريات أو القوافل أو المواقع الاستعمارية"
@@ -2177,19 +2177,19 @@ msgid "mission.daily_help"
 msgstr "ساعد أعضاء التحالف {count} مرات"
 
 msgid "quest.first_farm"
-msgstr "رقِّ {building} إلى المستوى {count}"
+msgstr "ارفع {building} إلى المستوى {count}"
 
 msgid "quest.first_armory"
-msgstr "رقِّ {building} إلى المستوى {count}"
+msgstr "ارفع {building} إلى المستوى {count}"
 
 msgid "quest.first_treasury"
-msgstr "رقِّ {building} إلى المستوى {count}"
+msgstr "ارفع {building} إلى المستوى {count}"
 
 msgid "quest.first_troops"
-msgstr "جهّز {count} جنديًا"
+msgstr "جهّز {count} من الجنود"
 
 msgid "quest.first_barracks"
-msgstr "رقِّ {building} إلى المستوى {count}"
+msgstr "ارفع {building} إلى المستوى {count}"
 
 msgid "quest.first_hero"
 msgstr "جنّد بطلك الأول"
@@ -2204,7 +2204,7 @@ msgid "quest.first_alliance"
 msgstr "انضم إلى تحالف أو أسّس تحالفًا"
 
 msgid "quest.first_hq"
-msgstr "رقِّ {building} إلى المستوى {count}"
+msgstr "ارفع {building} إلى المستوى {count}"
 
 msgid "reward.missionDone"
 msgstr "اكتملت المهمة!"
@@ -2228,10 +2228,10 @@ msgid "reward.itemShards"
 msgstr "شظايا الأبطال"
 
 msgid "reward.itemTokens"
-msgstr "تسريعات"
+msgstr "رموز تسريع"
 
 msgid "reward.itemPassXp"
-msgstr "خبرة التذكرة"
+msgstr "خبرة تذكرة الموسم"
 
 msgid "reward.shards"
 msgstr "{count} شظايا لـ{hero}"
@@ -2267,7 +2267,7 @@ msgid "event.vietnam_seasonal_placeholder.desc"
 msgstr "[مسودة، تحتاج مراجعة مؤرخ] مكان مؤقت لحملة موسمية. اسمها الحقيقي وقصتها يأتيان بعد مراجعة مؤرخ."
 
 msgid "product.pass_premium.name"
-msgstr "المسار المميّز للتصريح"
+msgstr "المسار المميّز لتذكرة الموسم"
 
 msgid "product.pass_premium.desc"
 msgstr "يفتح المسار المميّز لهذا الموسم: مظاهر وبعض رموز التسريع. يبقى المسار المجاني مجانيًا، ولا شيء هنا يجعلك أقوى في المعركة."
@@ -2288,13 +2288,13 @@ msgid "product.speedup_pack_small.name"
 msgstr "حزمة تسريع صغيرة"
 
 msgid "product.speedup_pack_small.desc"
-msgstr "{count} رموز تسريع. للوقت الذي يمكن للتسريع اختصاره حدّ يومي."
+msgstr "{count} من رموز التسريع. ينطبق حدّ يومي على الوقت الذي يختصره التسريع."
 
 msgid "product.speedup_pack_large.name"
 msgstr "حزمة تسريع كبيرة"
 
 msgid "product.speedup_pack_large.desc"
-msgstr "{count} رموز تسريع. للوقت الذي يمكن للتسريع اختصاره حدّ يومي."
+msgstr "{count} من رموز التسريع. ينطبق حدّ يومي على الوقت الذي يختصره التسريع."
 
 msgid "product.cosmetic_banner_plain.name"
 msgstr "راية قماش بسيطة"
@@ -2360,10 +2360,10 @@ msgid "skill.ridge_signal.name"
 msgstr "إشارة الذروة"
 
 msgid "skill.ridge_signal.desc"
-msgstr "يهاجم الكشّافون بقوة أكبر ما دام البطل يقود."
+msgstr "يهاجم المستطلعون بقوة أكبر ما دام البطل يقود."
 
 msgid "skill.night_march.name"
-msgstr "المسير ليلاً"
+msgstr "المسير ليلًا"
 
 msgid "skill.night_march.desc"
 msgstr "يقلل الضرر الذي تتلقاه القوة كلها."
@@ -2372,7 +2372,7 @@ msgid "skill.local_knowledge.name"
 msgstr "معرفة المكان"
 
 msgid "skill.local_knowledge.desc"
-msgstr "يهاجم الكشّافون بقوة أكبر."
+msgstr "يهاجم المستطلعون بقوة أكبر."
 
 msgid "skill.crowd_rush.name"
 msgstr "اندفاع الحشد"
@@ -2396,7 +2396,7 @@ msgid "skill.breach_charge.name"
 msgstr "هجمة الاختراق"
 
 msgid "skill.breach_charge.desc"
-msgstr "تهاجم الوحدات الثقيلة بقوة أكبر بكثير ما دام البطل يقود."
+msgstr "تهاجم القوات الثقيلة بقوة أكبر بكثير ما دام البطل يقود."
 
 msgid "skill.shield_wall.name"
 msgstr "جدار الدروع"
@@ -2408,7 +2408,7 @@ msgid "skill.heavy_stock.name"
 msgstr "مخزون الثقيل"
 
 msgid "skill.heavy_stock.desc"
-msgstr "تهاجم الوحدات الثقيلة بقوة أكبر."
+msgstr "تهاجم القوات الثقيلة بقوة أكبر."
 
 msgid "skill.last_stand.name"
 msgstr "الصمود الأخير"
@@ -2432,7 +2432,7 @@ msgid "skill.jungle_signal.name"
 msgstr "إشارة الغابة"
 
 msgid "skill.jungle_signal.desc"
-msgstr "يهاجم الكشّافون بقوة أكبر ما دام هذا البطل يقود."
+msgstr "يهاجم المستطلعون بقوة أكبر ما دام هذا البطل يقود."
 
 msgid "skill.paddy_cover.name"
 msgstr "ساتر الحقول"
@@ -2444,7 +2444,7 @@ msgid "skill.tunnel_sense.name"
 msgstr "حسّ الأنفاق"
 
 msgid "skill.tunnel_sense.desc"
-msgstr "يهاجم الكشّافون بقوة أكبر."
+msgstr "يهاجم المستطلعون بقوة أكبر."
 
 msgid "skill.stretcher_run.name"
 msgstr "ركض النقّالة"
@@ -2492,7 +2492,7 @@ msgid "skill.dug_in.name"
 msgstr "التحصّن"
 
 msgid "skill.dug_in.desc"
-msgstr "يقلل الضرر الذي تتلقاه القوة كلها كثيراً."
+msgstr "يقلل الضرر الذي تتلقاه القوة كلها كثيرًا."
 
 msgid "skill.campaign_drill.name"
 msgstr "تدريب الحملة"
