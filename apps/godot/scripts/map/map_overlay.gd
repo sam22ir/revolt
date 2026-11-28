@@ -24,6 +24,8 @@ const SITE_FLAG_MINE := Color("e0b43c")
 const HQ_OWN := Color("2f9e8f")
 const HQ_OTHER := Color("6a55a8")
 const ZONE_FILL := Color(0.18, 0.62, 0.56, 0.22)
+## The tiles a pending alliance building may take (picked on the map).
+const SPOT_FILL := Color(0.86, 0.72, 0.28, 0.45)
 const BUILDING_DONE := Color("e0b43c")
 const BUILDING_PENDING := Color("d9cfb0")
 const BUILDING_INACTIVE := Color("7a7770")
@@ -50,6 +52,7 @@ var selected := Vector2i(-1, -1)
 ## The viewer's alliance territory (tiles) and its buildings (the view's entries), drawn on the ground under the camps.
 var zone_tiles: Array[Vector2i] = []
 var zone_buildings: Array = []
+var spot_tiles: Array[Vector2i] = []
 var _name_re := RegEx.create_from_string(NAME_PATTERN)
 var _tag_re := RegEx.create_from_string(TAG_PATTERN)
 
@@ -68,6 +71,8 @@ func _draw() -> void:
 	var snap := map.snapshot
 	for t: Vector2i in zone_tiles:
 		draw_colored_polygon(Iso.footprint(t.x, t.y, 1, 1), ZONE_FILL)
+	for t: Vector2i in spot_tiles:
+		draw_colored_polygon(Iso.footprint(t.x, t.y, 1, 1), SPOT_FILL)
 	# Villages and sites first: they are scenery under the camps, NPCs and HQs.
 	for v: Dictionary in VillageModel.villages(snap):
 		_draw_village(v)
@@ -260,6 +265,13 @@ func set_zone(tiles: Array[Vector2i], buildings: Array) -> void:
 		return
 	zone_tiles = tiles
 	zone_buildings = buildings
+	queue_redraw()
+
+## Lights the tiles a pending alliance building may take. Empty clears them.
+func set_spot_tiles(tiles: Array[Vector2i]) -> void:
+	if tiles == spot_tiles:
+		return
+	spot_tiles = tiles
 	queue_redraw()
 
 ## Outlines the selected tile, or the whole square when it is a camp's tile.

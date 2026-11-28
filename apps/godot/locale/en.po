@@ -1270,6 +1270,30 @@ msgstr "No alliance buildings yet. The leader can start one on the territory."
 msgid "alliance.buildings.noHq"
 msgstr "Place the alliance HQ first. Buildings stand on its territory."
 
+msgid "alliance.buildings.levelLine"
+msgstr "Level {level} · {points} donation points"
+
+msgid "alliance.buildings.nextLevel"
+msgstr "{points} more points for level {level}"
+
+msgid "alliance.buildings.topLevel"
+msgstr "Top level reached"
+
+msgid "alliance.buildings.slotsLine"
+msgstr "Buildings: {used} of {total} slots"
+
+msgid "alliance.buildings.pickOnMap"
+msgstr "Pick on the map"
+
+msgid "alliance.buildings.pickHint"
+msgstr "Tap a highlighted tile for {name}."
+
+msgid "alliance.buildings.pickCancel"
+msgstr "Back"
+
+msgid "alliance.buildings.pickBad"
+msgstr "Pick a highlighted tile."
+
 msgid "alliance.buildings.build"
 msgstr "Start a building"
 

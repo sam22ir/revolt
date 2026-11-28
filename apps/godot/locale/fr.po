@@ -1270,6 +1270,30 @@ msgstr "Aucun bâtiment d'alliance pour l'instant. Le chef peut en lancer un sur
 msgid "alliance.buildings.noHq"
 msgstr "Placez d'abord le QG de l'alliance. Les bâtiments se dressent sur son territoire."
 
+msgid "alliance.buildings.levelLine"
+msgstr "Niveau {level} · {points} points de don"
+
+msgid "alliance.buildings.nextLevel"
+msgstr "encore {points} points pour le niveau {level}"
+
+msgid "alliance.buildings.topLevel"
+msgstr "Niveau maximum atteint"
+
+msgid "alliance.buildings.slotsLine"
+msgstr "Bâtiments : {used} sur {total} emplacements"
+
+msgid "alliance.buildings.pickOnMap"
+msgstr "Choisir sur la carte"
+
+msgid "alliance.buildings.pickHint"
+msgstr "Touchez une case en surbrillance pour {name}."
+
+msgid "alliance.buildings.pickCancel"
+msgstr "Retour"
+
+msgid "alliance.buildings.pickBad"
+msgstr "Choisissez une case en surbrillance."
+
 msgid "alliance.buildings.build"
 msgstr "Lancer un bâtiment"
 

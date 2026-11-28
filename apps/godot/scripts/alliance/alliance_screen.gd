@@ -20,6 +20,8 @@ const STICK_SLOP := 48.0
 signal home_requested
 ## Join on a rally row: the rally ({id, leader, target, gatherUntil, ...}); the shell that owns the map opens the troop sheet.
 signal rally_join_requested(rally: Dictionary)
+## The build sheet asked to pick a building's spot on the map (the shell takes the player to the map and back).
+signal pick_map_requested(building: String)
 
 ## Sends a chat line on the alliance socket; false when it is not open (set by the shell).
 var send_chat: Callable = func(_text: String) -> bool: return false
@@ -135,6 +137,7 @@ func _on_visibility_changed() -> void:
 func setup(session: Session) -> void:
 	_session = session
 	_sheet.setup(session)
+	_sheet.pick_requested.connect(func(building: String) -> void: pick_map_requested.emit(building))
 	_buildings_panel.action_requested.connect(_on_building_action)
 	session.alliance_refreshed.connect(_render_state)
 	session.chat_changed.connect(_on_chat_changed)
@@ -577,6 +580,11 @@ func _render_buildings() -> void:
 ## A building row asked for a sheet: the start, donate or workers sheet for that building.
 func _on_building_action(kind: String, building: String) -> void:
 	_sheet.open(kind, building)
+
+## Back from the map after a spot pick: the build sheet opens again on `building`, with `tile` as its spot when it is one
+## ((-1, -1) keeps the HQ's tile).
+func resume_spot(building: String, tile: Vector2i) -> void:
+	_sheet.open("build", building, tile)
 
 ## A member's row and, under it, what the player may do about them: closed until the row is tapped, so a long list stays short.
 func _member(m: Dictionary, my_rank: String) -> Control:

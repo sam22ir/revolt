@@ -114,6 +114,10 @@ func _ready() -> void:
 func overlay() -> MapOverlay:
 	return _objects
 
+## The tiles a pending alliance building may take, lit on the map (see MapOverlay.set_spot_tiles). Empty clears them.
+func set_spot_tiles(tiles: Array[Vector2i]) -> void:
+	_objects.set_spot_tiles(tiles)
+
 ## The viewer's alliance territory and buildings (see MapOverlay.set_zone).
 func set_alliance_zone(tiles: Array[Vector2i], buildings: Array) -> void:
 	_objects.set_zone(tiles, buildings)

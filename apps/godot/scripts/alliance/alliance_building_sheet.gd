@@ -6,6 +6,9 @@ extends Control
 
 enum Kind { BUILD, DONATE, WORKERS }
 
+## The leader asked to pick the build's spot on the map (the page steps aside; the shell brings the spot back with resume_spot).
+signal pick_requested(building: String)
+
 var _session: Session
 var _kind := Kind.BUILD
 var _building := ""
@@ -64,12 +67,16 @@ func setup(session: Session) -> void:
 	_session = session
 
 ## Shows the sheet for `kind` ("build", "donate" or "workers") on `building` (the id; a build starts on the HQ's tile).
-func open(kind: String, building: String) -> void:
+## `spot` (a tile picked on the map) fills the build's spot steppers; (-1, -1) keeps the HQ's tile.
+func open(kind: String, building: String, spot := Vector2i(-1, -1)) -> void:
 	_building = building
 	_kind = _kind_of(kind)
 	_note.visible = false
 	_busy = false
 	_build_body()
+	if spot.x >= 0 and _kind == Kind.BUILD and _column != null:
+		_column.set_value(float(spot.x))
+		_row.set_value(float(spot.y))
 	visible = true
 	_retranslate()
 
@@ -148,6 +155,12 @@ func _build_spot() -> void:
 		stepper.retranslate(Loc.t("alliance.buildings." + pair[1]))
 		line.add_child(stepper)
 		_body.add_child(line)
+	var pick := Button.new()
+	pick.focus_mode = Control.FOCUS_NONE
+	pick.text = Loc.t("alliance.buildings.pickOnMap")
+	HudTheme.dress(pick, "wood")
+	pick.pressed.connect(func() -> void: pick_requested.emit(_building))
+	_body.add_child(pick)
 
 func _build_donation() -> void:
 	var b := _building_view()
