@@ -1,7 +1,8 @@
 import type { AllianceListItem, ChatMessage } from "@revolt/rules";
+import { clockTime } from "@revolt/reference";
 import { formatAmount } from "../format.ts";
 import { t } from "../i18n/i18n.ts";
-import { numberLocale, type Language } from "../i18n/languages.ts";
+import type { Language } from "../i18n/languages.ts";
 import { el } from "./dom.ts";
 
 /*
@@ -18,10 +19,6 @@ export const userText = <K extends keyof HTMLElementTagNameMap>(tag: K, text: st
   node.setAttribute("dir", "auto");
   return node;
 };
-
-/** "14:05", in the device's time zone and the language's digits. */
-export const clockTime = (at: number, lang: Language): string =>
-  new Intl.DateTimeFormat(numberLocale(lang), { hour: "2-digit", minute: "2-digit" }).format(new Date(at));
 
 /** One chat line: who (handle and rank), when, and the text. `myHandle` marks the player's own lines. */
 export const chatMessageRow = (msg: ChatMessage, myHandle: string, lang: Language): HTMLLIElement => {

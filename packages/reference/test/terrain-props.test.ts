@@ -1,7 +1,7 @@
 import { expect } from "vitest";
 import { fertilityAt, GEO_BANK, GEO_OASIS, GEO_OASIS_RING, GEO_OASIS_SHORE, GEO_ROAD, GEO_WADI, geographyOf, terrainAt, type TerrainId } from "@revolt/rules";
-import { hash01, OASIS_FRONT, OLIVE_FRAMES, ORCHARD_FRAMES, propsFor, type PropContext } from "../src/scene/terrain-props.ts";
-import { clusterMask } from "../src/scene/decor-clusters.ts";
+import { hash01, OASIS_FRONT, OLIVE_FRAMES, ORCHARD_FRAMES, propsFor, type PropContext } from "../src/terrain-props.ts";
+import { clusterMask } from "../src/decor-clusters.ts";
 import { test } from "vitest";
 import { rows, type Row } from "./rows.ts";
 const RA: Row[] = [];

@@ -1,5 +1,5 @@
 import { expect } from "vitest";
-import { clusterAt, clusterMask, type ClusterKind } from "../src/scene/decor-clusters.ts";
+import { clusterAt, clusterMask, type ClusterKind } from "../src/decor-clusters.ts";
 import { test } from "vitest";
 import { rows, type Row } from "./rows.ts";
 const RA: Row[] = [];

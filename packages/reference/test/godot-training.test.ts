@@ -20,12 +20,11 @@ import {
   type TroopId,
 } from "@revolt/rules";
 import { describe, expect, test } from "vitest";
-import { compactJson } from "../../../packages/rules/src/export/compact-json.ts";
-import { changeLanguage, initI18n } from "../src/i18n/i18n.ts";
-import type { Language } from "../src/i18n/languages.ts";
-import { troopList } from "../src/ui/troop-format.ts";
+import { compactJson } from "../../rules/src/export/compact-json.ts";
+import type { Language } from "@revolt/locales";
+import { troopList } from "../src/format.ts";
 
-const godot = (rel: string): URL => new URL(`../../godot/${rel}`, import.meta.url);
+const godot = (rel: string): URL => new URL(`../../../apps/godot/${rel}`, import.meta.url);
 
 const BARRACKS_LEVELS = [1, 2, 3, 5];
 const LANGS: Language[] = ["en", "ar"];
@@ -89,10 +88,8 @@ const TROOP_CASES: Record<string, number>[] = [
 const buildTroopList = async (): Promise<Record<Language, string[]>> => {
   const out = {} as Record<Language, string[]>;
   for (const lang of LANGS) {
-    await changeLanguage(lang);
-    out[lang] = TROOP_CASES.map((troops) => troopList(troops as never));
+    out[lang] = TROOP_CASES.map((troops) => troopList(lang, troops as never));
   }
-  await changeLanguage("en");
   return out;
 };
 
@@ -124,9 +121,6 @@ const fixtures = async () => ({
 
 describe("Godot training fixtures", () => {
   test("data/training-fixtures.json is up to date (run `pnpm godot:export`)", async () => {
-    // i18n writes the language to the page; there is no page here (as in the base fixtures).
-    Object.defineProperty(globalThis, "document", { value: { documentElement: {}, title: "" }, configurable: true });
-    await initI18n("en");
     const built = await fixtures();
     if (process.env.GODOT_EXPORT === "1") {
       writeFileSync(godot("data/training-fixtures.json"), `${compactJson(built)}\n`);

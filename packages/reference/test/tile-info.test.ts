@@ -1,6 +1,6 @@
 import { createBaseState } from "@revolt/rules";
 import { expect } from "vitest";
-import { carryCapacity, ownBase, previewMarch, tileInfo } from "../src/state/tile-info.ts";
+import { carryCapacity, ownBase, previewMarch, tileInfo } from "../src/tile-info.ts";
 import { SNAPSHOT } from "./fixtures.ts";
 import { test } from "vitest";
 import { rows, type Row } from "./rows.ts";

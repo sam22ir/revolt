@@ -1,21 +1,21 @@
 /**
  * Golden data for the Godot port of the ground look. It replays `GroundLayer.onSnapshot` (float32 fertility, byte-quantised
- * cluster masks, the OASIS_FRONT bit, the real palette) and reads the shaped road/wadi polylines from a real FeatureLayer.
+ * cluster masks, the OASIS_FRONT bit, the real palette) and reads the shaped road/wadi polylines from `shapeFeatures` (what the Phaser FeatureLayer draws).
  * Written by `pnpm godot:export` (GODOT_EXPORT=1); otherwise the committed file is compared, so a stale file fails the tests.
  * It is a Vitest file because ground-decals.ts imports a JSON file that plain node cannot load.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
-import { fertilityAt, GEO_OASIS_RING, geographyOf, terrainAt, TERRAIN_IDS, type MapSnapshot } from "@revolt/rules";
+import { fertilityAt, GEO_OASIS_RING, geographyOf, terrainAt, TERRAIN_IDS } from "@revolt/rules";
 import { describe, expect, test } from "vitest";
-import { compactJson } from "../../../packages/rules/src/export/compact-json.ts";
-import manifest from "../src/art/terrain-manifest.json";
-import { clusterMask } from "../src/scene/decor-clusters.ts";
-import { OASIS_FRONT } from "../src/scene/terrain-props.ts";
-import { decalsFor, DECAL_KIND_FRAMES } from "../src/scene/world/ground-decals.ts";
-import { FeatureLayer } from "../src/scene/world/feature-layer.ts";
-import { buildGroundPlan } from "../src/scene/world/ground-plan.ts";
-import { theme } from "../src/theme/theme.ts";
+import { compactJson } from "../../rules/src/export/compact-json.ts";
+import manifest from "../../../apps/godot/art/terrain-manifest.json";
+import { clusterMask } from "../src/decor-clusters.ts";
+import { OASIS_FRONT } from "../src/terrain-props.ts";
+import { decalsFor, DECAL_KIND_FRAMES } from "../src/ground-decals.ts";
+import { shapeFeatures } from "../src/feature-shape.ts";
+import { buildGroundPlan } from "../src/ground-plan.ts";
+import { theme } from "../src/theme.ts";
 
 const SIZE = 64;
 /** The last seed is the one the mock server hands out, so the map in screenshots is also a tested map. */
@@ -23,20 +23,12 @@ const SEEDS = [0, 12345, 4294967295, 2975369092] as const;
 /** Shaped road and wadi polylines are ~640 points per path, so only these seeds carry them (the rest would triple the file). */
 const SHAPED_SEEDS: readonly number[] = [12345, 2975369092];
 
-const out = new URL("../../godot/data/ground-fixtures.json", import.meta.url);
+const out = new URL("../../../apps/godot/data/ground-fixtures.json", import.meta.url);
 
 const rows = (size: number, cell: (i: number) => string): string[] =>
   Array.from({ length: size }, (_, y) => Array.from({ length: size }, (_, x) => cell(y * size + x)).join(""));
 const hex2 = (n: number): string => n.toString(16).padStart(2, "0");
 
-interface PtLike {
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-}
-interface PathLike {
-  readonly pts: readonly PtLike[];
-}
 
 const buildSeed = (seed: number): unknown => {
   const size = SIZE;
@@ -60,9 +52,7 @@ const buildSeed = (seed: number): unknown => {
   const palette = TERRAIN_IDS.map((id) => theme.terrain[id][0]);
   const plan = buildGroundPlan({ size, terrain, flags, fertility, rocks, grove, palette });
   const decals = decalsFor(seed, size, terrain, fertility, flags, rocks, grove);
-  const layer = new FeatureLayer();
-  layer.onSnapshot({ terrainSeed: seed, size } as MapSnapshot);
-  const shaped = layer as unknown as { wadis: PathLike[]; roads: PathLike[] };
+  const shaped = shapeFeatures(seed, size);
   const props: unknown[] = [];
   plan.props.forEach((list, i) => {
     for (const p of list) props.push([i, p.kind, p.pick, p.dx, p.dy, p.scale, p.flip ? 1 : 0, p.frames === undefined ? null : [...p.frames]]);
@@ -110,15 +100,6 @@ describe("Godot ground fixtures", () => {
     expect(JSON.parse(readFileSync(out, "utf8"))).toEqual(JSON.parse(JSON.stringify(data)));
   });
 
-  test("the copied terrain art is up to date (run `pnpm godot:export`)", () => {
-    const same = (from: string, to: string): boolean =>
-      readFileSync(new URL(from, import.meta.url)).equals(readFileSync(new URL(to, import.meta.url)));
-    expect(same("../src/art/terrain-manifest.json", "../../godot/art/terrain-manifest.json")).toBe(true);
-    // The props-*.webp atlases are Godot's own art; only their frames are shared.
-    for (const name of ["decals"]) {
-      expect(same(`../public/art/terrain/${name}.webp`, `../../godot/art/terrain/${name}.webp`), name).toBe(true);
-    }
-  });
 
   test("the fixtures exercise every prop kind used on open ground, forests, mountains and oases", () => {
     const data = build() as { seeds: { props: [number, string][] }[] };

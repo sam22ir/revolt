@@ -7,10 +7,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { rallyTiming, type RallyView } from "@revolt/rules";
 import { describe, expect, test } from "vitest";
-import { compactJson } from "../../../packages/rules/src/export/compact-json.ts";
-import { canJoinRally } from "../src/ui/alliance-rallies.ts";
+import { compactJson } from "../../rules/src/export/compact-json.ts";
+import { canJoinRally } from "../src/alliance-actions.ts";
 
-const godot = (rel: string): URL => new URL(`../../godot/${rel}`, import.meta.url);
+const godot = (rel: string): URL => new URL(`../../../apps/godot/${rel}`, import.meta.url);
 
 const T0 = 1_700_000_000_000;
 

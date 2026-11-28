@@ -2,9 +2,7 @@ import { type AllianceMemberView, type MarchState, type RallyView } from "@revol
 import { expect } from "vitest";
 import { drawableTag, ralliesAt, tileInfo } from "../src/state/tile-info.ts";
 import { canHelp } from "../src/ui/alliance-help.ts";
-import { memberActions } from "../src/ui/alliance-members.ts";
-import { canJoinRally } from "../src/ui/alliance-rallies.ts";
-import { marchStage } from "../src/ui/marches-list.ts";
+import { canJoinRally, marchStage, memberActions } from "@revolt/reference";
 import { SNAPSHOT } from "./fixtures.ts";
 import { test } from "vitest";
 import { rows, type Row } from "./rows.ts";

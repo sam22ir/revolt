@@ -1,4 +1,5 @@
-import { canKick, canPerform, demotedRank, promotedRank, type AllianceMemberView, type AllianceView } from "@revolt/rules";
+import type { AllianceView } from "@revolt/rules";
+import { memberActions } from "@revolt/reference";
 import { formatAmount } from "../format.ts";
 import { currentLanguage, t } from "../i18n/i18n.ts";
 import type { AllianceOutcome, AllianceStore } from "../state/alliance-store.ts";
@@ -17,17 +18,6 @@ interface MembersDeps {
   readonly confirm: ConfirmDialog;
   readonly onError: (reason: string | null) => void;
 }
-
-/** Which of the four member actions the viewer's rank allows on this member. */
-export const memberActions = (viewer: AllianceView["myRank"], member: AllianceMemberView): MemberAction[] => {
-  if (member.me) return [];
-  const out: MemberAction[] = [];
-  if (canKick(viewer, member.rank)) out.push("kick");
-  if (canPerform(viewer, "promote") && promotedRank(member.rank) !== null) out.push("promote");
-  if (canPerform(viewer, "demote") && demotedRank(member.rank) !== null) out.push("demote");
-  if (canPerform(viewer, "transfer")) out.push("transfer");
-  return out;
-};
 
 const structureKey = (a: AllianceView): string =>
   [currentLanguage(), a.id, a.name, a.myRank, a.maxMembers, a.hq?.x, a.hq?.y, ...a.members.map((m) => `${m.handle}:${m.rank}:${m.me ? 1 : 0}`)].join("|");

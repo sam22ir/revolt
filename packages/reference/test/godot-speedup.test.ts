@@ -8,9 +8,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createBaseState, NO_WORLD, speedUp, SPEEDUP_DAILY_CAP_MS, type BaseState, type HelpKind } from "@revolt/rules";
 import { describe, expect, test } from "vitest";
-import { compactJson } from "../../../packages/rules/src/export/compact-json.ts";
+import { compactJson } from "../../rules/src/export/compact-json.ts";
 
-const godot = (rel: string): URL => new URL(`../../godot/${rel}`, import.meta.url);
+const godot = (rel: string): URL => new URL(`../../../apps/godot/${rel}`, import.meta.url);
 
 const NOW = 1_800_000_000_000;
 const HOUR = 3_600_000;

@@ -1,9 +1,10 @@
-// Writes the generated data the Godot client reads: balance tables, fixtures, .po locales, the terrain art manifest and atlases,
-// and the ground fixtures. Run: pnpm godot:export. A test in each package fails when the committed files are stale.
-// Node strips the TypeScript types on import. The ground fixtures come from a Vitest file (GODOT_EXPORT=1) because
-// the client's ground-decals.ts imports a JSON file that plain node cannot load.
+// Writes the generated data the Godot client reads: balance tables, fixtures, .po locales,
+// the base sprite anchors and the golden fixtures. Run: pnpm godot:export. A test in each package fails when the committed files
+// are stale. Node strips the TypeScript types on import. The golden fixtures come from Vitest files in packages/reference
+// (GODOT_EXPORT=1) because some of its modules import JSON files that plain node cannot load. The art itself (the WebP files
+// and art/*manifest.json) is written into apps/godot by pnpm art:process and pnpm art:terrain.
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compactJson } from "../packages/rules/src/export/compact-json.ts";
@@ -20,13 +21,6 @@ const write = (rel, text) => {
   console.log("wrote", rel);
 };
 
-const copy = (from, rel) => {
-  const path = join(godot, rel);
-  mkdirSync(dirname(path), { recursive: true });
-  copyFileSync(join(root, from), path);
-  console.log("copied", rel);
-};
-
 const json = (value) => `${compactJson(value)}\n`;
 
 write("data/balance.json", json(buildGodotBalance()));
@@ -36,90 +30,83 @@ write("data/upgrade-fixtures.json", json(buildGodotUpgradeFixtures()));
 write("data/heal-fixtures.json", json(buildGodotHealFixtures()));
 for (const lang of PO_LANGUAGES) write(`locale/${lang}.po`, buildPo(lang));
 
-// Terrain art drawn on the map: the frame manifest and the decals (the ground-*.webp and
-// props-terraces.webp atlases are registered there but never drawn, so they are not copied).
-copy("apps/client/src/art/terrain-manifest.json", "art/terrain-manifest.json");
-// The props-*.webp atlases are Godot's own, rendered into the manifest's frames (apps/godot/tools/blender/map_pieces.py).
-copy("apps/client/public/art/terrain/decals.webp", "art/terrain/decals.webp");
-
-// Base screen art: the six building sprites and the ground slab, with their measured anchors (the subset of art/manifest.json).
-const artManifest = JSON.parse(readFileSync(join(root, "apps/client/src/art/manifest.json"), "utf8"));
+// Base screen art: the anchors of the six building sprites and the ground slab (the subset of art/manifest.json).
+const artManifest = JSON.parse(readFileSync(join(godot, "art/manifest.json"), "utf8"));
 const baseKeys = ["hq", "farm", "armory", "treasury", "barracks", "hero_hall", "ground_tile"].map((id) => `buildings/${id}`);
-for (const key of baseKeys) copy(`apps/client/public/art/${key}.webp`, `art/${key}.webp`);
 write("art/buildings-manifest.json", json(Object.fromEntries(baseKeys.map((k) => [k, artManifest[k]]))));
 
 console.log("generating data/base-fixtures.json (vitest)");
-execFileSync("pnpm", ["--filter", "@revolt/client", "exec", "vitest", "run", "test/godot-base.test.ts"], {
+execFileSync("pnpm", ["--filter", "@revolt/reference", "exec", "vitest", "run", "test/godot-base.test.ts"], {
   cwd: root,
   stdio: "inherit",
   env: { ...process.env, GODOT_EXPORT: "1" },
 });
 
 console.log("generating data/ground-fixtures.json (vitest)");
-execFileSync("pnpm", ["--filter", "@revolt/client", "exec", "vitest", "run", "test/godot-ground.test.ts"], {
+execFileSync("pnpm", ["--filter", "@revolt/reference", "exec", "vitest", "run", "test/godot-ground.test.ts"], {
   cwd: root,
   stdio: "inherit",
   env: { ...process.env, GODOT_EXPORT: "1" },
 });
 
 console.log("generating data/report-time-fixtures.json (vitest)");
-execFileSync("pnpm", ["--filter", "@revolt/client", "exec", "vitest", "run", "test/godot-report-time.test.ts"], {
+execFileSync("pnpm", ["--filter", "@revolt/reference", "exec", "vitest", "run", "test/godot-report-time.test.ts"], {
   cwd: root,
   stdio: "inherit",
   env: { ...process.env, GODOT_EXPORT: "1" },
 });
 
 console.log("generating data/training-fixtures.json (vitest)");
-execFileSync("pnpm", ["--filter", "@revolt/client", "exec", "vitest", "run", "test/godot-training.test.ts"], {
+execFileSync("pnpm", ["--filter", "@revolt/reference", "exec", "vitest", "run", "test/godot-training.test.ts"], {
   cwd: root,
   stdio: "inherit",
   env: { ...process.env, GODOT_EXPORT: "1" },
 });
 
 console.log("generating data/alliance-fixtures.json (vitest)");
-execFileSync("pnpm", ["--filter", "@revolt/client", "exec", "vitest", "run", "test/godot-alliance.test.ts"], {
+execFileSync("pnpm", ["--filter", "@revolt/reference", "exec", "vitest", "run", "test/godot-alliance.test.ts"], {
   cwd: root,
   stdio: "inherit",
   env: { ...process.env, GODOT_EXPORT: "1" },
 });
 
 console.log("generating data/speedup-fixtures.json (vitest)");
-execFileSync("pnpm", ["--filter", "@revolt/client", "exec", "vitest", "run", "test/godot-speedup.test.ts"], {
+execFileSync("pnpm", ["--filter", "@revolt/reference", "exec", "vitest", "run", "test/godot-speedup.test.ts"], {
   cwd: root,
   stdio: "inherit",
   env: { ...process.env, GODOT_EXPORT: "1" },
 });
 
 console.log("generating data/heroes-fixtures.json (vitest)");
-execFileSync("pnpm", ["--filter", "@revolt/client", "exec", "vitest", "run", "test/godot-heroes.test.ts"], {
+execFileSync("pnpm", ["--filter", "@revolt/reference", "exec", "vitest", "run", "test/godot-heroes.test.ts"], {
   cwd: root,
   stdio: "inherit",
   env: { ...process.env, GODOT_EXPORT: "1" },
 });
 
 console.log("generating data/marches-fixtures.json (vitest)");
-execFileSync("pnpm", ["--filter", "@revolt/client", "exec", "vitest", "run", "test/godot-marches.test.ts"], {
+execFileSync("pnpm", ["--filter", "@revolt/reference", "exec", "vitest", "run", "test/godot-marches.test.ts"], {
   cwd: root,
   stdio: "inherit",
   env: { ...process.env, GODOT_EXPORT: "1" },
 });
 
 console.log("generating data/rallies-fixtures.json (vitest)");
-execFileSync("pnpm", ["--filter", "@revolt/client", "exec", "vitest", "run", "test/godot-rallies.test.ts"], {
+execFileSync("pnpm", ["--filter", "@revolt/reference", "exec", "vitest", "run", "test/godot-rallies.test.ts"], {
   cwd: root,
   stdio: "inherit",
   env: { ...process.env, GODOT_EXPORT: "1" },
 });
 
 console.log("generating data/march-fixtures.json (vitest)");
-execFileSync("pnpm", ["--filter", "@revolt/client", "exec", "vitest", "run", "test/godot-march.test.ts"], {
+execFileSync("pnpm", ["--filter", "@revolt/reference", "exec", "vitest", "run", "test/godot-march.test.ts"], {
   cwd: root,
   stdio: "inherit",
   env: { ...process.env, GODOT_EXPORT: "1" },
 });
 
 console.log("generating data/tile-fixtures.json (vitest)");
-execFileSync("pnpm", ["--filter", "@revolt/client", "exec", "vitest", "run", "test/godot-tile.test.ts"], {
+execFileSync("pnpm", ["--filter", "@revolt/reference", "exec", "vitest", "run", "test/godot-tile.test.ts"], {
   cwd: root,
   stdio: "inherit",
   env: { ...process.env, GODOT_EXPORT: "1" },

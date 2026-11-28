@@ -9,7 +9,7 @@ Style and rules: GDD §7. Generated painted-isometric art, Algerian palette, no 
 | `art/raw/*.jpg`, `art/raw/sheets/` | Generator output as received (single buildings on a plain background, and the contact sheets). Never edited. |
 | `art/raw/{buildings,map,ui,units}/*.png` | Cut-out masters (transparent background, full resolution, ~1 MB each). Not shipped. |
 | `apps/client/public/art/<group>/<name>.webp` | Phone-sized files the game loads. Generated, committed. |
-| `apps/client/src/art/manifest.json` | Generated: size and ground anchors of each sprite. |
+| `apps/godot/art/manifest.json` | Generated: size and ground anchors of each sprite (`pnpm art:process` also writes the base sprites Godot draws into `apps/godot/art/buildings/`). |
 | `apps/client/src/art/art.ts` | `artUrl`, `textureKey`, `diamondSpec`, `iconSpec`. |
 | `scripts/process-art.mjs` | The processing step. |
 
@@ -28,7 +28,7 @@ The world scene's textures load when the map is first opened, not at start-up.
 
 ## World terrain
 
-The world map's ground is flat painted diamonds (4 terrains, 18 to 20 variants each) with separate cut-out props (trees, rocks, peaks, scrub, terraces). Sheets are in `art/raw/terrain/{ground,props}/` (generated with the brief in `docs/terrain-art-brief.md`; sheets not used are in `art/raw/terrain/unused/`). `pnpm art:terrain` (`scripts/process-terrain.mjs`) cuts them into one WebP atlas per terrain and per prop kind in `apps/client/public/art/terrain/` plus `src/art/terrain-manifest.json`.
+The world map's ground is flat painted diamonds (4 terrains, 18 to 20 variants each) with separate cut-out props (trees, rocks, peaks, scrub, terraces). Sheets are in `art/raw/terrain/{ground,props}/` (generated with the brief in `docs/terrain-art-brief.md`; sheets not used are in `art/raw/terrain/unused/`). `pnpm art:terrain` (`scripts/process-terrain.mjs`) cuts them into one WebP atlas per terrain and per prop kind in `apps/client/public/art/terrain/` plus `apps/godot/art/terrain-manifest.json` (and `decals.webp` into `apps/godot/art/terrain/`).
 
 - **Ground:** each tile is cropped to its top surface, masked to the exact diamond with a feathered edge, and drawn 25% wider than the tile, so neighbours overlap and blend with no seams, across terrain borders too. A hash of the tile coordinates picks the variant and mirroring, so the map never changes between visits. Under every tile there is a flat colour (also the whole look below zoom 0.3).
 - **Props:** chosen per tile by `scene/terrain-props.ts` (pure, tested). Open ground is mostly bare, with rock outcrops and olive or scrub patches only inside seeded clusters from `scene/decor-clusters.ts` (about a quarter of the map). Forests get denser and mountains taller toward the middle of a region and thinner at its edge (the share of the eight neighbours with the same terrain), and props overhang neighbouring tiles, so each region reads as one forest or one ridge. Props show from zoom 0.4, never on a tile that has a camp, NPC or alliance HQ.

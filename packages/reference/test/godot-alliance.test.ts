@@ -6,10 +6,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { ALLIANCE_RANKS } from "@revolt/rules";
-import { compactJson } from "../../../packages/rules/src/export/compact-json.ts";
-import { memberActions } from "../src/ui/alliance-members.ts";
+import { compactJson } from "../../rules/src/export/compact-json.ts";
+import { memberActions } from "../src/alliance-actions.ts";
 
-const godot = (rel: string): URL => new URL(`../../godot/${rel}`, import.meta.url);
+const godot = (rel: string): URL => new URL(`../../../apps/godot/${rel}`, import.meta.url);
 
 const buildFixtures = (): unknown => ({
   member_actions: ALLIANCE_RANKS.flatMap((viewer) =>

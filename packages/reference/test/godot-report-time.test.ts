@@ -7,12 +7,12 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { compactJson } from "../../../packages/rules/src/export/compact-json.ts";
+import { compactJson } from "../../rules/src/export/compact-json.ts";
 import { formatReportTime } from "../src/format.ts";
-import { clockTime } from "../src/ui/alliance-rows.ts";
-import type { Language } from "../src/i18n/languages.ts";
+import { clockTime } from "../src/format.ts";
+import type { Language } from "@revolt/locales";
 
-const godot = (rel: string): URL => new URL(`../../godot/${rel}`, import.meta.url);
+const godot = (rel: string): URL => new URL(`../../../apps/godot/${rel}`, import.meta.url);
 
 /** Instants chosen to hit the edges: midnight and noon (12-hour clock), a single-digit day and month, a century year. */
 const INSTANTS = [

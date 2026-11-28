@@ -8,10 +8,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import type { MapSnapshot } from "@revolt/rules";
 import { describe, expect, test } from "vitest";
-import { compactJson } from "../../../packages/rules/src/export/compact-json.ts";
-import { tileInfo } from "../src/state/tile-info.ts";
+import { compactJson } from "../../rules/src/export/compact-json.ts";
+import { tileInfo } from "../src/tile-info.ts";
 
-const godot = (rel: string): URL => new URL(`../../godot/${rel}`, import.meta.url);
+const godot = (rel: string): URL => new URL(`../../../apps/godot/${rel}`, import.meta.url);
 
 const SIZE = 16;
 
