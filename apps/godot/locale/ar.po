@@ -1735,6 +1735,57 @@ msgstr "[نص مؤقت إلى أن يُكتب السيناريو] المنطقة
 msgid "era.noticeOk"
 msgstr "فهمت"
 
+msgid "era.welcomeTitle"
+msgstr "أهلًا بك في قاعدتك الجديدة"
+
+msgid "era.welcomeBody"
+msgstr "تحررت المنطقة وبدأ عصر جديد. مبانيك تحتفظ بمستوياتها بأسمائها الجديدة، وأبطالك وجنودك ومواردك كلها هنا. وحدات ومبانٍ جديدة في الطريق."
+
+msgid "era.welcomeOk"
+msgstr "هيا بنا"
+
+msgid "modern.resource.food"
+msgstr "القمح"
+
+msgid "modern.resource.materiel"
+msgstr "الصناديق"
+
+msgid "modern.resource.funds"
+msgstr "المال"
+
+msgid "modern.resource.support"
+msgstr "السكان"
+
+msgid "modern.building.hq.name"
+msgstr "المبنى الرئيسي"
+
+msgid "modern.building.farm.name"
+msgstr "المزرعة"
+
+msgid "modern.building.armory.name"
+msgstr "مخزن المؤن"
+
+msgid "modern.building.treasury.name"
+msgstr "السوق"
+
+msgid "modern.building.barracks.name"
+msgstr "مبنى الجنود والرماة"
+
+msgid "modern.building.hero_hall.name"
+msgstr "قاعة الأبطال"
+
+msgid "modern.building.watchtower.name"
+msgstr "برج الرادار"
+
+msgid "modern.building.infirmary.name"
+msgstr "المستشفى"
+
+msgid "modern.building.academy.name"
+msgstr "مبنى العلوم"
+
+msgid "modern.troop.infantry.name"
+msgstr "المشاة"
+
 msgid "settings.language"
 msgstr "اللغة"
 

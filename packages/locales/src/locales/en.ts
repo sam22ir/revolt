@@ -557,6 +557,32 @@ export const en = {
     noticeTitle: "Liberation is near",
     noticeBody: "[Placeholder until the scenario is written] The whole region is about to be free. In {{time}} this server enters the modern era. Your base, your heroes and your troops come with you.",
     noticeOk: "Understood",
+    welcomeTitle: "Welcome to your new base",
+    welcomeBody: "The region is free and a new era begins. Your buildings keep their levels under their new names, and your heroes, troops and resources are all here. New units and buildings are on the way.",
+    welcomeOk: "Let's go",
+  },
+  /** The modern era's names (era plan): `modern.<key>` overrides `<key>` once the server has made the jump. */
+  modern: {
+    resource: {
+      food: "Wheat",
+      materiel: "Crates",
+      funds: "Money",
+      support: "Population",
+    },
+    building: {
+      hq: { name: "Main building" },
+      farm: { name: "Farm" },
+      armory: { name: "Supply store" },
+      treasury: { name: "Market" },
+      barracks: { name: "Soldiers' barracks" },
+      hero_hall: { name: "Heroes' hall" },
+      watchtower: { name: "Radar tower" },
+      infirmary: { name: "Hospital" },
+      academy: { name: "Science building" },
+    },
+    troop: {
+      infantry: { name: "Infantry" },
+    },
   },
   settings: {
     language: "Language",

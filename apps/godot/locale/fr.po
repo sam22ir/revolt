@@ -1735,6 +1735,57 @@ msgstr "[Texte provisoire en attendant le scénario] Toute la région est sur le
 msgid "era.noticeOk"
 msgstr "Compris"
 
+msgid "era.welcomeTitle"
+msgstr "Bienvenue dans votre nouvelle base"
+
+msgid "era.welcomeBody"
+msgstr "La région est libre et une nouvelle ère commence. Vos bâtiments gardent leur niveau sous leurs nouveaux noms, et vos héros, vos troupes et vos ressources sont tous là. De nouvelles unités et de nouveaux bâtiments arrivent."
+
+msgid "era.welcomeOk"
+msgstr "C’est parti"
+
+msgid "modern.resource.food"
+msgstr "Blé"
+
+msgid "modern.resource.materiel"
+msgstr "Caisses"
+
+msgid "modern.resource.funds"
+msgstr "Argent"
+
+msgid "modern.resource.support"
+msgstr "Population"
+
+msgid "modern.building.hq.name"
+msgstr "Bâtiment principal"
+
+msgid "modern.building.farm.name"
+msgstr "Ferme"
+
+msgid "modern.building.armory.name"
+msgstr "Entrepôt de ravitaillement"
+
+msgid "modern.building.treasury.name"
+msgstr "Marché"
+
+msgid "modern.building.barracks.name"
+msgstr "Caserne"
+
+msgid "modern.building.hero_hall.name"
+msgstr "Salle des héros"
+
+msgid "modern.building.watchtower.name"
+msgstr "Tour radar"
+
+msgid "modern.building.infirmary.name"
+msgstr "Hôpital"
+
+msgid "modern.building.academy.name"
+msgstr "Bâtiment des sciences"
+
+msgid "modern.troop.infantry.name"
+msgstr "Infanterie"
+
 msgid "settings.language"
 msgstr "Langue"
 

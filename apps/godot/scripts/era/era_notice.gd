@@ -1,7 +1,8 @@
 class_name EraNotice
 extends Control
-## The story card of the last days before the jump (era plan, phase 3): a title, the scenario and one button. It dims what is
-## behind; a tap outside closes it too. The text is a placeholder until the scenario is written.
+## The era cards (era plan): the story of the last days before the jump (`open`, a placeholder until the scenario is written)
+## and "Welcome to your new base" after it (`open_welcome`). A title, the text and one button; it dims what is behind, and a
+## tap outside closes it too.
 
 signal closed
 
@@ -47,6 +48,12 @@ func open(timeline: Dictionary, now_ms: int) -> void:
 	title.text = Loc.t("era.noticeTitle")
 	body.text = EraNoticeModel.body_text(timeline, now_ms)
 	ok.text = Loc.t("era.noticeOk")
+	visible = true
+
+func open_welcome() -> void:
+	title.text = Loc.t("era.welcomeTitle")
+	body.text = Loc.t("era.welcomeBody")
+	ok.text = Loc.t("era.welcomeOk")
 	visible = true
 
 func close() -> void:

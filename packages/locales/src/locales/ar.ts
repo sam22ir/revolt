@@ -559,6 +559,32 @@ export const ar: LocaleShape = {
     noticeTitle: "التحرير قريب",
     noticeBody: "[نص مؤقت إلى أن يُكتب السيناريو] المنطقة كلها على وشك التحرر. بعد {{time}} يدخل هذا السيرفر العصر الحديث، وتنتقل معك قاعدتك وأبطالك وجنودك.",
     noticeOk: "فهمت",
+    welcomeTitle: "أهلًا بك في قاعدتك الجديدة",
+    welcomeBody: "تحررت المنطقة وبدأ عصر جديد. مبانيك تحتفظ بمستوياتها بأسمائها الجديدة، وأبطالك وجنودك ومواردك كلها هنا. وحدات ومبانٍ جديدة في الطريق.",
+    welcomeOk: "هيا بنا",
+  },
+  /** The modern era's names (era plan): `modern.<key>` overrides `<key>` once the server has made the jump. */
+  modern: {
+    resource: {
+      food: "القمح",
+      materiel: "الصناديق",
+      funds: "المال",
+      support: "السكان",
+    },
+    building: {
+      hq: { name: "المبنى الرئيسي" },
+      farm: { name: "المزرعة" },
+      armory: { name: "مخزن المؤن" },
+      treasury: { name: "السوق" },
+      barracks: { name: "مبنى الجنود والرماة" },
+      hero_hall: { name: "قاعة الأبطال" },
+      watchtower: { name: "برج الرادار" },
+      infirmary: { name: "المستشفى" },
+      academy: { name: "مبنى العلوم" },
+    },
+    troop: {
+      infantry: { name: "المشاة" },
+    },
   },
   settings: {
     language: "اللغة",

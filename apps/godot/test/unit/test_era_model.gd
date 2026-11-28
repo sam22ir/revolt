@@ -7,6 +7,10 @@ const OPEN := 1_000_000
 func _timeline(era: String, notice: bool) -> Dictionary:
 	return {"era": era, "openedAt": OPEN, "noticeAt": OPEN + 11 * DAY, "transitionAt": OPEN + 14 * DAY, "noticeActive": notice}
 
+## Session sets the modern names when it takes a modern timeline; other tests expect the first era.
+func after_each() -> void:
+	Loc.era_id = ""
+
 func test_parse_takes_a_well_formed_timeline() -> void:
 	assert_eq(EraModel.parse(_timeline("liberation", false)), _timeline("liberation", false))
 	var none := {"era": "modern", "openedAt": null, "noticeAt": null, "transitionAt": null, "noticeActive": false}

@@ -104,11 +104,25 @@ const award = async (req: Request, env: Env): Promise<Response> => {
   return json({ ok: true });
 };
 
+/**
+ * POST /__test/era `{ server, openedAt }` — moves a server's opening date (era plan), so the countdown and the jump to the
+ * modern era can be seen without waiting 14 days. `openedAt` null forgets the opening (the server stays in the first era).
+ */
+const setEra = async (req: Request, env: Env): Promise<Response> => {
+  const b: unknown = await req.json();
+  const o = typeof b === "object" && b !== null ? (b as Record<string, unknown>) : {};
+  if (typeof o.server !== "string" || (o.openedAt !== null && typeof o.openedAt !== "number")) return json({ error: "bad_request" }, 400);
+  if (o.openedAt === null) await env.DB.prepare("DELETE FROM servers WHERE id = ?").bind(o.server).run();
+  else await env.DB.prepare("INSERT INTO servers (id, opened_at) VALUES (?, ?) ON CONFLICT (id) DO UPDATE SET opened_at = excluded.opened_at").bind(o.server, o.openedAt).run();
+  return json({ ok: true });
+};
+
 export default {
   fetch: async (req: Request, env: Env): Promise<Response> => {
     const url = new URL(req.url);
     if (req.method === "POST" && url.pathname === "/__test/clock") return setClock(req, env);
     if (req.method === "POST" && url.pathname === "/__test/award") return award(req, env);
+    if (req.method === "POST" && url.pathname === "/__test/era") return setEra(req, env);
     if (req.method === "GET" && url.pathname === "/__test/google-token") return withCors(req, env, await googleToken(url, env));
     return handle(req, env, deps);
   },
