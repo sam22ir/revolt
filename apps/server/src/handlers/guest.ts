@@ -1,10 +1,10 @@
 import { createBaseState, DEFAULT_BACKGROUND, importM1Save, isBackgroundId, isBaseState, migrateBaseState } from "@revolt/rules";
 import { hashToken, newToken } from "../auth/tokens.ts";
 import { ipBucket } from "../client-ip.ts";
-import { insertAccount, newAccountServer, withNewHandle } from "../db/accounts.ts";
+import { insertAccount, withNewHandle } from "../db/accounts.ts";
 import { insertBase } from "../db/bases.ts";
 import { takeGuestSlot } from "../db/guest-rate.ts";
-import { recordServerOpened } from "../db/servers.ts";
+import { recordServerOpened, serverForNewAccount } from "../db/servers.ts";
 import { insertSession } from "../db/sessions.ts";
 import { guestLimitPerHour } from "../env.ts";
 import { HttpError, json, readJson } from "../http.ts";
@@ -23,7 +23,7 @@ export const createGuest = async (ctx: Ctx): Promise<Response> => {
   const body = await readJson(ctx.req);
   const background = body.background === undefined ? DEFAULT_BACKGROUND : body.background;
   if (!isBackgroundId(background)) throw new HttpError("bad_request");
-  const server = newAccountServer(background);
+  const server = await serverForNewAccount(ctx.env.DB, background, ctx.now);
   // Saves from M1 predate the barracks and troops; migrate before the shape check.
   const imported = background === DEFAULT_BACKGROUND && "importSave" in body && isBaseState(migrateBaseState(body.importSave));
   const state = imported ? importM1Save(body.importSave, ctx.now) : createBaseState(ctx.now);
