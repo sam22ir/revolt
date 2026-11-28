@@ -136,7 +136,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "durationMs": 6000
     },
@@ -147,7 +149,9 @@
         "food": 140,
         "materiel": 70,
         "funds": 35,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "durationMs": 42000
     },
@@ -158,7 +162,9 @@
         "food": 2000,
         "materiel": 1000,
         "funds": 500,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "durationMs": 600000
     },
@@ -169,7 +175,9 @@
         "food": 25,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "durationMs": 9000
     },
@@ -180,7 +188,9 @@
         "food": 175,
         "materiel": 140,
         "funds": 105,
-        "support": 0
+        "support": 0,
+        "water": 70,
+        "fuel": 0
       },
       "durationMs": 63000
     },
@@ -191,7 +201,9 @@
         "food": 2500,
         "materiel": 2000,
         "funds": 1500,
-        "support": 0
+        "support": 0,
+        "water": 1000,
+        "fuel": 0
       },
       "durationMs": 900000
     },
@@ -202,7 +214,9 @@
         "food": 40,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "durationMs": 24000
     },
@@ -213,7 +227,9 @@
         "food": 280,
         "materiel": 490,
         "funds": 280,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 175
       },
       "durationMs": 168000
     },
@@ -224,7 +240,9 @@
         "food": 4000,
         "materiel": 7000,
         "funds": 4000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 2500
       },
       "durationMs": 2400000
     }
@@ -240,7 +258,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -254,7 +274,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -268,7 +290,9 @@
         "food": 19,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -282,7 +306,9 @@
         "food": 20,
         "materiel": 9,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -296,7 +322,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 4,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -310,7 +338,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -324,7 +354,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -338,7 +370,9 @@
         "food": 19,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -352,7 +386,9 @@
         "food": 20,
         "materiel": 9,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -366,7 +402,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 4,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -380,7 +418,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -394,7 +434,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -408,7 +450,9 @@
         "food": 19,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -422,7 +466,9 @@
         "food": 20,
         "materiel": 9,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -436,7 +482,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 4,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -450,7 +498,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -464,7 +514,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -478,7 +530,9 @@
         "food": 19,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -492,7 +546,9 @@
         "food": 20,
         "materiel": 9,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -506,7 +562,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 4,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -520,7 +578,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -534,7 +594,9 @@
         "food": 140,
         "materiel": 70,
         "funds": 35,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -548,7 +610,9 @@
         "food": 139,
         "materiel": 70,
         "funds": 35,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -562,7 +626,9 @@
         "food": 140,
         "materiel": 69,
         "funds": 35,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -576,7 +642,9 @@
         "food": 140,
         "materiel": 70,
         "funds": 34,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -590,7 +658,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -604,7 +674,9 @@
         "food": 400,
         "materiel": 200,
         "funds": 100,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -618,7 +690,9 @@
         "food": 399,
         "materiel": 200,
         "funds": 100,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -632,7 +706,9 @@
         "food": 400,
         "materiel": 199,
         "funds": 100,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -646,7 +722,9 @@
         "food": 400,
         "materiel": 200,
         "funds": 99,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -660,7 +738,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -674,7 +754,9 @@
         "food": 420,
         "materiel": 210,
         "funds": 105,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -688,7 +770,9 @@
         "food": 419,
         "materiel": 210,
         "funds": 105,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -702,7 +786,9 @@
         "food": 420,
         "materiel": 209,
         "funds": 105,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -716,7 +802,9 @@
         "food": 420,
         "materiel": 210,
         "funds": 104,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -730,7 +818,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -744,7 +834,9 @@
         "food": 25,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -758,7 +850,9 @@
         "food": 24,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -772,7 +866,9 @@
         "food": 25,
         "materiel": 19,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -786,7 +882,25 @@
         "food": 25,
         "materiel": 20,
         "funds": 14,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "short-water",
+      "resources": {
+        "food": 25,
+        "materiel": 20,
+        "funds": 15,
+        "support": 0,
+        "water": 9,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -800,7 +914,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -814,7 +930,9 @@
         "food": 25,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -828,7 +946,9 @@
         "food": 24,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -842,7 +962,9 @@
         "food": 25,
         "materiel": 19,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -856,7 +978,25 @@
         "food": 25,
         "materiel": 20,
         "funds": 14,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "short-water",
+      "resources": {
+        "food": 25,
+        "materiel": 20,
+        "funds": 15,
+        "support": 0,
+        "water": 9,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -870,7 +1010,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -884,7 +1026,9 @@
         "food": 25,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -898,7 +1042,9 @@
         "food": 24,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -912,7 +1058,9 @@
         "food": 25,
         "materiel": 19,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -926,7 +1074,25 @@
         "food": 25,
         "materiel": 20,
         "funds": 14,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "short-water",
+      "resources": {
+        "food": 25,
+        "materiel": 20,
+        "funds": 15,
+        "support": 0,
+        "water": 9,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -940,7 +1106,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -954,7 +1122,9 @@
         "food": 25,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -968,7 +1138,9 @@
         "food": 24,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -982,7 +1154,9 @@
         "food": 25,
         "materiel": 19,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -996,7 +1170,25 @@
         "food": 25,
         "materiel": 20,
         "funds": 14,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "short-water",
+      "resources": {
+        "food": 25,
+        "materiel": 20,
+        "funds": 15,
+        "support": 0,
+        "water": 9,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -1010,7 +1202,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -1024,7 +1218,9 @@
         "food": 175,
         "materiel": 140,
         "funds": 105,
-        "support": 0
+        "support": 0,
+        "water": 70,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -1038,7 +1234,9 @@
         "food": 174,
         "materiel": 140,
         "funds": 105,
-        "support": 0
+        "support": 0,
+        "water": 70,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -1052,7 +1250,9 @@
         "food": 175,
         "materiel": 139,
         "funds": 105,
-        "support": 0
+        "support": 0,
+        "water": 70,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -1066,7 +1266,25 @@
         "food": 175,
         "materiel": 140,
         "funds": 104,
-        "support": 0
+        "support": 0,
+        "water": 70,
+        "fuel": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "short-water",
+      "resources": {
+        "food": 175,
+        "materiel": 140,
+        "funds": 105,
+        "support": 0,
+        "water": 69,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -1080,7 +1298,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -1094,7 +1314,9 @@
         "food": 500,
         "materiel": 400,
         "funds": 300,
-        "support": 0
+        "support": 0,
+        "water": 200,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -1108,7 +1330,9 @@
         "food": 499,
         "materiel": 400,
         "funds": 300,
-        "support": 0
+        "support": 0,
+        "water": 200,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -1122,7 +1346,9 @@
         "food": 500,
         "materiel": 399,
         "funds": 300,
-        "support": 0
+        "support": 0,
+        "water": 200,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -1136,7 +1362,25 @@
         "food": 500,
         "materiel": 400,
         "funds": 299,
-        "support": 0
+        "support": 0,
+        "water": 200,
+        "fuel": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 20,
+      "scenario": "short-water",
+      "resources": {
+        "food": 500,
+        "materiel": 400,
+        "funds": 300,
+        "support": 0,
+        "water": 199,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -1150,7 +1394,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -1164,7 +1410,9 @@
         "food": 525,
         "materiel": 420,
         "funds": 315,
-        "support": 0
+        "support": 0,
+        "water": 210,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -1178,7 +1426,9 @@
         "food": 524,
         "materiel": 420,
         "funds": 315,
-        "support": 0
+        "support": 0,
+        "water": 210,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -1192,7 +1442,9 @@
         "food": 525,
         "materiel": 419,
         "funds": 315,
-        "support": 0
+        "support": 0,
+        "water": 210,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -1206,7 +1458,25 @@
         "food": 525,
         "materiel": 420,
         "funds": 314,
-        "support": 0
+        "support": 0,
+        "water": 210,
+        "fuel": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 21,
+      "scenario": "short-water",
+      "resources": {
+        "food": 525,
+        "materiel": 420,
+        "funds": 315,
+        "support": 0,
+        "water": 209,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -1220,7 +1490,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -1234,7 +1506,9 @@
         "food": 40,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -1248,7 +1522,9 @@
         "food": 39,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -1262,7 +1538,9 @@
         "food": 40,
         "materiel": 69,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -1276,7 +1554,25 @@
         "food": 40,
         "materiel": 70,
         "funds": 39,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 40,
+        "materiel": 70,
+        "funds": 40,
+        "support": 0,
+        "water": 0,
+        "fuel": 24
       },
       "reason": "bad_count"
     },
@@ -1290,7 +1586,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -1304,7 +1602,9 @@
         "food": 40,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -1318,7 +1618,9 @@
         "food": 39,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -1332,7 +1634,9 @@
         "food": 40,
         "materiel": 69,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -1346,7 +1650,25 @@
         "food": 40,
         "materiel": 70,
         "funds": 39,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 40,
+        "materiel": 70,
+        "funds": 40,
+        "support": 0,
+        "water": 0,
+        "fuel": 24
       },
       "reason": "bad_count"
     },
@@ -1360,7 +1682,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -1374,7 +1698,9 @@
         "food": 40,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -1388,7 +1714,9 @@
         "food": 39,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -1402,7 +1730,9 @@
         "food": 40,
         "materiel": 69,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -1416,7 +1746,25 @@
         "food": 40,
         "materiel": 70,
         "funds": 39,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 40,
+        "materiel": 70,
+        "funds": 40,
+        "support": 0,
+        "water": 0,
+        "fuel": 24
       },
       "reason": "bad_count"
     },
@@ -1430,7 +1778,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -1444,7 +1794,9 @@
         "food": 40,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": ""
     },
@@ -1458,7 +1810,9 @@
         "food": 39,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "insufficient"
     },
@@ -1472,7 +1826,9 @@
         "food": 40,
         "materiel": 69,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "insufficient"
     },
@@ -1486,7 +1842,25 @@
         "food": 40,
         "materiel": 70,
         "funds": 39,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 40,
+        "materiel": 70,
+        "funds": 40,
+        "support": 0,
+        "water": 0,
+        "fuel": 24
       },
       "reason": "insufficient"
     },
@@ -1500,7 +1874,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -1514,7 +1890,9 @@
         "food": 280,
         "materiel": 490,
         "funds": 280,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 175
       },
       "reason": ""
     },
@@ -1528,7 +1906,9 @@
         "food": 279,
         "materiel": 490,
         "funds": 280,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 175
       },
       "reason": "insufficient"
     },
@@ -1542,7 +1922,9 @@
         "food": 280,
         "materiel": 489,
         "funds": 280,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 175
       },
       "reason": "insufficient"
     },
@@ -1556,7 +1938,25 @@
         "food": 280,
         "materiel": 490,
         "funds": 279,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 175
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 280,
+        "materiel": 490,
+        "funds": 280,
+        "support": 0,
+        "water": 0,
+        "fuel": 174
       },
       "reason": "insufficient"
     },
@@ -1570,7 +1970,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -1584,7 +1986,9 @@
         "food": 800,
         "materiel": 1400,
         "funds": 800,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 500
       },
       "reason": ""
     },
@@ -1598,7 +2002,9 @@
         "food": 799,
         "materiel": 1400,
         "funds": 800,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 500
       },
       "reason": "insufficient"
     },
@@ -1612,7 +2018,9 @@
         "food": 800,
         "materiel": 1399,
         "funds": 800,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 500
       },
       "reason": "insufficient"
     },
@@ -1626,7 +2034,25 @@
         "food": 800,
         "materiel": 1400,
         "funds": 799,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 500
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 20,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 800,
+        "materiel": 1400,
+        "funds": 800,
+        "support": 0,
+        "water": 0,
+        "fuel": 499
       },
       "reason": "insufficient"
     },
@@ -1640,7 +2066,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -1654,7 +2082,9 @@
         "food": 840,
         "materiel": 1470,
         "funds": 840,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 525
       },
       "reason": "bad_count"
     },
@@ -1668,7 +2098,9 @@
         "food": 839,
         "materiel": 1470,
         "funds": 840,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 525
       },
       "reason": "bad_count"
     },
@@ -1682,7 +2114,9 @@
         "food": 840,
         "materiel": 1469,
         "funds": 840,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 525
       },
       "reason": "bad_count"
     },
@@ -1696,7 +2130,25 @@
         "food": 840,
         "materiel": 1470,
         "funds": 839,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 525
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 21,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 840,
+        "materiel": 1470,
+        "funds": 840,
+        "support": 0,
+        "water": 0,
+        "fuel": 524
       },
       "reason": "bad_count"
     },
@@ -1710,7 +2162,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -1724,7 +2178,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -1738,7 +2194,9 @@
         "food": 19,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -1752,7 +2210,9 @@
         "food": 20,
         "materiel": 9,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -1766,7 +2226,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 4,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -1780,7 +2242,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -1794,7 +2258,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -1808,7 +2274,9 @@
         "food": 19,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -1822,7 +2290,9 @@
         "food": 20,
         "materiel": 9,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -1836,7 +2306,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 4,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -1850,7 +2322,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -1864,7 +2338,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -1878,7 +2354,9 @@
         "food": 19,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -1892,7 +2370,9 @@
         "food": 20,
         "materiel": 9,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -1906,7 +2386,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 4,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -1920,7 +2402,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -1934,7 +2418,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -1948,7 +2434,9 @@
         "food": 19,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -1962,7 +2450,9 @@
         "food": 20,
         "materiel": 9,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -1976,7 +2466,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 4,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -1990,7 +2482,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -2004,7 +2498,9 @@
         "food": 140,
         "materiel": 70,
         "funds": 35,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -2018,7 +2514,9 @@
         "food": 139,
         "materiel": 70,
         "funds": 35,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -2032,7 +2530,9 @@
         "food": 140,
         "materiel": 69,
         "funds": 35,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -2046,7 +2546,9 @@
         "food": 140,
         "materiel": 70,
         "funds": 34,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -2060,7 +2562,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -2074,7 +2578,9 @@
         "food": 800,
         "materiel": 400,
         "funds": 200,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -2088,7 +2594,9 @@
         "food": 799,
         "materiel": 400,
         "funds": 200,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -2102,7 +2610,9 @@
         "food": 800,
         "materiel": 399,
         "funds": 200,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -2116,7 +2626,9 @@
         "food": 800,
         "materiel": 400,
         "funds": 199,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -2130,7 +2642,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -2144,7 +2658,9 @@
         "food": 820,
         "materiel": 410,
         "funds": 205,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2158,7 +2674,9 @@
         "food": 819,
         "materiel": 410,
         "funds": 205,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2172,7 +2690,9 @@
         "food": 820,
         "materiel": 409,
         "funds": 205,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2186,7 +2706,9 @@
         "food": 820,
         "materiel": 410,
         "funds": 204,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2200,7 +2722,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -2214,7 +2738,9 @@
         "food": 25,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2228,7 +2754,9 @@
         "food": 24,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2242,7 +2770,9 @@
         "food": 25,
         "materiel": 19,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2256,7 +2786,25 @@
         "food": 25,
         "materiel": 20,
         "funds": 14,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "short-water",
+      "resources": {
+        "food": 25,
+        "materiel": 20,
+        "funds": 15,
+        "support": 0,
+        "water": 9,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2270,7 +2818,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -2284,7 +2834,9 @@
         "food": 25,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2298,7 +2850,9 @@
         "food": 24,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2312,7 +2866,9 @@
         "food": 25,
         "materiel": 19,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2326,7 +2882,25 @@
         "food": 25,
         "materiel": 20,
         "funds": 14,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "short-water",
+      "resources": {
+        "food": 25,
+        "materiel": 20,
+        "funds": 15,
+        "support": 0,
+        "water": 9,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2340,7 +2914,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -2354,7 +2930,9 @@
         "food": 25,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2368,7 +2946,9 @@
         "food": 24,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2382,7 +2962,9 @@
         "food": 25,
         "materiel": 19,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2396,7 +2978,25 @@
         "food": 25,
         "materiel": 20,
         "funds": 14,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "short-water",
+      "resources": {
+        "food": 25,
+        "materiel": 20,
+        "funds": 15,
+        "support": 0,
+        "water": 9,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2410,7 +3010,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -2424,7 +3026,9 @@
         "food": 25,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -2438,7 +3042,9 @@
         "food": 24,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -2452,7 +3058,9 @@
         "food": 25,
         "materiel": 19,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -2466,7 +3074,25 @@
         "food": 25,
         "materiel": 20,
         "funds": 14,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "short-water",
+      "resources": {
+        "food": 25,
+        "materiel": 20,
+        "funds": 15,
+        "support": 0,
+        "water": 9,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -2480,7 +3106,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -2494,7 +3122,9 @@
         "food": 175,
         "materiel": 140,
         "funds": 105,
-        "support": 0
+        "support": 0,
+        "water": 70,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -2508,7 +3138,9 @@
         "food": 174,
         "materiel": 140,
         "funds": 105,
-        "support": 0
+        "support": 0,
+        "water": 70,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -2522,7 +3154,9 @@
         "food": 175,
         "materiel": 139,
         "funds": 105,
-        "support": 0
+        "support": 0,
+        "water": 70,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -2536,7 +3170,25 @@
         "food": 175,
         "materiel": 140,
         "funds": 104,
-        "support": 0
+        "support": 0,
+        "water": 70,
+        "fuel": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "short-water",
+      "resources": {
+        "food": 175,
+        "materiel": 140,
+        "funds": 105,
+        "support": 0,
+        "water": 69,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -2550,7 +3202,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -2564,7 +3218,9 @@
         "food": 1000,
         "materiel": 800,
         "funds": 600,
-        "support": 0
+        "support": 0,
+        "water": 400,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -2578,7 +3234,9 @@
         "food": 999,
         "materiel": 800,
         "funds": 600,
-        "support": 0
+        "support": 0,
+        "water": 400,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -2592,7 +3250,9 @@
         "food": 1000,
         "materiel": 799,
         "funds": 600,
-        "support": 0
+        "support": 0,
+        "water": 400,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -2606,7 +3266,25 @@
         "food": 1000,
         "materiel": 800,
         "funds": 599,
-        "support": 0
+        "support": 0,
+        "water": 400,
+        "fuel": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 40,
+      "scenario": "short-water",
+      "resources": {
+        "food": 1000,
+        "materiel": 800,
+        "funds": 600,
+        "support": 0,
+        "water": 399,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -2620,7 +3298,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -2634,7 +3314,9 @@
         "food": 1025,
         "materiel": 820,
         "funds": 615,
-        "support": 0
+        "support": 0,
+        "water": 410,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2648,7 +3330,9 @@
         "food": 1024,
         "materiel": 820,
         "funds": 615,
-        "support": 0
+        "support": 0,
+        "water": 410,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2662,7 +3346,9 @@
         "food": 1025,
         "materiel": 819,
         "funds": 615,
-        "support": 0
+        "support": 0,
+        "water": 410,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2676,7 +3362,25 @@
         "food": 1025,
         "materiel": 820,
         "funds": 614,
-        "support": 0
+        "support": 0,
+        "water": 410,
+        "fuel": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 41,
+      "scenario": "short-water",
+      "resources": {
+        "food": 1025,
+        "materiel": 820,
+        "funds": 615,
+        "support": 0,
+        "water": 409,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -2690,7 +3394,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -2704,7 +3410,9 @@
         "food": 40,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -2718,7 +3426,9 @@
         "food": 39,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -2732,7 +3442,9 @@
         "food": 40,
         "materiel": 69,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -2746,7 +3458,25 @@
         "food": 40,
         "materiel": 70,
         "funds": 39,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 40,
+        "materiel": 70,
+        "funds": 40,
+        "support": 0,
+        "water": 0,
+        "fuel": 24
       },
       "reason": "bad_count"
     },
@@ -2760,7 +3490,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -2774,7 +3506,9 @@
         "food": 40,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -2788,7 +3522,9 @@
         "food": 39,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -2802,7 +3538,9 @@
         "food": 40,
         "materiel": 69,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -2816,7 +3554,25 @@
         "food": 40,
         "materiel": 70,
         "funds": 39,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 40,
+        "materiel": 70,
+        "funds": 40,
+        "support": 0,
+        "water": 0,
+        "fuel": 24
       },
       "reason": "bad_count"
     },
@@ -2830,7 +3586,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -2844,7 +3602,9 @@
         "food": 40,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -2858,7 +3618,9 @@
         "food": 39,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -2872,7 +3634,9 @@
         "food": 40,
         "materiel": 69,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -2886,7 +3650,25 @@
         "food": 40,
         "materiel": 70,
         "funds": 39,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 40,
+        "materiel": 70,
+        "funds": 40,
+        "support": 0,
+        "water": 0,
+        "fuel": 24
       },
       "reason": "bad_count"
     },
@@ -2900,7 +3682,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -2914,7 +3698,9 @@
         "food": 40,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": ""
     },
@@ -2928,7 +3714,9 @@
         "food": 39,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "insufficient"
     },
@@ -2942,7 +3730,9 @@
         "food": 40,
         "materiel": 69,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "insufficient"
     },
@@ -2956,7 +3746,25 @@
         "food": 40,
         "materiel": 70,
         "funds": 39,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 40,
+        "materiel": 70,
+        "funds": 40,
+        "support": 0,
+        "water": 0,
+        "fuel": 24
       },
       "reason": "insufficient"
     },
@@ -2970,7 +3778,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -2984,7 +3794,9 @@
         "food": 280,
         "materiel": 490,
         "funds": 280,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 175
       },
       "reason": ""
     },
@@ -2998,7 +3810,9 @@
         "food": 279,
         "materiel": 490,
         "funds": 280,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 175
       },
       "reason": "insufficient"
     },
@@ -3012,7 +3826,9 @@
         "food": 280,
         "materiel": 489,
         "funds": 280,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 175
       },
       "reason": "insufficient"
     },
@@ -3026,7 +3842,25 @@
         "food": 280,
         "materiel": 490,
         "funds": 279,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 175
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 280,
+        "materiel": 490,
+        "funds": 280,
+        "support": 0,
+        "water": 0,
+        "fuel": 174
       },
       "reason": "insufficient"
     },
@@ -3040,7 +3874,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -3054,7 +3890,9 @@
         "food": 1600,
         "materiel": 2800,
         "funds": 1600,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 1000
       },
       "reason": ""
     },
@@ -3068,7 +3906,9 @@
         "food": 1599,
         "materiel": 2800,
         "funds": 1600,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 1000
       },
       "reason": "insufficient"
     },
@@ -3082,7 +3922,9 @@
         "food": 1600,
         "materiel": 2799,
         "funds": 1600,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 1000
       },
       "reason": "insufficient"
     },
@@ -3096,7 +3938,25 @@
         "food": 1600,
         "materiel": 2800,
         "funds": 1599,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 1000
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 40,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 1600,
+        "materiel": 2800,
+        "funds": 1600,
+        "support": 0,
+        "water": 0,
+        "fuel": 999
       },
       "reason": "insufficient"
     },
@@ -3110,7 +3970,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -3124,7 +3986,9 @@
         "food": 1640,
         "materiel": 2870,
         "funds": 1640,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 1025
       },
       "reason": "bad_count"
     },
@@ -3138,7 +4002,9 @@
         "food": 1639,
         "materiel": 2870,
         "funds": 1640,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 1025
       },
       "reason": "bad_count"
     },
@@ -3152,7 +4018,9 @@
         "food": 1640,
         "materiel": 2869,
         "funds": 1640,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 1025
       },
       "reason": "bad_count"
     },
@@ -3166,7 +4034,25 @@
         "food": 1640,
         "materiel": 2870,
         "funds": 1639,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 1025
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 41,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 1640,
+        "materiel": 2870,
+        "funds": 1640,
+        "support": 0,
+        "water": 0,
+        "fuel": 1024
       },
       "reason": "bad_count"
     },
@@ -3180,7 +4066,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -3194,7 +4082,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3208,7 +4098,9 @@
         "food": 19,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3222,7 +4114,9 @@
         "food": 20,
         "materiel": 9,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3236,7 +4130,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 4,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3250,7 +4146,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -3264,7 +4162,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3278,7 +4178,9 @@
         "food": 19,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3292,7 +4194,9 @@
         "food": 20,
         "materiel": 9,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3306,7 +4210,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 4,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3320,7 +4226,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -3334,7 +4242,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3348,7 +4258,9 @@
         "food": 19,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3362,7 +4274,9 @@
         "food": 20,
         "materiel": 9,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3376,7 +4290,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 4,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3390,7 +4306,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -3404,7 +4322,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -3418,7 +4338,9 @@
         "food": 19,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -3432,7 +4354,9 @@
         "food": 20,
         "materiel": 9,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -3446,7 +4370,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 4,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -3460,7 +4386,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -3474,7 +4402,9 @@
         "food": 140,
         "materiel": 70,
         "funds": 35,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -3488,7 +4418,9 @@
         "food": 139,
         "materiel": 70,
         "funds": 35,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -3502,7 +4434,9 @@
         "food": 140,
         "materiel": 69,
         "funds": 35,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -3516,7 +4450,9 @@
         "food": 140,
         "materiel": 70,
         "funds": 34,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -3530,7 +4466,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -3544,7 +4482,9 @@
         "food": 1200,
         "materiel": 600,
         "funds": 300,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -3558,7 +4498,9 @@
         "food": 1199,
         "materiel": 600,
         "funds": 300,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -3572,7 +4514,9 @@
         "food": 1200,
         "materiel": 599,
         "funds": 300,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -3586,7 +4530,9 @@
         "food": 1200,
         "materiel": 600,
         "funds": 299,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -3600,7 +4546,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -3614,7 +4562,9 @@
         "food": 1220,
         "materiel": 610,
         "funds": 305,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3628,7 +4578,9 @@
         "food": 1219,
         "materiel": 610,
         "funds": 305,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3642,7 +4594,9 @@
         "food": 1220,
         "materiel": 609,
         "funds": 305,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3656,7 +4610,9 @@
         "food": 1220,
         "materiel": 610,
         "funds": 304,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3670,7 +4626,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -3684,7 +4642,9 @@
         "food": 25,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3698,7 +4658,9 @@
         "food": 24,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3712,7 +4674,9 @@
         "food": 25,
         "materiel": 19,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3726,7 +4690,25 @@
         "food": 25,
         "materiel": 20,
         "funds": 14,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "short-water",
+      "resources": {
+        "food": 25,
+        "materiel": 20,
+        "funds": 15,
+        "support": 0,
+        "water": 9,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3740,7 +4722,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -3754,7 +4738,9 @@
         "food": 25,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3768,7 +4754,9 @@
         "food": 24,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3782,7 +4770,9 @@
         "food": 25,
         "materiel": 19,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3796,7 +4786,25 @@
         "food": 25,
         "materiel": 20,
         "funds": 14,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "short-water",
+      "resources": {
+        "food": 25,
+        "materiel": 20,
+        "funds": 15,
+        "support": 0,
+        "water": 9,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3810,7 +4818,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -3824,7 +4834,9 @@
         "food": 25,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3838,7 +4850,9 @@
         "food": 24,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3852,7 +4866,9 @@
         "food": 25,
         "materiel": 19,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3866,7 +4882,25 @@
         "food": 25,
         "materiel": 20,
         "funds": 14,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "short-water",
+      "resources": {
+        "food": 25,
+        "materiel": 20,
+        "funds": 15,
+        "support": 0,
+        "water": 9,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -3880,7 +4914,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -3894,7 +4930,9 @@
         "food": 25,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -3908,7 +4946,9 @@
         "food": 24,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -3922,7 +4962,9 @@
         "food": 25,
         "materiel": 19,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -3936,7 +4978,25 @@
         "food": 25,
         "materiel": 20,
         "funds": 14,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "short-water",
+      "resources": {
+        "food": 25,
+        "materiel": 20,
+        "funds": 15,
+        "support": 0,
+        "water": 9,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -3950,7 +5010,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -3964,7 +5026,9 @@
         "food": 175,
         "materiel": 140,
         "funds": 105,
-        "support": 0
+        "support": 0,
+        "water": 70,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -3978,7 +5042,9 @@
         "food": 174,
         "materiel": 140,
         "funds": 105,
-        "support": 0
+        "support": 0,
+        "water": 70,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -3992,7 +5058,9 @@
         "food": 175,
         "materiel": 139,
         "funds": 105,
-        "support": 0
+        "support": 0,
+        "water": 70,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -4006,7 +5074,25 @@
         "food": 175,
         "materiel": 140,
         "funds": 104,
-        "support": 0
+        "support": 0,
+        "water": 70,
+        "fuel": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "short-water",
+      "resources": {
+        "food": 175,
+        "materiel": 140,
+        "funds": 105,
+        "support": 0,
+        "water": 69,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -4020,7 +5106,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -4034,7 +5122,9 @@
         "food": 1500,
         "materiel": 1200,
         "funds": 900,
-        "support": 0
+        "support": 0,
+        "water": 600,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -4048,7 +5138,9 @@
         "food": 1499,
         "materiel": 1200,
         "funds": 900,
-        "support": 0
+        "support": 0,
+        "water": 600,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -4062,7 +5154,9 @@
         "food": 1500,
         "materiel": 1199,
         "funds": 900,
-        "support": 0
+        "support": 0,
+        "water": 600,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -4076,7 +5170,25 @@
         "food": 1500,
         "materiel": 1200,
         "funds": 899,
-        "support": 0
+        "support": 0,
+        "water": 600,
+        "fuel": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 60,
+      "scenario": "short-water",
+      "resources": {
+        "food": 1500,
+        "materiel": 1200,
+        "funds": 900,
+        "support": 0,
+        "water": 599,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -4090,7 +5202,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -4104,7 +5218,9 @@
         "food": 1525,
         "materiel": 1220,
         "funds": 915,
-        "support": 0
+        "support": 0,
+        "water": 610,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -4118,7 +5234,9 @@
         "food": 1524,
         "materiel": 1220,
         "funds": 915,
-        "support": 0
+        "support": 0,
+        "water": 610,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -4132,7 +5250,9 @@
         "food": 1525,
         "materiel": 1219,
         "funds": 915,
-        "support": 0
+        "support": 0,
+        "water": 610,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -4146,7 +5266,25 @@
         "food": 1525,
         "materiel": 1220,
         "funds": 914,
-        "support": 0
+        "support": 0,
+        "water": 610,
+        "fuel": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 61,
+      "scenario": "short-water",
+      "resources": {
+        "food": 1525,
+        "materiel": 1220,
+        "funds": 915,
+        "support": 0,
+        "water": 609,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -4160,7 +5298,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -4174,7 +5314,9 @@
         "food": 40,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -4188,7 +5330,9 @@
         "food": 39,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -4202,7 +5346,9 @@
         "food": 40,
         "materiel": 69,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -4216,7 +5362,25 @@
         "food": 40,
         "materiel": 70,
         "funds": 39,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 40,
+        "materiel": 70,
+        "funds": 40,
+        "support": 0,
+        "water": 0,
+        "fuel": 24
       },
       "reason": "bad_count"
     },
@@ -4230,7 +5394,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -4244,7 +5410,9 @@
         "food": 40,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -4258,7 +5426,9 @@
         "food": 39,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -4272,7 +5442,9 @@
         "food": 40,
         "materiel": 69,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -4286,7 +5458,25 @@
         "food": 40,
         "materiel": 70,
         "funds": 39,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 40,
+        "materiel": 70,
+        "funds": 40,
+        "support": 0,
+        "water": 0,
+        "fuel": 24
       },
       "reason": "bad_count"
     },
@@ -4300,7 +5490,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -4314,7 +5506,9 @@
         "food": 40,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -4328,7 +5522,9 @@
         "food": 39,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -4342,7 +5538,9 @@
         "food": 40,
         "materiel": 69,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -4356,7 +5554,25 @@
         "food": 40,
         "materiel": 70,
         "funds": 39,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 40,
+        "materiel": 70,
+        "funds": 40,
+        "support": 0,
+        "water": 0,
+        "fuel": 24
       },
       "reason": "bad_count"
     },
@@ -4370,7 +5586,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -4384,7 +5602,9 @@
         "food": 40,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": ""
     },
@@ -4398,7 +5618,9 @@
         "food": 39,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "insufficient"
     },
@@ -4412,7 +5634,9 @@
         "food": 40,
         "materiel": 69,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "insufficient"
     },
@@ -4426,7 +5650,25 @@
         "food": 40,
         "materiel": 70,
         "funds": 39,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 40,
+        "materiel": 70,
+        "funds": 40,
+        "support": 0,
+        "water": 0,
+        "fuel": 24
       },
       "reason": "insufficient"
     },
@@ -4440,7 +5682,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -4454,7 +5698,9 @@
         "food": 280,
         "materiel": 490,
         "funds": 280,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 175
       },
       "reason": ""
     },
@@ -4468,7 +5714,9 @@
         "food": 279,
         "materiel": 490,
         "funds": 280,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 175
       },
       "reason": "insufficient"
     },
@@ -4482,7 +5730,9 @@
         "food": 280,
         "materiel": 489,
         "funds": 280,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 175
       },
       "reason": "insufficient"
     },
@@ -4496,7 +5746,25 @@
         "food": 280,
         "materiel": 490,
         "funds": 279,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 175
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 280,
+        "materiel": 490,
+        "funds": 280,
+        "support": 0,
+        "water": 0,
+        "fuel": 174
       },
       "reason": "insufficient"
     },
@@ -4510,7 +5778,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -4524,7 +5794,9 @@
         "food": 2400,
         "materiel": 4200,
         "funds": 2400,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 1500
       },
       "reason": ""
     },
@@ -4538,7 +5810,9 @@
         "food": 2399,
         "materiel": 4200,
         "funds": 2400,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 1500
       },
       "reason": "insufficient"
     },
@@ -4552,7 +5826,9 @@
         "food": 2400,
         "materiel": 4199,
         "funds": 2400,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 1500
       },
       "reason": "insufficient"
     },
@@ -4566,7 +5842,25 @@
         "food": 2400,
         "materiel": 4200,
         "funds": 2399,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 1500
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 60,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 2400,
+        "materiel": 4200,
+        "funds": 2400,
+        "support": 0,
+        "water": 0,
+        "fuel": 1499
       },
       "reason": "insufficient"
     },
@@ -4580,7 +5874,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -4594,7 +5890,9 @@
         "food": 2440,
         "materiel": 4270,
         "funds": 2440,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 1525
       },
       "reason": "bad_count"
     },
@@ -4608,7 +5906,9 @@
         "food": 2439,
         "materiel": 4270,
         "funds": 2440,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 1525
       },
       "reason": "bad_count"
     },
@@ -4622,7 +5922,9 @@
         "food": 2440,
         "materiel": 4269,
         "funds": 2440,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 1525
       },
       "reason": "bad_count"
     },
@@ -4636,7 +5938,25 @@
         "food": 2440,
         "materiel": 4270,
         "funds": 2439,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 1525
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 61,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 2440,
+        "materiel": 4270,
+        "funds": 2440,
+        "support": 0,
+        "water": 0,
+        "fuel": 1524
       },
       "reason": "bad_count"
     },
@@ -4650,7 +5970,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -4664,7 +5986,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -4678,7 +6002,9 @@
         "food": 19,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -4692,7 +6018,9 @@
         "food": 20,
         "materiel": 9,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -4706,7 +6034,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 4,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -4720,7 +6050,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -4734,7 +6066,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -4748,7 +6082,9 @@
         "food": 19,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -4762,7 +6098,9 @@
         "food": 20,
         "materiel": 9,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -4776,7 +6114,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 4,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -4790,7 +6130,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -4804,7 +6146,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -4818,7 +6162,9 @@
         "food": 19,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -4832,7 +6178,9 @@
         "food": 20,
         "materiel": 9,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -4846,7 +6194,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 4,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -4860,7 +6210,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -4874,7 +6226,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -4888,7 +6242,9 @@
         "food": 19,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -4902,7 +6258,9 @@
         "food": 20,
         "materiel": 9,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -4916,7 +6274,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 4,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -4930,7 +6290,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -4944,7 +6306,9 @@
         "food": 140,
         "materiel": 70,
         "funds": 35,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -4958,7 +6322,9 @@
         "food": 139,
         "materiel": 70,
         "funds": 35,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -4972,7 +6338,9 @@
         "food": 140,
         "materiel": 69,
         "funds": 35,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -4986,7 +6354,9 @@
         "food": 140,
         "materiel": 70,
         "funds": 34,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -5000,7 +6370,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -5014,7 +6386,9 @@
         "food": 2000,
         "materiel": 1000,
         "funds": 500,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -5028,7 +6402,9 @@
         "food": 1999,
         "materiel": 1000,
         "funds": 500,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -5042,7 +6418,9 @@
         "food": 2000,
         "materiel": 999,
         "funds": 500,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -5056,7 +6434,9 @@
         "food": 2000,
         "materiel": 1000,
         "funds": 499,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -5070,7 +6450,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -5084,7 +6466,9 @@
         "food": 2020,
         "materiel": 1010,
         "funds": 505,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5098,7 +6482,9 @@
         "food": 2019,
         "materiel": 1010,
         "funds": 505,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5112,7 +6498,9 @@
         "food": 2020,
         "materiel": 1009,
         "funds": 505,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5126,7 +6514,9 @@
         "food": 2020,
         "materiel": 1010,
         "funds": 504,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5140,7 +6530,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -5154,7 +6546,9 @@
         "food": 25,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5168,7 +6562,9 @@
         "food": 24,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5182,7 +6578,9 @@
         "food": 25,
         "materiel": 19,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5196,7 +6594,25 @@
         "food": 25,
         "materiel": 20,
         "funds": 14,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "short-water",
+      "resources": {
+        "food": 25,
+        "materiel": 20,
+        "funds": 15,
+        "support": 0,
+        "water": 9,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5210,7 +6626,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -5224,7 +6642,9 @@
         "food": 25,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5238,7 +6658,9 @@
         "food": 24,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5252,7 +6674,9 @@
         "food": 25,
         "materiel": 19,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5266,7 +6690,25 @@
         "food": 25,
         "materiel": 20,
         "funds": 14,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "short-water",
+      "resources": {
+        "food": 25,
+        "materiel": 20,
+        "funds": 15,
+        "support": 0,
+        "water": 9,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5280,7 +6722,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -5294,7 +6738,9 @@
         "food": 25,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5308,7 +6754,9 @@
         "food": 24,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5322,7 +6770,9 @@
         "food": 25,
         "materiel": 19,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5336,7 +6786,25 @@
         "food": 25,
         "materiel": 20,
         "funds": 14,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "short-water",
+      "resources": {
+        "food": 25,
+        "materiel": 20,
+        "funds": 15,
+        "support": 0,
+        "water": 9,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5350,7 +6818,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -5364,7 +6834,9 @@
         "food": 25,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -5378,7 +6850,9 @@
         "food": 24,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -5392,7 +6866,9 @@
         "food": 25,
         "materiel": 19,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -5406,7 +6882,25 @@
         "food": 25,
         "materiel": 20,
         "funds": 14,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "short-water",
+      "resources": {
+        "food": 25,
+        "materiel": 20,
+        "funds": 15,
+        "support": 0,
+        "water": 9,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -5420,7 +6914,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -5434,7 +6930,9 @@
         "food": 175,
         "materiel": 140,
         "funds": 105,
-        "support": 0
+        "support": 0,
+        "water": 70,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -5448,7 +6946,9 @@
         "food": 174,
         "materiel": 140,
         "funds": 105,
-        "support": 0
+        "support": 0,
+        "water": 70,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -5462,7 +6962,9 @@
         "food": 175,
         "materiel": 139,
         "funds": 105,
-        "support": 0
+        "support": 0,
+        "water": 70,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -5476,7 +6978,25 @@
         "food": 175,
         "materiel": 140,
         "funds": 104,
-        "support": 0
+        "support": 0,
+        "water": 70,
+        "fuel": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "short-water",
+      "resources": {
+        "food": 175,
+        "materiel": 140,
+        "funds": 105,
+        "support": 0,
+        "water": 69,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -5490,7 +7010,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -5504,7 +7026,9 @@
         "food": 2500,
         "materiel": 2000,
         "funds": 1500,
-        "support": 0
+        "support": 0,
+        "water": 1000,
+        "fuel": 0
       },
       "reason": ""
     },
@@ -5518,7 +7042,9 @@
         "food": 2499,
         "materiel": 2000,
         "funds": 1500,
-        "support": 0
+        "support": 0,
+        "water": 1000,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -5532,7 +7058,9 @@
         "food": 2500,
         "materiel": 1999,
         "funds": 1500,
-        "support": 0
+        "support": 0,
+        "water": 1000,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -5546,7 +7074,25 @@
         "food": 2500,
         "materiel": 2000,
         "funds": 1499,
-        "support": 0
+        "support": 0,
+        "water": 1000,
+        "fuel": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 100,
+      "scenario": "short-water",
+      "resources": {
+        "food": 2500,
+        "materiel": 2000,
+        "funds": 1500,
+        "support": 0,
+        "water": 999,
+        "fuel": 0
       },
       "reason": "insufficient"
     },
@@ -5560,7 +7106,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -5574,7 +7122,9 @@
         "food": 2525,
         "materiel": 2020,
         "funds": 1515,
-        "support": 0
+        "support": 0,
+        "water": 1010,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5588,7 +7138,9 @@
         "food": 2524,
         "materiel": 2020,
         "funds": 1515,
-        "support": 0
+        "support": 0,
+        "water": 1010,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5602,7 +7154,9 @@
         "food": 2525,
         "materiel": 2019,
         "funds": 1515,
-        "support": 0
+        "support": 0,
+        "water": 1010,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5616,7 +7170,25 @@
         "food": 2525,
         "materiel": 2020,
         "funds": 1514,
-        "support": 0
+        "support": 0,
+        "water": 1010,
+        "fuel": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 101,
+      "scenario": "short-water",
+      "resources": {
+        "food": 2525,
+        "materiel": 2020,
+        "funds": 1515,
+        "support": 0,
+        "water": 1009,
+        "fuel": 0
       },
       "reason": "bad_count"
     },
@@ -5630,7 +7202,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -5644,7 +7218,9 @@
         "food": 40,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -5658,7 +7234,9 @@
         "food": 39,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -5672,7 +7250,9 @@
         "food": 40,
         "materiel": 69,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -5686,7 +7266,25 @@
         "food": 40,
         "materiel": 70,
         "funds": 39,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 40,
+        "materiel": 70,
+        "funds": 40,
+        "support": 0,
+        "water": 0,
+        "fuel": 24
       },
       "reason": "bad_count"
     },
@@ -5700,7 +7298,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -5714,7 +7314,9 @@
         "food": 40,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -5728,7 +7330,9 @@
         "food": 39,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -5742,7 +7346,9 @@
         "food": 40,
         "materiel": 69,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -5756,7 +7362,25 @@
         "food": 40,
         "materiel": 70,
         "funds": 39,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 40,
+        "materiel": 70,
+        "funds": 40,
+        "support": 0,
+        "water": 0,
+        "fuel": 24
       },
       "reason": "bad_count"
     },
@@ -5770,7 +7394,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -5784,7 +7410,9 @@
         "food": 40,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -5798,7 +7426,9 @@
         "food": 39,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -5812,7 +7442,9 @@
         "food": 40,
         "materiel": 69,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "bad_count"
     },
@@ -5826,7 +7458,25 @@
         "food": 40,
         "materiel": 70,
         "funds": 39,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 40,
+        "materiel": 70,
+        "funds": 40,
+        "support": 0,
+        "water": 0,
+        "fuel": 24
       },
       "reason": "bad_count"
     },
@@ -5840,7 +7490,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -5854,7 +7506,9 @@
         "food": 40,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": ""
     },
@@ -5868,7 +7522,9 @@
         "food": 39,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "insufficient"
     },
@@ -5882,7 +7538,9 @@
         "food": 40,
         "materiel": 69,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "reason": "insufficient"
     },
@@ -5896,7 +7554,25 @@
         "food": 40,
         "materiel": 70,
         "funds": 39,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 40,
+        "materiel": 70,
+        "funds": 40,
+        "support": 0,
+        "water": 0,
+        "fuel": 24
       },
       "reason": "insufficient"
     },
@@ -5910,7 +7586,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -5924,7 +7602,9 @@
         "food": 280,
         "materiel": 490,
         "funds": 280,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 175
       },
       "reason": ""
     },
@@ -5938,7 +7618,9 @@
         "food": 279,
         "materiel": 490,
         "funds": 280,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 175
       },
       "reason": "insufficient"
     },
@@ -5952,7 +7634,9 @@
         "food": 280,
         "materiel": 489,
         "funds": 280,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 175
       },
       "reason": "insufficient"
     },
@@ -5966,7 +7650,25 @@
         "food": 280,
         "materiel": 490,
         "funds": 279,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 175
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 280,
+        "materiel": 490,
+        "funds": 280,
+        "support": 0,
+        "water": 0,
+        "fuel": 174
       },
       "reason": "insufficient"
     },
@@ -5980,7 +7682,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "training_busy"
     },
@@ -5994,7 +7698,9 @@
         "food": 4000,
         "materiel": 7000,
         "funds": 4000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 2500
       },
       "reason": ""
     },
@@ -6008,7 +7714,9 @@
         "food": 3999,
         "materiel": 7000,
         "funds": 4000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 2500
       },
       "reason": "insufficient"
     },
@@ -6022,7 +7730,9 @@
         "food": 4000,
         "materiel": 6999,
         "funds": 4000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 2500
       },
       "reason": "insufficient"
     },
@@ -6036,7 +7746,25 @@
         "food": 4000,
         "materiel": 7000,
         "funds": 3999,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 2500
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 100,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 4000,
+        "materiel": 7000,
+        "funds": 4000,
+        "support": 0,
+        "water": 0,
+        "fuel": 2499
       },
       "reason": "insufficient"
     },
@@ -6050,7 +7778,9 @@
         "food": 1000000000,
         "materiel": 1000000000,
         "funds": 1000000000,
-        "support": 1000000000
+        "support": 1000000000,
+        "water": 1000000000,
+        "fuel": 1000000000
       },
       "reason": "bad_count"
     },
@@ -6064,7 +7794,9 @@
         "food": 4040,
         "materiel": 7070,
         "funds": 4040,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 2525
       },
       "reason": "bad_count"
     },
@@ -6078,7 +7810,9 @@
         "food": 4039,
         "materiel": 7070,
         "funds": 4040,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 2525
       },
       "reason": "bad_count"
     },
@@ -6092,7 +7826,9 @@
         "food": 4040,
         "materiel": 7069,
         "funds": 4040,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 2525
       },
       "reason": "bad_count"
     },
@@ -6106,7 +7842,25 @@
         "food": 4040,
         "materiel": 7070,
         "funds": 4039,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 2525
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 101,
+      "scenario": "short-fuel",
+      "resources": {
+        "food": 4040,
+        "materiel": 7070,
+        "funds": 4040,
+        "support": 0,
+        "water": 0,
+        "fuel": 2524
       },
       "reason": "bad_count"
     }

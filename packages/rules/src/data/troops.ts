@@ -17,15 +17,15 @@ export interface TroopDef {
   readonly counters: TroopId | null;
 }
 
-const c = (food: number, materiel: number, funds: number): Resources => ({ food, materiel, funds, support: 0 });
+const c = (food: number, materiel: number, funds: number): Resources => ({ food, materiel, funds, support: 0, water: 0, fuel: 0 });
 
 // Placeholder balance: round numbers, to be tuned. Infantry carry the loot themselves (no porters in this era).
 export const TROOPS: Readonly<Record<TroopId, TroopDef>> = {
   // The counter triangle (era plan): snipers beat infantry, tanks beat snipers, infantry beat tanks.
   infantry: { tier: 1, cost: c(20, 10, 5), trainSecPerUnit: 6, attack: 10, hp: 30, speed: 2, carry: 20, counters: "tank" },
   // Modern era. Snipers hit hard from cover but are fragile; tanks are slow to build, tough and carry nothing (trucks will carry).
-  sniper: { tier: 1, cost: c(25, 20, 15), trainSecPerUnit: 9, attack: 16, hp: 20, speed: 2, carry: 10, counters: "infantry" },
-  tank: { tier: 1, cost: c(40, 70, 40), trainSecPerUnit: 24, attack: 22, hp: 90, speed: 3, carry: 0, counters: "sniper" },
+  sniper: { tier: 1, cost: { ...c(25, 20, 15), water: 10 }, trainSecPerUnit: 9, attack: 16, hp: 20, speed: 2, carry: 10, counters: "infantry" },
+  tank: { tier: 1, cost: { ...c(40, 70, 40), fuel: 25 }, trainSecPerUnit: 24, attack: 22, hp: 90, speed: 3, carry: 0, counters: "sniper" },
 };
 
 /** Damage multiplier against the countered type (see the triangle above). */

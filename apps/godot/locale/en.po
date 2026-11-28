@@ -22,6 +22,12 @@ msgstr "Funds"
 msgid "resource.support"
 msgstr "Popular support"
 
+msgid "resource.water"
+msgstr "Water"
+
+msgid "resource.fuel"
+msgstr "Fuel"
+
 msgid "building.hq.name"
 msgstr "Command post"
 
@@ -75,6 +81,18 @@ msgstr "Academy"
 
 msgid "building.academy.desc"
 msgstr "Where the lessons villages teach you are studied. A higher academy can study deeper lessons."
+
+msgid "building.well.name"
+msgstr "Well"
+
+msgid "building.well.desc"
+msgstr "Draws water for the troops. Higher levels draw more."
+
+msgid "building.oil_depot.name"
+msgstr "Oil depot"
+
+msgid "building.oil_depot.desc"
+msgstr "Stores and pumps fuel for tanks and trucks. Higher levels pump more."
 
 msgid "panel.level"
 msgstr "Level {level}"
@@ -1645,6 +1663,18 @@ msgstr "Jungle school"
 msgid "background.vietnam.building.academy.desc"
 msgstr "Where the lessons villages teach you are studied. A higher school can study deeper lessons."
 
+msgid "background.vietnam.building.well.name"
+msgstr "Spring cistern"
+
+msgid "background.vietnam.building.well.desc"
+msgstr "Collects water for the fighters. Higher levels collect more."
+
+msgid "background.vietnam.building.oil_depot.name"
+msgstr "Fuel cache"
+
+msgid "background.vietnam.building.oil_depot.desc"
+msgstr "Hides fuel for the engines. Higher levels hold more."
+
 msgid "background.vietnam.troop.infantry.name"
 msgstr "Light infantry"
 
@@ -1810,6 +1840,12 @@ msgstr "Money"
 msgid "modern.resource.support"
 msgstr "Population"
 
+msgid "modern.resource.water"
+msgstr "Water"
+
+msgid "modern.resource.fuel"
+msgstr "Fuel"
+
 msgid "modern.building.hq.name"
 msgstr "Main building"
 
@@ -1836,6 +1872,12 @@ msgstr "Hospital"
 
 msgid "modern.building.academy.name"
 msgstr "Science building"
+
+msgid "modern.building.well.name"
+msgstr "Water well"
+
+msgid "modern.building.oil_depot.name"
+msgstr "Oil well"
 
 msgid "modern.npc.patrol.name"
 msgstr "Ash Legion patrol"
@@ -2034,6 +2076,12 @@ msgstr "Pays for building and for training troops."
 
 msgid "resourceSheet.use.support"
 msgstr "The people behind the struggle: needed to raise the {building}."
+
+msgid "resourceSheet.use.water"
+msgstr "Keeps the troops going: spent on training snipers."
+
+msgid "resourceSheet.use.fuel"
+msgstr "Powers the machines: spent on training tanks and on running trucks."
 
 msgid "account.button"
 msgstr "Account"

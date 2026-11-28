@@ -1,6 +1,6 @@
 {
-  "resourceIds": ["food","materiel","funds","support"],
-  "buildingIds": ["hq","farm","armory","treasury","barracks","hero_hall","watchtower","infirmary","academy"],
+  "resourceIds": ["food","materiel","funds","support","water","fuel"],
+  "buildingIds": ["hq","farm","armory","treasury","barracks","hero_hall","watchtower","infirmary","academy","well","oil_depot"],
   "troopIds": ["infantry","sniper","tank"],
   "combatTroopIds": ["infantry","sniper","tank"],
   "cosmeticIds": ["skin_olive","skin_sand","skin_slate","banner_plain","banner_stripes","banner_dawn","march_dust","march_lantern","outfit_field","outfit_scarf","outfit_coat"],
@@ -22,7 +22,9 @@
             "food": 0,
             "materiel": 0,
             "funds": 0,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 0,
           "ratePerHour": 20
@@ -32,7 +34,9 @@
             "food": 200,
             "materiel": 200,
             "funds": 300,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 60,
           "ratePerHour": 30
@@ -42,7 +46,9 @@
             "food": 500,
             "materiel": 500,
             "funds": 700,
-            "support": 50
+            "support": 50,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 600,
           "ratePerHour": 40
@@ -52,7 +58,9 @@
             "food": 1000,
             "materiel": 1000,
             "funds": 1500,
-            "support": 100
+            "support": 100,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 1800,
           "ratePerHour": 55
@@ -62,7 +70,9 @@
             "food": 2000,
             "materiel": 2000,
             "funds": 3000,
-            "support": 200
+            "support": 200,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 3600,
           "ratePerHour": 70
@@ -72,7 +82,9 @@
             "food": 3500,
             "materiel": 3500,
             "funds": 5000,
-            "support": 300
+            "support": 300,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 7200,
           "ratePerHour": 90
@@ -82,7 +94,9 @@
             "food": 6000,
             "materiel": 6000,
             "funds": 8500,
-            "support": 450
+            "support": 450,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 14400,
           "ratePerHour": 110
@@ -92,7 +106,9 @@
             "food": 9500,
             "materiel": 9500,
             "funds": 13000,
-            "support": 650
+            "support": 650,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 28800,
           "ratePerHour": 135
@@ -102,7 +118,9 @@
             "food": 14000,
             "materiel": 14000,
             "funds": 19000,
-            "support": 900
+            "support": 900,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 43200,
           "ratePerHour": 160
@@ -112,7 +130,9 @@
             "food": 20000,
             "materiel": 20000,
             "funds": 26000,
-            "support": 1200
+            "support": 1200,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 86400,
           "ratePerHour": 190
@@ -127,7 +147,9 @@
             "food": 0,
             "materiel": 0,
             "funds": 0,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 0,
           "ratePerHour": 120
@@ -137,7 +159,9 @@
             "food": 60,
             "materiel": 40,
             "funds": 80,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 30,
           "ratePerHour": 180
@@ -147,7 +171,9 @@
             "food": 120,
             "materiel": 90,
             "funds": 160,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 120,
           "ratePerHour": 260
@@ -157,7 +183,9 @@
             "food": 240,
             "materiel": 180,
             "funds": 320,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 600,
           "ratePerHour": 360
@@ -167,7 +195,9 @@
             "food": 480,
             "materiel": 360,
             "funds": 640,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 1800,
           "ratePerHour": 480
@@ -177,7 +207,9 @@
             "food": 900,
             "materiel": 700,
             "funds": 1200,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 3600,
           "ratePerHour": 640
@@ -187,7 +219,9 @@
             "food": 1600,
             "materiel": 1250,
             "funds": 2200,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 7200,
           "ratePerHour": 840
@@ -197,7 +231,9 @@
             "food": 2800,
             "materiel": 2200,
             "funds": 3800,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 14400,
           "ratePerHour": 1080
@@ -207,7 +243,9 @@
             "food": 4800,
             "materiel": 3800,
             "funds": 6500,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 28800,
           "ratePerHour": 1380
@@ -217,7 +255,9 @@
             "food": 8000,
             "materiel": 6400,
             "funds": 11000,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 57600,
           "ratePerHour": 1740
@@ -232,7 +272,9 @@
             "food": 0,
             "materiel": 0,
             "funds": 0,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 0,
           "ratePerHour": 100
@@ -242,7 +284,9 @@
             "food": 70,
             "materiel": 30,
             "funds": 90,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 30,
           "ratePerHour": 150
@@ -252,7 +296,9 @@
             "food": 150,
             "materiel": 70,
             "funds": 180,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 120,
           "ratePerHour": 220
@@ -262,7 +308,9 @@
             "food": 300,
             "materiel": 140,
             "funds": 360,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 600,
           "ratePerHour": 300
@@ -272,7 +320,9 @@
             "food": 600,
             "materiel": 280,
             "funds": 720,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 1800,
           "ratePerHour": 400
@@ -282,7 +332,9 @@
             "food": 1100,
             "materiel": 550,
             "funds": 1350,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 3600,
           "ratePerHour": 530
@@ -292,7 +344,9 @@
             "food": 1950,
             "materiel": 1000,
             "funds": 2400,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 7200,
           "ratePerHour": 700
@@ -302,7 +356,9 @@
             "food": 3400,
             "materiel": 1750,
             "funds": 4200,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 14400,
           "ratePerHour": 900
@@ -312,7 +368,9 @@
             "food": 5800,
             "materiel": 3000,
             "funds": 7100,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 28800,
           "ratePerHour": 1150
@@ -322,7 +380,9 @@
             "food": 9600,
             "materiel": 5000,
             "funds": 12000,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 57600,
           "ratePerHour": 1450
@@ -337,7 +397,9 @@
             "food": 0,
             "materiel": 0,
             "funds": 0,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 0,
           "ratePerHour": 110
@@ -347,7 +409,9 @@
             "food": 70,
             "materiel": 60,
             "funds": 40,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 30,
           "ratePerHour": 165
@@ -357,7 +421,9 @@
             "food": 150,
             "materiel": 130,
             "funds": 90,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 120,
           "ratePerHour": 240
@@ -367,7 +433,9 @@
             "food": 300,
             "materiel": 260,
             "funds": 180,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 600,
           "ratePerHour": 330
@@ -377,7 +445,9 @@
             "food": 600,
             "materiel": 520,
             "funds": 360,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 1800,
           "ratePerHour": 440
@@ -387,7 +457,9 @@
             "food": 1150,
             "materiel": 1000,
             "funds": 700,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 3600,
           "ratePerHour": 580
@@ -397,7 +469,9 @@
             "food": 2000,
             "materiel": 1750,
             "funds": 1250,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 7200,
           "ratePerHour": 760
@@ -407,7 +481,9 @@
             "food": 3500,
             "materiel": 3050,
             "funds": 2200,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 14400,
           "ratePerHour": 980
@@ -417,7 +493,9 @@
             "food": 6000,
             "materiel": 5200,
             "funds": 3800,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 28800,
           "ratePerHour": 1250
@@ -427,7 +505,9 @@
             "food": 10000,
             "materiel": 8700,
             "funds": 6400,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 57600,
           "ratePerHour": 1580
@@ -442,7 +522,9 @@
             "food": 0,
             "materiel": 0,
             "funds": 0,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 0,
           "ratePerHour": 0
@@ -452,7 +534,9 @@
             "food": 80,
             "materiel": 80,
             "funds": 60,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 60,
           "ratePerHour": 0
@@ -462,7 +546,9 @@
             "food": 160,
             "materiel": 160,
             "funds": 120,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 300,
           "ratePerHour": 0
@@ -472,7 +558,9 @@
             "food": 320,
             "materiel": 320,
             "funds": 240,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 900,
           "ratePerHour": 0
@@ -482,7 +570,9 @@
             "food": 640,
             "materiel": 640,
             "funds": 480,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 1800,
           "ratePerHour": 0
@@ -492,7 +582,9 @@
             "food": 1200,
             "materiel": 1200,
             "funds": 900,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 3600,
           "ratePerHour": 0
@@ -502,7 +594,9 @@
             "food": 2100,
             "materiel": 2100,
             "funds": 1600,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 7200,
           "ratePerHour": 0
@@ -512,7 +606,9 @@
             "food": 3600,
             "materiel": 3600,
             "funds": 2700,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 14400,
           "ratePerHour": 0
@@ -522,7 +618,9 @@
             "food": 6000,
             "materiel": 6000,
             "funds": 4500,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 28800,
           "ratePerHour": 0
@@ -532,7 +630,9 @@
             "food": 10000,
             "materiel": 10000,
             "funds": 7500,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 57600,
           "ratePerHour": 0
@@ -547,7 +647,9 @@
             "food": 0,
             "materiel": 0,
             "funds": 0,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 0,
           "ratePerHour": 0
@@ -557,7 +659,9 @@
             "food": 100,
             "materiel": 60,
             "funds": 150,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 90,
           "ratePerHour": 0
@@ -567,7 +671,9 @@
             "food": 240,
             "materiel": 150,
             "funds": 340,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 420,
           "ratePerHour": 0
@@ -577,7 +683,9 @@
             "food": 480,
             "materiel": 300,
             "funds": 680,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 1200,
           "ratePerHour": 0
@@ -587,7 +695,9 @@
             "food": 900,
             "materiel": 580,
             "funds": 1280,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 2400,
           "ratePerHour": 0
@@ -597,7 +707,9 @@
             "food": 1600,
             "materiel": 1050,
             "funds": 2300,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 4800,
           "ratePerHour": 0
@@ -607,7 +719,9 @@
             "food": 2700,
             "materiel": 1800,
             "funds": 3900,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 9000,
           "ratePerHour": 0
@@ -617,7 +731,9 @@
             "food": 4400,
             "materiel": 2950,
             "funds": 6300,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 16200,
           "ratePerHour": 0
@@ -627,7 +743,9 @@
             "food": 6900,
             "materiel": 4650,
             "funds": 9800,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 28800,
           "ratePerHour": 0
@@ -637,7 +755,9 @@
             "food": 10500,
             "materiel": 7100,
             "funds": 15000,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 57600,
           "ratePerHour": 0
@@ -652,7 +772,9 @@
             "food": 0,
             "materiel": 0,
             "funds": 0,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 0,
           "ratePerHour": 0
@@ -662,7 +784,9 @@
             "food": 60,
             "materiel": 120,
             "funds": 80,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 90,
           "ratePerHour": 0
@@ -672,7 +796,9 @@
             "food": 140,
             "materiel": 260,
             "funds": 180,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 360,
           "ratePerHour": 0
@@ -682,7 +808,9 @@
             "food": 280,
             "materiel": 520,
             "funds": 360,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 1200,
           "ratePerHour": 0
@@ -692,7 +820,9 @@
             "food": 560,
             "materiel": 1040,
             "funds": 720,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 2400,
           "ratePerHour": 0
@@ -702,7 +832,9 @@
             "food": 1050,
             "materiel": 1950,
             "funds": 1350,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 4800,
           "ratePerHour": 0
@@ -712,7 +844,9 @@
             "food": 1850,
             "materiel": 3400,
             "funds": 2350,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 9000,
           "ratePerHour": 0
@@ -722,7 +856,9 @@
             "food": 3150,
             "materiel": 5800,
             "funds": 4000,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 16200,
           "ratePerHour": 0
@@ -732,7 +868,9 @@
             "food": 5300,
             "materiel": 9700,
             "funds": 6700,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 28800,
           "ratePerHour": 0
@@ -742,7 +880,9 @@
             "food": 8800,
             "materiel": 16000,
             "funds": 11000,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 57600,
           "ratePerHour": 0
@@ -757,7 +897,9 @@
             "food": 0,
             "materiel": 0,
             "funds": 0,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 0,
           "ratePerHour": 0
@@ -767,7 +909,9 @@
             "food": 120,
             "materiel": 50,
             "funds": 100,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 90,
           "ratePerHour": 0
@@ -777,7 +921,9 @@
             "food": 260,
             "materiel": 110,
             "funds": 220,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 360,
           "ratePerHour": 0
@@ -787,7 +933,9 @@
             "food": 520,
             "materiel": 220,
             "funds": 440,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 1200,
           "ratePerHour": 0
@@ -797,7 +945,9 @@
             "food": 1040,
             "materiel": 440,
             "funds": 880,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 2400,
           "ratePerHour": 0
@@ -807,7 +957,9 @@
             "food": 1950,
             "materiel": 820,
             "funds": 1650,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 4800,
           "ratePerHour": 0
@@ -817,7 +969,9 @@
             "food": 3400,
             "materiel": 1450,
             "funds": 2900,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 9000,
           "ratePerHour": 0
@@ -827,7 +981,9 @@
             "food": 5800,
             "materiel": 2450,
             "funds": 4950,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 16200,
           "ratePerHour": 0
@@ -837,7 +993,9 @@
             "food": 9700,
             "materiel": 4100,
             "funds": 8300,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 28800,
           "ratePerHour": 0
@@ -847,7 +1005,9 @@
             "food": 16000,
             "materiel": 6800,
             "funds": 13700,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 57600,
           "ratePerHour": 0
@@ -862,7 +1022,9 @@
             "food": 0,
             "materiel": 0,
             "funds": 0,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 0,
           "ratePerHour": 0
@@ -872,7 +1034,9 @@
             "food": 100,
             "materiel": 100,
             "funds": 160,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 120,
           "ratePerHour": 0
@@ -882,7 +1046,9 @@
             "food": 230,
             "materiel": 230,
             "funds": 360,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 480,
           "ratePerHour": 0
@@ -892,7 +1058,9 @@
             "food": 460,
             "materiel": 460,
             "funds": 720,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 1500,
           "ratePerHour": 0
@@ -902,7 +1070,9 @@
             "food": 920,
             "materiel": 920,
             "funds": 1440,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 3000,
           "ratePerHour": 0
@@ -912,7 +1082,9 @@
             "food": 1700,
             "materiel": 1700,
             "funds": 2700,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 6000,
           "ratePerHour": 0
@@ -922,7 +1094,9 @@
             "food": 3000,
             "materiel": 3000,
             "funds": 4700,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 10800,
           "ratePerHour": 0
@@ -932,7 +1106,9 @@
             "food": 5100,
             "materiel": 5100,
             "funds": 8000,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 19800,
           "ratePerHour": 0
@@ -942,7 +1118,9 @@
             "food": 8500,
             "materiel": 8500,
             "funds": 13300,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 34200,
           "ratePerHour": 0
@@ -952,10 +1130,262 @@
             "food": 14000,
             "materiel": 14000,
             "funds": 22000,
-            "support": 0
+            "support": 0,
+            "water": 0,
+            "fuel": 0
           },
           "durationSec": 64800,
           "ratePerHour": 0
+        }
+      ]
+    },
+    "well": {
+      "produces": "water",
+      "levels": [
+        {
+          "cost": {
+            "food": 0,
+            "materiel": 0,
+            "funds": 0,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 0,
+          "ratePerHour": 80
+        },
+        {
+          "cost": {
+            "food": 80,
+            "materiel": 60,
+            "funds": 100,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 30,
+          "ratePerHour": 120
+        },
+        {
+          "cost": {
+            "food": 170,
+            "materiel": 130,
+            "funds": 210,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 120,
+          "ratePerHour": 175
+        },
+        {
+          "cost": {
+            "food": 340,
+            "materiel": 260,
+            "funds": 420,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 600,
+          "ratePerHour": 245
+        },
+        {
+          "cost": {
+            "food": 680,
+            "materiel": 520,
+            "funds": 840,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 1800,
+          "ratePerHour": 330
+        },
+        {
+          "cost": {
+            "food": 1250,
+            "materiel": 1000,
+            "funds": 1500,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 3600,
+          "ratePerHour": 440
+        },
+        {
+          "cost": {
+            "food": 2200,
+            "materiel": 1750,
+            "funds": 2600,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 7200,
+          "ratePerHour": 580
+        },
+        {
+          "cost": {
+            "food": 3800,
+            "materiel": 3050,
+            "funds": 4500,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 14400,
+          "ratePerHour": 750
+        },
+        {
+          "cost": {
+            "food": 6500,
+            "materiel": 5200,
+            "funds": 7600,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 28800,
+          "ratePerHour": 960
+        },
+        {
+          "cost": {
+            "food": 10800,
+            "materiel": 8700,
+            "funds": 12600,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 57600,
+          "ratePerHour": 1200
+        }
+      ]
+    },
+    "oil_depot": {
+      "produces": "fuel",
+      "levels": [
+        {
+          "cost": {
+            "food": 0,
+            "materiel": 0,
+            "funds": 0,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 0,
+          "ratePerHour": 60
+        },
+        {
+          "cost": {
+            "food": 90,
+            "materiel": 80,
+            "funds": 110,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 30,
+          "ratePerHour": 90
+        },
+        {
+          "cost": {
+            "food": 190,
+            "materiel": 170,
+            "funds": 230,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 120,
+          "ratePerHour": 130
+        },
+        {
+          "cost": {
+            "food": 380,
+            "materiel": 340,
+            "funds": 460,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 600,
+          "ratePerHour": 185
+        },
+        {
+          "cost": {
+            "food": 760,
+            "materiel": 680,
+            "funds": 920,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 1800,
+          "ratePerHour": 250
+        },
+        {
+          "cost": {
+            "food": 1400,
+            "materiel": 1250,
+            "funds": 1700,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 3600,
+          "ratePerHour": 330
+        },
+        {
+          "cost": {
+            "food": 2450,
+            "materiel": 2200,
+            "funds": 3000,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 7200,
+          "ratePerHour": 440
+        },
+        {
+          "cost": {
+            "food": 4250,
+            "materiel": 3800,
+            "funds": 5200,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 14400,
+          "ratePerHour": 570
+        },
+        {
+          "cost": {
+            "food": 7300,
+            "materiel": 6500,
+            "funds": 8800,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 28800,
+          "ratePerHour": 730
+        },
+        {
+          "cost": {
+            "food": 12000,
+            "materiel": 10800,
+            "funds": 14500,
+            "support": 0,
+            "water": 0,
+            "fuel": 0
+          },
+          "durationSec": 57600,
+          "ratePerHour": 920
         }
       ]
     }
@@ -965,61 +1395,81 @@
       "food": 2000,
       "materiel": 2000,
       "funds": 2000,
-      "support": 300
+      "support": 300,
+      "water": 2000,
+      "fuel": 2000
     },
     {
       "food": 3500,
       "materiel": 3500,
       "funds": 3500,
-      "support": 500
+      "support": 500,
+      "water": 3500,
+      "fuel": 3500
     },
     {
       "food": 5500,
       "materiel": 5500,
       "funds": 5500,
-      "support": 800
+      "support": 800,
+      "water": 5500,
+      "fuel": 5500
     },
     {
       "food": 8000,
       "materiel": 8000,
       "funds": 8000,
-      "support": 1100
+      "support": 1100,
+      "water": 8000,
+      "fuel": 8000
     },
     {
       "food": 11000,
       "materiel": 11000,
       "funds": 11000,
-      "support": 1500
+      "support": 1500,
+      "water": 11000,
+      "fuel": 11000
     },
     {
       "food": 15000,
       "materiel": 15000,
       "funds": 15000,
-      "support": 2000
+      "support": 2000,
+      "water": 15000,
+      "fuel": 15000
     },
     {
       "food": 20000,
       "materiel": 20000,
       "funds": 20000,
-      "support": 2600
+      "support": 2600,
+      "water": 20000,
+      "fuel": 20000
     },
     {
       "food": 26000,
       "materiel": 26000,
       "funds": 26000,
-      "support": 3300
+      "support": 3300,
+      "water": 26000,
+      "fuel": 26000
     },
     {
       "food": 33000,
       "materiel": 33000,
       "funds": 33000,
-      "support": 4100
+      "support": 4100,
+      "water": 33000,
+      "fuel": 33000
     },
     {
       "food": 42000,
       "materiel": 42000,
       "funds": 42000,
-      "support": 5000
+      "support": 5000,
+      "water": 42000,
+      "fuel": 42000
     }
   ],
   "start": {
@@ -1032,13 +1482,17 @@
       "hero_hall": 1,
       "watchtower": 1,
       "infirmary": 1,
-      "academy": 1
+      "academy": 1,
+      "well": 1,
+      "oil_depot": 1
     },
     "resources": {
       "food": 500,
       "materiel": 500,
       "funds": 500,
-      "support": 0
+      "support": 0,
+      "water": 0,
+      "fuel": 0
     },
     "troops": {
       "infantry": 10,
@@ -1053,7 +1507,9 @@
         "food": 20,
         "materiel": 10,
         "funds": 5,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "trainSecPerUnit": 6,
       "attack": 10,
@@ -1068,7 +1524,9 @@
         "food": 25,
         "materiel": 20,
         "funds": 15,
-        "support": 0
+        "support": 0,
+        "water": 10,
+        "fuel": 0
       },
       "trainSecPerUnit": 9,
       "attack": 16,
@@ -1083,7 +1541,9 @@
         "food": 40,
         "materiel": 70,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 25
       },
       "trainSecPerUnit": 24,
       "attack": 22,
@@ -1218,19 +1678,25 @@
         "food": 300,
         "materiel": 300,
         "funds": 400,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "2": {
         "food": 1200,
         "materiel": 1200,
         "funds": 1600,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "3": {
         "food": 4000,
         "materiel": 4000,
         "funds": 5500,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       }
     },
     "ms": {
@@ -1437,7 +1903,9 @@
       "food": 0,
       "materiel": 0,
       "funds": 200,
-      "support": 0
+      "support": 0,
+      "water": 0,
+      "fuel": 0
     },
     "drawOdds": {
       "common": 700,
@@ -1465,7 +1933,9 @@
         "food": 300,
         "materiel": 200,
         "funds": 150,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "rallyOnly": false
     },
@@ -1481,7 +1951,9 @@
         "food": 800,
         "materiel": 600,
         "funds": 400,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "rallyOnly": false
     },
@@ -1497,7 +1969,9 @@
         "food": 2000,
         "materiel": 1500,
         "funds": 1000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "rallyOnly": false
     },
@@ -1513,7 +1987,9 @@
         "food": 6000,
         "materiel": 4500,
         "funds": 3000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "rallyOnly": true
     }
@@ -1552,7 +2028,9 @@
             "food": 100,
             "materiel": 100,
             "funds": 300,
-            "support": 30
+            "support": 30,
+            "water": 0,
+            "fuel": 0
           },
           "shards": 10
         },
@@ -1576,7 +2054,9 @@
             "food": 200,
             "materiel": 200,
             "funds": 200,
-            "support": 20
+            "support": 20,
+            "water": 0,
+            "fuel": 0
           },
           "shards": 20
         },
@@ -1601,7 +2081,9 @@
             "food": 400,
             "materiel": 400,
             "funds": 400,
-            "support": 40
+            "support": 40,
+            "water": 0,
+            "fuel": 0
           },
           "shards": 10
         },
@@ -1624,7 +2106,9 @@
             "food": 100,
             "materiel": 100,
             "funds": 300,
-            "support": 30
+            "support": 30,
+            "water": 0,
+            "fuel": 0
           },
           "shards": 10
         },
@@ -1648,7 +2132,9 @@
             "food": 200,
             "materiel": 200,
             "funds": 200,
-            "support": 20
+            "support": 20,
+            "water": 0,
+            "fuel": 0
           },
           "shards": 20
         },
@@ -1673,7 +2159,9 @@
             "food": 400,
             "materiel": 400,
             "funds": 400,
-            "support": 40
+            "support": 40,
+            "water": 0,
+            "fuel": 0
           },
           "shards": 10
         },

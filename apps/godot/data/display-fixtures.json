@@ -6,7 +6,9 @@
         "food": 500,
         "materiel": 500,
         "funds": 500,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "levels": {
         "hq": 1,
@@ -17,7 +19,9 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "lastUpdated": 1700000000000,
       "now": 1700003600000,
@@ -26,13 +30,17 @@
         "food": 120,
         "materiel": 100,
         "funds": 110,
-        "support": 20
+        "support": 20,
+        "water": 80,
+        "fuel": 60
       },
       "cap": {
         "food": 2000,
         "materiel": 2000,
         "funds": 2000,
-        "support": 300
+        "support": 300,
+        "water": 2000,
+        "fuel": 2000
       },
       "liberatedCountAtLastUpdated": 0,
       "multiplierAtLastUpdated": 1,
@@ -40,7 +48,9 @@
         "food": 620,
         "materiel": 600,
         "funds": 610,
-        "support": 20
+        "support": 20,
+        "water": 80,
+        "fuel": 60
       }
     },
     {
@@ -49,7 +59,9 @@
         "food": 500,
         "materiel": 500,
         "funds": 500,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "levels": {
         "hq": 1,
@@ -60,7 +72,9 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "lastUpdated": 1700000000000,
       "now": 1700000000000,
@@ -69,13 +83,17 @@
         "food": 120,
         "materiel": 100,
         "funds": 110,
-        "support": 20
+        "support": 20,
+        "water": 80,
+        "fuel": 60
       },
       "cap": {
         "food": 2000,
         "materiel": 2000,
         "funds": 2000,
-        "support": 300
+        "support": 300,
+        "water": 2000,
+        "fuel": 2000
       },
       "liberatedCountAtLastUpdated": 0,
       "multiplierAtLastUpdated": 1,
@@ -83,7 +101,9 @@
         "food": 500,
         "materiel": 500,
         "funds": 500,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       }
     },
     {
@@ -92,7 +112,9 @@
         "food": 500,
         "materiel": 400,
         "funds": 300,
-        "support": 20
+        "support": 20,
+        "water": 0,
+        "fuel": 0
       },
       "levels": {
         "hq": 1,
@@ -103,7 +125,9 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "lastUpdated": 1700000000000,
       "now": 1699982000000,
@@ -112,13 +136,17 @@
         "food": 120,
         "materiel": 100,
         "funds": 110,
-        "support": 20
+        "support": 20,
+        "water": 80,
+        "fuel": 60
       },
       "cap": {
         "food": 2000,
         "materiel": 2000,
         "funds": 2000,
-        "support": 300
+        "support": 300,
+        "water": 2000,
+        "fuel": 2000
       },
       "liberatedCountAtLastUpdated": 0,
       "multiplierAtLastUpdated": 1,
@@ -126,7 +154,9 @@
         "food": 500,
         "materiel": 400,
         "funds": 300,
-        "support": 20
+        "support": 20,
+        "water": 0,
+        "fuel": 0
       }
     },
     {
@@ -135,7 +165,9 @@
         "food": 1990,
         "materiel": 100,
         "funds": 100,
-        "support": 10
+        "support": 10,
+        "water": 0,
+        "fuel": 0
       },
       "levels": {
         "hq": 1,
@@ -146,7 +178,9 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "lastUpdated": 1700000000000,
       "now": 1700036000000,
@@ -155,13 +189,17 @@
         "food": 120,
         "materiel": 100,
         "funds": 110,
-        "support": 20
+        "support": 20,
+        "water": 80,
+        "fuel": 60
       },
       "cap": {
         "food": 2000,
         "materiel": 2000,
         "funds": 2000,
-        "support": 300
+        "support": 300,
+        "water": 2000,
+        "fuel": 2000
       },
       "liberatedCountAtLastUpdated": 0,
       "multiplierAtLastUpdated": 1,
@@ -169,7 +207,9 @@
         "food": 2000,
         "materiel": 1100,
         "funds": 1200,
-        "support": 210
+        "support": 210,
+        "water": 800,
+        "fuel": 600
       }
     },
     {
@@ -178,7 +218,9 @@
         "food": 9000,
         "materiel": 2500,
         "funds": 2001,
-        "support": 400
+        "support": 400,
+        "water": 0,
+        "fuel": 0
       },
       "levels": {
         "hq": 1,
@@ -189,7 +231,9 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "lastUpdated": 1700000000000,
       "now": 1700010800000,
@@ -198,13 +242,17 @@
         "food": 120,
         "materiel": 100,
         "funds": 110,
-        "support": 20
+        "support": 20,
+        "water": 80,
+        "fuel": 60
       },
       "cap": {
         "food": 2000,
         "materiel": 2000,
         "funds": 2000,
-        "support": 300
+        "support": 300,
+        "water": 2000,
+        "fuel": 2000
       },
       "liberatedCountAtLastUpdated": 0,
       "multiplierAtLastUpdated": 1,
@@ -212,7 +260,9 @@
         "food": 9000,
         "materiel": 2500,
         "funds": 2001,
-        "support": 400
+        "support": 400,
+        "water": 240,
+        "fuel": 180
       }
     },
     {
@@ -221,7 +271,9 @@
         "food": 2000,
         "materiel": 2000,
         "funds": 2000,
-        "support": 300
+        "support": 300,
+        "water": 0,
+        "fuel": 0
       },
       "levels": {
         "hq": 1,
@@ -232,7 +284,9 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "lastUpdated": 1700000000000,
       "now": 1700003600000,
@@ -241,13 +295,17 @@
         "food": 120,
         "materiel": 100,
         "funds": 110,
-        "support": 20
+        "support": 20,
+        "water": 80,
+        "fuel": 60
       },
       "cap": {
         "food": 2000,
         "materiel": 2000,
         "funds": 2000,
-        "support": 300
+        "support": 300,
+        "water": 2000,
+        "fuel": 2000
       },
       "liberatedCountAtLastUpdated": 0,
       "multiplierAtLastUpdated": 1,
@@ -255,7 +313,9 @@
         "food": 2000,
         "materiel": 2000,
         "funds": 2000,
-        "support": 300
+        "support": 300,
+        "water": 80,
+        "fuel": 60
       }
     },
     {
@@ -264,7 +324,9 @@
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "levels": {
         "hq": 4,
@@ -275,7 +337,9 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "lastUpdated": 1700000000000,
       "now": 2015360000000,
@@ -284,13 +348,17 @@
         "food": 260,
         "materiel": 220,
         "funds": 240,
-        "support": 55
+        "support": 55,
+        "water": 80,
+        "fuel": 60
       },
       "cap": {
         "food": 8000,
         "materiel": 8000,
         "funds": 8000,
-        "support": 1100
+        "support": 1100,
+        "water": 8000,
+        "fuel": 8000
       },
       "liberatedCountAtLastUpdated": 0,
       "multiplierAtLastUpdated": 1,
@@ -298,7 +366,9 @@
         "food": 8000,
         "materiel": 8000,
         "funds": 8000,
-        "support": 1100
+        "support": 1100,
+        "water": 8000,
+        "fuel": 8000
       }
     },
     {
@@ -307,7 +377,9 @@
         "food": 120.5,
         "materiel": 80,
         "funds": 10,
-        "support": 3
+        "support": 3,
+        "water": 0,
+        "fuel": 0
       },
       "levels": {
         "hq": 5,
@@ -318,7 +390,9 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "lastUpdated": 1700000000000,
       "now": 1700008532000,
@@ -327,13 +401,17 @@
         "food": 640,
         "materiel": 300,
         "funds": 760,
-        "support": 70
+        "support": 70,
+        "water": 80,
+        "fuel": 60
       },
       "cap": {
         "food": 11000,
         "materiel": 11000,
         "funds": 11000,
-        "support": 1500
+        "support": 1500,
+        "water": 11000,
+        "fuel": 11000
       },
       "liberatedCountAtLastUpdated": 0,
       "multiplierAtLastUpdated": 1,
@@ -341,7 +419,9 @@
         "food": 1637.3,
         "materiel": 791,
         "funds": 1811.2,
-        "support": 168.9
+        "support": 168.9,
+        "water": 189.6,
+        "fuel": 142.2
       }
     },
     {
@@ -350,7 +430,9 @@
         "food": 1,
         "materiel": 2,
         "funds": 3,
-        "support": 4
+        "support": 4,
+        "water": 0,
+        "fuel": 0
       },
       "levels": {
         "hq": 10,
@@ -361,7 +443,9 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "lastUpdated": 1700000000000,
       "now": 1700025200000,
@@ -370,13 +454,17 @@
         "food": 1740,
         "materiel": 1450,
         "funds": 1580,
-        "support": 190
+        "support": 190,
+        "water": 80,
+        "fuel": 60
       },
       "cap": {
         "food": 42000,
         "materiel": 42000,
         "funds": 42000,
-        "support": 5000
+        "support": 5000,
+        "water": 42000,
+        "fuel": 42000
       },
       "liberatedCountAtLastUpdated": 0,
       "multiplierAtLastUpdated": 1,
@@ -384,7 +472,9 @@
         "food": 12181,
         "materiel": 10152,
         "funds": 11063,
-        "support": 1334
+        "support": 1334,
+        "water": 560,
+        "fuel": 420
       }
     },
     {
@@ -393,7 +483,9 @@
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "levels": {
         "hq": 3,
@@ -404,7 +496,9 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "lastUpdated": 1700000000000,
       "now": 1700007200000,
@@ -419,13 +513,17 @@
         "food": 260,
         "materiel": 220,
         "funds": 240,
-        "support": 40
+        "support": 40,
+        "water": 80,
+        "fuel": 60
       },
       "cap": {
         "food": 5500,
         "materiel": 5500,
         "funds": 5500,
-        "support": 800
+        "support": 800,
+        "water": 5500,
+        "fuel": 5500
       },
       "liberatedCountAtLastUpdated": 1,
       "multiplierAtLastUpdated": 1.01,
@@ -433,7 +531,9 @@
         "food": 525.2,
         "materiel": 444.4,
         "funds": 484.8,
-        "support": 80.8
+        "support": 80.8,
+        "water": 161.6,
+        "fuel": 121.2
       }
     },
     {
@@ -442,7 +542,9 @@
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "levels": {
         "hq": 3,
@@ -453,7 +555,9 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "lastUpdated": 1700000000000,
       "now": 1700014400000,
@@ -473,13 +577,17 @@
         "food": 260,
         "materiel": 220,
         "funds": 240,
-        "support": 40
+        "support": 40,
+        "water": 80,
+        "fuel": 60
       },
       "cap": {
         "food": 5500,
         "materiel": 5500,
         "funds": 5500,
-        "support": 800
+        "support": 800,
+        "water": 5500,
+        "fuel": 5500
       },
       "liberatedCountAtLastUpdated": 0,
       "multiplierAtLastUpdated": 1,
@@ -487,7 +595,9 @@
         "food": 1050.4,
         "materiel": 888.8,
         "funds": 969.5999999999999,
-        "support": 161.6
+        "support": 161.6,
+        "water": 323.2,
+        "fuel": 242.39999999999998
       }
     },
     {
@@ -496,7 +606,9 @@
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "levels": {
         "hq": 3,
@@ -507,7 +619,9 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "lastUpdated": 1700000000000,
       "now": 1700010800000,
@@ -522,13 +636,17 @@
         "food": 260,
         "materiel": 220,
         "funds": 240,
-        "support": 40
+        "support": 40,
+        "water": 80,
+        "fuel": 60
       },
       "cap": {
         "food": 5500,
         "materiel": 5500,
         "funds": 5500,
-        "support": 800
+        "support": 800,
+        "water": 5500,
+        "fuel": 5500
       },
       "liberatedCountAtLastUpdated": 1,
       "multiplierAtLastUpdated": 1.01,
@@ -536,7 +654,9 @@
         "food": 782.6,
         "materiel": 662.2,
         "funds": 722.4,
-        "support": 120.4
+        "support": 120.4,
+        "water": 240.8,
+        "fuel": 180.6
       }
     },
     {
@@ -545,7 +665,9 @@
         "food": 10,
         "materiel": 10,
         "funds": 10,
-        "support": 1
+        "support": 1,
+        "water": 0,
+        "fuel": 0
       },
       "levels": {
         "hq": 1,
@@ -556,7 +678,9 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "lastUpdated": 1700000000000,
       "now": 1700003600000,
@@ -571,13 +695,17 @@
         "food": 120,
         "materiel": 100,
         "funds": 110,
-        "support": 20
+        "support": 20,
+        "water": 80,
+        "fuel": 60
       },
       "cap": {
         "food": 2000,
         "materiel": 2000,
         "funds": 2000,
-        "support": 300
+        "support": 300,
+        "water": 2000,
+        "fuel": 2000
       },
       "liberatedCountAtLastUpdated": 0,
       "multiplierAtLastUpdated": 1,
@@ -585,7 +713,9 @@
         "food": 130,
         "materiel": 110,
         "funds": 120,
-        "support": 21
+        "support": 21,
+        "water": 80,
+        "fuel": 60
       }
     },
     {
@@ -594,7 +724,9 @@
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "levels": {
         "hq": 3,
@@ -605,7 +737,9 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "lastUpdated": 1700000000000,
       "now": 1700003600000,
@@ -625,13 +759,17 @@
         "food": 260,
         "materiel": 220,
         "funds": 240,
-        "support": 40
+        "support": 40,
+        "water": 80,
+        "fuel": 60
       },
       "cap": {
         "food": 5500,
         "materiel": 5500,
         "funds": 5500,
-        "support": 800
+        "support": 800,
+        "water": 5500,
+        "fuel": 5500
       },
       "liberatedCountAtLastUpdated": 1,
       "multiplierAtLastUpdated": 1.01,
@@ -639,7 +777,9 @@
         "food": 262.6,
         "materiel": 222.2,
         "funds": 242.4,
-        "support": 40.4
+        "support": 40.4,
+        "water": 80.8,
+        "fuel": 60.6
       }
     },
     {
@@ -648,7 +788,9 @@
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "levels": {
         "hq": 6,
@@ -659,7 +801,9 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "lastUpdated": 1700000000000,
       "now": 1700003600000,
@@ -869,13 +1013,17 @@
         "food": 640,
         "materiel": 530,
         "funds": 580,
-        "support": 90
+        "support": 90,
+        "water": 80,
+        "fuel": 60
       },
       "cap": {
         "food": 15000,
         "materiel": 15000,
         "funds": 15000,
-        "support": 2000
+        "support": 2000,
+        "water": 15000,
+        "fuel": 15000
       },
       "liberatedCountAtLastUpdated": 40,
       "multiplierAtLastUpdated": 1.2,
@@ -883,7 +1031,9 @@
         "food": 768,
         "materiel": 636,
         "funds": 696,
-        "support": 108
+        "support": 108,
+        "water": 96,
+        "fuel": 72
       }
     }
   ]

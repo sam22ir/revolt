@@ -31,7 +31,7 @@ const building = (): BaseState => {
   const big: BaseState = {
     ...rich(),
     levels: { ...rich().levels, hq: 8, farm: 5 },
-    resources: { food: 50_000, materiel: 50_000, funds: 50_000, support: 5000 },
+    resources: { food: 50_000, materiel: 50_000, funds: 50_000, support: 5000, water: 0, fuel: 0 },
   };
   const r = startUpgrade(big, "farm", T0, NO_WORLD);
   if (!r.ok) throw new Error(r.reason);

@@ -5,6 +5,8 @@ export const en = {
     materiel: "Arms",
     funds: "Funds",
     support: "Popular support",
+    water: "Water",
+    fuel: "Fuel",
   },
   building: {
     hq: { name: "Command post", desc: "Sets the level limit for every other building and raises storage." },
@@ -16,6 +18,8 @@ export const en = {
     watchtower: { name: "Watchtower", desc: "Looks out over the hills. A higher tower tells you more about how a battle would go before you march." },
     infirmary: { name: "Infirmary", desc: "Nurses the wounded back on their feet. A higher level treats more of them at once." },
     academy: { name: "Academy", desc: "Where the lessons villages teach you are studied. A higher academy can study deeper lessons." },
+    well: { name: "Well", desc: "Draws water for the troops. Higher levels draw more." },
+    oil_depot: { name: "Oil depot", desc: "Stores and pumps fuel for tanks and trucks. Higher levels pump more." },
   },
   panel: {
     level: "Level {{level}}",
@@ -530,6 +534,8 @@ export const en = {
         watchtower: { name: "Lookout post", desc: "Watches the valley from the trees. A higher post tells you more about how a battle would go before you march." },
         infirmary: { name: "Field clinic", desc: "Nurses the wounded back on their feet. A higher level treats more of them at once." },
         academy: { name: "Jungle school", desc: "Where the lessons villages teach you are studied. A higher school can study deeper lessons." },
+        well: { name: "Spring cistern", desc: "Collects water for the fighters. Higher levels collect more." },
+        oil_depot: { name: "Fuel cache", desc: "Hides fuel for the engines. Higher levels hold more." },
       },
       troop: {
         infantry: { name: "Light infantry", desc: "Frontline fighters. They march, fight and carry the loot home." },
@@ -581,6 +587,8 @@ export const en = {
       materiel: "Crates",
       funds: "Money",
       support: "Population",
+      water: "Water",
+      fuel: "Fuel",
     },
     building: {
       hq: { name: "Main building" },
@@ -592,6 +600,8 @@ export const en = {
       watchtower: { name: "Radar tower" },
       infirmary: { name: "Hospital" },
       academy: { name: "Science building" },
+      well: { name: "Water well" },
+      oil_depot: { name: "Oil well" },
     },
     npc: {
       patrol: { name: "Ash Legion patrol", desc: "Militiamen sent by the Iron Crown to unsettle the roads. Lightly armed, hard to pin down." },
@@ -671,6 +681,8 @@ export const en = {
       materiel: "Weapons and tools: spent on training troops and on building.",
       funds: "Pays for building and for training troops.",
       support: "The people behind the struggle: needed to raise the {{building}}.",
+      water: "Keeps the troops going: spent on training snipers.",
+      fuel: "Powers the machines: spent on training tanks and on running trucks.",
     },
   },
   account: {

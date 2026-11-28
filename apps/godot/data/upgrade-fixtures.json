@@ -12,13 +12,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -29,7 +33,9 @@
           "food": 200,
           "materiel": 200,
           "funds": 300,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 60000
       }
@@ -46,13 +52,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -62,7 +72,9 @@
           "food": 200,
           "materiel": 200,
           "funds": 300,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 60000
       }
@@ -79,13 +91,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -96,7 +112,9 @@
           "food": 200,
           "materiel": 200,
           "funds": 300,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 60000
       }
@@ -113,13 +131,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -129,7 +151,9 @@
           "food": 200,
           "materiel": 200,
           "funds": 300,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 60000
       }
@@ -146,13 +170,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -163,7 +191,9 @@
           "food": 500,
           "materiel": 500,
           "funds": 700,
-          "support": 50
+          "support": 50,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 600000
       }
@@ -180,13 +210,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -196,7 +230,9 @@
           "food": 500,
           "materiel": 500,
           "funds": 700,
-          "support": 50
+          "support": 50,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 600000
       }
@@ -213,13 +249,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -230,7 +270,9 @@
           "food": 500,
           "materiel": 500,
           "funds": 700,
-          "support": 50
+          "support": 50,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 600000
       }
@@ -247,13 +289,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -263,7 +309,9 @@
           "food": 500,
           "materiel": 500,
           "funds": 700,
-          "support": 50
+          "support": 50,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 600000
       }
@@ -280,13 +328,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -297,7 +349,9 @@
           "food": 20000,
           "materiel": 20000,
           "funds": 26000,
-          "support": 1200
+          "support": 1200,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 86400000
       }
@@ -314,13 +368,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -330,7 +388,9 @@
           "food": 20000,
           "materiel": 20000,
           "funds": 26000,
-          "support": 1200
+          "support": 1200,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 86400000
       }
@@ -347,13 +407,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -364,7 +428,9 @@
           "food": 20000,
           "materiel": 20000,
           "funds": 26000,
-          "support": 1200
+          "support": 1200,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 86400000
       }
@@ -381,13 +447,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -397,7 +467,9 @@
           "food": 20000,
           "materiel": 20000,
           "funds": 26000,
-          "support": 1200
+          "support": 1200,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 86400000
       }
@@ -414,13 +486,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -440,13 +516,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -466,13 +546,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -492,13 +576,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -518,13 +606,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -535,7 +627,9 @@
           "food": 60,
           "materiel": 40,
           "funds": 80,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -552,13 +646,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -569,7 +667,9 @@
           "food": 60,
           "materiel": 40,
           "funds": 80,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -586,13 +686,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -603,7 +707,9 @@
           "food": 60,
           "materiel": 40,
           "funds": 80,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -620,13 +726,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -636,7 +746,9 @@
           "food": 60,
           "materiel": 40,
           "funds": 80,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -653,13 +765,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -670,7 +786,9 @@
           "food": 120,
           "materiel": 90,
           "funds": 160,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -687,13 +805,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -704,7 +826,9 @@
           "food": 120,
           "materiel": 90,
           "funds": 160,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -721,13 +845,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -738,7 +866,9 @@
           "food": 120,
           "materiel": 90,
           "funds": 160,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -755,13 +885,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -771,7 +905,9 @@
           "food": 120,
           "materiel": 90,
           "funds": 160,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -788,13 +924,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -805,7 +945,9 @@
           "food": 8000,
           "materiel": 6400,
           "funds": 11000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -822,13 +964,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -839,7 +985,9 @@
           "food": 8000,
           "materiel": 6400,
           "funds": 11000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -856,13 +1004,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -873,7 +1025,9 @@
           "food": 8000,
           "materiel": 6400,
           "funds": 11000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -890,13 +1044,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -906,7 +1064,9 @@
           "food": 8000,
           "materiel": 6400,
           "funds": 11000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -923,13 +1083,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -949,13 +1113,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -975,13 +1143,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -1001,13 +1173,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -1027,13 +1203,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -1044,7 +1224,9 @@
           "food": 70,
           "materiel": 30,
           "funds": 90,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -1061,13 +1243,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -1078,7 +1264,9 @@
           "food": 70,
           "materiel": 30,
           "funds": 90,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -1095,13 +1283,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -1112,7 +1304,9 @@
           "food": 70,
           "materiel": 30,
           "funds": 90,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -1129,13 +1323,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -1145,7 +1343,9 @@
           "food": 70,
           "materiel": 30,
           "funds": 90,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -1162,13 +1362,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -1179,7 +1383,9 @@
           "food": 150,
           "materiel": 70,
           "funds": 180,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -1196,13 +1402,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -1213,7 +1423,9 @@
           "food": 150,
           "materiel": 70,
           "funds": 180,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -1230,13 +1442,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -1247,7 +1463,9 @@
           "food": 150,
           "materiel": 70,
           "funds": 180,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -1264,13 +1482,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -1280,7 +1502,9 @@
           "food": 150,
           "materiel": 70,
           "funds": 180,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -1297,13 +1521,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -1314,7 +1542,9 @@
           "food": 9600,
           "materiel": 5000,
           "funds": 12000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -1331,13 +1561,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -1348,7 +1582,9 @@
           "food": 9600,
           "materiel": 5000,
           "funds": 12000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -1365,13 +1601,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -1382,7 +1622,9 @@
           "food": 9600,
           "materiel": 5000,
           "funds": 12000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -1399,13 +1641,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -1415,7 +1661,9 @@
           "food": 9600,
           "materiel": 5000,
           "funds": 12000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -1432,13 +1680,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -1458,13 +1710,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -1484,13 +1740,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -1510,13 +1770,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -1536,13 +1800,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -1553,7 +1821,9 @@
           "food": 70,
           "materiel": 60,
           "funds": 40,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -1570,13 +1840,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -1587,7 +1861,9 @@
           "food": 70,
           "materiel": 60,
           "funds": 40,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -1604,13 +1880,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -1621,7 +1901,9 @@
           "food": 70,
           "materiel": 60,
           "funds": 40,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -1638,13 +1920,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -1654,7 +1940,9 @@
           "food": 70,
           "materiel": 60,
           "funds": 40,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -1671,13 +1959,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -1688,7 +1980,9 @@
           "food": 150,
           "materiel": 130,
           "funds": 90,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -1705,13 +1999,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -1722,7 +2020,9 @@
           "food": 150,
           "materiel": 130,
           "funds": 90,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -1739,13 +2039,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -1756,7 +2060,9 @@
           "food": 150,
           "materiel": 130,
           "funds": 90,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -1773,13 +2079,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -1789,7 +2099,9 @@
           "food": 150,
           "materiel": 130,
           "funds": 90,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -1806,13 +2118,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -1823,7 +2139,9 @@
           "food": 10000,
           "materiel": 8700,
           "funds": 6400,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -1840,13 +2158,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -1857,7 +2179,9 @@
           "food": 10000,
           "materiel": 8700,
           "funds": 6400,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -1874,13 +2198,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -1891,7 +2219,9 @@
           "food": 10000,
           "materiel": 8700,
           "funds": 6400,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -1908,13 +2238,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -1924,7 +2258,9 @@
           "food": 10000,
           "materiel": 8700,
           "funds": 6400,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -1941,13 +2277,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -1967,13 +2307,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -1993,13 +2337,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -2019,13 +2367,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -2045,13 +2397,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -2062,7 +2418,9 @@
           "food": 80,
           "materiel": 80,
           "funds": 60,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 60000
       }
@@ -2079,13 +2437,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -2096,7 +2458,9 @@
           "food": 80,
           "materiel": 80,
           "funds": 60,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 60000
       }
@@ -2113,13 +2477,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -2130,7 +2498,9 @@
           "food": 80,
           "materiel": 80,
           "funds": 60,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 60000
       }
@@ -2147,13 +2517,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -2163,7 +2537,9 @@
           "food": 80,
           "materiel": 80,
           "funds": 60,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 60000
       }
@@ -2180,13 +2556,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -2197,7 +2577,9 @@
           "food": 160,
           "materiel": 160,
           "funds": 120,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 300000
       }
@@ -2214,13 +2596,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -2231,7 +2617,9 @@
           "food": 160,
           "materiel": 160,
           "funds": 120,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 300000
       }
@@ -2248,13 +2636,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -2265,7 +2657,9 @@
           "food": 160,
           "materiel": 160,
           "funds": 120,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 300000
       }
@@ -2282,13 +2676,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -2298,7 +2696,9 @@
           "food": 160,
           "materiel": 160,
           "funds": 120,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 300000
       }
@@ -2315,13 +2715,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -2332,7 +2736,9 @@
           "food": 10000,
           "materiel": 10000,
           "funds": 7500,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -2349,13 +2755,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -2366,7 +2776,9 @@
           "food": 10000,
           "materiel": 10000,
           "funds": 7500,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -2383,13 +2795,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -2400,7 +2816,9 @@
           "food": 10000,
           "materiel": 10000,
           "funds": 7500,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -2417,13 +2835,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -2433,7 +2855,9 @@
           "food": 10000,
           "materiel": 10000,
           "funds": 7500,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -2450,13 +2874,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -2476,13 +2904,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -2502,13 +2934,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -2528,13 +2964,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -2554,13 +2994,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -2571,7 +3015,9 @@
           "food": 100,
           "materiel": 60,
           "funds": 150,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -2588,13 +3034,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -2605,7 +3055,9 @@
           "food": 100,
           "materiel": 60,
           "funds": 150,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -2622,13 +3074,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -2639,7 +3095,9 @@
           "food": 100,
           "materiel": 60,
           "funds": 150,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -2656,13 +3114,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -2672,7 +3134,9 @@
           "food": 100,
           "materiel": 60,
           "funds": 150,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -2689,13 +3153,17 @@
         "hero_hall": 2,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -2706,7 +3174,9 @@
           "food": 240,
           "materiel": 150,
           "funds": 340,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 420000
       }
@@ -2723,13 +3193,17 @@
         "hero_hall": 2,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -2740,7 +3214,9 @@
           "food": 240,
           "materiel": 150,
           "funds": 340,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 420000
       }
@@ -2757,13 +3233,17 @@
         "hero_hall": 2,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -2774,7 +3254,9 @@
           "food": 240,
           "materiel": 150,
           "funds": 340,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 420000
       }
@@ -2791,13 +3273,17 @@
         "hero_hall": 2,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -2807,7 +3293,9 @@
           "food": 240,
           "materiel": 150,
           "funds": 340,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 420000
       }
@@ -2824,13 +3312,17 @@
         "hero_hall": 9,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -2841,7 +3333,9 @@
           "food": 10500,
           "materiel": 7100,
           "funds": 15000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -2858,13 +3352,17 @@
         "hero_hall": 9,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -2875,7 +3373,9 @@
           "food": 10500,
           "materiel": 7100,
           "funds": 15000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -2892,13 +3392,17 @@
         "hero_hall": 9,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -2909,7 +3413,9 @@
           "food": 10500,
           "materiel": 7100,
           "funds": 15000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -2926,13 +3432,17 @@
         "hero_hall": 9,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -2942,7 +3452,9 @@
           "food": 10500,
           "materiel": 7100,
           "funds": 15000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -2959,13 +3471,17 @@
         "hero_hall": 10,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -2985,13 +3501,17 @@
         "hero_hall": 10,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -3011,13 +3531,17 @@
         "hero_hall": 10,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -3037,13 +3561,17 @@
         "hero_hall": 10,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -3063,13 +3591,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -3080,7 +3612,9 @@
           "food": 60,
           "materiel": 120,
           "funds": 80,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -3097,13 +3631,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -3114,7 +3652,9 @@
           "food": 60,
           "materiel": 120,
           "funds": 80,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -3131,13 +3671,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -3148,7 +3692,9 @@
           "food": 60,
           "materiel": 120,
           "funds": 80,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -3165,13 +3711,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -3181,7 +3731,9 @@
           "food": 60,
           "materiel": 120,
           "funds": 80,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -3198,13 +3750,17 @@
         "hero_hall": 1,
         "watchtower": 2,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -3215,7 +3771,9 @@
           "food": 140,
           "materiel": 260,
           "funds": 180,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 360000
       }
@@ -3232,13 +3790,17 @@
         "hero_hall": 1,
         "watchtower": 2,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -3249,7 +3811,9 @@
           "food": 140,
           "materiel": 260,
           "funds": 180,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 360000
       }
@@ -3266,13 +3830,17 @@
         "hero_hall": 1,
         "watchtower": 2,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -3283,7 +3851,9 @@
           "food": 140,
           "materiel": 260,
           "funds": 180,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 360000
       }
@@ -3300,13 +3870,17 @@
         "hero_hall": 1,
         "watchtower": 2,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -3316,7 +3890,9 @@
           "food": 140,
           "materiel": 260,
           "funds": 180,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 360000
       }
@@ -3333,13 +3909,17 @@
         "hero_hall": 1,
         "watchtower": 9,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -3350,7 +3930,9 @@
           "food": 8800,
           "materiel": 16000,
           "funds": 11000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -3367,13 +3949,17 @@
         "hero_hall": 1,
         "watchtower": 9,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -3384,7 +3970,9 @@
           "food": 8800,
           "materiel": 16000,
           "funds": 11000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -3401,13 +3989,17 @@
         "hero_hall": 1,
         "watchtower": 9,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -3418,7 +4010,9 @@
           "food": 8800,
           "materiel": 16000,
           "funds": 11000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -3435,13 +4029,17 @@
         "hero_hall": 1,
         "watchtower": 9,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -3451,7 +4049,9 @@
           "food": 8800,
           "materiel": 16000,
           "funds": 11000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -3468,13 +4068,17 @@
         "hero_hall": 1,
         "watchtower": 10,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -3494,13 +4098,17 @@
         "hero_hall": 1,
         "watchtower": 10,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -3520,13 +4128,17 @@
         "hero_hall": 1,
         "watchtower": 10,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -3546,13 +4158,17 @@
         "hero_hall": 1,
         "watchtower": 10,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -3572,13 +4188,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -3589,7 +4209,9 @@
           "food": 120,
           "materiel": 50,
           "funds": 100,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -3606,13 +4228,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -3623,7 +4249,9 @@
           "food": 120,
           "materiel": 50,
           "funds": 100,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -3640,13 +4268,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -3657,7 +4289,9 @@
           "food": 120,
           "materiel": 50,
           "funds": 100,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -3674,13 +4308,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -3690,7 +4328,9 @@
           "food": 120,
           "materiel": 50,
           "funds": 100,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -3707,13 +4347,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 2,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -3724,7 +4368,9 @@
           "food": 260,
           "materiel": 110,
           "funds": 220,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 360000
       }
@@ -3741,13 +4387,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 2,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -3758,7 +4408,9 @@
           "food": 260,
           "materiel": 110,
           "funds": 220,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 360000
       }
@@ -3775,13 +4427,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 2,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -3792,7 +4448,9 @@
           "food": 260,
           "materiel": 110,
           "funds": 220,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 360000
       }
@@ -3809,13 +4467,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 2,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -3825,7 +4487,9 @@
           "food": 260,
           "materiel": 110,
           "funds": 220,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 360000
       }
@@ -3842,13 +4506,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 9,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -3859,7 +4527,9 @@
           "food": 16000,
           "materiel": 6800,
           "funds": 13700,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -3876,13 +4546,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 9,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -3893,7 +4567,9 @@
           "food": 16000,
           "materiel": 6800,
           "funds": 13700,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -3910,13 +4586,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 9,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -3927,7 +4607,9 @@
           "food": 16000,
           "materiel": 6800,
           "funds": 13700,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -3944,13 +4626,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 9,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -3960,7 +4646,9 @@
           "food": 16000,
           "materiel": 6800,
           "funds": 13700,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -3977,13 +4665,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 10,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4003,13 +4695,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 10,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -4029,13 +4725,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 10,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4055,13 +4755,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 10,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -4081,13 +4785,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4098,7 +4806,9 @@
           "food": 100,
           "materiel": 100,
           "funds": 160,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -4115,13 +4825,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -4132,7 +4846,9 @@
           "food": 100,
           "materiel": 100,
           "funds": 160,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -4149,13 +4865,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4166,7 +4886,9 @@
           "food": 100,
           "materiel": 100,
           "funds": 160,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -4183,13 +4905,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -4199,7 +4925,9 @@
           "food": 100,
           "materiel": 100,
           "funds": 160,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -4216,13 +4944,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 2
+        "academy": 2,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4233,7 +4965,9 @@
           "food": 230,
           "materiel": 230,
           "funds": 360,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 480000
       }
@@ -4250,13 +4984,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 2
+        "academy": 2,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -4267,7 +5005,9 @@
           "food": 230,
           "materiel": 230,
           "funds": 360,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 480000
       }
@@ -4284,13 +5024,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 2
+        "academy": 2,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4301,7 +5045,9 @@
           "food": 230,
           "materiel": 230,
           "funds": 360,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 480000
       }
@@ -4318,13 +5064,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 2
+        "academy": 2,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -4334,7 +5084,9 @@
           "food": 230,
           "materiel": 230,
           "funds": 360,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 480000
       }
@@ -4351,13 +5103,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 9
+        "academy": 9,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4368,7 +5124,9 @@
           "food": 14000,
           "materiel": 14000,
           "funds": 22000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 64800000
       }
@@ -4385,13 +5143,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 9
+        "academy": 9,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -4402,7 +5164,9 @@
           "food": 14000,
           "materiel": 14000,
           "funds": 22000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 64800000
       }
@@ -4419,13 +5183,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 9
+        "academy": 9,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4436,7 +5204,9 @@
           "food": 14000,
           "materiel": 14000,
           "funds": 22000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 64800000
       }
@@ -4453,13 +5223,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 9
+        "academy": 9,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -4469,7 +5243,9 @@
           "food": 14000,
           "materiel": 14000,
           "funds": 22000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 64800000
       }
@@ -4486,13 +5262,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 10
+        "academy": 10,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4512,13 +5292,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 10
+        "academy": 10,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -4538,13 +5322,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 10
+        "academy": 10,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 0,
         "materiel": 0,
         "funds": 0,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4564,13 +5352,1211 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 10
+        "academy": 10,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "max_level"
+      }
+    },
+    {
+      "name": "well L1 hq1 none",
+      "building": "well",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 0,
+        "materiel": 0,
+        "funds": 0,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "hq_gate",
+        "toLevel": 2,
+        "cost": {
+          "food": 80,
+          "materiel": 60,
+          "funds": 100,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "well L1 hq1 rich",
+      "building": "well",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "hq_gate",
+        "toLevel": 2,
+        "cost": {
+          "food": 80,
+          "materiel": 60,
+          "funds": 100,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "well L1 hq10 none",
+      "building": "well",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 0,
+        "materiel": 0,
+        "funds": 0,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "insufficient",
+        "toLevel": 2,
+        "cost": {
+          "food": 80,
+          "materiel": 60,
+          "funds": 100,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "well L1 hq10 rich",
+      "building": "well",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 80,
+          "materiel": 60,
+          "funds": 100,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "well L2 hq1 none",
+      "building": "well",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 2,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 0,
+        "materiel": 0,
+        "funds": 0,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "hq_gate",
+        "toLevel": 3,
+        "cost": {
+          "food": 170,
+          "materiel": 130,
+          "funds": 210,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 120000
+      }
+    },
+    {
+      "name": "well L2 hq1 rich",
+      "building": "well",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 2,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "hq_gate",
+        "toLevel": 3,
+        "cost": {
+          "food": 170,
+          "materiel": 130,
+          "funds": 210,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 120000
+      }
+    },
+    {
+      "name": "well L2 hq10 none",
+      "building": "well",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 2,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 0,
+        "materiel": 0,
+        "funds": 0,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "insufficient",
+        "toLevel": 3,
+        "cost": {
+          "food": 170,
+          "materiel": 130,
+          "funds": 210,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 120000
+      }
+    },
+    {
+      "name": "well L2 hq10 rich",
+      "building": "well",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 2,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 3,
+        "cost": {
+          "food": 170,
+          "materiel": 130,
+          "funds": 210,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 120000
+      }
+    },
+    {
+      "name": "well L9 hq1 none",
+      "building": "well",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 9,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 0,
+        "materiel": 0,
+        "funds": 0,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "hq_gate",
+        "toLevel": 10,
+        "cost": {
+          "food": 10800,
+          "materiel": 8700,
+          "funds": 12600,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 57600000
+      }
+    },
+    {
+      "name": "well L9 hq1 rich",
+      "building": "well",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 9,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "hq_gate",
+        "toLevel": 10,
+        "cost": {
+          "food": 10800,
+          "materiel": 8700,
+          "funds": 12600,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 57600000
+      }
+    },
+    {
+      "name": "well L9 hq10 none",
+      "building": "well",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 9,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 0,
+        "materiel": 0,
+        "funds": 0,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "insufficient",
+        "toLevel": 10,
+        "cost": {
+          "food": 10800,
+          "materiel": 8700,
+          "funds": 12600,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 57600000
+      }
+    },
+    {
+      "name": "well L9 hq10 rich",
+      "building": "well",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 9,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 10,
+        "cost": {
+          "food": 10800,
+          "materiel": 8700,
+          "funds": 12600,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 57600000
+      }
+    },
+    {
+      "name": "well L10 hq1 none",
+      "building": "well",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 10,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 0,
+        "materiel": 0,
+        "funds": 0,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "max_level"
+      }
+    },
+    {
+      "name": "well L10 hq1 rich",
+      "building": "well",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 10,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "max_level"
+      }
+    },
+    {
+      "name": "well L10 hq10 none",
+      "building": "well",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 10,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 0,
+        "materiel": 0,
+        "funds": 0,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "max_level"
+      }
+    },
+    {
+      "name": "well L10 hq10 rich",
+      "building": "well",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 10,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "max_level"
+      }
+    },
+    {
+      "name": "oil_depot L1 hq1 none",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 0,
+        "materiel": 0,
+        "funds": 0,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "hq_gate",
+        "toLevel": 2,
+        "cost": {
+          "food": 90,
+          "materiel": 80,
+          "funds": 110,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "oil_depot L1 hq1 rich",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "hq_gate",
+        "toLevel": 2,
+        "cost": {
+          "food": 90,
+          "materiel": 80,
+          "funds": 110,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "oil_depot L1 hq10 none",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 0,
+        "materiel": 0,
+        "funds": 0,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "insufficient",
+        "toLevel": 2,
+        "cost": {
+          "food": 90,
+          "materiel": 80,
+          "funds": 110,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "oil_depot L1 hq10 rich",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 90,
+          "materiel": 80,
+          "funds": 110,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "oil_depot L2 hq1 none",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 2
+      },
+      "resources": {
+        "food": 0,
+        "materiel": 0,
+        "funds": 0,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "hq_gate",
+        "toLevel": 3,
+        "cost": {
+          "food": 190,
+          "materiel": 170,
+          "funds": 230,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 120000
+      }
+    },
+    {
+      "name": "oil_depot L2 hq1 rich",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 2
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "hq_gate",
+        "toLevel": 3,
+        "cost": {
+          "food": 190,
+          "materiel": 170,
+          "funds": 230,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 120000
+      }
+    },
+    {
+      "name": "oil_depot L2 hq10 none",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 2
+      },
+      "resources": {
+        "food": 0,
+        "materiel": 0,
+        "funds": 0,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "insufficient",
+        "toLevel": 3,
+        "cost": {
+          "food": 190,
+          "materiel": 170,
+          "funds": 230,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 120000
+      }
+    },
+    {
+      "name": "oil_depot L2 hq10 rich",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 2
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 3,
+        "cost": {
+          "food": 190,
+          "materiel": 170,
+          "funds": 230,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 120000
+      }
+    },
+    {
+      "name": "oil_depot L9 hq1 none",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 9
+      },
+      "resources": {
+        "food": 0,
+        "materiel": 0,
+        "funds": 0,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "hq_gate",
+        "toLevel": 10,
+        "cost": {
+          "food": 12000,
+          "materiel": 10800,
+          "funds": 14500,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 57600000
+      }
+    },
+    {
+      "name": "oil_depot L9 hq1 rich",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 9
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "hq_gate",
+        "toLevel": 10,
+        "cost": {
+          "food": 12000,
+          "materiel": 10800,
+          "funds": 14500,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 57600000
+      }
+    },
+    {
+      "name": "oil_depot L9 hq10 none",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 9
+      },
+      "resources": {
+        "food": 0,
+        "materiel": 0,
+        "funds": 0,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "insufficient",
+        "toLevel": 10,
+        "cost": {
+          "food": 12000,
+          "materiel": 10800,
+          "funds": 14500,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 57600000
+      }
+    },
+    {
+      "name": "oil_depot L9 hq10 rich",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 9
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 10,
+        "cost": {
+          "food": 12000,
+          "materiel": 10800,
+          "funds": 14500,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 57600000
+      }
+    },
+    {
+      "name": "oil_depot L10 hq1 none",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 10
+      },
+      "resources": {
+        "food": 0,
+        "materiel": 0,
+        "funds": 0,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "max_level"
+      }
+    },
+    {
+      "name": "oil_depot L10 hq1 rich",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 10
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "max_level"
+      }
+    },
+    {
+      "name": "oil_depot L10 hq10 none",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 10
+      },
+      "resources": {
+        "food": 0,
+        "materiel": 0,
+        "funds": 0,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "max_level"
+      }
+    },
+    {
+      "name": "oil_depot L10 hq10 rich",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 10
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": null,
       "expected": {
@@ -4590,13 +6576,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 200,
         "materiel": 200,
         "funds": 300,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4606,7 +6596,9 @@
           "food": 200,
           "materiel": 200,
           "funds": 300,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 60000
       }
@@ -4623,13 +6615,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 199,
         "materiel": 200,
         "funds": 300,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4640,7 +6636,9 @@
           "food": 200,
           "materiel": 200,
           "funds": 300,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 60000
       }
@@ -4657,13 +6655,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 500,
         "materiel": 500,
         "funds": 700,
-        "support": 50
+        "support": 50,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4673,7 +6675,9 @@
           "food": 500,
           "materiel": 500,
           "funds": 700,
-          "support": 50
+          "support": 50,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 600000
       }
@@ -4690,13 +6694,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 499,
         "materiel": 500,
         "funds": 700,
-        "support": 50
+        "support": 50,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4707,7 +6715,9 @@
           "food": 500,
           "materiel": 500,
           "funds": 700,
-          "support": 50
+          "support": 50,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 600000
       }
@@ -4724,13 +6734,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 20000,
         "materiel": 20000,
         "funds": 26000,
-        "support": 1200
+        "support": 1200,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4740,7 +6754,9 @@
           "food": 20000,
           "materiel": 20000,
           "funds": 26000,
-          "support": 1200
+          "support": 1200,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 86400000
       }
@@ -4757,13 +6773,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 19999,
         "materiel": 20000,
         "funds": 26000,
-        "support": 1200
+        "support": 1200,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4774,7 +6794,9 @@
           "food": 20000,
           "materiel": 20000,
           "funds": 26000,
-          "support": 1200
+          "support": 1200,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 86400000
       }
@@ -4791,13 +6813,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 60,
         "materiel": 40,
         "funds": 80,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4807,7 +6833,9 @@
           "food": 60,
           "materiel": 40,
           "funds": 80,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -4824,13 +6852,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 59,
         "materiel": 40,
         "funds": 80,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4841,7 +6873,9 @@
           "food": 60,
           "materiel": 40,
           "funds": 80,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -4858,13 +6892,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 120,
         "materiel": 90,
         "funds": 160,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4874,7 +6912,9 @@
           "food": 120,
           "materiel": 90,
           "funds": 160,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -4891,13 +6931,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 119,
         "materiel": 90,
         "funds": 160,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4908,7 +6952,9 @@
           "food": 120,
           "materiel": 90,
           "funds": 160,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -4925,13 +6971,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 8000,
         "materiel": 6400,
         "funds": 11000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4941,7 +6991,9 @@
           "food": 8000,
           "materiel": 6400,
           "funds": 11000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -4958,13 +7010,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 7999,
         "materiel": 6400,
         "funds": 11000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -4975,7 +7031,9 @@
           "food": 8000,
           "materiel": 6400,
           "funds": 11000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -4992,13 +7050,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 70,
         "materiel": 30,
         "funds": 90,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5008,7 +7070,9 @@
           "food": 70,
           "materiel": 30,
           "funds": 90,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -5025,13 +7089,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 69,
         "materiel": 30,
         "funds": 90,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5042,7 +7110,9 @@
           "food": 70,
           "materiel": 30,
           "funds": 90,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -5059,13 +7129,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 150,
         "materiel": 70,
         "funds": 180,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5075,7 +7149,9 @@
           "food": 150,
           "materiel": 70,
           "funds": 180,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -5092,13 +7168,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 149,
         "materiel": 70,
         "funds": 180,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5109,7 +7189,9 @@
           "food": 150,
           "materiel": 70,
           "funds": 180,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -5126,13 +7208,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 9600,
         "materiel": 5000,
         "funds": 12000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5142,7 +7228,9 @@
           "food": 9600,
           "materiel": 5000,
           "funds": 12000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -5159,13 +7247,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 9599,
         "materiel": 5000,
         "funds": 12000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5176,7 +7268,9 @@
           "food": 9600,
           "materiel": 5000,
           "funds": 12000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -5193,13 +7287,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 70,
         "materiel": 60,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5209,7 +7307,9 @@
           "food": 70,
           "materiel": 60,
           "funds": 40,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -5226,13 +7326,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 69,
         "materiel": 60,
         "funds": 40,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5243,7 +7347,9 @@
           "food": 70,
           "materiel": 60,
           "funds": 40,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -5260,13 +7366,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 150,
         "materiel": 130,
         "funds": 90,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5276,7 +7386,9 @@
           "food": 150,
           "materiel": 130,
           "funds": 90,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -5293,13 +7405,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 149,
         "materiel": 130,
         "funds": 90,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5310,7 +7426,9 @@
           "food": 150,
           "materiel": 130,
           "funds": 90,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -5327,13 +7445,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 10000,
         "materiel": 8700,
         "funds": 6400,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5343,7 +7465,9 @@
           "food": 10000,
           "materiel": 8700,
           "funds": 6400,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -5360,13 +7484,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 9999,
         "materiel": 8700,
         "funds": 6400,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5377,7 +7505,9 @@
           "food": 10000,
           "materiel": 8700,
           "funds": 6400,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -5394,13 +7524,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 80,
         "materiel": 80,
         "funds": 60,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5410,7 +7544,9 @@
           "food": 80,
           "materiel": 80,
           "funds": 60,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 60000
       }
@@ -5427,13 +7563,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 79,
         "materiel": 80,
         "funds": 60,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5444,7 +7584,9 @@
           "food": 80,
           "materiel": 80,
           "funds": 60,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 60000
       }
@@ -5461,13 +7603,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 160,
         "materiel": 160,
         "funds": 120,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5477,7 +7623,9 @@
           "food": 160,
           "materiel": 160,
           "funds": 120,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 300000
       }
@@ -5494,13 +7642,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 159,
         "materiel": 160,
         "funds": 120,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5511,7 +7663,9 @@
           "food": 160,
           "materiel": 160,
           "funds": 120,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 300000
       }
@@ -5528,13 +7682,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 10000,
         "materiel": 10000,
         "funds": 7500,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5544,7 +7702,9 @@
           "food": 10000,
           "materiel": 10000,
           "funds": 7500,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -5561,13 +7721,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 9999,
         "materiel": 10000,
         "funds": 7500,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5578,7 +7742,9 @@
           "food": 10000,
           "materiel": 10000,
           "funds": 7500,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -5595,13 +7761,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 100,
         "materiel": 60,
         "funds": 150,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5611,7 +7781,9 @@
           "food": 100,
           "materiel": 60,
           "funds": 150,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -5628,13 +7800,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 99,
         "materiel": 60,
         "funds": 150,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5645,7 +7821,9 @@
           "food": 100,
           "materiel": 60,
           "funds": 150,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -5662,13 +7840,17 @@
         "hero_hall": 2,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 240,
         "materiel": 150,
         "funds": 340,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5678,7 +7860,9 @@
           "food": 240,
           "materiel": 150,
           "funds": 340,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 420000
       }
@@ -5695,13 +7879,17 @@
         "hero_hall": 2,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 239,
         "materiel": 150,
         "funds": 340,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5712,7 +7900,9 @@
           "food": 240,
           "materiel": 150,
           "funds": 340,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 420000
       }
@@ -5729,13 +7919,17 @@
         "hero_hall": 9,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 10500,
         "materiel": 7100,
         "funds": 15000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5745,7 +7939,9 @@
           "food": 10500,
           "materiel": 7100,
           "funds": 15000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -5762,13 +7958,17 @@
         "hero_hall": 9,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 10499,
         "materiel": 7100,
         "funds": 15000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5779,7 +7979,9 @@
           "food": 10500,
           "materiel": 7100,
           "funds": 15000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -5796,13 +7998,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 60,
         "materiel": 120,
         "funds": 80,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5812,7 +8018,9 @@
           "food": 60,
           "materiel": 120,
           "funds": 80,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -5829,13 +8037,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 59,
         "materiel": 120,
         "funds": 80,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5846,7 +8058,9 @@
           "food": 60,
           "materiel": 120,
           "funds": 80,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -5863,13 +8077,17 @@
         "hero_hall": 1,
         "watchtower": 2,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 140,
         "materiel": 260,
         "funds": 180,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5879,7 +8097,9 @@
           "food": 140,
           "materiel": 260,
           "funds": 180,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 360000
       }
@@ -5896,13 +8116,17 @@
         "hero_hall": 1,
         "watchtower": 2,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 139,
         "materiel": 260,
         "funds": 180,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5913,7 +8137,9 @@
           "food": 140,
           "materiel": 260,
           "funds": 180,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 360000
       }
@@ -5930,13 +8156,17 @@
         "hero_hall": 1,
         "watchtower": 9,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 8800,
         "materiel": 16000,
         "funds": 11000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5946,7 +8176,9 @@
           "food": 8800,
           "materiel": 16000,
           "funds": 11000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -5963,13 +8195,17 @@
         "hero_hall": 1,
         "watchtower": 9,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 8799,
         "materiel": 16000,
         "funds": 11000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -5980,7 +8216,9 @@
           "food": 8800,
           "materiel": 16000,
           "funds": 11000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -5997,13 +8235,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 120,
         "materiel": 50,
         "funds": 100,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -6013,7 +8255,9 @@
           "food": 120,
           "materiel": 50,
           "funds": 100,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -6030,13 +8274,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 119,
         "materiel": 50,
         "funds": 100,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -6047,7 +8295,9 @@
           "food": 120,
           "materiel": 50,
           "funds": 100,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -6064,13 +8314,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 2,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 260,
         "materiel": 110,
         "funds": 220,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -6080,7 +8334,9 @@
           "food": 260,
           "materiel": 110,
           "funds": 220,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 360000
       }
@@ -6097,13 +8353,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 2,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 259,
         "materiel": 110,
         "funds": 220,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -6114,7 +8374,9 @@
           "food": 260,
           "materiel": 110,
           "funds": 220,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 360000
       }
@@ -6131,13 +8393,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 9,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 16000,
         "materiel": 6800,
         "funds": 13700,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -6147,7 +8413,9 @@
           "food": 16000,
           "materiel": 6800,
           "funds": 13700,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -6164,13 +8432,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 9,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 15999,
         "materiel": 6800,
         "funds": 13700,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -6181,7 +8453,9 @@
           "food": 16000,
           "materiel": 6800,
           "funds": 13700,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 57600000
       }
@@ -6198,13 +8472,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 100,
         "materiel": 100,
         "funds": 160,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -6214,7 +8492,9 @@
           "food": 100,
           "materiel": 100,
           "funds": 160,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -6231,13 +8511,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 99,
         "materiel": 100,
         "funds": 160,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -6248,7 +8532,9 @@
           "food": 100,
           "materiel": 100,
           "funds": 160,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
       }
@@ -6265,13 +8551,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 2
+        "academy": 2,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 230,
         "materiel": 230,
         "funds": 360,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -6281,7 +8571,9 @@
           "food": 230,
           "materiel": 230,
           "funds": 360,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 480000
       }
@@ -6298,13 +8590,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 2
+        "academy": 2,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 229,
         "materiel": 230,
         "funds": 360,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -6315,7 +8611,9 @@
           "food": 230,
           "materiel": 230,
           "funds": 360,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 480000
       }
@@ -6332,13 +8630,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 9
+        "academy": 9,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 14000,
         "materiel": 14000,
         "funds": 22000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -6348,7 +8650,9 @@
           "food": 14000,
           "materiel": 14000,
           "funds": 22000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 64800000
       }
@@ -6365,13 +8669,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 9
+        "academy": 9,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 13999,
         "materiel": 14000,
         "funds": 22000,
-        "support": 0
+        "support": 0,
+        "water": 0,
+        "fuel": 0
       },
       "queue": null,
       "expected": {
@@ -6382,9 +8690,485 @@
           "food": 14000,
           "materiel": 14000,
           "funds": 22000,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 64800000
+      }
+    },
+    {
+      "name": "well L1 exact",
+      "building": "well",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 80,
+        "materiel": 60,
+        "funds": 100,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 80,
+          "materiel": 60,
+          "funds": 100,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "well L1 short by one",
+      "building": "well",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 79,
+        "materiel": 60,
+        "funds": 100,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "insufficient",
+        "toLevel": 2,
+        "cost": {
+          "food": 80,
+          "materiel": 60,
+          "funds": 100,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "well L2 exact",
+      "building": "well",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 2,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 170,
+        "materiel": 130,
+        "funds": 210,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 3,
+        "cost": {
+          "food": 170,
+          "materiel": 130,
+          "funds": 210,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 120000
+      }
+    },
+    {
+      "name": "well L2 short by one",
+      "building": "well",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 2,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 169,
+        "materiel": 130,
+        "funds": 210,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "insufficient",
+        "toLevel": 3,
+        "cost": {
+          "food": 170,
+          "materiel": 130,
+          "funds": 210,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 120000
+      }
+    },
+    {
+      "name": "well L9 exact",
+      "building": "well",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 9,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 10800,
+        "materiel": 8700,
+        "funds": 12600,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 10,
+        "cost": {
+          "food": 10800,
+          "materiel": 8700,
+          "funds": 12600,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 57600000
+      }
+    },
+    {
+      "name": "well L9 short by one",
+      "building": "well",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 9,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 10799,
+        "materiel": 8700,
+        "funds": 12600,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "insufficient",
+        "toLevel": 10,
+        "cost": {
+          "food": 10800,
+          "materiel": 8700,
+          "funds": 12600,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 57600000
+      }
+    },
+    {
+      "name": "oil_depot L1 exact",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 90,
+        "materiel": 80,
+        "funds": 110,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 90,
+          "materiel": 80,
+          "funds": 110,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "oil_depot L1 short by one",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 89,
+        "materiel": 80,
+        "funds": 110,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "insufficient",
+        "toLevel": 2,
+        "cost": {
+          "food": 90,
+          "materiel": 80,
+          "funds": 110,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "oil_depot L2 exact",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 2
+      },
+      "resources": {
+        "food": 190,
+        "materiel": 170,
+        "funds": 230,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 3,
+        "cost": {
+          "food": 190,
+          "materiel": 170,
+          "funds": 230,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 120000
+      }
+    },
+    {
+      "name": "oil_depot L2 short by one",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 2
+      },
+      "resources": {
+        "food": 189,
+        "materiel": 170,
+        "funds": 230,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "insufficient",
+        "toLevel": 3,
+        "cost": {
+          "food": 190,
+          "materiel": 170,
+          "funds": 230,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 120000
+      }
+    },
+    {
+      "name": "oil_depot L9 exact",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 9
+      },
+      "resources": {
+        "food": 12000,
+        "materiel": 10800,
+        "funds": 14500,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 10,
+        "cost": {
+          "food": 12000,
+          "materiel": 10800,
+          "funds": 14500,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 57600000
+      }
+    },
+    {
+      "name": "oil_depot L9 short by one",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 9
+      },
+      "resources": {
+        "food": 11999,
+        "materiel": 10800,
+        "funds": 14500,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "queue": null,
+      "expected": {
+        "ok": false,
+        "reason": "insufficient",
+        "toLevel": 10,
+        "cost": {
+          "food": 12000,
+          "materiel": 10800,
+          "funds": 14500,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 57600000
       }
     },
     {
@@ -6399,13 +9183,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": {
         "building": "farm",
@@ -6421,7 +9209,9 @@
           "food": 200,
           "materiel": 200,
           "funds": 300,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 60000
       }
@@ -6438,13 +9228,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": {
         "building": "armory",
@@ -6460,7 +9254,9 @@
           "food": 60,
           "materiel": 40,
           "funds": 80,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -6477,13 +9273,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": {
         "building": "farm",
@@ -6499,7 +9299,9 @@
           "food": 70,
           "materiel": 30,
           "funds": 90,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -6516,13 +9318,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": {
         "building": "farm",
@@ -6538,7 +9344,9 @@
           "food": 70,
           "materiel": 60,
           "funds": 40,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 30000
       }
@@ -6555,13 +9363,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": {
         "building": "farm",
@@ -6577,7 +9389,9 @@
           "food": 80,
           "materiel": 80,
           "funds": 60,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 60000
       }
@@ -6594,13 +9408,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": {
         "building": "farm",
@@ -6616,7 +9434,9 @@
           "food": 100,
           "materiel": 60,
           "funds": 150,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -6633,13 +9453,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": {
         "building": "farm",
@@ -6655,7 +9479,9 @@
           "food": 60,
           "materiel": 120,
           "funds": 80,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -6672,13 +9498,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": {
         "building": "farm",
@@ -6694,7 +9524,9 @@
           "food": 120,
           "materiel": 50,
           "funds": 100,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 90000
       }
@@ -6711,13 +9543,17 @@
         "hero_hall": 1,
         "watchtower": 1,
         "infirmary": 1,
-        "academy": 1
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
       },
       "resources": {
         "food": 1000000,
         "materiel": 1000000,
         "funds": 1000000,
-        "support": 1000000
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
       },
       "queue": {
         "building": "farm",
@@ -6733,9 +9569,101 @@
           "food": 100,
           "materiel": 100,
           "funds": 160,
-          "support": 0
+          "support": 0,
+          "water": 0,
+          "fuel": 0
         },
         "durationMs": 120000
+      }
+    },
+    {
+      "name": "well while the queue is busy",
+      "building": "well",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "expected": {
+        "ok": false,
+        "reason": "queue_busy",
+        "toLevel": 2,
+        "cost": {
+          "food": 80,
+          "materiel": 60,
+          "funds": 100,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "oil_depot while the queue is busy",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "expected": {
+        "ok": false,
+        "reason": "queue_busy",
+        "toLevel": 2,
+        "cost": {
+          "food": 90,
+          "materiel": 80,
+          "funds": 110,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
       }
     }
   ]

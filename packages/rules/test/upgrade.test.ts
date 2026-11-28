@@ -29,14 +29,14 @@ test("startUpgrade: HQ gate, cost, queue, affordability, max level, clock behind
   {
     const e = ex("deducts the cost and queues the job");
     const s = started(startUpgrade(base(), "farm", T0, NO_WORLD));
-    e(s.resources, "resources").toEqual({ food: 440, materiel: 460, funds: 420, support: 0 });
+    e(s.resources, "resources").toEqual({ food: 440, materiel: 460, funds: 420, support: 0, water: 0, fuel: 0 });
     e(s.queue, "queue").toEqual({ building: "farm", toLevel: 2, startedAt: T0, endsAt: T0 + 30 * SEC });
     e(s.levels.farm, "level unchanged").toBe(1);
   }
 
   {
     const e = ex("settles production before checking affordability");
-    const poor = base({ resources: { food: 0, materiel: 0, funds: 0, support: 0 } });
+    const poor = base({ resources: { food: 0, materiel: 0, funds: 0, support: 0, water: 0, fuel: 0 } });
     e(startUpgrade(poor, "farm", T0, NO_WORLD), "at T0").toMatchObject({ ok: false, reason: "insufficient" });
     // After 1h: food 120, materiel 100, funds 110, enough for farm L2 (60/40/80).
     e(startUpgrade(poor, "farm", T0 + HOUR, NO_WORLD).ok, "after 1h").toBe(true);
@@ -67,13 +67,13 @@ test("startUpgrade: HQ gate, cost, queue, affordability, max level, clock behind
   }
 
   {
-    const s = base({ levels: { hq: MAX_BUILDING_LEVEL, farm: 1, armory: 1, treasury: 1, barracks: 1, hero_hall: 1, watchtower: 1, infirmary: 1, academy: 1 } });
+    const s = base({ levels: { hq: MAX_BUILDING_LEVEL, farm: 1, armory: 1, treasury: 1, barracks: 1, hero_hall: 1, watchtower: 1, infirmary: 1, academy: 1, well: 1, oil_depot: 1 } });
     ex("rejects at max level")(startUpgrade(s, "hq", T0, NO_WORLD)).toMatchObject({ ok: false, reason: "max_level" });
   }
 
   {
     const e = ex("a blocked upgrade leaves resources untouched");
-    const poor = base({ resources: { food: 10, materiel: 10, funds: 10, support: 0 } });
+    const poor = base({ resources: { food: 10, materiel: 10, funds: 10, support: 0, water: 0, fuel: 0 } });
     const r = startUpgrade(poor, "farm", T0, NO_WORLD);
     e(r.ok, "blocked").toBe(false);
     e(r.state.resources, "resources").toEqual(poor.resources);

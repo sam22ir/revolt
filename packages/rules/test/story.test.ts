@@ -121,7 +121,7 @@ describe("claiming chapters", () => {
 
   test("rewards fill storage only up to the cap and never lower an amount already above it", () => {
     const cap = storageCap(2);
-    const nearFull = { ...withReady(0), resources: { food: cap.food - 10, materiel: cap.materiel + 500, funds: 0, support: 0 } };
+    const nearFull = { ...withReady(0), resources: { food: cap.food - 10, materiel: cap.materiel + 500, funds: 0, support: 0, water: 0, fuel: 0 } };
     const r = claimChapter(nearFull, nearFull.lastUpdated, NO_WORLD);
     if (!r.ok) throw new Error(r.reason);
     expect(r.state.resources.food).toBe(cap.food);

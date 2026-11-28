@@ -44,7 +44,7 @@ test("training: cost, queues, bad counts, batch size, affordability, quote", () 
 
   {
     const e = ex("refuses what the base cannot pay for, after settling production");
-    const poor = base({ resources: { food: 0, materiel: 0, funds: 0, support: 0 } });
+    const poor = base({ resources: { food: 0, materiel: 0, funds: 0, support: 0, water: 0, fuel: 0 } });
     e(startTraining(poor, "infantry", 5, T0, NO_WORLD), "at T0").toMatchObject({ ok: false, reason: "insufficient" });
     // One hour of level-1 production covers 5 infantry (100 food, 50 materiel, 25 funds).
     e(startTraining(poor, "infantry", 5, T0 + HOUR, NO_WORLD).ok, "after 1h").toBe(true);
@@ -53,7 +53,7 @@ test("training: cost, queues, bad counts, batch size, affordability, quote", () 
   {
     const c = TROOPS.infantry.cost;
     ex("the quote scales with the count")(trainingQuote("infantry", 3)).toEqual({
-      cost: { food: 3 * c.food, materiel: 3 * c.materiel, funds: 3 * c.funds, support: 3 * c.support },
+      cost: { food: 3 * c.food, materiel: 3 * c.materiel, funds: 3 * c.funds, support: 3 * c.support, water: 3 * c.water, fuel: 3 * c.fuel },
       durationMs: 3 * TROOPS.infantry.trainSecPerUnit * SEC,
     });
   }

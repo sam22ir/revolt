@@ -132,7 +132,7 @@ export const buildGodotBalance = (): unknown => ({
 const HOUR_MS = 3_600_000;
 const t0 = 1_700_000_000_000;
 
-const res = (food: number, materiel: number, funds: number, support: number): Resources => ({ food, materiel, funds, support });
+const res = (food: number, materiel: number, funds: number, support: number): Resources => ({ food, materiel, funds, support, water: 0, fuel: 0 });
 
 const levels = (hq: number, farm: number, armory: number, treasury: number): Record<BuildingId, number> => ({
   ...START_LEVELS,
@@ -232,7 +232,7 @@ interface UpgradeCase {
   readonly queue: BaseState["queue"];
 }
 
-const resourcesOf = (v: number): Resources => ({ food: v, materiel: v, funds: v, support: v });
+const resourcesOf = (v: number): Resources => ({ food: v, materiel: v, funds: v, support: v, water: v, fuel: v });
 
 /** Upgrade checks over every building, level, HQ level and wallet that matters: the GDScript display check must match `checkUpgrade`. */
 const upgradeCases = (): UpgradeCase[] => {
@@ -281,7 +281,7 @@ export const buildGodotUpgradeFixtures = (): unknown => ({
  */
 export const buildGodotHealFixtures = (): unknown => {
   const t = (infantry: number) => ({ ...ZERO_TROOPS, infantry });
-  const r = (food: number, materiel: number, funds: number) => ({ food, materiel, funds, support: 0 });
+  const r = (food: number, materiel: number, funds: number) => ({ food, materiel, funds, support: 0, water: 0, fuel: 0 });
   const inputs = [
     { name: "nobody wounded", infirmary: 1, wounded: t(0), resources: r(500, 500, 500), busy: false },
     { name: "a few, plenty of resources", infirmary: 1, wounded: t(8), resources: r(5000, 5000, 5000), busy: false },

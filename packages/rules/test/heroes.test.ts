@@ -177,7 +177,7 @@ describe("recruitHero", () => {
   });
 
   test("is refused when the draw cost cannot be paid", () => {
-    const s = base({ resources: { food: 0, materiel: 0, funds: HERO_DRAW_COST.funds - 1, support: 0 }, levels: { ...base().levels, hero_hall: HERO_DRAW_MIN_HALL } });
+    const s = base({ resources: { food: 0, materiel: 0, funds: HERO_DRAW_COST.funds - 1, support: 0, water: 0, fuel: 0 }, levels: { ...base().levels, hero_hall: HERO_DRAW_MIN_HALL } });
     expect(recruitHero(s, T0, constant(0), NO_WORLD)).toMatchObject({ ok: false, reason: "insufficient" });
   });
 

@@ -16,6 +16,9 @@ const MODERN_DIR := "res://art/icons_modern/"
 const MODERN := {"food": "wheat", "materiel": "crates", "support": "population", "heroes": "heroes", "map": "map", "hammer": "build",
 	"builders": "build", "train": "army", "bag": "bag", "troop_tank": "army", "troop_sniper": "heroes", "water": "water", "fuel": "fuel"}
 
+## Icons that exist only in the modern set (no camp icon to fall back on).
+const MODERN_ONLY: Array[String] = ["bag", "water", "fuel"]
+
 static var _cache := {}
 
 var icon_name := ""
@@ -47,6 +50,8 @@ static func load_texture(name_id: String) -> Texture2D:
 
 ## The file an icon is drawn from: the modern one while the HUD wears the modern kit (HudTheme.use_era), else the camp's.
 static func path_of(name_id: String) -> String:
+	if MODERN_ONLY.has(name_id):
+		return MODERN_DIR + String(MODERN[name_id]) + ".webp"
 	if HudTheme.KIT == HudTheme.KIT_MODERN and MODERN.has(name_id):
 		return MODERN_DIR + String(MODERN[name_id]) + ".webp"
 	if name_id.begins_with("troop_") and not NAMES.has(name_id):

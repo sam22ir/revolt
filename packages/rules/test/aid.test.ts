@@ -97,7 +97,7 @@ describe("checking an aid march", () => {
 
   test("deliveries ask more as trust grows; labor stays a while", () => {
     expect(aidPlan("food", 2).cost.food).toBeGreaterThan(aidPlan("food", 0).cost.food);
-    expect(aidPlan("labor", 0)).toEqual({ cost: { food: 0, materiel: 0, funds: 0, support: 0 }, stayMs: LABOR_MS });
+    expect(aidPlan("labor", 0)).toEqual({ cost: { food: 0, materiel: 0, funds: 0, support: 0, water: 0, fuel: 0 }, stayMs: LABOR_MS });
   });
 });
 

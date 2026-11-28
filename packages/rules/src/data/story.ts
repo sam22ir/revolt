@@ -38,7 +38,7 @@ export interface StoryChapter {
   readonly reviewed: boolean;
 }
 
-const r = (food: number, materiel: number, funds: number, support: number): Resources => ({ food, materiel, funds, support });
+const r = (food: number, materiel: number, funds: number, support: number): Resources => ({ food, materiel, funds, support, water: 0, fuel: 0 });
 
 // Placeholder balance for M5. Chapter 1 can be finished from the starting resources, and its reward pays for the first
 // recruit draw (funds), so a new player needs no other source.

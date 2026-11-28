@@ -41,7 +41,7 @@ describe("studying at the academy", () => {
     expect(checkStudy(s, "high_passes")).toBe("not_taught");
     expect(checkStudy(s, "night_marches")).toBe("academy_level");
     expect(checkStudy({ ...s, levels: { ...s.levels, academy: ACADEMY_LEVEL_FOR[2] } }, "night_marches")).toBeNull();
-    expect(checkStudy({ ...s, resources: { food: 0, materiel: 0, funds: 0, support: 0 } }, "hidden_paths")).toBe("insufficient");
+    expect(checkStudy({ ...s, resources: { food: 0, materiel: 0, funds: 0, support: 0, water: 0, fuel: 0 } }, "hidden_paths")).toBe("insufficient");
     expect(checkStudy(knowing(s, "hidden_paths"), "hidden_paths")).toBe("already_studied");
     const r = startStudy(s, "hidden_paths", T0, NO_WORLD);
     if (!r.ok) throw new Error(r.reason);

@@ -12,6 +12,8 @@ const COLOURS := {
 	"materiel": Color("7c9aa8"),
 	"funds": Color("d39a3a"),
 	"support": Color("c8664a"),
+	"water": Color("4f9bd6"),
+	"fuel": Color("d2742e"),
 }
 const NEAR := Color("e08a30")
 const FULL := Color("f0c060")

@@ -18,6 +18,6 @@ export const ERA_TROOPS: Readonly<Record<EraId, readonly TroopId[]>> = {
 
 /** Buildings each era has. The modern era renames and extends them later (era plan: what turns into what). */
 export const ERA_BUILDINGS: Readonly<Record<EraId, readonly BuildingId[]>> = {
-  liberation: BUILDING_IDS,
+  liberation: BUILDING_IDS.filter((id) => id !== "well" && id !== "oil_depot"),
   modern: BUILDING_IDS,
 };

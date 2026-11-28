@@ -4,6 +4,7 @@ import {
   backgroundOfServer,
   canPerform,
   claimChapter,
+  ERA_BUILDINGS,
   eraTimeline,
   eraTrainsTroop,
   HERO_IDS,
@@ -156,16 +157,19 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
   const { account } = await authenticate(ctx);
   const intent = parseIntent(await readJson(ctx.req));
   switch (intent.type) {
-    case "upgrade":
+    case "upgrade": {
+      // A building of the modern era (the well, the oil depot) is refused until the server has made the jump.
+      const era = eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now).era;
       return changeBase(
         ctx,
         account,
-        (s, w) => startUpgrade(s, intent.building, ctx.now, w),
+        (s, w) => (ERA_BUILDINGS[era].includes(intent.building) ? startUpgrade(s, intent.building, ctx.now, w) : { ok: false, reason: "not_in_era", state: advance(s, ctx.now, w) }),
         (next) => {
           const job = next.queue;
           return [job === null ? null : missionTick(backgroundOfServer(account.server), ctx.now, "upgrades_started", `upgrade:${job.building}:${job.toLevel}:${job.startedAt}`, 1)];
         },
       );
+    }
     case "train": {
       // The era is the server's, not the base's: a modern type is refused until the server has made the jump.
       const era = eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now).era;

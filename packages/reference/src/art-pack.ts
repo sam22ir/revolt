@@ -74,6 +74,9 @@ export const algeriaPack: ArtPack = {
     materiel: "ui/resource_materiel",
     funds: "ui/resource_funds",
     support: "ui/resource_support",
+    // The legacy client has no modern resources; it shows the materiel medallion if it ever meets one.
+    water: "ui/resource_materiel",
+    fuel: "ui/resource_materiel",
   },
   troops: {
     infantry: "units/troop_infantry",

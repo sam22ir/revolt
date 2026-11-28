@@ -19,7 +19,7 @@ func test_there_is_a_chip_per_resource_in_order() -> void:
 
 func test_each_chip_uses_its_own_cap() -> void:
 	var caps := _caps(3)
-	var chips := HudModel.chips({"food": 100.0, "materiel": 100.0, "funds": 100.0, "support": 100.0}, 3)
+	var chips := HudModel.chips({"food": 100.0, "materiel": 100.0, "funds": 100.0, "support": 100.0, "water": 100.0, "fuel": 100.0}, 3)
 	for id: String in caps:
 		assert_eq(_chip(chips, id)["cap"], float(caps[id]), id)
 		assert_almost_eq(float(_chip(chips, id)["fraction"]), 100.0 / float(caps[id]), 1e-9, id)

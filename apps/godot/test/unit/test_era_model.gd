@@ -64,3 +64,11 @@ func test_the_enemy_is_the_ash_legion_in_the_modern_era() -> void:
 	Loc.era_id = "modern"
 	assert_string_contains(Loc.t("npc.patrol.name"), "Ash Legion")
 	assert_string_contains(Loc.t("npc.outpost.desc"), "Iron Crown")
+
+func test_water_and_fuel_show_only_in_the_modern_era() -> void:
+	for id in ["food", "materiel", "funds", "support"]:
+		assert_true(HudTop.shown_in_era(id, "liberation"))
+	assert_false(HudTop.shown_in_era("water", "liberation"))
+	assert_false(HudTop.shown_in_era("fuel", ""))
+	assert_true(HudTop.shown_in_era("water", "modern"))
+	assert_true(HudTop.shown_in_era("fuel", "modern"))

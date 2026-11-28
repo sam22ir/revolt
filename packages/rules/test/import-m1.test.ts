@@ -20,15 +20,15 @@ test("importM1Save: keeps plausible saves, rejects malformed, clamps forged leve
 
   {
     const e = ex("forged levels are capped, and producers never exceed the HQ");
-    const forged: BaseState = { ...base(), levels: { hq: 10, farm: 10, armory: 2, treasury: 1, barracks: 1, hero_hall: 1, watchtower: 1, infirmary: 1, academy: 1 } };
-    e(importM1Save(forged, NOW).levels, "capped").toEqual({ hq: M1_IMPORT_MAX_LEVEL, farm: M1_IMPORT_MAX_LEVEL, armory: 2, treasury: 1, barracks: 1, hero_hall: 1, watchtower: 1, infirmary: 1, academy: 1 });
-    const lopsided: BaseState = { ...base(), levels: { hq: 1, farm: 3, armory: 1, treasury: 1, barracks: 1, hero_hall: 1, watchtower: 1, infirmary: 1, academy: 1 } };
+    const forged: BaseState = { ...base(), levels: { hq: 10, farm: 10, armory: 2, treasury: 1, barracks: 1, hero_hall: 1, watchtower: 1, infirmary: 1, academy: 1, well: 1, oil_depot: 1 } };
+    e(importM1Save(forged, NOW).levels, "capped").toEqual({ hq: M1_IMPORT_MAX_LEVEL, farm: M1_IMPORT_MAX_LEVEL, armory: 2, treasury: 1, barracks: 1, hero_hall: 1, watchtower: 1, infirmary: 1, academy: 1, well: 1, oil_depot: 1 });
+    const lopsided: BaseState = { ...base(), levels: { hq: 1, farm: 3, armory: 1, treasury: 1, barracks: 1, hero_hall: 1, watchtower: 1, infirmary: 1, academy: 1, well: 1, oil_depot: 1 } };
     e(importM1Save(lopsided, NOW).levels.farm, "producer above HQ").toBe(1);
   }
 
   {
-    const forged: BaseState = { ...base(), resources: { food: 1e12, materiel: 1e12, funds: 1e12, support: 1e12 } };
-    ex("forged resources are clamped to the storage cap")(importM1Save(forged, NOW).resources).toEqual(storageCap(2));
+    const forged: BaseState = { ...base(), resources: { food: 1e12, materiel: 1e12, funds: 1e12, support: 1e12, water: 0, fuel: 0 } };
+    ex("forged resources are clamped to the storage cap")(importM1Save(forged, NOW).resources).toEqual({ ...storageCap(2), water: 0, fuel: 0 });
   }
 
   ex("a save from the future is pulled back to now (clock went backwards)")(

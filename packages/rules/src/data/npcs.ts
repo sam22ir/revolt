@@ -19,7 +19,7 @@ export interface NpcLevelDef {
 }
 
 const t = (infantry: number): Troops => ({ ...ZERO_TROOPS, infantry });
-const r = (food: number, materiel: number, funds: number): Resources => ({ food, materiel, funds, support: 0 });
+const r = (food: number, materiel: number, funds: number): Resources => ({ food, materiel, funds, support: 0, water: 0, fuel: 0 });
 
 // Placeholder balance for M3. Row `i` is level `i + 1`.
 export const NPC_LEVELS: readonly NpcLevelDef[] = [
