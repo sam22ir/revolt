@@ -92,6 +92,11 @@ Same structure per era, a different kit (`art/kit_modern/`, gold frames, nine-sl
   First style board (not approved yet): `apps/godot/tools/blender/modern_units.py` renders infantry, sniper, tank,
   both trucks and the tank factory at levels 1/5/10 (`docs/design/concepts/modern-style-board.jpg`), and any unit in
   8 directions (`modern-tank-8-directions.jpg`).
+- Paint-over (tried 2026-11-28 on the main building, works): `modern_buildings.py` renders the shape at the game's angle;
+  Samir repaints it in Google Flow (Nano Banana) at **1:1** with a prompt that forbids cropping, stretching and new parts;
+  `paintover_cut.py` checks the outline (`--overlay`) and cuts the painting out with a `NOSHADOW=1` mask of the same
+  render, keeping Blender's shadow. The first one matched the outline almost exactly (`modern-hq-painted*.jpg`).
+  A 9:16 output stretches the building and cannot be used.
 
 ## Work order
 

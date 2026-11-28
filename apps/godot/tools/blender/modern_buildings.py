@@ -77,6 +77,8 @@ def reset():
     sun.data.color = (1.0, 0.88, 0.70)
     sun.rotation_euler = (math.radians(52), 0, math.radians(-75))
     sc.collection.objects.link(sun)
+    if os.environ.get("NOSHADOW"):  # a mask of the building alone, to cut a repainted picture out
+        return sc
     bpy.ops.mesh.primitive_plane_add(size=FRAME * 3)
     bpy.context.active_object.is_shadow_catcher = True
     return sc
