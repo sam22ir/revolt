@@ -129,7 +129,7 @@ About 80 MB download and ~10 s of tests per run; `pnpm godot:test` imports first
 
 ## Shared data
 
-- `pnpm godot:export` (`scripts/export-godot.mjs`) writes `apps/godot/data/balance.json`, `display-fixtures.json` and `apps/godot/locale/{en,ar,fr}.po`. Builders: `packages/rules/src/export/godot-data.ts` and `apps/client/src/i18n/export-po.ts` (the latter moves when the locales leave `apps/client`).
+- `pnpm godot:export` (`scripts/export-godot.mjs`) writes `apps/godot/data/balance.json`, `display-fixtures.json` and `apps/godot/locale/{en,ar,fr}.po`. Builders: `packages/rules/src/export/godot-data.ts` and `packages/locales/src/export-po.ts`.
 - Vitest (`godot-export.test.ts`, `godot-locale.test.ts`) fails when a committed file is stale, so the existing CI check covers it. Run Godot tests with `pnpm godot:test` (headless GUT).
 - i18n: done for slice 0. `msgid` is the dotted key, `{{x}}` becomes `{x}`, `background.<id>.<key>` overrides work through `Loc.t(key, vars, background)`. GUT tests check identical key sets in all three languages, no empty strings, and that every `Loc.t("key")` in scripts exists (rule 5).
 

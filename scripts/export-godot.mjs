@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compactJson } from "../packages/rules/src/export/compact-json.ts";
 import { buildGodotBalance, buildGodotDisplayFixtures, buildGodotHealFixtures, buildGodotMapFixtures, buildGodotUpgradeFixtures } from "../packages/rules/src/export/godot-data.ts";
-import { buildPo, PO_LANGUAGES } from "../apps/client/src/i18n/export-po.ts";
+import { buildPo, PO_LANGUAGES } from "../packages/locales/src/export-po.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const godot = join(root, "apps", "godot");

@@ -178,6 +178,9 @@ importers:
 
   apps/client:
     dependencies:
+      '@revolt/locales':
+        specifier: workspace:*
+        version: link:../../packages/locales
       '@revolt/rules':
         specifier: workspace:*
         version: link:../../packages/rules
@@ -216,6 +219,16 @@ importers:
       wrangler:
         specifier: 4.151.1
         version: 4.151.1(@cloudflare/workers-types@5.20261013.1)(@types/node@24.19.2)
+
+  packages/locales:
+    dependencies:
+      '@revolt/rules':
+        specifier: workspace:*
+        version: link:../rules
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.2
+        version: 24.19.2
 
   packages/rules:
     devDependencies:

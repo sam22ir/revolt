@@ -12,13 +12,13 @@ import {
 import i18next from "i18next";
 import { afterEach, beforeAll, describe, expect, test } from "vitest";
 import { t } from "../src/i18n/i18n.ts";
-import { bgKey, bgKeys } from "../src/i18n/bg-keys.ts";
+import { bgKey, bgKeys } from "@revolt/locales";
 
 /** Translates for an explicit background rather than the active one. */
 const tBg = (background: BackgroundId, key: string): string => i18next.t(bgKeys(background, key));
-import { ar } from "../src/i18n/locales/ar.ts";
-import { en } from "../src/i18n/locales/en.ts";
-import { fr } from "../src/i18n/locales/fr.ts";
+import { ar } from "@revolt/locales";
+import { en } from "@revolt/locales";
+import { fr } from "@revolt/locales";
 import { artKeyFor, BACKGROUND_ART } from "../src/art/art.ts";
 import { ApiError, type AccountView, type Api, type HeroReply, type SessionSnapshot, type StoryReply } from "../src/net/api.ts";
 import { SESSION_KEY } from "../src/net/session.ts";
