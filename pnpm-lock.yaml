@@ -169,6 +169,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: 5.0.5
         version: 5.0.5(vitest@5.0.5)
+      sharp:
+        specifier: 0.35.5
+        version: 0.35.5(@types/node@24.19.2)
       typescript:
         specifier: 7.0.2
         version: 7.0.2
@@ -178,6 +181,12 @@ importers:
 
   apps/client:
     dependencies:
+      '@revolt/locales':
+        specifier: workspace:*
+        version: link:../../packages/locales
+      '@revolt/reference':
+        specifier: workspace:*
+        version: link:../../packages/reference
       '@revolt/rules':
         specifier: workspace:*
         version: link:../../packages/rules
@@ -188,9 +197,6 @@ importers:
         specifier: 4.2.1
         version: 4.2.1
     devDependencies:
-      sharp:
-        specifier: 0.35.5
-        version: 0.35.5(@types/node@24.19.2)
       vite:
         specifier: 8.3.4
         version: 8.3.4(@types/node@24.19.2)(esbuild@0.28.2)
@@ -216,6 +222,29 @@ importers:
       wrangler:
         specifier: 4.151.1
         version: 4.151.1(@cloudflare/workers-types@5.20261013.1)(@types/node@24.19.2)
+
+  packages/locales:
+    dependencies:
+      '@revolt/rules':
+        specifier: workspace:*
+        version: link:../rules
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.2
+        version: 24.19.2
+
+  packages/reference:
+    dependencies:
+      '@revolt/locales':
+        specifier: workspace:*
+        version: link:../locales
+      '@revolt/rules':
+        specifier: workspace:*
+        version: link:../rules
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.2
+        version: 24.19.2
 
   packages/rules:
     devDependencies:

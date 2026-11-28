@@ -1,13 +1,15 @@
-// Turns the cut-out masters in art/raw/<group>/*.png into the phone-sized WebP files the client loads
-// (apps/client/public/art/<group>/<name>.webp) and writes apps/client/src/art/manifest.json with each
-// sprite's size and measured ground anchors. Run: pnpm art:process. Outputs are committed.
+// Turns the cut-out masters in art/raw/<group>/*.png into phone-sized WebP files and writes apps/godot/art/manifest.json with
+// each sprite's size and measured ground anchors. The sprites Godot draws (GODOT_KEYS) go to apps/godot/art/<group>/<name>.webp;
+// while the legacy Phaser client exists, every sprite also goes to apps/client/public/art/. Run: pnpm art:process, then
+// pnpm godot:export (it writes art/buildings-manifest.json from the manifest). Outputs are committed.
+import { existsSync } from "node:fs";
 import { mkdir, readdir, writeFile, rm } from "node:fs/promises";
 import { dirname, join, parse } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const require = createRequire(join(root, "apps/client/package.json"));
+const require = createRequire(join(root, "package.json"));
 const sharp = require("sharp");
 
 /** Output width in px per group (and per-file overrides). Heights follow the aspect ratio. */
@@ -46,7 +48,11 @@ const OVERRIDES = {
   "map/camp": 320,
 };
 const SRC = join(root, "art/raw");
-const OUT = join(root, "apps/client/public/art");
+const GODOT = join(root, "apps/godot/art");
+/** The legacy Phaser client's copy of every sprite; skipped once apps/client is gone. */
+const PHASER = existsSync(join(root, "apps/client")) ? join(root, "apps/client/public/art") : null;
+/** The sprites the Godot base screen draws. Its map art is its own (apps/godot/art/map, not from art/raw). */
+const GODOT_KEYS = new Set(["hq", "farm", "armory", "treasury", "barracks", "hero_hall", "ground_tile"].map((id) => `buildings/${id}`));
 
 /** Ground anchors from the alpha mask: lowest opaque point, and the left/right extremes of the lower 40%. */
 const anchors = (alpha, w, h) => {
@@ -70,8 +76,10 @@ const anchors = (alpha, w, h) => {
 const manifest = {};
 for (const group of await readdir(SRC)) {
   if (!(group in WIDTHS)) continue;
-  await rm(join(OUT, group), { recursive: true, force: true });
-  await mkdir(join(OUT, group), { recursive: true });
+  if (PHASER !== null) {
+    await rm(join(PHASER, group), { recursive: true, force: true });
+    await mkdir(join(PHASER, group), { recursive: true });
+  }
   for (const file of (await readdir(join(SRC, group))).filter((f) => f.endsWith(".png"))) {
     const name = parse(file).name;
     const key = `${group}/${name}`;
@@ -87,12 +95,16 @@ for (const group of await readdir(SRC)) {
     for (let i = 0; i < alpha.length; i++) alpha[i] = data[i * 4 + 3];
     // Transparent pixels keep the generator's grey; zero them so scaling never bleeds a light halo in.
     for (let i = 0; i < alpha.length; i++) if (alpha[i] === 0) data.fill(0, i * 4, i * 4 + 3);
-    await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
+    const webp = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
       .webp({ quality: 80, alphaQuality: 90, effort: 5 })
-      .toFile(join(OUT, group, `${name}.webp`));
+      .toBuffer();
+    if (PHASER !== null) await writeFile(join(PHASER, group, `${name}.webp`), webp);
+    if (GODOT_KEYS.has(key)) {
+      await mkdir(join(GODOT, group), { recursive: true });
+      await writeFile(join(GODOT, group, `${name}.webp`), webp);
+    }
     manifest[key] = { w: info.width, h: info.height, ...anchors(alpha, info.width, info.height) };
   }
 }
-await mkdir(join(root, "apps/client/src/art"), { recursive: true });
-await writeFile(join(root, "apps/client/src/art/manifest.json"), `${JSON.stringify(manifest, null, 1)}\n`);
+await writeFile(join(GODOT, "manifest.json"), `${JSON.stringify(manifest, null, 1)}\n`);
 console.log(`${Object.keys(manifest).length} sprites`);

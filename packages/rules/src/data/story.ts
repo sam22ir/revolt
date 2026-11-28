@@ -7,7 +7,9 @@ import type { Resources } from "../resources.ts";
  * Story chapters per background (GDD §4.8). EVERY chapter here is placeholder, pending historian review (GDD §6):
  * `reviewed` stays false until a historian signs the text off (see docs/story-review.md). Chapter text lives in i18n
  * as `story.<background>.<chapterId>.title` and `.scene1` … `.scene<scenes>`, each starting with the draft marker.
- * Objectives use only existing mechanics, and the content is neutral scene-setting: no dates, battles or real names.
+ * Objectives use only existing mechanics. Algeria's draft text is set in the Aurès, autumn 1954 to winter 1954–55, and
+ * names only events and institutions, never real people; its claims and sources for the reviewer are in
+ * docs/story-review-algeria.md. Vietnam's is still neutral scene-setting.
  */
 
 export type Objective =
@@ -51,7 +53,7 @@ export const STORY: Readonly<Record<BackgroundId, readonly StoryChapter[]>> = {
     },
     {
       id: "ch2",
-      scenes: 2,
+      scenes: 3,
       objectives: [
         { kind: "hero_recruited", hero: null },
         { kind: "troops_owned", count: 20 },
@@ -61,7 +63,7 @@ export const STORY: Readonly<Record<BackgroundId, readonly StoryChapter[]>> = {
     },
     {
       id: "ch3",
-      scenes: 2,
+      scenes: 3,
       objectives: [
         { kind: "victories", count: 1 },
         { kind: "hero_level", hero: null, level: 2 },

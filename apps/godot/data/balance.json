@@ -1576,7 +1576,7 @@
       },
       {
         "id": "ch2",
-        "scenes": 2,
+        "scenes": 3,
         "objectives": [
           {
             "kind": "hero_recruited",
@@ -1600,7 +1600,7 @@
       },
       {
         "id": "ch3",
-        "scenes": 2,
+        "scenes": 3,
         "objectives": [
           {
             "kind": "victories",

@@ -129,7 +129,9 @@ About 80 MB download and ~10 s of tests per run; `pnpm godot:test` imports first
 
 ## Shared data
 
-- `pnpm godot:export` (`scripts/export-godot.mjs`) writes `apps/godot/data/balance.json`, `display-fixtures.json` and `apps/godot/locale/{en,ar,fr}.po`. Builders: `packages/rules/src/export/godot-data.ts` and `apps/client/src/i18n/export-po.ts` (the latter moves when the locales leave `apps/client`).
+- `pnpm godot:export` (`scripts/export-godot.mjs`) writes `apps/godot/data/balance.json`, `display-fixtures.json` and `apps/godot/locale/{en,ar,fr}.po`. Builders: `packages/rules/src/export/godot-data.ts` and `packages/locales/src/export-po.ts`.
+- The golden fixtures (`base`, `ground`, `training`, `report-time`, `alliance`, `speedup`, `heroes`, `marches`, `rallies`, `march`, `tile`) are written by `packages/reference/test/godot-*.test.ts` (GODOT_EXPORT=1) from `@revolt/reference`: the pure TypeScript logic the Godot ports copy, moved out of `apps/client` (hero view, tile info, map and base layout, ground plan, decals, props, feature shaping, number and time text, troop lists, alliance actions). The Phaser client imports it from there. Older notes below that name `apps/client/src/...` files mean their counterparts in `packages/reference/src/`.
+- Art: `pnpm art:process` and `pnpm art:terrain` write `apps/godot/art/manifest.json`, `terrain-manifest.json`, the base sprites and `terrain/decals.webp` directly (and the Phaser copies while `apps/client` exists); `sharp` is a root dev dependency. Nothing under `apps/client` feeds the Godot export any more.
 - Vitest (`godot-export.test.ts`, `godot-locale.test.ts`) fails when a committed file is stale, so the existing CI check covers it. Run Godot tests with `pnpm godot:test` (headless GUT).
 - i18n: done for slice 0. `msgid` is the dotted key, `{{x}}` becomes `{x}`, `background.<id>.<key>` overrides work through `Loc.t(key, vars, background)`. GUT tests check identical key sets in all three languages, no empty strings, and that every `Loc.t("key")` in scripts exists (rule 5).
 

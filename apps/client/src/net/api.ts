@@ -106,9 +106,8 @@ export interface SearchReply {
   readonly now: number;
 }
 
-/** The routes that act on one member, named by handle. */
-export const MEMBER_ACTIONS = ["kick", "promote", "demote", "transfer"] as const;
-export type MemberAction = (typeof MEMBER_ACTIONS)[number];
+export { MEMBER_ACTIONS, type MemberAction } from "@revolt/reference";
+import type { MemberAction } from "@revolt/reference";
 
 export interface ReportsReply {
   /** Newest first, at most 20. */

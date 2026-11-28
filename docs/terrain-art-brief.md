@@ -51,7 +51,7 @@ Folder: `art/raw/terrain/props/<sheet>-<n>.jpg`.
 
 Send the downloaded Flow project (or just the two folders above). Then, in this order:
 
-1. `scripts/process-terrain.mjs` finds each tile or object on its sheet, removes the grey, crops it, masks ground tiles to the exact diamond with a feathered edge, and writes WebP plus a manifest (`apps/client/src/art/terrain-manifest.json`).
+1. `scripts/process-terrain.mjs` finds each tile or object on its sheet, removes the grey, crops it, masks ground tiles to the exact diamond with a feathered edge, and writes WebP plus a manifest (`apps/godot/art/terrain-manifest.json`).
 2. The world scene picks a ground variant per tile from a hash of its coordinates (so it never changes between visits), joins neighbours by overlapping the feathered edges, and places props by terrain and a second hash. Props draw above the ground and over neighbouring tiles. Forest and mountain props get thicker toward the middle of a region and thinner at its border, so regions read as one forest or one ridge.
 3. Taps still use `screenToTile`; nothing here is interactive.
 4. A few tiles from each terrain go into `docs/art.md`, with the same licensing TODO.

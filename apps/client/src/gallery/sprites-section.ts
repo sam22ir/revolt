@@ -1,4 +1,4 @@
-import manifest from "../art/manifest.json";
+import manifest from "../../../godot/art/manifest.json";
 import { artUrl, spriteInfo } from "../art/art.ts";
 import { artPack } from "../art/pack.ts";
 import { cell, el, section } from "./dom.ts";
