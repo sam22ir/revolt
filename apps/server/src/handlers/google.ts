@@ -25,7 +25,7 @@ const createLinkedAccount = async (ctx: Ctx, who: GoogleIdentity, server: string
       ]);
       return h;
     });
-    return { id, googleSub: who.sub, googleEmail: who.email, server, handle };
+    return { id, googleSub: who.sub, googleEmail: who.email, server, handle, nameChangedAt: null };
   } catch (e) {
     const owner = isUniqueViolation(e) ? await findAccountByGoogleSub(db, who.sub) : null;
     if (owner === null) throw e;

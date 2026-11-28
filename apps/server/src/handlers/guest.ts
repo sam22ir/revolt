@@ -35,6 +35,6 @@ export const createGuest = async (ctx: Ctx): Promise<Response> => {
     return h;
   });
   ctx.deps.analytics.track("guest_created", { background });
-  const account = accountView({ id, googleSub: null, googleEmail: null, server, handle });
+  const account = accountView({ id, googleSub: null, googleEmail: null, server, handle, nameChangedAt: null });
   return json({ token, account, state, now: ctx.now, imported }, 201);
 };

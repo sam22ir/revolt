@@ -1,6 +1,6 @@
 class_name SettingsPage
 extends PageFrame
-## The Settings page: who is playing (avatar, guest tag, level and power, "Link Google" marked as later), the language as three buttons,
+## The Settings page: who is playing (avatar, name, level and power, Change name, "Link Google" marked as later), the language as three buttons,
 ## the sound switches, then help, privacy and the version. It opens from the player chip and the tab bar. Sound has no audio behind it
 ## yet, so the switches only keep their own state; help and privacy are only named until they have somewhere to go.
 
@@ -8,6 +8,8 @@ signal language_selected(lang: String)
 signal sound_toggled(kind: String, on: bool)
 ## The player turned crash reports on or off (Privacy, CrashReporting). Off by default.
 signal crash_reports_toggled(on: bool)
+## The player asked to change their name (main.gd opens the NameDialog).
+signal rename_pressed
 
 const LANGS: Array[String] = ["en", "ar", "fr"]
 const SOUNDS: Array[String] = ["music", "effects"]
@@ -17,6 +19,7 @@ var _guest := UiKit.label("", UiKit.TITLE, HudTheme.TEXT, true)
 var _guest_note := UiKit.label("", UiKit.SMALL, HudTheme.TEXT_SECOND, false, true)
 var _level_chip := UiKit.stat_chip("base", "")
 var _power_chip := UiKit.stat_chip("power", "")
+var _rename := Button.new()
 var _link := Button.new()
 var _titles := {}
 var _version: Label
@@ -29,7 +32,7 @@ var _crash_switch := GameSwitch.new()
 var _crash_on := false
 ## Asked before crash reports turn on: what is sent, and On or Off. A tap outside keeps them off.
 var _crash_dialog := KitDialog.new()
-var _tag := ""
+var _account: Dictionary = {}
 var _level := 0
 var _power := 0
 
@@ -65,13 +68,26 @@ func _account_section() -> Control:
 	column.add_child(UiKit.chips([_level_chip, _power_chip]))
 	row.add_child(column)
 	inner.add_child(row)
+	_rename.focus_mode = Control.FOCUS_NONE
+	HudTheme.dress(_rename, "wood")
+	_rename.pressed.connect(func() -> void: rename_pressed.emit())
+	# Change name and Link Google share a line, so the page still fits a phone without scrolling. Change name keeps its
+	# whole text; Link Google (not available yet) takes the rest and ends in an ellipsis if it must.
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
+	_link.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_link.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_link.clip_text = true
+	for b: Button in [_rename, _link]:
+		b.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY))
+		actions.add_child(b)
 	_link.disabled = true
 	_link.icon = HudIcon.load_texture("link")
 	_link.expand_icon = true
 	_link.add_theme_constant_override("icon_max_width", roundi(HudTheme.px(24)))
 	_link.add_theme_constant_override("h_separation", roundi(HudTheme.px(8)))
 	HudTheme.dress(_link, "blue")
-	inner.add_child(_link)
+	inner.add_child(actions)
 	return inner.get_parent()
 
 func _language_section() -> Control:
@@ -170,9 +186,9 @@ func _line(inner: VBoxContainer, icon_name: String, trailing: Control) -> Label:
 	inner.add_child(row)
 	return text
 
-## Sets the shown guest tag (HudModel.guest_tag of the session token).
-func set_guest_tag(tag: String) -> void:
-	_tag = tag
+## Shows who is playing: the account as the server sent it (Session.account).
+func set_account(account: Dictionary) -> void:
+	_account = account
 	refresh()
 
 ## The player's level and power, as the player chip shows them.
@@ -198,7 +214,12 @@ func refresh() -> void:
 	set_title(Loc.t("settings.title"), Loc.t("settings.back"))
 	for key: String in _titles:
 		(_titles[key] as Label).text = Loc.t(key)
-	_guest.text = Loc.t("settings.guestId", {"id": _tag})
+	var shown := PlayerNameModel.display(_account)
+	_guest.text = shown if _account.get("nameChosen") == true else Loc.t("settings.guestId", {"id": shown})
+	# A name may be Arabic or Latin whatever the interface language.
+	_guest.text_direction = Control.TEXT_DIRECTION_AUTO
+	_rename.text = Loc.t("playerName.change" if _account.get("nameChosen") == true else "playerName.title")
+	_rename.disabled = _account.is_empty()
 	_guest_note.text = Loc.t("settings.guestNote")
 	_set_chips()
 	_link.text = "%s · %s" % [Loc.t("settings.linkGoogle"), Loc.t("settings.later")]
@@ -215,6 +236,9 @@ func refresh() -> void:
 
 func language_button(lang: String) -> Button:
 	return _lang_buttons[lang]
+
+func rename_button() -> Button:
+	return _rename
 
 func link_button() -> Button:
 	return _link

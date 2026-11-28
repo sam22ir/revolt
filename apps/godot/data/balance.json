@@ -1546,6 +1546,11 @@
     "baseMountainClearance": 1,
     "zoneClearance": 2
   },
+  "playerName": {
+    "min": 3,
+    "max": 12,
+    "cooldownMs": 604800000
+  },
   "story": {
     "algeria": [
       {

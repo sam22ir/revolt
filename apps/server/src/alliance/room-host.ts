@@ -4,8 +4,9 @@ import type { ChatRoom } from "./chat-room.ts";
 /** One connected member. The host never sees account ids on the wire: only here, to rate-limit and to find sockets. */
 export interface RoomSocket {
   readonly accountId: string;
-  /** Mutable: the Worker tells the room when a member's rank changes. */
+  /** Mutable: the Worker tells the room when a member is renamed. */
   handle: string;
+  /** Mutable: the Worker tells the room when a member's rank changes. */
   rank: AllianceRank;
   send(data: string): void;
   close(code: number, reason: string): void;
@@ -115,6 +116,15 @@ export class RoomHost {
         s.rank = rank;
         this.ports.persist(s);
       }
+    }
+  }
+
+  /** The Worker renamed a member: their open sockets post under the new name from now on (earlier chat keeps the old one). */
+  renamed(accountId: string, handle: string): void {
+    for (const s of [...this.ports.sockets()]) {
+      if (s.accountId !== accountId) continue;
+      s.handle = handle;
+      this.ports.persist(s);
     }
   }
 

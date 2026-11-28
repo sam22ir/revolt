@@ -251,7 +251,7 @@ test("player handles", async () => {
       const a = await player(s);
       let refused: unknown = null;
       try {
-        await s.env.DB.prepare("INSERT INTO accounts (id, created_at, handle) VALUES ('x', 1, ?)").bind(a.handle).run();
+        await s.env.DB.prepare("INSERT INTO accounts (id, created_at, handle, handle_key) VALUES ('x', 1, ?, ?)").bind(a.handle, a.handle.toLowerCase()).run();
       } catch (e) {
         refused = e;
       }
@@ -279,7 +279,7 @@ test("Google sign-in: linking a guest and verifying ID tokens", async () => {
       const b = await body(res);
       ex(b.switched).toBe(false);
       ex(b.token).toBe(a.token);
-      ex(b.account).toEqual({ background: "algeria", id: a.res.account.id, handle: a.res.account.handle, google: { email: "player@example.com" } });
+      ex(b.account).toEqual({ background: "algeria", id: a.res.account.id, handle: a.res.account.handle, nameChosen: false, nameChangeAt: 0, google: { email: "player@example.com" } });
       ex(b.state.queue.building).toBe("hq");
     },
     "signing in again with the same Google account is a no-op": async (s, ex) => {

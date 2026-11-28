@@ -46,6 +46,8 @@ var _store_screen := StoreScreen.new()
 var _store_button := RoundButton.new("funds", 44.0)
 ## A reward being collected (missions and quests; any reward can use it), and the sheet a tapped resource counter opens.
 var _reward_popup := RewardPopup.new()
+## Choosing the player's name: opened once at start while they still have the random handle, and from Settings.
+var _name_dialog := NameDialog.new()
 var _resource_sheet := ResourceSheet.new()
 ## When missions were last fetched because the base changed (ticks ms), so a burst of state replies fetches once.
 var _missions_fetched_ms := -100000
@@ -109,8 +111,9 @@ func _start() -> void:
 		_show_error()
 		return
 	_session.apply(session["data"])
-	_settings.set_guest_tag(HudModel.guest_tag(_api.token))
-	_top.chip.set_tag(HudModel.guest_tag(_api.token))
+	_show_account()
+	if PlayerNameModel.should_prompt(_session.account):
+		_name_dialog.open("")
 	# The base needs only the state, so it is ready (and the default screen) before the heavy map build.
 	_base.build()
 	_debug_time("base ready", started_ms)
@@ -706,6 +709,13 @@ func _build_hud() -> void:
 		if item["kind"] == "resource" and _top.cells.has(item["id"]):
 			_top.cells[item["id"]].pulse()
 	_missions_screen.claim_requested.connect(_offer_mission_reward)
+	# Above the reward popup too: it holds the keyboard while it is open.
+	_name_dialog.theme = theme
+	_hud_root.add_child(_name_dialog)
+	_name_dialog.submitted.connect(_on_name_submitted)
+	_settings.rename_pressed.connect(func() -> void:
+		_name_dialog.open(_session.account.get("handle", "") if _session.account.get("nameChosen") == true else ""))
+	_session.account_changed.connect(_show_account)
 
 	_top.resized.connect(_refit)
 	get_viewport().size_changed.connect(_refit)
@@ -791,8 +801,23 @@ func _place_marches_list() -> void:
 	var gap := TOAST_GAP + (_toast.get_combined_minimum_size().y + TOAST_GAP if _toast.visible else 0.0)
 	_marches_list.offset_top = _top_box.get_global_rect().end.y + gap
 
+## The player's name in the top bar and in Settings (PlayerNameModel.display).
+func _show_account() -> void:
+	_top.chip.set_tag(PlayerNameModel.display(_session.account))
+	_settings.set_account(_session.account)
+
+func _on_name_submitted(player_name: String) -> void:
+	_name_dialog.set_busy(true)
+	var r := await _session.rename(player_name)
+	_name_dialog.set_busy(false)
+	if r["ok"]:
+		_name_dialog.close()
+	elif r["reason"] != "busy":
+		_name_dialog.show_error(PlayerNameModel.error_text(r["reason"], r["nameChangeAt"], _session.clock.now_ms(_session.ticks.call())))
+
 func _apply_language(lang: String) -> void:
 	TranslationServer.set_locale(lang)
+	_name_dialog.refresh()
 	_offline_badge.refresh()
 	_bottom.refresh_language()
 	_bottom.set_screen(_screen)

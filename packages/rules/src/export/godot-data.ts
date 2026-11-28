@@ -5,6 +5,7 @@
  */
 import { accrue, productionPerHour, storageCap } from "../production.ts";
 import { LIBERATION_BONUS_CAP, LIBERATION_BONUS_PER_REGION } from "../data/liberation.ts";
+import { NAME_CHANGE_COOLDOWN_MS, PLAYER_NAME_MAX, PLAYER_NAME_MIN } from "../data/player-name.ts";
 import { liberatedCount, productionMultiplier, type Liberation, type World } from "../liberation.ts";
 import type { BaseState } from "../base-state.ts";
 import { createBaseState } from "../base-state.ts";
@@ -106,6 +107,7 @@ export const buildGodotBalance = (): unknown => ({
     baseMountainClearance: BASE_MOUNTAIN_CLEARANCE,
     zoneClearance: ZONE_CLEARANCE,
   },
+  playerName: { min: PLAYER_NAME_MIN, max: PLAYER_NAME_MAX, cooldownMs: NAME_CHANGE_COOLDOWN_MS },
   story: STORY,
   events: EVENTS,
   passTierCount: PASS_TIER_COUNT,

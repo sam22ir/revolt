@@ -26,9 +26,12 @@ const HQ_OTHER := Color("6a55a8")
 const SELECTION_COLOR := Color(1.0, 0.97, 0.78)
 const TEXT_SUPERSAMPLE := 4
 const BADGE_FONT := 16
+const BADGE_TYPEFACE := preload("res://fonts/IBMPlexSansArabic-Regular.ttf")
 const BADGE_HEIGHT := 26.0
 const BADGE_MIN_WIDTH := 44.0
-const NAME_PATTERN := "^[ -~]{1,12}$"
+## Player names are checked by the server (validatePlayerName: Latin or Arabic letters, digits, a few joiners, up to 12); the
+## map only refuses control characters and anything longer than a badge holds.
+const NAME_PATTERN := "^[^\\x00-\\x1f\\x7f]{1,12}$"
 const TAG_PATTERN := "^[A-Z0-9]{2,4}$"
 
 enum Mode { SEAMS, OBJECTS }
@@ -90,7 +93,8 @@ func _draw_base(b: Dictionary) -> void:
 ## another script gets a plain coloured plate with no text.
 func _draw_badge(b: Dictionary, top_centre: Vector2, color: Color) -> void:
 	var text := _badge_text(b)
-	var font := ThemeDB.fallback_font
+	# The project font (IBM Plex Sans Arabic): it has the Latin and the Arabic letters a player name may use, shaped by the text server.
+	var font: Font = BADGE_TYPEFACE
 	var width := maxf(BADGE_MIN_WIDTH, font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, BADGE_FONT).x + 18.0) if text != "" else BADGE_MIN_WIDTH
 	var rect := Rect2(top_centre - Vector2(width * 0.5, 0), Vector2(width, BADGE_HEIGHT))
 	var box := StyleBoxFlat.new()
@@ -240,7 +244,8 @@ func set_selected(tile: Vector2i) -> void:
 
 ## Text is rasterised at TEXT_SUPERSAMPLE times the size and drawn scaled down, so it stays crisp when the camera zooms in.
 func _draw_text(text: String, at: Vector2, font_size: int, color: Color) -> void:
-	var font := ThemeDB.fallback_font
+	# The project font (IBM Plex Sans Arabic): it has the Latin and the Arabic letters a player name may use, shaped by the text server.
+	var font: Font = BADGE_TYPEFACE
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var origin := at - Vector2(width * 0.5, 0)
 	draw_set_transform(origin, 0.0, Vector2.ONE / TEXT_SUPERSAMPLE)

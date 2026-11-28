@@ -1,4 +1,4 @@
-import { advance, backgroundOfServer, type BackgroundId, type BaseState, type World } from "@revolt/rules";
+import { advance, backgroundOfServer, nextNameChangeAt, type BackgroundId, type BaseState, type World } from "@revolt/rules";
 import { bearerToken } from "../auth/tokens.ts";
 import type { Account } from "../db/accounts.ts";
 import { findAccountById } from "../db/accounts.ts";
@@ -20,6 +20,10 @@ export interface AccountView {
   readonly id: string;
   /** The player's public name; other players see this, never the id. */
   readonly handle: string;
+  /** False while the handle is still the random tag the account was created with. */
+  readonly nameChosen: boolean;
+  /** Earliest server time the player may change their name (0: any time). */
+  readonly nameChangeAt: number;
   readonly google: { readonly email: string | null } | null;
   /** The revolution this account plays in, fixed at creation. Derived from the account's server; shown to its owner only. */
   readonly background: BackgroundId;
@@ -28,6 +32,8 @@ export interface AccountView {
 export const accountView = (a: Account): AccountView => ({
   id: a.id,
   handle: a.handle,
+  nameChosen: a.nameChangedAt !== null,
+  nameChangeAt: nextNameChangeAt(a.nameChangedAt),
   background: backgroundOfServer(a.server),
   google: a.googleSub === null ? null : { email: a.googleEmail },
 });
