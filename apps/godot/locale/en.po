@@ -1777,8 +1777,14 @@ msgstr "Liberation in {time}"
 msgid "era.noticeTitle"
 msgstr "Liberation is near"
 
-msgid "era.noticeBody"
-msgstr "[Placeholder until the scenario is written] The whole region is about to be free. In {time} this server enters the modern era. Your base, your heroes and your troops come with you."
+msgid "era.noticeDay11"
+msgstr "Commanders, dawn is breaking. In three days a new era begins. Everything you built remains, and every soldier stands with you."
+
+msgid "era.noticeDay12"
+msgstr "The ground trembles beneath the enemy’s feet. Stock your supplies and gather your men, for nothing will be as before."
+
+msgid "era.noticeDay13"
+msgstr "Tomorrow is the decisive day. Snipers and tanks await, and history is written by the brave. Be ready."
 
 msgid "era.noticeOk"
 msgstr "Understood"

@@ -28,9 +28,13 @@ static func banner_text(timeline: Dictionary, now_ms: int) -> String:
 		return ""
 	return Loc.t("era.countdown", {"time": countdown(EraModel.ms_to_transition(timeline, now_ms))})
 
-## The card's body at `now_ms`.
+## Which day of the countdown `ms_left` falls on: 11 with more than two days to go, 12 with more than one, else 13.
+static func notice_day(ms_left: int) -> int:
+	return 11 if ms_left > 2 * DAY_MS else (12 if ms_left > DAY_MS else 13)
+
+## The card's body at `now_ms`: the story text of the day (the countdown itself is in the banner).
 static func body_text(timeline: Dictionary, now_ms: int) -> String:
-	return Loc.t("era.noticeBody", {"time": countdown(EraModel.ms_to_transition(timeline, now_ms))})
+	return Loc.t("era.noticeDay%d" % notice_day(EraModel.ms_to_transition(timeline, now_ms)))
 
 ## The key that marks the card as seen for this server's jump: its date, so a new server shows it again.
 static func seen_key(timeline: Dictionary) -> String:
