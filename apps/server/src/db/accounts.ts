@@ -1,4 +1,4 @@
-import { HANDLE_ALPHABET, HANDLE_LENGTH, playerNameKey, serverFor, type BackgroundId } from "@revolt/rules";
+import { HANDLE_ALPHABET, HANDLE_LENGTH, playerNameKey } from "@revolt/rules";
 import { isUniqueViolation, type Db, type DbStatement } from "./db.ts";
 
 export interface Account {
@@ -35,9 +35,6 @@ const toAccount = (r: AccountRow): Account => ({
 
 /** The server of accounts that name no background (the column default from migration 0004). */
 export const DEFAULT_SERVER = "algeria-1";
-
-/** The server a new account of this background is created on (GDD §2.2). It is fixed for the account's life. */
-export const newAccountServer = (background: BackgroundId): string => serverFor(background);
 
 export const insertAccount = (
   db: Db,

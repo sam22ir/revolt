@@ -64,3 +64,17 @@ test("the well and the oil depot can only be upgraded once the server is in the 
   server.now = T0 + ERA_TRANSITION_MS;
   expect(await upgrade("well")).not.toMatchObject({ reason: "not_in_era" });
 });
+
+test("a new server opens 14 days after the newest, and its accounts have their own liberation era", async () => {
+  server.now = T0;
+  const first = await newGuest(server);
+  server.now = T0 + ERA_TRANSITION_MS - 1;
+  const stillFirst = await newGuest(server);
+  expect(await serverOpenedAt(server.env.DB, "algeria-2")).toBeNull();
+  server.now = T0 + ERA_TRANSITION_MS;
+  const second = await newGuest(server);
+  expect(await serverOpenedAt(server.env.DB, "algeria-2")).toBe(T0 + ERA_TRANSITION_MS);
+  expect(await era(first.token)).toMatchObject({ era: "modern" });
+  expect(await era(stillFirst.token)).toMatchObject({ era: "modern" });
+  expect(await era(second.token)).toMatchObject({ era: "liberation", openedAt: T0 + ERA_TRANSITION_MS });
+});

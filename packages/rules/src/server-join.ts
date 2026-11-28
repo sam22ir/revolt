@@ -1,0 +1,39 @@
+import { backgroundOfServer, serverFor, type BackgroundId } from "./background.ts";
+import { ERA_TRANSITION_MS } from "./data/eras.ts";
+
+/**
+ * A new server of a background opens when its first new player arrives this long after the newest one opened (era plan: a new
+ * server every 14 days, so every server gets its own liberation era and its own jump to the modern one). Tied to the era
+ * transition so a fresh server never starts in the middle of another's modern era.
+ */
+export const NEW_SERVER_EVERY_MS = ERA_TRANSITION_MS;
+
+/** A server and when it opened. */
+export interface ServerOpening {
+  readonly id: string;
+  readonly openedAt: number;
+}
+
+/** The `n` of `<background>-<n>`. */
+export const serverNumber = (server: string): number => Number(server.slice(server.lastIndexOf("-") + 1));
+
+/**
+ * The server a new account of `background` joins at `now`: the newest one of that background, or the next one
+ * (`<background>-<n+1>`, which the caller records as opened at `now`) once the newest is NEW_SERVER_EVERY_MS old.
+ * Servers of other backgrounds and names no background owns are ignored. A clock that went backwards never opens a server.
+ */
+export const serverToJoin = (background: BackgroundId, servers: readonly ServerOpening[], now: number): string => {
+  let newest: ServerOpening | null = null;
+  for (const s of servers) {
+    let owner: BackgroundId;
+    try {
+      owner = backgroundOfServer(s.id);
+    } catch {
+      continue;
+    }
+    if (owner === background && (newest === null || serverNumber(s.id) > serverNumber(newest.id))) newest = s;
+  }
+  if (newest === null) return serverFor(background);
+  if (now - newest.openedAt >= NEW_SERVER_EVERY_MS) return `${background}-${serverNumber(newest.id) + 1}`;
+  return newest.id;
+};
