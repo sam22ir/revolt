@@ -17,4 +17,4 @@ export const START_LEVELS: Readonly<Record<BuildingId, number>> = {
 };
 
 /** A small starting force so the first march needs no wait. Placeholder. */
-export const START_TROOPS: Troops = { infantry: 10, scouts: 0, heavy: 0, porters: 0 };
+export const START_TROOPS: Troops = { infantry: 10 };

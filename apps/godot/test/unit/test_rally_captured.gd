@@ -31,7 +31,7 @@ func test_a_joined_rally_takes_the_rallys_times_and_uses_the_second_slot() -> vo
 	var joined: Dictionary = marches[1]
 	assert_eq(int(joined["troops"]["infantry"]), 30)
 	assert_ne(joined["rallyId"], marches[0]["rallyId"])
-	var one := {"infantry": 1, "scouts": 0, "heavy": 0, "porters": 0}
+	var one := {"infantry": 1}
 	assert_eq(MarchModel.check(session.state, one, null), "too_many_marches", "a rally march takes a slot like any march")
 	var leg := int(joined["arriveAt"]) - int(joined["departAt"])
 	assert_ne(leg, RallyModel.leg_ms(43.0, 54.0, float(joined["target"]["x"]), float(joined["target"]["y"])), "the rally's leg was planned from its leader's camp, not ours")
@@ -41,7 +41,7 @@ func test_the_rally_report_reads_as_the_players_share() -> void:
 	var d := ReportsModel.detail(report)
 	assert_eq([d["result"], d["target_kind"], d["level"]], ["defeat", "outpost", 3])
 	assert_eq(d["mine"], [{"troop": "infantry", "sent": 60, "survivors": 0, "wounded": 48, "lost": 12}])
-	assert_eq(d["theirs"].size(), 3)
+	assert_eq(d["theirs"], [{"troop": "infantry", "defenders": 75, "defeated": 33}])
 	assert_eq(d["loot"], [], "a defeat takes nothing")
 	var m: Dictionary = _load("start")["state"]["marches"][0]
 	assert_eq(report["id"], m["id"])

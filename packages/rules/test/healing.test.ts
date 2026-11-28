@@ -18,16 +18,16 @@ import {
 import { base, DAY, MIN, rich, T0 } from "./helpers.ts";
 
 const NO_WORLD = { liberations: [] };
-const troops = (infantry: number, scouts = 0, heavy = 0, porters = 0): Troops => ({ infantry, scouts, heavy, porters });
+const troops = (infantry: number): Troops => ({ infantry });
 const hurt = (s: BaseState, w: Troops): BaseState => ({ ...s, wounded: w });
 
 describe("planning a batch", () => {
   test("takes wounded in troop order up to the infirmary's batch", () => {
-    const s = hurt(rich(), troops(10, 8, 30));
+    const s = hurt(rich(), troops((10) + (8) + (30)));
     expect(maxHealingBatch(1)).toBe(HEAL_BATCH_PER_LEVEL);
-    expect(planHealing(s)).toEqual(troops(10, 5, 0));
+    expect(planHealing(s)).toEqual(troops((10) + (5) + (0)));
     const bigger = { ...s, levels: { ...s.levels, infirmary: 4 } };
-    expect(planHealing(bigger)).toEqual(troops(10, 8, 30));
+    expect(planHealing(bigger)).toEqual(troops((10) + (8) + (30)));
   });
 
   test("takes only what the resources pay for", () => {
@@ -57,20 +57,19 @@ describe("starting and finishing", () => {
   });
 
   test("the batch leaves the wounded, costs its price, and comes home ready at its end", () => {
-    const s = hurt(rich(), troops(6, 2));
+    const s = hurt(rich(), troops(8));
     const r = startHealing(s, T0, NO_WORLD);
     if (!r.ok) throw new Error(r.reason);
-    const q = healingQuote(troops(6, 2));
-    expect(r.state.wounded).toEqual(troops(0, 0));
-    expect(r.state.healing).toEqual({ troops: troops(6, 2), startedAt: T0, endsAt: T0 + q.durationMs });
+    const q = healingQuote(troops(8));
+    expect(r.state.wounded).toEqual(troops(0));
+    expect(r.state.healing).toEqual({ troops: troops(8), startedAt: T0, endsAt: T0 + q.durationMs });
     expect(r.state.resources.food).toBeCloseTo(s.resources.food - q.cost.food, 6);
     const before = advance(r.state, T0 + q.durationMs - 1, NO_WORLD);
     expect(before.healing).not.toBeNull();
     expect(before.troops).toEqual(s.troops);
     const after = advance(r.state, T0 + q.durationMs, NO_WORLD);
     expect(after.healing).toBeNull();
-    expect(after.troops.infantry).toBe(s.troops.infantry + 6);
-    expect(after.troops.scouts).toBe(s.troops.scouts + 2);
+    expect(after.troops.infantry).toBe(s.troops.infantry + 8);
   });
 
   test("a very long gap finishes the batch once; time going backwards starts from the last trusted time", () => {

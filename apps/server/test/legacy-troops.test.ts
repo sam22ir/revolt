@@ -1,0 +1,21 @@
+import { createBaseState } from "@revolt/rules";
+import { afterEach, beforeEach, expect, test } from "vitest";
+import { newGuest, startServer, T0, type Server } from "./harness.ts";
+import { getState } from "./map-helpers.ts";
+
+let server: Server;
+beforeEach(async () => {
+  server = await startServer();
+});
+afterEach(() => server.dispose());
+
+test("a base saved with legacy troop types loads with its units folded into infantry", async () => {
+  const d = await newGuest(server);
+  const accountId = d.res.account.id as string;
+  const legacy = { ...createBaseState(T0), troops: { infantry: 5, scouts: 3, heavy: 2, porters: 1 } };
+  await server.env.DB.prepare("UPDATE bases SET state = ?, version = version + 1 WHERE account_id = ?")
+    .bind(JSON.stringify(legacy), accountId)
+    .run();
+  const state = await getState(server, d.token);
+  expect(state.troops).toEqual({ infantry: 11 });
+});

@@ -18,7 +18,7 @@ class FakeApi:
 const NPC := {"id": "n1", "kind": "patrol", "level": 1, "x": 13, "y": 14, "region": 1}
 
 func _state(marches: Array = []) -> Dictionary:
-	return {"resources": {}, "levels": {"hero_hall": 2}, "lastUpdated": 1, "troops": {"infantry": 10, "scouts": 4, "heavy": 0, "porters": 3},
+	return {"resources": {}, "levels": {"hero_hall": 2}, "lastUpdated": 1, "troops": {"infantry": 10},
 		"heroes": {"owned": {"hill_commander": {"level": 1, "shards": 0}, "dock_foreman": {"level": 2, "shards": 0}}, "pity": 0}, "marches": marches}
 
 func _sheet(state: Dictionary, api := FakeApi.new()) -> Array:
@@ -63,31 +63,25 @@ func test_it_opens_with_nothing_picked_and_send_off() -> void:
 
 func test_stepping_a_count_gives_the_travel_time_and_carry_and_turns_send_on() -> void:
 	var sheet: MarchSheet = _sheet(_state())[0]
-	sheet._set_count("scouts", 2)
+	sheet._set_count("infantry", 2)
 	assert_false(_button(sheet, Loc.t("march.send")).disabled)
-	var want := Fmt.duration(MarchModel.travel_ms(10, 10, 13, 14, {"infantry": 0, "scouts": 2, "heavy": 0, "porters": 0}))
-	assert_true(_texts(sheet).has(want), "5 tiles at 4 a minute")
-	assert_true(_texts(sheet).has("10"), "two scouts carry 10")
+	var want := Fmt.duration(MarchModel.travel_ms(10, 10, 13, 14, {"infantry": 2}))
+	assert_true(_texts(sheet).has(want), "5 tiles at 2 a minute")
+	assert_true(_texts(sheet).has("40"), "two infantry carry 40")
 
 func test_a_count_never_goes_past_what_is_at_home_or_below_zero() -> void:
 	var sheet: MarchSheet = _sheet(_state())[0]
-	sheet._set_count("scouts", 99)
-	assert_eq(sheet._counts["scouts"], 4)
-	sheet._set_count("scouts", -5)
-	assert_eq(sheet._counts["scouts"], 0)
+	sheet._set_count("infantry", 99)
+	assert_eq(sheet._counts["infantry"], 10)
+	sheet._set_count("infantry", -5)
+	assert_eq(sheet._counts["infantry"], 0)
 	sheet._set_count("infantry", sheet._home("infantry"))
 	assert_eq(sheet._counts["infantry"], 10)
 	assert_true((sheet._rows["infantry"]["more"] as Button).disabled)
 
-func test_porters_alone_cannot_go() -> void:
-	var sheet: MarchSheet = _sheet(_state())[0]
-	sheet._set_count("porters", 2)
-	assert_true(_button(sheet, Loc.t("march.send")).disabled)
-	assert_true(_texts(sheet).has(Loc.t("reason.no_troops")))
-
 func test_all_slots_in_use_turns_send_off_with_that_reason() -> void:
 	var sheet: MarchSheet = _sheet(_state([{}, {}]))[0]
-	sheet._set_count("scouts", 1)
+	sheet._set_count("infantry", 1)
 	assert_true(_button(sheet, Loc.t("march.send")).disabled)
 	assert_true(_texts(sheet).has(Loc.t("reason.too_many_marches")))
 
@@ -170,7 +164,7 @@ func test_every_kind_of_send_fits_the_width_of_a_phone_and_keeps_its_buttons_in_
 		TranslationServer.set_locale(lang)
 		for mode in ["march", "rally_start", "rally_join", "harvest"]:
 			var state := _state()
-			state["troops"] = {"infantry": 12345, "scouts": 12345, "heavy": 12345, "porters": 12345}
+			state["troops"] = {"infantry": 12345}
 			var session := Session.new(FakeApi.new(), Clock.new())
 			session.apply({"state": state, "now": 5})
 			var sheet: MarchSheet = add_child_autofree(MarchSheet.new())
@@ -189,13 +183,13 @@ func test_every_kind_of_send_fits_the_width_of_a_phone_and_keeps_its_buttons_in_
 func test_send_posts_the_march_and_closes_the_sheet_when_it_leaves() -> void:
 	var api := FakeApi.new()
 	var after := _state([{"id": "m1"}])
-	after["troops"] = {"infantry": 10, "scouts": 2, "heavy": 0, "porters": 3}
+	after["troops"] = {"infantry": 8}
 	api.replies = [{"ok": true, "status": 200, "data": {"ok": true, "state": after, "now": 9}}]
 	var pair := _sheet(_state(), api)
 	var sheet: MarchSheet = pair[0]
 	var sent := [0]
 	sheet.sent.connect(func() -> void: sent[0] += 1)
-	sheet._set_count("scouts", 2)
+	sheet._set_count("infantry", 2)
 	sheet._picks[0] = "hill_commander"
 	sheet._on_send()
 	await wait_until(func() -> bool: return not sheet.is_open(), 5.0)
@@ -204,9 +198,9 @@ func test_send_posts_the_march_and_closes_the_sheet_when_it_leaves() -> void:
 	var body: Dictionary = api.posted[0]
 	assert_eq(body["type"], "march")
 	assert_eq(body["target"], "n1")
-	assert_eq(int(body["troops"]["scouts"]), 2)
+	assert_eq(int(body["troops"]["infantry"]), 2)
 	assert_eq(body["heroes"], {"lead": "hill_commander", "deputies": []})
-	assert_eq(int((pair[1] as Session).state["troops"]["scouts"]), 2, "the troops at home are the server's")
+	assert_eq(int((pair[1] as Session).state["troops"]["infantry"]), 8, "the troops at home are the server's")
 
 func test_a_march_without_heroes_sends_null_heroes() -> void:
 	var api := FakeApi.new()
@@ -298,9 +292,8 @@ func test_a_rally_sheet_has_no_heroes_and_names_its_own_title_and_button() -> vo
 
 func test_starting_a_rally_shows_the_fixed_speed_leg_from_your_camp() -> void:
 	var sheet: MarchSheet = _rally_sheet("rally_start")[0]
-	sheet._set_count("scouts", 1)
+	sheet._set_count("infantry", 1)
 	assert_true(_texts(sheet).has(Fmt.duration(float(RallyModel.leg_ms(10, 10, 13, 14)))), "5 tiles at the rally's 2 a minute, whatever the troops")
-	sheet._set_count("scouts", 0)
 	sheet._set_count("infantry", 3)
 	assert_true(_texts(sheet).has(Fmt.duration(float(RallyModel.leg_ms(10, 10, 13, 14)))))
 

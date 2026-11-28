@@ -34,7 +34,7 @@ const stateOf = (barracks: number, busy: boolean, resources: Resources): BaseSta
   ({
     levels: { barracks },
     resources,
-    training: busy ? { troop: "heavy", count: 1, startedAt: 0, endsAt: 1 } : null,
+    training: busy ? { troop: "infantry", count: 1, startedAt: 0, endsAt: 1 } : null,
   }) as unknown as BaseState;
 
 const counts = (max: number): number[] => [0, -1, 1.5, 1, 7, max, max + 1];
@@ -79,10 +79,10 @@ const buildQuotes = (): unknown[] =>
   );
 
 const TROOP_CASES: Record<string, number>[] = [
-  { infantry: 0, scouts: 0, heavy: 0, porters: 0 },
-  { infantry: 4, scouts: 3, heavy: 0, porters: 0 },
-  { infantry: 1, scouts: 0, heavy: 0, porters: 12345 },
-  { infantry: 10, scouts: 20, heavy: 30, porters: 40 },
+  { infantry: 0 },
+  { infantry: 7 },
+  { infantry: 12346 },
+  { infantry: 100 },
 ];
 
 const buildTroopList = async (): Promise<Record<Language, string[]>> => {

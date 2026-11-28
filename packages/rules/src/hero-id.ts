@@ -47,7 +47,7 @@ export const SKILL_IDS = [
 ] as const;
 export type SkillId = (typeof SKILL_IDS)[number];
 
-/** A hero's troop-type specialty: the combat types only (porters do not fight). */
+/** A hero's troop-type specialty: a combat type. Infantry for every hero while infantry is the only type. */
 export type HeroSpecialty = CombatTroopId;
 
 export const isHeroId = (v: unknown): v is HeroId => HERO_IDS.some((id) => id === v);

@@ -93,12 +93,12 @@ static func plan(need: String, trust_level: int) -> Dictionary:
 			stay = int(_cfg()["laborMs"])
 	return {"cost": cost, "stay_ms": stay}
 
-## What `counts` carries, with the weavers' porter lesson (`carryCapacity`).
+## What `counts` carries, with the weavers' carry lesson for every unit (`carryCapacity`).
 static func carry(counts: Dictionary) -> float:
 	var n := 0.0
-	var bonus := Balance.lesson_bonus("porter_carry")
+	var bonus := Balance.lesson_bonus("carry")
 	for id: String in Balance.data()["troopIds"]:
-		n += int(counts.get(id, 0)) * float(Balance.data()["troops"][id]["carry"]) * ((1.0 + bonus) if id == "porters" else 1.0)
+		n += int(counts.get(id, 0)) * float(Balance.data()["troops"][id]["carry"]) * (1.0 + bonus)
 	return n
 
 ## Why an aid march with `counts` cannot leave now, or "" (`checkAid`, plus "no_troops" for an empty march). The server checks again.

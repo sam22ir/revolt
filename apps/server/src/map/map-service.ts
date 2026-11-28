@@ -31,6 +31,7 @@ import {
   isGatherOption,
   baseSiteOk,
   isTroops,
+  migrateTroops,
   MAP_SIZE,
   MAX_NPC_LEVEL,
   NPC_COUNT_BY_LEVEL,
@@ -216,8 +217,9 @@ const MAP_CHANGED: MapEvent = { type: "map_changed" };
 /** The heroes a march took, as the base snapshotted them at departure (this server wrote it); undefined without heroes. */
 const parseMarchHeroes = (raw: string | null): MarchHeroes | undefined => (raw === null ? undefined : (JSON.parse(raw) as MarchHeroes));
 
+/** Stored troop counts; rows from before the infantry-only change are folded into infantry. */
 const parseTroops = (raw: string): Troops => {
-  const parsed: unknown = JSON.parse(raw);
+  const parsed: unknown = migrateTroops(JSON.parse(raw));
   return isTroops(parsed) ? parsed : ZERO_TROOPS;
 };
 
@@ -515,7 +517,7 @@ export class MapService {
     if (reason !== null) return refuse(reason);
 
     const leg = travelMs(placed.at, site, troops, lessonBonus(advanced, "march_speed"));
-    const timing = harvestTiming(site, harvestCarry(troops, site, lessonBonus(advanced, "porter_carry")), now + leg, leg);
+    const timing = harvestTiming(site, harvestCarry(troops, site, lessonBonus(advanced, "carry")), now + leg, leg);
     const march: Omit<MarchState, "outcome"> = {
       id: this.deps.newId(),
       target: { npcId: site.id, level: 0, x: site.x, y: site.y },
@@ -550,7 +552,7 @@ export class MapService {
     if (!timing.ok) return refuse(timing.reason);
     if (now >= row.leave_site_at) return refuse("already_leaving");
 
-    const saved = await this.writeHarvest(viewer.accountId, row.id, this.harvestOutcome(row, timing.leaveSiteAt, lessonBonus(advanced, "porter_carry")), timing.returnAt, now);
+    const saved = await this.writeHarvest(viewer.accountId, row.id, this.harvestOutcome(row, timing.leaveSiteAt, lessonBonus(advanced, "carry")), timing.returnAt, now);
     this.deps.sql.exec("UPDATE marches SET phase = 'returning', leave_site_at = ?, return_at = ? WHERE id = ?", timing.leaveSiteAt, timing.returnAt, row.id);
     return { value: { ok: true, state: advance(saved ?? advanced, now, this.world()) }, events: [...events, MAP_CHANGED] };
   }
@@ -819,10 +821,10 @@ export class MapService {
   }
 
   /** A harvest's outcome as of `leaveAt`: the troops come home whole, carrying what the site gave up by then. */
-  private harvestOutcome(row: MarchRow, leaveAt: number, porterBonus: number): MarchOutcome {
+  private harvestOutcome(row: MarchRow, leaveAt: number, carryBonus: number): MarchOutcome {
     const troops = parseTroops(row.troops);
     const site = this.sites().find((s) => s.id === row.site_id);
-    const gained = site === undefined ? 0 : harvestedAt(site, harvestCarry(troops, site, porterBonus), row.arrive_at, leaveAt);
+    const gained = site === undefined ? 0 : harvestedAt(site, harvestCarry(troops, site, carryBonus), row.arrive_at, leaveAt);
     const loot = site === undefined ? ZERO_RESOURCES : { ...ZERO_RESOURCES, [SITE_RESOURCE[site.kind]]: gained };
     return { result: "victory", survivors: troops, wounded: ZERO_TROOPS, lost: ZERO_TROOPS, loot };
   }
@@ -857,8 +859,8 @@ export class MapService {
       const leaveAt = row.leave_site_at ?? row.arrive_at;
       // The weavers' carry lesson as the base has it now (lessons are only ever added, never lost).
       const owner = await loadBase(this.deps.db, row.account_id);
-      const porterBonus = owner === null ? 0 : lessonBonus(owner.state, "porter_carry");
-      await this.writeHarvest(row.account_id, row.id, this.harvestOutcome(row, leaveAt, porterBonus), null, leaveAt);
+      const carryBonus = owner === null ? 0 : lessonBonus(owner.state, "carry");
+      await this.writeHarvest(row.account_id, row.id, this.harvestOutcome(row, leaveAt, carryBonus), null, leaveAt);
       this.deps.sql.exec("UPDATE marches SET phase = 'returning' WHERE id = ?", row.id);
     }
     return arrived.length + leaving.length > 0 ? [MAP_CHANGED] : [];

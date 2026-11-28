@@ -18,7 +18,7 @@ class FakeApi:
 const SITE := {"id": "quarry:0", "kind": "quarry", "level": 1, "x": 13, "y": 14, "occupied": false, "mine": false}
 
 func _state(marches: Array = []) -> Dictionary:
-	return {"resources": {}, "levels": {"hero_hall": 2}, "lastUpdated": 1, "troops": {"infantry": 10, "scouts": 4, "heavy": 0, "porters": 3},
+	return {"resources": {}, "levels": {"hero_hall": 2}, "lastUpdated": 1, "troops": {"infantry": 10},
 		"heroes": {"owned": {"hill_commander": {"level": 1, "shards": 0}}, "pity": 0}, "marches": marches}
 
 func _sheet(state: Dictionary, api := FakeApi.new()) -> Array:
@@ -61,13 +61,7 @@ func test_picking_troops_shows_the_preview_and_turns_send_on() -> void:
 	var sheet: MarchSheet = _sheet(_state())[0]
 	_step(sheet, "+", 0).pressed.emit()
 	assert_false(_button(sheet, Loc.t("harvest.send")).disabled)
-	assert_true(_texts(sheet).has(Fmt.amount(Fmt.lang(), 10)), "the carry of one infantry is 10")
-
-func test_porters_alone_are_refused_before_send() -> void:
-	var sheet: MarchSheet = _sheet(_state())[0]
-	sheet._set_count("porters", 2)
-	assert_true(_button(sheet, Loc.t("harvest.send")).disabled)
-	assert_true(_texts(sheet).has(Loc.t("reason.no_troops")))
+	assert_true(_texts(sheet).has(Fmt.amount(Fmt.lang(), 20)), "the carry of one infantry is 20")
 
 func test_a_taken_site_is_refused_before_send() -> void:
 	var taken := SITE.duplicate()
@@ -91,5 +85,5 @@ func test_send_posts_the_harvest_and_closes_when_it_is_accepted() -> void:
 	send.pressed.emit()
 	await (Engine.get_main_loop() as SceneTree).process_frame
 	await (Engine.get_main_loop() as SceneTree).process_frame
-	assert_eq(api.posted[0], {"type": "harvest_start", "site": "quarry:0", "troops": {"infantry": 2, "scouts": 0, "heavy": 0, "porters": 0}})
+	assert_eq(api.posted[0], {"type": "harvest_start", "site": "quarry:0", "troops": {"infantry": 2}})
 	assert_false(sheet.is_open(), "an accepted harvest closes the sheet")

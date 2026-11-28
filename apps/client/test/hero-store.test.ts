@@ -145,10 +145,10 @@ describe("hero actions in the game store", () => {
     const f = fakeApi(createBaseState(T0));
     const store = await connect(f);
     const loadout: HeroLoadout = { lead: "hill_commander", deputies: ["dock_foreman"] };
-    const out = await store.march("npc-1", { infantry: 5, scouts: 0, heavy: 0, porters: 0 }, loadout);
+    const out = await store.march("npc-1", { infantry: 5 }, loadout);
     expect(out).toEqual({ ok: false, reason: "hero_busy" });
     expect(f.marchHeroes).toEqual([loadout]);
-    await store.march("npc-1", { infantry: 5, scouts: 0, heavy: 0, porters: 0 });
+    await store.march("npc-1", { infantry: 5 });
     expect(f.marchHeroes[1]).toBeNull();
   });
 

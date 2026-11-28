@@ -38,7 +38,7 @@ static func expected_load(carry: int, kind: String, level: int, zone := false) -
 	return mini(carry, rate_per_hour(kind, level) * elapsed / HOUR_MS)
 
 ## "" when the harvest may go, else the reason in the server's order (`checkHarvest`): no_such_site, site_taken (by any march row, the
-## viewer's own included), then the troop checks of a march (`MarchModel.check`: no_troops for porters only, not_enough_troops,
+## viewer's own included), then the troop checks of a march (`MarchModel.check`: no_troops for an empty march, not_enough_troops,
 ## too_many_marches, which counts harvest marches too).
 static func check(state: Dictionary, troops: Dictionary, site: Dictionary) -> String:
 	if site.is_empty():

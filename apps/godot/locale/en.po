@@ -143,7 +143,7 @@ msgid "reason.not_this_need"
 msgstr "Protect them by beating a colonial target nearby"
 
 msgid "reason.not_enough_carry"
-msgstr "Not enough carry room: send more porters"
+msgstr "Not enough carry room: send more infantry"
 
 msgid "reason.infirmary_level"
 msgstr "Requires infirmary level {level}"
@@ -440,25 +440,7 @@ msgid "troop.infantry.name"
 msgstr "Infantry"
 
 msgid "troop.infantry.desc"
-msgstr "Frontline fighters. Strong against scouts, weak against heavy troops."
-
-msgid "troop.scouts.name"
-msgstr "Scouts"
-
-msgid "troop.scouts.desc"
-msgstr "Fast raiders. Strong against heavy troops, weak against infantry."
-
-msgid "troop.heavy.name"
-msgstr "Heavy troops"
-
-msgid "troop.heavy.desc"
-msgstr "Slow and sturdy. Strong against infantry, weak against scouts."
-
-msgid "troop.porters.name"
-msgstr "Porters"
-
-msgid "troop.porters.desc"
-msgstr "Carry resources home. They do not fight."
+msgstr "Frontline fighters. They march, fight and carry the loot home."
 
 msgid "site.farmland.name"
 msgstr "Farmland"
@@ -878,7 +860,7 @@ msgid "lesson.strong_packs.name"
 msgstr "Strong packs"
 
 msgid "lesson.strong_packs.desc"
-msgstr "Porters carry 15% more."
+msgstr "Troops carry 15% more."
 
 msgid "lesson.grain_sacks.name"
 msgstr "Grain sacks"
@@ -1649,25 +1631,7 @@ msgid "background.vietnam.troop.infantry.name"
 msgstr "Light infantry"
 
 msgid "background.vietnam.troop.infantry.desc"
-msgstr "Frontline fighters. Strong against scouts, weak against heavy troops."
-
-msgid "background.vietnam.troop.scouts.name"
-msgstr "Trail scouts"
-
-msgid "background.vietnam.troop.scouts.desc"
-msgstr "Fast and quiet. Strong against heavy troops, weak against infantry."
-
-msgid "background.vietnam.troop.heavy.name"
-msgstr "Heavy weapon crews"
-
-msgid "background.vietnam.troop.heavy.desc"
-msgstr "Slow and sturdy. Strong against infantry, weak against scouts."
-
-msgid "background.vietnam.troop.porters.name"
-msgstr "Porter columns"
-
-msgid "background.vietnam.troop.porters.desc"
-msgstr "Carry resources home on foot. They do not fight."
+msgstr "Frontline fighters. They march, fight and carry the loot home."
 
 msgid "camp.talk.worker.one"
 msgstr "Hold it steady, nearly done."
@@ -2360,7 +2324,7 @@ msgid "skill.ridge_signal.name"
 msgstr "Ridge signal"
 
 msgid "skill.ridge_signal.desc"
-msgstr "Scouts strike harder while this hero leads."
+msgstr "Infantry strike harder while this hero leads."
 
 msgid "skill.night_march.name"
 msgstr "Night march"
@@ -2372,7 +2336,7 @@ msgid "skill.local_knowledge.name"
 msgstr "Local knowledge"
 
 msgid "skill.local_knowledge.desc"
-msgstr "Scouts strike harder."
+msgstr "Infantry strike harder."
 
 msgid "skill.crowd_rush.name"
 msgstr "Crowd rush"
@@ -2396,7 +2360,7 @@ msgid "skill.breach_charge.name"
 msgstr "Breach charge"
 
 msgid "skill.breach_charge.desc"
-msgstr "Heavy troops strike much harder while this hero leads."
+msgstr "Infantry strike much harder while this hero leads."
 
 msgid "skill.shield_wall.name"
 msgstr "Shield wall"
@@ -2405,10 +2369,10 @@ msgid "skill.shield_wall.desc"
 msgstr "Less damage taken by the whole force."
 
 msgid "skill.heavy_stock.name"
-msgstr "Heavy stock"
+msgstr "Well stocked"
 
 msgid "skill.heavy_stock.desc"
-msgstr "Heavy troops strike harder."
+msgstr "Infantry strike harder."
 
 msgid "skill.last_stand.name"
 msgstr "Last stand"
@@ -2432,7 +2396,7 @@ msgid "skill.jungle_signal.name"
 msgstr "Jungle signal"
 
 msgid "skill.jungle_signal.desc"
-msgstr "Scouts strike harder while this hero leads."
+msgstr "Infantry strike harder while this hero leads."
 
 msgid "skill.paddy_cover.name"
 msgstr "Paddy cover"
@@ -2444,7 +2408,7 @@ msgid "skill.tunnel_sense.name"
 msgstr "Tunnel sense"
 
 msgid "skill.tunnel_sense.desc"
-msgstr "Scouts strike harder."
+msgstr "Infantry strike harder."
 
 msgid "skill.stretcher_run.name"
 msgstr "Stretcher run"
@@ -2468,7 +2432,7 @@ msgid "skill.bearer_march.name"
 msgstr "Bearer march"
 
 msgid "skill.bearer_march.desc"
-msgstr "Heavy troops strike much harder while this hero leads."
+msgstr "Infantry strike much harder while this hero leads."
 
 msgid "skill.load_sharing.name"
 msgstr "Load sharing"
@@ -2480,7 +2444,7 @@ msgid "skill.river_crossing.name"
 msgstr "River crossing"
 
 msgid "skill.river_crossing.desc"
-msgstr "Heavy troops strike harder."
+msgstr "Infantry strike harder."
 
 msgid "skill.forward_command.name"
 msgstr "Forward command"

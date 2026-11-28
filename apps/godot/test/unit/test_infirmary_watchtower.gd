@@ -52,10 +52,10 @@ func _heal_button(root: Node) -> Button:
 
 func test_the_heal_form_shows_the_wounded_the_next_group_and_sends_the_press() -> void:
 	var view: HealView = add_child_autofree(HealView.new())
-	view.update_context(_ctx({"infantry": 0, "scouts": 0, "heavy": 0, "porters": 0}))
+	view.update_context(_ctx({"infantry": 0}))
 	assert_has(_texts(view), Loc.t("heal.none"))
 	assert_null(_heal_button(view))
-	view.update_context(_ctx({"infantry": 20, "scouts": 0, "heavy": 0, "porters": 0}))
+	view.update_context(_ctx({"infantry": 20}))
 	assert_has(_texts(view), Loc.t("heal.wounded", {"count": "20"}))
 	assert_has(_texts(view), Loc.t("heal.next", {"count": str(HealModel.max_batch(1))}))
 	var b := _heal_button(view)
@@ -64,12 +64,12 @@ func test_the_heal_form_shows_the_wounded_the_next_group_and_sends_the_press() -
 	b.pressed.emit()
 	assert_signal_emitted(view, "heal_pressed")
 	view.set_pending(true)
-	view.update_context(_ctx({"infantry": 20, "scouts": 0, "heavy": 0, "porters": 0}))
+	view.update_context(_ctx({"infantry": 20}))
 	assert_true(_heal_button(view).disabled, "off while the request is out")
 
 func test_a_group_in_care_shows_its_countdown_and_no_button() -> void:
 	var view: HealView = add_child_autofree(HealView.new())
-	view.update_context(_ctx({"infantry": 3, "scouts": 0, "heavy": 0, "porters": 0}, {"troops": {"infantry": 5, "scouts": 0, "heavy": 0, "porters": 0}, "startedAt": 0, "endsAt": 61000}))
+	view.update_context(_ctx({"infantry": 3}, {"troops": {"infantry": 5}, "startedAt": 0, "endsAt": 61000}))
 	var texts := _texts(view)
 	assert_has(texts, Loc.t("heal.inCare", {"count": "5"}))
 	assert_has(texts, Fmt.duration(60000.0))
@@ -77,7 +77,7 @@ func test_a_group_in_care_shows_its_countdown_and_no_button() -> void:
 
 func test_nothing_to_pay_with_says_why() -> void:
 	var view: HealView = add_child_autofree(HealView.new())
-	view.update_context(_ctx({"infantry": 4, "scouts": 0, "heavy": 0, "porters": 0}, null, {"food": 0.0, "materiel": 0.0, "funds": 0.0, "support": 0.0}))
+	view.update_context(_ctx({"infantry": 4}, null, {"food": 0.0, "materiel": 0.0, "funds": 0.0, "support": 0.0}))
 	assert_has(_texts(view), Loc.t("reason.insufficient"))
 	assert_true(_heal_button(view).disabled)
 
@@ -104,7 +104,7 @@ func test_forecast_lines_follow_what_the_tower_shows() -> void:
 
 func test_a_forecast_needs_someone_sent() -> void:
 	assert_null(ForecastModel.request(2, {"infantry": 0}, null))
-	assert_eq(ForecastModel.request(2, {"infantry": 5, "scouts": -3}, {"lead": "hill_commander", "deputies": []}), {"level": 2, "troops": {"infantry": 5, "scouts": 0, "heavy": 0, "porters": 0}, "heroes": {"lead": "hill_commander", "deputies": []}})
+	assert_eq(ForecastModel.request(2, {"infantry": 5, "scouts": -3}, {"lead": "hill_commander", "deputies": []}), {"level": 2, "troops": {"infantry": 5}, "heroes": {"lead": "hill_commander", "deputies": []}})
 
 func test_the_session_asks_the_server_and_drops_a_bad_answer() -> void:
 	var api := FakeApi.new()
@@ -118,7 +118,7 @@ func test_the_session_asks_the_server_and_drops_a_bad_answer() -> void:
 func test_the_march_sheet_shows_the_forecast_for_the_latest_choice_only() -> void:
 	var api := FakeApi.new()
 	var session := Session.new(api, Clock.new())
-	session.apply({"state": {"resources": {}, "levels": {"hero_hall": 1}, "lastUpdated": 1, "troops": {"infantry": 10, "scouts": 4, "heavy": 0, "porters": 0},
+	session.apply({"state": {"resources": {}, "levels": {"hero_hall": 1}, "lastUpdated": 1, "troops": {"infantry": 10},
 		"heroes": {"owned": {}, "pity": 0}, "marches": []}, "now": 5})
 	var sheet: MarchSheet = add_child_autofree(MarchSheet.new())
 	sheet.setup(session)

@@ -28,12 +28,12 @@ import { rich, T0 } from "./helpers.ts";
 
 const NO_WORLD = { liberations: [] };
 const VILLAGE = { id: "village:3", kind: "healers" as const };
-const troops = (infantry: number, porters = 0): Troops => ({ infantry, scouts: 0, heavy: 0, porters });
+const troops = (infantry: number): Troops => ({ infantry });
 const DAY = 100;
-/** A rich base with porters at home. */
-const stocked = (): BaseState => ({ ...rich(), troops: troops(30, 20) });
+/** A rich base with a large army at home. */
+const stocked = (): BaseState => ({ ...rich(), troops: troops(50) });
 
-const aidMarch = (cost = aidPlan("food", 0).cost, t: Troops = troops(5, 10)) => ({
+const aidMarch = (cost = aidPlan("food", 0).cost, t: Troops = troops(15)) => ({
   id: "m1",
   target: { npcId: VILLAGE.id, level: 0, x: 5, y: 5 },
   from: { x: 0, y: 0 },
@@ -71,9 +71,9 @@ describe("placing villages", () => {
 describe("checking an aid march", () => {
   test("a delivery needs the carry room and the goods", () => {
     const s = rich();
-    expect(checkAid(s, VILLAGE, "food", troops(5, 10), DAY, T0)).toBeNull();
+    expect(checkAid(s, VILLAGE, "food", troops(15), DAY, T0)).toBeNull();
     expect(checkAid(s, VILLAGE, "food", troops(5), DAY, T0)).toBe("not_enough_carry");
-    expect(checkAid({ ...s, resources: { ...s.resources, food: 10 } }, VILLAGE, "food", troops(5, 10), DAY, T0)).toBe("insufficient");
+    expect(checkAid({ ...s, resources: { ...s.resources, food: 10 } }, VILLAGE, "food", troops(15), DAY, T0)).toBe("insufficient");
   });
 
   test("care needs the infirmary, labor needs hands, protection is a battle", () => {
@@ -87,11 +87,11 @@ describe("checking an aid march", () => {
 
   test("once a day per village, and not twice on the way", () => {
     const helped = recordHelp(rich(), VILLAGE, DAY, T0).state;
-    expect(checkAid(helped, VILLAGE, "funds", troops(5, 10), DAY, T0)).toBe("already_helped_today");
-    expect(checkAid(helped, VILLAGE, "funds", troops(5, 10), DAY + 1, T0)).toBeNull();
+    expect(checkAid(helped, VILLAGE, "funds", troops(15), DAY, T0)).toBe("already_helped_today");
+    expect(checkAid(helped, VILLAGE, "funds", troops(15), DAY + 1, T0)).toBeNull();
     const going = startAid(stocked(), aidMarch(), T0, NO_WORLD);
     if (!going.ok) throw new Error(going.reason);
-    expect(checkAid(going.state, VILLAGE, "funds", troops(5, 10), DAY, T0)).toBe("already_on_the_way");
+    expect(checkAid(going.state, VILLAGE, "funds", troops(15), DAY, T0)).toBe("already_on_the_way");
   });
 
   test("deliveries ask more as trust grows; labor stays a while", () => {
@@ -121,8 +121,8 @@ describe("sending and arriving", () => {
 
   test("an aid march comes home whole; the goods come back if the help did not count", () => {
     const cost = aidPlan("food", 0).cost;
-    expect(aidOutcome(troops(5, 10), cost, true)).toMatchObject({ survivors: troops(5, 10), loot: { food: 0 } });
-    expect(aidOutcome(troops(5, 10), cost, false).loot.food).toBe(cost.food);
+    expect(aidOutcome(troops(15), cost, true)).toMatchObject({ survivors: troops(15), loot: { food: 0 } });
+    expect(aidOutcome(troops(15), cost, false).loot.food).toBe(cost.food);
   });
 });
 

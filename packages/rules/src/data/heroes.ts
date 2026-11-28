@@ -21,7 +21,7 @@ export interface HeroDef {
 export const HEROES: Readonly<Record<HeroId, HeroDef>> = {
   mountain_guide: {
     rarity: "common",
-    specialty: "scouts",
+    specialty: "infantry",
     command: { id: "ridge_signal", stat: "attack", value: 0.15 },
     passives: [
       { id: "night_march", stat: "defense", value: 0.05 },
@@ -39,7 +39,7 @@ export const HEROES: Readonly<Record<HeroId, HeroDef>> = {
   },
   iron_quartermaster: {
     rarity: "rare",
-    specialty: "heavy",
+    specialty: "infantry",
     command: { id: "breach_charge", stat: "attack", value: 0.25 },
     passives: [
       { id: "shield_wall", stat: "defense", value: 0.08 },
@@ -58,7 +58,7 @@ export const HEROES: Readonly<Record<HeroId, HeroDef>> = {
   // Vietnam's roster (M6): the same shape and balance as the Algeria roster, role for role. Roles only, no real people.
   trail_scout: {
     rarity: "common",
-    specialty: "scouts",
+    specialty: "infantry",
     command: { id: "jungle_signal", stat: "attack", value: 0.15 },
     passives: [
       { id: "paddy_cover", stat: "defense", value: 0.05 },
@@ -76,7 +76,7 @@ export const HEROES: Readonly<Record<HeroId, HeroDef>> = {
   },
   porter_chief: {
     rarity: "rare",
-    specialty: "heavy",
+    specialty: "infantry",
     command: { id: "bearer_march", stat: "attack", value: 0.25 },
     passives: [
       { id: "load_sharing", stat: "defense", value: 0.08 },

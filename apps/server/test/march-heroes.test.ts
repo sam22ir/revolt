@@ -34,7 +34,7 @@ const heroPlayer = async (owned: Partial<Record<HeroId, number>>) => {
   const accountId = d.res.account.id as string;
   const stored = await loadBase(server.env.DB, accountId);
   if (stored === null) throw new Error("no base");
-  const army = { infantry: 40, scouts: 10, heavy: 5, porters: 0 };
+  const army = { infantry: 55 };
   await saveBase(server.env.DB, accountId, { ...stored.state, heroes: withHeroes(owned).heroes, troops: army }, stored.version, T0);
   const snap = await getMap(server, d.token);
   return { token: d.token, npc: nearestNpc(snap) };
@@ -136,13 +136,13 @@ describe("march with heroes: the battle on arrival", () => {
 
   test("a battle with heroes is the same on replay from the same seed", async () => {
     const p = await heroPlayer({ hill_commander: 2, dock_foreman: 1 });
-    await send(p.token, p.npc.id, { infantry: 8, scouts: 3 }, commander);
+    await send(p.token, p.npc.id, { infantry: 11 }, commander);
     const m = (await getState(server, p.token)).marches[0];
     server.now = m.arriveAt;
     await server.fireAlarm();
     const [report] = await reports(p.token);
-    const first = fightNpc({ ...ZERO_TROOPS, infantry: 8, scouts: 3 }, 1, report!.seed!, heroBattleModifier(m.heroes));
-    const replay = fightNpc({ ...ZERO_TROOPS, infantry: 8, scouts: 3 }, 1, report!.seed!, heroBattleModifier(m.heroes));
+    const first = fightNpc({ infantry: 11 }, 1, report!.seed!, heroBattleModifier(m.heroes));
+    const replay = fightNpc({ infantry: 11 }, 1, report!.seed!, heroBattleModifier(m.heroes));
     expect(replay).toEqual(first);
     expect(report!.rounds).toBe(first.battle?.rounds.length);
   });

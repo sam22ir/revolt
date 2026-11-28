@@ -123,17 +123,16 @@ test("train intent: server time, lazy completion, refusals", async () => {
   await rows({}, {
     "trains at server time and completes lazily": async (s, ex) => {
       const g = await newGuest(s);
-      const r = await body(await intent(s, g.token, { type: "train", troop: "scouts", count: 5, endsAt: T0 }));
-      ex(r).toMatchObject({ ok: true, now: T0, state: { training: { troop: "scouts", count: 5, startedAt: T0 } } });
+      const r = await body(await intent(s, g.token, { type: "train", troop: "infantry", count: 5, endsAt: T0 }));
+      ex(r).toMatchObject({ ok: true, now: T0, state: { training: { troop: "infantry", count: 5, startedAt: T0 } } });
       s.now = r.state.training.endsAt;
-      ex((await getState(s, g.token)).troops.scouts).toBe(5);
-      ex(advance(r.state, r.state.training.endsAt, NO_WORLD).troops.scouts, "rules agree").toBe(5);
+      ex((await getState(s, g.token)).troops.infantry).toBe(START_TROOPS.infantry + 5);
+      ex(advance(r.state, r.state.training.endsAt, NO_WORLD).troops.infantry, "rules agree").toBe(START_TROOPS.infantry + 5);
     },
     "rule refusals are answers; malformed intents are 400": async (s, ex) => {
       const g = await newGuest(s);
-      ex(await body(await intent(s, g.token, { type: "train", troop: "heavy", count: 1000 })), "too many").toMatchObject({ ok: false, reason: "bad_count" });
-      ex(await body(await intent(s, g.token, { type: "train", troop: "heavy", count: 20 })), "cannot pay").toMatchObject({ ok: false, reason: "insufficient" });
-      for (const b of [{ type: "train", troop: "cavalry", count: 1 }, { type: "train", troop: "heavy", count: "1" }, { type: "train", troop: "heavy" }]) {
+      ex(await body(await intent(s, g.token, { type: "train", troop: "infantry", count: 1000 })), "too many").toMatchObject({ ok: false, reason: "bad_count" });
+      for (const b of [{ type: "train", troop: "cavalry", count: 1 }, { type: "train", troop: "scouts", count: 1 }, { type: "train", troop: "infantry", count: "1" }, { type: "train", troop: "infantry" }]) {
         ex((await intent(s, g.token, b)).status, JSON.stringify(b)).toBe(400);
       }
     },
@@ -170,12 +169,11 @@ test("march intent: timing, refusals, tampering, concurrency", async () => {
       ex(r).toMatchObject({ ok: false, reason: "not_enough_troops" });
       ex((await getState(s, p.token)).troops).toEqual(START_TROOPS);
       ex((await getMap(s, p.token)).marches).toEqual([]);
-      ex(await march(s, p.token, p.npc.id, { heavy: 1 }), "troops it does not have").toMatchObject({ ok: false, reason: "not_enough_troops" });
     },
     "refuses a march with no fighting troops": async (s, ex) => {
       const p = await player(s);
       ex(await march(s, p.token, p.npc.id, {}), "empty").toMatchObject({ ok: false, reason: "no_troops" });
-      ex(await march(s, p.token, p.npc.id, { porters: 0, infantry: 0 }), "zeros").toMatchObject({ ok: false, reason: "no_troops" });
+      ex(await march(s, p.token, p.npc.id, { infantry: 0 }), "zeros").toMatchObject({ ok: false, reason: "no_troops" });
     },
     [`refuses a march beyond ${MAX_MARCHES} at once`]: async (s, ex) => {
       const p = await player(s);

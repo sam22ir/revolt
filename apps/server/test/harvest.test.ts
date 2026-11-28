@@ -25,7 +25,7 @@ import { editBase, getMap, getState, intent, march, nearestNpc } from "./map-hel
 import { LONG, rows } from "./rows.ts";
 import { sqliteDb } from "./sqlite-db.ts";
 
-const troops = (infantry: number): Troops => ({ infantry, scouts: 0, heavy: 0, porters: 0 });
+const troops = (infantry: number): Troops => ({ infantry });
 
 const mineOf = (snap: MapSnapshot): MapPoint => {
   const base = snap.bases.find((b) => b.mine);
@@ -103,7 +103,7 @@ test("harvest: the troops go out, the site is timed, and a second march is refus
 
 test("harvest: the load comes home and is capped by the carry and by storage", async () => {
   await rows({}, {
-    "one infantry carries 10: the base gets exactly that, over a control base that sent nothing": async (s, ex) => {
+    "one infantry carries 20: the base gets exactly that, over a control base that sent nothing": async (s, ex) => {
       const p = await newGuest(s);
       const control = await newGuest(s);
       const snap = await getMap(s, p.token);
@@ -112,13 +112,13 @@ test("harvest: the load comes home and is capped by the carry and by storage", a
       const res = SITE_RESOURCE[site!.kind];
       const r = await harvest(s, p.token, site!.id, 1);
       const t = plan(mineOf(snap), site!, 1);
-      ex(harvestCarry(troops(1))).toBe(10);
+      ex(harvestCarry(troops(1))).toBe(20);
       s.now = t.leaveSiteAt;
       await s.fireAlarm();
       s.now = t.returnAt;
       const after = await getState(s, p.token);
       const ctl = await getState(s, control.token);
-      ex(after.resources[res] - ctl.resources[res]).toBe(10);
+      ex(after.resources[res] - ctl.resources[res]).toBe(20);
       ex(after.troops.infantry).toBe(10);
       ex(after.marches).toEqual([]);
       ex(r.ok).toBe(true);

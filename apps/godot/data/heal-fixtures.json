@@ -4,10 +4,7 @@
       "name": "nobody wounded",
       "infirmary": 1,
       "wounded": {
-        "infantry": 0,
-        "scouts": 0,
-        "heavy": 0,
-        "porters": 0
+        "infantry": 0
       },
       "resources": {
         "food": 500,
@@ -18,10 +15,7 @@
       "busy": false,
       "expected": {
         "plan": {
-          "infantry": 0,
-          "scouts": 0,
-          "heavy": 0,
-          "porters": 0
+          "infantry": 0
         },
         "quote": {
           "cost": {
@@ -39,10 +33,7 @@
       "name": "a few, plenty of resources",
       "infirmary": 1,
       "wounded": {
-        "infantry": 6,
-        "scouts": 2,
-        "heavy": 0,
-        "porters": 0
+        "infantry": 8
       },
       "resources": {
         "food": 5000,
@@ -53,19 +44,16 @@
       "busy": false,
       "expected": {
         "plan": {
-          "infantry": 6,
-          "scouts": 2,
-          "heavy": 0,
-          "porters": 0
+          "infantry": 8
         },
         "quote": {
           "cost": {
-            "food": 60,
-            "materiel": 36,
+            "food": 64,
+            "materiel": 32,
             "funds": 16,
             "support": 0
           },
-          "durationMs": 23000
+          "durationMs": 24000
         },
         "reason": null
       }
@@ -74,10 +62,7 @@
       "name": "more than one batch",
       "infirmary": 1,
       "wounded": {
-        "infantry": 10,
-        "scouts": 8,
-        "heavy": 30,
-        "porters": 4
+        "infantry": 52
       },
       "resources": {
         "food": 5000,
@@ -88,19 +73,16 @@
       "busy": false,
       "expected": {
         "plan": {
-          "infantry": 10,
-          "scouts": 5,
-          "heavy": 0,
-          "porters": 0
+          "infantry": 15
         },
         "quote": {
           "cost": {
-            "food": 110,
-            "materiel": 70,
+            "food": 120,
+            "materiel": 60,
             "funds": 30,
             "support": 0
           },
-          "durationMs": 42500
+          "durationMs": 45000
         },
         "reason": null
       }
@@ -109,10 +91,7 @@
       "name": "a bigger infirmary",
       "infirmary": 4,
       "wounded": {
-        "infantry": 10,
-        "scouts": 8,
-        "heavy": 30,
-        "porters": 4
+        "infantry": 52
       },
       "resources": {
         "food": 5000,
@@ -123,19 +102,16 @@
       "busy": false,
       "expected": {
         "plan": {
-          "infantry": 10,
-          "scouts": 8,
-          "heavy": 30,
-          "porters": 4
+          "infantry": 52
         },
         "quote": {
           "cost": {
-            "food": 504,
-            "materiel": 448,
-            "funds": 172,
+            "food": 416,
+            "materiel": 208,
+            "funds": 104,
             "support": 0
           },
-          "durationMs": 208000
+          "durationMs": 156000
         },
         "reason": null
       }
@@ -144,10 +120,7 @@
       "name": "resources pay for some",
       "infirmary": 3,
       "wounded": {
-        "infantry": 20,
-        "scouts": 10,
-        "heavy": 10,
-        "porters": 0
+        "infantry": 40
       },
       "resources": {
         "food": 97.6,
@@ -158,10 +131,7 @@
       "busy": false,
       "expected": {
         "plan": {
-          "infantry": 6,
-          "scouts": 0,
-          "heavy": 0,
-          "porters": 0
+          "infantry": 6
         },
         "quote": {
           "cost": {
@@ -179,10 +149,7 @@
       "name": "nothing can be paid",
       "infirmary": 2,
       "wounded": {
-        "infantry": 5,
-        "scouts": 0,
-        "heavy": 0,
-        "porters": 0
+        "infantry": 5
       },
       "resources": {
         "food": 3,
@@ -193,10 +160,7 @@
       "busy": false,
       "expected": {
         "plan": {
-          "infantry": 0,
-          "scouts": 0,
-          "heavy": 0,
-          "porters": 0
+          "infantry": 0
         },
         "quote": {
           "cost": {
@@ -214,10 +178,7 @@
       "name": "a batch is already in",
       "infirmary": 2,
       "wounded": {
-        "infantry": 5,
-        "scouts": 0,
-        "heavy": 0,
-        "porters": 0
+        "infantry": 5
       },
       "resources": {
         "food": 5000,
@@ -228,10 +189,7 @@
       "busy": true,
       "expected": {
         "plan": {
-          "infantry": 5,
-          "scouts": 0,
-          "heavy": 0,
-          "porters": 0
+          "infantry": 5
         },
         "quote": {
           "cost": {
@@ -243,41 +201,6 @@
           "durationMs": 15000
         },
         "reason": "infirmary_busy"
-      }
-    },
-    {
-      "name": "porters only",
-      "infirmary": 1,
-      "wounded": {
-        "infantry": 0,
-        "scouts": 0,
-        "heavy": 0,
-        "porters": 9
-      },
-      "resources": {
-        "food": 5000,
-        "materiel": 0,
-        "funds": 5000,
-        "support": 0
-      },
-      "busy": false,
-      "expected": {
-        "plan": {
-          "infantry": 0,
-          "scouts": 0,
-          "heavy": 0,
-          "porters": 9
-        },
-        "quote": {
-          "cost": {
-            "food": 36,
-            "materiel": 0,
-            "funds": 36,
-            "support": 0
-          },
-          "durationMs": 18000
-        },
-        "reason": null
       }
     }
   ]

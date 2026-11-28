@@ -7,7 +7,7 @@ describe("playerPower", () => {
     const s = base();
     const p0 = playerPower(s);
     expect(playerPower({ ...s, levels: { ...s.levels, farm: 2 } })).toBeGreaterThan(p0);
-    expect(playerPower({ ...s, troops: { ...s.troops, heavy: s.troops.heavy + 1 } })).toBeGreaterThan(p0);
+    expect(playerPower({ ...s, troops: { ...s.troops, infantry: s.troops.infantry + 1 } })).toBeGreaterThan(p0);
     expect(playerPower(withHeroes(s, { mountain_guide: { level: 2, shards: 0 } }))).toBeGreaterThan(p0);
   });
 
@@ -17,14 +17,14 @@ describe("playerPower", () => {
       id: "m",
       target: { npcId: "n", level: 1, x: 0, y: 0 },
       from: { x: 0, y: 0 },
-      troops: { infantry: 5, scouts: 0, heavy: 0, porters: 0 },
+      troops: { infantry: 5 },
       departAt: T0,
       arriveAt: T0,
       returnAt: T0,
       outcome: null,
     };
     expect(playerPower({ ...s, marches: [march] })).toBeGreaterThan(playerPower(s));
-    expect(playerPower({ ...s, wounded: { infantry: 99, scouts: 0, heavy: 0, porters: 0 } })).toBe(playerPower(s));
+    expect(playerPower({ ...s, wounded: { infantry: 99 } })).toBe(playerPower(s));
   });
 
   test("is a whole number and the same for the same state", () => {

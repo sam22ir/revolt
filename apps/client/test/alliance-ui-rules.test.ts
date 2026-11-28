@@ -89,7 +89,7 @@ const march = (over: Partial<MarchState>): MarchState => ({
   id: "m",
   target: { npcId: "npc-2", level: 4, x: 1, y: 1 },
   from: { x: 0, y: 0 },
-  troops: { infantry: 1, scouts: 0, heavy: 0, porters: 0 },
+  troops: { infantry: 1 },
   departAt: 1000,
   arriveAt: 2000,
   returnAt: 3000,

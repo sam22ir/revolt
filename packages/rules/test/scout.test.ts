@@ -12,7 +12,7 @@ import {
   type Troops,
 } from "../src/index.ts";
 
-const troops = (infantry: number, scouts = 0, heavy = 0): Troops => ({ infantry, scouts, heavy, porters: 0 });
+const troops = (infantry: number): Troops => ({ infantry });
 
 describe("battle odds", () => {
   test("a big march wins against a patrol, a tiny one loses against an outpost", () => {
@@ -21,11 +21,11 @@ describe("battle odds", () => {
   });
 
   test("the same march always gives the same odds (the samples are fixed)", () => {
-    expect(battleOdds(troops(12, 6, 2), 2)).toEqual(battleOdds(troops(12, 6, 2), 2));
+    expect(battleOdds(troops((12) + (6) + (2)), 2)).toEqual(battleOdds(troops((12) + (6) + (2)), 2));
   });
 
   test("losses and wounded are averages within what was sent", () => {
-    const o = battleOdds(troops(14, 4), 2)!;
+    const o = battleOdds(troops((14) + (4)), 2)!;
     expect(o.avgLost).toBeGreaterThanOrEqual(0);
     expect(o.avgLost + o.avgWounded).toBeLessThanOrEqual(18);
   });

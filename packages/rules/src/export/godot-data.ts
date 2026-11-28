@@ -275,17 +275,16 @@ export const buildGodotUpgradeFixtures = (): unknown => ({
  * what the real `planHealing`, `healingQuote` and `checkHealing` say about it.
  */
 export const buildGodotHealFixtures = (): unknown => {
-  const t = (infantry: number, scouts: number, heavy: number, porters: number) => ({ infantry, scouts, heavy, porters });
+  const t = (infantry: number) => ({ infantry });
   const r = (food: number, materiel: number, funds: number) => ({ food, materiel, funds, support: 0 });
   const inputs = [
-    { name: "nobody wounded", infirmary: 1, wounded: t(0, 0, 0, 0), resources: r(500, 500, 500), busy: false },
-    { name: "a few, plenty of resources", infirmary: 1, wounded: t(6, 2, 0, 0), resources: r(5000, 5000, 5000), busy: false },
-    { name: "more than one batch", infirmary: 1, wounded: t(10, 8, 30, 4), resources: r(5000, 5000, 5000), busy: false },
-    { name: "a bigger infirmary", infirmary: 4, wounded: t(10, 8, 30, 4), resources: r(5000, 5000, 5000), busy: false },
-    { name: "resources pay for some", infirmary: 3, wounded: t(20, 10, 10, 0), resources: r(97.6, 41.2, 13.9), busy: false },
-    { name: "nothing can be paid", infirmary: 2, wounded: t(5, 0, 0, 0), resources: r(3, 1, 0), busy: false },
-    { name: "a batch is already in", infirmary: 2, wounded: t(5, 0, 0, 0), resources: r(5000, 5000, 5000), busy: true },
-    { name: "porters only", infirmary: 1, wounded: t(0, 0, 0, 9), resources: r(5000, 0, 5000), busy: false },
+    { name: "nobody wounded", infirmary: 1, wounded: t(0), resources: r(500, 500, 500), busy: false },
+    { name: "a few, plenty of resources", infirmary: 1, wounded: t(8), resources: r(5000, 5000, 5000), busy: false },
+    { name: "more than one batch", infirmary: 1, wounded: t(52), resources: r(5000, 5000, 5000), busy: false },
+    { name: "a bigger infirmary", infirmary: 4, wounded: t(52), resources: r(5000, 5000, 5000), busy: false },
+    { name: "resources pay for some", infirmary: 3, wounded: t(40), resources: r(97.6, 41.2, 13.9), busy: false },
+    { name: "nothing can be paid", infirmary: 2, wounded: t(5), resources: r(3, 1, 0), busy: false },
+    { name: "a batch is already in", infirmary: 2, wounded: t(5), resources: r(5000, 5000, 5000), busy: true },
   ];
   return {
     cases: inputs.map((c) => {
@@ -294,7 +293,7 @@ export const buildGodotHealFixtures = (): unknown => {
         levels: { ...createBaseState(0).levels, infirmary: c.infirmary },
         wounded: c.wounded,
         resources: c.resources,
-        healing: c.busy ? { troops: t(1, 0, 0, 0), startedAt: 0, endsAt: 1 } : null,
+        healing: c.busy ? { troops: t(1), startedAt: 0, endsAt: 1 } : null,
       };
       const plan = planHealing(state);
       return { ...c, expected: { plan, quote: healingQuote(plan), reason: checkHealing(state) } };

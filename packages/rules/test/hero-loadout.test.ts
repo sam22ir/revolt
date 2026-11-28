@@ -28,14 +28,14 @@ import {
 } from "../src/index.ts";
 import { base, MIN, rich, T0, SEC } from "./helpers.ts";
 
-const t = (infantry: number, scouts = 0, heavy = 0, porters = 0): Troops => ({ infantry, scouts, heavy, porters });
+const t = (infantry: number): Troops => ({ infantry });
 const FROM = { x: 10, y: 10 };
 const TO = { x: 16, y: 18 };
 const roster = (levels: Partial<Record<keyof typeof HEROES, number>>): HeroRoster => ({
   pity: 0,
   owned: Object.fromEntries(Object.entries(levels).map(([id, level]) => [id, { level, shards: 0 }])),
 });
-const withHeroes = (r: HeroRoster, overrides: Partial<BaseState> = {}): BaseState => base({ ...rich(), heroes: r, troops: t(40, 20, 10), ...overrides });
+const withHeroes = (r: HeroRoster, overrides: Partial<BaseState> = {}): BaseState => base({ ...rich(), heroes: r, troops: t((40) + (20) + (10)), ...overrides });
 const ALL = roster({ mountain_guide: 1, dock_foreman: 1, iron_quartermaster: 1, hill_commander: 1 });
 const send = (s: BaseState, loadout: HeroLoadout | null, id = "m1", troops = t(10), now = T0) =>
   startMarch(s, { id, target: { npcId: "n1", level: 1, ...TO }, from: FROM, troops, departAt: now, arriveAt: now + MIN, returnAt: now + 2 * MIN, rallyId: undefined }, now, NO_WORLD, loadout);
@@ -106,7 +106,7 @@ describe("startMarch with heroes", () => {
   test("a refused loadout refuses the whole march and sends no troops", () => {
     const r = send(withHeroes(ALL), { lead: "hill_commander", deputies: ["hill_commander"] });
     expect(r).toMatchObject({ ok: false, reason: "duplicate_hero" });
-    if (!r.ok) expect(r.state.troops).toEqual(t(40, 20, 10));
+    if (!r.ok) expect(r.state.troops).toEqual(t((40) + (20) + (10)));
   });
 });
 
@@ -124,9 +124,7 @@ describe("heroBattleModifier", () => {
   test("the command skill raises only the lead's specialty troops", () => {
     const def = HEROES.mountain_guide;
     const m = heroBattleModifier(snap("mountain_guide"));
-    expect(m.attack.scouts).toBeCloseTo(1 + def.command.value + def.passives[1].value, 12);
-    expect(m.attack.infantry).toBe(1);
-    expect(m.attack.heavy).toBe(1);
+    expect(m.attack.infantry).toBeCloseTo(1 + def.command.value + def.passives[1].value, 12);
     expect(m.damageTaken).toBeCloseTo(1 - def.passives[0].value, 12);
   });
 
@@ -170,19 +168,19 @@ describe("resolveBattle with hero modifiers", () => {
   const mod = heroBattleModifier(lead);
 
   test("the neutral modifier gives the same result as no modifier", () => {
-    expect(resolveBattle(t(20, 5, 5), t(12, 8, 6), LOOT, 77, NO_BATTLE_MODIFIER)).toEqual(resolveBattle(t(20, 5, 5), t(12, 8, 6), LOOT, 77));
+    expect(resolveBattle(t((20) + (5) + (5)), t((12) + (8) + (6)), LOOT, 77, NO_BATTLE_MODIFIER)).toEqual(resolveBattle(t((20) + (5) + (5)), t((12) + (8) + (6)), LOOT, 77));
   });
 
   test("with a modifier, the same seed gives the same result", () => {
-    expect(resolveBattle(t(20, 5, 5), t(12, 8, 6), LOOT, 77, mod)).toEqual(resolveBattle(t(20, 5, 5), t(12, 8, 6), LOOT, 77, mod));
+    expect(resolveBattle(t((20) + (5) + (5)), t((12) + (8) + (6)), LOOT, 77, mod)).toEqual(resolveBattle(t((20) + (5) + (5)), t((12) + (8) + (6)), LOOT, 77, mod));
   });
 
   test("a stronger lead wins more often over many seeds, and conserves the attacking force", () => {
     let plainWins = 0;
     let heroWins = 0;
     for (let seed = 0; seed < 200; seed++) {
-      const plain = resolveBattle(t(12, 0, 0), t(8, 4, 3), LOOT, seed);
-      const heroic = resolveBattle(t(12, 0, 0), t(8, 4, 3), LOOT, seed, mod);
+      const plain = resolveBattle(t((12) + (0) + (0)), t((8) + (4) + (3)), LOOT, seed);
+      const heroic = resolveBattle(t((12) + (0) + (0)), t((8) + (4) + (3)), LOOT, seed, mod);
       if (plain.victory) plainWins++;
       if (heroic.victory) heroWins++;
       const sent = 12;
@@ -193,8 +191,8 @@ describe("resolveBattle with hero modifiers", () => {
 
   test("a damage-taken modifier never changes the attacker's kills, only its losses", () => {
     const shield = { attack: NO_BATTLE_MODIFIER.attack, damageTaken: 0.5 };
-    const plain = resolveBattle(t(20, 0, 0), t(10, 0, 0), ZERO_RESOURCES, 5);
-    const armored = resolveBattle(t(20, 0, 0), t(10, 0, 0), ZERO_RESOURCES, 5, shield);
+    const plain = resolveBattle(t((20) + (0) + (0)), t((10) + (0) + (0)), ZERO_RESOURCES, 5);
+    const armored = resolveBattle(t((20) + (0) + (0)), t((10) + (0) + (0)), ZERO_RESOURCES, 5, shield);
     expect(armored.defenderKilled).toEqual(plain.defenderKilled);
     const lostPlain = plain.attackerWounded.infantry + plain.attackerLost.infantry;
     const lostArmored = armored.attackerWounded.infantry + armored.attackerLost.infantry;
@@ -249,12 +247,12 @@ describe("fightNpc with a hero modifier", () => {
   const lead = snapshotHeroes(roster({ hill_commander: 5 }), { lead: "hill_commander", deputies: [] });
   const mod = heroBattleModifier(lead);
   test("no modifier is the same as the neutral one", () => {
-    expect(fightNpc(t(12, 6, 3), 2, 99)).toEqual(fightNpc(t(12, 6, 3), 2, 99, NO_BATTLE_MODIFIER));
+    expect(fightNpc(t((12) + (6) + (3)), 2, 99)).toEqual(fightNpc(t((12) + (6) + (3)), 2, 99, NO_BATTLE_MODIFIER));
   });
   test("the same seed and heroes always give the same fight", () => {
-    expect(fightNpc(t(12, 6, 3), 2, 99, mod)).toEqual(fightNpc(t(12, 6, 3), 2, 99, mod));
+    expect(fightNpc(t((12) + (6) + (3)), 2, 99, mod)).toEqual(fightNpc(t((12) + (6) + (3)), 2, 99, mod));
   });
   test("the modifier changes the fight it is given to", () => {
-    expect(fightNpc(t(12, 6, 3), 2, 99, mod).battle).not.toEqual(fightNpc(t(12, 6, 3), 2, 99).battle);
+    expect(fightNpc(t((12) + (6) + (3)), 2, 99, mod).battle).not.toEqual(fightNpc(t((12) + (6) + (3)), 2, 99).battle);
   });
 });
