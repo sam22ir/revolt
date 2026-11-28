@@ -2,12 +2,14 @@ import {
   ALLIANCE_NAME_MAX,
   canKick,
   canPerform,
+  claimedTiles,
   demotedRank,
+  moveHq,
   promotedRank,
   validateAllianceName,
   validateAllianceTag,
   type AllianceBlockReason,
-  type AllianceView,
+  type AllianceBuildBlockReason,
 } from "@revolt/rules";
 import { protocolToken } from "../auth/tokens.ts";
 import { findAccountById, type Account } from "../db/accounts.ts";
@@ -19,41 +21,29 @@ import {
   joinAlliance,
   kickMember,
   leaveAlliance,
-  loadAllianceView,
   promoteMember,
   searchAlliances,
   transferLeadership,
-  type Membership,
 } from "../db/alliances.ts";
+import {
+  commitPlanned,
+  dismantleStatements,
+  endAllianceBuildingsStatements,
+  loadBuildings,
+  loadServerBuildings,
+  loadWorkerMarches,
+} from "../db/alliance-buildings.ts";
+import { loadWorld } from "../db/liberations.ts";
 import { listOpenRequests } from "../db/help.ts";
 import { csv } from "../env.ts";
 import { HttpError, json, readJson } from "../http.ts";
 import { authenticate, authenticateToken, type Ctx } from "./context.ts";
+import { hqOfAlliance, hqsOfServer, notifyBuildings, ok, okBody, viewOf } from "./alliance-view.ts";
 import { bestEffort, viewerFor, viewerOf } from "./viewer.ts";
 
-const refuse = (ctx: Ctx, reason: AllianceBlockReason): Response => json({ ok: false, reason, now: ctx.now });
+type Reason = AllianceBlockReason | AllianceBuildBlockReason;
 
-const MAX_ID = 64;
-const MAX_HANDLE = 16;
-
-const str = (v: unknown, max: number): string => {
-  if (typeof v !== "string" || v.length === 0 || v.length > max) throw new HttpError("bad_request");
-  return v;
-};
-
-/** The alliance as its member sees it, with the HQ the map holds. */
-const viewOf = async (ctx: Ctx, account: Account, m: Membership): Promise<AllianceView> => {
-  let hq: { x: number; y: number } | null = null;
-  await bestEffort("hq lookup", async () => {
-    hq = await ctx.deps.map(ctx.env, account.server).hqOf(m.allianceId);
-  });
-  return loadAllianceView(ctx.env.DB, m, account.id, hq);
-};
-
-const ok = async (ctx: Ctx, account: Account): Promise<Response> => {
-  const m = await findMembership(ctx.env.DB, account.id);
-  return json({ ok: true, alliance: m === null ? null : await viewOf(ctx, account, m), now: ctx.now });
-};
+const refuse = (ctx: Ctx, reason: Reason): Response => json({ ok: false, reason, now: ctx.now });
 
 /** Tells the room's connected members that membership or ranks changed. */
 const notifyMembers = (ctx: Ctx, allianceId: string): Promise<void> =>
@@ -63,6 +53,14 @@ const notifyMembers = (ctx: Ctx, allianceId: string): Promise<void> =>
 const syncMap = async (ctx: Ctx, account: Account): Promise<void> => {
   const { viewer } = await viewerFor(ctx, account);
   await bestEffort("map sync", () => ctx.deps.map(ctx.env, account.server).setAlliance(viewer, ctx.now));
+};
+
+const MAX_ID = 64;
+const MAX_HANDLE = 16;
+
+const str = (v: unknown, max: number): string => {
+  if (typeof v !== "string" || v.length === 0 || v.length > max) throw new HttpError("bad_request");
+  return v;
 };
 
 /** GET /v1/alliances?q= — alliances on the player's server whose name starts with `q`. */
@@ -118,6 +116,7 @@ export const postLeaveAlliance = async (ctx: Ctx): Promise<Response> => {
   if (!r.ok) return refuse(ctx, r.reason);
   const room = ctx.deps.room(ctx.env, m.allianceId);
   if (r.disbanded) {
+    await commitPlanned(async () => endAllianceBuildingsStatements(ctx.env.DB, await loadWorld(ctx.env.DB, account.server), m.allianceId, ctx.now), ctx.env.DB);
     await bestEffort("room disband", () => room.disband());
     await bestEffort("map alliance removal", () => ctx.deps.map(ctx.env, account.server).removeAlliance(m.allianceId, ctx.now));
   } else {
@@ -179,18 +178,73 @@ export const postPromote = memberAction("promote");
 export const postDemote = memberAction("demote");
 export const postTransfer = memberAction("transfer");
 
-/** POST /v1/alliance/hq `{ x, y }` — the leader puts the alliance HQ on a free tile. */
+/**
+ * POST /v1/alliance/hq `{ x, y, confirm? }` — the leader puts the alliance HQ on a free tile. Moving the HQ loses every
+ * alliance building: without `confirm`, nothing changes and the answer lists what would be lost (`buildings_will_be_lost`).
+ * The answer carries the captured zones the move kept or returned (none exist before zones are captured).
+ */
 export const postHq = async (ctx: Ctx): Promise<Response> => {
   const { account } = await authenticate(ctx);
   const body = await readJson(ctx.req);
-  const { x, y } = body;
+  const { x, y, confirm } = body;
   if (typeof x !== "number" || typeof y !== "number" || !Number.isFinite(x) || !Number.isFinite(y)) throw new HttpError("bad_request");
+  if (confirm !== undefined && typeof confirm !== "boolean") throw new HttpError("bad_request");
   const { viewer, membership: m } = await viewerFor(ctx, account);
   if (m === null) return refuse(ctx, "not_member");
   if (!canPerform(m.rank, "set_hq")) return refuse(ctx, "no_permission");
-  const r = await ctx.deps.map(ctx.env, account.server).setHq(viewer, x, y, ctx.now);
+  const db = ctx.env.DB;
+  const map = ctx.deps.map(ctx.env, account.server);
+  const current = await hqOfAlliance(ctx, account.server, m.allianceId);
+  const lost = current === null ? [] : (await loadBuildings(db, m.allianceId, current)).builds.map((b) => b.building);
+  if (lost.length > 0 && confirm !== true) return json({ ok: false, reason: "buildings_will_be_lost", buildings: lost, now: ctx.now });
+  const others = [...(await loadServerBuildings(db, account.server, await hqsOfServer(ctx, account.server)))]
+    .filter(([k]) => k !== m.allianceId)
+    .map(([, v]) => v);
+  // The spot must be free of other alliances' territory (first claim wins). No zones are captured yet, so none are kept or
+  // returned here. Map-level refusals (off the map, a mountain, a crowded tile) come from the map itself, below.
+  const move = moveHq({ x, y, radius: 0 }, lost, [], claimedTiles(others));
+  // Off the map or on a mountain, the map's own check below gives the reason.
+  if (!move.ok && move.reason === "tile_taken") return refuse(ctx, "tile_taken");
+  const zones = move.ok ? { zonesKept: move.zonesKept, zonesReturned: move.zonesReturned } : { zonesKept: [], zonesReturned: [] };
+  const r = await map.setHq(viewer, x, y, ctx.now);
   if (!r.ok) return refuse(ctx, r.reason);
+  if (lost.length > 0) {
+    await commitPlanned(async () => {
+      const marches = await loadWorkerMarches(db, m.allianceId);
+      const statements = await dismantleStatements(db, await loadWorld(db, account.server), m.allianceId, marches, lost, ctx.now);
+      return [...statements, db.prepare("DELETE FROM alliance_buildings WHERE alliance_id = ?").bind(m.allianceId)];
+    }, db);
+    await notifyBuildings(ctx, m.allianceId);
+  }
   await notifyMembers(ctx, m.allianceId);
+  return json({ ...(await okBody(ctx, account)), buildingsLost: lost, ...zones });
+};
+
+/** POST /v1/alliance/disband — the leader ends the alliance. Members leave, buildings and worker troops go home. */
+export const postDisband = async (ctx: Ctx): Promise<Response> => {
+  const { account } = await authenticate(ctx);
+  const m = await findMembership(ctx.env.DB, account.id);
+  if (m === null) return refuse(ctx, "not_member");
+  if (!canPerform(m.rank, "disband")) return refuse(ctx, "no_permission");
+  const db = ctx.env.DB;
+  await commitPlanned(
+    async () => [
+      ...(await endAllianceBuildingsStatements(db, await loadWorld(db, account.server), m.allianceId, ctx.now)),
+      db
+        .prepare(
+          `DELETE FROM help_given WHERE helper_id IN (SELECT account_id FROM alliance_members WHERE alliance_id = ?)
+             OR request_id IN (SELECT id FROM help_requests WHERE account_id IN (SELECT account_id FROM alliance_members WHERE alliance_id = ?))`,
+        )
+        .bind(m.allianceId, m.allianceId),
+      db.prepare("DELETE FROM help_requests WHERE account_id IN (SELECT account_id FROM alliance_members WHERE alliance_id = ?)").bind(m.allianceId),
+      db.prepare("DELETE FROM alliance_members WHERE alliance_id = ?").bind(m.allianceId),
+      db.prepare("DELETE FROM alliances WHERE id = ?").bind(m.allianceId),
+    ],
+    db,
+  );
+  await bestEffort("room disband", () => ctx.deps.room(ctx.env, m.allianceId).disband());
+  await bestEffort("map alliance removal", () => ctx.deps.map(ctx.env, account.server).removeAlliance(m.allianceId, ctx.now));
+  await syncMap(ctx, account);
   return ok(ctx, account);
 };
 

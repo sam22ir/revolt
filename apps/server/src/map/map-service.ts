@@ -588,6 +588,11 @@ export class MapService {
     return r === undefined ? null : { x: r.x, y: r.y };
   }
 
+  /** Every alliance HQ on this map (alliance buildings read them to find the territory other alliances hold). */
+  hqs(): { allianceId: string; x: number; y: number }[] {
+    return this.rows<{ alliance_id: string; x: number; y: number }>("SELECT alliance_id, x, y FROM alliance_hqs ORDER BY alliance_id").map((r) => ({ allianceId: r.alliance_id, x: r.x, y: r.y }));
+  }
+
   /** Alliances that have an HQ here, so the daily job can drop the ones whose alliance no longer exists. */
   hqAllianceIds(): string[] {
     return this.rows<{ alliance_id: string }>("SELECT alliance_id FROM alliance_hqs ORDER BY alliance_id").map((r) => r.alliance_id);

@@ -8,7 +8,7 @@ import type { Env } from "../env.ts";
 export interface RoomStub {
   memberChanged(accountId: string, rank: AllianceRank | null): Promise<void>;
   renamed(accountId: string, handle: string): Promise<void>;
-  notify(type: "members_changed" | "help_changed"): Promise<void>;
+  notify(type: "members_changed" | "help_changed" | "buildings_changed"): Promise<void>;
   disband(): Promise<void>;
   fetch(req: Request): Promise<Response>;
 }
@@ -32,7 +32,7 @@ export interface RoomApi {
   memberChanged(accountId: string, rank: AllianceRank | null): Promise<void>;
   /** A member chose a new name. */
   renamed(accountId: string, handle: string): Promise<void>;
-  notify(type: "members_changed" | "help_changed"): Promise<void>;
+  notify(type: "members_changed" | "help_changed" | "buildings_changed"): Promise<void>;
   disband(): Promise<void>;
 }
 
