@@ -107,6 +107,9 @@ collect resources → spend on buildings / troops / research
 - **Modern era (planned, see the era plan):** combat units infantry, snipers and tanks (snipers > infantry, tanks > snipers,
   infantry > tanks); internal and external transport trucks are logistics and take over carrying. Air defense, aircraft and
   helicopters come later. Troop tables stay keyed by mechanical id so each era adds its own types.
+- **Server eras (foundation in place):** each server records when it opened (`servers` table). `eraTimeline` in
+  `packages/rules` gives the era from that date: liberation until day 14, a notice from day 11, then modern.
+  `GET /v1/state` returns it as `era`; the client reads it (`EraModel`) but nothing visible changes yet.
 - Tiers 1–5 unlocked by barracks level and research.
 - Training costs resources and time; troops have food upkeep.
 - Losses in battle are mostly **wounded** (go to the infirmary), with a small share lost.

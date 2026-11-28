@@ -4,6 +4,7 @@ import { ipBucket } from "../client-ip.ts";
 import { insertAccount, newAccountServer, withNewHandle } from "../db/accounts.ts";
 import { insertBase } from "../db/bases.ts";
 import { takeGuestSlot } from "../db/guest-rate.ts";
+import { recordServerOpened } from "../db/servers.ts";
 import { insertSession } from "../db/sessions.ts";
 import { guestLimitPerHour } from "../env.ts";
 import { HttpError, json, readJson } from "../http.ts";
@@ -31,7 +32,7 @@ export const createGuest = async (ctx: Ctx): Promise<Response> => {
   const db = ctx.env.DB;
   const session = await insertSession(db, token, id, ctx.now);
   const handle = await withNewHandle(async (h) => {
-    await db.batch([insertAccount(db, { id, handle: h, now: ctx.now, server, importedM1: imported }), insertBase(db, id, state, ctx.now), session]);
+    await db.batch([insertAccount(db, { id, handle: h, now: ctx.now, server, importedM1: imported }), insertBase(db, id, state, ctx.now), session, recordServerOpened(db, server, ctx.now)]);
     return h;
   });
   ctx.deps.analytics.track("guest_created", { background });

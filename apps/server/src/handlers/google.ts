@@ -1,6 +1,7 @@
 import { createBaseState } from "@revolt/rules";
 import { verifyGoogleIdToken, type GoogleIdentity } from "../auth/google.ts";
 import { newToken } from "../auth/tokens.ts";
+import { recordServerOpened } from "../db/servers.ts";
 import { findAccountByGoogleSub, insertAccount, linkGoogle, withNewHandle, type Account } from "../db/accounts.ts";
 import { isUniqueViolation } from "../db/db.ts";
 import { insertBase } from "../db/bases.ts";
@@ -22,6 +23,7 @@ const createLinkedAccount = async (ctx: Ctx, who: GoogleIdentity, server: string
       await db.batch([
         insertAccount(db, { id, handle: h, now: ctx.now, server, googleSub: who.sub, googleEmail: who.email }),
         insertBase(db, id, createBaseState(ctx.now), ctx.now),
+        recordServerOpened(db, server, ctx.now),
       ]);
       return h;
     });
