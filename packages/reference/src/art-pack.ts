@@ -77,6 +77,9 @@ export const algeriaPack: ArtPack = {
   },
   troops: {
     infantry: "units/troop_infantry",
+    // No art of their own yet (docs/era-plan.md: Blender renders, batch A); they borrow the infantry sprite.
+    sniper: "units/troop_infantry",
+    tank: "units/troop_infantry",
   },
   frames: {
     panel: "ui/frame_panel",

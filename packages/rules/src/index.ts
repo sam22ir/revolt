@@ -121,6 +121,7 @@ export {
   checkTraining,
   maxTrainingBatch,
   startTraining,
+  trainableIn,
   TRAINING_BLOCK_REASONS,
   trainingQuote,
   type TrainingBlockReason,

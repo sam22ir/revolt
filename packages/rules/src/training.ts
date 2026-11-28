@@ -5,8 +5,10 @@ import { TRAINING_BATCH_PER_LEVEL, TROOPS } from "./data/troops.ts";
 import { canAfford, mapResources, subtractResources, type Resources } from "./resources.ts";
 import { lessonBonus } from "./effects.ts";
 import type { TroopId } from "./troop-id.ts";
+import { ERA_TROOPS } from "./data/eras.ts";
+import type { EraId } from "./era-id.ts";
 
-export const TRAINING_BLOCK_REASONS = ["training_busy", "barracks_level", "bad_count", "insufficient"] as const;
+export const TRAINING_BLOCK_REASONS = ["training_busy", "barracks_level", "bad_count", "insufficient", "era_locked"] as const;
 
 export type TrainingBlockReason = (typeof TRAINING_BLOCK_REASONS)[number];
 
@@ -59,9 +61,17 @@ export const checkTraining = (state: BaseState, troop: TroopId, count: number): 
   return null;
 };
 
-export const startTraining = (state: BaseState, troop: TroopId, count: number, now: number, world: World): TrainingResult => {
+/** True if a server in `era` trains `troop` (`ERA_TROOPS`). */
+export const trainableIn = (era: EraId, troop: TroopId): boolean => ERA_TROOPS[era].includes(troop);
+
+/**
+ * Starts a batch. `era` is the server's era (the server passes it, from its opening date): a type the era does not train
+ * is refused as `era_locked` before anything else. Without it, as in the clients' predictions and the golden fixtures,
+ * the era is not checked; the server always checks.
+ */
+export const startTraining = (state: BaseState, troop: TroopId, count: number, now: number, world: World, era?: EraId): TrainingResult => {
   const s = advance(state, now, world);
-  const reason = checkTraining(s, troop, count);
+  const reason = era !== undefined && !trainableIn(era, troop) ? "era_locked" : checkTraining(s, troop, count);
   if (reason !== null) return { ok: false, reason, state: s };
   const { cost, durationMs } = trainingQuote(troop, count, trainingLessons(s));
   // As for upgrades: if the clock went backwards, `s.lastUpdated` is the latest time we trust.

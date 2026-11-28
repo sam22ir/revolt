@@ -67,6 +67,7 @@ export const fr: LocaleShape = {
     insufficient: "Ressources insuffisantes",
     training_busy: "La caserne forme déjà un groupe",
     barracks_level: "Nécessite une caserne de niveau supérieur",
+    era_locked: "Formé uniquement à partir de l'ère moderne",
     bad_count: "Entrez un nombre de soldats valide",
     no_troops: "Envoyez au moins une unité de combat",
     not_enough_troops: "Pas assez de troupes à la base",
@@ -140,6 +141,8 @@ export const fr: LocaleShape = {
   nav: { missions: "Missions", map: "Carte", base: "Base", reports: "Rapports", alliance: "Alliance", heroes: "Héros", story: "Histoire", live: "En direct", settings: "Réglages" },
   troop: {
     infantry: { name: "Infanterie", desc: "Combattants de première ligne. Ils marchent, combattent et rapportent le butin." },
+    sniper: { name: "Tireurs d'élite", desc: "Des tireurs qui abattent l'infanterie de loin. Vulnérables face aux chars. Formés à partir de l'ère moderne." },
+    tank: { name: "Chars", desc: "Des blindés insensibles aux tirs des tireurs d'élite. L'infanterie armée de lance-roquettes est leur fléau. Formés à partir de l'ère moderne." },
   },
   site: { farmland: { name: "Champ agricole" }, quarry: { name: "Carrière" }, depot: { name: "Dépôt de ravitaillement" } },
   harvest: {
@@ -535,6 +538,8 @@ export const fr: LocaleShape = {
       },
       troop: {
         infantry: { name: "Infanterie légère", desc: "Combattants de première ligne. Ils marchent, combattent et rapportent le butin." },
+        sniper: { name: "Tireurs de la jungle", desc: "Des tireurs cachés qui abattent l'infanterie depuis les arbres. Vulnérables face aux chars." },
+        tank: { name: "Blindés", desc: "Des chars insensibles aux tirs venus des arbres. L'infanterie armée de lance-roquettes est leur fléau." },
       },
     },
   },

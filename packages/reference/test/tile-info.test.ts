@@ -6,7 +6,7 @@ import { test } from "vitest";
 import { rows, type Row } from "./rows.ts";
 const RA: Row[] = [];
 
-const troops = (infantry: number) => ({ infantry });
+const troops = (infantry: number) => ({ infantry, sniper: 0, tank: 0 });
 
 RA.push(["tells own camp, other camp, NPC and empty land apart", () => {
   expect(tileInfo(SNAPSHOT, 10, 12).kind).toBe("own");

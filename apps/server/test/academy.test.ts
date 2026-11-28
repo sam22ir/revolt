@@ -43,7 +43,7 @@ describe("the academy", () => {
     });
     const r = await march(server, f.token, npc.id, { infantry: 20 });
     const m = r.state.marches.at(-1);
-    const plain = travelMs(mine, npc, { infantry: 20 });
+    const plain = travelMs(mine, npc, { infantry: 20, sniper: 0, tank: 0 });
     expect(m.arriveAt - m.departAt).toBeLessThan(plain);
   });
 

@@ -18,7 +18,7 @@ import {
 import { base, DAY, MIN, rich, T0 } from "./helpers.ts";
 
 const NO_WORLD = { liberations: [] };
-const troops = (infantry: number): Troops => ({ infantry });
+const troops = (infantry: number): Troops => ({ infantry, sniper: 0, tank: 0 });
 const hurt = (s: BaseState, w: Troops): BaseState => ({ ...s, wounded: w });
 
 describe("planning a batch", () => {

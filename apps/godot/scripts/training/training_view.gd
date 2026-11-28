@@ -91,7 +91,7 @@ func _build_job() -> void:
 func _build_tiles() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", roundi(HudTheme.px(4)))
-	for id: String in Balance.data()["troopIds"]:
+	for id: String in EraModel.troop_ids(Loc.era_id):
 		var tile := TroopTile.new(id)
 		tile.pressed.connect(choose.bind(id))
 		row.add_child(tile)
@@ -146,7 +146,8 @@ func update_context(ctx: Dictionary) -> void:
 	_help_note.visible = _help_note_code != ""
 	_help_note.text = Loc.t("reason." + _help_note_code) if _help_note_code != "" else ""
 	for row: Dictionary in m["rows"]:
-		(_tiles[row["id"]] as TroopTile).update_row(row, lang)
+		if _tiles.has(row["id"]):  # only the era's types have a tile (EraModel.troop_ids)
+			(_tiles[row["id"]] as TroopTile).update_row(row, lang)
 	_title.text = Loc.t("troop.%s.name" % _troop)
 	_role.text = Loc.t("troop.%s.desc" % _troop)
 	UiKit.set_chip(_home_chip, "%s %s" % [Loc.t("train.home"), Fmt.amount(lang, m["home"])])

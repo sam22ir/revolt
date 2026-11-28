@@ -16,7 +16,7 @@ import {
 } from "../src/index.ts";
 import { ex, MIN, T0 } from "./helpers.ts";
 
-const t = (infantry: number): Troops => ({ infantry });
+const t = (infantry: number): Troops => ({ infantry, sniper: 0, tank: 0 });
 
 test("rally timing and gather options", () => {
   {

@@ -129,7 +129,7 @@ func _build() -> void:
 	if _mode == "rally_start":
 		body.add_child(_gather_card())
 	var troops := UiKit.card()
-	for id: String in Balance.data()["troopIds"]:
+	for id: String in EraModel.troop_ids(Loc.era_id, _session.state.get("troops", {})):
 		if not _rows.is_empty():
 			UiKit.card_body(troops).add_child(UiKit.divider())
 		UiKit.card_body(troops).add_child(_troop_row(id))

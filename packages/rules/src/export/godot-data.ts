@@ -4,6 +4,7 @@
  * and a test fails when the committed files are stale.
  */
 import { accrue, productionPerHour, storageCap } from "../production.ts";
+import { ERA_TROOPS } from "../data/eras.ts";
 import { LIBERATION_BONUS_CAP, LIBERATION_BONUS_PER_REGION } from "../data/liberation.ts";
 import { NAME_CHANGE_COOLDOWN_MS, PLAYER_NAME_MAX, PLAYER_NAME_MIN } from "../data/player-name.ts";
 import { liberatedCount, productionMultiplier, type Liberation, type World } from "../liberation.ts";
@@ -60,6 +61,7 @@ export const buildGodotBalance = (): unknown => ({
   resourceIds: [...RESOURCE_IDS],
   buildingIds: [...BUILDING_IDS],
   troopIds: [...TROOP_IDS],
+  eraTroops: ERA_TROOPS,
   combatTroopIds: [...COMBAT_TROOP_IDS],
   cosmeticIds: [...COSMETIC_IDS],
   maxBuildingLevel: MAX_BUILDING_LEVEL,
@@ -277,7 +279,7 @@ export const buildGodotUpgradeFixtures = (): unknown => ({
  * what the real `planHealing`, `healingQuote` and `checkHealing` say about it.
  */
 export const buildGodotHealFixtures = (): unknown => {
-  const t = (infantry: number) => ({ infantry });
+  const t = (infantry: number) => ({ infantry, sniper: 0, tank: 0 });
   const r = (food: number, materiel: number, funds: number) => ({ food, materiel, funds, support: 0 });
   const inputs = [
     { name: "nobody wounded", infirmary: 1, wounded: t(0), resources: r(500, 500, 500), busy: false },

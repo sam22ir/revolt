@@ -16,6 +16,9 @@ const MODERN_DIR := "res://art/icons_modern/"
 const MODERN := {"food": "wheat", "materiel": "crates", "support": "population", "heroes": "heroes", "map": "map", "hammer": "build",
 	"builders": "build", "train": "army"}
 
+## Icons drawn with another one until their own art exists: the modern era's snipers and tanks (docs/era-plan.md, batch A).
+const STAND_IN := {"troop_sniper": "troop_infantry", "troop_tank": "troop_infantry"}
+
 static var _cache := {}
 
 var icon_name := ""
@@ -47,6 +50,7 @@ static func load_texture(name_id: String) -> Texture2D:
 
 ## The file an icon is drawn from: the modern one while the HUD wears the modern kit (HudTheme.use_era), else the camp's.
 static func path_of(name_id: String) -> String:
+	name_id = String(STAND_IN.get(name_id, name_id))
 	if HudTheme.KIT == HudTheme.KIT_MODERN and MODERN.has(name_id):
 		return MODERN_DIR + String(MODERN[name_id]) + ".webp"
 	return DIR + name_id + ".svg"

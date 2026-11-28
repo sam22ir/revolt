@@ -202,6 +202,9 @@ msgstr "الثكنة تدرّب دفعة أخرى حاليًا"
 msgid "reason.barracks_level"
 msgstr "يتطلب ثكنة بمستوى أعلى"
 
+msgid "reason.era_locked"
+msgstr "لا يُدرَّب إلا في العصر الحديث"
+
 msgid "reason.bad_count"
 msgstr "أدخل عددًا صحيحًا من المقاتلين"
 
@@ -441,6 +444,18 @@ msgstr "المشاة"
 
 msgid "troop.infantry.desc"
 msgstr "مقاتلو الصفوف الأمامية. يسيرون ويقاتلون ويحملون الغنائم إلى القاعدة."
+
+msgid "troop.sniper.name"
+msgstr "القنّاصة"
+
+msgid "troop.sniper.desc"
+msgstr "رماة يصيبون المشاة من بعيد، وضعفاء أمام الدبابات. يُدرَّبون ابتداءً من العصر الحديث."
+
+msgid "troop.tank.name"
+msgstr "الدبابات"
+
+msgid "troop.tank.desc"
+msgstr "مدرّعات لا يؤثّر فيها رصاص القنّاصة، والمشاة بأسلحتهم المضادّة للدروع أخطر أعدائها. تُدرَّب ابتداءً من العصر الحديث."
 
 msgid "site.farmland.name"
 msgstr "حقل زراعي"
@@ -1632,6 +1647,18 @@ msgstr "المشاة الخفيفة"
 
 msgid "background.vietnam.troop.infantry.desc"
 msgstr "مقاتلو الصفوف الأمامية. يسيرون ويقاتلون ويحملون الغنائم إلى القاعدة."
+
+msgid "background.vietnam.troop.sniper.name"
+msgstr "رماة الأدغال"
+
+msgid "background.vietnam.troop.sniper.desc"
+msgstr "رماة مختبئون يصيبون المشاة من بين الأشجار، وضعفاء أمام الدبابات."
+
+msgid "background.vietnam.troop.tank.name"
+msgstr "المدرّعات"
+
+msgid "background.vietnam.troop.tank.desc"
+msgstr "دبابات لا يؤثّر فيها رصاص البنادق من بين الأشجار، والمشاة بأسلحتهم المضادّة للدروع أخطر أعدائها."
 
 msgid "camp.talk.worker.one"
 msgstr "ثبّتها جيدًا، أوشكنا على الانتهاء."

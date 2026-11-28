@@ -51,3 +51,10 @@ func test_the_screens_are_built_again_only_when_the_look_changes() -> void:
 	assert_true(EraModel.redraw_needed("", "modern"))
 	assert_true(EraModel.redraw_needed("modern", "liberation"), "a server that goes back (the test switch) draws the camp again")
 	assert_false(EraModel.redraw_needed("modern", "modern"))
+
+func test_troop_ids_lists_what_the_era_trains_plus_what_the_player_holds() -> void:
+	assert_eq(EraModel.troop_ids("liberation"), ["infantry"] as Array[String])
+	assert_eq(EraModel.troop_ids(""), ["infantry"] as Array[String], "a fresh install is the first era")
+	assert_eq(EraModel.troop_ids("bronze"), ["infantry"] as Array[String], "an unknown era is the first era")
+	assert_eq(EraModel.troop_ids("modern"), ["infantry", "sniper", "tank"] as Array[String])
+	assert_eq(EraModel.troop_ids("liberation", {"tank": 2, "sniper": 0}), ["infantry", "tank"] as Array[String], "units held never hide")

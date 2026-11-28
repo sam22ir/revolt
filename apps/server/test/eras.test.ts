@@ -2,6 +2,7 @@ import { ERA_NOTICE_MS, ERA_TRANSITION_MS } from "@revolt/rules";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { serverOpenedAt } from "../src/db/servers.ts";
 import { body, newGuest, startServer, T0, type Server } from "./harness.ts";
+import { intent } from "./map-helpers.ts";
 
 let server: Server;
 beforeEach(async () => {
@@ -42,4 +43,19 @@ test("a server with no recorded opening stays in the first era", async () => {
   const g = await newGuest(server);
   await server.env.DB.prepare("DELETE FROM servers").run();
   expect(await era(g.token)).toEqual({ era: "liberation", openedAt: null, noticeAt: null, transitionAt: null, noticeActive: false });
+});
+
+test("snipers and tanks train only once the server is modern; infantry train in both eras", async () => {
+  server.now = T0;
+  const g = await newGuest(server);
+  const train = async (troop: string): Promise<Record<string, unknown>> =>
+    body(await intent(server, g.token, { type: "train", troop, count: 1 }));
+  expect(await train("sniper")).toMatchObject({ ok: false, reason: "era_locked" });
+  expect(await train("tank")).toMatchObject({ ok: false, reason: "era_locked" });
+  server.now = T0 + ERA_TRANSITION_MS - 1;
+  expect(await train("tank")).toMatchObject({ ok: false, reason: "era_locked" });
+  server.now = T0 + ERA_TRANSITION_MS;
+  expect(await train("tank")).toMatchObject({ ok: true });
+  // The barracks train one batch at a time, whatever the type.
+  expect(await train("infantry")).toMatchObject({ ok: false, reason: "training_busy" });
 });

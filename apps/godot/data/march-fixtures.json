@@ -10,7 +10,9 @@
         "y": 10
       },
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": null,
       "carry": 0
@@ -25,7 +27,9 @@
         "y": 10
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1000,
       "carry": 100
@@ -40,7 +44,9 @@
         "y": 10
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1000,
       "carry": 100
@@ -55,7 +61,9 @@
         "y": 10
       },
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1000,
       "carry": 20
@@ -70,7 +78,9 @@
         "y": 10
       },
       "troops": {
-        "infantry": 9
+        "infantry": 9,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1000,
       "carry": 180
@@ -85,7 +95,9 @@
         "y": 10
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1000,
       "carry": 100
@@ -100,7 +112,9 @@
         "y": 10
       },
       "troops": {
-        "infantry": 4
+        "infantry": 4,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1000,
       "carry": 80
@@ -115,7 +129,9 @@
         "y": 10
       },
       "troops": {
-        "infantry": 4
+        "infantry": 4,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1000,
       "carry": 80
@@ -130,7 +146,9 @@
         "y": 10
       },
       "troops": {
-        "infantry": 8
+        "infantry": 8,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1000,
       "carry": 160
@@ -145,7 +163,9 @@
         "y": 10
       },
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": null,
       "carry": 0
@@ -160,7 +180,9 @@
         "y": 10
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 30000,
       "carry": 100
@@ -175,7 +197,9 @@
         "y": 10
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 30000,
       "carry": 100
@@ -190,7 +214,9 @@
         "y": 10
       },
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 30000,
       "carry": 20
@@ -205,7 +231,9 @@
         "y": 10
       },
       "troops": {
-        "infantry": 9
+        "infantry": 9,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 30000,
       "carry": 180
@@ -220,7 +248,9 @@
         "y": 10
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 30000,
       "carry": 100
@@ -235,7 +265,9 @@
         "y": 10
       },
       "troops": {
-        "infantry": 4
+        "infantry": 4,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 30000,
       "carry": 80
@@ -250,7 +282,9 @@
         "y": 10
       },
       "troops": {
-        "infantry": 4
+        "infantry": 4,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 30000,
       "carry": 80
@@ -265,7 +299,9 @@
         "y": 10
       },
       "troops": {
-        "infantry": 8
+        "infantry": 8,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 30000,
       "carry": 160
@@ -280,7 +316,9 @@
         "y": 14
       },
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": null,
       "carry": 0
@@ -295,7 +333,9 @@
         "y": 14
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 150000,
       "carry": 100
@@ -310,7 +350,9 @@
         "y": 14
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 150000,
       "carry": 100
@@ -325,7 +367,9 @@
         "y": 14
       },
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 150000,
       "carry": 20
@@ -340,7 +384,9 @@
         "y": 14
       },
       "troops": {
-        "infantry": 9
+        "infantry": 9,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 150000,
       "carry": 180
@@ -355,7 +401,9 @@
         "y": 14
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 150000,
       "carry": 100
@@ -370,7 +418,9 @@
         "y": 14
       },
       "troops": {
-        "infantry": 4
+        "infantry": 4,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 150000,
       "carry": 80
@@ -385,7 +435,9 @@
         "y": 14
       },
       "troops": {
-        "infantry": 4
+        "infantry": 4,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 150000,
       "carry": 80
@@ -400,7 +452,9 @@
         "y": 14
       },
       "troops": {
-        "infantry": 8
+        "infantry": 8,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 150000,
       "carry": 160
@@ -415,7 +469,9 @@
         "y": 11
       },
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": null,
       "carry": 0
@@ -430,7 +486,9 @@
         "y": 11
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 67083,
       "carry": 100
@@ -445,7 +503,9 @@
         "y": 11
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 67083,
       "carry": 100
@@ -460,7 +520,9 @@
         "y": 11
       },
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 67083,
       "carry": 20
@@ -475,7 +537,9 @@
         "y": 11
       },
       "troops": {
-        "infantry": 9
+        "infantry": 9,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 67083,
       "carry": 180
@@ -490,7 +554,9 @@
         "y": 11
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 67083,
       "carry": 100
@@ -505,7 +571,9 @@
         "y": 11
       },
       "troops": {
-        "infantry": 4
+        "infantry": 4,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 67083,
       "carry": 80
@@ -520,7 +588,9 @@
         "y": 11
       },
       "troops": {
-        "infantry": 4
+        "infantry": 4,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 67083,
       "carry": 80
@@ -535,7 +605,9 @@
         "y": 11
       },
       "troops": {
-        "infantry": 8
+        "infantry": 8,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 67083,
       "carry": 160
@@ -550,7 +622,9 @@
         "y": 22
       },
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": null,
       "carry": 0
@@ -565,7 +639,9 @@
         "y": 22
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 969330,
       "carry": 100
@@ -580,7 +656,9 @@
         "y": 22
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 969330,
       "carry": 100
@@ -595,7 +673,9 @@
         "y": 22
       },
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 969330,
       "carry": 20
@@ -610,7 +690,9 @@
         "y": 22
       },
       "troops": {
-        "infantry": 9
+        "infantry": 9,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 969330,
       "carry": 180
@@ -625,7 +707,9 @@
         "y": 22
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 969330,
       "carry": 100
@@ -640,7 +724,9 @@
         "y": 22
       },
       "troops": {
-        "infantry": 4
+        "infantry": 4,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 969330,
       "carry": 80
@@ -655,7 +741,9 @@
         "y": 22
       },
       "troops": {
-        "infantry": 4
+        "infantry": 4,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 969330,
       "carry": 80
@@ -670,7 +758,9 @@
         "y": 22
       },
       "troops": {
-        "infantry": 8
+        "infantry": 8,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 969330,
       "carry": 160
@@ -685,7 +775,9 @@
         "y": 61
       },
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": null,
       "carry": 0
@@ -700,7 +792,9 @@
         "y": 61
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1544345,
       "carry": 100
@@ -715,7 +809,9 @@
         "y": 61
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1544345,
       "carry": 100
@@ -730,7 +826,9 @@
         "y": 61
       },
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1544345,
       "carry": 20
@@ -745,7 +843,9 @@
         "y": 61
       },
       "troops": {
-        "infantry": 9
+        "infantry": 9,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1544345,
       "carry": 180
@@ -760,7 +860,9 @@
         "y": 61
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1544345,
       "carry": 100
@@ -775,7 +877,9 @@
         "y": 61
       },
       "troops": {
-        "infantry": 4
+        "infantry": 4,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1544345,
       "carry": 80
@@ -790,7 +894,9 @@
         "y": 61
       },
       "troops": {
-        "infantry": 4
+        "infantry": 4,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1544345,
       "carry": 80
@@ -805,7 +911,9 @@
         "y": 61
       },
       "troops": {
-        "infantry": 8
+        "infantry": 8,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1544345,
       "carry": 160
@@ -820,7 +928,9 @@
         "y": 10.0000001
       },
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": null,
       "carry": 0
@@ -835,7 +945,9 @@
         "y": 10.0000001
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1000,
       "carry": 100
@@ -850,7 +962,9 @@
         "y": 10.0000001
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1000,
       "carry": 100
@@ -865,7 +979,9 @@
         "y": 10.0000001
       },
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1000,
       "carry": 20
@@ -880,7 +996,9 @@
         "y": 10.0000001
       },
       "troops": {
-        "infantry": 9
+        "infantry": 9,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1000,
       "carry": 180
@@ -895,7 +1013,9 @@
         "y": 10.0000001
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1000,
       "carry": 100
@@ -910,7 +1030,9 @@
         "y": 10.0000001
       },
       "troops": {
-        "infantry": 4
+        "infantry": 4,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1000,
       "carry": 80
@@ -925,7 +1047,9 @@
         "y": 10.0000001
       },
       "troops": {
-        "infantry": 4
+        "infantry": 4,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1000,
       "carry": 80
@@ -940,7 +1064,9 @@
         "y": 10.0000001
       },
       "troops": {
-        "infantry": 8
+        "infantry": 8,
+        "sniper": 0,
+        "tank": 0
       },
       "travel_ms": 1000,
       "carry": 160
@@ -950,13 +1076,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -964,13 +1094,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -981,13 +1115,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -998,13 +1136,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -1015,13 +1157,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -1032,13 +1178,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1049,13 +1199,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -1066,13 +1220,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1083,13 +1241,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -1097,13 +1259,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1114,13 +1280,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -1131,13 +1301,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -1148,13 +1322,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -1165,13 +1343,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1182,13 +1364,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -1199,13 +1385,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1216,13 +1406,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -1230,13 +1424,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1247,13 +1445,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -1264,13 +1466,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -1281,13 +1487,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -1298,13 +1508,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1315,13 +1529,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -1332,13 +1550,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1349,13 +1571,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -1363,13 +1589,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1380,13 +1610,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -1397,13 +1631,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -1414,13 +1652,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -1431,13 +1673,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1448,13 +1694,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -1465,13 +1715,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1482,13 +1736,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -1496,13 +1754,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1513,13 +1775,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -1530,13 +1796,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -1547,13 +1817,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -1564,13 +1838,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1581,13 +1859,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -1598,13 +1880,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1615,13 +1901,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -1629,13 +1919,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1646,13 +1940,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -1663,13 +1961,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -1680,13 +1982,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -1697,13 +2003,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1714,13 +2024,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -1731,13 +2045,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1748,13 +2066,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "no_troops"
@@ -1762,13 +2084,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1779,13 +2105,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -1796,13 +2126,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -1813,13 +2147,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -1830,13 +2168,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1847,13 +2189,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -1864,13 +2210,17 @@
     {
       "scenario": "plenty",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1881,13 +2231,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -1895,13 +2249,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1912,13 +2270,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -1929,13 +2291,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -1946,13 +2312,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -1963,13 +2333,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -1980,13 +2354,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -1997,13 +2375,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2014,13 +2396,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -2028,13 +2414,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2045,13 +2435,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -2062,13 +2456,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -2079,13 +2477,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -2096,13 +2498,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2113,13 +2519,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -2130,13 +2540,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2147,13 +2561,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -2161,13 +2579,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2178,13 +2600,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -2195,13 +2621,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -2212,13 +2642,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -2229,13 +2663,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2246,13 +2684,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -2263,13 +2705,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2280,13 +2726,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -2294,13 +2744,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2311,13 +2765,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -2328,13 +2786,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -2345,13 +2807,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -2362,13 +2828,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2379,13 +2849,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -2396,13 +2870,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2413,13 +2891,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "not_enough_troops"
@@ -2427,13 +2909,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2444,13 +2930,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -2461,13 +2951,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -2478,13 +2972,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -2495,13 +2993,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2512,13 +3014,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -2529,13 +3035,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2546,13 +3056,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "not_enough_troops"
@@ -2560,13 +3074,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2577,13 +3095,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -2594,13 +3116,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -2611,13 +3137,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -2628,13 +3158,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2645,13 +3179,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -2662,13 +3200,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2679,13 +3221,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "no_troops"
@@ -2693,13 +3239,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2710,13 +3260,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -2727,13 +3281,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -2744,13 +3302,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -2761,13 +3323,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2778,13 +3344,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -2795,13 +3365,17 @@
     {
       "scenario": "few",
       "home": {
-        "infantry": 6
+        "infantry": 6,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2812,13 +3386,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -2826,13 +3404,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2843,13 +3425,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -2860,13 +3446,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -2877,13 +3467,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -2894,13 +3488,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2911,13 +3509,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -2928,13 +3530,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2945,13 +3551,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -2959,13 +3569,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -2976,13 +3590,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -2993,13 +3611,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -3010,13 +3632,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -3027,13 +3653,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3044,13 +3674,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -3061,13 +3695,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3078,13 +3716,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -3092,13 +3734,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3109,13 +3755,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -3126,13 +3776,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -3143,13 +3797,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -3160,13 +3818,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3177,13 +3839,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -3194,13 +3860,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3211,13 +3881,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -3225,13 +3899,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3242,13 +3920,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -3259,13 +3941,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -3276,13 +3962,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -3293,13 +3983,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3310,13 +4004,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -3327,13 +4025,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3344,13 +4046,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -3358,13 +4064,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3375,13 +4085,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -3392,13 +4106,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -3409,13 +4127,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -3426,13 +4148,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3443,13 +4169,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -3460,13 +4190,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3477,13 +4211,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -3491,13 +4229,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3508,13 +4250,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -3525,13 +4271,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -3542,13 +4292,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -3559,13 +4313,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3576,13 +4334,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -3593,13 +4355,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3610,13 +4376,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "no_troops"
@@ -3624,13 +4394,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3641,13 +4415,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -3658,13 +4436,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -3675,13 +4457,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -3692,13 +4478,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3709,13 +4499,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -3726,13 +4520,17 @@
     {
       "scenario": "one_march",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3743,13 +4541,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "too_many_marches"
@@ -3757,13 +4559,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3774,13 +4580,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -3791,13 +4601,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -3808,13 +4622,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -3825,13 +4643,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3842,13 +4664,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -3859,13 +4685,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3876,13 +4706,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "too_many_marches"
@@ -3890,13 +4724,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3907,13 +4745,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -3924,13 +4766,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -3941,13 +4787,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -3958,13 +4808,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -3975,13 +4829,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -3992,13 +4850,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4009,13 +4871,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "too_many_marches"
@@ -4023,13 +4889,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4040,13 +4910,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -4057,13 +4931,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -4074,13 +4952,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -4091,13 +4973,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4108,13 +4994,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -4125,13 +5015,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4142,13 +5036,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "too_many_marches"
@@ -4156,13 +5054,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4173,13 +5075,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -4190,13 +5096,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -4207,13 +5117,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -4224,13 +5138,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4241,13 +5159,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -4258,13 +5180,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4275,13 +5201,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "too_many_marches"
@@ -4289,13 +5219,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4306,13 +5240,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -4323,13 +5261,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -4340,13 +5282,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -4357,13 +5303,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4374,13 +5324,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -4391,13 +5345,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4408,13 +5366,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "too_many_marches"
@@ -4422,13 +5384,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4439,13 +5405,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -4456,13 +5426,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -4473,13 +5447,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -4490,13 +5468,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4507,13 +5489,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -4524,13 +5510,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4541,13 +5531,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "no_troops"
@@ -4555,13 +5549,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4572,13 +5570,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -4589,13 +5591,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -4606,13 +5612,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -4623,13 +5633,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4640,13 +5654,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -4657,13 +5675,17 @@
     {
       "scenario": "full_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 2,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4674,13 +5696,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "too_many_marches"
@@ -4688,13 +5714,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4705,13 +5735,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -4722,13 +5756,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -4739,13 +5777,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -4756,13 +5798,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4773,13 +5819,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -4790,13 +5840,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4807,13 +5861,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "too_many_marches"
@@ -4821,13 +5879,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4838,13 +5900,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -4855,13 +5921,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -4872,13 +5942,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -4889,13 +5963,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4906,13 +5984,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -4923,13 +6005,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4940,13 +6026,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "too_many_marches"
@@ -4954,13 +6044,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -4971,13 +6065,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -4988,13 +6086,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -5005,13 +6107,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -5022,13 +6128,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -5039,13 +6149,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -5056,13 +6170,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -5073,13 +6191,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "too_many_marches"
@@ -5087,13 +6209,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -5104,13 +6230,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -5121,13 +6251,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -5138,13 +6272,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -5155,13 +6293,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -5172,13 +6314,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -5189,13 +6335,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -5206,13 +6356,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "too_many_marches"
@@ -5220,13 +6374,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -5237,13 +6395,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -5254,13 +6416,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -5271,13 +6437,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -5288,13 +6458,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -5305,13 +6479,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -5322,13 +6500,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -5339,13 +6521,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "too_many_marches"
@@ -5353,13 +6539,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -5370,13 +6560,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -5387,13 +6581,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -5404,13 +6602,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -5421,13 +6623,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -5438,13 +6644,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -5455,13 +6665,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -5472,13 +6686,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "no_troops"
@@ -5486,13 +6704,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -5503,13 +6725,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -5520,13 +6746,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -5537,13 +6767,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -5554,13 +6788,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -5571,13 +6809,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -5588,13 +6830,17 @@
     {
       "scenario": "three_marches",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 3,
       "owned": {},
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -5605,7 +6851,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -5624,7 +6872,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -5632,7 +6882,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -5651,7 +6903,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -5662,7 +6916,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -5681,7 +6937,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -5692,7 +6950,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -5711,7 +6971,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -5722,7 +6984,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -5741,7 +7005,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -5752,7 +7018,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -5771,7 +7039,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -5782,7 +7052,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -5801,7 +7073,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -5812,7 +7086,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -5831,7 +7107,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -5842,7 +7120,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -5861,7 +7141,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -5869,7 +7151,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -5888,7 +7172,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -5899,7 +7185,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -5918,7 +7206,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -5929,7 +7219,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -5948,7 +7240,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -5959,7 +7253,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -5978,7 +7274,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -5989,7 +7287,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6008,7 +7308,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -6019,7 +7321,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6038,7 +7342,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -6049,7 +7355,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6068,7 +7376,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -6079,7 +7389,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6098,7 +7410,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -6106,7 +7420,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6125,7 +7441,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -6136,7 +7454,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6155,7 +7475,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -6166,7 +7488,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6185,7 +7509,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -6196,7 +7522,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6215,7 +7543,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -6226,7 +7556,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6245,7 +7577,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -6256,7 +7590,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6275,7 +7611,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -6286,7 +7624,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6305,7 +7645,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -6316,7 +7658,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6335,7 +7679,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -6343,7 +7689,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6362,7 +7710,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -6373,7 +7723,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6392,7 +7744,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -6403,7 +7757,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6422,7 +7778,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -6433,7 +7791,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6452,7 +7812,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -6463,7 +7825,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6482,7 +7846,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -6493,7 +7859,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6512,7 +7880,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -6523,7 +7893,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6542,7 +7914,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -6553,7 +7927,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6572,7 +7948,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -6580,7 +7958,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6599,7 +7979,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -6610,7 +7992,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6629,7 +8013,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -6640,7 +8026,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6659,7 +8047,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -6670,7 +8060,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6689,7 +8081,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -6700,7 +8094,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6719,7 +8115,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -6730,7 +8128,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6749,7 +8149,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -6760,7 +8162,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6779,7 +8183,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -6790,7 +8196,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6809,7 +8217,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -6817,7 +8227,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6836,7 +8248,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -6847,7 +8261,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6866,7 +8282,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -6877,7 +8295,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6896,7 +8316,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -6907,7 +8329,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6926,7 +8350,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -6937,7 +8363,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6956,7 +8384,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -6967,7 +8397,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -6986,7 +8418,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -6997,7 +8431,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -7016,7 +8452,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -7027,7 +8465,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -7046,7 +8486,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "no_troops"
@@ -7054,7 +8496,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -7073,7 +8517,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -7084,7 +8530,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -7103,7 +8551,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -7114,7 +8564,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -7133,7 +8585,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -7144,7 +8598,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -7163,7 +8619,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -7174,7 +8632,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -7193,7 +8653,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -7204,7 +8666,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -7223,7 +8687,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -7234,7 +8700,9 @@
     {
       "scenario": "heroes",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 0,
       "owned": {
@@ -7253,7 +8721,9 @@
       },
       "busy": null,
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -7264,7 +8734,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7286,7 +8758,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -7294,7 +8768,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7316,7 +8792,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -7327,7 +8805,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7349,7 +8829,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -7360,7 +8842,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7382,7 +8866,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -7393,7 +8879,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7415,7 +8903,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -7426,7 +8916,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7448,7 +8940,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -7459,7 +8953,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7481,7 +8977,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -7492,7 +8990,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7514,7 +9014,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 1
+        "infantry": 1,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -7525,7 +9027,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7547,7 +9051,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -7555,7 +9061,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7577,7 +9085,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -7588,7 +9098,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7610,7 +9122,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -7621,7 +9135,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7643,7 +9159,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -7654,7 +9172,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7676,7 +9196,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -7687,7 +9209,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7709,7 +9233,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -7720,7 +9246,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7742,7 +9270,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -7753,7 +9283,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7775,7 +9307,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 3
+        "infantry": 3,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -7786,7 +9320,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7808,7 +9344,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -7816,7 +9354,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7838,7 +9378,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -7849,7 +9391,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7871,7 +9415,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -7882,7 +9428,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7904,7 +9452,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -7915,7 +9465,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7937,7 +9489,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -7948,7 +9502,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -7970,7 +9526,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -7981,7 +9539,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8003,7 +9563,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -8014,7 +9576,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8036,7 +9600,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 2
+        "infantry": 2,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -8047,7 +9613,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8069,7 +9637,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -8077,7 +9647,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8099,7 +9671,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -8110,7 +9684,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8132,7 +9708,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -8143,7 +9721,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8165,7 +9745,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -8176,7 +9758,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8198,7 +9782,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -8209,7 +9795,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8231,7 +9819,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -8242,7 +9832,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8264,7 +9856,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -8275,7 +9869,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8297,7 +9893,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 5
+        "infantry": 5,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -8308,7 +9906,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8330,7 +9930,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -8338,7 +9940,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8360,7 +9964,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -8371,7 +9977,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8393,7 +10001,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -8404,7 +10014,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8426,7 +10038,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -8437,7 +10051,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8459,7 +10075,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -8470,7 +10088,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8492,7 +10112,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -8503,7 +10125,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8525,7 +10149,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -8536,7 +10162,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8558,7 +10186,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 25
+        "infantry": 25,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -8569,7 +10199,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8591,7 +10223,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": null
@@ -8599,7 +10233,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8621,7 +10257,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -8632,7 +10270,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8654,7 +10294,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -8665,7 +10307,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8687,7 +10331,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -8698,7 +10344,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8720,7 +10368,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -8731,7 +10381,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8753,7 +10405,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -8764,7 +10418,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8786,7 +10442,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -8797,7 +10455,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8819,7 +10479,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 22
+        "infantry": 22,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -8830,7 +10492,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8852,7 +10516,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": null,
       "reason": "no_troops"
@@ -8860,7 +10526,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8882,7 +10550,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -8893,7 +10563,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8915,7 +10587,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "dock_foreman",
@@ -8926,7 +10600,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8948,7 +10624,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -8959,7 +10637,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -8981,7 +10661,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "hill_commander",
@@ -8992,7 +10674,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -9014,7 +10698,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",
@@ -9025,7 +10711,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -9047,7 +10735,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "iron_quartermaster",
@@ -9058,7 +10748,9 @@
     {
       "scenario": "heroes_one_out",
       "home": {
-        "infantry": 80
+        "infantry": 80,
+        "sniper": 0,
+        "tank": 0
       },
       "marches": 1,
       "owned": {
@@ -9080,7 +10772,9 @@
         "deputies": ["hill_commander"]
       },
       "troops": {
-        "infantry": 0
+        "infantry": 0,
+        "sniper": 0,
+        "tank": 0
       },
       "loadout": {
         "lead": "mountain_guide",

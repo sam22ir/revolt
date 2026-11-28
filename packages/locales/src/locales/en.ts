@@ -62,6 +62,7 @@ export const en = {
     insufficient: "Not enough resources",
     training_busy: "The barracks are already training a batch",
     barracks_level: "Requires a higher barracks level",
+    era_locked: "Trained only from the modern era",
     bad_count: "Enter a valid number of troops",
     no_troops: "Send at least one fighting unit",
     not_enough_troops: "Not enough troops at home",
@@ -135,6 +136,8 @@ export const en = {
   nav: { missions: "Missions", map: "Map", base: "Base", reports: "Reports", alliance: "Alliance", heroes: "Heroes", story: "Story", live: "Live", settings: "Settings" },
   troop: {
     infantry: { name: "Infantry", desc: "Frontline fighters. They march, fight and carry the loot home." },
+    sniper: { name: "Snipers", desc: "Marksmen who pick off infantry from afar. Weak against tanks. Trained from the modern era." },
+    tank: { name: "Tanks", desc: "Armor that shrugs off sniper fire. Infantry with anti-tank weapons are their bane. Trained from the modern era." },
   },
   site: { farmland: { name: "Farmland" }, quarry: { name: "Quarry" }, depot: { name: "Supply depot" } },
   harvest: {
@@ -530,6 +533,8 @@ export const en = {
       },
       troop: {
         infantry: { name: "Light infantry", desc: "Frontline fighters. They march, fight and carry the loot home." },
+        sniper: { name: "Jungle marksmen", desc: "Hidden marksmen who pick off infantry from the trees. Weak against tanks." },
+        tank: { name: "Armor", desc: "Tanks that shrug off rifle fire from the trees. Infantry with anti-tank weapons are their bane." },
       },
     },
   },

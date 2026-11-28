@@ -28,7 +28,7 @@ import { base, HOUR, SEC, T0 } from "./helpers.ts";
 const SEEDS = [1, 42, 0xdeadbeef];
 const farm1 = { kind: "farmland", level: 1 } as const;
 const quarry3 = { kind: "quarry", level: 3 } as const;
-const t = (infantry: number): Troops => ({ infantry });
+const t = (infantry: number): Troops => ({ infantry, sniper: 0, tank: 0 });
 
 /** The sites outside contested zones (zone sites have their own rules, test/zones.test.ts). */
 const sitesFor = (seed: number): readonly MapSite[] => placeSites(seed, geographyOf(seed, MAP_SIZE)).filter((s) => s.zone === null);

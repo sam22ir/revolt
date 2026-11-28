@@ -18,7 +18,8 @@ export interface NpcLevelDef {
   readonly rallyOnly: boolean;
 }
 
-const t = (infantry: number): Troops => ({ infantry });
+// NPC garrisons are infantry for now; the modern era's militia enemies come with batch A.
+const t = (infantry: number): Troops => ({ infantry, sniper: 0, tank: 0 });
 const r = (food: number, materiel: number, funds: number): Resources => ({ food, materiel, funds, support: 0 });
 
 // Placeholder balance for M3. Row `i` is level `i + 1`.

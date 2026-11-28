@@ -17,14 +17,14 @@ describe("playerPower", () => {
       id: "m",
       target: { npcId: "n", level: 1, x: 0, y: 0 },
       from: { x: 0, y: 0 },
-      troops: { infantry: 5 },
+      troops: { infantry: 5, sniper: 0, tank: 0 },
       departAt: T0,
       arriveAt: T0,
       returnAt: T0,
       outcome: null,
     };
     expect(playerPower({ ...s, marches: [march] })).toBeGreaterThan(playerPower(s));
-    expect(playerPower({ ...s, wounded: { infantry: 99 } })).toBe(playerPower(s));
+    expect(playerPower({ ...s, wounded: { infantry: 99, sniper: 0, tank: 0 } })).toBe(playerPower(s));
   });
 
   test("is a whole number and the same for the same state", () => {

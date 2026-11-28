@@ -2,7 +2,7 @@ import { test } from "vitest";
 import { addTroops, fightNpc, NPC_LEVELS, resolveBattle, seededRng, TROOPS, ZERO_RESOURCES, type Troops } from "../src/index.ts";
 import { ex } from "./helpers.ts";
 
-const t = (infantry: number): Troops => ({ infantry });
+const t = (infantry: number): Troops => ({ infantry, sniper: 0, tank: 0 });
 const LOOT = { food: 300, materiel: 200, funds: 100, support: 0 };
 
 test("seededRng: same seed same sequence, fixed known values", () => {

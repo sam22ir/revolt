@@ -28,7 +28,7 @@ import { rich, T0 } from "./helpers.ts";
 
 const NO_WORLD = { liberations: [] };
 const VILLAGE = { id: "village:3", kind: "healers" as const };
-const troops = (infantry: number): Troops => ({ infantry });
+const troops = (infantry: number): Troops => ({ infantry, sniper: 0, tank: 0 });
 const DAY = 100;
 /** A rich base with a large army at home. */
 const stocked = (): BaseState => ({ ...rich(), troops: troops(50) });

@@ -21,7 +21,7 @@ import {
 } from "../src/index.ts";
 import { base, DAY, ex, HOUR, MIN, SEC, T0 } from "./helpers.ts";
 
-const t = (infantry: number): Troops => ({ infantry });
+const t = (infantry: number): Troops => ({ infantry, sniper: 0, tank: 0 });
 const FROM = { x: 10, y: 10 };
 const TO = { x: 16, y: 18 }; // 10 tiles away
 

@@ -124,20 +124,20 @@ describe("beginner quests", () => {
 
   test("troops count at home and on marches, not wounded", () => {
     const goal = QUESTS.first_troops.goal;
-    const home = base({ troops: { infantry: 8 }, wounded: { infantry: 50 } });
+    const home = base({ troops: { infantry: 8, sniper: 0, tank: 0 }, wounded: { infantry: 50, sniper: 0, tank: 0 } });
     expect(goalProgress(goal, home, out)).toBe(8);
     const march = {
       id: "m1",
       target: { npcId: "n", level: 1, x: 1, y: 1 },
       from: { x: 0, y: 0 },
-      troops: { infantry: 10 },
+      troops: { infantry: 10, sniper: 0, tank: 0 },
       departAt: 0,
       arriveAt: 1,
       returnAt: 2,
       outcome: null,
     };
     expect(goalProgress(goal, { ...home, marches: [march] }, out)).toBe(18);
-    const back = { ...march, outcome: { result: "victory" as const, survivors: { infantry: 6 }, wounded: march.troops, lost: march.troops, loot: { food: 0, materiel: 0, funds: 0, support: 0 } } };
+    const back = { ...march, outcome: { result: "victory" as const, survivors: { infantry: 6, sniper: 0, tank: 0 }, wounded: march.troops, lost: march.troops, loot: { food: 0, materiel: 0, funds: 0, support: 0 } } };
     expect(goalProgress(goal, { ...home, marches: [back] }, out)).toBe(14);
   });
 

@@ -3,7 +3,7 @@ import { LEGACY_TROOP_IDS, TROOP_IDS, type TroopId } from "./troop-id.ts";
 /** Unit counts per troop type. Always non-negative integers. */
 export type Troops = Readonly<Record<TroopId, number>>;
 
-export const ZERO_TROOPS: Troops = { infantry: 0 };
+export const ZERO_TROOPS: Troops = { infantry: 0, sniper: 0, tank: 0 };
 
 export const mapTroops = (fn: (id: TroopId) => number): Troops => {
   const out: Record<TroopId, number> = { ...ZERO_TROOPS };
@@ -40,13 +40,19 @@ export const parseTroops = (v: unknown): Troops | null => {
 };
 
 /**
- * Saved troop counts from before the infantry-only change: scouts, heavy troops and porters become infantry one for one,
- * so nobody loses units. Anything that is not a plain record is returned unchanged for the shape checks to judge.
+ * Saved troop counts from an older shape: scouts, heavy troops and porters (before the infantry-only change) become
+ * infantry one for one, so nobody loses units, and types added since the counts were saved (snipers, tanks) start at 0.
+ * Anything that is not a plain record is returned unchanged for the shape checks to judge.
  */
 export const migrateTroops = (v: unknown): unknown => {
   if (typeof v !== "object" || v === null || Array.isArray(v)) return v;
   const rec = v as Record<string, unknown>;
-  if (!LEGACY_TROOP_IDS.some((id) => id in rec)) return v;
+  if (!LEGACY_TROOP_IDS.some((id) => id in rec)) {
+    if (TROOP_IDS.every((id) => id in rec)) return v;
+    const filled: Record<string, unknown> = { ...rec };
+    for (const id of TROOP_IDS) if (!(id in filled)) filled[id] = 0;
+    return filled;
+  }
   const out: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(rec)) if (!LEGACY_TROOP_IDS.some((id) => id === key)) out[key] = value;
   let infantry = rec.infantry ?? 0;
@@ -57,5 +63,6 @@ export const migrateTroops = (v: unknown): unknown => {
     infantry += n;
   }
   out.infantry = infantry;
+  for (const id of TROOP_IDS) if (!(id in out)) out[id] = 0;
   return out;
 };

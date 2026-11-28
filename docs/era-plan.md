@@ -58,7 +58,12 @@ Water and oil are new and start with small storage (batch A).
 **Batch A — enough for the beta** ⬜
 - Buildings: tank factory, truck depot (internal and external trucks), water wells, oil wells and storage, housing.
 - Units: infantry, snipers, tanks, internal trucks, external trucks; militia enemies on the map.
-- Counter triangle (proposed): snipers > infantry, tanks > snipers (armor), infantry > tanks (anti-armor weapons).
+- Counter triangle: snipers > infantry, tanks > snipers (armor), infantry > tanks (anti-armor weapons). ✅ rules
+  (2026-11-28): `sniper` and `tank` in `TROOP_IDS`, placeholder stats with equal strength for equal cost so the counter
+  decides; `ERA_TROOPS` lets the liberation era train infantry only, and the server refuses the others with
+  `era_locked` until the server is modern. Old saves load with 0 of each. Godot lists only the era's types (plus any
+  held) and borrows the infantry icon for both. Still to come: their own art and icons, a tank factory to train tanks in,
+  NPC/militia garrisons that use them, and tuning.
 - Trucks replace porters: combat units carry very little; trucks carry a lot and do not fight.
   - Internal trucks move goods from production buildings to storage, computed from time (no player action).
   - External trucks gather resources on the map; unescorted trucks can be looted, so escorts matter.

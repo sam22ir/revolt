@@ -104,8 +104,8 @@ collect resources → spend on buildings / troops / research
 
 - **Liberation era: infantry only** (decided 2026-11-28, for historical accuracy). Infantry fight and carry the loot home;
   there is no counter triangle and no porters. Saved scouts, heavy troops and porters were folded into infantry one for one.
-- **Modern era (planned, see `docs/era-plan.md`):** combat units infantry, snipers and tanks (snipers > infantry, tanks > snipers,
-  infantry > tanks); internal and external transport trucks are logistics and take over carrying. Air defense, aircraft and
+- **Modern era (see `docs/era-plan.md`):** combat units infantry, snipers and tanks (snipers > infantry, tanks > snipers,
+  infantry > tanks; in the rules, trained only once the server is modern, placeholder stats); internal and external transport trucks are logistics and take over carrying. Air defense, aircraft and
   helicopters come later. Troop tables stay keyed by mechanical id so each era adds its own types.
 - **Server eras (foundation in place):** each server records when it opened (`servers` table). `eraTimeline` in
   `packages/rules` gives the era from that date: liberation until day 14, a notice from day 11, then modern.

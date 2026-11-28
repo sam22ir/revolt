@@ -161,6 +161,72 @@
         "support": 0
       },
       "durationMs": 600000
+    },
+    {
+      "troop": "sniper",
+      "count": 1,
+      "cost": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "durationMs": 12000
+    },
+    {
+      "troop": "sniper",
+      "count": 7,
+      "cost": {
+        "food": 210,
+        "materiel": 175,
+        "funds": 105,
+        "support": 0
+      },
+      "durationMs": 84000
+    },
+    {
+      "troop": "sniper",
+      "count": 100,
+      "cost": {
+        "food": 3000,
+        "materiel": 2500,
+        "funds": 1500,
+        "support": 0
+      },
+      "durationMs": 1200000
+    },
+    {
+      "troop": "tank",
+      "count": 1,
+      "cost": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "durationMs": 40000
+    },
+    {
+      "troop": "tank",
+      "count": 7,
+      "cost": {
+        "food": 560,
+        "materiel": 840,
+        "funds": 420,
+        "support": 0
+      },
+      "durationMs": 280000
+    },
+    {
+      "troop": "tank",
+      "count": 100,
+      "cost": {
+        "food": 8000,
+        "materiel": 12000,
+        "funds": 6000,
+        "support": 0
+      },
+      "durationMs": 4000000
     }
   ],
   "checks": [
@@ -650,6 +716,986 @@
         "food": 420,
         "materiel": 210,
         "funds": 104,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": true,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "exact",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "short-food",
+      "resources": {
+        "food": 29,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 30,
+        "materiel": 24,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 14,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": true,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "exact",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "short-food",
+      "resources": {
+        "food": 29,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 30,
+        "materiel": 24,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 14,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": true,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "exact",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "short-food",
+      "resources": {
+        "food": 29,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 30,
+        "materiel": 24,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 14,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": true,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "exact",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "short-food",
+      "resources": {
+        "food": 29,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 30,
+        "materiel": 24,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 14,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": true,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "exact",
+      "resources": {
+        "food": 210,
+        "materiel": 175,
+        "funds": 105,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "short-food",
+      "resources": {
+        "food": 209,
+        "materiel": 175,
+        "funds": 105,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 210,
+        "materiel": 174,
+        "funds": 105,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 210,
+        "materiel": 175,
+        "funds": 104,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": true,
+      "troop": "sniper",
+      "count": 20,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 20,
+      "scenario": "exact",
+      "resources": {
+        "food": 600,
+        "materiel": 500,
+        "funds": 300,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 20,
+      "scenario": "short-food",
+      "resources": {
+        "food": 599,
+        "materiel": 500,
+        "funds": 300,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 20,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 600,
+        "materiel": 499,
+        "funds": 300,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 20,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 600,
+        "materiel": 500,
+        "funds": 299,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": true,
+      "troop": "sniper",
+      "count": 21,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 21,
+      "scenario": "exact",
+      "resources": {
+        "food": 630,
+        "materiel": 525,
+        "funds": 315,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 21,
+      "scenario": "short-food",
+      "resources": {
+        "food": 629,
+        "materiel": 525,
+        "funds": 315,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 21,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 630,
+        "materiel": 524,
+        "funds": 315,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "sniper",
+      "count": 21,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 630,
+        "materiel": 525,
+        "funds": 314,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": true,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "exact",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "short-food",
+      "resources": {
+        "food": 79,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 80,
+        "materiel": 119,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 59,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": true,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "exact",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "short-food",
+      "resources": {
+        "food": 79,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 80,
+        "materiel": 119,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 59,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": true,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "exact",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "short-food",
+      "resources": {
+        "food": 79,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 80,
+        "materiel": 119,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 59,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": true,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "exact",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "short-food",
+      "resources": {
+        "food": 79,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 80,
+        "materiel": 119,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 59,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": true,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "exact",
+      "resources": {
+        "food": 560,
+        "materiel": 840,
+        "funds": 420,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "short-food",
+      "resources": {
+        "food": 559,
+        "materiel": 840,
+        "funds": 420,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 560,
+        "materiel": 839,
+        "funds": 420,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 560,
+        "materiel": 840,
+        "funds": 419,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": true,
+      "troop": "tank",
+      "count": 20,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 20,
+      "scenario": "exact",
+      "resources": {
+        "food": 1600,
+        "materiel": 2400,
+        "funds": 1200,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 20,
+      "scenario": "short-food",
+      "resources": {
+        "food": 1599,
+        "materiel": 2400,
+        "funds": 1200,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 20,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 1600,
+        "materiel": 2399,
+        "funds": 1200,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 20,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 1600,
+        "materiel": 2400,
+        "funds": 1199,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 1,
+      "busy": true,
+      "troop": "tank",
+      "count": 21,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 21,
+      "scenario": "exact",
+      "resources": {
+        "food": 1680,
+        "materiel": 2520,
+        "funds": 1260,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 21,
+      "scenario": "short-food",
+      "resources": {
+        "food": 1679,
+        "materiel": 2520,
+        "funds": 1260,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 21,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 1680,
+        "materiel": 2519,
+        "funds": 1260,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 1,
+      "busy": false,
+      "troop": "tank",
+      "count": 21,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 1680,
+        "materiel": 2520,
+        "funds": 1259,
         "support": 0
       },
       "reason": "bad_count"
@@ -1145,6 +2191,986 @@
       "reason": "bad_count"
     },
     {
+      "barracks": 2,
+      "busy": true,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "exact",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "short-food",
+      "resources": {
+        "food": 29,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 30,
+        "materiel": 24,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 14,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": true,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "exact",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "short-food",
+      "resources": {
+        "food": 29,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 30,
+        "materiel": 24,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 14,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": true,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "exact",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "short-food",
+      "resources": {
+        "food": 29,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 30,
+        "materiel": 24,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 14,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": true,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "exact",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "short-food",
+      "resources": {
+        "food": 29,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 30,
+        "materiel": 24,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 14,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": true,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "exact",
+      "resources": {
+        "food": 210,
+        "materiel": 175,
+        "funds": 105,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "short-food",
+      "resources": {
+        "food": 209,
+        "materiel": 175,
+        "funds": 105,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 210,
+        "materiel": 174,
+        "funds": 105,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 210,
+        "materiel": 175,
+        "funds": 104,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": true,
+      "troop": "sniper",
+      "count": 40,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 40,
+      "scenario": "exact",
+      "resources": {
+        "food": 1200,
+        "materiel": 1000,
+        "funds": 600,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 40,
+      "scenario": "short-food",
+      "resources": {
+        "food": 1199,
+        "materiel": 1000,
+        "funds": 600,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 40,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 1200,
+        "materiel": 999,
+        "funds": 600,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 40,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 1200,
+        "materiel": 1000,
+        "funds": 599,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": true,
+      "troop": "sniper",
+      "count": 41,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 41,
+      "scenario": "exact",
+      "resources": {
+        "food": 1230,
+        "materiel": 1025,
+        "funds": 615,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 41,
+      "scenario": "short-food",
+      "resources": {
+        "food": 1229,
+        "materiel": 1025,
+        "funds": 615,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 41,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 1230,
+        "materiel": 1024,
+        "funds": 615,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "sniper",
+      "count": 41,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 1230,
+        "materiel": 1025,
+        "funds": 614,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": true,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "exact",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "short-food",
+      "resources": {
+        "food": 79,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 80,
+        "materiel": 119,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 59,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": true,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "exact",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "short-food",
+      "resources": {
+        "food": 79,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 80,
+        "materiel": 119,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 59,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": true,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "exact",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "short-food",
+      "resources": {
+        "food": 79,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 80,
+        "materiel": 119,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 59,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": true,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "exact",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "short-food",
+      "resources": {
+        "food": 79,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 80,
+        "materiel": 119,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 59,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": true,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "exact",
+      "resources": {
+        "food": 560,
+        "materiel": 840,
+        "funds": 420,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "short-food",
+      "resources": {
+        "food": 559,
+        "materiel": 840,
+        "funds": 420,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 560,
+        "materiel": 839,
+        "funds": 420,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 560,
+        "materiel": 840,
+        "funds": 419,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": true,
+      "troop": "tank",
+      "count": 40,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 40,
+      "scenario": "exact",
+      "resources": {
+        "food": 3200,
+        "materiel": 4800,
+        "funds": 2400,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 40,
+      "scenario": "short-food",
+      "resources": {
+        "food": 3199,
+        "materiel": 4800,
+        "funds": 2400,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 40,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 3200,
+        "materiel": 4799,
+        "funds": 2400,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 40,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 3200,
+        "materiel": 4800,
+        "funds": 2399,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 2,
+      "busy": true,
+      "troop": "tank",
+      "count": 41,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 41,
+      "scenario": "exact",
+      "resources": {
+        "food": 3280,
+        "materiel": 4920,
+        "funds": 2460,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 41,
+      "scenario": "short-food",
+      "resources": {
+        "food": 3279,
+        "materiel": 4920,
+        "funds": 2460,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 41,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 3280,
+        "materiel": 4919,
+        "funds": 2460,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 2,
+      "busy": false,
+      "troop": "tank",
+      "count": 41,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 3280,
+        "materiel": 4920,
+        "funds": 2459,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
       "barracks": 3,
       "busy": true,
       "troop": "infantry",
@@ -1635,6 +3661,986 @@
       "reason": "bad_count"
     },
     {
+      "barracks": 3,
+      "busy": true,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "exact",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "short-food",
+      "resources": {
+        "food": 29,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 30,
+        "materiel": 24,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 14,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": true,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "exact",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "short-food",
+      "resources": {
+        "food": 29,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 30,
+        "materiel": 24,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 14,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": true,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "exact",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "short-food",
+      "resources": {
+        "food": 29,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 30,
+        "materiel": 24,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 14,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": true,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "exact",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "short-food",
+      "resources": {
+        "food": 29,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 30,
+        "materiel": 24,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 14,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": true,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "exact",
+      "resources": {
+        "food": 210,
+        "materiel": 175,
+        "funds": 105,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "short-food",
+      "resources": {
+        "food": 209,
+        "materiel": 175,
+        "funds": 105,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 210,
+        "materiel": 174,
+        "funds": 105,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 210,
+        "materiel": 175,
+        "funds": 104,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": true,
+      "troop": "sniper",
+      "count": 60,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 60,
+      "scenario": "exact",
+      "resources": {
+        "food": 1800,
+        "materiel": 1500,
+        "funds": 900,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 60,
+      "scenario": "short-food",
+      "resources": {
+        "food": 1799,
+        "materiel": 1500,
+        "funds": 900,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 60,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 1800,
+        "materiel": 1499,
+        "funds": 900,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 60,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 1800,
+        "materiel": 1500,
+        "funds": 899,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": true,
+      "troop": "sniper",
+      "count": 61,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 61,
+      "scenario": "exact",
+      "resources": {
+        "food": 1830,
+        "materiel": 1525,
+        "funds": 915,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 61,
+      "scenario": "short-food",
+      "resources": {
+        "food": 1829,
+        "materiel": 1525,
+        "funds": 915,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 61,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 1830,
+        "materiel": 1524,
+        "funds": 915,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "sniper",
+      "count": 61,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 1830,
+        "materiel": 1525,
+        "funds": 914,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": true,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "exact",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "short-food",
+      "resources": {
+        "food": 79,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 80,
+        "materiel": 119,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 59,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": true,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "exact",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "short-food",
+      "resources": {
+        "food": 79,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 80,
+        "materiel": 119,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 59,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": true,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "exact",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "short-food",
+      "resources": {
+        "food": 79,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 80,
+        "materiel": 119,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 59,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": true,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "exact",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "short-food",
+      "resources": {
+        "food": 79,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 80,
+        "materiel": 119,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 59,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": true,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "exact",
+      "resources": {
+        "food": 560,
+        "materiel": 840,
+        "funds": 420,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "short-food",
+      "resources": {
+        "food": 559,
+        "materiel": 840,
+        "funds": 420,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 560,
+        "materiel": 839,
+        "funds": 420,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 560,
+        "materiel": 840,
+        "funds": 419,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": true,
+      "troop": "tank",
+      "count": 60,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 60,
+      "scenario": "exact",
+      "resources": {
+        "food": 4800,
+        "materiel": 7200,
+        "funds": 3600,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 60,
+      "scenario": "short-food",
+      "resources": {
+        "food": 4799,
+        "materiel": 7200,
+        "funds": 3600,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 60,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 4800,
+        "materiel": 7199,
+        "funds": 3600,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 60,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 4800,
+        "materiel": 7200,
+        "funds": 3599,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 3,
+      "busy": true,
+      "troop": "tank",
+      "count": 61,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 61,
+      "scenario": "exact",
+      "resources": {
+        "food": 4880,
+        "materiel": 7320,
+        "funds": 3660,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 61,
+      "scenario": "short-food",
+      "resources": {
+        "food": 4879,
+        "materiel": 7320,
+        "funds": 3660,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 61,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 4880,
+        "materiel": 7319,
+        "funds": 3660,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 3,
+      "busy": false,
+      "troop": "tank",
+      "count": 61,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 4880,
+        "materiel": 7320,
+        "funds": 3659,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
       "barracks": 5,
       "busy": true,
       "troop": "infantry",
@@ -2120,6 +5126,986 @@
         "food": 2020,
         "materiel": 1010,
         "funds": 504,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": true,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "exact",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "short-food",
+      "resources": {
+        "food": 29,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 30,
+        "materiel": 24,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 0,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 14,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": true,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "exact",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "short-food",
+      "resources": {
+        "food": 29,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 30,
+        "materiel": 24,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": -1,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 14,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": true,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "exact",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "short-food",
+      "resources": {
+        "food": 29,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 30,
+        "materiel": 24,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1.5,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 14,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": true,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "exact",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "short-food",
+      "resources": {
+        "food": 29,
+        "materiel": 25,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 30,
+        "materiel": 24,
+        "funds": 15,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 1,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 30,
+        "materiel": 25,
+        "funds": 14,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": true,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "exact",
+      "resources": {
+        "food": 210,
+        "materiel": 175,
+        "funds": 105,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "short-food",
+      "resources": {
+        "food": 209,
+        "materiel": 175,
+        "funds": 105,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 210,
+        "materiel": 174,
+        "funds": 105,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 7,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 210,
+        "materiel": 175,
+        "funds": 104,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": true,
+      "troop": "sniper",
+      "count": 100,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 100,
+      "scenario": "exact",
+      "resources": {
+        "food": 3000,
+        "materiel": 2500,
+        "funds": 1500,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 100,
+      "scenario": "short-food",
+      "resources": {
+        "food": 2999,
+        "materiel": 2500,
+        "funds": 1500,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 100,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 3000,
+        "materiel": 2499,
+        "funds": 1500,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 100,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 3000,
+        "materiel": 2500,
+        "funds": 1499,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": true,
+      "troop": "sniper",
+      "count": 101,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 101,
+      "scenario": "exact",
+      "resources": {
+        "food": 3030,
+        "materiel": 2525,
+        "funds": 1515,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 101,
+      "scenario": "short-food",
+      "resources": {
+        "food": 3029,
+        "materiel": 2525,
+        "funds": 1515,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 101,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 3030,
+        "materiel": 2524,
+        "funds": 1515,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "sniper",
+      "count": 101,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 3030,
+        "materiel": 2525,
+        "funds": 1514,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": true,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "exact",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "short-food",
+      "resources": {
+        "food": 79,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 80,
+        "materiel": 119,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 0,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 59,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": true,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "exact",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "short-food",
+      "resources": {
+        "food": 79,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 80,
+        "materiel": 119,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": -1,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 59,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": true,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "exact",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "short-food",
+      "resources": {
+        "food": 79,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 80,
+        "materiel": 119,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 1.5,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 59,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": true,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "exact",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "short-food",
+      "resources": {
+        "food": 79,
+        "materiel": 120,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 80,
+        "materiel": 119,
+        "funds": 60,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 1,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 80,
+        "materiel": 120,
+        "funds": 59,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": true,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "exact",
+      "resources": {
+        "food": 560,
+        "materiel": 840,
+        "funds": 420,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "short-food",
+      "resources": {
+        "food": 559,
+        "materiel": 840,
+        "funds": 420,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 560,
+        "materiel": 839,
+        "funds": 420,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 7,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 560,
+        "materiel": 840,
+        "funds": 419,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": true,
+      "troop": "tank",
+      "count": 100,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "training_busy"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 100,
+      "scenario": "exact",
+      "resources": {
+        "food": 8000,
+        "materiel": 12000,
+        "funds": 6000,
+        "support": 0
+      },
+      "reason": ""
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 100,
+      "scenario": "short-food",
+      "resources": {
+        "food": 7999,
+        "materiel": 12000,
+        "funds": 6000,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 100,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 8000,
+        "materiel": 11999,
+        "funds": 6000,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 100,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 8000,
+        "materiel": 12000,
+        "funds": 5999,
+        "support": 0
+      },
+      "reason": "insufficient"
+    },
+    {
+      "barracks": 5,
+      "busy": true,
+      "troop": "tank",
+      "count": 101,
+      "scenario": "rich",
+      "resources": {
+        "food": 1000000000,
+        "materiel": 1000000000,
+        "funds": 1000000000,
+        "support": 1000000000
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 101,
+      "scenario": "exact",
+      "resources": {
+        "food": 8080,
+        "materiel": 12120,
+        "funds": 6060,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 101,
+      "scenario": "short-food",
+      "resources": {
+        "food": 8079,
+        "materiel": 12120,
+        "funds": 6060,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 101,
+      "scenario": "short-materiel",
+      "resources": {
+        "food": 8080,
+        "materiel": 12119,
+        "funds": 6060,
+        "support": 0
+      },
+      "reason": "bad_count"
+    },
+    {
+      "barracks": 5,
+      "busy": false,
+      "troop": "tank",
+      "count": 101,
+      "scenario": "short-funds",
+      "resources": {
+        "food": 8080,
+        "materiel": 12120,
+        "funds": 6059,
         "support": 0
       },
       "reason": "bad_count"

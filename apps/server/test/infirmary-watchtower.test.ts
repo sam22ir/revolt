@@ -10,7 +10,7 @@ beforeEach(async () => {
 });
 afterEach(() => server.dispose());
 
-const troops = (infantry: number): Troops => ({ infantry });
+const troops = (infantry: number): Troops => ({ infantry, sniper: 0, tank: 0 });
 const heal = async (token: string) => (await intent(server, token, { type: "heal" })).json() as Promise<Record<string, any>>;
 
 describe("infirmary", () => {

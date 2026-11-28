@@ -25,7 +25,7 @@ import { editBase, getMap, getState, intent, march, nearestNpc } from "./map-hel
 import { LONG, rows } from "./rows.ts";
 import { sqliteDb } from "./sqlite-db.ts";
 
-const troops = (infantry: number): Troops => ({ infantry });
+const troops = (infantry: number): Troops => ({ infantry, sniper: 0, tank: 0 });
 
 const mineOf = (snap: MapSnapshot): MapPoint => {
   const base = snap.bases.find((b) => b.mine);

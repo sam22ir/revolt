@@ -12,7 +12,7 @@ import {
   type Troops,
 } from "../src/index.ts";
 
-const troops = (infantry: number): Troops => ({ infantry });
+const troops = (infantry: number): Troops => ({ infantry, sniper: 0, tank: 0 });
 
 describe("battle odds", () => {
   test("a big march wins against a patrol, a tiny one loses against an outpost", () => {

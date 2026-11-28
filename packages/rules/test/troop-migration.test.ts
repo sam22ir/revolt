@@ -5,13 +5,13 @@ import { base, HOUR, T0 } from "./helpers.ts";
 const LOOT = { food: 300, materiel: 0, funds: 0, support: 0 };
 
 test("migrateTroops: legacy scouts, heavy and porters fold into infantry one for one", () => {
-  expect(migrateTroops({ infantry: 3, scouts: 2, heavy: 1, porters: 4 })).toEqual({ infantry: 10 });
-  expect(migrateTroops({ infantry: 0, scouts: 0, heavy: 0, porters: 0 })).toEqual({ infantry: 0 });
-  expect(migrateTroops({ infantry: 5, porters: 0 })).toEqual({ infantry: 5 });
+  expect(migrateTroops({ infantry: 3, scouts: 2, heavy: 1, porters: 4 })).toEqual({ infantry: 10, sniper: 0, tank: 0 });
+  expect(migrateTroops({ infantry: 0, scouts: 0, heavy: 0, porters: 0 })).toEqual({ infantry: 0, sniper: 0, tank: 0 });
+  expect(migrateTroops({ infantry: 5, porters: 0 })).toEqual({ infantry: 5, sniper: 0, tank: 0 });
 });
 
 test("migrateTroops: already migrated data comes back unchanged", () => {
-  const v = { infantry: 7 };
+  const v = { infantry: 7, sniper: 0, tank: 0 };
   expect(migrateTroops(v)).toBe(v);
 });
 
@@ -48,15 +48,15 @@ test("migrateBaseState: legacy troop keys are folded everywhere they appear", ()
   const v = migrateBaseState(legacy);
   expect(isBaseState(v)).toBe(true);
   const m = v as BaseState;
-  expect(m.troops).toEqual({ infantry: 17 });
-  expect(m.wounded).toEqual({ infantry: 3 });
+  expect(m.troops).toEqual({ infantry: 17, sniper: 0, tank: 0 });
+  expect(m.wounded).toEqual({ infantry: 3, sniper: 0, tank: 0 });
   expect(m.training).toEqual({ troop: "infantry", count: 3, startedAt: T0, endsAt: T0 + HOUR });
-  expect(m.healing?.troops).toEqual({ infantry: 4 });
-  expect(m.marches[0]?.troops).toEqual({ infantry: 8 });
+  expect(m.healing?.troops).toEqual({ infantry: 4, sniper: 0, tank: 0 });
+  expect(m.marches[0]?.troops).toEqual({ infantry: 8, sniper: 0, tank: 0 });
   expect(m.marches[0]?.outcome).toMatchObject({
-    survivors: { infantry: 6 },
-    wounded: { infantry: 1 },
-    lost: { infantry: 0 },
+    survivors: { infantry: 6, sniper: 0, tank: 0 },
+    wounded: { infantry: 1, sniper: 0, tank: 0 },
+    lost: { infantry: 0, sniper: 0, tank: 0 },
   });
 });
 
@@ -68,6 +68,6 @@ test("migrateBaseState: a legacy training job of scouts or porters becomes infan
 });
 
 test("migrateBaseState: already-migrated data is unchanged", () => {
-  const s = base({ troops: { infantry: 5 }, training: { troop: "infantry", count: 1, startedAt: T0, endsAt: T0 + HOUR } });
+  const s = base({ troops: { infantry: 5, sniper: 0, tank: 0 }, training: { troop: "infantry", count: 1, startedAt: T0, endsAt: T0 + HOUR } });
   expect(migrateBaseState(s)).toEqual(s);
 });

@@ -202,6 +202,9 @@ msgstr "La caserne forme déjà un groupe"
 msgid "reason.barracks_level"
 msgstr "Nécessite une caserne de niveau supérieur"
 
+msgid "reason.era_locked"
+msgstr "Formé uniquement à partir de l'ère moderne"
+
 msgid "reason.bad_count"
 msgstr "Entrez un nombre de soldats valide"
 
@@ -441,6 +444,18 @@ msgstr "Infanterie"
 
 msgid "troop.infantry.desc"
 msgstr "Combattants de première ligne. Ils marchent, combattent et rapportent le butin."
+
+msgid "troop.sniper.name"
+msgstr "Tireurs d'élite"
+
+msgid "troop.sniper.desc"
+msgstr "Des tireurs qui abattent l'infanterie de loin. Vulnérables face aux chars. Formés à partir de l'ère moderne."
+
+msgid "troop.tank.name"
+msgstr "Chars"
+
+msgid "troop.tank.desc"
+msgstr "Des blindés insensibles aux tirs des tireurs d'élite. L'infanterie armée de lance-roquettes est leur fléau. Formés à partir de l'ère moderne."
 
 msgid "site.farmland.name"
 msgstr "Champ agricole"
@@ -1632,6 +1647,18 @@ msgstr "Infanterie légère"
 
 msgid "background.vietnam.troop.infantry.desc"
 msgstr "Combattants de première ligne. Ils marchent, combattent et rapportent le butin."
+
+msgid "background.vietnam.troop.sniper.name"
+msgstr "Tireurs de la jungle"
+
+msgid "background.vietnam.troop.sniper.desc"
+msgstr "Des tireurs cachés qui abattent l'infanterie depuis les arbres. Vulnérables face aux chars."
+
+msgid "background.vietnam.troop.tank.name"
+msgstr "Blindés"
+
+msgid "background.vietnam.troop.tank.desc"
+msgstr "Des chars insensibles aux tirs venus des arbres. L'infanterie armée de lance-roquettes est leur fléau."
 
 msgid "camp.talk.worker.one"
 msgstr "Tiens bon, on a presque fini."

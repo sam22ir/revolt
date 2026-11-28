@@ -202,6 +202,9 @@ msgstr "The barracks are already training a batch"
 msgid "reason.barracks_level"
 msgstr "Requires a higher barracks level"
 
+msgid "reason.era_locked"
+msgstr "Trained only from the modern era"
+
 msgid "reason.bad_count"
 msgstr "Enter a valid number of troops"
 
@@ -441,6 +444,18 @@ msgstr "Infantry"
 
 msgid "troop.infantry.desc"
 msgstr "Frontline fighters. They march, fight and carry the loot home."
+
+msgid "troop.sniper.name"
+msgstr "Snipers"
+
+msgid "troop.sniper.desc"
+msgstr "Marksmen who pick off infantry from afar. Weak against tanks. Trained from the modern era."
+
+msgid "troop.tank.name"
+msgstr "Tanks"
+
+msgid "troop.tank.desc"
+msgstr "Armor that shrugs off sniper fire. Infantry with anti-tank weapons are their bane. Trained from the modern era."
 
 msgid "site.farmland.name"
 msgstr "Farmland"
@@ -1632,6 +1647,18 @@ msgstr "Light infantry"
 
 msgid "background.vietnam.troop.infantry.desc"
 msgstr "Frontline fighters. They march, fight and carry the loot home."
+
+msgid "background.vietnam.troop.sniper.name"
+msgstr "Jungle marksmen"
+
+msgid "background.vietnam.troop.sniper.desc"
+msgstr "Hidden marksmen who pick off infantry from the trees. Weak against tanks."
+
+msgid "background.vietnam.troop.tank.name"
+msgstr "Armor"
+
+msgid "background.vietnam.troop.tank.desc"
+msgstr "Tanks that shrug off rifle fire from the trees. Infantry with anti-tank weapons are their bane."
 
 msgid "camp.talk.worker.one"
 msgstr "Hold it steady, nearly done."
