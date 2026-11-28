@@ -53,6 +53,7 @@ import {
   travelMs,
   ZERO_RESOURCES,
   ZERO_TROOPS,
+  ALLIANCE_RALLY_WIN_POINTS,
   type AllianceBlockReason,
   type BaseState,
   type BattleReport,
@@ -79,6 +80,7 @@ import type { Db } from "../db/db.ts";
 import { awardStatements } from "../db/live.ts";
 import { closeLiberation, openLiberation } from "../db/liberations.ts";
 import { dropZoneStatement, openZone } from "../db/alliance-zones.ts";
+import { rallyWinStatements } from "../db/alliance-buildings.ts";
 import { insertReport } from "../db/reports.ts";
 import type { MapSql } from "./map-sql.ts";
 
@@ -974,6 +976,8 @@ export class MapService {
       if (npc !== undefined && fought?.outcome.result === "victory") {
         if (npc.region_id !== null) await this.liberate(npc.region_id, npc, rally.alliance_id, t);
         else this.deps.sql.exec("UPDATE npcs SET respawn_at = ? WHERE id = ?", rally.arrive_at + NPC_RESPAWN_MS, npc.id);
+        // A won rally adds donation points to its alliance's treasury (D1; idempotent per rally).
+        await this.deps.db.batch(rallyWinStatements(this.deps.db, String(this.meta("name") ?? ""), rally.alliance_id, rally.id, ALLIANCE_RALLY_WIN_POINTS, t));
       }
     }
     this.deps.sql.exec("UPDATE marches SET phase = 'returning' WHERE rally_id = ? AND phase = 'outbound'", rally.id);

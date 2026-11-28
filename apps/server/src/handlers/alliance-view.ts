@@ -1,9 +1,9 @@
 import { loadWorld } from "../db/liberations.ts";
 import type { Account } from "../db/accounts.ts";
 import { findMembership, loadAllianceView, type Membership } from "../db/alliances.ts";
-import { buildingViews, loadBuildings, loadWorkerMarches, settleBuildings } from "../db/alliance-buildings.ts";
+import { buildingViews, loadBuildings, loadDonationPoints, loadWorkerMarches, settleBuildings } from "../db/alliance-buildings.ts";
 import { json } from "../http.ts";
-import type { AllianceView, MapPoint } from "@revolt/rules";
+import { allianceLevelFor, slotsFor, type AllianceView, type MapPoint } from "@revolt/rules";
 import type { Ctx } from "./context.ts";
 import { bestEffort } from "./viewer.ts";
 
@@ -31,7 +31,10 @@ export const notifyBuildings = (ctx: Ctx, allianceId: string): Promise<void> =>
 export const viewOf = async (ctx: Ctx, account: Account, m: Membership): Promise<AllianceView> => {
   const hq = await hqOfAlliance(ctx, account.server, m.allianceId);
   const view = await loadAllianceView(ctx.env.DB, m, account.id, hq);
-  if (hq === null) return { ...view, buildings: [], territory: [] };
+  const points = await loadDonationPoints(ctx.env.DB, m.allianceId);
+  const level = allianceLevelFor(points);
+  const levels = { level, donationPoints: points, buildingSlots: slotsFor(level) };
+  if (hq === null) return { ...view, buildings: [], territory: [], ...levels };
   let changed = false;
   await bestEffort("buildings settle", async () => {
     changed = await settleBuildings(ctx.env.DB, await loadWorld(ctx.env.DB, account.server), m.allianceId, hq, ctx.now);
@@ -39,7 +42,7 @@ export const viewOf = async (ctx: Ctx, account: Account, m: Membership): Promise
   if (changed) await notifyBuildings(ctx, m.allianceId);
   const [state, marches] = await Promise.all([loadBuildings(ctx.env.DB, m.allianceId, hq), loadWorkerMarches(ctx.env.DB, m.allianceId)]);
   const { buildings, territory } = buildingViews(state, marches);
-  return { ...view, buildings, territory };
+  return { ...view, buildings, territory, ...levels };
 };
 
 /** The response that carries the player's alliance (or null) after a change. */

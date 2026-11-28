@@ -196,6 +196,10 @@ export interface AllianceView {
   readonly buildings?: readonly AllianceBuildingView[];
   /** Every tile of the alliance's territory (HQ, finished linked buildings). Empty without an HQ. */
   readonly territory?: readonly MapPoint[];
+  /** The alliance level, the donation points behind it, and the building slots the level allows. Optional for older clients. */
+  readonly level?: number;
+  readonly donationPoints?: number;
+  readonly buildingSlots?: number;
 }
 
 /** One alliance building as its members see it. */

@@ -1270,6 +1270,30 @@ msgstr "لا توجد مباني للتحالف بعد. يستطيع القائ�
 msgid "alliance.buildings.noHq"
 msgstr "ضع مقر التحالف أولًا. تقوم المباني على أرض المقر."
 
+msgid "alliance.buildings.levelLine"
+msgstr "المستوى {level} · {points} نقطة تبرع"
+
+msgid "alliance.buildings.nextLevel"
+msgstr "تحتاج {points} نقطة أخرى للمستوى {level}"
+
+msgid "alliance.buildings.topLevel"
+msgstr "بلغت أعلى مستوى"
+
+msgid "alliance.buildings.slotsLine"
+msgstr "المباني: {used} من {total} أماكن"
+
+msgid "alliance.buildings.pickOnMap"
+msgstr "اختر على الخريطة"
+
+msgid "alliance.buildings.pickHint"
+msgstr "اضغط على مربع مضيء لـ {name}."
+
+msgid "alliance.buildings.pickCancel"
+msgstr "رجوع"
+
+msgid "alliance.buildings.pickBad"
+msgstr "اختر مربعًا مضيئًا."
+
 msgid "alliance.buildings.build"
 msgstr "بدء مبنى"
 

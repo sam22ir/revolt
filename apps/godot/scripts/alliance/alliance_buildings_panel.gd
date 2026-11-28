@@ -13,6 +13,9 @@ const BUTTON_STYLE := "green"
 
 var _box := VBoxContainer.new()
 var _intro := UiKit.label("", UiKit.BODY, MUTED, false, true)
+var _level := UiKit.label("", UiKit.BODY, HudTheme.TEXT, false, true)
+var _next := UiKit.label("", UiKit.SMALL, MUTED, false, true)
+var _slots := UiKit.label("", UiKit.SMALL, MUTED, false, true)
 var _build_card := UiKit.section("base", "")
 var _build_rows := VBoxContainer.new()
 var _build_empty := UiKit.label("", UiKit.BODY, MUTED, false, true)
@@ -29,6 +32,9 @@ func _init() -> void:
 	_box.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
 	add_child(_box)
 	_box.add_child(_intro)
+	_box.add_child(_level)
+	_box.add_child(_next)
+	_box.add_child(_slots)
 	_box.add_child(_build_card)
 	UiKit.card_body(_build_card).add_child(_build_rows)
 	UiKit.card_body(_build_card).add_child(_build_empty)
@@ -47,6 +53,7 @@ func render(alliance: Dictionary, era: String) -> void:
 	var leader := String(alliance.get("myRank", "")) == "leader"
 	_intro.text = Loc.t("alliance.buildings.noHq") if not has_hq else ""
 	_intro.visible = not has_hq
+	_render_level(alliance)
 	_build_card.visible = has_hq and leader
 	if _build_card.visible:
 		UiKit.section_title(_build_card).text = Loc.t("alliance.buildings.buildTitle")
@@ -54,6 +61,21 @@ func render(alliance: Dictionary, era: String) -> void:
 	_list_card.visible = has_hq
 	UiKit.section_title(_list_card).text = Loc.t("alliance.buildings.title")
 	_render_buildings(built)
+
+## The level line, the points to the next level and the slots used. Shown with an HQ only (buildings need one).
+func _render_level(alliance: Dictionary) -> void:
+	var lang := Fmt.lang()
+	var s := AllianceBuildingsModel.level_summary(alliance)
+	var on := alliance.get("hq") is Dictionary
+	_level.visible = on
+	_next.visible = on
+	_slots.visible = on
+	if not on:
+		return
+	_level.text = Loc.t("alliance.buildings.levelLine", {"level": Fmt.amount(lang, s["level"]), "points": Fmt.amount(lang, s["points"])})
+	_next.text = Loc.t("alliance.buildings.topLevel") if int(s["next_points"]) < 0 else Loc.t("alliance.buildings.nextLevel", {
+		"points": Fmt.amount(lang, int(s["next_points"]) - int(s["points"])), "level": Fmt.amount(lang, int(s["level"]) + 1)})
+	_slots.text = Loc.t("alliance.buildings.slotsLine", {"used": Fmt.amount(lang, s["slots_used"]), "total": Fmt.amount(lang, s["slots_total"])})
 
 func _render_build_list(offered: Array[String]) -> void:
 	_clear(_build_rows)

@@ -61,6 +61,12 @@ var _resource_sheet := ResourceSheet.new()
 var _missions_fetched_ms := -100000
 const MISSIONS_REFETCH_MS := 20000
 var _tile_panel := TilePanel.new()
+## The strip shown while the leader picks an alliance building's tile on the map, and the building being picked ("" for none).
+var _spot_bar := SpotPickBar.new()
+var _spot_building := ""
+## The screen to return to after a spot pick, and the tiles the building may take (lit on the map).
+var _spot_home := ""
+var _spot_valid: Array[Vector2i] = []
 ## The leader's question before an HQ move that would lose alliance buildings, and the tile it is about (-1, -1 for none).
 var _hq_warning := KitDialog.new()
 var _hq_move_tile := Vector2i(-1, -1)
@@ -314,7 +320,52 @@ func _on_alliance_id_changed(id: String) -> void:
 func _on_map_tapped(screen: Vector2) -> void:
 	if _screen != "map" or not _loaded or _map.snapshot.is_empty():
 		return
+	if _spot_building != "":
+		_on_spot_tapped(screen)
+		return
 	_select_tile(MapPicker.pick(_map.snapshot, _map.size, _camera.world_at(screen)))
+
+## The leader picks an alliance building's tile on the map: the alliance page steps aside, the tiles it may take light up, and the
+## next tap on one of them returns to the build sheet with that spot.
+func _start_spot_pick(building: String) -> void:
+	if _session == null or not _session.alliance is Dictionary or not _loaded:
+		return
+	_spot_building = building
+	_spot_home = _home
+	_spot_valid = _spot_tiles()
+	_select_tile(Vector2i(-1, -1))
+	_show_screen("map")
+	_map.set_spot_tiles(_spot_valid)
+	_spot_bar.show_for(Loc.t("alliance.buildingDef.%s.name" % building))
+
+## The tiles the alliance building may take now: its territory and the tiles around it, minus what the map holds (AllianceSpotModel).
+func _spot_tiles() -> Array[Vector2i]:
+	var a: Variant = _session.alliance
+	if not a is Dictionary or _map.snapshot.is_empty():
+		return []
+	var builds: Array = a["buildings"] if a.get("buildings") is Array else []
+	var blocked := AllianceSpotModel.blocked_set(_map.snapshot, builds)
+	var territory := AllianceSpotModel.tile_set(AllianceBuildingsModel.territory_tiles(a.get("territory")))
+	return AllianceSpotModel.valid_tiles(_map.size, territory, blocked)
+
+func _on_spot_tapped(screen: Vector2) -> void:
+	var tile := MapPicker.pick(_map.snapshot, _map.size, _camera.world_at(screen))
+	if _spot_valid.has(tile):
+		_end_spot_pick(tile)
+	else:
+		_spot_bar.show_note("alliance.buildings.pickBad")
+
+## Ends a spot pick: the map clears its lights and the alliance page comes back with the build sheet on `tile` (or the HQ's tile).
+func _end_spot_pick(tile: Vector2i) -> void:
+	var building := _spot_building
+	var none: Array[Vector2i] = []
+	_spot_building = ""
+	_spot_valid = none
+	_map.set_spot_tiles(none)
+	_spot_bar.hide_bar()
+	_show_screen("alliance")
+	_home = _spot_home
+	_alliance_screen.resume_spot(building, tile)
 
 ## Selects a tile (the outline on the map and the sheet), or clears the selection with (-1, -1).
 func _select_tile(tile: Vector2i) -> void:
@@ -719,6 +770,14 @@ func _build_hud() -> void:
 	_tile_panel.recall_requested.connect(func(march_id: String) -> void: _recall_harvest(march_id, true))
 	_marches_list.recall_requested.connect(func(march_id: String) -> void: _recall_harvest(march_id, false))
 	_alliance_screen.rally_join_requested.connect(func(rally: Dictionary) -> void: _open_march_sheet(RallyModel.npc_of(rally), "rally_join", rally))
+	_alliance_screen.pick_map_requested.connect(_start_spot_pick)
+	_spot_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_spot_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_spot_bar.offset_left = 16
+	_spot_bar.offset_right = -16
+	_spot_bar.offset_bottom = -NAV_HEIGHT - HudTheme.px(NavTab.RISE) - 4.0
+	_spot_bar.cancelled.connect(func() -> void: _end_spot_pick(Vector2i(-1, -1)))
+	_hud_root.add_child(_spot_bar)
 	_hud_root.add_child(_march_sheet)
 	# The player's marches float under the top box on the map only, so the base is never refitted when one starts or ends.
 	_marches_list.set_anchors_preset(Control.PRESET_TOP_WIDE)

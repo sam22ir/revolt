@@ -126,6 +126,23 @@ static func can_send_workers(b: Dictionary) -> bool:
 static func workers_max(b: Dictionary, troops_home: int) -> int:
 	return mini(workers_wanted(b), maxi(0, troops_home))
 
+## The alliance level, its donation points, the points the next level needs (-1 at the top level) and the building slots used and
+## allowed. The server sends level, donationPoints and buildingSlots; the next threshold is the balance table's, never typed here.
+static func level_summary(alliance: Dictionary) -> Dictionary:
+	var levels: Array = Balance.data().get("allianceLevels", [])
+	var level := int(alliance.get("level", 1))
+	var built: Array = alliance.get("buildings") if alliance.get("buildings") is Array else []
+	var next := -1
+	if level >= 1 and level < levels.size():
+		next = int(levels[level]["donationPoints"])
+	return {
+		"level": level,
+		"points": int(alliance.get("donationPoints", 0)),
+		"next_points": next,
+		"slots_used": built.size(),
+		"slots_total": int(alliance.get("buildingSlots", 1)),
+	}
+
 ## The state a building's marker and row show: "inactive" while cut off from the HQ, else "done" or "building".
 static func marker_state(b: Dictionary) -> String:
 	if not bool(b.get("active", true)):

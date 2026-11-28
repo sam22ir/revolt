@@ -36,3 +36,9 @@ export const RALLY_SPEED = 2;
 
 /** Tiles a captured colonial zone claims around its stronghold (the zone joins the alliance's territory). Placeholder. */
 export const CAPTURED_ZONE_RADIUS = 3;
+
+/**
+ * Donation points an alliance earns for each rally it wins (1 point per donated unit, the same currency as donations). The
+ * level follows from the total. Placeholder: about five wins reach level 2 (see ALLIANCE_LEVELS in data/alliance-buildings.ts).
+ */
+export const ALLIANCE_RALLY_WIN_POINTS = 200;

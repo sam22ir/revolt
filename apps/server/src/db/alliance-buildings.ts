@@ -157,6 +157,28 @@ export const pointsStatement = (db: Db, allianceId: string, points: number): DbS
     )
     .bind(allianceId, points);
 
+/**
+ * The points a won rally adds to its alliance's treasury. Two statements, in this order: the points only if the rally has no
+ * win row yet, then the win row (only for an alliance that still exists). Replaying them adds the points once.
+ */
+export const rallyWinStatements = (db: Db, server: string, allianceId: string, rallyId: string, points: number, now: number): DbStatement[] => [
+  db
+    .prepare(
+      `INSERT INTO alliance_treasury (alliance_id, donation_points) SELECT id, ? FROM alliances WHERE id = ? AND NOT EXISTS (SELECT 1 FROM alliance_rally_wins WHERE rally_id = ?)
+       ON CONFLICT (alliance_id) DO UPDATE SET donation_points = donation_points + excluded.donation_points`,
+    )
+    .bind(points, allianceId, rallyId),
+  db
+    .prepare(
+      `INSERT OR IGNORE INTO alliance_rally_wins (rally_id, server, alliance_id, points, won_at) SELECT ?, ?, id, ?, ? FROM alliances WHERE id = ?`,
+    )
+    .bind(rallyId, server, points, now, allianceId),
+];
+
+/** The donation points an alliance has earned (0 for none). */
+export const loadDonationPoints = async (db: Db, allianceId: string): Promise<number> =>
+  (await db.prepare("SELECT donation_points FROM alliance_treasury WHERE alliance_id = ?").bind(allianceId).first<{ donation_points: number }>())?.donation_points ?? 0;
+
 /** Each of a batch's base writes, one state per account, with the version it was read at (a compare-and-set). */
 export class BaseLedger {
   private readonly bases = new Map<string, { state: BaseState; version: number; dirty: boolean }>();
@@ -316,6 +338,7 @@ export const endAllianceBuildingsStatements = async (db: Db, world: World, allia
     ...(await dismantleStatements(db, world, allianceId, marches, ids, now)),
     db.prepare("DELETE FROM alliance_buildings WHERE alliance_id = ?").bind(allianceId),
     db.prepare("DELETE FROM alliance_treasury WHERE alliance_id = ?").bind(allianceId),
+    db.prepare("DELETE FROM alliance_rally_wins WHERE alliance_id = ?").bind(allianceId),
     db.prepare("DELETE FROM alliance_zones WHERE alliance_id = ?").bind(allianceId),
   ];
 };
