@@ -103,7 +103,7 @@ func _draw_base(b: Dictionary) -> void:
 		draw_colored_polygon(_scaled(corners, centre, k), Color(0.12, 0.08, 0.04, 0.10))
 	for step in 3:
 		draw_colored_polygon(_scaled(corners, centre, 0.95 - 0.12 * step), Color(tint, 0.16))
-	_draw_piece("base", centre)
+	_draw_piece(MapArt.npc_piece("base"), centre)
 	_draw_badge(b, corners[2] + Vector2(0, 2), tint)
 
 ## A rounded name plate under the base in the owner colour. Canvas text stays short ASCII (rule 6): a handle in
