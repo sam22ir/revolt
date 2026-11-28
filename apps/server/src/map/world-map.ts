@@ -124,6 +124,13 @@ export class WorldMap extends DurableObject<Env> {
     await this.mapHost().run(now, (s) => s.removeAlliance(allianceId));
   }
 
+  async releaseZones(map: string, allianceId: string, regions: number[] | null, now: number): Promise<number> {
+    return this.mapHost().run(now, (s) => {
+      s.rememberName(map);
+      return s.releaseZones(allianceId, regions, now);
+    });
+  }
+
   async removeAccounts(ids: string[], now: number): Promise<number> {
     return this.mapHost().run(now, (s) => s.removeAccounts(ids));
   }

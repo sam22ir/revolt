@@ -33,3 +33,6 @@ export const RALLY_MAX_PARTICIPANTS = 10;
  * joiners need no re-timing. A deviation from GDD §4.5 (troop speed), to revisit with heroes.
  */
 export const RALLY_SPEED = 2;
+
+/** Tiles a captured colonial zone claims around its stronghold (the zone joins the alliance's territory). Placeholder. */
+export const CAPTURED_ZONE_RADIUS = 3;

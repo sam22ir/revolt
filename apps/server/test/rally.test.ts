@@ -1,5 +1,6 @@
 import {
   advance,
+  baseSiteOk,
   createBaseState,
   MAX_MARCHES,
   resolveRally,
@@ -45,6 +46,24 @@ const fortified = (snap: MapSnapshot): MapNpcView => {
   return npc;
 };
 
+/**
+ * Puts the alliance HQ 3 to 6 tiles from the stronghold, so its territory touches the stronghold: a colonial zone is attacked
+ * from the alliance's own territory. (PLACEMENT_SPACING keeps the HQ at least 3 tiles from an NPC.)
+ */
+const hqNear = async (s: Server, leader: Player, npc: MapNpcView): Promise<void> => {
+  const snap = await getMap(s, leader.token);
+  for (let d = 3; d <= 6; d++)
+    for (let dy = -d; dy <= d; dy++)
+      for (let dx = -d; dx <= d; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue;
+        const x = npc.x + dx;
+        const y = npc.y + dy;
+        if (!baseSiteOk(snap.terrainSeed, x, y)) continue;
+        if ((await post(s, leader, "/v1/alliance/hq", { x, y })).ok === true) return;
+      }
+  throw new Error("no HQ spot near the stronghold");
+};
+
 /** An alliance of `n` armed members (leader first) and the level-4 target. */
 let teams = 0;
 const setup = async (s: Server, n: number, troops: Troops = t(550)): Promise<{ tm: Team; all: Player[]; npc: MapNpcView }> => {
@@ -52,7 +71,9 @@ const setup = async (s: Server, n: number, troops: Troops = t(550)): Promise<{ t
   const tm = await team(s, n, `Alliance ${teams}`, `A${teams}`);
   const all = [tm.leader, ...tm.members];
   for (const p of all) await arm(s, p, troops);
-  return { tm, all, npc: fortified(await getMap(s, tm.leader.token)) };
+  const npc = fortified(await getMap(s, tm.leader.token));
+  await hqNear(s, tm.leader, npc);
+  return { tm, all, npc };
 };
 
 const started = async (s: Server, n = 3) => {
@@ -360,6 +381,19 @@ test("rally: liberating a region", async () => {
       ex(snap.npcs.some((n) => n.id === npc.id)).toBe(false);
       const d1 = await s.env.DB.prepare("SELECT server, region, from_at, until_at FROM liberations").all<Json>();
       ex(d1.results).toEqual([{ server: "algeria-1", region: npc.region, from_at: rally.arriveAt, until_at: null }]);
+      const zones = await s.env.DB.prepare("SELECT alliance_id, region, x, y FROM alliance_zones").all<Json>();
+      ex(zones.results).toEqual([{ alliance_id: tm.allianceId, region: npc.region, x: npc.x, y: npc.y }]);
+      ex((await getMap(s, tm.leader.token)).npcs.some((n) => n.id === npc.id)).toBe(false);
+    },
+    "disbanding returns the zone to the Iron Crown: the liberation closes and the stronghold stands again": async (s, ex) => {
+      const { tm, npc } = await clear(s);
+      s.now += HOUR;
+      ex(await post(s, tm.leader, "/v1/alliance/disband")).toMatchObject({ ok: true });
+      const snap = await getMap(s, tm.leader.token);
+      ex(snap.liberations).toEqual([expect.objectContaining({ region: npc.region, until: s.now })]);
+      ex(snap.npcs.some((n) => n.id === npc.id)).toBe(true);
+      const zones = await s.env.DB.prepare("SELECT COUNT(*) AS n FROM alliance_zones").first<Json>();
+      ex(zones).toEqual({ n: 0 });
     },
     "a cleared stronghold stays down: the roaming respawn never brings it back": async (s, ex) => {
       const { tm, npc } = await clear(s);

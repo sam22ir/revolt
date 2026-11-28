@@ -40,6 +40,7 @@ import { syncSnapshot } from "./live-support.ts";
 import { HttpError, json, readJson } from "../http.ts";
 import { authenticate, type Ctx } from "./context.ts";
 import { viewerFor } from "./viewer.ts";
+import { zoneAttackRefusal } from "./alliance-zones.ts";
 
 export type Intent =
   | { readonly type: "upgrade"; readonly building: BuildingId }
@@ -211,7 +212,10 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
       const { viewer, membership } = await viewerFor(ctx, account);
       if (membership === null) return refusedIntent(ctx, account, "not_member");
       if (!canPerform(membership.rank, "start_rally")) return refusedIntent(ctx, account, "no_permission");
-      const r = await ctx.deps.map(ctx.env, account.server).startRally(viewer, intent.target, intent.troops, intent.gather, ctx.now);
+      const map = ctx.deps.map(ctx.env, account.server);
+      const zone = await zoneAttackRefusal(ctx, account, membership, await map.view(viewer, ctx.now), intent.target);
+      if (zone !== null) return refusedIntent(ctx, account, zone);
+      const r = await map.startRally(viewer, intent.target, intent.troops, intent.gather, ctx.now);
       if ("error" in r) throw new HttpError(r.error);
       return json({ ...r, now: ctx.now });
     }

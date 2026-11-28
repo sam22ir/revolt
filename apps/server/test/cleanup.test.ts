@@ -261,7 +261,7 @@ test("cleanup and alliances: succession, ending, ordering, failure, HQ sweep, he
       const ended: string[] = [];
       const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
       await scheduled(later(s), s.env, {
-        map: (_e, name) => ({ removeAccounts: async () => 0, hqAllianceIds: async () => [], removeAlliance: async (id: string) => void ended.push(`map:${name}:${id}`) }) as never,
+        map: (_e, name) => ({ removeAccounts: async () => 0, hqAllianceIds: async () => [], removeAlliance: async (id: string) => void ended.push(`map:${name}:${id}`), releaseZones: async () => 0 }) as never,
         room: (_e, id) => ({ disband: async () => void ended.push(`room:${id}`) }) as never,
       });
       log.mockRestore();

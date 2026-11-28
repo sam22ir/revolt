@@ -20,6 +20,7 @@ import {
   type World,
 } from "@revolt/rules";
 import { loadBase, saveBaseStatement } from "./bases.ts";
+import { loadServerZones, loadZones } from "./alliance-zones.ts";
 import type { Db, DbStatement } from "./db.ts";
 
 /** A batch that found its condition changed (an assertion row was inserted): nothing was written, so the caller re-reads. */
@@ -96,7 +97,12 @@ const marchOf = (r: MarchRow): WorkerMarch => ({
 export const loadBuildings = async (db: Db, allianceId: string, hq: MapPoint): Promise<AllianceBuildings> => {
   const t = await db.prepare("SELECT donation_points FROM alliance_treasury WHERE alliance_id = ?").bind(allianceId).first<{ donation_points: number }>();
   const rows = await db.prepare("SELECT * FROM alliance_buildings WHERE alliance_id = ? ORDER BY started_at, building").bind(allianceId).all<BuildRow>();
-  return { hq, donationPoints: t?.donation_points ?? 0, builds: rows.results.map(siteOf).filter((s): s is AllianceBuildSite => s !== null) };
+  return {
+    hq,
+    donationPoints: t?.donation_points ?? 0,
+    builds: rows.results.map(siteOf).filter((s): s is AllianceBuildSite => s !== null),
+    zones: await loadZones(db, allianceId),
+  };
 };
 
 /** Every alliance with an HQ on this server, with its buildings: what other alliances claim. */
@@ -106,12 +112,13 @@ export const loadServerBuildings = async (db: Db, server: string, hqs: ReadonlyM
     .bind(server)
     .all<{ id: string; points: number }>();
   const rows = await db.prepare("SELECT * FROM alliance_buildings WHERE server = ?").bind(server).all<BuildRow>();
+  const zones = await loadServerZones(db, server);
   const out = new Map<string, AllianceBuildings>();
   for (const t of treasury.results) {
     const hq = hqs.get(t.id);
     if (hq === undefined) continue;
     const builds = rows.results.filter((r) => r.alliance_id === t.id).map(siteOf).filter((s): s is AllianceBuildSite => s !== null);
-    out.set(t.id, { hq, donationPoints: t.points, builds });
+    out.set(t.id, { hq, donationPoints: t.points, builds, zones: zones.get(t.id) ?? [] });
   }
   return out;
 };
@@ -309,6 +316,7 @@ export const endAllianceBuildingsStatements = async (db: Db, world: World, allia
     ...(await dismantleStatements(db, world, allianceId, marches, ids, now)),
     db.prepare("DELETE FROM alliance_buildings WHERE alliance_id = ?").bind(allianceId),
     db.prepare("DELETE FROM alliance_treasury WHERE alliance_id = ?").bind(allianceId),
+    db.prepare("DELETE FROM alliance_zones WHERE alliance_id = ?").bind(allianceId),
   ];
 };
 

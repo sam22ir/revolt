@@ -77,7 +77,8 @@ import {
 import { loadBase, saveBase, saveBaseStatement } from "../db/bases.ts";
 import type { Db } from "../db/db.ts";
 import { awardStatements } from "../db/live.ts";
-import { openLiberation } from "../db/liberations.ts";
+import { closeLiberation, openLiberation } from "../db/liberations.ts";
+import { dropZoneStatement, openZone } from "../db/alliance-zones.ts";
 import { insertReport } from "../db/reports.ts";
 import type { MapSql } from "./map-sql.ts";
 
@@ -971,7 +972,7 @@ export class MapService {
         }
       }
       if (npc !== undefined && fought?.outcome.result === "victory") {
-        if (npc.region_id !== null) await this.liberate(npc.region_id, npc.id, rally.alliance_id, t);
+        if (npc.region_id !== null) await this.liberate(npc.region_id, npc, rally.alliance_id, t);
         else this.deps.sql.exec("UPDATE npcs SET respawn_at = ? WHERE id = ?", rally.arrive_at + NPC_RESPAWN_MS, npc.id);
       }
     }
@@ -1036,13 +1037,35 @@ export class MapService {
    * earlier: bases already settled past `t` must not be paid for time before it). D1 first, so the Worker never
    * lags the map; both writes are idempotent, so a retry after a crash changes nothing.
    */
-  private async liberate(region: number, npcId: string, allianceId: string, t: number): Promise<void> {
-    await openLiberation(this.deps.db, String(this.meta("name") ?? ""), region, allianceId, t);
+  private async liberate(region: number, npc: NpcRow, allianceId: string, t: number): Promise<void> {
+    const server = String(this.meta("name") ?? "");
+    await openLiberation(this.deps.db, server, region, allianceId, t);
+    // The captured zone joins the alliance's territory, around the stronghold's tile (D1; idempotent).
+    await openZone(this.deps.db, server, allianceId, region, npc.x, npc.y, t);
     this.deps.sql.exec(
       "INSERT INTO liberations (region, alliance_id, from_at, until_at) SELECT ?, ?, ?, NULL WHERE NOT EXISTS (SELECT 1 FROM liberations WHERE region = ? AND until_at IS NULL)",
       region, allianceId, t, region,
     );
-    this.deps.sql.exec("UPDATE npcs SET respawn_at = ? WHERE id = ?", STRONGHOLD_DOWN, npcId);
+    this.deps.sql.exec("UPDATE npcs SET respawn_at = ? WHERE id = ?", STRONGHOLD_DOWN, npc.id);
+  }
+
+  /**
+   * Zones go back to the Iron Crown: each liberation the alliance holds (all of them, or only `regions`) ends at `t`, its
+   * stronghold comes back up, and the zone leaves the alliance's territory. D1 first, then the map; both are idempotent.
+   * An alliance that ends calls this with no `regions`; an HQ move passes the zones it cut off.
+   */
+  async releaseZones(allianceId: string, regions: readonly number[] | null, t: number): Promise<MapOp<number>> {
+    const server = String(this.meta("name") ?? "");
+    const held = this.rows<{ region: number }>("SELECT region FROM liberations WHERE alliance_id = ? AND until_at IS NULL ORDER BY region", allianceId)
+      .map((r) => r.region)
+      .filter((r) => regions === null || regions.includes(r));
+    for (const region of held) {
+      await closeLiberation(this.deps.db, server, region, t);
+      await dropZoneStatement(this.deps.db, server, region).run();
+      this.deps.sql.exec("UPDATE liberations SET until_at = ? WHERE region = ? AND until_at IS NULL", t, region);
+      this.deps.sql.exec("UPDATE npcs SET respawn_at = NULL WHERE region_id = ? AND respawn_at = ?", region, STRONGHOLD_DOWN);
+    }
+    return { value: held.length, events: held.length > 0 ? [MAP_CHANGED] : [] };
   }
 
   /** One level-4 stronghold per region, at the tile `strongholdTile` picks. Idempotent. */

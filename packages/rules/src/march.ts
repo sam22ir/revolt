@@ -67,6 +67,17 @@ export const checkMarch = (state: BaseState, troops: Troops, loadout: HeroLoadou
 };
 
 /**
+ * Checks troops sent to work for an alliance build (worker strength, not a battle): any troop type counts, trucks included,
+ * and the vehicles' fuel is paid by the same rule as a march. No march slot is used: workers do not count as marches.
+ */
+export const checkTransport = (state: BaseState, troops: Troops): MarchBlockReason | null => {
+  if (!TROOP_IDS.some((id) => troops[id] > 0)) return "no_troops";
+  if (!hasTroops(state.troops, troops)) return "not_enough_troops";
+  if (state.resources.fuel < marchFuelCost(troops)) return "not_enough_fuel";
+  return null;
+};
+
+/**
  * Sends `march` (its id, target and timing decided by the map server) at `now`, with the heroes
  * in `loadout` if any: its troops leave home until it returns, and the heroes stay out with it.
  */

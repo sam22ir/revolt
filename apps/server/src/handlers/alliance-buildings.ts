@@ -1,17 +1,21 @@
 import {
   ALLIANCE_WORKER_TROOP,
   canPerform,
+  checkTransport,
   claimedTiles,
   donate,
   donationMet,
   eraTimeline,
+  marchFuelCost,
   startBuild,
+  tileKey,
   travelMs,
   workersWanted,
   subtractTroops,
   type AllianceBlockReason,
   type AllianceBuildBlockReason,
   type MapPoint,
+  type MapSnapshot,
   type Resources,
   type TroopId,
 } from "@revolt/rules";
@@ -37,6 +41,10 @@ import { HttpError, json, readJson } from "../http.ts";
 import { authenticate, type Ctx } from "./context.ts";
 import { hqOfAlliance, hqsOfServer, notifyBuildings, ok } from "./alliance-view.ts";
 import { viewerFor } from "./viewer.ts";
+
+/** Tiles a build cannot take: every base, NPC, resource site, village and HQ on the map (a camp or a base is never built on). */
+const occupiedTiles = (snap: MapSnapshot): Set<string> =>
+  new Set([...snap.bases, ...snap.npcs, ...snap.hqs, ...(snap.sites ?? []), ...(snap.villages ?? [])].map((p) => tileKey(p.x, p.y)));
 
 type Reason = AllianceBlockReason | AllianceBuildBlockReason;
 
@@ -83,6 +91,9 @@ export const postBuildStart = async (ctx: Ctx): Promise<Response> => {
   const db = ctx.env.DB;
   const world = await loadWorld(db, account.server);
   const era = eraTimeline(await serverOpenedAt(db, account.server), ctx.now).era;
+  const { viewer } = await viewerFor(ctx, account);
+  const snap = await ctx.deps.map(ctx.env, account.server).view(viewer, ctx.now);
+  if (occupiedTiles(snap).has(tileKey(x, y))) return refuse(ctx, "tile_taken");
   await settleBuildings(db, world, m.allianceId, hq, ctx.now);
   const all = await loadServerBuildings(db, account.server, await hqsOfServer(ctx, account.server));
   const own = all.get(m.allianceId) ?? (await loadBuildings(db, m.allianceId, hq));
@@ -208,12 +219,18 @@ export const postBuildWorkers = async (ctx: Ctx): Promise<Response> => {
     const base = await ledger.get(account.id);
     if (base === null) throw new HttpError("not_found");
     sent = Math.min(count, wanted);
-    if (base.troops[troop] < sent) {
-      outcome = "not_enough_troops";
+    const troops = troopsFor(troop, sent);
+    // The same rule as a march: trucks burn fuel when they leave, and the troops must be at home.
+    const reason = checkTransport(base, troops);
+    if (reason !== null) {
+      outcome = reason === "not_enough_fuel" ? "not_enough_fuel" : "not_enough_troops";
       return [];
     }
-    const troops = troopsFor(troop, sent);
-    await ledger.change(account.id, (b) => ({ ...b, troops: subtractTroops(b.troops, troops) }));
+    await ledger.change(account.id, (b) => ({
+      ...b,
+      troops: subtractTroops(b.troops, troops),
+      resources: { ...b.resources, fuel: b.resources.fuel - marchFuelCost(troops) },
+    }));
     const arriveAt = ctx.now + travelMs(origin, site, troops);
     outcome = null;
     return [
