@@ -7,6 +7,13 @@ extends RefCounted
 const WORLD := Vector2(768.0, 1376.0)
 ## Farthest first, so the nearer one is drawn over it.
 const BUILDINGS: Array[String] = ["hq", "watchtower", "barracks", "armory", "academy", "hero_hall", "treasury", "farm", "infirmary"]
+## The modern camp adds the well and the oil depot.
+const MODERN_BUILDINGS: Array[String] = ["hq", "watchtower", "barracks", "armory", "academy", "hero_hall", "treasury", "farm", "infirmary", "well", "oil_depot"]
+
+## The buildings the camp shows in the current era.
+static func buildings() -> Array[String]:
+	return MODERN_BUILDINGS if CampArt.modern else BUILDINGS
+
 ## How far the camp can be zoomed in from the fit that covers the screen; past it the pictures would blur.
 const MAX_ZOOM := 2.2
 ## A name goes this far below the building's front corner.

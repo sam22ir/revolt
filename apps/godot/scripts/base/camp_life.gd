@@ -99,7 +99,7 @@ static func way(step: Vector2) -> int:
 func tick(now_ms: int, chimney: Vector2, smoke := true) -> void:
 	_now_ms = now_ms
 	_chimney = chimney
-	_smoke = smoke
+	_smoke = smoke and not CampArt.modern
 	queue_redraw()
 
 ## Where a walker is, `distance` world units into its walk back and forth along `points`: {at, way} where `way` is the direction it
@@ -135,6 +135,8 @@ static func puff(index: int, now_ms: int) -> Dictionary:
 ## (CampCast); with food low the farmer is gone.
 static func figures(now_ms: int, summary: Dictionary = {}) -> Array:
 	var out := []
+	if CampArt.modern:
+		return out
 	for i in CampLayout.WALKERS.size():
 		var w: Dictionary = CampLayout.WALKERS[i]
 		var pose := along(CampLayout.ROUTES[w["route"]], float(w["start"]) + float(w["speed"]) * now_ms / 1000.0)

@@ -45,7 +45,7 @@ func sorted_figures() -> Array:
 	var front := []
 	for f: Dictionary in CampLife.figures(_now_ms, _summary):
 		var hidden := false
-		for id: String in CampLayout.BUILDINGS:
+		for id: String in CampLayout.buildings():
 			hidden = hidden or CampArt.is_behind(id, look(id), f["at"])
 		(behind if hidden else front).append(f)
 	return [behind, front]
@@ -70,12 +70,12 @@ func _pictures(id: String) -> Dictionary:
 
 func _draw() -> void:
 	draw_count += 1
-	for id: String in CampLayout.BUILDINGS:
+	for id: String in CampLayout.buildings():
 		var p := _pictures(id)
 		draw_texture_rect(p["shade"], p["shade_rect"], false)
 	var figures := sorted_figures()
 	_draw_figures(figures[0])
-	for id: String in CampLayout.BUILDINGS:
+	for id: String in CampLayout.buildings():
 		var p := _pictures(id)
 		draw_texture_rect(p["body"], p["body_rect"], false)
 		if id == _upgrading:
