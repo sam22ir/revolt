@@ -61,6 +61,8 @@ var resources: Dictionary = {}
 var levels: Dictionary = {}
 var last_updated := 0
 var liberations: Array = []
+## The server's era timeline (`EraModel.parse`); {} until a state reply carries one.
+var era: Dictionary = {}
 var reports: Array = []
 ## The player's alliance (the view from GET /v1/alliance, or null) and the open help requests of its members (see HelpModel).
 var alliance: Variant = null
@@ -104,6 +106,7 @@ var _watched := {}
 ## than these is an older answer that arrived late (a /v1/state fetch overtaken by an intent reply) and is not applied.
 var _base_now := -1
 var _liberations_now := -1
+var _era_now := -1
 
 func _init(api_ref: Object, clock_ref: Clock) -> void:
 	api = api_ref
@@ -128,6 +131,12 @@ func apply(reply: Dictionary) -> void:
 		liberations = reply["liberations"]
 		_liberations_now = maxi(_liberations_now, reply_now)
 		changed = true
+	var timeline := EraModel.parse(reply.get("era"))
+	if not timeline.is_empty() and _newer_than(reply_now, stamped, _era_now):
+		_era_now = maxi(_era_now, reply_now)
+		if timeline != era:
+			era = timeline
+			changed = true
 	if SpeedupModel.is_wallet(reply.get("wallet")) and _newer_than(reply_now, stamped, _wallet_now):
 		wallet = (reply["wallet"] as Dictionary).duplicate()
 		wallet["at"] = reply_now if stamped else clock.now_ms(ticks.call())

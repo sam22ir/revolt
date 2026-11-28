@@ -1,0 +1,41 @@
+extends GutTest
+## EraModel reads the server's era timeline; Session keeps the newest one and ignores a malformed or older one.
+
+const DAY := 86_400_000
+const OPEN := 1_000_000
+
+func _timeline(era: String, notice: bool) -> Dictionary:
+	return {"era": era, "openedAt": OPEN, "noticeAt": OPEN + 11 * DAY, "transitionAt": OPEN + 14 * DAY, "noticeActive": notice}
+
+func test_parse_takes_a_well_formed_timeline() -> void:
+	assert_eq(EraModel.parse(_timeline("liberation", false)), _timeline("liberation", false))
+	var none := {"era": "modern", "openedAt": null, "noticeAt": null, "transitionAt": null, "noticeActive": false}
+	assert_eq(EraModel.parse(none), none)
+
+func test_parse_refuses_anything_malformed() -> void:
+	for bad: Variant in [null, "liberation", [], {}, {"era": "bronze", "noticeActive": false}, {"era": "modern"},
+			{"era": "modern", "noticeActive": false, "transitionAt": "soon"}]:
+		assert_eq(EraModel.parse(bad), {}, str(bad))
+
+func test_era_defaults_to_the_first_one() -> void:
+	assert_eq(EraModel.era_of({}), "liberation")
+	assert_eq(EraModel.era_of(_timeline("modern", false)), "modern")
+
+func test_time_to_the_jump_never_goes_below_zero() -> void:
+	var t := _timeline("liberation", true)
+	assert_eq(EraModel.ms_to_transition(t, OPEN + 13 * DAY), DAY)
+	assert_eq(EraModel.ms_to_transition(t, OPEN + 20 * DAY), 0)
+	assert_eq(EraModel.ms_to_transition({}, OPEN), -1)
+
+func test_the_session_keeps_the_newest_era() -> void:
+	var s := Session.new(RefCounted.new(), Clock.new())
+	s.ticks = func() -> int: return 0
+	assert_eq(s.era, {})
+	s.apply({"now": 2_000, "era": _timeline("liberation", true)})
+	assert_eq(EraModel.era_of(s.era), "liberation")
+	s.apply({"now": 3_000, "era": {"era": "bronze"}})
+	assert_eq(s.era, _timeline("liberation", true), "a malformed era is ignored")
+	s.apply({"now": 4_000, "era": _timeline("modern", false)})
+	assert_eq(EraModel.era_of(s.era), "modern")
+	s.apply({"now": 3_500, "era": _timeline("liberation", true)})
+	assert_eq(EraModel.era_of(s.era), "modern", "an older reply does not move the era back")
