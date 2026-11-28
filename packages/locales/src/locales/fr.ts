@@ -571,7 +571,9 @@ export const fr: LocaleShape = {
   era: {
     countdown: "Libération dans {{time}}",
     noticeTitle: "La libération approche",
-    noticeBody: "[Texte provisoire en attendant le scénario] Toute la région est sur le point d’être libérée. Dans {{time}}, ce serveur entre dans l’ère moderne. Votre base, vos héros et vos troupes vous suivent.",
+    noticeDay11: "Commandants, l’aube se lève. Dans trois jours, une ère nouvelle commence. Tout ce que vous avez bâti demeure, et chaque soldat reste à vos côtés.",
+    noticeDay12: "La terre tremble sous les pas de l’ennemi. Préparez vos vivres, rassemblez vos hommes : rien ne sera plus comme avant.",
+    noticeDay13: "Demain, le jour décisif. Tireurs d’élite et chars vous attendent ; l’histoire est écrite par les braves. Soyez prêts.",
     noticeOk: "Compris",
     welcomeTitle: "Bienvenue dans votre nouvelle base",
     welcomeBody: "La région est libre et une nouvelle ère commence. Vos bâtiments gardent leur niveau sous leurs nouveaux noms, et vos héros, vos troupes et vos ressources sont tous là. De nouvelles unités et de nouveaux bâtiments arrivent.",

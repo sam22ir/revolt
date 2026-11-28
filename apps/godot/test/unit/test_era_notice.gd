@@ -31,7 +31,8 @@ func test_the_countdown_reads_days_and_hours_then_the_usual_countdown() -> void:
 func test_arabic_text() -> void:
 	TranslationServer.set_locale("ar")
 	assert_eq(EraNoticeModel.banner_text(_timeline(true), JUMP - 3 * DAY), "التحرير بعد 3 يوم")
-	assert_string_contains(EraNoticeModel.body_text(_timeline(true), JUMP - 3 * DAY), "العصر الحديث")
+	assert_string_contains(EraNoticeModel.body_text(_timeline(true), JUMP - 3 * DAY), "بشائر الفجر")
+	assert_string_contains(EraNoticeModel.body_text(_timeline(true), JUMP - DAY / 2), "يوم الحسم")
 
 func test_the_card_opens_by_itself_once_per_jump() -> void:
 	var t := _timeline(true)
@@ -56,7 +57,7 @@ func test_the_banner_and_card_show_the_text() -> void:
 	card.open(_timeline(true), JUMP - 3 * DAY)
 	assert_true(card.visible)
 	assert_eq(card.title.text, "Liberation is near")
-	assert_string_contains(card.body.text, "3 d")
+	assert_string_contains(card.body.text, "dawn is breaking")
 	card.ok.pressed.emit()
 	assert_false(card.visible)
 	assert_signal_emitted(card, "closed")
@@ -92,3 +93,11 @@ func test_modern_names_override_after_the_jump_only() -> void:
 	TranslationServer.set_locale("ar")
 	assert_eq(Loc.t("building.infirmary.name"), "المستشفى")
 	Loc.era_id = before
+
+func test_the_card_text_changes_with_the_day() -> void:
+	assert_eq(EraNoticeModel.notice_day(3 * DAY), 11)
+	assert_eq(EraNoticeModel.notice_day(2 * DAY + 1), 11)
+	assert_eq(EraNoticeModel.notice_day(2 * DAY), 12)
+	assert_eq(EraNoticeModel.notice_day(DAY), 13)
+	assert_string_contains(EraNoticeModel.body_text(_timeline(true), JUMP - 2 * DAY), "ground trembles")
+	assert_string_contains(EraNoticeModel.body_text(_timeline(true), JUMP - 5 * HOUR), "Tomorrow")

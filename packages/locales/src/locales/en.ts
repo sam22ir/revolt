@@ -566,7 +566,9 @@ export const en = {
   era: {
     countdown: "Liberation in {{time}}",
     noticeTitle: "Liberation is near",
-    noticeBody: "[Placeholder until the scenario is written] The whole region is about to be free. In {{time}} this server enters the modern era. Your base, your heroes and your troops come with you.",
+    noticeDay11: "Commanders, dawn is breaking. In three days a new era begins. Everything you built remains, and every soldier stands with you.",
+    noticeDay12: "The ground trembles beneath the enemy’s feet. Stock your supplies and gather your men, for nothing will be as before.",
+    noticeDay13: "Tomorrow is the decisive day. Snipers and tanks await, and history is written by the brave. Be ready.",
     noticeOk: "Understood",
     welcomeTitle: "Welcome to your new base",
     welcomeBody: "The region is free and a new era begins. Your buildings keep their levels under their new names, and your heroes, troops and resources are all here. New units and buildings are on the way.",
