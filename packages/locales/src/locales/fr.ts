@@ -598,6 +598,12 @@ export const fr: LocaleShape = {
       infirmary: { name: "Hôpital" },
       academy: { name: "Bâtiment des sciences" },
     },
+    npc: {
+      patrol: { name: "Patrouille de la Légion de Cendre", desc: "Des miliciens envoyés par la Couronne de Fer pour troubler les routes. Légèrement armés, difficiles à fixer." },
+      convoy: { name: "Convoi de la Légion de Cendre", desc: "Des camions qui portent armes et vivres aux milices de la Couronne de Fer, peu gardés." },
+      outpost: { name: "Camp de la Légion de Cendre", desc: "Un camp fortifié où se rassemble la milice de la Couronne de Fer. Des tireurs d’élite couvrent l’approche." },
+      fortified_line: { name: "Bastion de la Légion de Cendre", desc: "Une chaîne de camps fortifiés tenus par la Légion de Cendre, avec des blindés derrière. Trop fort pour une seule colonne : il faut un ralliement d’alliance." },
+    },
     troop: {
       infantry: { name: "Infanterie" },
       sniper: { name: "Tireur d’élite" },

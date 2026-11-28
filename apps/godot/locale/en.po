@@ -1837,6 +1837,30 @@ msgstr "Hospital"
 msgid "modern.building.academy.name"
 msgstr "Science building"
 
+msgid "modern.npc.patrol.name"
+msgstr "Ash Legion patrol"
+
+msgid "modern.npc.patrol.desc"
+msgstr "Militiamen sent by the Iron Crown to unsettle the roads. Lightly armed, hard to pin down."
+
+msgid "modern.npc.convoy.name"
+msgstr "Ash Legion convoy"
+
+msgid "modern.npc.convoy.desc"
+msgstr "Trucks carrying weapons and supplies to the Iron Crown's militias, lightly guarded."
+
+msgid "modern.npc.outpost.name"
+msgstr "Ash Legion camp"
+
+msgid "modern.npc.outpost.desc"
+msgstr "A fortified camp where the Iron Crown's militia gathers. Snipers cover the approach."
+
+msgid "modern.npc.fortified_line.name"
+msgstr "Ash Legion stronghold"
+
+msgid "modern.npc.fortified_line.desc"
+msgstr "A chain of fortified camps held by the Ash Legion, with armour behind it. Too strong for one column: it takes an alliance rally."
+
 msgid "modern.troop.infantry.name"
 msgstr "Infantry"
 

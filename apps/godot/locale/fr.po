@@ -1837,6 +1837,30 @@ msgstr "Hôpital"
 msgid "modern.building.academy.name"
 msgstr "Bâtiment des sciences"
 
+msgid "modern.npc.patrol.name"
+msgstr "Patrouille de la Légion de Cendre"
+
+msgid "modern.npc.patrol.desc"
+msgstr "Des miliciens envoyés par la Couronne de Fer pour troubler les routes. Légèrement armés, difficiles à fixer."
+
+msgid "modern.npc.convoy.name"
+msgstr "Convoi de la Légion de Cendre"
+
+msgid "modern.npc.convoy.desc"
+msgstr "Des camions qui portent armes et vivres aux milices de la Couronne de Fer, peu gardés."
+
+msgid "modern.npc.outpost.name"
+msgstr "Camp de la Légion de Cendre"
+
+msgid "modern.npc.outpost.desc"
+msgstr "Un camp fortifié où se rassemble la milice de la Couronne de Fer. Des tireurs d’élite couvrent l’approche."
+
+msgid "modern.npc.fortified_line.name"
+msgstr "Bastion de la Légion de Cendre"
+
+msgid "modern.npc.fortified_line.desc"
+msgstr "Une chaîne de camps fortifiés tenus par la Légion de Cendre, avec des blindés derrière. Trop fort pour une seule colonne : il faut un ralliement d’alliance."
+
 msgid "modern.troop.infantry.name"
 msgstr "Infanterie"
 

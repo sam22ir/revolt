@@ -161,11 +161,11 @@ def tank():
         facets("track", (0, y, 0.5), (4.5, 0.62, 0.8), rubber, bevel=0.2)
         for k in range(7):
             x = -1.9 + k * 0.63
-            im.cylinder("wheel", Vector((x, y - side * 0.34, 0.45)), 0.34, 0.14, steel, rot=(math.radians(90), 0, 0), segs=24)
-            im.cylinder("hub", Vector((x, y - side * 0.42, 0.45)), 0.13, 0.08, paint, rot=(math.radians(90), 0, 0), segs=16)
-        im.cylinder("sprocket", Vector((2.15, y - side * 0.34, 0.62)), 0.4, 0.14, steel, rot=(math.radians(90), 0, 0), segs=24)
-        im.cylinder("idler", Vector((-2.15, y - side * 0.34, 0.62)), 0.38, 0.14, steel, rot=(math.radians(90), 0, 0), segs=24)
-        facets("skirt", (0, y - side * 0.4, 0.98), (4.3, 0.1, 0.46), paint, bevel=0.03)
+            im.cylinder("wheel", Vector((x, y + side * 0.34, 0.45)), 0.34, 0.14, steel, rot=(math.radians(90), 0, 0), segs=24)
+            im.cylinder("hub", Vector((x, y + side * 0.42, 0.45)), 0.13, 0.08, paint, rot=(math.radians(90), 0, 0), segs=16)
+        im.cylinder("sprocket", Vector((2.15, y + side * 0.34, 0.62)), 0.4, 0.14, steel, rot=(math.radians(90), 0, 0), segs=24)
+        im.cylinder("idler", Vector((-2.15, y + side * 0.34, 0.62)), 0.38, 0.14, steel, rot=(math.radians(90), 0, 0), segs=24)
+        facets("skirt", (0, y + side * 0.4, 0.98), (4.3, 0.1, 0.46), paint, bevel=0.03)
     # Turret: a low wide wedge, a mantlet and a long barrel with a muzzle brake.
     facets("turret", (-0.25, 0, 1.45), (2.2, 1.7, 0.62), paint, bevel=0.14)
     facets("turret_nose", (0.85, 0, 1.45), (0.9, 1.3, 0.55), paint, rot=(0, math.radians(-8), 0), bevel=0.1)
@@ -184,14 +184,18 @@ def tank():
     # Detail: track links and return rollers, fenders, tow cables, jerrycans, smoke launchers, sights, exhaust, engine grille.
     for side in (-1, 1):
         y = side * 1.3
+        for k in range(30):
+            x = -2.25 + k * 0.155
+            facets("cleat", (x, y, 0.06), (0.09, 0.66, 0.1), steel, bevel=0.015)
+            facets("cleat_top", (x, y, 0.92), (0.09, 0.66, 0.06), steel, bevel=0.015)
         for k in range(28):
             x = -2.2 + k * 0.165
-            facets("link", (x, y - side * 0.33, 0.9 + 0.0), (0.12, 0.66, 0.05), steel, bevel=0.01)
+            facets("link", (x, y, 0.95), (0.12, 0.66, 0.04), steel, bevel=0.01)
         for k in range(4):
-            im.cylinder("roller", Vector((-1.2 + k * 0.85, y - side * 0.34, 0.95)), 0.1, 0.12, steel, rot=(math.radians(90), 0, 0), segs=12)
-        facets("fender", (1.9, y - side * 0.4, 1.0), (0.7, 0.55, 0.05), paint, rot=(0, math.radians(-12), 0), bevel=0.02)
+            im.cylinder("roller", Vector((-1.2 + k * 0.85, y + side * 0.34, 0.95)), 0.1, 0.12, steel, rot=(math.radians(90), 0, 0), segs=12)
+        facets("fender", (1.9, y + side * 0.4, 1.0), (0.7, 0.55, 0.05), paint, rot=(0, math.radians(-12), 0), bevel=0.02)
         for k in range(3):
-            facets("bolt", (0.6 - k * 1.2, y - side * 0.455, 1.0), (0.1, 0.03, 0.1), steel, bevel=0.01)
+            facets("bolt", (0.6 - k * 1.2, y + side * 0.455, 1.0), (0.1, 0.03, 0.1), steel, bevel=0.01)
     for side in (-1, 1):
         for k in range(3):
             im.cylinder("smoke", Vector((0.3 - k * 0.0, side * 1.05, 1.28 + k * 0.1)), 0.05, 0.35, steel, rot=(math.radians(90), math.radians(20), 0), segs=10)

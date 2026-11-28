@@ -1837,6 +1837,30 @@ msgstr "المستشفى"
 msgid "modern.building.academy.name"
 msgstr "مبنى العلوم"
 
+msgid "modern.npc.patrol.name"
+msgstr "دورية فيلق الرماد"
+
+msgid "modern.npc.patrol.desc"
+msgstr "مليشيات أرسلها التاج الحديدي لزعزعة الطرق. خفيفة التسليح يصعب تثبيتها."
+
+msgid "modern.npc.convoy.name"
+msgstr "قافلة فيلق الرماد"
+
+msgid "modern.npc.convoy.desc"
+msgstr "شاحنات تحمل السلاح والمؤن إلى ميليشيات التاج الحديدي، بحراسة خفيفة."
+
+msgid "modern.npc.outpost.name"
+msgstr "معسكر فيلق الرماد"
+
+msgid "modern.npc.outpost.desc"
+msgstr "معسكر محصّن تتجمع فيه ميليشيا التاج الحديدي. القناصة يغطّون المدخل."
+
+msgid "modern.npc.fortified_line.name"
+msgstr "معقل فيلق الرماد"
+
+msgid "modern.npc.fortified_line.desc"
+msgstr "سلسلة معسكرات محصّنة يحرسها فيلق الرماد وخلفها المدرعات. أقوى من أن يقهره رتل واحد: يحتاج إلى حشد التحالف."
+
 msgid "modern.troop.infantry.name"
 msgstr "المشاة"
 
