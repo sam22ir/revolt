@@ -29,6 +29,16 @@
    168
   ]
  },
+ "convoy_modern": {
+  "centre": [
+   126,
+   139
+  ],
+  "size": [
+   290,
+   211
+  ]
+ },
  "farmland_1": {
   "centre": [
    135.0,
@@ -97,6 +107,16 @@
   "size": [
    248,
    152
+  ]
+ },
+ "patrol_modern": {
+  "centre": [
+   147,
+   213
+  ],
+  "size": [
+   310,
+   294
   ]
  },
  "quarry_1": {

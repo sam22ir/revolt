@@ -34,3 +34,9 @@ static func rect(name: String, centre: Vector2) -> Rect2:
 ## The piece a resource site shows.
 static func site(kind: String, level: int) -> String:
 	return "%s_%d" % [kind, clampi(level, 1, 3)]
+
+## The piece an NPC of `kind` shows: the militia's own once the camp is modern and the kind has one (patrol, convoy), else the era-1 piece.
+static func npc_piece(kind: String) -> String:
+	if CampArt.modern and has(kind + "_modern"):
+		return kind + "_modern"
+	return kind
