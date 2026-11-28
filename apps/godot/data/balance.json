@@ -1,13 +1,13 @@
 {
   "resourceIds": ["food","materiel","funds","support","water","fuel"],
   "buildingIds": ["hq","farm","armory","treasury","barracks","hero_hall","watchtower","infirmary","academy","well","oil_depot"],
-  "troopIds": ["infantry","sniper","tank"],
+  "troopIds": ["infantry","sniper","tank","truck"],
   "combatTroopIds": ["infantry","sniper","tank"],
   "cosmeticIds": ["skin_olive","skin_sand","skin_slate","banner_plain","banner_stripes","banner_dawn","march_dust","march_lantern","outfit_field","outfit_scarf","outfit_coat"],
   "maxBuildingLevel": 10,
   "eraTroops": {
     "liberation": ["infantry"],
-    "modern": ["infantry","sniper","tank"]
+    "modern": ["infantry","sniper","tank","truck"]
   },
   "liberation": {
     "bonusPerRegion": 0.01,
@@ -1497,7 +1497,8 @@
     "troops": {
       "infantry": 10,
       "sniper": 0,
-      "tank": 0
+      "tank": 0,
+      "truck": 0
     }
   },
   "troops": {
@@ -1534,6 +1535,23 @@
       "speed": 2,
       "carry": 10,
       "counters": "infantry"
+    },
+    "truck": {
+      "tier": 1,
+      "cost": {
+        "food": 30,
+        "materiel": 60,
+        "funds": 20,
+        "support": 0,
+        "water": 0,
+        "fuel": 15
+      },
+      "trainSecPerUnit": 20,
+      "attack": 0,
+      "hp": 40,
+      "speed": 3,
+      "carry": 100,
+      "counters": null
     },
     "tank": {
       "tier": 1,
@@ -1927,7 +1945,8 @@
       "defenders": {
         "infantry": 6,
         "sniper": 0,
-        "tank": 0
+        "tank": 0,
+        "truck": 0
       },
       "loot": {
         "food": 300,
@@ -1945,7 +1964,8 @@
       "defenders": {
         "infantry": 29,
         "sniper": 0,
-        "tank": 0
+        "tank": 0,
+        "truck": 0
       },
       "loot": {
         "food": 800,
@@ -1963,7 +1983,8 @@
       "defenders": {
         "infantry": 92,
         "sniper": 0,
-        "tank": 0
+        "tank": 0,
+        "truck": 0
       },
       "loot": {
         "food": 2000,
@@ -1981,7 +2002,8 @@
       "defenders": {
         "infantry": 184,
         "sniper": 0,
-        "tank": 0
+        "tank": 0,
+        "truck": 0
       },
       "loot": {
         "food": 6000,

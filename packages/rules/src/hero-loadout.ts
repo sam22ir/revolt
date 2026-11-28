@@ -69,7 +69,7 @@ const scaled = (skill: SkillDef, level: number): number => skill.value * (1 + HE
  */
 export const heroBattleModifier = (heroes: MarchHeroes | undefined): BattleModifier => {
   if (heroes === undefined) return NO_BATTLE_MODIFIER;
-  const attack: Record<TroopId, number> = { infantry: 1, sniper: 1, tank: 1 };
+  const attack: Record<TroopId, number> = { infantry: 1, sniper: 1, tank: 1, truck: 1 };
   let reduction = 0;
   for (const [i, id] of loadoutIds(heroes).entries()) {
     const def = HEROES[id];

@@ -6,7 +6,8 @@
       "wounded": {
         "infantry": 0,
         "sniper": 0,
-        "tank": 0
+        "tank": 0,
+        "truck": 0
       },
       "resources": {
         "food": 500,
@@ -21,7 +22,8 @@
         "plan": {
           "infantry": 0,
           "sniper": 0,
-          "tank": 0
+          "tank": 0,
+          "truck": 0
         },
         "quote": {
           "cost": {
@@ -43,7 +45,8 @@
       "wounded": {
         "infantry": 8,
         "sniper": 0,
-        "tank": 0
+        "tank": 0,
+        "truck": 0
       },
       "resources": {
         "food": 5000,
@@ -58,7 +61,8 @@
         "plan": {
           "infantry": 8,
           "sniper": 0,
-          "tank": 0
+          "tank": 0,
+          "truck": 0
         },
         "quote": {
           "cost": {
@@ -80,7 +84,8 @@
       "wounded": {
         "infantry": 52,
         "sniper": 0,
-        "tank": 0
+        "tank": 0,
+        "truck": 0
       },
       "resources": {
         "food": 5000,
@@ -95,7 +100,8 @@
         "plan": {
           "infantry": 15,
           "sniper": 0,
-          "tank": 0
+          "tank": 0,
+          "truck": 0
         },
         "quote": {
           "cost": {
@@ -117,7 +123,8 @@
       "wounded": {
         "infantry": 52,
         "sniper": 0,
-        "tank": 0
+        "tank": 0,
+        "truck": 0
       },
       "resources": {
         "food": 5000,
@@ -132,7 +139,8 @@
         "plan": {
           "infantry": 52,
           "sniper": 0,
-          "tank": 0
+          "tank": 0,
+          "truck": 0
         },
         "quote": {
           "cost": {
@@ -154,7 +162,8 @@
       "wounded": {
         "infantry": 40,
         "sniper": 0,
-        "tank": 0
+        "tank": 0,
+        "truck": 0
       },
       "resources": {
         "food": 97.6,
@@ -169,7 +178,8 @@
         "plan": {
           "infantry": 6,
           "sniper": 0,
-          "tank": 0
+          "tank": 0,
+          "truck": 0
         },
         "quote": {
           "cost": {
@@ -191,7 +201,8 @@
       "wounded": {
         "infantry": 5,
         "sniper": 0,
-        "tank": 0
+        "tank": 0,
+        "truck": 0
       },
       "resources": {
         "food": 3,
@@ -206,7 +217,8 @@
         "plan": {
           "infantry": 0,
           "sniper": 0,
-          "tank": 0
+          "tank": 0,
+          "truck": 0
         },
         "quote": {
           "cost": {
@@ -228,7 +240,8 @@
       "wounded": {
         "infantry": 5,
         "sniper": 0,
-        "tank": 0
+        "tank": 0,
+        "truck": 0
       },
       "resources": {
         "food": 5000,
@@ -243,7 +256,8 @@
         "plan": {
           "infantry": 5,
           "sniper": 0,
-          "tank": 0
+          "tank": 0,
+          "truck": 0
         },
         "quote": {
           "cost": {

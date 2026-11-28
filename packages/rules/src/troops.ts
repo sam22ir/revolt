@@ -3,7 +3,7 @@ import { LEGACY_TROOP_IDS, TROOP_IDS, type TroopId } from "./troop-id.ts";
 /** Unit counts per troop type. Always non-negative integers. */
 export type Troops = Readonly<Record<TroopId, number>>;
 
-export const ZERO_TROOPS: Troops = { infantry: 0, sniper: 0, tank: 0 };
+export const ZERO_TROOPS: Troops = { infantry: 0, sniper: 0, tank: 0, truck: 0 };
 
 export const mapTroops = (fn: (id: TroopId) => number): Troops => {
   const out: Record<TroopId, number> = { ...ZERO_TROOPS };
@@ -58,7 +58,7 @@ export const migrateTroops = (v: unknown): unknown => {
     infantry += n;
   }
   out.infantry = infantry;
-  // Counts saved before a type existed (snipers and tanks came with the modern era) are zero.
+  // Counts saved before a type existed (snipers, tanks and trucks came with the modern era) are zero.
   for (const id of TROOP_IDS) if (!(id in out)) out[id] = 0;
   return out;
 };

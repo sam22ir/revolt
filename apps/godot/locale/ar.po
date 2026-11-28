@@ -478,6 +478,12 @@ msgstr "الدبابة"
 msgid "troop.tank.desc"
 msgstr "مدرعة وثقيلة. قوية ضد القناصين وضعيفة أمام المشاة."
 
+msgid "troop.truck.name"
+msgstr "شاحنة النقل"
+
+msgid "troop.truck.desc"
+msgstr "تحمل الغنائم في الزحف. لا تقاتل وتتلقى الضربات مع الرتل."
+
 msgid "site.farmland.name"
 msgstr "حقل زراعي"
 
@@ -1693,6 +1699,12 @@ msgstr "عربة مدرعة"
 msgid "background.vietnam.troop.tank.desc"
 msgstr "مدرعة وثقيلة. قوية ضد القناصين وضعيفة أمام المشاة."
 
+msgid "background.vietnam.troop.truck.name"
+msgstr "شاحنة المؤن"
+
+msgid "background.vietnam.troop.truck.desc"
+msgstr "تحمل الغنائم في الزحف. لا تقاتل وتتلقى الضربات مع الرتل."
+
 msgid "camp.talk.worker.one"
 msgstr "ثبّتها جيدًا، أوشكنا على الانتهاء."
 
@@ -1911,6 +1923,9 @@ msgstr "القناص"
 
 msgid "modern.troop.tank.name"
 msgstr "الدبابة"
+
+msgid "modern.troop.truck.name"
+msgstr "شاحنة النقل"
 
 msgid "settings.language"
 msgstr "اللغة"

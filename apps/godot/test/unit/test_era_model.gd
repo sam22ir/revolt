@@ -55,7 +55,7 @@ func test_the_screens_are_built_again_only_when_the_look_changes() -> void:
 func test_troops_of_era() -> void:
 	assert_eq(EraModel.troops_of("liberation"), ["infantry"])
 	assert_eq(EraModel.troops_of(""), ["infantry"])
-	assert_eq(EraModel.troops_of("modern"), ["infantry", "sniper", "tank"])
+	assert_eq(EraModel.troops_of("modern"), ["infantry", "sniper", "tank", "truck"])
 
 func test_the_enemy_is_the_ash_legion_in_the_modern_era() -> void:
 	TranslationServer.set_locale("en")

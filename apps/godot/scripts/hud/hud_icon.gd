@@ -14,7 +14,7 @@ const NAMES: Array[String] = ["food", "materiel", "funds", "support", "heroes", 
 ## `bag`, `water` and `fuel` have no camp icon: they are only asked for in the modern era (the Bag page, the modern resources).
 const MODERN_DIR := "res://art/icons_modern/"
 const MODERN := {"food": "wheat", "materiel": "crates", "support": "population", "heroes": "heroes", "map": "map", "hammer": "build",
-	"builders": "build", "train": "army", "bag": "bag", "troop_tank": "army", "troop_sniper": "heroes", "water": "water", "fuel": "fuel"}
+	"builders": "build", "train": "army", "bag": "bag", "troop_tank": "army", "troop_sniper": "heroes", "troop_truck": "crates", "water": "water", "fuel": "fuel"}
 
 ## Icons that exist only in the modern set (no camp icon to fall back on).
 const MODERN_ONLY: Array[String] = ["bag", "water", "fuel"]

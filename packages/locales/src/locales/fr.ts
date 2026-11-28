@@ -147,6 +147,7 @@ export const fr: LocaleShape = {
     infantry: { name: "Infanterie", desc: "Combattants de première ligne. Ils marchent, combattent et rapportent le butin." },
     sniper: { name: "Tireur d’élite", desc: "Tireurs à longue portée. Forts contre l’infanterie, faibles contre les chars." },
     tank: { name: "Char", desc: "Blindé et lourd. Fort contre les tireurs d’élite, faible contre l’infanterie." },
+    truck: { name: "Camion de transport", desc: "Transporte le butin en marche. Il ne combat pas et encaisse les coups avec la colonne." },
   },
   site: { farmland: { name: "Champ agricole" }, quarry: { name: "Carrière" }, depot: { name: "Dépôt de ravitaillement" } },
   harvest: {
@@ -546,6 +547,7 @@ export const fr: LocaleShape = {
         infantry: { name: "Infanterie légère", desc: "Combattants de première ligne. Ils marchent, combattent et rapportent le butin." },
         sniper: { name: "Tireur embusqué", desc: "Tireurs à longue portée. Forts contre l’infanterie, faibles contre les chars." },
         tank: { name: "Véhicule blindé", desc: "Blindé et lourd. Fort contre les tireurs d’élite, faible contre l’infanterie." },
+        truck: { name: "Camion de ravitaillement", desc: "Transporte le butin en marche. Il ne combat pas et encaisse les coups avec la colonne." },
       },
     },
   },
@@ -618,6 +620,7 @@ export const fr: LocaleShape = {
       infantry: { name: "Infanterie" },
       sniper: { name: "Tireur d’élite" },
       tank: { name: "Char" },
+      truck: { name: "Camion de transport" },
     },
   },
   settings: {
