@@ -30,7 +30,7 @@
   ],
   "vars": {
     // The Google *web* client ID(s), comma-separated. Empty disables Google sign-in. See docs/google-oauth-setup.md.
-    "GOOGLE_CLIENT_IDS": "",
+    "GOOGLE_CLIENT_IDS": "254207355743-i8htv25144bqa2ftf1m2g1jif8e5bka8.apps.googleusercontent.com",
     // Vite dev and preview, and the Capacitor Android/iOS WebView origins.
     "ALLOWED_ORIGINS": "http://localhost:5173,http://localhost:4173,https://localhost,capacitor://localhost,https://revolt-server.nafaa-store.workers.dev",
     // Guest accounts per client IP (IPv6: /64) per hour. Mobile carriers share IPs (CGNAT), so keep it generous.
