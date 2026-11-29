@@ -20,7 +20,9 @@ import {
 } from "../src/index.ts";
 import { base, DAY, SEC, T0, withHeroes } from "./helpers.ts";
 
-const chapters = chaptersFor();
+/** The first era's chapters: the campaign a base walks before the jump. The modern ones are tested apart below. */
+const chapters = chaptersFor().filter((c) => c.era === undefined);
+const modernChapters = chaptersFor().filter((c) => c.era === "modern");
 
 describe("objectives", () => {
   const s = withHeroes(
@@ -144,6 +146,63 @@ describe("claiming chapters", () => {
     const copy = JSON.stringify(s);
     claimChapter(s, T0, NO_WORLD);
     expect(JSON.stringify(s)).toBe(copy);
+  });
+});
+
+describe("modern chapters", () => {
+  const first = chapters.length;
+  const done = (from: BaseState = base()): BaseState => ({ ...from, story: { ...from.story, chapter: first } });
+
+  test("they wait for the jump: before it the campaign is complete, after it chapter 4 is current", () => {
+    expect(modernChapters.map((c) => c.id)).toEqual(["ch4", "ch5", "ch6"]);
+    const s = done();
+    expect(currentChapter(s)).toBeNull();
+    expect(chapterStatus(s)).toBe("complete");
+    expect(claimChapter(s, T0, NO_WORLD)).toMatchObject({ ok: false, reason: "story_complete" });
+    expect(currentChapter(s, "algeria", "modern")?.id).toBe("ch4");
+    expect(chapterStatus(s, "algeria", "modern")).toBe("in_progress");
+  });
+
+  test("troop, era-victory and village objectives are computed from state", () => {
+    const s: BaseState = {
+      ...done(),
+      troops: { ...ZERO_TROOPS, sniper: 4, tank: 1 },
+      marches: [{ id: "m", target: { npcId: "n", level: 1, x: 1, y: 1 }, from: { x: 0, y: 0 }, troops: { ...ZERO_TROOPS, sniper: 6 }, departAt: 0, arriveAt: 1, returnAt: 2, outcome: null }],
+      story: { chapter: first, victories: 9 },
+      eraJump: { at: T0, veterans: 0, catchUp: false, victories: 7 },
+      villages: { a: { trust: 10, at: T0, taught: 0, helpedDay: 3 }, b: { trust: 0, at: 0, taught: 0, helpedDay: -1 } },
+    };
+    expect(objectiveProgress(s, { kind: "troop_owned", troop: "sniper", count: 10 })).toEqual({ done: true, have: 10, need: 10 });
+    expect(objectiveProgress(s, { kind: "troop_owned", troop: "tank", count: 5 })).toEqual({ done: false, have: 1, need: 5 });
+    expect(objectiveProgress(s, { kind: "era_victories", count: 3 })).toEqual({ done: false, have: 2, need: 3 });
+    expect(objectiveProgress({ ...s, eraJump: undefined }, { kind: "era_victories", count: 9 }).done).toBe(true);
+    expect(objectiveProgress(s, { kind: "villages_helped", count: 1 }).done).toBe(true);
+    expect(objectiveProgress(s, { kind: "villages_helped", count: 2 }).have).toBe(1);
+  });
+
+  test("the three chapters claim in order once met, then the campaign is complete", () => {
+    let s: BaseState = {
+      ...done(),
+      levels: { ...base().levels, well: 4, oil_depot: 4 },
+      troops: { ...ZERO_TROOPS, sniper: 15, tank: 5 },
+      story: { chapter: first, victories: 5 },
+      eraJump: { at: T0, veterans: 0, catchUp: false, victories: 0 },
+      villages: { a: { trust: 1, at: T0, taught: 0, helpedDay: 1 }, b: { trust: 1, at: T0, taught: 0, helpedDay: 1 }, c: { trust: 1, at: T0, taught: 0, helpedDay: 1 } },
+    };
+    for (let i = 0; i < modernChapters.length; i++) {
+      const r = claimChapter(s, T0, NO_WORLD, "algeria", "modern");
+      if (!r.ok) throw new Error(`modern chapter ${i + 1}: ${r.reason}`);
+      s = r.state;
+    }
+    expect(s.story.chapter).toBe(chaptersFor().length);
+    expect(chapterStatus(s, "algeria", "modern")).toBe("complete");
+    // Water and fuel are paid too, up to the storage cap.
+    expect(s.resources.water).toBeGreaterThan(0);
+    expect(s.resources.fuel).toBeGreaterThan(0);
+  });
+
+  test("a modern chapter's goals are not met by a fresh base", () => {
+    for (const c of modernChapters) expect(c.objectives.every((o) => objectiveProgress(done(), o).done), c.id).toBe(false);
   });
 });
 

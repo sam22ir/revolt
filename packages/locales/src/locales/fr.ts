@@ -551,6 +551,9 @@ export const fr: LocaleShape = {
       hero_level: "Amener un héros au niveau {{level}}",
       hero_level_named: "Amener {{hero}} au niveau {{level}}",
       victories: "Remporter {{count}} victoire(s) avec un héros à la tête de la marche",
+      troop_owned: "Avoir {{count}} × {{troop}}",
+      era_victories: "Remporter {{count}} victoire(s) contre la Légion de Cendre avec un héros à la tête de la marche",
+      villages_helped: "Aider {{count}} village(s)",
     },
     algeria: {
       ch1: {
@@ -569,6 +572,24 @@ export const fr: LocaleShape = {
         scene1: "Tout l’hiver 1954-1955, l’armée coloniale envoie des renforts dans les Aurès et ratisse les vallées. Les combattants évitent la bataille ouverte et frappent là où on ne les attend pas.",
         scene2: "La première cible est un convoi de ravitaillement sur une route de montagne. L’unité frappe vite et disparaît dans les crêtes avant l’arrivée des secours.",
         scene3: "De retour au camp, le chef fait le bilan. Les villages qui nourrissent et cachent les combattants paient cher, en fouilles et en représailles ; les protéger fait partie de la lutte.",
+      },
+      ch4: {
+        title: "Puits et carburant",
+        scene1: "La guerre est gagnée et la terre est libre. Mais une terre libre doit être nourrie, abreuvée et alimentée en énergie, et le vieux camp ne peut pas tout porter seul.",
+        scene2: "Ingénieurs et paysans creusent de profonds puits dans le sol sec, et les premiers litres de carburant coulent du dépôt. Chaque goutte est une promesse : plus aucun village de ce pays n’aura soif.",
+        scene3: "Améliorez votre puits et votre dépôt de pétrole. L’eau et le carburant font avancer votre peuple et vos colonnes.",
+      },
+      ch5: {
+        title: "Des yeux et de l’acier",
+        scene1: "Du haut des crêtes, des tireurs d’élite surveillent chaque route. Derrière eux roulent des blindés construits dans des ateliers libres, qui protègent les villages pour lesquels la révolution s’est battue.",
+        scene2: "La Couronne de Fer se souvient de ce qu’elle a perdu. Ses hommes à gages, la Légion de Cendre, rôdent la nuit le long des frontières, brûlent les récoltes et coupent les routes.",
+        scene3: "Formez des tireurs d’élite pour les voir venir et des chars pour les affronter. Une terre libre n’est en sécurité que tant qu’elle est surveillée.",
+      },
+      ch6: {
+        title: "Tenir la ligne",
+        scene1: "La Légion de Cendre se montre enfin : des camps dans les collines, des convois sur les routes secondaires, des fusils à louer payés par une couronne qui n’accepte pas la défaite.",
+        scene2: "Les villages comptent sur vous. Apportez-leur de l’eau, des soins et du pain, et ils vous diront dans quelles vallées la milice se cache.",
+        scene3: "Frappez leurs camps, tenez bon avec les villages, et montrez à chaque seuil que la révolution ne s’est pas arrêtée avec la victoire. Elle a seulement changé de travail.",
       },
     },
     vietnam: {
@@ -711,6 +732,9 @@ export const fr: LocaleShape = {
       support: "Population",
       water: "Eau",
       fuel: "Carburant",
+    },
+    mission: {
+      daily_fight: "Vaincre {{count}} patrouilles, convois ou camps de la Légion de Cendre",
     },
     building: {
       hq: { name: "Bâtiment principal" },
@@ -979,6 +1003,14 @@ export const fr: LocaleShape = {
     first_chapter: "Terminer le premier chapitre de l’histoire",
     first_alliance: "Rejoindre ou fonder une alliance",
     first_hq: "Améliorer : {{building}}, niveau {{count}}",
+    modern_well: "Améliorer : {{building}}, niveau {{count}}",
+    modern_oil: "Améliorer : {{building}}, niveau {{count}}",
+    modern_snipers: "Former {{count}} tireurs d’élite",
+    modern_tanks: "Former {{count}} chars",
+    modern_trucks: "Construire {{count}} camions de ravitaillement",
+    modern_camps: "Remporter {{count}} victoire(s) contre la Légion de Cendre avec un héros à la tête de la marche",
+    modern_village: "Aider {{count}} village(s)",
+    modern_hq: "Améliorer : {{building}}, niveau {{count}}",
   },
   reward: {
     missionDone: "Mission accomplie !",

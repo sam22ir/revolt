@@ -1765,6 +1765,15 @@ msgstr "Amener {hero} au niveau {level}"
 msgid "story.objective.victories"
 msgstr "Remporter {count} victoire(s) avec un héros à la tête de la marche"
 
+msgid "story.objective.troop_owned"
+msgstr "Avoir {count} × {troop}"
+
+msgid "story.objective.era_victories"
+msgstr "Remporter {count} victoire(s) contre la Légion de Cendre avec un héros à la tête de la marche"
+
+msgid "story.objective.villages_helped"
+msgstr "Aider {count} village(s)"
+
 msgid "story.algeria.ch1.title"
 msgstr "Préparatifs"
 
@@ -1797,6 +1806,42 @@ msgstr "La première cible est un convoi de ravitaillement sur une route de mont
 
 msgid "story.algeria.ch3.scene3"
 msgstr "De retour au camp, le chef fait le bilan. Les villages qui nourrissent et cachent les combattants paient cher, en fouilles et en représailles ; les protéger fait partie de la lutte."
+
+msgid "story.algeria.ch4.title"
+msgstr "Puits et carburant"
+
+msgid "story.algeria.ch4.scene1"
+msgstr "La guerre est gagnée et la terre est libre. Mais une terre libre doit être nourrie, abreuvée et alimentée en énergie, et le vieux camp ne peut pas tout porter seul."
+
+msgid "story.algeria.ch4.scene2"
+msgstr "Ingénieurs et paysans creusent de profonds puits dans le sol sec, et les premiers litres de carburant coulent du dépôt. Chaque goutte est une promesse : plus aucun village de ce pays n’aura soif."
+
+msgid "story.algeria.ch4.scene3"
+msgstr "Améliorez votre puits et votre dépôt de pétrole. L’eau et le carburant font avancer votre peuple et vos colonnes."
+
+msgid "story.algeria.ch5.title"
+msgstr "Des yeux et de l’acier"
+
+msgid "story.algeria.ch5.scene1"
+msgstr "Du haut des crêtes, des tireurs d’élite surveillent chaque route. Derrière eux roulent des blindés construits dans des ateliers libres, qui protègent les villages pour lesquels la révolution s’est battue."
+
+msgid "story.algeria.ch5.scene2"
+msgstr "La Couronne de Fer se souvient de ce qu’elle a perdu. Ses hommes à gages, la Légion de Cendre, rôdent la nuit le long des frontières, brûlent les récoltes et coupent les routes."
+
+msgid "story.algeria.ch5.scene3"
+msgstr "Formez des tireurs d’élite pour les voir venir et des chars pour les affronter. Une terre libre n’est en sécurité que tant qu’elle est surveillée."
+
+msgid "story.algeria.ch6.title"
+msgstr "Tenir la ligne"
+
+msgid "story.algeria.ch6.scene1"
+msgstr "La Légion de Cendre se montre enfin : des camps dans les collines, des convois sur les routes secondaires, des fusils à louer payés par une couronne qui n’accepte pas la défaite."
+
+msgid "story.algeria.ch6.scene2"
+msgstr "Les villages comptent sur vous. Apportez-leur de l’eau, des soins et du pain, et ils vous diront dans quelles vallées la milice se cache."
+
+msgid "story.algeria.ch6.scene3"
+msgstr "Frappez leurs camps, tenez bon avec les villages, et montrez à chaque seuil que la révolution ne s’est pas arrêtée avec la victoire. Elle a seulement changé de travail."
 
 msgid "story.vietnam.ch1.title"
 msgstr "Préparatifs"
@@ -2193,6 +2238,9 @@ msgstr "Eau"
 
 msgid "modern.resource.fuel"
 msgstr "Carburant"
+
+msgid "modern.mission.daily_fight"
+msgstr "Vaincre {count} patrouilles, convois ou camps de la Légion de Cendre"
 
 msgid "modern.building.hq.name"
 msgstr "Bâtiment principal"
@@ -2897,6 +2945,30 @@ msgid "quest.first_alliance"
 msgstr "Rejoindre ou fonder une alliance"
 
 msgid "quest.first_hq"
+msgstr "Améliorer : {building}, niveau {count}"
+
+msgid "quest.modern_well"
+msgstr "Améliorer : {building}, niveau {count}"
+
+msgid "quest.modern_oil"
+msgstr "Améliorer : {building}, niveau {count}"
+
+msgid "quest.modern_snipers"
+msgstr "Former {count} tireurs d’élite"
+
+msgid "quest.modern_tanks"
+msgstr "Former {count} chars"
+
+msgid "quest.modern_trucks"
+msgstr "Construire {count} camions de ravitaillement"
+
+msgid "quest.modern_camps"
+msgstr "Remporter {count} victoire(s) contre la Légion de Cendre avec un héros à la tête de la marche"
+
+msgid "quest.modern_village"
+msgstr "Aider {count} village(s)"
+
+msgid "quest.modern_hq"
 msgstr "Améliorer : {building}, niveau {count}"
 
 msgid "reward.missionDone"

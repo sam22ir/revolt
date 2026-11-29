@@ -10,6 +10,8 @@ export interface EraJump {
   readonly at: number;
   readonly veterans: number;
   readonly catchUp: boolean;
+  /** Hero-led victories the base had at the jump: the modern missions count from here. Absent on records written before it existed (counted as 0). */
+  readonly victories?: number;
 }
 
 /** Every infantry the base has anywhere: at home, wounded, in the barracks queue, in the infirmary and out on marches. */
@@ -35,7 +37,7 @@ export const applyEraJump = (state: BaseState, transitionAt: number, joinedAt: n
     const have = state.resources[id];
     return have >= cap[id] ? have : Math.min(cap[id], have + ERA_JUMP_PACK[id] + (catchUp ? CATCH_UP_PACK[id] : 0));
   });
-  return { ...state, resources, eraJump: { at: transitionAt, veterans: infantryEverywhere(state), catchUp } };
+  return { ...state, resources, eraJump: { at: transitionAt, veterans: infantryEverywhere(state), catchUp, victories: state.story.victories } };
 };
 
 /** The share of `infantrySent` that are veterans, 0 to 1. */

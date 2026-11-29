@@ -121,6 +121,8 @@ static func objective_sentence(o: Dictionary) -> String:
 		vars["building"] = Loc.t("building.%s.name" % t["building"])
 	if t.has("hero"):
 		vars["hero"] = Loc.t("hero.%s.name" % t["hero"])
+	if t.has("troop"):
+		vars["troop"] = Loc.t("troop.%s.name" % t["troop"])
 	for k: String in ["level", "count"]:
 		if t.has(k):
 			vars[k] = Fmt.amount(lang, t[k])

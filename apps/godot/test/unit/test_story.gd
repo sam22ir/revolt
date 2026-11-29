@@ -29,11 +29,30 @@ func _state(chapter := 0, hq := 1, extra := {}) -> Dictionary:
 
 func test_the_chapters_come_from_the_exported_table_with_the_default_for_an_unknown_background() -> void:
 	var algeria := StoryModel.chapters("algeria")
-	assert_eq(algeria.size(), 3)
+	assert_eq(algeria.size(), 6, "three first-era chapters and three modern ones")
 	assert_eq(algeria[0]["id"], "ch1")
 	assert_eq(StoryModel.chapters(""), algeria)
 	assert_eq(StoryModel.chapters("nowhere"), algeria)
 	assert_eq(StoryModel.chapters("vietnam").size(), 3)
+
+func test_modern_chapters_wait_for_the_jump() -> void:
+	var done := _state(3)
+	Loc.era_id = ""
+	assert_eq(StoryModel.current(done, "algeria"), {}, "first era: the campaign is complete after chapter 3")
+	assert_eq(StoryModel.status(done, "algeria"), "complete")
+	Loc.era_id = "modern"
+	assert_eq(StoryModel.current(done, "algeria")["id"], "ch4")
+	assert_eq(StoryModel.status(done, "algeria"), "in_progress")
+	assert_eq(StoryModel.current(_state(6), "algeria"), {}, "all six claimed")
+	Loc.era_id = ""
+
+func test_modern_objectives_read_troops_victories_since_the_jump_and_villages() -> void:
+	var s := _state(3, 1, {"troops": {"sniper": 4}, "marches": [{"troops": {"sniper": 6, "tank": 2}}], "story": {"chapter": 3, "victories": 9}, "eraJump": {"victories": 7}, "villages": {"a": {"helpedDay": 3}, "b": {"helpedDay": -1}}})
+	assert_eq(StoryModel.progress(s, {"kind": "troop_owned", "troop": "sniper", "count": 15}), {"done": false, "have": 10, "need": 15})
+	assert_eq(StoryModel.progress(s, {"kind": "troop_owned", "troop": "tank", "count": 2})["done"], true)
+	assert_eq(StoryModel.progress(s, {"kind": "era_victories", "count": 3}), {"done": false, "have": 2, "need": 3})
+	assert_eq(StoryModel.progress(s, {"kind": "villages_helped", "count": 1})["done"], true)
+	assert_eq(StoryModel.objective_text({"kind": "troop_owned", "troop": "tank", "count": 5}), {"key": "story.objective.troop_owned", "troop": "tank", "count": 5})
 
 func test_building_progress_is_capped_at_the_need() -> void:
 	var o := {"kind": "building_level", "building": "hq", "level": 2}
