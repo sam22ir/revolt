@@ -355,6 +355,16 @@ export const fr: LocaleShape = {
     heroes: "Héros",
     heroEntry: "{{name}}, niveau {{level}}",
   },
+  raid: {
+    banner: "Raid de la Légion de Cendre dans {{time}} : {{force}}",
+    reportTitle: "Raid de la Légion de Cendre",
+    legion: "Légion de Cendre",
+    garrison: "Votre garnison",
+    supplies: "Vivres capturés",
+    noSupplies: "Le raid n’a pas été repoussé : aucun vivre n’a été capturé.",
+    stolen: "Pris par le raid",
+    nothingStolen: "Rien n’a été pris.",
+  },
   alliance: {
     title: "Alliance",
     loading: "Chargement…",
