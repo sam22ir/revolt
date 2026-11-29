@@ -9,9 +9,10 @@ func _reply() -> Dictionary:
 
 func test_the_client_predicts_the_travel_time_the_server_planned() -> void:
 	var m: Dictionary = _reply()["state"]["marches"][0]
+	# The reply was captured before marches got 11 times faster (balance.json), so the leg the server planned then is 11 times the one the client works out now.
 	var leg := int(m["arriveAt"]) - int(m["departAt"])
 	var got := MarchModel.travel_ms(float(m["from"]["x"]), float(m["from"]["y"]), float(m["target"]["x"]), float(m["target"]["y"]), m["troops"])
-	assert_eq(got, leg, "the leg the client shows is the one the server planned")
+	assert_eq(got, roundi(leg / 11.0), "the leg the client shows is the one the server planned (at the old speed)")
 	assert_eq(int(m["returnAt"]) - int(m["arriveAt"]), leg, "the way back takes the same time")
 
 func test_the_session_takes_the_troops_and_the_march_the_server_sent() -> void:
