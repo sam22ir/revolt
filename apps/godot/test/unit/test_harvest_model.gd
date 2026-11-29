@@ -38,13 +38,13 @@ func test_rates_come_from_the_balance_data() -> void:
 
 func test_preview_gives_travel_carry_fill_and_time_away() -> void:
 	var quarry := HarvestModel.preview(_state({"infantry": 10}), Vector2i(10, 10), QUARRY, {"infantry": 1})
-	# Five tiles at two tiles a minute (the infantry's speed) is 150 000 ms one way.
-	assert_eq(quarry["travel_ms"], 150000)
+	# Five tiles at 22 tiles a minute (the infantry's speed since marches got 11 times faster) is 13 637 ms one way.
+	assert_eq(quarry["travel_ms"], 13637)
 	assert_eq(quarry["carry"], 20)
 	assert_eq(quarry["rate"], 200)
 	# 20 carry at 200 per hour is 360 000 ms, six minutes, and the march is home one leg after it leaves.
 	assert_eq(quarry["fill_ms"], 360000)
-	assert_eq(quarry["away_ms"], 150000 * 2 + 360000)
+	assert_eq(quarry["away_ms"], 13637 * 2 + 360000)
 	assert_eq(quarry["load"], 20)
 	assert_eq(quarry["reason"], "")
 

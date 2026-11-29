@@ -33,10 +33,14 @@ static func rect(name: String, centre: Vector2) -> Rect2:
 
 ## The piece a resource site shows.
 static func site(kind: String, level: int) -> String:
-	return "%s_%d" % [kind, clampi(level, 1, 3)]
+	return era_piece("%s_%d" % [kind, clampi(level, 1, 3)])
 
 ## The piece for `kind` (an NPC kind or "base"): its modern one once the camp is modern and the kind has one, else the era-1 piece.
 static func npc_piece(kind: String) -> String:
-	if CampArt.modern and has(kind + "_modern"):
-		return kind + "_modern"
-	return kind
+	return era_piece(kind)
+
+## `name`'s modern picture (painted in the town's style, tools/town/map_pieces.py) once the camp is modern and it has one, else `name` itself.
+static func era_piece(name: String) -> String:
+	if CampArt.modern and has(name + "_modern"):
+		return name + "_modern"
+	return name
