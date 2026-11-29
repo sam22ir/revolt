@@ -2407,6 +2407,87 @@ msgstr "Serveur injoignable. Nouvelle tentative…"
 msgid "sync.offline"
 msgstr "Hors ligne — reconnexion…"
 
+msgid "ranks.title"
+msgstr "Classements"
+
+msgid "ranks.tab.players"
+msgstr "Joueurs"
+
+msgid "ranks.tab.alliances"
+msgstr "Alliances"
+
+msgid "ranks.tab.hall"
+msgstr "Panthéon"
+
+msgid "ranks.you"
+msgstr "Vous"
+
+msgid "ranks.pinned"
+msgstr "Votre place : {rank}"
+
+msgid "ranks.members"
+msgstr "{count} membres"
+
+msgid "ranks.badge.1"
+msgstr "Badge d'or"
+
+msgid "ranks.badge.2"
+msgstr "Badge d'argent"
+
+msgid "ranks.badge.3"
+msgstr "Badge de bronze"
+
+msgid "ranks.card.power"
+msgstr "Puissance"
+
+msgid "ranks.card.regions"
+msgstr "Régions libérées"
+
+msgid "ranks.card.alliance"
+msgstr "Alliance"
+
+msgid "ranks.card.noAlliance"
+msgstr "Sans alliance"
+
+msgid "ranks.card.members"
+msgstr "Membres"
+
+msgid "ranks.card.zones"
+msgstr "Zones tenues"
+
+msgid "ranks.card.buildings"
+msgstr "Bâtiments"
+
+msgid "ranks.card.territory"
+msgstr "Score de territoire"
+
+msgid "ranks.card.noHq"
+msgstr "Pas encore de quartier général"
+
+msgid "ranks.card.viewOnMap"
+msgstr "Voir sur la carte"
+
+msgid "ranks.card.close"
+msgstr "Fermer"
+
+msgid "ranks.hall.title"
+msgstr "Panthéon des héros"
+
+msgid "ranks.hall.intro"
+msgstr "Les meneurs de l'ère coloniale. Les joueurs du podium gardent leur badge sur chaque serveur rejoint."
+
+msgid "ranks.hall.closed"
+msgstr "Le Panthéon s'ouvre à la fin de l'ère coloniale."
+
+msgid "ranks.hall.empty"
+msgstr "Personne n'est monté sur le podium."
+
+msgid "ranks.hall.yourBadges"
+msgstr "Vos badges"
+
+msgid "ranks.hall.none"
+msgstr "Vous n'avez pas encore de badge."
+
 msgid "live.title"
 msgstr "En direct"
 
@@ -2505,6 +2586,9 @@ msgstr "Régions"
 
 msgid "live.board.alliance"
 msgstr "Alliances"
+
+msgid "live.board.territory"
+msgstr "Territoire"
 
 msgid "live.board.event"
 msgstr "Événement"

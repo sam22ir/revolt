@@ -50,6 +50,7 @@ const deleteChunk = (db: Db, ids: string[]): DbStatement[] => {
     inGuarded("pass_premium", "account_id"),
     inGuarded("purchases", "account_id"),
     inGuarded("score_snapshots", "account_id"),
+    inGuarded("badges", "account_id"),
     inGuarded("bases", "account_id"),
     inGuarded("accounts", "id"),
   ];

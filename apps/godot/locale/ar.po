@@ -2407,6 +2407,87 @@ msgstr "تعذّر الوصول إلى الخادم. جارٍ إعادة الم�
 msgid "sync.offline"
 msgstr "غير متصل — جارٍ إعادة الاتصال…"
 
+msgid "ranks.title"
+msgstr "التصنيف"
+
+msgid "ranks.tab.players"
+msgstr "اللاعبون"
+
+msgid "ranks.tab.alliances"
+msgstr "التحالفات"
+
+msgid "ranks.tab.hall"
+msgstr "قاعة الأبطال"
+
+msgid "ranks.you"
+msgstr "أنت"
+
+msgid "ranks.pinned"
+msgstr "مرتبتك: {rank}"
+
+msgid "ranks.members"
+msgstr "{count} أعضاء"
+
+msgid "ranks.badge.1"
+msgstr "شارة ذهبية"
+
+msgid "ranks.badge.2"
+msgstr "شارة فضية"
+
+msgid "ranks.badge.3"
+msgstr "شارة برونزية"
+
+msgid "ranks.card.power"
+msgstr "القوة"
+
+msgid "ranks.card.regions"
+msgstr "المناطق المحررة"
+
+msgid "ranks.card.alliance"
+msgstr "التحالف"
+
+msgid "ranks.card.noAlliance"
+msgstr "بلا تحالف"
+
+msgid "ranks.card.members"
+msgstr "الأعضاء"
+
+msgid "ranks.card.zones"
+msgstr "المناطق المحتلة"
+
+msgid "ranks.card.buildings"
+msgstr "المباني"
+
+msgid "ranks.card.territory"
+msgstr "نقاط الأراضي"
+
+msgid "ranks.card.noHq"
+msgstr "لا مقر بعد"
+
+msgid "ranks.card.viewOnMap"
+msgstr "عرض على الخريطة"
+
+msgid "ranks.card.close"
+msgstr "إغلاق"
+
+msgid "ranks.hall.title"
+msgstr "قاعة الأبطال"
+
+msgid "ranks.hall.intro"
+msgstr "قادة العهد الاستعماري. من بلغ المنصّة يحتفظ بشارته في كل خادم ينضم إليه."
+
+msgid "ranks.hall.closed"
+msgstr "تُفتح القاعة عند انتهاء العهد الاستعماري."
+
+msgid "ranks.hall.empty"
+msgstr "لم يبلغ أحد المنصّة."
+
+msgid "ranks.hall.yourBadges"
+msgstr "شاراتك"
+
+msgid "ranks.hall.none"
+msgstr "ليس لديك شارة بعد."
+
 msgid "live.title"
 msgstr "مباشر"
 
@@ -2505,6 +2586,9 @@ msgstr "المناطق"
 
 msgid "live.board.alliance"
 msgstr "التحالفات"
+
+msgid "live.board.territory"
+msgstr "الأراضي"
 
 msgid "live.board.event"
 msgstr "الحدث"

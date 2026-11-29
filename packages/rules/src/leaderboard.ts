@@ -3,13 +3,26 @@ import { BUILDING_IDS } from "./building-id.ts";
 import { TROOPS } from "./data/troops.ts";
 import { TROOP_IDS } from "./troop-id.ts";
 
-export const LEADERBOARDS = ["power", "regions", "alliance", "event"] as const;
+export const LEADERBOARDS = ["power", "regions", "alliance", "territory", "event"] as const;
 export type LeaderboardId = (typeof LEADERBOARDS)[number];
 
 export const isLeaderboardId = (v: unknown): v is LeaderboardId => LEADERBOARDS.some((b) => b === v);
 
 /** Entries a board returns, besides the viewer's own rank. */
 export const LEADERBOARD_PAGE = 50;
+
+/** Territory score (alliance board): a captured colonial zone counts for 3, a finished alliance building for 1. */
+export const TERRITORY_PER_ZONE = 3;
+export const TERRITORY_PER_BUILDING = 1;
+export const territoryScore = (zones: number, buildings: number): number => zones * TERRITORY_PER_ZONE + buildings * TERRITORY_PER_BUILDING;
+
+/** The top places of a board that earn a badge, and the boards that award them when the colonial era ends (Hall of Heroes). */
+export const BADGE_PLACES = 3;
+export const HALL_BOARDS = ["power", "regions", "alliance", "territory"] as const;
+export type HallBoardId = (typeof HALL_BOARDS)[number];
+export const isHallBoardId = (v: unknown): v is HallBoardId => HALL_BOARDS.some((b) => b === v);
+/** The boards whose winners are players and so earn a badge that follows them to the next server. */
+export const BADGE_BOARDS: readonly HallBoardId[] = ["power", "regions"];
 
 export const POWER_PER_BUILDING_LEVEL = 10;
 export const POWER_PER_HERO_LEVEL = 25;

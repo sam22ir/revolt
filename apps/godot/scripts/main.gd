@@ -46,13 +46,15 @@ var _alliance_screen := AllianceScreen.new()
 var _heroes_screen := HeroesScreen.new()
 var _missions_screen := MissionsScreen.new()
 ## The base's corner button that opens Missions; its dot says a reward waits.
-var _missions_button := RoundButton.new("victory", 44.0)
+var _missions_button := RoundButton.new("trophy", 44.0)
 var _story_screen := StoryScreen.new()
 ## The base's Story button, above Missions; its dot says a chapter reward waits.
 var _story_button := RoundButton.new("info", 44.0)
 var _store_screen := StoreScreen.new()
 var _bag_screen := BagScreen.new()
 var _store_button := RoundButton.new("funds", 44.0)
+var _ranks_screen := RanksScreen.new()
+var _ranks_button := RoundButton.new("trophy", 44.0)
 ## A reward being collected (missions and quests; any reward can use it), and the sheet a tapped resource counter opens.
 var _reward_popup := RewardPopup.new()
 ## Choosing the player's name: opened once at start while they still have the random handle, and from Settings.
@@ -594,7 +596,9 @@ func _refresh_status() -> void:
 		_status.visible = false
 
 ## Shows "base" or "map", or a page. The hidden screen is neither drawn nor given input.
-func _show_screen(screen: String) -> void:
+func _show_screen(requested: String) -> void:
+	# "hall" opens the Rankings page on the Hall of Heroes (the era scene shows it after the jump).
+	var screen := "ranks" if requested == "hall" else requested
 	_screen = screen
 	if screen == "base" or screen == "map":
 		_home = screen
@@ -611,6 +615,10 @@ func _show_screen(screen: String) -> void:
 	_story_button.visible = screen == "base"
 	_store_screen.visible = screen == "store"
 	_store_button.visible = screen == "base"
+	_ranks_screen.visible = screen == "ranks"
+	_ranks_button.visible = screen == "base"
+	if requested == "hall":
+		_ranks_screen.show_hall()
 	_bag_screen.visible = screen == "bag"
 	_settings.visible = screen == "settings"
 	# The tab bar is on every screen; the resource bar is not on Settings.
@@ -660,6 +668,8 @@ func _refit() -> void:
 	_story_screen.offset_bottom = -NAV_HEIGHT
 	_store_screen.offset_top = top
 	_store_screen.offset_bottom = -NAV_HEIGHT
+	_ranks_screen.offset_top = top
+	_ranks_screen.offset_bottom = -NAV_HEIGHT
 	_bag_screen.offset_top = top
 	_bag_screen.offset_bottom = -NAV_HEIGHT
 	_place_missions_button()
@@ -728,6 +738,7 @@ func _build_hud() -> void:
 	_hud_root.add_child(_missions_button)
 	_hud_root.add_child(_story_button)
 	_hud_root.add_child(_store_button)
+	_hud_root.add_child(_ranks_button)
 	_hud_root.add_child(_base.ring)
 	_base.card_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_base.card_layer.offset_bottom = -NAV_HEIGHT
@@ -794,6 +805,16 @@ func _build_hud() -> void:
 		_store_screen.refresh())
 	_hud_root.add_child(_store_screen)
 	_store_button.pressed.connect(func() -> void: _show_screen("store"))
+	# Rankings: the trophy button on the base, next to Store; a card's "View on map" jumps to an alliance's HQ.
+	_ranks_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ranks_screen.visible = false
+	_ranks_screen.setup(_session)
+	_ranks_screen.closed.connect(func() -> void: _show_screen(_home))
+	_ranks_screen.map_tile_requested.connect(func(tile: Vector2i) -> void:
+		_show_screen("map")
+		_look_at_tile(tile, true))
+	_hud_root.add_child(_ranks_screen)
+	_ranks_button.pressed.connect(func() -> void: _show_screen("ranks"))
 	# Bag (modern era): the bottom bar's last slot, where Settings was; its back button goes home.
 	_bag_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_bag_screen.visible = false
@@ -989,6 +1010,11 @@ func _place_missions_button() -> void:
 	var store_want := _store_button.get_combined_minimum_size()
 	_store_button.size = store_want
 	_store_button.position = Vector2(side if rtl else vp.x - side - store_want.x, _missions_button.position.y + want.y - store_want.y)
+	# Rankings sits beside Store, towards the middle of the screen, level with it.
+	var ranks_want := _ranks_button.get_combined_minimum_size()
+	_ranks_button.size = ranks_want
+	var ranks_x := _store_button.position.x + store_want.x + side if rtl else _store_button.position.x - side - ranks_want.x
+	_ranks_button.position = Vector2(ranks_x, _store_button.position.y + store_want.y - ranks_want.y)
 
 ## "Offline — reconnecting…", centred over the tab bar, above the map's coordinates. It is outside the top box, so it never moves the base.
 func _build_offline_badge() -> void:
@@ -1053,6 +1079,8 @@ func _apply_language(lang: String) -> void:
 	_story_button.set_label(Loc.t("nav.story"))
 	_story_button.place_dot(lang)
 	_store_screen.refresh()
+	_ranks_screen.refresh()
+	_ranks_button.set_label(Loc.t("ranks.title"))
 	_bag_screen.refresh()
 	_store_button.set_label(Loc.t("live.tab.store"))
 	_place_missions_button()

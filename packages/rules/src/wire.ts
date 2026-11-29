@@ -300,6 +300,47 @@ export interface LeaderboardEntryView {
   readonly name: string;
   readonly score: number;
   readonly mine: boolean;
+  /** Hall of Heroes badge from an earlier server: 1 gold, 2 silver, 3 bronze, 0 none (players only). */
+  readonly badge: number;
+  /** What the row's card shows. */
+  readonly card: PlayerCardView | AllianceCardView;
+}
+
+export interface PlayerCardView {
+  readonly kind: "player";
+  readonly power: number;
+  readonly regions: number;
+  /** The player's alliance name, or "" without one. */
+  readonly alliance: string;
+}
+
+export interface AllianceCardView {
+  readonly kind: "alliance";
+  readonly power: number;
+  readonly territory: number;
+  readonly zones: number;
+  readonly buildings: number;
+  readonly members: number;
+  /** Where the alliance's HQ stands on the map, for "View on map"; null before it has one. */
+  readonly hq: { readonly x: number; readonly y: number } | null;
+}
+
+/** One frozen winner of the colonial era (Hall of Heroes). */
+export interface HallEntryView {
+  readonly rank: number;
+  readonly name: string;
+  readonly score: number;
+  readonly mine: boolean;
+}
+
+export interface HallResponse {
+  /** False until the server has left the colonial era; the lists are then empty. */
+  readonly open: boolean;
+  readonly frozenAt: number | null;
+  readonly boards: Readonly<Record<string, readonly HallEntryView[]>>;
+  /** The viewer's badges from earlier servers, best first: 1, 2 or 3. */
+  readonly myBadges: readonly number[];
+  readonly now: number;
 }
 
 export interface LeaderboardResponse {

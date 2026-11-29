@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { ZERO_TROOPS } from "../src/index.ts";
-import { compareEntries, createBaseState, LEADERBOARDS, playerPower, rankOf, regionsLiberated, type BoardEntry } from "../src/index.ts";
+import { compareEntries, createBaseState, LEADERBOARDS, playerPower, rankOf, regionsLiberated, territoryScore, type BoardEntry } from "../src/index.ts";
 import { base, T0, withHeroes } from "./helpers.ts";
 
 describe("playerPower", () => {
@@ -64,7 +64,12 @@ describe("tie-break", () => {
     expect(rankOf(list, "Z")).toBeNull();
   });
 
-  test("the four boards of GDD 4.9 exist", () => {
-    expect([...LEADERBOARDS]).toEqual(["power", "regions", "alliance", "event"]);
+  test("the boards of GDD 4.9 exist, with an alliance territory board", () => {
+    expect([...LEADERBOARDS]).toEqual(["power", "regions", "alliance", "territory", "event"]);
+  });
+
+  test("territory counts zones above buildings", () => {
+    expect(territoryScore(0, 0)).toBe(0);
+    expect(territoryScore(2, 3)).toBe(9);
   });
 });
