@@ -71,13 +71,11 @@ func _account_section() -> Control:
 	_rename.focus_mode = Control.FOCUS_NONE
 	HudTheme.dress(_rename, "wood")
 	_rename.pressed.connect(func() -> void: rename_pressed.emit())
-	# Change name and Link Google share a line, so the page still fits a phone without scrolling. Change name keeps its
-	# whole text; Link Google (not available yet) takes the rest and ends in an ellipsis if it must.
-	var actions := HBoxContainer.new()
-	actions.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
-	_link.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_link.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_link.clip_text = true
+	# Change name and Link Google share a line when both texts fit, and Link Google moves to the next line when they do
+	# not (any language, any width): a flow never cuts a button's text short.
+	var actions := HFlowContainer.new()
+	actions.add_theme_constant_override("h_separation", roundi(HudTheme.px(8)))
+	actions.add_theme_constant_override("v_separation", roundi(HudTheme.px(8)))
 	for b: Button in [_rename, _link]:
 		b.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY))
 		actions.add_child(b)
