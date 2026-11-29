@@ -6,13 +6,13 @@ import { mapResources } from "./resources.ts";
 import { TROOPS } from "./data/troops.ts";
 import { TROOP_IDS, type TroopId } from "./troop-id.ts";
 import { addTroops, mapTroops, ZERO_TROOPS, type Troops } from "./troops.ts";
-import { tileDistance, type MarchTiming } from "./march.ts";
+import { MARCH_MAX_LEG_MS, tileDistance, type MarchTiming } from "./march.ts";
 
 export const isGatherOption = (ms: unknown): ms is number => RALLY_GATHER_OPTIONS_MS.some((g) => g === ms);
 
 /** The rally leaves for the target once the gathering ends, at the fixed rally speed, and returns the same way. */
 export const rallyTiming = (from: MapPoint, to: MapPoint, gatherUntil: number): MarchTiming => {
-  const leg = Math.max(1000, Math.ceil((tileDistance(from, to) / RALLY_SPEED) * 60_000));
+  const leg = Math.min(MARCH_MAX_LEG_MS, Math.max(1000, Math.ceil((tileDistance(from, to) / RALLY_SPEED) * 60_000)));
   return { departAt: gatherUntil, arriveAt: gatherUntil + leg, returnAt: gatherUntil + 2 * leg };
 };
 

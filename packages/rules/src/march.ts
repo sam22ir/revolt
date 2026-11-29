@@ -22,6 +22,9 @@ export type MarchStartResult =
   | { readonly ok: true; readonly state: BaseState }
   | { readonly ok: false; readonly reason: MarchBlockReason; readonly state: BaseState };
 
+/** No one-way leg (march, harvest, aid, worker trip, rally) takes longer than this, whatever the distance. */
+export const MARCH_MAX_LEG_MS = 30_000;
+
 export const tileDistance = (a: MapPoint, b: MapPoint): number => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** Tiles per minute of the slowest unit sent; 0 if nothing is sent. */
@@ -31,11 +34,11 @@ export const marchSpeed = (troops: Troops): number => {
   return speed === Infinity ? 0 : speed;
 };
 
-/** One-way travel time in whole milliseconds; at least one second. `speedBonus` is the shepherds' lessons (0.12 = 12% faster). */
+/** One-way travel time in whole milliseconds; at least one second, at most `MARCH_MAX_LEG_MS`. `speedBonus` is the shepherds' lessons (0.12 = 12% faster). */
 export const travelMs = (from: MapPoint, to: MapPoint, troops: Troops, speedBonus = 0): number => {
   const speed = marchSpeed(troops) * (1 + Math.max(0, speedBonus));
   if (speed === 0) return Infinity;
-  return Math.max(1000, Math.ceil((tileDistance(from, to) / speed) * 60_000));
+  return Math.min(MARCH_MAX_LEG_MS, Math.max(1000, Math.ceil((tileDistance(from, to) / speed) * 60_000)));
 };
 
 export interface MarchTiming {
