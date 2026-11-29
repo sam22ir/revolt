@@ -66,7 +66,7 @@ func test_drawing_order_is_farthest_first() -> void:
 		assert_gte(y, last - 40.0, id)
 		last = y
 
-func test_zoom_limit_is_lower_for_the_town() -> void:
-	assert_lt(CampLayout.max_zoom(), CampLayout.MAX_ZOOM)
+func test_zoom_limit_follows_the_era() -> void:
+	assert_eq(CampLayout.max_zoom(), CampLayout.MAX_ZOOM_MODERN)
 	CampArt.use_era("liberation")
 	assert_eq(CampLayout.max_zoom(), CampLayout.MAX_ZOOM)
