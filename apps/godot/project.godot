@@ -33,7 +33,7 @@ locale/fallback="en"
 [revolt]
 
 # The Google *web* client ID (public, same as the server's GOOGLE_CLIENT_IDS); empty keeps Google sign-in off. docs/google-oauth-setup.md.
-google/web_client_id=""
+google/web_client_id="254207355743-i8htv25144bqa2ftf1m2g1jif8e5bka8.apps.googleusercontent.com"
 crash/sentry_dsn="https://e7efae5cd739c5ad7de3d754253300e1@o4511096219238400.ingest.de.sentry.io/4511096226119760"
 
 [rendering]
