@@ -39,6 +39,9 @@ export const objectiveText = (o: Objective): string => {
         : t("story.objective.hero_level_named", { hero: t(`hero.${o.hero}.name`), level: formatAmount(lang, o.level) });
     case "victories":
       return t("story.objective.victories", { count: formatAmount(lang, o.count) });
+    default:
+      // Modern-era objectives belong to the Godot client; this legacy panel does not show them.
+      return "";
   }
 };
 

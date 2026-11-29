@@ -240,6 +240,7 @@ export { addShardsToOwned } from "./hero-shards.ts";
 export { STORY, type ChapterReward, type Objective, type StoryChapter } from "./data/story.ts";
 export { BACKGROUND_IDS, BACKGROUND_SERVER, backgroundOfServer, DEFAULT_BACKGROUND, isBackgroundId, serverFor, type BackgroundId } from "./background.ts";
 export {
+  chapterInEra,
   chapterStatus,
   chaptersFor,
   claimChapter,
@@ -348,6 +349,7 @@ export {
 export {
   checkDailyClaim,
   checkQuestClaim,
+  questChain,
   currentQuest,
   dailyClaimKey,
   dailyMissions,

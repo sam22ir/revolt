@@ -72,7 +72,7 @@ describe("story_claim", () => {
     expect(home.story.victories).toBe(1);
     const last = await say(t, { type: "story_claim" });
     expect(last.ok).toBe(true);
-    expect(last.state.story.chapter).toBe(chaptersFor().length);
+    expect(last.state.story.chapter).toBe(chaptersFor().filter((c) => c.era === undefined).length);
     expect(await say(t, { type: "story_claim" })).toMatchObject({ ok: false, reason: "story_complete" });
   });
 

@@ -12,6 +12,7 @@ import {
   type QuestId,
 } from "./data/missions.ts";
 import { DAY_MS } from "./data/events.ts";
+import { FIRST_ERA, type EraId } from "./era-id.ts";
 import { totalTroops } from "./troops.ts";
 
 export const MISSION_BLOCK_REASONS = ["unknown_mission", "not_done", "already_claimed", "not_current"] as const;
@@ -101,6 +102,12 @@ export const goalProgress = (goal: QuestGoal, s: BaseState, ctx: QuestContext): 
         return s.story.chapter;
       case "in_alliance":
         return ctx.inAlliance ? 1 : 0;
+      case "troop_type":
+        return s.troops[goal.troop] + s.marches.reduce((n, m) => n + (m.outcome === null ? m.troops[goal.troop] : m.outcome.survivors[goal.troop]), 0);
+      case "era_victories":
+        return s.story.victories - (s.eraJump?.victories ?? 0);
+      case "villages_helped":
+        return Object.values(s.villages).filter((v) => v.helpedDay >= 0).length;
     }
   })();
   return Math.min(Math.max(0, Math.floor(raw)), goalTarget(goal));
@@ -114,6 +121,9 @@ export const goalTarget = (goal: QuestGoal): number => {
     case "heroes_owned":
     case "hero_victories":
     case "chapters_claimed":
+    case "troop_type":
+    case "era_victories":
+    case "villages_helped":
       return goal.count;
     case "in_alliance":
       return 1;
@@ -127,9 +137,12 @@ export interface QuestStatus {
   readonly done: boolean;
 }
 
+/** The quests of `era`'s chain, in order: the beginner chain always, and the modern quests once the server is in the modern era. */
+export const questChain = (era: EraId = FIRST_ERA): readonly QuestId[] => QUEST_IDS.filter((id) => (QUESTS[id].era ?? FIRST_ERA) === FIRST_ERA || era === "modern");
+
 /** The first quest not yet claimed, with its progress, or null once the whole chain is claimed. */
-export const currentQuest = (s: BaseState, ctx: QuestContext, claimed: ReadonlySet<QuestId>): QuestStatus | null => {
-  const id = QUEST_IDS.find((q) => !claimed.has(q));
+export const currentQuest = (s: BaseState, ctx: QuestContext, claimed: ReadonlySet<QuestId>, era: EraId = FIRST_ERA): QuestStatus | null => {
+  const id = questChain(era).find((q) => !claimed.has(q));
   if (id === undefined) return null;
   const goal = QUESTS[id].goal;
   const progress = goalProgress(goal, s, ctx);
@@ -138,10 +151,10 @@ export const currentQuest = (s: BaseState, ctx: QuestContext, claimed: ReadonlyS
 };
 
 /** Why quest `id` cannot be claimed now, or null when it can. Quests are claimed in chain order. */
-export const checkQuestClaim = (s: BaseState, ctx: QuestContext, claimed: ReadonlySet<QuestId>, id: unknown): MissionBlockReason | null => {
+export const checkQuestClaim = (s: BaseState, ctx: QuestContext, claimed: ReadonlySet<QuestId>, id: unknown, era: EraId = FIRST_ERA): MissionBlockReason | null => {
   if (!QUEST_IDS.some((q) => q === id)) return "unknown_mission";
   if (claimed.has(id as QuestId)) return "already_claimed";
-  const cur = currentQuest(s, ctx, claimed);
+  const cur = currentQuest(s, ctx, claimed, era);
   if (cur === null || cur.id !== id) return "not_current";
   return cur.done ? null : "not_done";
 };

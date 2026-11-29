@@ -556,6 +556,9 @@ export const en = {
       hero_level: "Raise a hero to level {{level}}",
       hero_level_named: "Raise {{hero}} to level {{level}}",
       victories: "Win {{count}} with a hero leading the march",
+      troop_owned: "Have {{count}} × {{troop}}",
+      era_victories: "Win {{count}} battles against the Ash Legion with a hero leading the march",
+      villages_helped: "Help {{count}} villages",
     },
     algeria: {
       ch1: {
@@ -574,6 +577,24 @@ export const en = {
         scene1: "Through the winter of 1954–55, the colonial army sends reinforcements into the Aurès and sweeps the valleys. The fighters avoid open battle and strike where they are least expected.",
         scene2: "The first target is a supply column on a mountain road. The unit strikes fast and disappears into the ridges before help can arrive.",
         scene3: "Back at camp, the leader takes stock. The villages that feed and hide the fighters pay a heavy price in searches and reprisals; protecting them is part of the struggle.",
+      },
+      ch4: {
+        title: "Wells and Fuel",
+        scene1: "The war is won and the land is free. But a free land must be fed, watered and powered, and the old camp cannot carry all of that alone.",
+        scene2: "Engineers and farmers sink deep wells into the dry ground, and the first fuel flows from the depot. Every drop is a promise: no village in this land will go thirsty again.",
+        scene3: "Raise your well and your oil depot. Water and fuel will keep your people, and your columns, on the move.",
+      },
+      ch5: {
+        title: "Eyes and Steel",
+        scene1: "From the ridges, sharpshooters watch every road. Behind them rolls armour built in free workshops, shielding the villages the revolution fought to protect.",
+        scene2: "The Iron Crown remembers what it lost. Its hired men, the Ash Legion, creep along the borders by night, burning crops and cutting roads.",
+        scene3: "Train snipers to see them coming and tanks to meet them. A free land is safe only while it is watched.",
+      },
+      ch6: {
+        title: "Hold the Line",
+        scene1: "Now the Ash Legion shows itself: camps in the hills, convoys on the back roads, hired rifles paid by a crown that cannot accept defeat.",
+        scene2: "The villages look to you. Bring them water, medicine and bread, and they will tell you which valleys the militia hides in.",
+        scene3: "Strike their camps, stand with the villages, and show every doorway that the revolution did not end with victory. It only changed its work.",
       },
     },
     vietnam: {
@@ -716,6 +737,9 @@ export const en = {
       support: "Population",
       water: "Water",
       fuel: "Fuel",
+    },
+    mission: {
+      daily_fight: "Beat {{count}} Ash Legion patrols, convoys or camps",
     },
     building: {
       hq: { name: "Main building" },
@@ -984,6 +1008,14 @@ export const en = {
     first_chapter: "Finish the first story chapter",
     first_alliance: "Join or found an alliance",
     first_hq: "Upgrade {{building}} to level {{count}}",
+    modern_well: "Upgrade {{building}} to level {{count}}",
+    modern_oil: "Upgrade {{building}} to level {{count}}",
+    modern_snipers: "Train {{count}} snipers",
+    modern_tanks: "Train {{count}} tanks",
+    modern_trucks: "Build {{count}} supply trucks",
+    modern_camps: "Win {{count}} battles against the Ash Legion with a hero leading the march",
+    modern_village: "Help {{count}} villages",
+    modern_hq: "Upgrade {{building}} to level {{count}}",
   },
   reward: {
     missionDone: "Mission complete!",
