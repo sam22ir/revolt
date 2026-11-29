@@ -15,7 +15,7 @@ static func speed(troops: Dictionary) -> float:
 			slowest = minf(slowest, float(_troops()[id]["speed"]))
 	return 0.0 if slowest == INF else slowest
 
-## One-way travel in whole milliseconds (at least one second, at most `marchMaxLegMs`), or -1 when no troops are chosen. The distance is the plain Euclidean one
+## One-way travel in whole milliseconds (at least one second), or -1 when no troops are chosen. The distance is the plain Euclidean one
 ## in 64-bit floats (GDScript floats are doubles; a Vector2 would round to 32 bits), divided before it is scaled and rounded up, in the rules' order.
 static func travel_ms(from_x: float, from_y: float, to_x: float, to_y: float, troops: Dictionary) -> int:
 	var s := speed(troops)
@@ -24,7 +24,7 @@ static func travel_ms(from_x: float, from_y: float, to_x: float, to_y: float, tr
 	var dx := from_x - to_x
 	var dy := from_y - to_y
 	var dist := sqrt(dx * dx + dy * dy)
-	return mini(int(Balance.data()["marchMaxLegMs"]), maxi(1000, int(ceil((dist / s) * 60000.0))))
+	return maxi(1000, int(ceil((dist / s) * 60000.0)))
 
 static func carry(troops: Dictionary) -> int:
 	var total := 0

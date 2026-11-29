@@ -33,7 +33,6 @@ import { HEROES_BY_BACKGROUND } from "../hero-id.ts";
 import { MAX_DEPUTIES } from "../hero-loadout.ts";
 import { ALLIANCE_RANKS, canPerform } from "../alliance.ts";
 import { RALLY_GATHER_OPTIONS_MS, RALLY_SPEED } from "../data/alliance.ts";
-import { MARCH_MAX_LEG_MS } from "../march.ts";
 import { ALLIANCE_BUILDINGS, ALLIANCE_LEVELS, ALLIANCE_WORKER_TROOP } from "../data/alliance-buildings.ts";
 import { ALLIANCE_BUILDING_IDS } from "../alliance-building-id.ts";
 import { DEFAULT_BACKGROUND } from "../background.ts";
@@ -99,7 +98,6 @@ export const buildGodotBalance = (): unknown => ({
     pityDraws: PITY_DRAWS,
   },
   hqRanks: ALLIANCE_RANKS.filter((r) => canPerform(r, "set_hq")),
-  marchMaxLegMs: MARCH_MAX_LEG_MS,
   rally: { gatherOptionsMs: [...RALLY_GATHER_OPTIONS_MS], speed: RALLY_SPEED, startRanks: ALLIANCE_RANKS.filter((r) => canPerform(r, "start_rally")) },
   allianceBuildingIds: [...ALLIANCE_BUILDING_IDS],
   allianceBuildings: ALLIANCE_BUILDINGS,
