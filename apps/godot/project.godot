@@ -7,6 +7,10 @@ config/version="0.1.1"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 
+[autoload]
+
+SentryReporter="*res://scripts/platform/sentry_reporter.gd"
+
 [display]
 window/size/viewport_width=1080
 window/size/viewport_height=1920
@@ -28,7 +32,7 @@ locale/fallback="en"
 
 [revolt]
 
-crash/sentry_dsn=""
+crash/sentry_dsn="https://e7efae5cd739c5ad7de3d754253300e1@o4511096219238400.ingest.de.sentry.io/4511096226119760"
 
 [rendering]
 renderer/rendering_method="gl_compatibility"

@@ -21,8 +21,9 @@ func test_reporting_needs_consent_a_dsn_and_the_sdk() -> void:
 	assert_false(CrashReporting.should_start(true, "  ", true), "no dsn")
 	assert_false(CrashReporting.should_start(true, "https://k@o1.ingest.sentry.io/1", false), "no sdk")
 
-func test_the_repo_ships_no_dsn_and_sentry_never_starts_on_its_own() -> void:
-	assert_eq(CrashReporting.dsn(), "")
+func test_the_repo_ships_the_project_dsn_and_sentry_never_starts_on_its_own() -> void:
+	# The DSN is public (a client key); it is the same Sentry project as the server's, events tagged service=client.
+	assert_eq(CrashReporting.dsn(), "https://e7efae5cd739c5ad7de3d754253300e1@o4511096219238400.ingest.de.sentry.io/4511096226119760")
 	assert_eq(ProjectSettings.get_setting("sentry/options/auto_init", false), false)
 
 func test_reports_never_carry_who_the_player_is() -> void:

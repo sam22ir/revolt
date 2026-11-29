@@ -817,7 +817,8 @@ func _build_hud() -> void:
 	_settings.set_crash_reports(Privacy.crash_reports_on())
 	_settings.crash_reports_toggled.connect(func(on: bool) -> void:
 		Privacy.set_crash_reports(on)
-		CrashReporting.apply(on))
+		CrashReporting.apply(on)
+		SentryReporter.apply(on))
 	_settings.offset_bottom = -NAV_HEIGHT
 	_hud_root.add_child(_settings)
 	# The tab bar's raised tabs stand over every page.
