@@ -62,9 +62,13 @@ static func puff_texture() -> GradientTexture2D:
 	tex.fill_to = Vector2(1.0, 0.5)
 	return tex
 
+## The marching troops of the modern era (MarchColumn) read their sheets from the modern camp's folder.
+const ART_MODERN := "res://art/camp_modern/life/"
+
 static func sheet(kind: String) -> Texture2D:
 	if not _sheets.has(kind):
-		_sheets[kind] = load(ART + kind + ".webp")
+		var dir := ART_MODERN if MarchColumn.MODERN_KINDS.has(kind) else ART
+		_sheets[kind] = load(dir + kind + ".webp")
 	return _sheets[kind]
 
 ## The sheet a kind walks or works with, or "" for a thing that keeps still.

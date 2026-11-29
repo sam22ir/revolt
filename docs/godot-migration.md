@@ -182,3 +182,6 @@ The user's sheets have no farm, so the farm is our own Blender render in the tow
 
 ### Modern town traffic
 Tanks and trucks drive the town's roads and out of the gate (`apps/godot/scripts/base/modern_traffic.gd`), as many as the player owns (a flatbed is always there). The pictures are cut from the era style boards (`tools/town/cut_vehicles.py`) and only face down the screen, so each route goes down and a vehicle fades in and out at its ends. Still to do: walking troops and drilling on the parade ground, which need modern infantry sprites.
+
+### Modern marches on the world map
+The marching column in the modern era carries its troops: infantry and snipers walk (6 steps), a tank and the logistics truck roll, all in 8 directions. The sheets are rendered from the modern models in `tools/blender/modern_march.py` (`art/camp_modern/life/*.webp`, 168 px cells with the feet at (84, 138), read by `CampLife.sheet`). `MarchColumn` (`scripts/map/march_column.gd`) picks who walks and how big each is; the enemy's columns are tinted ash-red. The colonial column is unchanged. Still to do: the same sprites for walking and drilling in the town. The sheets are our own flat CG renders, not the painted look; paint them over when the artist is ready.
