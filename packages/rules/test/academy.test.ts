@@ -78,7 +78,7 @@ describe("what lessons do", () => {
 
   test("shepherds: marches are faster", () => {
     const from = { x: 0, y: 0 };
-    const to = { x: 30, y: 0 };
+    const to = { x: 0.5, y: 0 }; // short enough that the 30 s cap does not hide the bonus
     const t = { ...ZERO_TROOPS, infantry: 10 };
     expect(travelMs(from, to, t, 0.2)).toBeLessThan(travelMs(from, to, t));
   });

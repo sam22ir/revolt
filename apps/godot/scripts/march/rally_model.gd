@@ -28,7 +28,7 @@ static func open_at(rallies: Array, npc_id: String, now: float) -> Array:
 static func leg_ms(fx: float, fy: float, tx: float, ty: float) -> int:
 	var dx := fx - tx
 	var dy := fy - ty
-	return maxi(1000, int(ceil((sqrt(dx * dx + dy * dy) / float(data()["speed"])) * 60000.0)))
+	return mini(int(Balance.data()["marchMaxLegMs"]), maxi(1000, int(ceil((sqrt(dx * dx + dy * dy) / float(data()["speed"])) * 60000.0))))
 
 ## What a Rallies row needs to rebuild when it changes (a Join button must not outlive the gathering): id, joined, participants,
 ## whether it still gathers and whether it can be joined.
