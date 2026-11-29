@@ -1,5 +1,8 @@
 import { ERA_NOTICE_MS, ERA_TRANSITION_MS, ERA_TROOPS } from "./data/eras.ts";
+import type { BaseState } from "./base-state.ts";
 import { FIRST_ERA, type EraId } from "./era-id.ts";
+import { TROOP_IDS } from "./troop-id.ts";
+import { mapTroops, type Troops } from "./troops.ts";
 import type { TroopId } from "./troop-id.ts";
 
 /**
@@ -31,3 +34,22 @@ export const eraTimeline = (openedAt: number | null, now: number): EraTimeline =
 
 /** Whether `troop` can be trained in `era`: infantry in both, snipers and tanks only once the modern era has begun. */
 export const eraTrainsTroop = (era: EraId, troop: TroopId): boolean => ERA_TROOPS[era].includes(troop);
+
+/** Folds every troop type `era` does not train into infantry, one for one (a first-era base never holds snipers, tanks or trucks). */
+export const foldTroopsToEra = (troops: Troops, era: EraId): Troops => {
+  const allowed = ERA_TROOPS[era];
+  if (TROOP_IDS.every((id) => troops[id] === 0 || allowed.includes(id))) return troops;
+  const extra = TROOP_IDS.reduce((n, id) => (allowed.includes(id) ? n : n + troops[id]), 0);
+  return mapTroops((id) => (!allowed.includes(id) ? 0 : id === "infantry" ? troops.infantry + extra : troops[id]));
+};
+
+/** A base with its home troops, wounded, training batch and infirmary batch folded to `era` (see `foldTroopsToEra`); the same object when nothing changes. */
+export const foldBaseToEra = (state: BaseState, era: EraId): BaseState => {
+  const allowed = ERA_TROOPS[era];
+  const troops = foldTroopsToEra(state.troops, era);
+  const wounded = foldTroopsToEra(state.wounded, era);
+  const training = state.training !== null && !allowed.includes(state.training.troop) ? { ...state.training, troop: "infantry" as const } : state.training;
+  const healing = state.healing === null ? null : { ...state.healing, troops: foldTroopsToEra(state.healing.troops, era) };
+  const same = troops === state.troops && wounded === state.wounded && training === state.training && (healing === null || healing.troops === state.healing?.troops);
+  return same ? state : { ...state, troops, wounded, training, healing };
+};

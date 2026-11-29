@@ -1,9 +1,10 @@
-import { advance, backgroundOfServer, nextNameChangeAt, type BackgroundId, type BaseState, type World } from "@revolt/rules";
+import { advance, backgroundOfServer, eraTimeline, foldBaseToEra, TROOP_IDS, nextNameChangeAt, type BackgroundId, type BaseState, type World } from "@revolt/rules";
 import { bearerToken } from "../auth/tokens.ts";
 import type { Account } from "../db/accounts.ts";
 import { findAccountById } from "../db/accounts.ts";
 import { loadBase } from "../db/bases.ts";
 import { loadWorld } from "../db/liberations.ts";
+import { serverOpenedAt } from "../db/servers.ts";
 import { findSession, touchSession, type Session } from "../db/sessions.ts";
 import type { Deps, Env } from "../env.ts";
 import { HttpError } from "../http.ts";
@@ -62,5 +63,11 @@ export const currentBase = async (ctx: Ctx, account: Account): Promise<{ state: 
   const stored = await loadBase(ctx.env.DB, account.id);
   if (stored === null) throw new HttpError("not_found");
   const world = await loadWorld(ctx.env.DB, account.server);
-  return { state: advance(stored.state, ctx.now, world), version: stored.version, world };
+  let state = advance(stored.state, ctx.now, world);
+  // First-era bases are infantry only: any snipers, tanks or trucks they hold (or queue) become infantry. Only asks the era when there is something to fold.
+  const odd = (t: Record<string, number>): boolean => TROOP_IDS.some((id) => id !== "infantry" && (t[id] ?? 0) > 0);
+  if (odd(state.troops) || odd(state.wounded) || (state.training !== null && state.training.troop !== "infantry") || (state.healing !== null && odd(state.healing.troops))) {
+    state = foldBaseToEra(state, eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now).era);
+  }
+  return { state, version: stored.version, world };
 };

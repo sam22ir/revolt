@@ -129,7 +129,11 @@ func _build() -> void:
 	if _mode == "rally_start":
 		body.add_child(_gather_card())
 	var troops := UiKit.card()
+	var allowed := EraModel.troops_of(Loc.era_id)
 	for id: String in Balance.data()["troopIds"]:
+		# The first era trains and sends infantry only; the other types appear with the modern era.
+		if not allowed.has(id):
+			continue
 		if not _rows.is_empty():
 			UiKit.card_body(troops).add_child(UiKit.divider())
 		UiKit.card_body(troops).add_child(_troop_row(id))
