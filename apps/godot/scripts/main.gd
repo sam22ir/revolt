@@ -30,6 +30,10 @@ var _bottom := HudBottom.new()
 var _settings := SettingsPage.new()
 var _billing := Billing.new()
 var _google := GoogleSignIn.new()
+var _google_ready := false
+var _onboarding := OnboardingScreen.new()
+## What the onboarding screen waits for: ("guest", ""), ("token", id_token) or ("failed", code or "cancelled").
+signal _onboard_event(kind: String, value: String)
 var _offline_badge := OfflineBadge.new()
 ## The liberation countdown over the tab bar (day 11 to 14) and its story card.
 var _era_banner := EraBanner.new()
@@ -150,6 +154,8 @@ func _prompt_name_if_needed() -> void:
 func _start() -> void:
 	var started_ms := Time.get_ticks_msec()
 	_refresh_status()
+	if not _api.has_saved_token() and not await _onboard():
+		return
 	var session := await _retry_start(_api.ensure_session)
 	if not session["ok"]:
 		_show_error()
@@ -1208,9 +1214,65 @@ func _process(_delta: float) -> void:
 	if _screen == "base":
 		_base.update(now, amounts)
 
-func _setup_google() -> void:
+## The first-launch screen: sign in or sign up with Google, or continue as a guest. Returns true when the start goes on (the account
+## exists and is this device's), false when the scene is restarting on another account.
+func _onboard() -> bool:
+	_prepare_google()
+	var layer := CanvasLayer.new()
+	layer.layer = 100
+	add_child(layer)
+	_onboarding.theme = HudTheme.build()
+	layer.add_child(_onboarding)
+	_onboarding.open(_google.available())
+	_onboarding.guest_pressed.connect(func() -> void: _onboard_event.emit("guest", ""))
+	for b: Signal in [_onboarding.sign_in_pressed, _onboarding.sign_up_pressed]:
+		b.connect(func() -> void:
+			_onboarding.set_busy()
+			_google.sign_in())
+	var on_token := func(id_token: String) -> void: _onboard_event.emit("token", id_token)
+	var on_failed := func(cancelled: bool, code: String) -> void: _onboard_event.emit("failed", "cancelled" if cancelled else code)
+	_google.id_token_received.connect(on_token)
+	_google.failed.connect(on_failed)
+	var proceed := true
+	while true:
+		var event: Array = await _onboard_event
+		if event[0] == "guest":
+			break
+		if event[0] == "failed":
+			if event[1] == "cancelled":
+				_onboarding.cancelled()
+			else:
+				_onboarding.show_error(String(event[1]))
+			continue
+		# A Google token: the guest account is made first, then linked (the server loads the Google account's own base if it has one).
+		var guest := await _api.ensure_session()
+		if not guest["ok"]:
+			_onboarding.show_error("server:unreachable")
+			continue
+		_session.apply(guest["data"])
+		var linked := await _session.link_google(String(event[1]))
+		if not linked["ok"]:
+			_onboarding.show_error("server:" + String(linked.get("reason", "")))
+			continue
+		proceed = not linked["switched"]
+		break
+	_google.id_token_received.disconnect(on_token)
+	_google.failed.disconnect(on_failed)
+	layer.queue_free()
+	if not proceed:
+		get_tree().reload_current_scene.call_deferred()
+	return proceed
+
+## The Google plugin is added and set up once, whether the onboarding screen or Settings needs it first.
+func _prepare_google() -> void:
+	if _google_ready:
+		return
+	_google_ready = true
 	add_child(_google)
 	_google.setup()
+
+func _setup_google() -> void:
+	_prepare_google()
 	_settings.set_google_available(_google.available(), _google.why_unavailable() if OS.is_debug_build() else "")
 	_settings.link_pressed.connect(func() -> void:
 		_settings.set_link_busy()

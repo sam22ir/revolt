@@ -2053,6 +2053,39 @@ msgstr "شظايا الأبطال"
 msgid "bag.shards.desc"
 msgstr "محفوظة عند أبطالك. أنفقها في صفحة الأبطال لرفع مستوى بطل."
 
+msgid "onboarding.title"
+msgstr "أهلًا بك"
+
+msgid "onboarding.subtitle"
+msgstr "كيف تريد أن تلعب؟"
+
+msgid "onboarding.signIn"
+msgstr "تسجيل الدخول بحساب Google"
+
+msgid "onboarding.signInNote"
+msgstr "هل تلعب بالفعل؟ استعد قاعدتك على هذا الهاتف أو على هاتف جديد."
+
+msgid "onboarding.signUp"
+msgstr "إنشاء حساب بواسطة Google"
+
+msgid "onboarding.signUpNote"
+msgstr "ابدأ قاعدة جديدة واحفظها بأمان في حسابك على Google."
+
+msgid "onboarding.guest"
+msgstr "المتابعة كضيف"
+
+msgid "onboarding.guestNote"
+msgstr "العب فورًا. يمكنك تسجيل الدخول بحساب Google لاحقًا من الإعدادات."
+
+msgid "onboarding.working"
+msgstr "جارٍ تسجيل الدخول…"
+
+msgid "onboarding.failed"
+msgstr "لم ينجح تسجيل الدخول. يمكنك المحاولة مرة أخرى أو المتابعة كضيف. ({detail})"
+
+msgid "onboarding.unavailable"
+msgstr "تسجيل الدخول عبر Google غير متاح في هذا الإصدار."
+
 msgid "intro.title"
 msgstr "أهلاً بك أيها القائد"
 
