@@ -21,7 +21,7 @@ repositories {
 
 dependencies {
     // Same minor version as the engine in apps/godot (Godot 4.7).
-    compileOnly("org.godotengine:godot:4.4.1.stable")
+    compileOnly("org.godotengine:godot:4.7.2.stable")
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")

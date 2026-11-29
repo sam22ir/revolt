@@ -1,0 +1,111 @@
+name: Android debug APK
+
+# Manual: builds the Google sign-in plugin (.aar) and the debug APK with Gradle, then publishes the APK as an artifact
+# (and to the `debug-apk` branch when `publish` is on). Signed with the keystore in the repository secret
+# ANDROID_DEBUG_KEYSTORE_B64 (base64 of a debug keystore, alias androiddebugkey, password android) so the SHA-1 stays the
+# same between builds; without the secret a throwaway key is generated and the SHA-1 changes every run.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Also push the APK to the debug-apk branch"
+        type: boolean
+        default: false
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Build the Google sign-in plugin
+        working-directory: apps/godot/android-plugin/google-signin
+        run: |
+          gradle assembleRelease --no-daemon
+          mkdir -p ../../addons/RevoltGoogleSignIn/bin
+          cp build/outputs/aar/google-signin-release.aar ../../addons/RevoltGoogleSignIn/bin/RevoltGoogleSignIn.aar
+
+      - name: Install Godot and its export templates
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          curl -fsSL -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          curl -fsSL -o templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q godot.zip && sudo mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 /usr/local/bin/godot
+          tpl="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$tpl" && unzip -q templates.tpz -d templates && mv templates/templates/* "$tpl/"
+
+      - name: Android build template
+        working-directory: apps/godot
+        run: |
+          tpl="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p android/build
+          unzip -q "$tpl/android_source.zip" -d android/build
+          echo "${GODOT_VERSION}.stable" > android/.build_version
+          touch android/build/.gdignore
+
+      - name: Debug keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
+        run: |
+          mkdir -p "$HOME/ks"
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$HOME/ks/debug.keystore"
+          else
+            echo "::warning::No ANDROID_DEBUG_KEYSTORE_B64 secret: using a throwaway key, so the signing SHA-1 changes every run."
+            keytool -genkeypair -keystore "$HOME/ks/debug.keystore" -storepass android -keypass android -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Godot, OU=Godot Engine, O=Stichting Godot, C=NL"
+          fi
+          keytool -list -v -keystore "$HOME/ks/debug.keystore" -storepass android | grep -E "SHA1"
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOT
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/ks/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOT
+
+      - name: Export the debug APK
+        working-directory: apps/godot
+        run: |
+          mkdir -p build/android
+          godot --headless --import || true
+          godot --headless --export-debug Android build/android/revolt-debug.apk
+          ls -l build/android
+
+      - name: Signing SHA-1 of the APK
+        run: keytool -printcert -jarfile apps/godot/build/android/revolt-debug.apk | grep -E "Owner|SHA1"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: revolt-debug-apk
+          path: apps/godot/build/android/revolt-debug.apk
+
+      - name: Publish to the debug-apk branch
+        if: ${{ inputs.publish }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan debug-apk-new
+          git rm -rfq --cached . && git clean -fdxq -e apps/godot/build
+          cp apps/godot/build/android/revolt-debug.apk revolt-debug.apk
+          git add revolt-debug.apk
+          git commit -qm "Debug APK from ${GITHUB_SHA}"
+          git push -f origin HEAD:debug-apk
