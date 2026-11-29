@@ -98,11 +98,12 @@ func _row(report: Dictionary) -> ListRow:
 	var m := ReportsModel.row(report)
 	var result := String(m["result"])
 	var kind := String(m["target_kind"])
-	var row := ListRow.new(_target_icon(kind))
+	var row := ListRow.new("reports" if m["raid"] else _target_icon(kind))
 	row.set_rim(RESULT_RIMS.get(result, Color.WHITE))
-	row.title.text = target_name(kind)
+	var raid: bool = m["raid"]
+	row.title.text = Loc.t("raid.reportTitle") if raid else target_name(kind)
 	var time := ReportTime.format(lang, int(m["at"]), _offset_min)
-	row.subtitle.text = time if kind == "" else "%s · %s" % [Loc.t("panel.level", {"level": Fmt.amount(lang, m["level"])}), time]
+	row.subtitle.text = time if kind == "" or raid else "%s · %s" % [Loc.t("panel.level", {"level": Fmt.amount(lang, m["level"])}), time]
 	for item: Dictionary in ReportsModel.detail(report)["loot"]:
 		var loot := HBoxContainer.new()
 		loot.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -123,14 +124,22 @@ func _render_detail(d: Dictionary) -> void:
 		UiKit.card_body(card).add_child(UiKit.label(Loc.t("report.targetGone"), UiKit.BODY, HudTheme.TEXT, false, true))
 		body.add_child(card)
 		return
-	var loot := UiKit.section("storage", Loc.t("report.loot"))
+	if d["raid"]:
+		var stolen := UiKit.section("storage", Loc.t("raid.stolen"))
+		if (d["stolen"] as Array).is_empty():
+			UiKit.card_body(stolen).add_child(UiKit.label(Loc.t("raid.nothingStolen"), UiKit.BODY, HudTheme.TEXT_SECOND))
+		else:
+			UiKit.card_body(stolen).add_child(UiKit.chips((d["stolen"] as Array).map(func(item: Dictionary) -> Control:
+				return UiKit.cost_chip(item["id"], Fmt.amount(lang, item["amount"]), false))))
+		body.add_child(stolen)
+	var loot := UiKit.section("storage", Loc.t("raid.supplies") if d["raid"] else Loc.t("report.loot"))
 	if (d["loot"] as Array).is_empty():
-		UiKit.card_body(loot).add_child(UiKit.label(Loc.t("report.noLoot"), UiKit.BODY, HudTheme.TEXT_SECOND))
+		UiKit.card_body(loot).add_child(UiKit.label(Loc.t("raid.noSupplies") if d["raid"] else Loc.t("report.noLoot"), UiKit.BODY, HudTheme.TEXT_SECOND))
 	else:
 		UiKit.card_body(loot).add_child(UiKit.chips((d["loot"] as Array).map(func(item: Dictionary) -> Control:
 			return UiKit.cost_chip(item["id"], Fmt.amount(lang, item["amount"]), false))))
 	body.add_child(loot)
-	_add_mine(d["mine"], lang)
+	_add_mine(d["mine"], lang, d["raid"])
 	_add_theirs(d, lang)
 	if not (d["heroes"] as Array).is_empty():
 		var heroes := UiKit.section("heroes", Loc.t("report.heroes"))
@@ -161,9 +170,12 @@ func _banner(d: Dictionary, lang: String) -> Control:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", -roundi(HudTheme.px(1)))
 	column.add_child(_outlined(Loc.t("march.result." + result), UiKit.BIG + 4.0))
-	if d["target_kind"] != "":
+	if d["raid"]:
+		column.add_child(_outlined(Loc.t("raid.reportTitle"), UiKit.BODY))
+	elif d["target_kind"] != "":
 		column.add_child(_outlined("%s · %s" % [target_name(d["target_kind"]), Loc.t("panel.level", {"level": Fmt.amount(lang, d["level"])})], UiKit.BODY))
-	column.add_child(_outlined("%s · %s" % [Loc.t("map.coords", {"x": Fmt.amount(lang, d["x"]), "y": Fmt.amount(lang, d["y"])}), ReportTime.format(lang, int(d["at"]), _offset_min)], UiKit.SMALL))
+	var when := ReportTime.format(lang, int(d["at"]), _offset_min)
+	column.add_child(_outlined(when if d["raid"] else "%s · %s" % [Loc.t("map.coords", {"x": Fmt.amount(lang, d["x"]), "y": Fmt.amount(lang, d["y"])}), when], UiKit.SMALL))
 	row.add_child(column)
 	pad.add_child(row)
 	banner.add_child(pad)
@@ -178,11 +190,11 @@ func _outlined(text: String, size_px: float) -> Label:
 	return label
 
 ## The troops sent: one bar each of who survived, was wounded and was lost, with the numbers under it.
-func _add_mine(mine: Array, lang: String) -> void:
+func _add_mine(mine: Array, lang: String, raid := false) -> void:
 	var total := 0
 	for m: Dictionary in mine:
 		total += int(m["sent"])
-	var card := UiKit.section("train", Loc.t("report.sent"))
+	var card := UiKit.section("train", Loc.t("raid.garrison") if raid else Loc.t("report.sent"))
 	UiKit.section_value(card, Fmt.amount(lang, total))
 	for m: Dictionary in mine:
 		var parts := [[int(m["survivors"]), SURVIVED], [int(m["wounded"]), WOUNDED], [int(m["lost"]), LOST]]
@@ -191,7 +203,7 @@ func _add_mine(mine: Array, lang: String) -> void:
 	body.add_child(card)
 
 func _add_theirs(d: Dictionary, lang: String) -> void:
-	var card := UiKit.section(_target_icon(d["target_kind"]), Loc.t("report.defenders"))
+	var card := UiKit.section("reports" if d["raid"] else _target_icon(d["target_kind"]), Loc.t("raid.legion") if d["raid"] else Loc.t("report.defenders"))
 	UiKit.section_value(card, Loc.t("report.rounds", {"count": Fmt.amount(lang, d["rounds"])}))
 	for m: Dictionary in d["theirs"]:
 		var standing := int(m["defenders"]) - int(m["defeated"])

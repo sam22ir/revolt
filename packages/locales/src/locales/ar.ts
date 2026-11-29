@@ -352,6 +352,16 @@ export const ar: LocaleShape = {
     heroes: "الأبطال",
     heroEntry: "{{name}}، المستوى {{level}}",
   },
+  raid: {
+    banner: "غارة فيلق الرماد بعد {{time}}: {{force}}",
+    reportTitle: "غارة فيلق الرماد",
+    legion: "فيلق الرماد",
+    garrison: "حاميتك",
+    supplies: "المؤن المغنومة",
+    noSupplies: "لم تُصدّ الغارة، فلم تُغنم أي مؤن.",
+    stolen: "ما أخذته الغارة",
+    nothingStolen: "لم يؤخذ شيء.",
+  },
   alliance: {
     title: "التحالف",
     loading: "جارٍ التحميل…",
