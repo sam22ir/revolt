@@ -1,8 +1,8 @@
-import { advance, backgroundOfServer, eraTimeline, foldBaseToEra, TROOP_IDS, nextNameChangeAt, type BackgroundId, type BaseState, type World } from "@revolt/rules";
+import { advance, applyEraJump, backgroundOfServer, eraTimeline, foldBaseToEra, TROOP_IDS, nextNameChangeAt, type BackgroundId, type BaseState, type World } from "@revolt/rules";
 import { bearerToken } from "../auth/tokens.ts";
 import type { Account } from "../db/accounts.ts";
-import { findAccountById } from "../db/accounts.ts";
-import { loadBase } from "../db/bases.ts";
+import { accountCreatedAt, findAccountById } from "../db/accounts.ts";
+import { loadBase, saveBase } from "../db/bases.ts";
 import { loadWorld } from "../db/liberations.ts";
 import { serverOpenedAt } from "../db/servers.ts";
 import { findSession, touchSession, type Session } from "../db/sessions.ts";
@@ -69,5 +69,17 @@ export const currentBase = async (ctx: Ctx, account: Account): Promise<{ state: 
   if (odd(state.troops) || odd(state.wounded) || (state.training !== null && state.training.troop !== "infantry") || (state.healing !== null && odd(state.healing.troops))) {
     state = foldBaseToEra(state, eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now).era);
   }
-  return { state, version: stored.version, world };
+  let version = stored.version;
+  // The jump to the modern era happens once per base (veterans, starter pack, catch-up bundle) and is written here, so the pack is paid once.
+  if (state.eraJump === undefined) {
+    const timeline = eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now);
+    if (timeline.era === "modern" && timeline.transitionAt !== null) {
+      const jumped = applyEraJump(state, timeline.transitionAt, (await accountCreatedAt(ctx.env.DB, account.id)) ?? timeline.transitionAt);
+      // Another writer got there first: read the base again, which then has the jump or is newer.
+      if (!(await saveBase(ctx.env.DB, account.id, jumped, version, ctx.now))) return currentBase(ctx, account);
+      state = jumped;
+      version += 1;
+    }
+  }
+  return { state, version, world };
 };

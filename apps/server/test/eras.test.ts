@@ -1,4 +1,4 @@
-import { ERA_NOTICE_MS, ERA_TRANSITION_MS } from "@revolt/rules";
+import { CATCH_UP_PACK, CATCH_UP_WINDOW_MS, ERA_JUMP_PACK, ERA_NOTICE_MS, ERA_TRANSITION_MS, NEW_SERVER_EVERY_MS } from "@revolt/rules";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { serverOpenedAt } from "../src/db/servers.ts";
 import { intent } from "./map-helpers.ts";
@@ -65,16 +65,41 @@ test("the well and the oil depot can only be upgraded once the server is in the 
   expect(await upgrade("well")).not.toMatchObject({ reason: "not_in_era" });
 });
 
-test("a new server opens 14 days after the newest, and its accounts have their own liberation era", async () => {
+test("a new server opens 4 days before the newest jumps, and its accounts have their own liberation era", async () => {
   server.now = T0;
   const first = await newGuest(server);
-  server.now = T0 + ERA_TRANSITION_MS - 1;
-  const stillFirst = await newGuest(server);
+  server.now = T0 + NEW_SERVER_EVERY_MS - 1;
+  await newGuest(server);
   expect(await serverOpenedAt(server.env.DB, "algeria-2")).toBeNull();
-  server.now = T0 + ERA_TRANSITION_MS;
+  server.now = T0 + NEW_SERVER_EVERY_MS;
   const second = await newGuest(server);
-  expect(await serverOpenedAt(server.env.DB, "algeria-2")).toBe(T0 + ERA_TRANSITION_MS);
+  expect(await serverOpenedAt(server.env.DB, "algeria-2")).toBe(T0 + NEW_SERVER_EVERY_MS);
+  server.now = T0 + ERA_TRANSITION_MS;
   expect(await era(first.token)).toMatchObject({ era: "modern" });
-  expect(await era(stillFirst.token)).toMatchObject({ era: "modern" });
-  expect(await era(second.token)).toMatchObject({ era: "liberation", openedAt: T0 + ERA_TRANSITION_MS });
+  expect(await era(second.token)).toMatchObject({ era: "liberation", openedAt: T0 + NEW_SERVER_EVERY_MS });
+});
+
+test("the jump to the modern era is applied once: veterans, the starter pack, and the catch-up bundle for a late joiner", async () => {
+  server.now = T0;
+  const early = await newGuest(server);
+  server.now = T0 + ERA_TRANSITION_MS - CATCH_UP_WINDOW_MS + 1000;
+  // A player who joined on the old server after the cut-off is placed on the next one, so move the opening instead to make one late.
+  const accountId = ((early.res.account as { id: string }).id);
+  await server.env.DB.prepare("UPDATE accounts SET created_at = ? WHERE id = ?").bind(server.now, accountId).run();
+  server.now = T0 + ERA_TRANSITION_MS;
+  const first = (await body(await server.request("GET", "/v1/state", { token: early.token }))).state as { eraJump: { veterans: number; catchUp: boolean }; resources: { water: number; fuel: number } };
+  expect(first.eraJump).toMatchObject({ veterans: 10, catchUp: true });
+  expect(first.resources.water).toBeGreaterThanOrEqual(ERA_JUMP_PACK.water + CATCH_UP_PACK.water);
+  server.now += 1000;
+  const again = (await body(await server.request("GET", "/v1/state", { token: early.token }))).state as { eraJump: { at: number }; resources: { water: number } };
+  expect(again.eraJump.at).toBe(T0 + ERA_TRANSITION_MS);
+  expect(again.resources.water).toBeLessThan(first.resources.water + 50);
+});
+
+test("a base that has not reached the jump has no era record", async () => {
+  server.now = T0;
+  const g = await newGuest(server);
+  server.now = T0 + ERA_TRANSITION_MS - 1000;
+  const s = (await body(await server.request("GET", "/v1/state", { token: g.token }))).state as { eraJump?: unknown };
+  expect(s.eraJump).toBeUndefined();
 });

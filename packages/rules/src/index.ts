@@ -398,3 +398,5 @@ export { NEW_SERVER_EVERY_MS, serverNumber, serverToJoin, type ServerOpening } f
 export { ERA_BUILDINGS, ERA_NOTICE_MS, ERA_TRANSITION_MS, ERA_TROOPS } from "./data/eras.ts";
 export { ERA_IDS, FIRST_ERA, isEraId, type EraId } from "./era-id.ts";
 export { eraTimeline, eraTrainsTroop, foldBaseToEra, foldTroopsToEra, type EraTimeline } from "./era.ts";
+export { CATCH_UP_PACK, CATCH_UP_WINDOW_MS, ERA_JUMP_PACK, VETERAN_ATTACK_BONUS } from "./data/era-jump.ts";
+export { applyEraJump, combineModifiers, infantryEverywhere, veteranModifier, veteranShare, type EraJump } from "./era-jump.ts";

@@ -2,6 +2,7 @@ import type { BuildingId } from "./building-id.ts";
 import type { HeroId } from "./hero-id.ts";
 import { EMPTY_HERO_ROSTER, type HeroRoster } from "./hero-roster.ts";
 import { START_LEVELS, START_RESOURCES, START_TROOPS } from "./data/start.ts";
+import type { EraJump } from "./era-jump.ts";
 import type { Resources } from "./resources.ts";
 import type { TroopId } from "./troop-id.ts";
 import { ZERO_TROOPS, type Troops } from "./troops.ts";
@@ -103,6 +104,8 @@ export interface MarchState {
 }
 
 export interface BaseState {
+  /** Set once, when the server's jump to the modern era was applied to this base (`applyEraJump`); absent before. */
+  readonly eraJump?: EraJump;
   readonly resources: Resources;
   readonly levels: Readonly<Record<BuildingId, number>>;
   /** One build queue. */

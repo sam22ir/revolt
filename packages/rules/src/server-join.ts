@@ -1,12 +1,13 @@
 import { backgroundOfServer, serverFor, type BackgroundId } from "./background.ts";
+import { CATCH_UP_WINDOW_MS } from "./data/era-jump.ts";
 import { ERA_TRANSITION_MS } from "./data/eras.ts";
 
 /**
- * A new server of a background opens when its first new player arrives this long after the newest one opened (era plan: a new
- * server every 14 days, so every server gets its own liberation era and its own jump to the modern one). Tied to the era
- * transition so a fresh server never starts in the middle of another's modern era.
+ * A new server of a background opens when its first new player arrives this long after the newest one opened. The era plan has a
+ * new server every 14 days; new players stop joining a server CATCH_UP_WINDOW_MS (4 days) before it jumps to the modern era, so
+ * nobody starts with a few days of the first era left. Every server gets its own liberation era and its own jump.
  */
-export const NEW_SERVER_EVERY_MS = ERA_TRANSITION_MS;
+export const NEW_SERVER_EVERY_MS = ERA_TRANSITION_MS - CATCH_UP_WINDOW_MS;
 
 /** A server and when it opened. */
 export interface ServerOpening {
