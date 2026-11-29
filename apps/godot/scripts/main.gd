@@ -111,6 +111,7 @@ func _ready() -> void:
 	add_child(_loading_layer)
 	_api.base_url = Api.resolve_base_url()
 	add_child(_api)
+	ArtPrewarm.start()
 	# Crash reports only when the player turned them on in Settings (off by default).
 	CrashReporting.apply(Privacy.crash_reports_on())
 	_setup_sockets()

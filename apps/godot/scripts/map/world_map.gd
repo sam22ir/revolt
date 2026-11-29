@@ -185,6 +185,19 @@ func set_view_zoom(view_zoom: float) -> void:
 	_in_front.set_props_visible(_props.visible)
 	_ground.set_view_zoom(view_zoom)
 
+## Starts a pure computation on a worker thread. Returns {id, call, result}; read it with _background_result.
+func _background(work: Callable) -> Dictionary:
+	var slot := {"call": work, "result": null}
+	slot["id"] = WorkerThreadPool.add_task(func() -> void: slot["result"] = work.call())
+	return slot
+
+## Waits (one frame at a time, so the loading screen keeps moving) for a _background computation and returns its value.
+func _background_result(slot: Dictionary) -> Variant:
+	while not WorkerThreadPool.is_task_completed(slot["id"]):
+		await get_tree().process_frame
+	WorkerThreadPool.wait_for_task_completion(slot["id"])
+	return slot["result"]
+
 ## Builds the map from a `GET /v1/map` reply. Yields between the heavy stages so the page stays alive.
 func build(snap: Dictionary) -> void:
 	_building = true
@@ -217,9 +230,13 @@ func build(snap: Dictionary) -> void:
 	lap.call("geography")
 	_flags = flags
 	_route_grid = null
-	var fertility := GroundMath.fertility_grid(terrain_seed, size)
-	var rocks := GroundMath.cluster_mask(terrain_seed, size, "rocks")
-	var grove := GroundMath.cluster_mask(terrain_seed, size, "grove")
+	# The three fields are independent pure functions of the seed: run them side by side off the main thread.
+	var fertility_task := _background(GroundMath.fertility_grid.bind(terrain_seed, size))
+	var rocks_task := _background(GroundMath.cluster_mask.bind(terrain_seed, size, "rocks"))
+	var grove_task := _background(GroundMath.cluster_mask.bind(terrain_seed, size, "grove"))
+	var fertility: PackedFloat32Array = await _background_result(fertility_task)
+	var rocks: PackedByteArray = await _background_result(rocks_task)
+	var grove: PackedByteArray = await _background_result(grove_task)
 	lap.call("fields")
 	await get_tree().process_frame
 	t[0] = Time.get_ticks_msec()
@@ -236,7 +253,7 @@ func build(snap: Dictionary) -> void:
 	lap.call("ground plan")
 	await get_tree().process_frame
 	t[0] = Time.get_ticks_msec()
-	var land := GroundField.land(size, grid["height"], _terrain, fertility, rocks, grove, flags)
+	var land: Image = await _background_result(_background(GroundField.land.bind(size, grid["height"], _terrain, fertility, rocks, grove, flags)))
 	lap.call("land field")
 	var features: Image
 	_fill = null
