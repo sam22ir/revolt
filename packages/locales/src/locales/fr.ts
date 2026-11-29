@@ -688,6 +688,7 @@ export const fr: LocaleShape = {
       p4BodyNone: "Une réserve d’eau et de carburant a été livrée à vos entrepôts, et vos bâtiments gardent leur niveau. Une nouvelle ère commence.",
       next: "Suivant",
       begin: "Commençons",
+      hall: "Voir le Panthéon des héros",
       page: "{{n}} sur {{total}}",
     },
   },

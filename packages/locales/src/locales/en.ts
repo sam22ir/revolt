@@ -683,6 +683,7 @@ export const en = {
       p4BodyNone: "A supply of water and fuel has been delivered to your stores, and your buildings keep their levels. A new age begins.",
       next: "Next",
       begin: "Let us begin",
+      hall: "See the Hall of Heroes",
       page: "{{n}} of {{total}}",
     },
   },

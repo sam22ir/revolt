@@ -2155,6 +2155,9 @@ msgstr "Next"
 msgid "era.jump.begin"
 msgstr "Let us begin"
 
+msgid "era.jump.hall"
+msgstr "See the Hall of Heroes"
+
 msgid "era.jump.page"
 msgstr "{n} of {total}"
 

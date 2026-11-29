@@ -4,6 +4,8 @@ extends Control
 ## the last button to close. Shown once per jump (EraSeen "welcomed"), in place of the old single welcome card.
 
 signal closed
+## Emitted instead of `closed` when the player taps "See the Hall of Heroes" on the last panel.
+signal hall_requested
 
 var _page := 0
 var _state := {}
@@ -12,6 +14,7 @@ var _title := UiKit.label("", UiKit.TITLE, HudTheme.TEXT, true, true)
 var _body := UiKit.label("", UiKit.BODY, HudTheme.TEXT, false, true)
 var _counter := UiKit.label("", UiKit.BODY, HudTheme.TEXT, true, true)
 var _next := Button.new()
+var _hall := Button.new()
 
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -46,6 +49,10 @@ func _init() -> void:
 	HudTheme.dress(_next, "red")
 	_next.pressed.connect(_turn)
 	box.add_child(_next)
+	_hall.focus_mode = Control.FOCUS_NONE
+	HudTheme.dress(_hall, "blue")
+	_hall.pressed.connect(_open_hall)
+	box.add_child(_hall)
 	card.add_child(box)
 	centre.add_child(card)
 
@@ -66,6 +73,8 @@ func _show() -> void:
 	_body.text = p["body"]
 	_counter.text = EraJumpModel.page_text(_page)
 	_next.text = EraJumpModel.button_text(_page)
+	_hall.text = Loc.t("era.jump.hall")
+	_hall.visible = _page >= EraJumpModel.count() - 1
 
 func _turn() -> void:
 	if _page >= EraJumpModel.count() - 1:
@@ -73,6 +82,10 @@ func _turn() -> void:
 		return
 	_page += 1
 	_show()
+
+func _open_hall() -> void:
+	close()
+	hall_requested.emit()
 
 func close() -> void:
 	if not visible:
