@@ -397,4 +397,4 @@ export { NO_TRAINING_LESSONS, trainingLessons, type TrainingLessons } from "./tr
 export { NEW_SERVER_EVERY_MS, serverNumber, serverToJoin, type ServerOpening } from "./server-join.ts";
 export { ERA_BUILDINGS, ERA_NOTICE_MS, ERA_TRANSITION_MS, ERA_TROOPS } from "./data/eras.ts";
 export { ERA_IDS, FIRST_ERA, isEraId, type EraId } from "./era-id.ts";
-export { eraTimeline, eraTrainsTroop, type EraTimeline } from "./era.ts";
+export { eraTimeline, eraTrainsTroop, foldBaseToEra, foldTroopsToEra, type EraTimeline } from "./era.ts";
