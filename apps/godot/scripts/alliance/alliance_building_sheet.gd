@@ -147,7 +147,8 @@ func _build_spot() -> void:
 		var line := HBoxContainer.new()
 		line.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
 		var label := UiKit.label(Loc.t("alliance.buildings." + pair[1]), UiKit.BODY, HudTheme.TEXT)
-		label.custom_minimum_size.x = HudTheme.px(90)
+		# One width for both labels, so the two count controls line up (the widest label fits this).
+		label.custom_minimum_size.x = HudTheme.px(76)
 		line.add_child(label)
 		var stepper: Stepper = pair[0]
 		stepper.set_maximum(last)
