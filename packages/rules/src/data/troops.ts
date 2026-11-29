@@ -21,15 +21,16 @@ export interface TroopDef {
 
 const c = (food: number, materiel: number, funds: number): Resources => ({ food, materiel, funds, support: 0, water: 0, fuel: 0 });
 
-// Placeholder balance: round numbers, to be tuned. Infantry carry the loot themselves (no porters in this era).
+// Balanced with packages/rules/tools/battle-sim.ts: at equal resource cost the triangle holds and no type dominates.
+// Infantry is the colonial-era anchor and stays as it was; sniper and tank are tuned to match its attack x hp per cost squared. Infantry carry the loot themselves (no porters in this era).
 export const TROOPS: Readonly<Record<TroopId, TroopDef>> = {
   // The counter triangle (era plan): snipers beat infantry, tanks beat snipers, infantry beat tanks.
   infantry: { tier: 1, cost: c(20, 10, 5), trainSecPerUnit: 6, attack: 10, hp: 30, speed: 2, carry: 20, fuelPerMarch: 0, counters: "tank" },
   // Modern era. Snipers hit hard from cover but are fragile; tanks are slow to build, tough and carry nothing (trucks will carry).
-  sniper: { tier: 1, cost: { ...c(25, 20, 15), water: 10 }, trainSecPerUnit: 9, attack: 16, hp: 20, speed: 2, carry: 10, fuelPerMarch: 0, counters: "infantry" },
+  sniper: { tier: 1, cost: { ...c(16, 12, 12), water: 8 }, trainSecPerUnit: 7, attack: 24, hp: 25, speed: 2, carry: 10, fuelPerMarch: 0, counters: "infantry" },
   // External transport truck (logistics): no attack, carries a lot, costs fuel. It rides with a march and takes hits like the rest.
   truck: { tier: 1, cost: { ...c(30, 60, 20), fuel: 15 }, trainSecPerUnit: 20, attack: 0, hp: 40, speed: 3, carry: 100, fuelPerMarch: 1, counters: null },
-  tank: { tier: 1, cost: { ...c(40, 70, 40), fuel: 25 }, trainSecPerUnit: 24, attack: 22, hp: 90, speed: 3, carry: 0, fuelPerMarch: 2, counters: "sniper" },
+  tank: { tier: 1, cost: { ...c(25, 45, 25), fuel: 22 }, trainSecPerUnit: 18, attack: 30, hp: 120, speed: 3, carry: 0, fuelPerMarch: 2, counters: "sniper" },
 };
 
 /**
