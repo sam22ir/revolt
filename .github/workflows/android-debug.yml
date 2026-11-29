@@ -94,7 +94,8 @@ jobs:
           ls -l build/android
 
       - name: Signing SHA-1 of the APK
-        run: keytool -printcert -jarfile apps/godot/build/android/revolt-debug.apk | grep -E "Owner|SHA1"
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.1/apksigner" verify --print-certs apps/godot/build/android/revolt-debug.apk | grep -E "SHA-1|DN" || true
 
       - uses: actions/upload-artifact@v4
         with:
