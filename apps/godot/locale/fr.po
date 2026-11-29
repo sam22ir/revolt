@@ -2152,6 +2152,15 @@ msgstr "Votre base est enregistrée sur cet appareil."
 msgid "settings.linkGoogle"
 msgstr "Lier Google"
 
+msgid "settings.googleLinked"
+msgstr "Lié : {email}"
+
+msgid "settings.googleLinkedNoEmail"
+msgstr "Lié à Google"
+
+msgid "settings.googleFailed"
+msgstr "Échec de la connexion Google. Réessayez."
+
 msgid "settings.later"
 msgstr "Plus tard"
 

@@ -2152,6 +2152,15 @@ msgstr "Your base is saved on this device."
 msgid "settings.linkGoogle"
 msgstr "Link Google"
 
+msgid "settings.googleLinked"
+msgstr "Linked: {email}"
+
+msgid "settings.googleLinkedNoEmail"
+msgstr "Linked to Google"
+
+msgid "settings.googleFailed"
+msgstr "Google sign-in failed. Try again."
+
 msgid "settings.later"
 msgstr "Later"
 

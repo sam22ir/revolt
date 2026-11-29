@@ -29,6 +29,7 @@ var _top := HudTop.new()
 var _bottom := HudBottom.new()
 var _settings := SettingsPage.new()
 var _billing := Billing.new()
+var _google := GoogleSignIn.new()
 var _offline_badge := OfflineBadge.new()
 ## The liberation countdown over the tab bar (day 11 to 14) and its story card.
 var _era_banner := EraBanner.new()
@@ -155,6 +156,7 @@ func _start() -> void:
 	_session.load_missions()
 	# Play purchases need a session: bought-but-unredeemed ones are sent again once billing connects (Billing.reconcile).
 	_setup_billing()
+	_setup_google()
 	var reply := await _retry_start(_api.get_json.bind("/v1/map"))
 	if not reply["ok"]:
 		_show_error()
@@ -1134,6 +1136,24 @@ func _process(_delta: float) -> void:
 	_top.pill.update_model(HudModel.pill(_session.queue(), now, _screen, can_help), _session.background)
 	if _screen == "base":
 		_base.update(now, amounts)
+
+func _setup_google() -> void:
+	add_child(_google)
+	_google.setup()
+	_settings.set_google_available(_google.available())
+	_settings.link_pressed.connect(_google.sign_in)
+	_google.failed.connect(func(cancelled: bool, _code: String) -> void:
+		if not cancelled:
+			_settings.show_link_error())
+	_google.id_token_received.connect(_on_google_token)
+
+func _on_google_token(id_token: String) -> void:
+	var r := await _session.link_google(id_token)
+	if not r["ok"]:
+		_settings.show_link_error()
+	elif r["switched"]:
+		# This Google account already had a base: start over on it.
+		get_tree().reload_current_scene.call_deferred()
 
 func _setup_billing() -> void:
 	if _billing.get_parent() != null:

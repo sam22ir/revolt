@@ -14,7 +14,7 @@ The server only verifies Google **ID tokens**. That needs the client **ID** (pub
 
 - Server: set `GOOGLE_CLIENT_IDS` to the web client ID in `apps/server/wrangler.jsonc` (it is public; a comma-separated list is accepted). Locally you can put it in `apps/server/.dev.vars` instead, which git ignores.
 - Web client: build with `VITE_GOOGLE_CLIENT_ID=<web client ID>`. The account panel then shows Google's own sign-in button.
-- Android: Google blocks its sign-in pages inside WebViews, so the web button won't work in the Capacitor app. When the shell is set up, use a Capacitor plugin that calls Android Credential Manager and returns an ID token, configured with the web client ID as the server client ID, and pass the token to the same `POST /v1/auth/google`. The server needs no change.
+- Android (Godot): Google blocks its sign-in pages inside WebViews, so the game uses Android Credential Manager through the `RevoltGoogleSignIn` plugin (source in `apps/godot/android-plugin/`, build steps in its README). Create an **Android** OAuth client per signing key (package `com.revolt.game` plus that key's SHA-1: debug, release and, with Play App Signing, Play's app-signing key), and set `revolt/google/web_client_id` in `apps/godot/project.godot` to the web client ID. The client sends the ID token to the same `POST /v1/auth/google`; the server needs no change.
 
 ## 3. Check
 

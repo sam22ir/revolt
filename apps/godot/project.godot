@@ -19,7 +19,7 @@ window/stretch/aspect="expand"
 window/handheld/orientation=1
 
 [editor_plugins]
-enabled=PackedStringArray("res://addons/gut/plugin.cfg", "res://addons/godot_ai/plugin.cfg")
+enabled=PackedStringArray("res://addons/gut/plugin.cfg", "res://addons/godot_ai/plugin.cfg", "res://addons/RevoltGoogleSignIn/plugin.cfg")
 
 [gui]
 
@@ -32,6 +32,8 @@ locale/fallback="en"
 
 [revolt]
 
+# The Google *web* client ID (public, same as the server's GOOGLE_CLIENT_IDS); empty keeps Google sign-in off. docs/google-oauth-setup.md.
+google/web_client_id=""
 crash/sentry_dsn="https://e7efae5cd739c5ad7de3d754253300e1@o4511096219238400.ingest.de.sentry.io/4511096226119760"
 
 [rendering]

@@ -10,6 +10,8 @@ signal sound_toggled(kind: String, on: bool)
 signal crash_reports_toggled(on: bool)
 ## The player asked to change their name (main.gd opens the NameDialog).
 signal rename_pressed
+## Link Google was pressed (only possible when this build can sign in, see set_google_available).
+signal link_pressed
 
 const LANGS: Array[String] = ["en", "ar", "fr"]
 const SOUNDS: Array[String] = ["music", "effects"]
@@ -21,6 +23,7 @@ var _level_chip := UiKit.stat_chip("base", "")
 var _power_chip := UiKit.stat_chip("power", "")
 var _rename := Button.new()
 var _link := Button.new()
+var _google_available := false
 var _titles := {}
 var _version: Label
 var _lang_buttons := {}
@@ -80,6 +83,7 @@ func _account_section() -> Control:
 		b.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY))
 		actions.add_child(b)
 	_link.disabled = true
+	_link.pressed.connect(func() -> void: link_pressed.emit())
 	_link.icon = HudIcon.load_texture("link")
 	_link.expand_icon = true
 	_link.add_theme_constant_override("icon_max_width", roundi(HudTheme.px(24)))
@@ -220,7 +224,7 @@ func refresh() -> void:
 	_rename.disabled = _account.is_empty()
 	_guest_note.text = Loc.t("settings.guestNote")
 	_set_chips()
-	_link.text = "%s · %s" % [Loc.t("settings.linkGoogle"), Loc.t("settings.later")]
+	_refresh_link()
 	for lang: String in _lang_buttons:
 		(_lang_buttons[lang] as Button).text = Loc.t("language." + lang)
 	for kind: String in _sound_labels:
@@ -237,6 +241,29 @@ func language_button(lang: String) -> Button:
 
 func rename_button() -> Button:
 	return _rename
+
+## Whether this build can sign in with Google (Android build with the plugin and a web client ID). Without it the button
+## stays disabled and says "Later".
+func set_google_available(on: bool) -> void:
+	_google_available = on
+	_refresh_link()
+
+## Shows that the last attempt failed, in the line under the player's name, until the page is refreshed again.
+func show_link_error() -> void:
+	_guest_note.text = Loc.t("settings.googleFailed")
+
+func _refresh_link() -> void:
+	var google: Variant = _account.get("google")
+	if google is Dictionary:
+		var email := String((google as Dictionary).get("email", "") if (google as Dictionary).get("email") != null else "")
+		_link.text = Loc.t("settings.googleLinked", {"email": email}) if email != "" else Loc.t("settings.googleLinkedNoEmail")
+		_link.disabled = true
+	elif _google_available:
+		_link.text = Loc.t("settings.linkGoogle")
+		_link.disabled = false
+	else:
+		_link.text = "%s · %s" % [Loc.t("settings.linkGoogle"), Loc.t("settings.later")]
+		_link.disabled = true
 
 func link_button() -> Button:
 	return _link

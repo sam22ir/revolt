@@ -53,6 +53,7 @@ var background := ""
 ## Who the player is, as the server last said ({id, handle, nameChosen, nameChangeAt, background, google}); {} until then.
 var account: Dictionary = {}
 var _rename_pending := false
+var _link_pending := false
 ## False after a state, intent or reports request failed (no answer, 429 or a server error); true again at the next answer, or at
 ## any well-formed socket frame. A 401 is `auth_lost`, not offline. The same rule as the Phaser store's status.
 var online := true
@@ -665,6 +666,27 @@ func rename(name: String) -> Dictionary:
 			refresh_alliance()
 		return {"ok": ok, "reason": String(data.get("reason", "")), "nameChangeAt": int(data.get("nameChangeAt", 0)) if WireCheck.is_num(data.get("nameChangeAt")) else 0}
 	return {"ok": false, "reason": "unreachable" if int(result["status"]) == 0 else "error", "nameChangeAt": 0}
+
+## Links this device to the Google account behind `id_token` (POST /v1/auth/google). {"ok": true, "switched": bool}: switched
+## means that Google account already had a base, so this device now plays that one (the token changed and the caller should
+## reload everything). Else {"ok": false, "reason"}: "invalid" (the server refused the token), "unreachable" or "error".
+func link_google(id_token: String) -> Dictionary:
+	if _link_pending:
+		return {"ok": false, "reason": "busy"}
+	_link_pending = true
+	var result: Dictionary = await api.post_json("/v1/auth/google", {"idToken": id_token})
+	_link_pending = false
+	var data: Variant = result["data"]
+	if not result["ok"] or not data is Dictionary:
+		var status := int(result["status"])
+		return {"ok": false, "reason": "unreachable" if status == 0 else ("invalid" if status == 401 or status == 400 else "error")}
+	var reply: Dictionary = data
+	var switched := bool(reply.get("switched", false))
+	if switched and reply.get("token") is String:
+		api.save_token(String(reply["token"]))
+	else:
+		apply(reply)
+	return {"ok": true, "switched": switched}
 
 func _trim_chat() -> void:
 	if chat.size() > MAX_CHAT:
