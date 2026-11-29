@@ -59,11 +59,14 @@ func _draw() -> void:
 	var at := _slide if not is_layout_rtl() else 1.0 - _slide
 	var font: Font = load(UiKit.BOLD)
 	var font_size := HudTheme.font(UiKit.SMALL)
-	# The word sits on the half the knob leaves free.
+	# The word sits on the half the knob leaves free; a longer word (French "Désactivé") shrinks to fit that half.
 	var free_left := at > 0.5
 	var room := track.size.x - knob - pad * 3.0
 	var x := pad * 1.5 if free_left else pad * 1.5 + knob
 	var width := font.get_string_size(_word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	if width > room:
+		font_size = floori(font_size * room / width)
+		width = font.get_string_size(_word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var base := Vector2(x + (room - width) * 0.5, track.get_center().y + font.get_ascent(font_size) * 0.36)
 	draw_string_outline(font, base, _word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, roundi(HudTheme.px(2.4)), HudTheme.BUTTON_INK)
 	draw_string(font, base, _word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, HudTheme.BUTTON_TEXT if _on else HudTheme.TEXT_SECOND)

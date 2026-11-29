@@ -269,7 +269,21 @@ func _tab_button(id: String, group: ButtonGroup) -> Button:
 	button.add_child(face)
 	_tab_buttons[id] = button
 	_tab_labels[id] = label
+	label.resized.connect(_fit_tab_label.bind(label))
 	return button
+
+## Makes a tab's word smaller until it fits the tab (French "Ralliements" is wider than a fifth of a phone's width), so it is never cut.
+func _fit_tab_label(label: Label) -> void:
+	if label.size.x <= 0.0:
+		return
+	var font := label.get_theme_font("font")
+	var px := HudTheme.font(UiKit.SMALL)
+	var least := px * 0.7
+	while px > least and font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(px)).x > label.size.x:
+		px -= 1.0
+	var size_px := roundi(px)
+	if label.get_theme_font_size("font_size") != size_px:
+		label.add_theme_font_size_override("font_size", size_px)
 
 func _build_help() -> void:
 	var box := _scroll_list(_help_scroll)
@@ -481,11 +495,9 @@ func _retranslate() -> void:
 	_name_label.text = Loc.t("alliance.nameLabel")
 	_tag_label.text = Loc.t("alliance.tagLabel")
 	_create_button.text = Loc.t("alliance.create")
-	_tab_labels["members"].text = Loc.t("alliance.tab.members")
-	_tab_labels["chat"].text = Loc.t("alliance.tab.chat")
-	_tab_labels["help"].text = Loc.t("alliance.tab.help")
-	_tab_labels["rallies"].text = Loc.t("alliance.tab.rallies")
-	_tab_labels["buildings"].text = Loc.t("alliance.tab.buildings")
+	for id: String in TAB_ICONS:
+		_tab_labels[id].text = Loc.t("alliance.tab." + id)
+		_fit_tab_label(_tab_labels[id])
 	_rallies_key = ""
 	_help_key = ""
 	UiKit.set_warning(_status, Loc.t("chat.reconnecting"))

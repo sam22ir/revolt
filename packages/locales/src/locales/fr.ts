@@ -401,7 +401,7 @@ export const fr: LocaleShape = {
       levelLine: "Niveau {{level}} · {{points}} points de don",
       nextLevel: "encore {{points}} points pour le niveau {{level}}",
       topLevel: "Niveau maximum atteint",
-      slotsLine: "Bâtiments : {{used}} sur {{total}} emplacements",
+      slotsLine: "Emplacements de bâtiment : {{used}} sur {{total}}",
       pickOnMap: "Choisir sur la carte",
       pickHint: "Touchez une case en surbrillance pour {{name}}.",
       pickCancel: "Retour",
