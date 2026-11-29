@@ -4,7 +4,7 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,11 +29,9 @@ class RevoltGoogleSignIn(godot: Godot) : GodotPlugin(godot) {
 
     @UsedByGodot
     fun signIn(serverClientId: String) {
-        val activity = activity ?: return emitSignal("signInFailure", "no_activity")
-        val option = GetGoogleIdOption.Builder()
-            .setServerClientId(serverClientId)
-            .setFilterByAuthorizedAccounts(false)
-            .build()
+        val activity = activity ?: return emitSignal("signInFailure", "no_activity|")
+        // The explicit "Sign in with Google" flow: always shows the account chooser, even for a first sign-in.
+        val option = GetSignInWithGoogleOption.Builder(serverClientId).build()
         val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
         CoroutineScope(Dispatchers.Main).launch {
             try {
@@ -43,9 +41,10 @@ class RevoltGoogleSignIn(godot: Godot) : GodotPlugin(godot) {
             } catch (e: GetCredentialCancellationException) {
                 emitSignal("signInFailure", "cancelled")
             } catch (e: GetCredentialException) {
-                emitSignal("signInFailure", e.type)
-            } catch (e: Exception) {
-                emitSignal("signInFailure", "error")
+                // "<type>|<message>": the type names the cause (no credential, interrupted, ...), the message is Google's text.
+                emitSignal("signInFailure", "${e.type.substringAfterLast('.')}|${e.message ?: ""}")
+            } catch (e: Throwable) {
+                emitSignal("signInFailure", "${e.javaClass.simpleName}|${e.message ?: ""}")
             }
         }
     }
