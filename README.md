@@ -1,1 +1,1 @@
-Debug APK built from main (fa7fb20: era work, alliance buildings and the final alliance polish) on 2026-11-29 for phone testing. Not a release. Signed with a throwaway debug key: uninstall any other build first (adb uninstall com.revolt.game).
+Debug APK built from main (76c44dc: era work, alliance buildings and polish, saved language) on 2026-11-29 for phone testing. Not a release. Signed with a throwaway debug key: uninstall any other build first (adb uninstall com.revolt.game).
