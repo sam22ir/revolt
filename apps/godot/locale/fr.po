@@ -2155,6 +2155,9 @@ msgstr "Suivant"
 msgid "era.jump.begin"
 msgstr "Commençons"
 
+msgid "era.jump.hall"
+msgstr "Voir le Panthéon des héros"
+
 msgid "era.jump.page"
 msgstr "{n} sur {total}"
 

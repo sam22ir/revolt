@@ -932,6 +932,7 @@ func _build_hud() -> void:
 	_hud_root.add_child(_era_notice)
 	_era_jump.theme = theme
 	_hud_root.add_child(_era_jump)
+	_era_jump.hall_requested.connect(_show_screen.bind("hall"))
 	_top.resource_pressed.connect(_open_resource_sheet)
 	_resource_sheet.building_requested.connect(_go_to_building)
 	_reward_popup.theme = theme
