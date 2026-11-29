@@ -113,6 +113,7 @@ export const isBaseState = (v: unknown): v is BaseState => {
   return (
     isHeroRoster(v.heroes) &&
     isStory(v.story) &&
+    (v.eraJump === undefined || (isRecord(v.eraJump) && isFiniteNumber(v.eraJump.at) && isFiniteNumber(v.eraJump.veterans) && typeof v.eraJump.catchUp === "boolean")) &&
     isQueue(v.queue) &&
     isTroops(v.troops) &&
     isTroops(v.wounded) &&

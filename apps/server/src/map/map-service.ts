@@ -25,7 +25,10 @@ import {
   harvestTiming,
   maxHarvestMs,
   zonesOf,
+  combineModifiers,
+  NO_BATTLE_MODIFIER,
   heroBattleModifier,
+  veteranModifier,
   loadoutIds,
   HQ_MOVE_COOLDOWN_MS,
   isGatherOption,
@@ -941,7 +944,8 @@ export class MapService {
   private async arrive(row: MarchRow): Promise<MapEvent[]> {
     const troops = parseTroops(row.troops);
     const npc = this.rows<NpcRow>("SELECT id, level, x, y, region_id FROM npcs WHERE id = ? AND respawn_at IS NULL", row.npc_id)[0];
-    const modifier = heroBattleModifier(parseMarchHeroes(row.heroes));
+    const owner = await loadBase(this.deps.db, row.account_id);
+    const modifier = combineModifiers(heroBattleModifier(parseMarchHeroes(row.heroes)), owner === null ? NO_BATTLE_MODIFIER : veteranModifier(owner.state, troops.infantry));
     const { outcome, battle } = npc === undefined ? { outcome: targetGone(troops), battle: null } : fightNpc(troops, npc.level, row.seed, modifier);
     const report = this.reportFor(row, troops, outcome, battle, row.seed);
     const delivered = await this.deliverOutcome(row.account_id, row.id, outcome, report, row.arrive_at);

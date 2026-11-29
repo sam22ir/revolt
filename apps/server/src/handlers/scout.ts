@@ -1,4 +1,4 @@
-import { advance, lessonBonus, battleOdds, checkLoadout, forecastFor, heroBattleModifier, parseHeroLoadout, parseTroops, snapshotHeroes, type ScoutView } from "@revolt/rules";
+import { advance, combineModifiers, lessonBonus, battleOdds, checkLoadout, forecastFor, heroBattleModifier, parseHeroLoadout, parseTroops, snapshotHeroes, veteranModifier, type ScoutView } from "@revolt/rules";
 import { loadBase } from "../db/bases.ts";
 import { loadWorld } from "../db/liberations.ts";
 import { HttpError, json, readJson } from "../http.ts";
@@ -23,7 +23,7 @@ export const postScout = async (ctx: Ctx): Promise<Response> => {
     const reason = checkLoadout(state, loadout);
     if (reason !== null) return json({ ok: false, reason, now: ctx.now });
   }
-  const modifier = heroBattleModifier(loadout === null ? undefined : snapshotHeroes(state.heroes, loadout));
+  const modifier = combineModifiers(heroBattleModifier(loadout === null ? undefined : snapshotHeroes(state.heroes, loadout)), veteranModifier(state, troops.infantry));
   const odds = battleOdds(troops, b.level, modifier);
   const body: ScoutView = { forecast: odds === null ? null : forecastFor(odds, state.levels.watchtower + lessonBonus(state, "forecast_levels")), watchtower: state.levels.watchtower, now: ctx.now };
   return json(body);

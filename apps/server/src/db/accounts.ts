@@ -103,3 +103,9 @@ export const renameAccount = async (
     throw e;
   }
 };
+
+/** When the account was created (epoch ms), or null for an unknown account. */
+export const accountCreatedAt = async (db: Db, accountId: string): Promise<number | null> => {
+  const r = await db.prepare("SELECT created_at FROM accounts WHERE id = ?").bind(accountId).first<{ created_at: number }>();
+  return r === null ? null : r.created_at;
+};
