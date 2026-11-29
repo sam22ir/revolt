@@ -3,7 +3,7 @@ name: Android debug APK
 # Manual: builds the Google sign-in plugin (.aar) and the debug APK with Gradle, then publishes the APK as an artifact
 # (and to the `debug-apk` branch when `publish` is on). Signed with the keystore in the repository secret
 # ANDROID_DEBUG_KEYSTORE_B64 (base64 of a debug keystore, alias androiddebugkey, password android) so the SHA-1 stays the
-# same between builds; without the secret a throwaway key is generated and the SHA-1 changes every run.
+# same between builds; without it the committed debug-only keystore apps/godot/android-debug.keystore is used (also a stable SHA-1).
 on:
   workflow_dispatch:
     inputs:
@@ -65,9 +65,8 @@ jobs:
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > "$HOME/ks/debug.keystore"
           else
-            echo "::warning::No ANDROID_DEBUG_KEYSTORE_B64 secret: using a throwaway key, so the signing SHA-1 changes every run."
-            keytool -genkeypair -keystore "$HOME/ks/debug.keystore" -storepass android -keypass android -alias androiddebugkey \
-              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Godot, OU=Godot Engine, O=Stichting Godot, C=NL"
+            # The committed debug-only key (password "android"): same SHA-1 on every build. Never use it for a release.
+            cp apps/godot/android-debug.keystore "$HOME/ks/debug.keystore"
           fi
           keytool -list -v -keystore "$HOME/ks/debug.keystore" -storepass android | grep -E "SHA1"
           mkdir -p "$HOME/.config/godot"
