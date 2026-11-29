@@ -21,12 +21,12 @@
  },
  "base_modern": {
   "centre": [
-   264,
-   370
+   352,
+   253
   ],
   "size": [
-   529,
-   509
+   705,
+   456
   ]
  },
  "convoy": {
@@ -41,12 +41,12 @@
  },
  "convoy_modern": {
   "centre": [
-   126,
-   139
+   246,
+   145
   ],
   "size": [
-   290,
-   211
+   493,
+   288
   ]
  },
  "farmland_1": {
@@ -91,12 +91,12 @@
  },
  "fortified_line_modern": {
   "centre": [
-   211,
-   111
+   343,
+   197
   ],
   "size": [
-   409,
-   209
+   687,
+   393
   ]
  },
  "frontier_tower": {
@@ -121,12 +121,12 @@
  },
  "outpost_modern": {
   "centre": [
-   160,
-   231
+   281,
+   239
   ],
   "size": [
-   332,
-   308
+   554,
+   396
   ]
  },
  "patrol": {
@@ -141,12 +141,12 @@
  },
  "patrol_modern": {
   "centre": [
-   147,
-   213
+   246,
+   142
   ],
   "size": [
-   310,
-   294
+   493,
+   285
   ]
  },
  "quarry_1": {
@@ -227,6 +227,136 @@
   "size": [
    435,
    273
+  ]
+ },
+ "alliance_hq_modern": {
+  "centre": [
+   246,
+   151
+  ],
+  "size": [
+   493,
+   294
+  ]
+ },
+ "frontier_tower_modern": {
+  "centre": [
+   154,
+   182
+  ],
+  "size": [
+   309,
+   273
+  ]
+ },
+ "village_healers_modern": {
+  "centre": [
+   246,
+   142
+  ],
+  "size": [
+   493,
+   285
+  ]
+ },
+ "village_messengers_modern": {
+  "centre": [
+   249,
+   149
+  ],
+  "size": [
+   496,
+   292
+  ]
+ },
+ "village_shepherds_modern": {
+  "centre": [
+   246,
+   142
+  ],
+  "size": [
+   493,
+   285
+  ]
+ },
+ "village_smiths_modern": {
+  "centre": [
+   246,
+   157
+  ],
+  "size": [
+   493,
+   300
+  ]
+ },
+ "village_weavers_modern": {
+  "centre": [
+   246,
+   142
+  ],
+  "size": [
+   493,
+   285
+  ]
+ },
+ "farmland_1_modern": {
+  "centre": [
+   202,
+   155
+  ],
+  "size": [
+   405,
+   273
+  ]
+ },
+ "farmland_2_modern": {
+  "centre": [
+   210,
+   160
+  ],
+  "size": [
+   421,
+   282
+  ]
+ },
+ "farmland_3_modern": {
+  "centre": [
+   226,
+   171
+  ],
+  "size": [
+   453,
+   303
+  ]
+ },
+ "quarry_1_modern": {
+  "centre": [
+   202,
+   117
+  ],
+  "size": [
+   405,
+   235
+  ]
+ },
+ "quarry_2_modern": {
+  "centre": [
+   210,
+   121
+  ],
+  "size": [
+   421,
+   243
+  ]
+ },
+ "quarry_3_modern": {
+  "centre": [
+   236,
+   131
+  ],
+  "size": [
+   463,
+   263
   ]
  }
 }

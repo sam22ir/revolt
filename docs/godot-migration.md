@@ -182,3 +182,6 @@ The user's sheets have no farm, so the farm is our own Blender render in the tow
 
 ### Modern town traffic
 Tanks and trucks drive the town's roads and out of the gate (`apps/godot/scripts/base/modern_traffic.gd`), as many as the player owns (a flatbed is always there). The pictures are cut from the era style boards (`tools/town/cut_vehicles.py`) and only face down the screen, so each route goes down and a vehicle fades in and out at its ends. Still to do: walking troops and drilling on the parade ground, which need modern infantry sprites.
+
+### Modern world-map pieces
+In the modern era the map's bases, Ash Legion posts, patrols, convoys, villages, farmland, quarries, alliance HQs and the frontier tower are painted pieces composed from the user's town sprites (`apps/godot/tools/town/map_pieces.py`, run after `key_and_slice.py`; writes `art/map/*_modern.webp` and their `data/map-art.json` entries). Enemy pieces are the same sprites with blue turned to ash red. `MapArt.era_piece` picks the `_modern` picture; the colonial map is unchanged. Checked with `tools/map_pieces_shot.gd` (shots in the project's `world-map-modern/` folder). Still placeholders: patrol and convoy use the small vehicle cut-outs, villages reuse house/workshop sprites, and the quarry is rocks plus the oil pump.
