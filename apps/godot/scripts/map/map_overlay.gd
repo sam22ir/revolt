@@ -30,6 +30,11 @@ const SPOT_EDGE := Color(1.0, 0.92, 0.5, 0.9)
 const BUILDING_DONE := Color("e0b43c")
 const BUILDING_PENDING := Color("d9cfb0")
 const BUILDING_INACTIVE := Color("7a7770")
+## The ground of a site: sand while it is built (with scaffold lines), gold when finished, grey when cut off.
+const BUILDING_SITE_FILL := Color(0.86, 0.72, 0.46, 0.5)
+const BUILDING_DONE_FILL := Color(0.88, 0.7, 0.24, 0.45)
+const BUILDING_INACTIVE_FILL := Color(0.48, 0.47, 0.44, 0.45)
+const GHOST_HAMMER_ALPHA := 0.6
 const SELECTION_COLOR := Color(1.0, 0.97, 0.78)
 const TEXT_SUPERSAMPLE := 4
 const BADGE_FONT := 16
@@ -54,6 +59,9 @@ var selected := Vector2i(-1, -1)
 var zone_tiles: Array[Vector2i] = []
 var zone_buildings: Array = []
 var spot_tiles: Array[Vector2i] = []
+## The ghost of an alliance building being placed: its tile (AllianceGhostModel.NO_TILE for none) and whether the spot is valid.
+var ghost_tile := AllianceGhostModel.NO_TILE
+var ghost_ok := true
 var _name_re := RegEx.create_from_string(NAME_PATTERN)
 var _tag_re := RegEx.create_from_string(TAG_PATTERN)
 
@@ -91,6 +99,7 @@ func _draw() -> void:
 	for b: Variant in zone_buildings:
 		if b is Dictionary:
 			_draw_alliance_building(b)
+	_draw_ghost()
 	_draw_selection(snap)
 
 func _draw_base(b: Dictionary) -> void:
@@ -246,23 +255,57 @@ func _draw_hq(h: Dictionary) -> void:
 	if _tag_re.search(tag) != null:
 		_draw_text(tag, c + Vector2(0, -r - 22), 16, Color("fff8e6"))
 
-## An alliance building: a ring whose colour says its state (gold when finished, pale while built, grey when cut off from the HQ), with a
-## hammer over it while it is being built. Its name is in the building sheet (no canvas text).
+## An alliance building's site: its tile on the ground, sand while it is being built (scaffold lines and a hammer over it), gold when finished
+## and grey when cut off from the HQ. Its name and progress are in the tap sheet (no canvas text).
 func _draw_alliance_building(b: Dictionary) -> void:
-	var c := Iso.tile_center(int(b["x"]), int(b["y"]))
 	var state := AllianceBuildingsModel.marker_state(b)
-	var colour := BUILDING_PENDING
+	var corners := Iso.footprint(int(b["x"]), int(b["y"]), 1, 1)
+	var fill := BUILDING_SITE_FILL
+	var edge := BUILDING_PENDING
 	if state == AllianceBuildingsModel.MARKER_DONE:
-		colour = BUILDING_DONE
+		fill = BUILDING_DONE_FILL
+		edge = BUILDING_DONE
 	elif state == AllianceBuildingsModel.MARKER_INACTIVE:
-		colour = BUILDING_INACTIVE
-	var r := 0.42 * Iso.TILE_H
-	draw_circle(c, r, BADGE_FILL)
-	draw_arc(c, r, 0.0, TAU, 24, colour, 3.0)
+		fill = BUILDING_INACTIVE_FILL
+		edge = BUILDING_INACTIVE
+	draw_colored_polygon(corners, fill)
+	_outline(corners, edge, 3.0)
 	if state == AllianceBuildingsModel.MARKER_BUILDING:
-		var hammer := HudIcon.load_texture("hammer")
-		if hammer != null:
-			draw_texture_rect(hammer, Rect2(c - Vector2.ONE * r * 0.9, Vector2.ONE * r * 1.8), false)
+		# Scaffold lines across the site, and the hammer over its centre.
+		draw_line(corners[0], corners[2], edge, 2.0)
+		draw_line(corners[1], corners[3], edge, 2.0)
+		_draw_hammer(Iso.tile_center(int(b["x"]), int(b["y"])), 1.0)
+
+## The hammer over a building site at `c`, drawn at `alpha` (the ghost is see-through).
+func _draw_hammer(c: Vector2, alpha: float) -> void:
+	var hammer := HudIcon.load_texture("hammer")
+	if hammer == null:
+		return
+	var r := 0.42 * Iso.TILE_H
+	draw_texture_rect(hammer, Rect2(c - Vector2.ONE * r * 0.9, Vector2.ONE * r * 1.8), false, Color(1, 1, 1, alpha))
+
+func _outline(corners: PackedVector2Array, colour: Color, width: float) -> void:
+	var closed := corners.duplicate()
+	closed.append(corners[0])
+	draw_polyline(closed, colour, width)
+
+## The ghost of the building being placed: its tile tinted green when the spot is valid, red when it is refused, with the hammer.
+func _draw_ghost() -> void:
+	if ghost_tile == AllianceGhostModel.NO_TILE:
+		return
+	var corners := Iso.footprint(ghost_tile.x, ghost_tile.y, 1, 1)
+	var tint := AllianceGhostModel.tint(ghost_ok)
+	draw_colored_polygon(corners, tint)
+	_outline(corners, Color(tint.r, tint.g, tint.b, 0.95), 3.0)
+	_draw_hammer(Iso.tile_center(ghost_tile.x, ghost_tile.y), GHOST_HAMMER_ALPHA)
+
+## Sets the ghost of the building being placed (NO_TILE clears it).
+func set_ghost(tile: Vector2i, ok: bool) -> void:
+	if tile == ghost_tile and ok == ghost_ok:
+		return
+	ghost_tile = tile
+	ghost_ok = ok
+	queue_redraw()
 
 ## Sets the viewer's alliance territory and buildings (from GET /v1/alliance). Empty lists clear them.
 func set_zone(tiles: Array[Vector2i], buildings: Array) -> void:

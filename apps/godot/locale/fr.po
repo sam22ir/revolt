@@ -1351,6 +1351,36 @@ msgstr "Donner"
 msgid "alliance.buildings.donationDone"
 msgstr "Les dons sont complets."
 
+msgid "alliance.buildings.ghostHint"
+msgstr "Touchez une case pour déplacer le fantôme. Le vert est un emplacement valide."
+
+msgid "alliance.buildings.buildHere"
+msgstr "Construire ici"
+
+msgid "alliance.buildings.cancelGhost"
+msgstr "Annuler"
+
+msgid "alliance.buildings.spotOk"
+msgstr "Emplacement valide."
+
+msgid "alliance.buildings.spotReason.off_map"
+msgstr "Hors de la carte."
+
+msgid "alliance.buildings.spotReason.tile_taken"
+msgstr "Cette case est prise."
+
+msgid "alliance.buildings.spotReason.not_connected"
+msgstr "L'emplacement doit toucher le territoire de l'alliance."
+
+msgid "alliance.buildings.sendLock.donate_first"
+msgstr "Donnez d'abord le don complet."
+
+msgid "alliance.buildings.sendLock.nothing"
+msgstr "Plus d'ouvriers ne sont nécessaires."
+
+msgid "alliance.buildings.sendLock.done"
+msgstr "Ce bâtiment est terminé."
+
 msgid "alliance.buildings.sendWorkers"
 msgstr "Envoyer des ouvriers"
 

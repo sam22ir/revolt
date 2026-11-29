@@ -4,7 +4,7 @@ extends ScrollContainer
 ## donation and worker progress. Its buttons ask the screen for a sheet (AllianceBuildingSheet); it draws what the session holds
 ## and never decides (the server checks every start, donation and send).
 
-## A button was pressed: kind "build" (building is the id to start), "donate" or "workers" (building is the building's id).
+## A button was pressed: kind "build" (building is the id to start, placed on the map), "donate" or "workers" (building is the building's id).
 signal action_requested(kind: String, building: String)
 
 const MUTED := HudTheme.TEXT_SECOND
@@ -115,10 +115,15 @@ func _building_row(b: Dictionary) -> ListRow:
 		var donate := _row_button(Loc.t("alliance.buildings.donate"))
 		donate.pressed.connect(func() -> void: action_requested.emit("donate", id))
 		row.extra.add_child(donate)
-	if AllianceBuildingsModel.can_send_workers(b):
+	# Send workers is always there while the build stands; until the donation is complete (or when none is wanted) it is off, with the reason.
+	if String(b.get("status", "")) == AllianceBuildingsModel.STATUS_BUILDING:
+		var lock := AllianceBuildingsModel.send_lock(b)
 		var send := _row_button(Loc.t("alliance.buildings.sendWorkers"))
+		send.disabled = lock != AllianceBuildingsModel.LOCK_NONE
 		send.pressed.connect(func() -> void: action_requested.emit("workers", id))
 		row.extra.add_child(send)
+		if lock != AllianceBuildingsModel.LOCK_NONE:
+			row.extra.add_child(UiKit.label(Loc.t("alliance.buildings.sendLock." + lock), UiKit.SMALL, MUTED, false, true))
 	return row
 
 ## A bar filled to `fraction` (0 to 1) of its width.

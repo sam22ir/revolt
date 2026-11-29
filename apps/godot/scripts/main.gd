@@ -61,12 +61,16 @@ var _resource_sheet := ResourceSheet.new()
 var _missions_fetched_ms := -100000
 const MISSIONS_REFETCH_MS := 20000
 var _tile_panel := TilePanel.new()
-## The strip shown while the leader picks an alliance building's tile on the map, and the building being picked ("" for none).
+## The panel shown while the leader places an alliance building's ghost on the map, and the building being placed ("" for none).
 var _spot_bar := SpotPickBar.new()
 var _spot_building := ""
-## The screen to return to after a spot pick, and the tiles the building may take (lit on the map).
+## The screen to return to after a placement, the tiles the building may take (lit on the map), the territory and blocked tiles it is
+## checked against, and the ghost's tile (AllianceGhostModel.NO_TILE for none).
 var _spot_home := ""
 var _spot_valid: Array[Vector2i] = []
+var _spot_territory := {}
+var _spot_blocked := {}
+var _ghost_tile := AllianceGhostModel.NO_TILE
 ## The leader's question before an HQ move that would lose alliance buildings, and the tile it is about (-1, -1 for none).
 var _hq_warning := KitDialog.new()
 var _hq_move_tile := Vector2i(-1, -1)
@@ -322,52 +326,76 @@ func _on_alliance_id_changed(id: String) -> void:
 func _on_map_tapped(screen: Vector2) -> void:
 	if _screen != "map" or not _loaded or _map.snapshot.is_empty():
 		return
+	var tile := MapPicker.pick(_map.snapshot, _map.size, _camera.world_at(screen))
 	if _spot_building != "":
-		_on_spot_tapped(screen)
+		if tile != AllianceGhostModel.NO_TILE:
+			_move_ghost(tile)
 		return
-	_select_tile(MapPicker.pick(_map.snapshot, _map.size, _camera.world_at(screen)))
+	var site := _alliance_building_at(tile)
+	if site != "":
+		_show_screen("alliance")
+		_alliance_screen.open_building(site)
+		return
+	_select_tile(tile)
 
-## The leader picks an alliance building's tile on the map: the alliance page steps aside, the tiles it may take light up, and the
-## next tap on one of them returns to the build sheet with that spot.
+## The id of the viewer's own alliance building on `tile`, or "" when there is none.
+func _alliance_building_at(tile: Vector2i) -> String:
+	var a: Variant = _session.alliance if _session != null else null
+	if not a is Dictionary or not a.get("buildings") is Array:
+		return ""
+	for b: Variant in a["buildings"]:
+		if b is Dictionary and int(b.get("x", -1)) == tile.x and int(b.get("y", -1)) == tile.y:
+			return String(b.get("building", ""))
+	return ""
+
+## The leader places an alliance building on the map: the alliance page steps aside, the tiles it may take light up, and the ghost of the
+## building stands on the valid tile nearest the HQ. Taps move the ghost; "Build here" starts it (SpotPickBar).
 func _start_spot_pick(building: String) -> void:
 	if _session == null or not _session.alliance is Dictionary or not _loaded:
 		return
+	var a: Dictionary = _session.alliance
 	_spot_building = building
 	_spot_home = _home
-	_spot_valid = _spot_tiles()
+	_spot_territory = AllianceSpotModel.tile_set(AllianceBuildingsModel.territory_tiles(a.get("territory")))
+	var builds: Array = a["buildings"] if a.get("buildings") is Array else []
+	_spot_blocked = AllianceSpotModel.blocked_set(_map.snapshot, builds)
+	_spot_valid = AllianceSpotModel.valid_tiles(_map.size, _spot_territory, _spot_blocked)
+	var hq: Variant = a.get("hq")
+	var hq_tile := Vector2i(int(hq["x"]), int(hq["y"])) if hq is Dictionary else Vector2i(0, 0)
 	_select_tile(Vector2i(-1, -1))
 	_show_screen("map")
 	_map.set_spot_tiles(_spot_valid)
 	_spot_bar.show_for(Loc.t("alliance.buildingDef.%s.name" % building))
+	_move_ghost(AllianceGhostModel.default_tile(hq_tile, _spot_valid))
 
-## The tiles the alliance building may take now: its territory and the tiles around it, minus what the map holds (AllianceSpotModel).
-func _spot_tiles() -> Array[Vector2i]:
-	var a: Variant = _session.alliance
-	if not a is Dictionary or _map.snapshot.is_empty():
-		return []
-	var builds: Array = a["buildings"] if a.get("buildings") is Array else []
-	var blocked := AllianceSpotModel.blocked_set(_map.snapshot, builds)
-	var territory := AllianceSpotModel.tile_set(AllianceBuildingsModel.territory_tiles(a.get("territory")))
-	return AllianceSpotModel.valid_tiles(_map.size, territory, blocked)
+## Puts the ghost on `tile` (any tile on the map): the map tints it green or red, and the bar says whether Build here may be pressed.
+func _move_ghost(tile: Vector2i) -> void:
+	_ghost_tile = tile
+	var reason := AllianceGhostModel.reason(tile, _map.size, _spot_territory, _spot_blocked)
+	_map.set_ghost(tile, reason == AllianceSpotModel.REASON_OK)
+	_spot_bar.set_spot(tile, reason)
 
-func _on_spot_tapped(screen: Vector2) -> void:
-	var tile := MapPicker.pick(_map.snapshot, _map.size, _camera.world_at(screen))
-	if _spot_valid.has(tile):
-		_end_spot_pick(tile)
-	else:
-		_spot_bar.show_note("alliance.buildings.pickBad")
-
-## Ends a spot pick: the map clears its lights and the alliance page comes back with the build sheet on `tile` (or the HQ's tile).
-func _end_spot_pick(tile: Vector2i) -> void:
+## "Build here": starts the building at the ghost's tile. A refusal's reason shows on the bar; a success ends the placement.
+func _on_build_requested(tile: Vector2i) -> void:
 	var building := _spot_building
+	var verdict: Dictionary = await _session.start_build(building, tile.x, tile.y)
+	if verdict["ok"]:
+		_end_spot_pick()
+	elif verdict["reason"] != "":
+		_spot_bar.show_note("reason." + String(verdict["reason"]))
+
+## Ends a placement (built or cancelled): the map clears its ghost and lights, and the alliance page comes back on the Buildings tab.
+func _end_spot_pick() -> void:
 	var none: Array[Vector2i] = []
 	_spot_building = ""
 	_spot_valid = none
+	_ghost_tile = AllianceGhostModel.NO_TILE
 	_map.set_spot_tiles(none)
+	_map.set_ghost(AllianceGhostModel.NO_TILE, true)
 	_spot_bar.hide_bar()
 	_show_screen("alliance")
 	_home = _spot_home
-	_alliance_screen.resume_spot(building, tile)
+	_alliance_screen.show_buildings()
 
 ## Selects a tile (the outline on the map and the sheet), or clears the selection with (-1, -1).
 func _select_tile(tile: Vector2i) -> void:
@@ -778,7 +806,8 @@ func _build_hud() -> void:
 	_spot_bar.offset_left = 16
 	_spot_bar.offset_right = -16
 	_spot_bar.offset_bottom = -NAV_HEIGHT - HudTheme.px(NavTab.RISE) - 4.0
-	_spot_bar.cancelled.connect(func() -> void: _end_spot_pick(Vector2i(-1, -1)))
+	_spot_bar.build_requested.connect(_on_build_requested)
+	_spot_bar.cancelled.connect(_end_spot_pick)
 	_hud_root.add_child(_spot_bar)
 	_hud_root.add_child(_march_sheet)
 	# The player's marches float under the top box on the map only, so the base is never refitted when one starts or ends.
