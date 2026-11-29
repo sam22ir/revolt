@@ -350,6 +350,16 @@ export const en = {
     heroes: "Heroes",
     heroEntry: "{{name}}, level {{level}}",
   },
+  raid: {
+    banner: "Ash Legion raid in {{time}}: {{force}}",
+    reportTitle: "Ash Legion raid",
+    legion: "Ash Legion",
+    garrison: "Your garrison",
+    supplies: "Supplies captured",
+    noSupplies: "The raid was not beaten off, so no supplies were captured.",
+    stolen: "Taken by the raid",
+    nothingStolen: "Nothing was taken.",
+  },
   alliance: {
     title: "Alliance",
     loading: "Loading…",

@@ -27,9 +27,12 @@ static func row(report: Dictionary) -> Dictionary:
 		"target_kind": _kind(target),
 		"level": int(target["level"]),
 		"at": int(report["at"]),
+		"raid": report.get("raid") is Dictionary,
 	}
 
 ## One report's sections. `gone` (the result is target_gone) leaves out the tables, heroes, loot and rounds, as the panel does.
+## A raid report (`raid` true) is the player's own base attacked: `mine` is the garrison, `theirs` the Ash Legion, `loot` the supplies
+## captured from a beaten raid and `stolen` what a successful raid took.
 ## `mine` lists the troops sent (sent, survivors, wounded, lost); `theirs` the defenders (defenders, defeated); only troops with a
 ## non-zero count appear. `heroes` is empty unless the march had heroes. `loot` lists only the resources above zero.
 static func detail(report: Dictionary) -> Dictionary:
@@ -43,6 +46,8 @@ static func detail(report: Dictionary) -> Dictionary:
 		"x": int(target["x"]),
 		"y": int(target["y"]),
 		"gone": String(report["result"]) == "target_gone",
+		"raid": report.get("raid") is Dictionary,
+		"stolen": [],
 		"rounds": int(report["rounds"]),
 		"mine": [],
 		"theirs": [],
@@ -68,6 +73,11 @@ static func detail(report: Dictionary) -> Dictionary:
 				"defenders": int(defenders[id]),
 				"defeated": int(report["defendersKilled"].get(id, 0)),
 			})
+	if out["raid"]:
+		var stolen: Dictionary = report["raid"].get("stolen", {})
+		for id: String in Balance.data()["resourceIds"]:
+			if int(stolen.get(id, 0)) > 0:
+				out["stolen"].append({"id": id, "amount": int(stolen[id])})
 	var heroes: Variant = report.get("heroes")
 	if heroes is Array:
 		for h: Variant in heroes:

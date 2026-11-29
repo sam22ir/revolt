@@ -1135,6 +1135,30 @@ msgstr "الأبطال"
 msgid "report.heroEntry"
 msgstr "{name}، المستوى {level}"
 
+msgid "raid.banner"
+msgstr "غارة فيلق الرماد بعد {time}: {force}"
+
+msgid "raid.reportTitle"
+msgstr "غارة فيلق الرماد"
+
+msgid "raid.legion"
+msgstr "فيلق الرماد"
+
+msgid "raid.garrison"
+msgstr "حاميتك"
+
+msgid "raid.supplies"
+msgstr "المؤن المغنومة"
+
+msgid "raid.noSupplies"
+msgstr "لم تُصدّ الغارة، فلم تُغنم أي مؤن."
+
+msgid "raid.stolen"
+msgstr "ما أخذته الغارة"
+
+msgid "raid.nothingStolen"
+msgstr "لم يؤخذ شيء."
+
 msgid "alliance.title"
 msgstr "التحالف"
 

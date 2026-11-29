@@ -163,6 +163,11 @@ export interface BattleReport {
   readonly seed: number | null;
   /** The heroes that took part, lead first. Present only when the march had heroes. */
   readonly heroes?: readonly HeroId[];
+  /**
+   * Set on an Ash Legion raid on the player's own base. Then `result` is the defender's (victory: raid beaten off), `sent` the troops
+   * that were home, `defenders` the Legion force, `loot` the supplies taken from the beaten raid, and `stolen` what the Legion took.
+   */
+  readonly raid?: { readonly stolen: Resources };
 }
 
 /** Server → client messages on the map WebSocket. */

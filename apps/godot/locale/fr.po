@@ -1135,6 +1135,30 @@ msgstr "Héros"
 msgid "report.heroEntry"
 msgstr "{name}, niveau {level}"
 
+msgid "raid.banner"
+msgstr "Raid de la Légion de Cendre dans {time} : {force}"
+
+msgid "raid.reportTitle"
+msgstr "Raid de la Légion de Cendre"
+
+msgid "raid.legion"
+msgstr "Légion de Cendre"
+
+msgid "raid.garrison"
+msgstr "Votre garnison"
+
+msgid "raid.supplies"
+msgstr "Vivres capturés"
+
+msgid "raid.noSupplies"
+msgstr "Le raid n’a pas été repoussé : aucun vivre n’a été capturé."
+
+msgid "raid.stolen"
+msgstr "Pris par le raid"
+
+msgid "raid.nothingStolen"
+msgstr "Rien n’a été pris."
+
 msgid "alliance.title"
 msgstr "Alliance"
 

@@ -1135,6 +1135,30 @@ msgstr "Heroes"
 msgid "report.heroEntry"
 msgstr "{name}, level {level}"
 
+msgid "raid.banner"
+msgstr "Ash Legion raid in {time}: {force}"
+
+msgid "raid.reportTitle"
+msgstr "Ash Legion raid"
+
+msgid "raid.legion"
+msgstr "Ash Legion"
+
+msgid "raid.garrison"
+msgstr "Your garrison"
+
+msgid "raid.supplies"
+msgstr "Supplies captured"
+
+msgid "raid.noSupplies"
+msgstr "The raid was not beaten off, so no supplies were captured."
+
+msgid "raid.stolen"
+msgstr "Taken by the raid"
+
+msgid "raid.nothingStolen"
+msgstr "Nothing was taken."
+
 msgid "alliance.title"
 msgstr "Alliance"
 
