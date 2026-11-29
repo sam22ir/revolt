@@ -3,7 +3,8 @@ import { revenueCatBilling } from "./billing/revenuecat-billing.ts";
 import type { Deps } from "./env.ts";
 import { durableRoom } from "./alliance/room-client.ts";
 import { durableMap } from "./map/map-client.ts";
-import { noAnalytics, noCrashReporter } from "./telemetry.ts";
+import { noAnalytics } from "./telemetry.ts";
+import { sentryCrashReporter } from "./sentry.ts";
 
 /**
  * What the deployed Worker runs with. Kept apart from `index.ts` (which exports the Durable Object classes) so tests
@@ -16,5 +17,5 @@ export const productionDeps: Deps = {
   room: durableRoom,
   billing: (env) => revenueCatBilling({ secret: env.REVENUECAT_SECRET, allowSandbox: env.BILLING_ALLOW_SANDBOX === "1" }),
   analytics: noAnalytics,
-  crash: noCrashReporter,
+  crash: sentryCrashReporter,
 };

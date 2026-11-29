@@ -5,6 +5,8 @@
   "compatibility_date": "2026-10-01",
   // Daily cleanup (src/cleanup.ts). Locally: `wrangler dev --test-scheduled`, then GET /cdn-cgi/local/scheduled.
   "triggers": { "crons": ["0 3 * * *"] },
+  // Sentry (src/sentry.ts) needs nodejs_compat for its async context.
+  "compatibility_flags": ["nodejs_compat"],
   // One WorldMap Durable Object per server map (src/map/world-map.ts). SQLite storage: the only kind on the Free plan.
   // One AllianceRoom per alliance (src/alliance/alliance-room.ts): its chat.
   "durable_objects": {
@@ -32,7 +34,10 @@
     // Vite dev and preview, and the Capacitor Android/iOS WebView origins.
     "ALLOWED_ORIGINS": "http://localhost:5173,http://localhost:4173,https://localhost,capacitor://localhost,https://revolt-server.nafaa-store.workers.dev",
     // Guest accounts per client IP (IPv6: /64) per hour. Mobile carriers share IPs (CGNAT), so keep it generous.
-    "GUEST_LIMIT_PER_HOUR": "30"
+    "GUEST_LIMIT_PER_HOUR": "30",
+    // Sentry DSN for server errors (src/sentry.ts). Public, so it may live here; the same project as the client
+    // (events are tagged service=server). Empty string: nothing is sent.
+    "SENTRY_DSN": "https://e7efae5cd739c5ad7de3d754253300e1@o4511096219238400.ingest.de.sentry.io/4511096226119760"
     // Secrets, never values in this file (docs/release.md, "Billing"). Set each with `wrangler secret put <NAME>`:
     //   REVENUECAT_SECRET  RevenueCat server-side key for checking purchase receipts. Unset: the store is browse-only
     //                      and POST /v1/store/redeem answers 503 billing_not_configured.
