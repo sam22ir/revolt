@@ -19,8 +19,8 @@ var _puff: GradientTexture2D
 ## Loads the ground and the figures. Called once.
 func build() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	for row in CampArt.ROWS:
-		for col in CampArt.COLS:
+	for row in CampArt.rows():
+		for col in CampArt.cols():
 			_tiles.append(CampArt.ground_tile(col, row))
 	_puff = CampLife.puff_texture()
 	_ground.show_behind_parent = true
@@ -51,9 +51,9 @@ func sorted_figures() -> Array:
 	return [behind, front]
 
 func _draw_ground() -> void:
-	var size := CampLayout.WORLD / Vector2(CampArt.COLS, CampArt.ROWS)
+	var size := CampLayout.world() / Vector2(CampArt.cols(), CampArt.rows())
 	for i in _tiles.size():
-		_ground.draw_texture_rect(_tiles[i], Rect2(Vector2(i % CampArt.COLS, i / CampArt.COLS) * size, size), false)
+		_ground.draw_texture_rect(_tiles[i], Rect2(Vector2(i % CampArt.cols(), i / CampArt.cols()) * size, size), false)
 
 ## The pictures of the look a building shows now; another look's are let go.
 func _pictures(id: String) -> Dictionary:

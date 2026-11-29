@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bedlyf756nvey"
-path="res://.godot/imported/2_2.webp-3b62b16d0e105b4027728bcbbc32a8c2.ctex"
+uid="uid://bnv2l1038dgs2"
+path="res://.godot/imported/farm_blender.png-a29ef87bc7d268713ad198781f8293f7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/camp_modern/ground/2_2.webp"
-dest_files=["res://.godot/imported/2_2.webp-3b62b16d0e105b4027728bcbbc32a8c2.ctex"]
+source_file="res://tools/town/farm_blender.png"
+dest_files=["res://.godot/imported/farm_blender.png-a29ef87bc7d268713ad198781f8293f7.ctex"]
 
 [params]
 

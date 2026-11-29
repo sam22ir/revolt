@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cw1jkf1x8icef"
-path="res://.godot/imported/1_1.webp-b7c5888505e94da2bef736789189b8b1.ctex"
+uid="uid://bxq7qtjbcsb61"
+path="res://.godot/imported/buildings.png-533a08d3fef74bfa97da1f879d3dfaf6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/camp_modern/ground/1_1.webp"
-dest_files=["res://.godot/imported/1_1.webp-b7c5888505e94da2bef736789189b8b1.ctex"]
+source_file="res://tools/town/src/buildings.png"
+dest_files=["res://.godot/imported/buildings.png-533a08d3fef74bfa97da1f879d3dfaf6.ctex"]
 
 [params]
 
