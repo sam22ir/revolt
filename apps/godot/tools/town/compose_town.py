@@ -21,35 +21,35 @@ OUT = os.path.join(os.getcwd(), "art", "camp_modern")
 TOWN = os.path.join(os.getcwd(), "tools", "town", "sliced")
 DATA = os.path.join(os.getcwd(), "data", "camp-art-modern.json")
 OLD_FARM = os.path.join(os.getcwd(), "tools", "town", "farm_blender.png")
-WORLD_PX = (2000, 1400)  # painting px; the pictures have K times as many pixels (1.5 px per painting px, as the liberation camp)
+WORLD_PX = (1760, 1320)  # painting px; the pictures have K times as many pixels (1.5 px per painting px, as the liberation camp)
 K = 1.5
 HS = 2752 / 1536  # the buildings sheet is this much bigger than the first one the town art was placed for
-TOWN_AT = (164, 232)  # where the town picture's top-left goes on the canvas
-
-# id: (sprite or group name, foot point in the TOWN picture's px, scale). The foot is the middle of the bottom edge.
+GROUND_OFFSET = (0, 16)  # where the keyed ground picture starts on the player's original image (tools/town/key_and_slice.py)
+# Where things stand, as (x, y) on a half-size view of the ground picture (its px / 2); the foot is the middle of the bottom edge.
+# id: (sprite or group name, foot point, scale).
 BUILDINGS = {
-    "hq": ("hq", (865, 478), 1.0),
-    "watchtower": ("radar_post", (1065, 232), 0.95),
-    "hero_hall": ("garage", (715, 200), 0.95),
-    "armory": ("depot_internal", (665, 345), 0.95),
-    "academy": ("science", (1195, 392), 0.95),
-    "barracks": ("barracks_a", (440, 438), 0.95),
-    "infirmary": ("hospital", (1385, 535), 0.95),
-    "treasury": ("warehouse_blue", (655, 568), 0.9),
-    "farm": ("farm", (280, 590), 0.55),
-    "oil_depot": ("@oil", (545, 705), 0.62),
-    "well": ("@water", (1290, 712), 0.7),
+    "hq": ("hq", (625, 462), 0.8),
+    "watchtower": ("radar_post", (760, 222), 0.74),
+    "hero_hall": ("garage", (515, 185), 0.74),
+    "armory": ("depot_internal", (470, 372), 0.74),
+    "academy": ("science", (830, 375), 0.76),
+    "barracks": ("barracks_a", (300, 410), 0.72),
+    "infirmary": ("hospital", (1000, 490), 0.76),
+    "treasury": ("warehouse_blue", (460, 535), 0.72),
+    "farm": ("farm", (220, 548), 0.5),
+    "oil_depot": ("@oil", (400, 690), 0.6),
+    "well": ("@water", (910, 685), 0.66),
 }
 # Baked into the ground: name, foot point, scale.
 DECOR = [
-    ("airfield", (505, 292), 1.0),
-    ("house_1", (140, 452), 0.8),
-    ("house_2", (232, 482), 0.8),
-    ("house_3", (150, 538), 0.8),
-    ("house_4", (246, 566), 0.8),
-    ("gate_hut", (1005, 760), 0.8),
-    ("depot_external", (1290, 255), 0.7),
-    ("missile_site", (1000, 100), 0.6),
+    ("airfield", (350, 255), 0.8),
+    ("house_1", (165, 305), 0.62),
+    ("house_2", (255, 300), 0.62),
+    ("house_3", (120, 430), 0.62),
+    ("house_4", (215, 440), 0.62),
+    ("gate_hut", (700, 705), 0.62),
+    ("depot_external", (1050, 340), 0.6),
+    ("missile_site", (610, 108), 0.5),
 ]
 
 
@@ -163,8 +163,12 @@ def main():
     fade = np.ones(np.asarray(a).shape, np.float32)
     fade[-70:] = np.linspace(1, 0, 70)[:, None]  # the road is cut flat at the bottom: let it fade into the desert
     ground.putalpha(Image.fromarray((np.asarray(a) * fade).astype(np.uint8)))
-    ground = ground.resize((round(ground.width * K), round(ground.height * K)), Image.LANCZOS)
-    at = (round(TOWN_AT[0] * K), round(TOWN_AT[1] * K))
+    # The ground is placed as it is (3 px per world unit already); it sits a little above the middle of the canvas.
+    at = ((round(WORLD_PX[0] * K) - ground.width) // 2, (round(WORLD_PX[1] * K) - ground.height) // 2 - 20)
+
+    def spot(v):
+        return (at[0] + v[0] * 2 - GROUND_OFFSET[0], at[1] + v[1] * 2 - GROUND_OFFSET[1])
+
     canvas = backdrop(ground, rng)
     mask = np.zeros((canvas.height, canvas.width), bool)
     ga = np.asarray(ground.getchannel("A")) > 8
@@ -173,7 +177,7 @@ def main():
     scatter(canvas, mask, rng)
     canvas.alpha_composite(ground, at)
     for name, foot, s in DECOR:
-        pasted(canvas, sprite_at(name, s), ((foot[0] + TOWN_AT[0]) * K, (foot[1] + TOWN_AT[1]) * K))
+        pasted(canvas, sprite_at(name, s), spot(foot))
     os.makedirs(os.path.join(OUT, "buildings"), exist_ok=True)
     os.makedirs(os.path.join(OUT, "cards"), exist_ok=True)
     canvas.convert("RGB").save(os.path.join(OUT, "ground.webp"), quality=88, method=6)
@@ -183,7 +187,7 @@ def main():
     for bid in order:
         name, foot, s = BUILDINGS[bid]
         im = sprite_at(name, s)
-        box = pasted(sheet, im, ((foot[0] + TOWN_AT[0]) * K, (foot[1] + TOWN_AT[1]) * K))
+        box = pasted(sheet, im, spot(foot))
         x0, y0, w, h = box
         alpha = np.asarray(im.getchannel("A"))
         im.save(os.path.join(OUT, "buildings", f"{bid}_1.webp"), quality=92, method=6)

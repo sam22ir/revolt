@@ -5,8 +5,8 @@ extends RefCounted
 ## Vietnam uses the Algerian camp until it has its own (GDD §11, M6).
 
 const WORLD := Vector2(768.0, 1376.0)
-## The modern base is a wide walled town on flat ground (tools/town), 1000 x 700 world units.
-const WORLD_MODERN := Vector2(1000.0, 700.0)
+## The modern base is a wide walled town on flat ground (tools/town), 880 x 660 world units.
+const WORLD_MODERN := Vector2(880.0, 660.0)
 ## Farthest first, so the nearer one is drawn over it.
 const BUILDINGS: Array[String] = ["hq", "watchtower", "barracks", "armory", "academy", "hero_hall", "treasury", "farm", "infirmary"]
 ## The modern camp adds the well and the oil depot.
@@ -19,8 +19,8 @@ static func buildings() -> Array[String]:
 
 ## How far the camp can be zoomed in from the fit that covers the screen; past it the pictures would blur.
 const MAX_ZOOM := 2.2
-## The town picture is 3 px per world unit (the buildings are sharp there; the ground is an older, softer picture).
-const MAX_ZOOM_MODERN := 2.0
+## The town picture is 3 px per world unit everywhere (ground and buildings), the same sharpness as the liberation camp.
+const MAX_ZOOM_MODERN := 2.2
 
 ## The size of the picture the camp is drawn on, in the current era.
 static func world() -> Vector2:
