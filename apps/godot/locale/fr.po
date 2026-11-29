@@ -2122,6 +2122,42 @@ msgstr "La région est libre et une nouvelle ère commence. Vos bâtiments garde
 msgid "era.welcomeOk"
 msgstr "C’est parti"
 
+msgid "era.jump.p1Title"
+msgstr "La région est libre"
+
+msgid "era.jump.p1Body"
+msgstr "Après de longues années de lutte, la terre respire enfin. Les bannières de la révolution flottent sur chaque colline, et le camp que vous avez bâti tient bon. Tout ce que vous avez construit reste à vous, sous de nouveaux noms pour une nouvelle ère."
+
+msgid "era.jump.p2Title"
+msgstr "Une nouvelle ombre"
+
+msgid "era.jump.p2Body"
+msgstr "La Couronne de Fer n’a pas renoncé. Elle envoie la Légion de Cendre, une milice d’hommes à gages, semer la peur sur les routes et tester vos frontières. Tenez la ligne, commandant."
+
+msgid "era.jump.p3Title"
+msgstr "Une force nouvelle"
+
+msgid "era.jump.p3Body"
+msgstr "Les tireurs d’élite veillent désormais à couvert, les chars mènent l’assaut et les camions apportent les vivres là où il en faut. L’eau et le carburant les font avancer : construisez votre puits et votre dépôt de pétrole."
+
+msgid "era.jump.p4Title"
+msgstr "Vos cadeaux"
+
+msgid "era.jump.p4Body"
+msgstr "Les {count} soldats qui ont tenu pendant la longue lutte sont maintenant des vétérans et frappent 5 % plus fort. Une réserve d’eau et de carburant a été livrée à vos entrepôts. Vos bâtiments gardent leur niveau."
+
+msgid "era.jump.p4BodyNone"
+msgstr "Une réserve d’eau et de carburant a été livrée à vos entrepôts, et vos bâtiments gardent leur niveau. Une nouvelle ère commence."
+
+msgid "era.jump.next"
+msgstr "Suivant"
+
+msgid "era.jump.begin"
+msgstr "Commençons"
+
+msgid "era.jump.page"
+msgstr "{n} sur {total}"
+
 msgid "modern.resource.food"
 msgstr "Blé"
 

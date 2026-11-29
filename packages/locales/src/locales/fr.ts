@@ -676,6 +676,20 @@ export const fr: LocaleShape = {
     welcomeTitle: "Bienvenue dans votre nouvelle base",
     welcomeBody: "La région est libre et une nouvelle ère commence. Vos bâtiments gardent leur niveau sous leurs nouveaux noms, et vos héros, vos troupes et vos ressources sont tous là. De nouvelles unités et de nouveaux bâtiments arrivent.",
     welcomeOk: "C’est parti",
+    jump: {
+      p1Title: "La région est libre",
+      p1Body: "Après de longues années de lutte, la terre respire enfin. Les bannières de la révolution flottent sur chaque colline, et le camp que vous avez bâti tient bon. Tout ce que vous avez construit reste à vous, sous de nouveaux noms pour une nouvelle ère.",
+      p2Title: "Une nouvelle ombre",
+      p2Body: "La Couronne de Fer n’a pas renoncé. Elle envoie la Légion de Cendre, une milice d’hommes à gages, semer la peur sur les routes et tester vos frontières. Tenez la ligne, commandant.",
+      p3Title: "Une force nouvelle",
+      p3Body: "Les tireurs d’élite veillent désormais à couvert, les chars mènent l’assaut et les camions apportent les vivres là où il en faut. L’eau et le carburant les font avancer : construisez votre puits et votre dépôt de pétrole.",
+      p4Title: "Vos cadeaux",
+      p4Body: "Les {{count}} soldats qui ont tenu pendant la longue lutte sont maintenant des vétérans et frappent 5 % plus fort. Une réserve d’eau et de carburant a été livrée à vos entrepôts. Vos bâtiments gardent leur niveau.",
+      p4BodyNone: "Une réserve d’eau et de carburant a été livrée à vos entrepôts, et vos bâtiments gardent leur niveau. Une nouvelle ère commence.",
+      next: "Suivant",
+      begin: "Commençons",
+      page: "{{n}} sur {{total}}",
+    },
   },
   /** The modern era's names (era plan): `modern.<key>` overrides `<key>` once the server has made the jump. */
   modern: {

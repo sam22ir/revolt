@@ -2122,6 +2122,42 @@ msgstr "تحررت المنطقة وبدأ عصر جديد. مبانيك تحت�
 msgid "era.welcomeOk"
 msgstr "هيا بنا"
 
+msgid "era.jump.p1Title"
+msgstr "المنطقة حرّة"
+
+msgid "era.jump.p1Body"
+msgstr "بعد سنوات طويلة من النضال، تتنفس الأرض أخيرًا. راية الثورة ترفرف فوق كل تلة، ومعسكرك الذي بنيته ثابت لا يتزعزع. كل ما أنشأته ما زال لك، بأسماء جديدة لعصر جديد."
+
+msgid "era.jump.p2Title"
+msgstr "ظلّ جديد"
+
+msgid "era.jump.p2Body"
+msgstr "التاج الحديدي لم يستسلم. إنه يرسل فيلق الرماد، ميليشيا من المأجورين، ليزرع الخوف على الطرق ويختبر حدودك. اثبت في موقعك أيها القائد."
+
+msgid "era.jump.p3Title"
+msgstr "قوة جديدة"
+
+msgid "era.jump.p3Body"
+msgstr "القنّاصة يرقبون الآن من مواقعهم، والدبابات تتقدم الصفوف، والشاحنات تحمل المؤن إلى حيث تلزم. الماء والوقود يبقيانها تتحرك، فابنِ بئرك ومستودع نفطك."
+
+msgid "era.jump.p4Title"
+msgstr "هداياك"
+
+msgid "era.jump.p4Body"
+msgstr "الجنود الـ {count} الذين صمدوا في القتال الطويل صاروا الآن محاربين قدامى، ويضربون بقوة أكبر بنسبة 5٪. وصل إلى مخازنك مخزون من الماء والوقود، ومبانيك تحتفظ بمستوياتها."
+
+msgid "era.jump.p4BodyNone"
+msgstr "وصل إلى مخازنك مخزون من الماء والوقود، ومبانيك تحتفظ بمستوياتها. يبدأ عصر جديد."
+
+msgid "era.jump.next"
+msgstr "التالي"
+
+msgid "era.jump.begin"
+msgstr "فلنبدأ"
+
+msgid "era.jump.page"
+msgstr "{n} من {total}"
+
 msgid "modern.resource.food"
 msgstr "القمح"
 

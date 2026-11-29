@@ -671,6 +671,20 @@ export const en = {
     welcomeTitle: "Welcome to your new base",
     welcomeBody: "The region is free and a new era begins. Your buildings keep their levels under their new names, and your heroes, troops and resources are all here. New units and buildings are on the way.",
     welcomeOk: "Let's go",
+    jump: {
+      p1Title: "The region is free",
+      p1Body: "After long years of struggle, the land breathes at last. The banners of the revolution fly over every hill, and the camp you built stands strong. Everything you made is still yours, with new names for a new age.",
+      p2Title: "A new shadow",
+      p2Body: "The Iron Crown has not given up. It sends the Ash Legion, a militia of hired men, to sow fear along the roads and test your borders. Hold the line, commander.",
+      p3Title: "New strength",
+      p3Body: "Snipers now watch from cover, tanks lead the advance, and trucks carry supplies where they are needed. Water and fuel keep them moving, so build your well and your oil depot.",
+      p4Title: "Your gifts",
+      p4Body: "The {{count}} soldiers who stood through the long fight are now veterans, striking 5% harder. A supply of water and fuel has been delivered to your stores. Your buildings keep their levels.",
+      p4BodyNone: "A supply of water and fuel has been delivered to your stores, and your buildings keep their levels. A new age begins.",
+      next: "Next",
+      begin: "Let us begin",
+      page: "{{n}} of {{total}}",
+    },
   },
   /** The modern era's names (era plan): `modern.<key>` overrides `<key>` once the server has made the jump. */
   modern: {
