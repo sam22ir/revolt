@@ -26,6 +26,17 @@ func setup() -> void:
 static func client_id() -> String:
 	return String(ProjectSettings.get_setting(CLIENT_ID_SETTING, ""))
 
+## Why `available()` is false, as a short code for debug builds (Settings shows it next to "Later"): "no-android", "no-client-id",
+## or "no-plugin:<names>" with the singletons the engine does have.
+func why_unavailable() -> String:
+	if _plugin != null:
+		return ""
+	if not OS.has_feature("android"):
+		return "no-android"
+	if client_id() == "":
+		return "no-client-id"
+	return "no-plugin:" + ",".join(Engine.get_singleton_list())
+
 func available() -> bool:
 	return _plugin != null
 
