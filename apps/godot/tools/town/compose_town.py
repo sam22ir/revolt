@@ -21,7 +21,9 @@ OUT = os.path.join(os.getcwd(), "art", "camp_modern")
 TOWN = os.path.join(os.getcwd(), "tools", "town", "sliced")
 DATA = os.path.join(os.getcwd(), "data", "camp-art-modern.json")
 OLD_FARM = os.path.join(os.getcwd(), "tools", "town", "farm_blender.png")
-WORLD_PX = (2000, 1400)
+WORLD_PX = (2000, 1400)  # painting px; the pictures have K times as many pixels (1.5 px per painting px, as the liberation camp)
+K = 1.5
+HS = 2752 / 1536  # the buildings sheet is this much bigger than the first one the town art was placed for
 TOWN_AT = (164, 232)  # where the town picture's top-left goes on the canvas
 
 # id: (sprite or group name, foot point in the TOWN picture's px, scale). The foot is the middle of the bottom edge.
@@ -62,10 +64,11 @@ def scaled(im, s):
 def group(kind):
     """A few small sprites standing together make one building (the oil pumps with their tank, the water towers with theirs)."""
     if kind == "@oil":
-        parts = [("oil_pump_1", 0), ("oil_pump_2", 110), ("oil_pump_3", 220), ("fuel_tank", 330)]
+        parts = [("oil_pump_1", 0), ("oil_pump_2", 110 * HS), ("oil_pump_3", 220 * HS), ("fuel_tank", 330 * HS)]
     else:
-        parts = [("water_tower_1", 0), ("water_tower_2", 90), ("water_tower_3", 180), ("water_tank", 260)]
+        parts = [("water_tower_1", 0), ("water_tower_2", 90 * HS), ("water_tower_3", 180 * HS), ("water_tank", 260 * HS)]
     ims = [(load(n), x) for n, x in parts]
+    ims = [(im, int(x)) for im, x in ims]
     w = max(x + im.width for im, x in ims)
     h = max(im.height for im, _ in ims)
     out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -82,6 +85,12 @@ def sprite(name):
     return load(name)
 
 
+def sprite_at(name, s):
+    """The sprite at placement scale `s`, in canvas pixels. Sheet sprites are HS times bigger than the ones `s` was set for."""
+    im = sprite(name)
+    return scaled(im, s * K * (1.0 if name == "farm" else 1.0 / HS))
+
+
 def pasted(canvas, im, foot):
     """Pastes `im` with the middle of its bottom edge at `foot` (canvas px); returns the box it covers."""
     x, y = round(foot[0] - im.width / 2), round(foot[1] - im.height)
@@ -91,10 +100,10 @@ def pasted(canvas, im, foot):
 
 def backdrop(ground, rng):
     """Dry desert round the walls: noise tinted from the town's own colours, pines and rocks from the props sheet."""
-    w, h = WORLD_PX
+    w, h = int(WORLD_PX[0] * K), int(WORLD_PX[1] * K)
     base = np.zeros((h, w, 3), np.float32)
-    n1 = np.asarray(Image.fromarray((rng.random((h // 40 + 2, w // 40 + 2)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)).astype(np.float32) / 255
-    n2 = np.asarray(Image.fromarray((rng.random((h // 8 + 2, w // 8 + 2)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)).astype(np.float32) / 255
+    n1 = np.asarray(Image.fromarray((rng.random((int(h / (40 * K)) + 2, int(w / (40 * K)) + 2)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)).astype(np.float32) / 255
+    n2 = np.asarray(Image.fromarray((rng.random((int(h / (8 * K)) + 2, int(w / (8 * K)) + 2)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)).astype(np.float32) / 255
     sand, dry, grass = np.array([204, 146, 74]), np.array([186, 128, 62]), np.array([128, 130, 62])
     t = np.clip(n1 * 1.2 - 0.1, 0, 1)[..., None]
     base = sand * (1 - t) + dry * t
@@ -111,9 +120,9 @@ def scatter(canvas, mask, rng):
     trees = [Image.open(os.path.join(TOWN, "props", p)).convert("RGBA") for p in props if p.startswith("tree_")]
     bushes = [Image.open(os.path.join(TOWN, "props", p)).convert("RGBA") for p in props if p.startswith("bush_")]
     pts = []
-    w, h = WORLD_PX
+    w, h = int(WORLD_PX[0] * K), int(WORLD_PX[1] * K)
     for _ in range(150):
-        x, y = rng.integers(20, w - 20), rng.integers(40, h - 5)
+        x, y = rng.integers(int(20 * K), w - int(20 * K)), rng.integers(int(40 * K), h - 5)
         if mask[min(h - 1, y), x]:
             continue
         pts.append((x, y))
@@ -121,7 +130,7 @@ def scatter(canvas, mask, rng):
     for x, y in pts:
         pool = trees if rng.random() < 0.75 else bushes
         im = pool[int(rng.integers(len(pool)))]
-        s = float(rng.uniform(0.55, 0.85))
+        s = float(rng.uniform(0.55, 0.85)) * K
         canvas.alpha_composite(scaled(im, s), (int(x - im.width * s / 2), int(y - im.height * s)))
 
 
@@ -154,15 +163,17 @@ def main():
     fade = np.ones(np.asarray(a).shape, np.float32)
     fade[-70:] = np.linspace(1, 0, 70)[:, None]  # the road is cut flat at the bottom: let it fade into the desert
     ground.putalpha(Image.fromarray((np.asarray(a) * fade).astype(np.uint8)))
+    ground = ground.resize((round(ground.width * K), round(ground.height * K)), Image.LANCZOS)
+    at = (round(TOWN_AT[0] * K), round(TOWN_AT[1] * K))
     canvas = backdrop(ground, rng)
-    mask = np.zeros((WORLD_PX[1], WORLD_PX[0]), bool)
+    mask = np.zeros((canvas.height, canvas.width), bool)
     ga = np.asarray(ground.getchannel("A")) > 8
-    mask[TOWN_AT[1] : TOWN_AT[1] + ga.shape[0], TOWN_AT[0] : TOWN_AT[0] + ga.shape[1]] = ga
-    mask = ndi.binary_dilation(mask, iterations=14)
+    mask[at[1] : at[1] + ga.shape[0], at[0] : at[0] + ga.shape[1]] = ga
+    mask = ndi.binary_dilation(mask, iterations=int(14 * K))
     scatter(canvas, mask, rng)
-    canvas.alpha_composite(ground, TOWN_AT)
+    canvas.alpha_composite(ground, at)
     for name, foot, s in DECOR:
-        pasted(canvas, scaled(load(name), s), (foot[0] + TOWN_AT[0], foot[1] + TOWN_AT[1]))
+        pasted(canvas, sprite_at(name, s), ((foot[0] + TOWN_AT[0]) * K, (foot[1] + TOWN_AT[1]) * K))
     os.makedirs(os.path.join(OUT, "buildings"), exist_ok=True)
     os.makedirs(os.path.join(OUT, "cards"), exist_ok=True)
     canvas.convert("RGB").save(os.path.join(OUT, "ground.webp"), quality=88, method=6)
@@ -171,8 +182,8 @@ def main():
     order = sorted(BUILDINGS, key=lambda i: BUILDINGS[i][1][1])
     for bid in order:
         name, foot, s = BUILDINGS[bid]
-        im = scaled(sprite(name), s)
-        box = pasted(sheet, im, (foot[0] + TOWN_AT[0], foot[1] + TOWN_AT[1]))
+        im = sprite_at(name, s)
+        box = pasted(sheet, im, ((foot[0] + TOWN_AT[0]) * K, (foot[1] + TOWN_AT[1]) * K))
         x0, y0, w, h = box
         alpha = np.asarray(im.getchannel("A"))
         im.save(os.path.join(OUT, "buildings", f"{bid}_1.webp"), quality=92, method=6)
@@ -184,20 +195,21 @@ def main():
         cx, by = x0 + w / 2, y0 + h
         dx, dy = w * 0.36, min(h * 0.18, w * 0.16)
         base = [[cx - dx, by - dy - 6], [cx, by - 4], [cx + dx, by - dy - 6]]
+        r = lambda v: round(float(v) / K, 1)  # noqa: E731  (the data is in painting px)
         data[f"{bid}_1"] = {
-            "base": [[round(p[0], 1), round(p[1], 1)] for p in base],
-            "body": [x0, y0, w, h],
-            "outline": [[round(float(px), 1), round(float(py), 1)] for px, py in poly],
-            "shade": [int(cx) - 2, int(by) - 4, 4, 4],
+            "base": [[r(p[0]), r(p[1])] for p in base],
+            "body": [r(x0), r(y0), r(w), r(h)],
+            "outline": [[r(px), r(py)] for px, py in poly],
+            "shade": [r(cx) - 2, r(by) - 4, 4, 4],
         }
         if bid == "farm":
-            data["farm_1"]["chimney"] = [round(x0 + w * 0.3, 1), round(y0 + h * 0.15, 1)]
+            data["farm_1"]["chimney"] = [r(x0 + w * 0.3), r(y0 + h * 0.15)]
         Image.new("RGBA", (4, 4), (0, 0, 0, 0)).save(os.path.join(OUT, "buildings", f"{bid}_1_shade.webp"), lossless=True)
         arr = np.asarray(im).astype(np.float32)
         stripe = ((np.add.outer(np.arange(arr.shape[0]), np.arange(arr.shape[1])) // 7) % 2).astype(np.float32)
         arr[..., :3] = arr[..., :3] * (0.55 + 0.25 * stripe[..., None]) + np.array([40, 34, 10]) * (1 - stripe[..., None]) * 0.4
         Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).save(os.path.join(OUT, "buildings", f"{bid}_scaffold.webp"), quality=90, method=6)
-        data[f"{bid}_scaffold"] = {"body": [x0, y0, w, h]}
+        data[f"{bid}_scaffold"] = {"body": [r(x0), r(y0), r(w), r(h)]}
         side = max(w, h) + 40
         card = Image.new("RGBA", (side, side), (34, 44, 62, 255))
         card.alpha_composite(im, ((side - w) // 2, (side - h) // 2 + 6))

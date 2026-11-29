@@ -1,6 +1,6 @@
-"""Keys the magenta background out of the walled-town art sheets and slices them (the ground, the props sheet, the buildings sheet).
+"""Keys the magenta background out of the walled-town art sheets and slices them (the ground, the props sheet, the high-res buildings sheet).
 Run from apps/godot:  python3 tools/town/key_and_slice.py
-Reads tools/town/src/{ground,props,buildings}.png, writes tools/town/sliced/{ground.png, buildings/<name>.png, props/<name>.png}
+Reads tools/town/src/{ground.png,props.png,buildings-hires.jpg}, writes tools/town/sliced/{ground.png, buildings/<name>.png, props/<name>.png}
 and tools/town/sliced/town-sprites.json (each sprite's size and the foot point = bottom centre of its opaque part).
 """
 
@@ -91,6 +91,66 @@ def slice_sheet(arr, grow, min_area, names, outdir, data):
     return items
 
 
+def slice_rows(arr, grow, counts, names, outdir, data, min_area=6000):
+    """Sprites are the separate blobs of the keyed sheet; they are read in rows of `counts` sprites, each row left to right."""
+    lab, n = ndi.label(ndi.binary_dilation(arr[..., 3] > 40, iterations=grow))
+    items = []
+    for i, sl in enumerate(ndi.find_objects(lab), 1):
+        h, w = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
+        if (lab[sl] == i).sum() < min_area:
+            continue
+        items.append(((sl[0].start + sl[0].stop) / 2, sl[1].start, sl, i))
+    items.sort(key=lambda t: t[0])
+    assert len(items) == sum(counts), (len(items), sum(counts))
+    ordered, k = [], 0
+    for c in counts:
+        ordered += sorted(items[k : k + c], key=lambda t: t[1])
+        k += c
+    os.makedirs(outdir, exist_ok=True)
+    for name, (_, _, sl, i) in zip(names, ordered):
+        crop = arr[sl].copy()
+        own = ndi.binary_dilation(lab[sl] == i, iterations=3)
+        crop[..., 3] = np.where(own, crop[..., 3], 0)
+        ys, xs = np.nonzero(crop[..., 3] > 40)
+        crop = crop[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+        Image.fromarray(crop, "RGBA").save(os.path.join(outdir, f"{name}.png"), optimize=True)
+        data[name] = {"size": [crop.shape[1], crop.shape[0]]}
+    print(os.path.basename(outdir), "sliced", len(ordered), "sprites from blobs")
+
+
+# Where each sprite sits on the high-res sheet (x0, x1, y0, y1 on a 1376 px wide view of it; the sheet is twice that). Some sprites
+# touch their neighbours, so each is cut from its own box and only its biggest blob is kept.
+RECTS = {
+    "hq": (5, 310, 0, 238), "factory_a": (315, 580, 0, 238), "missile_factory": (585, 835, 0, 238), "science": (840, 1085, 0, 238), "hospital": (1090, 1376, 0, 238),
+    "barracks_a": (10, 325, 232, 375), "garage": (330, 585, 222, 375), "airfield": (590, 850, 205, 375), "depot_internal": (850, 1100, 222, 375), "depot_external": (1105, 1376, 222, 375),
+    "oil_pump_1": (20, 175, 360, 488), "oil_pump_2": (180, 340, 366, 488), "oil_pump_3": (345, 510, 355, 488),
+    "water_tower_1": (550, 645, 370, 500), "water_tower_2": (655, 755, 370, 500), "water_tower_3": (765, 865, 370, 500),
+    "water_tank": (895, 1120, 374, 515), "fuel_tank": (1135, 1376, 374, 515),
+    "guard_tower": (25, 165, 487, 650), "artillery_post": (205, 425, 490, 650), "missile_site": (480, 690, 480, 650),
+    "radar_post": (740, 930, 495, 650), "comm_tower": (985, 1095, 507, 650), "gate_hut": (1135, 1376, 500, 650),
+    "house_1": (5, 190, 638, 768), "house_2": (195, 370, 638, 768), "house_3": (375, 555, 638, 768), "house_4": (560, 735, 638, 768),
+    "warehouse_blue": (740, 965, 638, 768), "workshop": (975, 1150, 646, 768), "tent": (1160, 1376, 638, 768),
+}
+
+
+def slice_rects(arr, outdir, data):
+    os.makedirs(outdir, exist_ok=True)
+    for name, (x0, x1, y0, y1) in RECTS.items():
+        crop = arr[y0 * 2 : y1 * 2, x0 * 2 : x1 * 2].copy()
+        solid = ndi.binary_erosion(crop[..., 3] > 220, iterations=3)
+        lab, n = ndi.label(solid)
+        sizes = ndi.sum(solid, lab, range(1, n + 1))
+        big = 1 + int(np.argmax(sizes))
+        # Every pixel goes to the nearest solid blob; only the biggest blob's pixels stay (a neighbour's overhang goes with it).
+        _, (iy, ix) = ndi.distance_transform_edt(lab == 0, return_indices=True)
+        crop[..., 3] = np.where(lab[iy, ix] == big, crop[..., 3], 0)
+        ys, xs = np.nonzero(crop[..., 3] > 40)
+        crop = crop[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+        Image.fromarray(crop, "RGBA").save(os.path.join(outdir, f"{name}.png"), optimize=True)
+        data[name] = {"size": [crop.shape[1], crop.shape[0]]}
+    print(os.path.basename(outdir), "sliced", len(RECTS), "sprites from boxes")
+
+
 def slice_bands(arr, bands, gap, names, outdir, data, min_w=30):
     """Sheets are laid out in rows: for each row band (y0, y1) the sprites are the runs of columns with content, split by gaps >= gap px."""
     os.makedirs(outdir, exist_ok=True)
@@ -144,9 +204,9 @@ def main():
     Image.fromarray(g, "RGBA").save(os.path.join(OUT, "ground.png"), optimize=True)
     data["ground"] = {"size": [g.shape[1], g.shape[0]]}
     print("ground", g.shape)
-    b = key_out(Image.open(os.path.join(SRC, "buildings.png")))
+    b = key_out(Image.open(os.path.join(SRC, "buildings-hires.jpg")))
     Image.fromarray(b, "RGBA").save(os.path.join(OUT, "_buildings_keyed.png"))
-    slice_bands(b, [(0, 300), (300, 490), (490, 675), (675, 870), (870, 1024, 3)], 10, BUILDINGS, os.path.join(OUT, "buildings"), data.setdefault("buildings", {}))
+    slice_rects(b, os.path.join(OUT, "buildings"), data.setdefault("buildings", {}))
     p = key_out(Image.open(os.path.join(SRC, "props.png")))
     Image.fromarray(p, "RGBA").save(os.path.join(OUT, "_props_keyed.png"))
     names = [f"tree_{i}" for i in range(12)] + [f"bush_{i}" for i in range(13)] + [f"rock_{i}" for i in range(7)]

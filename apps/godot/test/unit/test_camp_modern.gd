@@ -39,11 +39,11 @@ func test_the_town_is_a_wide_picture_and_the_ground_fills_it() -> void:
 	assert_eq(CampLayout.world(), CampLayout.WORLD_MODERN)
 	assert_gt(CampLayout.world().x, CampLayout.world().y)
 	assert_eq(CampArt.cols() * CampArt.rows(), 1)
-	assert_eq(CampArt.ground_tile(0, 0).get_size(), CampLayout.world() * 2.0)
+	assert_eq(CampArt.ground_tile(0, 0).get_size(), CampLayout.world() * 3.0)
 
-func test_pictures_are_one_pixel_per_painting_pixel() -> void:
+func test_pictures_are_one_and_a_half_pixels_per_painting_pixel() -> void:
 	for id: String in CampLayout.buildings():
-		assert_almost_eq(CampArt.body(id, 1).get_size() * 0.5, CampArt.body_rect(id, 1).size, Vector2.ONE * 0.6, id)
+		assert_almost_eq(CampArt.body(id, 1).get_size() / 3.0, CampArt.body_rect(id, 1).size, Vector2.ONE * 0.6, id)
 
 func test_every_building_is_tappable_at_its_middle_and_names_are_on_the_picture() -> void:
 	var world := Rect2(Vector2.ZERO, CampLayout.world()).grow(0.5)

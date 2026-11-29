@@ -19,8 +19,8 @@ static func buildings() -> Array[String]:
 
 ## How far the camp can be zoomed in from the fit that covers the screen; past it the pictures would blur.
 const MAX_ZOOM := 2.2
-## The town's picture has fewer pixels per world unit, so it blurs sooner.
-const MAX_ZOOM_MODERN := 1.6
+## The town picture is 3 px per world unit (the buildings are sharp there; the ground is an older, softer picture).
+const MAX_ZOOM_MODERN := 2.0
 
 ## The size of the picture the camp is drawn on, in the current era.
 static func world() -> Vector2:
