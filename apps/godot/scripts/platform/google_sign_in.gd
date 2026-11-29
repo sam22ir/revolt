@@ -78,3 +78,8 @@ func _report_failure(code: String) -> void:
 	if not cancelled:
 		push_error("[GoogleSignIn] sign-in failed: " + code)
 	failed.emit(cancelled, code)
+
+## Tells Credential Manager to forget the signed-in state (after a sign-out), so the next sign-in starts clean.
+func sign_out() -> void:
+	if _plugin != null:
+		_plugin.call("signOut")

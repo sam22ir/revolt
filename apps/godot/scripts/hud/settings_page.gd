@@ -12,6 +12,8 @@ signal crash_reports_toggled(on: bool)
 signal rename_pressed
 ## Link Google was pressed (only possible when this build can sign in, see set_google_available).
 signal link_pressed
+## Sign out was confirmed in the account sheet (main.gd ends the session and starts over as a new guest).
+signal sign_out_confirmed
 
 const LANGS: Array[String] = ["en", "ar", "fr"]
 const SOUNDS: Array[String] = ["music", "effects"]
@@ -23,6 +25,8 @@ var _level_chip := UiKit.stat_chip("base", "")
 var _power_chip := UiKit.stat_chip("power", "")
 var _rename := Button.new()
 var _link := Button.new()
+var _account_sheet := AccountSheet.new()
+var _signout_dialog := KitDialog.new()
 var _google_available := false
 var _google_note := ""
 var _titles := {}
@@ -47,6 +51,11 @@ func _init() -> void:
 	body.add_child(_sound_section())
 	body.add_child(_about_section())
 	add_child(_crash_dialog)
+	add_child(_account_sheet)
+	add_child(_signout_dialog)
+	_account_sheet.sign_in_pressed.connect(func() -> void: link_pressed.emit())
+	_account_sheet.sign_out_pressed.connect(_ask_sign_out)
+	_signout_dialog.answered.connect(_on_sign_out_answer)
 	_crash_dialog.answered.connect(_on_crash_answer)
 	visible = false
 	set_language(Fmt.lang())
@@ -84,7 +93,8 @@ func _account_section() -> Control:
 		b.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY))
 		actions.add_child(b)
 	_link.disabled = true
-	_link.pressed.connect(func() -> void: link_pressed.emit())
+	# The button opens the account sheet (sign in, switch account, sign out); the sheet's own button starts the Google sign-in.
+	_link.pressed.connect(func() -> void: _account_sheet.open(_account, _google_available))
 	_link.icon = HudIcon.load_texture("link")
 	_link.expand_icon = true
 	_link.add_theme_constant_override("icon_max_width", roundi(HudTheme.px(24)))
@@ -192,6 +202,7 @@ func _line(inner: VBoxContainer, icon_name: String, trailing: Control) -> Label:
 ## Shows who is playing: the account as the server sent it (Session.account).
 func set_account(account: Dictionary) -> void:
 	_account = account
+	_account_sheet.set_account(account)
 	refresh()
 
 ## The player's level and power, as the player chip shows them.
@@ -226,6 +237,7 @@ func refresh() -> void:
 	_guest_note.text = Loc.t("settings.guestNote")
 	_set_chips()
 	_refresh_link()
+	_account_sheet.refresh()
 	for lang: String in _lang_buttons:
 		(_lang_buttons[lang] as Button).text = Loc.t("language." + lang)
 	for kind: String in _sound_labels:
@@ -250,27 +262,26 @@ func set_google_available(on: bool, debug_note: String = "") -> void:
 	_google_note = debug_note
 	_refresh_link()
 
-## Shows that the last attempt failed: the localized sentence under the player's name and the technical detail on the button,
-## until the page is refreshed again.
+## Shows that the last attempt failed: the localized sentence and the technical detail in the account sheet (opened if it was
+## closed), and the sentence under the player's name.
 func show_link_error(detail: String = "") -> void:
+	if not _account_sheet.visible:
+		_account_sheet.open(_account, _google_available)
+	_account_sheet.show_error(detail)
 	_guest_note.text = Loc.t("settings.googleFailed")
-	_link.disabled = not _google_available
-	if detail != "":
-		_link.text = detail.left(70)
 
-## While a sign-in is under way: the button says so and cannot be pressed twice.
+## While a sign-in is under way: the sheet's button says so and cannot be pressed twice.
 func set_link_busy() -> void:
-	_link.text = "…"
-	_link.disabled = true
+	_account_sheet.set_busy()
 
 func _refresh_link() -> void:
 	var google: Variant = _account.get("google")
 	if google is Dictionary:
-		var email := String((google as Dictionary).get("email", "") if (google as Dictionary).get("email") != null else "")
+		var email := String((google as Dictionary).get("email", "")) if (google as Dictionary).get("email") != null else ""
 		_link.text = Loc.t("settings.googleLinked", {"email": email}) if email != "" else Loc.t("settings.googleLinkedNoEmail")
-		_link.disabled = true
+		_link.disabled = false
 	elif _google_available:
-		_link.text = Loc.t("settings.linkGoogle")
+		_link.text = Loc.t("settings.accountManage")
 		_link.disabled = false
 	else:
 		_link.text = "%s · %s" % [Loc.t("settings.linkGoogle"), Loc.t("settings.later")]
@@ -296,3 +307,24 @@ func crash_reports_on() -> bool:
 
 func crash_dialog() -> KitDialog:
 	return _crash_dialog
+
+func account_sheet() -> AccountSheet:
+	return _account_sheet
+
+func sign_out_dialog() -> KitDialog:
+	return _signout_dialog
+
+func manage_button() -> Button:
+	return _link
+
+func _ask_sign_out() -> void:
+	_signout_dialog.message.text = Loc.t("settings.accountConfirmSignOut")
+	_signout_dialog.yes.text = Loc.t("settings.accountConfirmYes")
+	_signout_dialog.no.text = Loc.t("settings.accountConfirmNo")
+	_signout_dialog.visible = true
+
+func _on_sign_out_answer(yes: bool) -> void:
+	_signout_dialog.visible = false
+	if yes:
+		_account_sheet.close()
+		sign_out_confirmed.emit()

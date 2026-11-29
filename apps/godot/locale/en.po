@@ -2209,6 +2209,54 @@ msgstr "Linked to Google"
 msgid "settings.googleFailed"
 msgstr "Google sign-in failed. Try again."
 
+msgid "settings.accountManage"
+msgstr "Sign in and accounts"
+
+msgid "settings.accountTitle"
+msgstr "Account"
+
+msgid "settings.accountGuest"
+msgstr "You are playing as a guest. Your base is saved on this device only."
+
+msgid "settings.accountLinked"
+msgstr "Signed in with Google: {email}"
+
+msgid "settings.accountLinkedNoEmail"
+msgstr "Signed in with Google."
+
+msgid "settings.accountSignIn"
+msgstr "Sign in with Google"
+
+msgid "settings.accountSignInNote"
+msgstr "New here, or already playing on another phone? Sign in with Google. If that Google account already has a base you will play that one instead of this guest base; otherwise this base is kept and linked to it."
+
+msgid "settings.accountSwitch"
+msgstr "Use another Google account"
+
+msgid "settings.accountSwitchNote"
+msgstr "Pick a different Google account. If it has no base yet, a new one starts for it. Your current base stays saved with its own account."
+
+msgid "settings.accountSignOut"
+msgstr "Sign out"
+
+msgid "settings.accountSignOutNote"
+msgstr "Signing out keeps your base saved with your Google account. Sign in again any time, on any phone."
+
+msgid "settings.accountSignOutGuest"
+msgstr "Sign in with Google first. A guest base cannot be recovered after signing out."
+
+msgid "settings.accountConfirmSignOut"
+msgstr "Sign out of this account on this phone?"
+
+msgid "settings.accountConfirmYes"
+msgstr "Sign out"
+
+msgid "settings.accountConfirmNo"
+msgstr "Cancel"
+
+msgid "settings.accountClose"
+msgstr "Close"
+
 msgid "settings.later"
 msgstr "Later"
 

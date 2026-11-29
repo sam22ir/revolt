@@ -11,6 +11,8 @@ class FakeApi:
 
 	func save_token(new_token: String) -> void:
 		token = new_token
+	func forget_token() -> void:
+		token = ""
 
 	## One frame per request, so tests can overlap calls.
 	func get_json(path: String) -> Dictionary:
@@ -547,3 +549,22 @@ func test_a_refused_google_token_is_invalid_and_is_not_a_lost_session() -> void:
 	var r: Dictionary = await s.link_google("bad")
 	assert_eq(r, {"ok": false, "reason": "invalid"})
 	assert_signal_not_emitted(s, "auth_lost")
+
+func test_signing_out_ends_the_session_and_forgets_the_token() -> void:
+	var api := FakeApi.new()
+	api.replies = [_ok({"ok": true, "now": 100})]
+	var s := _session(api)
+	s.account = {"handle": "g", "google": {"email": "a@b.co"}}
+	var done: bool = await s.sign_out()
+	assert_true(done)
+	assert_eq(api.calls, ["/v1/logout"])
+	assert_eq(api.token, "")
+
+func test_a_guest_cannot_sign_out() -> void:
+	var api := FakeApi.new()
+	var s := _session(api)
+	s.account = {"handle": "g", "google": null}
+	var done: bool = await s.sign_out()
+	assert_false(done)
+	assert_eq(api.calls, [])
+	assert_eq(api.token, "t")

@@ -2209,6 +2209,54 @@ msgstr "Lié à Google"
 msgid "settings.googleFailed"
 msgstr "Échec de la connexion Google. Réessayez."
 
+msgid "settings.accountManage"
+msgstr "Connexion et comptes"
+
+msgid "settings.accountTitle"
+msgstr "Compte"
+
+msgid "settings.accountGuest"
+msgstr "Vous jouez en invité. Votre base n'est enregistrée que sur cet appareil."
+
+msgid "settings.accountLinked"
+msgstr "Connecté avec Google : {email}"
+
+msgid "settings.accountLinkedNoEmail"
+msgstr "Connecté avec Google."
+
+msgid "settings.accountSignIn"
+msgstr "Se connecter avec Google"
+
+msgid "settings.accountSignInNote"
+msgstr "Nouveau ici, ou vous jouez déjà sur un autre téléphone ? Connectez-vous avec Google. Si ce compte Google a déjà une base, vous jouerez celle-ci à la place de cette base d'invité ; sinon cette base est conservée et liée à ce compte."
+
+msgid "settings.accountSwitch"
+msgstr "Utiliser un autre compte Google"
+
+msgid "settings.accountSwitchNote"
+msgstr "Choisissez un autre compte Google. S'il n'a pas encore de base, une nouvelle commence. Votre base actuelle reste enregistrée avec son compte."
+
+msgid "settings.accountSignOut"
+msgstr "Se déconnecter"
+
+msgid "settings.accountSignOutNote"
+msgstr "Se déconnecter garde votre base enregistrée avec votre compte Google. Reconnectez-vous quand vous voulez, sur n'importe quel téléphone."
+
+msgid "settings.accountSignOutGuest"
+msgstr "Connectez-vous d'abord avec Google. Une base d'invité est perdue après la déconnexion."
+
+msgid "settings.accountConfirmSignOut"
+msgstr "Se déconnecter de ce compte sur ce téléphone ?"
+
+msgid "settings.accountConfirmYes"
+msgstr "Se déconnecter"
+
+msgid "settings.accountConfirmNo"
+msgstr "Annuler"
+
+msgid "settings.accountClose"
+msgstr "Fermer"
+
 msgid "settings.later"
 msgstr "Plus tard"
 

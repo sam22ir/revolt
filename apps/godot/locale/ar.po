@@ -2209,6 +2209,54 @@ msgstr "مرتبط بحساب Google"
 msgid "settings.googleFailed"
 msgstr "تعذّر تسجيل الدخول بـ Google. حاول مرة أخرى."
 
+msgid "settings.accountManage"
+msgstr "تسجيل الدخول والحسابات"
+
+msgid "settings.accountTitle"
+msgstr "الحساب"
+
+msgid "settings.accountGuest"
+msgstr "أنت تلعب كضيف. قاعدتك محفوظة على هذا الجهاز فقط."
+
+msgid "settings.accountLinked"
+msgstr "مسجّل الدخول بحساب Google: {email}"
+
+msgid "settings.accountLinkedNoEmail"
+msgstr "مسجّل الدخول بحساب Google."
+
+msgid "settings.accountSignIn"
+msgstr "تسجيل الدخول بحساب Google"
+
+msgid "settings.accountSignInNote"
+msgstr "جديد هنا، أو تلعب على هاتف آخر؟ سجّل الدخول بحساب Google. إذا كان لهذا الحساب قاعدة بالفعل فستلعب بها بدل قاعدة الضيف هذه، وإلا تُحفظ هذه القاعدة وتُربط به."
+
+msgid "settings.accountSwitch"
+msgstr "استخدام حساب Google آخر"
+
+msgid "settings.accountSwitchNote"
+msgstr "اختر حساب Google مختلفًا. إن لم تكن له قاعدة بعد تبدأ له قاعدة جديدة. تبقى قاعدتك الحالية محفوظة مع حسابها."
+
+msgid "settings.accountSignOut"
+msgstr "تسجيل الخروج"
+
+msgid "settings.accountSignOutNote"
+msgstr "تسجيل الخروج يُبقي قاعدتك محفوظة مع حساب Google. سجّل الدخول من جديد في أي وقت وعلى أي هاتف."
+
+msgid "settings.accountSignOutGuest"
+msgstr "سجّل الدخول بحساب Google أولًا. لا يمكن استعادة قاعدة الضيف بعد تسجيل الخروج."
+
+msgid "settings.accountConfirmSignOut"
+msgstr "هل تريد تسجيل الخروج من هذا الحساب على هذا الهاتف؟"
+
+msgid "settings.accountConfirmYes"
+msgstr "تسجيل الخروج"
+
+msgid "settings.accountConfirmNo"
+msgstr "إلغاء"
+
+msgid "settings.accountClose"
+msgstr "إغلاق"
+
 msgid "settings.later"
 msgstr "لاحقًا"
 

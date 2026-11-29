@@ -1221,6 +1221,12 @@ func _setup_google() -> void:
 		else:
 			_settings.show_link_error(code))
 	_google.id_token_received.connect(_on_google_token)
+	_settings.sign_out_confirmed.connect(_on_sign_out)
+
+func _on_sign_out() -> void:
+	if await _session.sign_out():
+		_google.sign_out()
+		get_tree().reload_current_scene.call_deferred()
 
 func _on_google_token(id_token: String) -> void:
 	var r := await _session.link_google(id_token)
