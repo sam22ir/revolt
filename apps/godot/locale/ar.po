@@ -1286,7 +1286,7 @@ msgid "alliance.buildings.pickOnMap"
 msgstr "اختر على الخريطة"
 
 msgid "alliance.buildings.pickHint"
-msgstr "اضغط على مربع مضيء لـ {name}."
+msgstr "اضغط على مربع مضيء لبناء {name}."
 
 msgid "alliance.buildings.pickCancel"
 msgstr "رجوع"
