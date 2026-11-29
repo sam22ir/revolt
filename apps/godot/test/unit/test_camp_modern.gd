@@ -1,5 +1,5 @@
 extends GutTest
-## The modern camp: every building has its pictures, outlines that stay in the world and apart from each other.
+## The modern camp (the walled town): every building has its pictures and a tap outline that stays in the world and can be hit.
 
 func before_each() -> void:
 	CampArt.use_era("modern")
@@ -27,10 +27,46 @@ func test_every_building_has_pictures_and_one_look() -> void:
 		assert_eq(CampArt.base(id, 1).size(), 3, id)
 
 func test_outlines_stay_in_the_world() -> void:
-	var world := Rect2(Vector2.ZERO, CampLayout.WORLD)
+	var world := Rect2(Vector2.ZERO, CampLayout.world())
 	for id: String in CampLayout.buildings():
 		for p: Vector2 in CampArt.outline(id, 1):
 			assert_true(world.grow(2.0).has_point(p), "%s %s" % [id, p])
 
 func test_no_figures_or_smoke_in_the_modern_camp() -> void:
 	assert_eq(CampLife.figures(1000).size(), 0)
+
+func test_the_town_is_a_wide_picture_and_the_ground_fills_it() -> void:
+	assert_eq(CampLayout.world(), CampLayout.WORLD_MODERN)
+	assert_gt(CampLayout.world().x, CampLayout.world().y)
+	assert_eq(CampArt.cols() * CampArt.rows(), 1)
+	assert_eq(CampArt.ground_tile(0, 0).get_size(), CampLayout.world() * 2.0)
+
+func test_pictures_are_one_pixel_per_painting_pixel() -> void:
+	for id: String in CampLayout.buildings():
+		assert_almost_eq(CampArt.body(id, 1).get_size() * 0.5, CampArt.body_rect(id, 1).size, Vector2.ONE * 0.6, id)
+
+func test_every_building_is_tappable_at_its_middle_and_names_are_on_the_picture() -> void:
+	var world := Rect2(Vector2.ZERO, CampLayout.world()).grow(0.5)
+	var looks := {}
+	for id: String in CampLayout.buildings():
+		looks[id] = 1
+	for id: String in CampLayout.buildings():
+		assert_true(world.has_point(CampLayout.label_at(id, 1)), id)
+		var at := CampLayout.point_of(id, 1)
+		assert_true(Geometry2D.is_point_in_polygon(at, CampArt.outline(id, 1)), "%s middle is inside" % id)
+	# Where outlines overlap the nearer building takes the tap; every building owns the front of its own base line.
+	for id: String in CampLayout.buildings():
+		var front := CampArt.base(id, 1)[1] - Vector2(0, 14)
+		assert_eq(CampLayout.building_at(front, looks), id, "tap just above the front corner of %s" % id)
+
+func test_drawing_order_is_farthest_first() -> void:
+	var last := -1.0
+	for id: String in CampLayout.buildings():
+		var y := CampArt.base(id, 1)[1].y
+		assert_gte(y, last - 40.0, id)
+		last = y
+
+func test_zoom_limit_is_lower_for_the_town() -> void:
+	assert_lt(CampLayout.max_zoom(), CampLayout.MAX_ZOOM)
+	CampArt.use_era("liberation")
+	assert_eq(CampLayout.max_zoom(), CampLayout.MAX_ZOOM)

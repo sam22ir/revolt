@@ -59,7 +59,16 @@ static func _points(values: Array) -> PackedVector2Array:
 		out.append(Vector2(p[0], p[1]) * WORLD_PER_PX)
 	return out
 
+## The ground's tiles: the liberation camp has 3 x 4, the modern town is one picture.
+static func cols() -> int:
+	return 1 if modern else COLS
+
+static func rows() -> int:
+	return 1 if modern else ROWS
+
 static func ground_tile(col: int, row: int) -> Texture2D:
+	if modern:
+		return load(DIR + "ground.webp")
 	return load(DIR + "ground/%d_%d.webp" % [col, row])
 
 static func body(id: String, look: int) -> Texture2D:

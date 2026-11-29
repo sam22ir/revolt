@@ -1,6 +1,6 @@
 extends SceneTree
 ## The camp as the game draws it today (BaseView, 2D pictures), for comparing with tools/camp3d_shot.gd. Needs a display:
-##   godot --path . -s tools/camp2d_shot.gd -- <out.png> [zoom 1 to CampLayout.MAX_ZOOM] [world x,y to zoom about] [w] [h] [state] [lang] [tap world x,y]
+##   godot --path . -s tools/camp2d_shot.gd -- <out.png> [zoom 1 to CampLayout.MAX_ZOOM] [world x,y to zoom about] [w] [h] [state] [lang] [tap world x,y or -] [era: modern]
 ## `state` is one of STATES (camp life, docs/camp-life-plan.md); with `tap`, whoever is there says their line in `lang`.
 ## In `ar` the name plates come out shifted (the tool sets the locale but not the layout direction the game sets); the game is fine.
 ## Prints the painting px at the middle of the picture (to centre the 3D shot on), saves it, then times 120 frames.
@@ -36,10 +36,16 @@ func _initialize() -> void:
 	var base := BaseView.new()
 	base.layer = layer
 	layer.add_child(base)
+	var modern := args.size() > 8 and args[8] == "modern"
+	if modern:
+		CampArt.use_era("modern")
 	var preset: Array = STATES[args[5] if args.size() > 5 else "quiet"]
 	if args.size() > 6:
 		TranslationServer.set_locale(args[6])
-	var levels: Dictionary = preset[0]
+	var levels: Dictionary = preset[0].duplicate()
+	if modern:
+		for id: String in CampLayout.buildings():
+			levels[id] = 1
 	var caps := Balance.storage_cap(int(levels["hq"]))
 	var amounts := {}
 	for id: String in preset[3]:
@@ -48,7 +54,7 @@ func _initialize() -> void:
 	base.build()
 	base.apply_fit(Vector2(size), 0.0, 0.0)
 	base.set_state(levels, preset[1], NOW, summary)
-	if args.size() > 7:
+	if args.size() > 7 and args[7] != "-":
 		var tap := args[7].split(",")
 		print("TALK %s: %s" % [base.talk_at(Vector2(float(tap[0]), float(tap[1]))), base.talk_text()])
 	if zoom > 1.0:

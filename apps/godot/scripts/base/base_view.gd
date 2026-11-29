@@ -18,6 +18,8 @@ const OUTLINE := Color8(0xff, 0xf1, 0xb8)
 ## out at 12 CSS px or more on a phone (the layer's zoom is at least 360 / 768).
 const LABEL_FONT := 52
 const LABEL_SCALE := 0.5
+## The town's buildings are smaller on the picture, so their plates are too.
+const LABEL_SCALE_MODERN := 0.34
 ## How close a name plate may come to the painting's sides, in world units.
 const LABEL_MARGIN := 6.0
 const BAR_WIDTH := 120.0
@@ -52,7 +54,7 @@ var _label_key := ""
 var _gestures := CampGestures.new()
 var _fit: Dictionary = {}
 var _offset := Vector2.INF
-## How far the player zoomed in, 1 to CampLayout.MAX_ZOOM.
+## How far the player zoomed in, 1 to CampLayout.max_zoom().
 var _zoom_by := 1.0
 var _view := Vector2.ZERO
 var _top := 0.0
@@ -139,10 +141,10 @@ func _refresh_labels() -> void:
 		label.scale = Vector2.ONE * _label_scale()
 		var at := CampLayout.label_at(id, look(id))
 		var width := label.size.x * _label_scale()
-		label.position = Vector2(clampf(at.x - width * 0.5, LABEL_MARGIN, CampLayout.WORLD.x - width - LABEL_MARGIN), at.y)
+		label.position = Vector2(clampf(at.x - width * 0.5, LABEL_MARGIN, CampLayout.world().x - width - LABEL_MARGIN), at.y)
 
 func _label_scale() -> float:
-	return LABEL_SCALE / _zoom_by
+	return (LABEL_SCALE_MODERN if CampArt.modern else LABEL_SCALE) / _zoom_by
 
 ## Shows what the person at `world` says, if someone who talks is there. True when someone was tapped.
 func talk_at(world: Vector2) -> bool:
@@ -179,7 +181,7 @@ func _place_talk() -> void:
 	_talk.scale = Vector2.ONE * _label_scale()
 	var width := _talk.size.x * _label_scale()
 	var top: Vector2 = who["at"] - Vector2(0.0, TALK_ABOVE + _talk.size.y * _label_scale())
-	_talk.position = Vector2(clampf(top.x - width * 0.5, LABEL_MARGIN, CampLayout.WORLD.x - width - LABEL_MARGIN), maxf(top.y, LABEL_MARGIN))
+	_talk.position = Vector2(clampf(top.x - width * 0.5, LABEL_MARGIN, CampLayout.world().x - width - LABEL_MARGIN), maxf(top.y, LABEL_MARGIN))
 
 ## The id of the building at `world` (this node's coordinates), or "" for empty ground. A name plate counts as its building.
 func hit_building(world: Vector2) -> String:
@@ -216,7 +218,7 @@ func zoom_about(factor: float, about: Vector2) -> void:
 	if _fit.is_empty():
 		return
 	var before := float(_fit["zoom"])
-	_zoom_by = clampf(_zoom_by * factor, 1.0, CampLayout.MAX_ZOOM)
+	_zoom_by = clampf(_zoom_by * factor, 1.0, CampLayout.max_zoom())
 	_fit = CampLayout.fit(_view, _top, _nav, _zoom_by)
 	_move_to(CampLayout.zoomed(_offset, before, float(_fit["zoom"]), about))
 	_refresh_labels()

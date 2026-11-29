@@ -5,10 +5,13 @@ extends RefCounted
 ## Vietnam uses the Algerian camp until it has its own (GDD §11, M6).
 
 const WORLD := Vector2(768.0, 1376.0)
+## The modern base is a wide walled town on flat ground (tools/town), 1000 x 700 world units.
+const WORLD_MODERN := Vector2(1000.0, 700.0)
 ## Farthest first, so the nearer one is drawn over it.
 const BUILDINGS: Array[String] = ["hq", "watchtower", "barracks", "armory", "academy", "hero_hall", "treasury", "farm", "infirmary"]
 ## The modern camp adds the well and the oil depot.
-const MODERN_BUILDINGS: Array[String] = ["hq", "watchtower", "barracks", "armory", "academy", "hero_hall", "treasury", "farm", "infirmary", "well", "oil_depot"]
+## Farthest first (by the foot of each one's picture in the town), so a nearer building is drawn over the one behind it.
+const MODERN_BUILDINGS: Array[String] = ["hero_hall", "watchtower", "armory", "academy", "barracks", "hq", "infirmary", "treasury", "farm", "oil_depot", "well"]
 
 ## The buildings the camp shows in the current era.
 static func buildings() -> Array[String]:
@@ -16,6 +19,15 @@ static func buildings() -> Array[String]:
 
 ## How far the camp can be zoomed in from the fit that covers the screen; past it the pictures would blur.
 const MAX_ZOOM := 2.2
+## The town's picture has fewer pixels per world unit, so it blurs sooner.
+const MAX_ZOOM_MODERN := 1.6
+
+## The size of the picture the camp is drawn on, in the current era.
+static func world() -> Vector2:
+	return WORLD_MODERN if CampArt.modern else WORLD
+
+static func max_zoom() -> float:
+	return MAX_ZOOM_MODERN if CampArt.modern else MAX_ZOOM
 ## A name goes this far below the building's front corner.
 const LABEL_DROP := 14.0
 
@@ -85,15 +97,17 @@ const MAX_CAST := 30
 
 ## The building whose outline holds `world`, or "" for empty ground. `looks` is the look each building shows (none: the first).
 static func building_at(world: Vector2, looks: Dictionary = {}) -> String:
-	for id in BUILDINGS:
-		if Geometry2D.is_point_in_polygon(world, CampArt.outline(id, int(looks.get(id, 1)))):
-			return id
+	# The nearest (drawn last) wins where outlines overlap.
+	var ids := buildings()
+	for i in range(ids.size() - 1, -1, -1):
+		if Geometry2D.is_point_in_polygon(world, CampArt.outline(ids[i], int(looks.get(ids[i], 1)))):
+			return ids[i]
 	return ""
 
 ## The top middle of the building's name plate.
 static func label_at(id: String, look: int) -> Vector2:
 	var base := CampArt.base(id, look)
-	return Vector2((base[0].x + base[2].x) * 0.5, minf(base[1].y + LABEL_DROP, WORLD.y))
+	return Vector2((base[0].x + base[2].x) * 0.5, minf(base[1].y + LABEL_DROP, world().y))
 
 ## A point on the building's walls: the middle of its outline.
 static func point_of(id: String, look: int) -> Vector2:
@@ -108,8 +122,8 @@ static func point_of(id: String, look: int) -> Vector2:
 ## `zoom_by` is how far the player zoomed in from that. {zoom, low, high, start}: `low` and `high` bound the layer offset when
 ## panning, `start` is the offset to open at (the top of the camp under the HUD, centred across).
 static func fit(view: Vector2, top: float, nav: float, zoom_by: float = 1.0) -> Dictionary:
-	var zoom := maxf(view.x / WORLD.x, (view.y - top - nav) / WORLD.y) * zoom_by
-	var size := WORLD * zoom
+	var zoom := maxf(view.x / world().x, (view.y - top - nav) / world().y) * zoom_by
+	var size := world() * zoom
 	var low := Vector2(view.x - size.x, view.y - nav - size.y)
 	var high := Vector2(0.0, top)
 	return {"zoom": zoom, "low": low, "high": high, "start": Vector2((low.x + high.x) * 0.5, high.y)}
