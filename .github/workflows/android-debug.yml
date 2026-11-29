@@ -1,14 +1,14 @@
 name: Android debug APK
 
 # Manual: builds the Google sign-in plugin (.aar) and the debug APK with Gradle, then publishes the APK as an artifact
-# (and to the `debug-apk` branch when `publish` is on). Signed with the keystore in the repository secret
+# (and as the `debug-apk` release asset when `publish` is on). Signed with the keystore in the repository secret
 # ANDROID_DEBUG_KEYSTORE_B64 (base64 of a debug keystore, alias androiddebugkey, password android) so the SHA-1 stays the
 # same between builds; without it the committed debug-only keystore apps/godot/android-debug.keystore is used (also a stable SHA-1).
 on:
   workflow_dispatch:
     inputs:
       publish:
-        description: "Also push the APK to the debug-apk branch"
+        description: "Also publish the APK as the debug-apk release"
         type: boolean
         default: false
 
@@ -102,14 +102,13 @@ jobs:
           name: revolt-debug-apk
           path: apps/godot/build/android/revolt-debug.apk
 
-      - name: Publish to the debug-apk branch
+      - name: Publish as the debug-apk release
         if: ${{ inputs.publish }}
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name "github-actions"
-          git config user.email "github-actions@users.noreply.github.com"
-          git checkout --orphan debug-apk-new
-          git rm -rfq --cached . && git clean -fdxq -e apps/godot/build
-          cp apps/godot/build/android/revolt-debug.apk revolt-debug.apk
-          git add revolt-debug.apk
-          git commit -qm "Debug APK from ${GITHUB_SHA}"
-          git push -f origin HEAD:debug-apk
+          # A release asset, not a branch: the Gradle APK is over GitHub's 100 MB file limit.
+          # Stable link: https://github.com/${{ github.repository }}/releases/download/debug-apk/revolt-debug.apk
+          gh release delete debug-apk --cleanup-tag --yes || true
+          gh release create debug-apk apps/godot/build/android/revolt-debug.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Debug APK" --notes "Debug APK built by the Android debug APK workflow from ${GITHUB_SHA}."
