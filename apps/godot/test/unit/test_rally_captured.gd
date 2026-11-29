@@ -20,7 +20,8 @@ func test_a_started_rally_is_a_gathering_march_that_waits_at_the_camp() -> void:
 func test_the_client_predicts_the_rallys_leg_from_our_camp() -> void:
 	var m: Dictionary = _load("start")["state"]["marches"][0]
 	var leg := int(m["arriveAt"]) - int(m["departAt"])
-	assert_eq(RallyModel.leg_ms(float(m["from"]["x"]), float(m["from"]["y"]), float(m["target"]["x"]), float(m["target"]["y"])), leg)
+	# Captured before marches got 11 times faster (RALLY_SPEED 2 to 22), so the planned leg is 11 times today's.
+	assert_eq(RallyModel.leg_ms(float(m["from"]["x"]), float(m["from"]["y"]), float(m["target"]["x"]), float(m["target"]["y"])), roundi(leg / 11.0))
 	assert_eq(int(m["returnAt"]) - int(m["arriveAt"]), leg)
 
 func test_a_joined_rally_takes_the_rallys_times_and_uses_the_second_slot() -> void:
