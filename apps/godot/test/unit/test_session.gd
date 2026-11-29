@@ -9,6 +9,9 @@ class FakeApi:
 	var replies: Array = []
 	var posted: Array = []
 
+	func save_token(new_token: String) -> void:
+		token = new_token
+
 	## One frame per request, so tests can overlap calls.
 	func get_json(path: String) -> Dictionary:
 		calls.append(path)
@@ -518,3 +521,29 @@ func test_the_account_comes_with_a_reply_and_a_rename_replaces_it() -> void:
 	assert_eq(s.account["handle"], "Amine")
 	r = await s.rename("Karim")
 	assert_eq(r["reason"], "unreachable")
+
+func test_linking_google_keeps_the_base_and_reports_the_account() -> void:
+	var api := FakeApi.new()
+	api.replies = [_ok({"token": "t", "switched": false, "account": {"id": "a", "handle": "g", "google": {"email": "a@b.co"}}, "state": _state(5), "now": 100})]
+	var s := _session(api)
+	var r: Dictionary = await s.link_google("idtoken")
+	assert_eq(api.calls, ["/v1/auth/google"])
+	assert_eq(api.posted[0], {"idToken": "idtoken"})
+	assert_eq(r, {"ok": true, "switched": false})
+	assert_eq(s.account["google"]["email"], "a@b.co")
+
+func test_linking_a_google_account_that_owns_a_base_switches_the_token() -> void:
+	var api := FakeApi.new()
+	api.replies = [_ok({"token": "new", "switched": true, "account": {"id": "b", "handle": "h"}, "state": _state(5), "now": 100})]
+	var r: Dictionary = await _session(api).link_google("idtoken")
+	assert_eq(r, {"ok": true, "switched": true})
+	assert_eq(api.token, "new")
+
+func test_a_refused_google_token_is_invalid_and_is_not_a_lost_session() -> void:
+	var api := FakeApi.new()
+	api.replies = [{"ok": false, "status": 401, "data": {"error": "invalid_google_token"}}]
+	var s := _session(api)
+	watch_signals(s)
+	var r: Dictionary = await s.link_google("bad")
+	assert_eq(r, {"ok": false, "reason": "invalid"})
+	assert_signal_not_emitted(s, "auth_lost")

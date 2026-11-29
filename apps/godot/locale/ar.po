@@ -2191,6 +2191,15 @@ msgstr "قاعدتك محفوظة على هذا الجهاز."
 msgid "settings.linkGoogle"
 msgstr "ربط حساب Google"
 
+msgid "settings.googleLinked"
+msgstr "مرتبط: {email}"
+
+msgid "settings.googleLinkedNoEmail"
+msgstr "مرتبط بحساب Google"
+
+msgid "settings.googleFailed"
+msgstr "تعذّر تسجيل الدخول بـ Google. حاول مرة أخرى."
+
 msgid "settings.later"
 msgstr "لاحقًا"
 

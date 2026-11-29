@@ -72,3 +72,11 @@ func ensure_session() -> Dictionary:
 		cfg.set_value("session", "token", token)
 		cfg.save(SESSION_FILE)
 	return guest
+
+## Replaces the saved token (Google sign-in on a device whose Google account already owns another base).
+func save_token(new_token: String) -> void:
+	token = new_token
+	var cfg := ConfigFile.new()
+	cfg.load(SESSION_FILE)
+	cfg.set_value("session", "token", token)
+	cfg.save(SESSION_FILE)
