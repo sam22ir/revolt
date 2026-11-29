@@ -702,6 +702,22 @@ export const en = {
     welcomeTitle: "Welcome to your new base",
     welcomeBody: "The region is free and a new era begins. Your buildings keep their levels under their new names, and your heroes, troops and resources are all here. New units and buildings are on the way.",
     welcomeOk: "Let's go",
+    final: {
+      countdown: "Final push: {{time}} until the new era",
+      banner: "Every mission pays more until dawn. Make your last day count.",
+    },
+    newBanner: "A new era has begun",
+    shield: "Shielded for {{time}}",
+    transform: {
+      title: "A new era dawns",
+      sub: "The camp falls quiet, and a walled town rises in its place.",
+    },
+    push: {
+      finalTitle: "The final push begins",
+      finalBody: "One day left. Missions pay extra until the new era dawns.",
+      jumpTitle: "A new era has begun",
+      jumpBody: "Your camp is now a walled town. A 2-hour shield protects every base while you settle in.",
+    },
     jump: {
       p1Title: "The region is free",
       p1Body: "After long years of struggle, the land breathes at last. The banners of the revolution fly over every hill, and the camp you built stands strong. Everything you made is still yours, with new names for a new age.",
@@ -996,6 +1012,9 @@ export const en = {
     daily_train: "Train {{count}} troops",
     daily_fight: "Beat {{count}} colonial patrols, convoys or outposts",
     daily_help: "Help alliance members {{count}} times",
+    push_build: "Final push: start {{count}} upgrades",
+    push_train: "Final push: train {{count}} troops",
+    push_fight: "Final push: beat {{count}} colonial patrols, convoys or outposts",
   },
   quest: {
     first_farm: "Upgrade {{building}} to level {{count}}",

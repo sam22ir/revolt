@@ -1,4 +1,4 @@
-import { backgroundOfServer, serverFor, type BackgroundId } from "./background.ts";
+import { isPreviewServer, backgroundOfServer, serverFor, type BackgroundId } from "./background.ts";
 import { CATCH_UP_WINDOW_MS } from "./data/era-jump.ts";
 import { ERA_TRANSITION_MS } from "./data/eras.ts";
 
@@ -26,6 +26,7 @@ export const serverNumber = (server: string): number => Number(server.slice(serv
 export const serverToJoin = (background: BackgroundId, servers: readonly ServerOpening[], now: number): string => {
   let newest: ServerOpening | null = null;
   for (const s of servers) {
+    if (isPreviewServer(s.id)) continue;
     let owner: BackgroundId;
     try {
       owner = backgroundOfServer(s.id);

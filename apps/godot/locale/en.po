@@ -2191,6 +2191,36 @@ msgstr "The region is free and a new era begins. Your buildings keep their level
 msgid "era.welcomeOk"
 msgstr "Let's go"
 
+msgid "era.final.countdown"
+msgstr "Final push: {time} until the new era"
+
+msgid "era.final.banner"
+msgstr "Every mission pays more until dawn. Make your last day count."
+
+msgid "era.newBanner"
+msgstr "A new era has begun"
+
+msgid "era.shield"
+msgstr "Shielded for {time}"
+
+msgid "era.transform.title"
+msgstr "A new era dawns"
+
+msgid "era.transform.sub"
+msgstr "The camp falls quiet, and a walled town rises in its place."
+
+msgid "era.push.finalTitle"
+msgstr "The final push begins"
+
+msgid "era.push.finalBody"
+msgstr "One day left. Missions pay extra until the new era dawns."
+
+msgid "era.push.jumpTitle"
+msgstr "A new era has begun"
+
+msgid "era.push.jumpBody"
+msgstr "Your camp is now a walled town. A 2-hour shield protects every base while you settle in."
+
 msgid "era.jump.p1Title"
 msgstr "The region is free"
 
@@ -2940,6 +2970,15 @@ msgstr "Beat {count} colonial patrols, convoys or outposts"
 
 msgid "mission.daily_help"
 msgstr "Help alliance members {count} times"
+
+msgid "mission.push_build"
+msgstr "Final push: start {count} upgrades"
+
+msgid "mission.push_train"
+msgstr "Final push: train {count} troops"
+
+msgid "mission.push_fight"
+msgstr "Final push: beat {count} colonial patrols, convoys or outposts"
 
 msgid "quest.first_farm"
 msgstr "Upgrade {building} to level {count}"

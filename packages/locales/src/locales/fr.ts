@@ -707,6 +707,22 @@ export const fr: LocaleShape = {
     welcomeTitle: "Bienvenue dans votre nouvelle base",
     welcomeBody: "La région est libre et une nouvelle ère commence. Vos bâtiments gardent leur niveau sous leurs nouveaux noms, et vos héros, vos troupes et vos ressources sont tous là. De nouvelles unités et de nouveaux bâtiments arrivent.",
     welcomeOk: "C’est parti",
+    final: {
+      countdown: "Dernier assaut : {{time}} avant la nouvelle ère",
+      banner: "Chaque mission rapporte plus jusqu’à l’aube. Faites compter votre dernier jour.",
+    },
+    newBanner: "Une nouvelle ère a commencé",
+    shield: "Sous bouclier pendant {{time}}",
+    transform: {
+      title: "Une nouvelle ère se lève",
+      sub: "Le camp se tait, et une ville fortifiée s’élève à sa place.",
+    },
+    push: {
+      finalTitle: "Le dernier assaut commence",
+      finalBody: "Il reste un jour. Les missions rapportent plus jusqu’à l’aube de la nouvelle ère.",
+      jumpTitle: "Une nouvelle ère a commencé",
+      jumpBody: "Votre camp est devenu une ville fortifiée. Un bouclier de 2 heures protège chaque base le temps de vous installer.",
+    },
     jump: {
       p1Title: "La région est libre",
       p1Body: "Après de longues années de lutte, la terre respire enfin. Les bannières de la révolution flottent sur chaque colline, et le camp que vous avez bâti tient bon. Tout ce que vous avez construit reste à vous, sous de nouveaux noms pour une nouvelle ère.",
@@ -1001,6 +1017,9 @@ export const fr: LocaleShape = {
     daily_train: "Entraîner {{count}} soldats",
     daily_fight: "Battre {{count}} patrouilles, convois ou postes coloniaux",
     daily_help: "Aider des membres de l’alliance {{count}} fois",
+    push_build: "Dernier assaut : lancez {{count}} améliorations",
+    push_train: "Dernier assaut : entraînez {{count}} soldats",
+    push_fight: "Dernier assaut : battez {{count}} patrouilles, convois ou avant-postes coloniaux",
   },
   quest: {
     first_farm: "Améliorer : {{building}}, niveau {{count}}",

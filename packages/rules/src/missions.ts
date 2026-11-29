@@ -1,7 +1,8 @@
 import type { BackgroundId } from "./background.ts";
 import type { BaseState } from "./base-state.ts";
 import {
-  DAILY_MISSION_IDS,
+  FINAL_PUSH_MISSION_IDS,
+  REGULAR_DAILY_MISSION_IDS,
   DAILY_MISSIONS,
   DAILY_RESET_OFFSET_MS,
   QUEST_IDS,
@@ -59,9 +60,9 @@ export interface DailyMissionStatus {
   readonly claimed: boolean;
 }
 
-/** Today's missions from the day's metric sums and the ids already claimed today. */
-export const dailyMissions = (sums: Readonly<Partial<Record<MissionMetric, number>>>, claimed: ReadonlySet<DailyMissionId>): DailyMissionStatus[] =>
-  DAILY_MISSION_IDS.map((id) => {
+/** Today's missions from the day's metric sums and the ids already claimed today; the final-push ones join in the last day before the era jump (`finalPush`). */
+export const dailyMissions = (sums: Readonly<Partial<Record<MissionMetric, number>>>, claimed: ReadonlySet<DailyMissionId>, finalPush = false): DailyMissionStatus[] =>
+  [...REGULAR_DAILY_MISSION_IDS, ...(finalPush ? FINAL_PUSH_MISSION_IDS : [])].map((id) => {
     const def = DAILY_MISSIONS[id];
     const raw = Math.max(0, Math.floor(sums[def.metric] ?? 0));
     return { id, metric: def.metric, target: def.target, progress: Math.min(raw, def.target), done: raw >= def.target, claimed: claimed.has(id) };

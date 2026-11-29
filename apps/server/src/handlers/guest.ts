@@ -1,4 +1,4 @@
-import { createBaseState, DEFAULT_BACKGROUND, importM1Save, isBackgroundId, isBaseState, migrateBaseState } from "@revolt/rules";
+import { createBaseState, DEFAULT_BACKGROUND, importM1Save, isBackgroundId, isBaseState, isPreviewServer, migrateBaseState, type BackgroundId } from "@revolt/rules";
 import { hashToken, newToken } from "../auth/tokens.ts";
 import { ipBucket } from "../client-ip.ts";
 import { insertAccount, withNewHandle } from "../db/accounts.ts";
@@ -24,8 +24,13 @@ export const createGuest = async (ctx: Ctx): Promise<Response> => {
   const background = body.background === undefined ? DEFAULT_BACKGROUND : body.background;
   if (!isBackgroundId(background)) throw new HttpError("bad_request");
   const server = await serverForNewAccount(ctx.env.DB, background, ctx.now);
+  return newGuest(ctx, background, server, body);
+};
+
+/** Creates the guest account, base and session on `server` and answers 201. `body` may carry an `importSave` (Algeria's first server only). */
+export const newGuest = async (ctx: Ctx, background: BackgroundId, server: string, body: Record<string, unknown>): Promise<Response> => {
   // Saves from M1 predate the barracks and troops; migrate before the shape check.
-  const imported = background === DEFAULT_BACKGROUND && "importSave" in body && isBaseState(migrateBaseState(body.importSave));
+  const imported = background === DEFAULT_BACKGROUND && !isPreviewServer(server) && "importSave" in body && isBaseState(migrateBaseState(body.importSave));
   const state = imported ? importM1Save(body.importSave, ctx.now) : createBaseState(ctx.now);
   const id = crypto.randomUUID();
   const token = newToken();

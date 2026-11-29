@@ -21,7 +21,12 @@ export const BACKGROUND_SERVER: Readonly<Record<BackgroundId, string>> = {
 /** The server a new account of this background is created on. */
 export const serverFor = (background: BackgroundId): string => BACKGROUND_SERVER[background];
 
-const SERVER_NAME = /^([a-z]+)-[1-9][0-9]*$/;
+/** Servers used to preview an era jump (admin tool) are named `preview-<background>-<n>`; players are never put on one. */
+export const PREVIEW_SERVER_PREFIX = "preview-";
+
+export const isPreviewServer = (server: string): boolean => server.startsWith(PREVIEW_SERVER_PREFIX);
+
+const SERVER_NAME = /^(?:preview-)?([a-z]+)-[1-9][0-9]*$/;
 
 /** The background a server belongs to (`<background>-<n>`); throws on a server name no background owns. */
 export const backgroundOfServer = (server: string): BackgroundId => {

@@ -4,6 +4,11 @@ extends Node2D
 ## (with scaffolding on the one being upgraded), then everyone else. The ground draws once; the rest redraws when told the time.
 
 var draw_count := 0
+## How much of the town stands, 0 to 1: the buildings appear one after another as it grows (the era jump's build-up).
+var reveal := 1.0:
+	set(v):
+		reveal = clampf(v, 0.0, 1.0)
+		queue_redraw()
 
 var _ground := Node2D.new()
 var _levels: Dictionary = {}
@@ -70,14 +75,21 @@ func _pictures(id: String) -> Dictionary:
 
 func _draw() -> void:
 	draw_count += 1
-	for id: String in CampLayout.buildings():
-		var p := _pictures(id)
-		draw_texture_rect(p["shade"], p["shade_rect"], false)
+	var ids := CampLayout.buildings()
+	for i in ids.size():
+		var p := _pictures(ids[i])
+		var a := EraTransformModel.piece_alpha(reveal, i, ids.size())
+		if a > 0.0:
+			draw_texture_rect(p["shade"], p["shade_rect"], false, Color(1, 1, 1, a))
 	var figures := sorted_figures()
 	_draw_figures(figures[0])
-	for id: String in CampLayout.buildings():
+	for i in ids.size():
+		var id := ids[i]
 		var p := _pictures(id)
-		draw_texture_rect(p["body"], p["body_rect"], false)
+		var a := EraTransformModel.piece_alpha(reveal, i, ids.size())
+		if a <= 0.0:
+			continue
+		draw_texture_rect(p["body"], p["body_rect"], false, Color(1, 1, 1, a))
 		if id == _upgrading:
 			if _scaffold_of != id:
 				_scaffold_of = id

@@ -27,7 +27,7 @@ describe("daily missions", () => {
     const v = await get(server, f.token, "/v1/missions");
     expect(v.day).toBe(today());
     expect(v.resetsAt).toBe(missionDayStart(today() + 1, "algeria"));
-    expect(v.daily.map((m: { id: string }) => m.id)).toEqual(Object.keys(DAILY_MISSIONS));
+    expect(v.daily.map((m: { id: string }) => m.id)).toEqual(["daily_build", "daily_train", "daily_fight", "daily_help"]);
     for (const m of v.daily) expect(m).toMatchObject({ progress: 0, done: false, claimed: false });
   });
 

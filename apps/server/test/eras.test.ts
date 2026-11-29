@@ -1,4 +1,4 @@
-import { CATCH_UP_PACK, CATCH_UP_WINDOW_MS, ERA_JUMP_PACK, ERA_NOTICE_MS, ERA_TRANSITION_MS, NEW_SERVER_EVERY_MS } from "@revolt/rules";
+import { CATCH_UP_PACK, CATCH_UP_WINDOW_MS, ERA_JUMP_PACK, ERA_NOTICE_MS, ERA_SHIELD_MS, ERA_TRANSITION_MS, NEW_SERVER_EVERY_MS } from "@revolt/rules";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { serverOpenedAt } from "../src/db/servers.ts";
 import { intent } from "./map-helpers.ts";
@@ -32,6 +32,9 @@ test("the state carries the server's era timeline at the server's own time", asy
     noticeAt: T0 + ERA_TRANSITION_MS - ERA_NOTICE_MS,
     transitionAt: T0 + ERA_TRANSITION_MS,
     noticeActive: false,
+    finalPushActive: false,
+    shieldUntil: T0 + ERA_TRANSITION_MS + ERA_SHIELD_MS,
+    shieldActive: false,
   });
   server.now = T0 + ERA_TRANSITION_MS - ERA_NOTICE_MS;
   expect(await era(g.token)).toMatchObject({ era: "liberation", noticeActive: true });
@@ -42,7 +45,7 @@ test("the state carries the server's era timeline at the server's own time", asy
 test("a server with no recorded opening stays in the first era", async () => {
   const g = await newGuest(server);
   await server.env.DB.prepare("DELETE FROM servers").run();
-  expect(await era(g.token)).toEqual({ era: "liberation", openedAt: null, noticeAt: null, transitionAt: null, noticeActive: false });
+  expect(await era(g.token)).toEqual({ era: "liberation", openedAt: null, noticeAt: null, transitionAt: null, noticeActive: false, finalPushActive: false, shieldUntil: null, shieldActive: false });
 });
 
 test("snipers and tanks can only be trained once the server is in the modern era", async () => {

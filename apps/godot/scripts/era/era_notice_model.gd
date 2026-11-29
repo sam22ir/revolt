@@ -22,11 +22,24 @@ static func countdown(ms: int) -> String:
 		parts.append(Loc.t("time.h", {"count": hours}))
 	return " ".join(parts)
 
-## The banner's line, or "" when it does not show.
+## How long after the jump the "A new era has begun" banner stays.
+const NEW_ERA_BANNER_MS := DAY_MS
+
+## The banner's line, or "" when it does not show. Before the jump: the days-and-hours countdown, and in the last 24 hours the
+## second-by-second final-push countdown. After it: the shield time left, then "A new era has begun" for the rest of the day.
 static func banner_text(timeline: Dictionary, now_ms: int) -> String:
+	if EraModel.era_of(timeline) == "modern":
+		var shield := EraModel.shield_ms_left(timeline, now_ms)
+		if shield > 0:
+			return Loc.t("era.shield", {"time": Fmt.duration(shield)})
+		var since := EraModel.ms_since_transition(timeline, now_ms)
+		return Loc.t("era.newBanner") if since >= 0 and since < NEW_ERA_BANNER_MS else ""
 	if not showing(timeline, now_ms):
 		return ""
-	return Loc.t("era.countdown", {"time": countdown(EraModel.ms_to_transition(timeline, now_ms))})
+	var left := EraModel.ms_to_transition(timeline, now_ms)
+	if EraModel.final_push_active(timeline, now_ms):
+		return Loc.t("era.final.countdown", {"time": Fmt.duration(left)})
+	return Loc.t("era.countdown", {"time": countdown(left)})
 
 ## Which day of the countdown `ms_left` falls on: 11 with more than two days to go, 12 with more than one, else 13.
 static func notice_day(ms_left: int) -> int:

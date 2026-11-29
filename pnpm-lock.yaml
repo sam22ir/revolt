@@ -203,6 +203,9 @@ importers:
 
   apps/server:
     dependencies:
+      '@revolt/locales':
+        specifier: workspace:*
+        version: link:../../packages/locales
       '@revolt/rules':
         specifier: workspace:*
         version: link:../../packages/rules
