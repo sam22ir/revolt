@@ -13,17 +13,33 @@ const FALLBACK_CLIENT_ID := "254207355743-i8htv25144bqa2ftf1m2g1jif8e5bka8.apps.
 
 ## An ID token arrived; send it to the server.
 signal id_token_received(id_token: String)
-## Sign-in did not give a token: `cancelled` is true when the player backed out (nothing to report), else a short code.
+## Sign-in did not give a token: `cancelled` is true when the player backed out (nothing to report), else "<type>|<message>"
+## from Credential Manager (or "timeout" / "unavailable" from here). Every failure is also logged with push_error, which the
+## Sentry reporter sends when the player allowed crash reports.
 signal failed(cancelled: bool, code: String)
 
+## How long to wait for the plugin to answer before reporting "timeout" (the account sheet needs the player's taps, so it is long).
+const TIMEOUT_SEC := 90.0
+
 var _plugin: Object = null
+## Counts answers and presses, so a late timeout from an earlier press does nothing.
+var _attempt := 0
 
 func setup() -> void:
 	if not OS.has_feature("android") or not Engine.has_singleton(SINGLETON) or client_id() == "":
 		return
-	_plugin = Engine.get_singleton(SINGLETON)
-	_plugin.connect("signInSuccess", func(id_token: String) -> void: id_token_received.emit(id_token))
-	_plugin.connect("signInFailure", func(code: String) -> void: failed.emit(code == "cancelled", code))
+	use_plugin(Engine.get_singleton(SINGLETON))
+
+## Takes the plugin object (the engine singleton, or a fake in tests) and listens to its two signals.
+func use_plugin(plugin: Object) -> void:
+	_plugin = plugin
+	_plugin.connect("signInSuccess", func(id_token: String) -> void:
+		_attempt += 1
+		print("[GoogleSignIn] token received")
+		id_token_received.emit(id_token))
+	_plugin.connect("signInFailure", func(code: String) -> void:
+		_attempt += 1
+		_report_failure(code))
 
 static func client_id() -> String:
 	var configured := String(ProjectSettings.get_setting(CLIENT_ID_SETTING, ""))
@@ -48,4 +64,17 @@ func sign_in() -> void:
 	if _plugin == null:
 		failed.emit(false, "unavailable")
 		return
+	_attempt += 1
+	var mine := _attempt
+	print("[GoogleSignIn] signIn called")
 	_plugin.call("signIn", client_id())
+	await get_tree().create_timer(TIMEOUT_SEC).timeout
+	if _attempt == mine:
+		_attempt += 1
+		_report_failure("timeout|no answer from the sign-in plugin")
+
+func _report_failure(code: String) -> void:
+	var cancelled := code.begins_with("cancelled")
+	if not cancelled:
+		push_error("[GoogleSignIn] sign-in failed: " + code)
+	failed.emit(cancelled, code)

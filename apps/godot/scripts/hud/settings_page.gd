@@ -250,9 +250,18 @@ func set_google_available(on: bool, debug_note: String = "") -> void:
 	_google_note = debug_note
 	_refresh_link()
 
-## Shows that the last attempt failed, in the line under the player's name, until the page is refreshed again.
-func show_link_error() -> void:
+## Shows that the last attempt failed: the localized sentence under the player's name and the technical detail on the button,
+## until the page is refreshed again.
+func show_link_error(detail: String = "") -> void:
 	_guest_note.text = Loc.t("settings.googleFailed")
+	_link.disabled = not _google_available
+	if detail != "":
+		_link.text = detail.left(70)
+
+## While a sign-in is under way: the button says so and cannot be pressed twice.
+func set_link_busy() -> void:
+	_link.text = "…"
+	_link.disabled = true
 
 func _refresh_link() -> void:
 	var google: Variant = _account.get("google")

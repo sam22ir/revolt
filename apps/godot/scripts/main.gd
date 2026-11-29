@@ -1203,16 +1203,21 @@ func _setup_google() -> void:
 	add_child(_google)
 	_google.setup()
 	_settings.set_google_available(_google.available(), _google.why_unavailable() if OS.is_debug_build() else "")
-	_settings.link_pressed.connect(_google.sign_in)
-	_google.failed.connect(func(cancelled: bool, _code: String) -> void:
-		if not cancelled:
-			_settings.show_link_error())
+	_settings.link_pressed.connect(func() -> void:
+		_settings.set_link_busy()
+		_google.sign_in())
+	_google.failed.connect(func(cancelled: bool, code: String) -> void:
+		if cancelled:
+			_settings.refresh()
+		else:
+			_settings.show_link_error(code))
 	_google.id_token_received.connect(_on_google_token)
 
 func _on_google_token(id_token: String) -> void:
 	var r := await _session.link_google(id_token)
 	if not r["ok"]:
-		_settings.show_link_error()
+		push_error("[GoogleSignIn] server refused the sign-in: " + String(r.get("reason", "")))
+		_settings.show_link_error("server:" + String(r.get("reason", "")))
 	elif r["switched"]:
 		# This Google account already had a base: start over on it.
 		get_tree().reload_current_scene.call_deferred()

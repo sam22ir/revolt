@@ -1523,16 +1523,16 @@
     "sniper": {
       "tier": 1,
       "cost": {
-        "food": 25,
-        "materiel": 20,
-        "funds": 15,
+        "food": 16,
+        "materiel": 12,
+        "funds": 12,
         "support": 0,
-        "water": 10,
+        "water": 8,
         "fuel": 0
       },
-      "trainSecPerUnit": 9,
-      "attack": 16,
-      "hp": 20,
+      "trainSecPerUnit": 7,
+      "attack": 24,
+      "hp": 25,
       "speed": 2,
       "carry": 10,
       "fuelPerMarch": 0,
@@ -1559,16 +1559,16 @@
     "tank": {
       "tier": 1,
       "cost": {
-        "food": 40,
-        "materiel": 70,
-        "funds": 40,
+        "food": 25,
+        "materiel": 45,
+        "funds": 25,
         "support": 0,
         "water": 0,
-        "fuel": 25
+        "fuel": 22
       },
-      "trainSecPerUnit": 24,
-      "attack": 22,
-      "hp": 90,
+      "trainSecPerUnit": 18,
+      "attack": 30,
+      "hp": 120,
       "speed": 3,
       "carry": 0,
       "fuelPerMarch": 2,
