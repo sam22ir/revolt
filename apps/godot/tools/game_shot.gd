@@ -1,7 +1,7 @@
 extends SceneTree
 ## The real game (main.tscn, against the mock server on 8787) as it looks after `wait` seconds, for checking whole screens in en and ar.
 ## Needs a display:  godot --path . --resolution 720x1290 -s tools/game_shot.gd -- <out.png> <lang> [wait seconds] [screen]
-## `screen` opens a page first ("heroes", "reports", "settings", "alliance") or taps the HQ ("hq").
+## `screen` opens a page first ("heroes", "reports", "settings", "alliance"), taps the HQ ("hq") or opens the jump-day story ("jump", "jump3" for the 4th page).
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -22,6 +22,12 @@ func _run(out: String, lang: String, wait: float, screen: String) -> void:
 	(main.get("_name_dialog") as Control).visible = false
 	if screen == "hq":
 		(main.get("_base") as Object).call("open_card", "hq")
+	elif screen.begins_with("jump"):
+		# The jump-day story: "jump" opens it, "jump3" turns that many pages first.
+		var jump := main.get("_era_jump") as Object
+		jump.call("open", (main.get("_session") as Object).get("state"))
+		for i in int(screen.trim_prefix("jump")) if screen != "jump" else 0:
+			jump.call("_turn")
 	elif screen != "":
 		main.call("_show_screen", screen)
 	await create_timer(2.0).timeout

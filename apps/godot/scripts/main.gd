@@ -38,6 +38,7 @@ var _offline_badge := OfflineBadge.new()
 ## The liberation countdown over the tab bar (day 11 to 14) and its story card.
 var _era_banner := EraBanner.new()
 var _era_notice := EraNotice.new()
+var _era_jump := EraJumpScene.new()
 var _era_seen := ""
 var _era_welcomed := ""
 ## The era the texts were last drawn in: when the server makes the jump, every label is redrawn with the modern names.
@@ -929,6 +930,8 @@ func _build_hud() -> void:
 	_hud_root.add_child(_resource_sheet)
 	_era_notice.theme = theme
 	_hud_root.add_child(_era_notice)
+	_era_jump.theme = theme
+	_hud_root.add_child(_era_jump)
 	_top.resource_pressed.connect(_open_resource_sheet)
 	_resource_sheet.building_requested.connect(_go_to_building)
 	_reward_popup.theme = theme
@@ -1071,6 +1074,7 @@ func _apply_language(lang: String) -> void:
 	_name_dialog.refresh()
 	_offline_badge.refresh()
 	_era_notice.close()
+	_era_jump.close()
 	_bottom.refresh_language()
 	_bottom.set_screen(_screen)
 	_settings.set_language(lang)
@@ -1206,10 +1210,10 @@ func _process(_delta: float) -> void:
 		set_process(false)
 		get_tree().reload_current_scene.call_deferred()
 		return
-	if EraNoticeModel.should_welcome(_session.era, _era_welcomed) and not _era_notice.visible:
+	if EraNoticeModel.should_welcome(_session.era, _era_welcomed) and not _era_notice.visible and not _era_jump.visible:
 		_era_welcomed = EraNoticeModel.seen_key(_session.era)
 		EraSeen.save_seen(_era_welcomed, "welcomed")
-		_era_notice.open_welcome()
+		_era_jump.open(_session.state)
 	# A help request can run out with nothing arriving, so the dots are looked at each frame (a tab ignores what it already shows).
 	_update_dots()
 	if _alliance_screen.is_visible_in_tree():

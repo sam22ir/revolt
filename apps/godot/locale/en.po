@@ -2122,6 +2122,57 @@ msgstr "The region is free and a new era begins. Your buildings keep their level
 msgid "era.welcomeOk"
 msgstr "Let's go"
 
+msgid "era.jump.p1Title"
+msgstr "The region is free"
+
+msgid "era.jump.p1Body"
+msgstr "After long years of struggle, the land breathes at last. The banners of the revolution fly over every hill, and the camp you built stands strong. Everything you made is still yours, with new names for a new age."
+
+msgid "era.jump.p2Title"
+msgstr "A new shadow"
+
+msgid "era.jump.p2Body"
+msgstr "The Iron Crown has not given up. It sends the Ash Legion, a militia of hired men, to sow fear along the roads and test your borders. Hold the line, commander."
+
+msgid "era.jump.p3Title"
+msgstr "New strength"
+
+msgid "era.jump.p3Body"
+msgstr "Snipers now watch from cover, tanks lead the advance, and trucks carry supplies where they are needed. Water and fuel keep them moving, so build your well and your oil depot."
+
+msgid "era.jump.p4Title"
+msgstr "Your gifts"
+
+msgid "era.jump.p4Body"
+msgstr "The {count} soldiers who stood through the long fight are now veterans, striking 5% harder. A supply of water and fuel has been delivered to your stores. Your buildings keep their levels."
+
+msgid "era.jump.p4BodyNone"
+msgstr "A supply of water and fuel has been delivered to your stores, and your buildings keep their levels. A new age begins."
+
+msgid "era.jump.next"
+msgstr "Next"
+
+msgid "era.jump.begin"
+msgstr "Let us begin"
+
+msgid "era.jump.page"
+msgstr "{n} of {total}"
+
+msgid "modern.alliance.buildingDef.field_hospital.name"
+msgstr "Medical center"
+
+msgid "modern.alliance.buildingDef.command_post.name"
+msgstr "Operations center"
+
+msgid "modern.alliance.buildingDef.training_camp.name"
+msgstr "Combat academy"
+
+msgid "modern.alliance.buildingDef.radio_tower.name"
+msgstr "Radar station"
+
+msgid "modern.alliance.buildingDef.supply_depot.name"
+msgstr "Logistics hub"
+
 msgid "modern.resource.food"
 msgstr "Wheat"
 
