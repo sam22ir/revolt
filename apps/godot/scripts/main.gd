@@ -94,6 +94,8 @@ static func _static_init() -> void:
 	CampArt.use_era(drawn)
 
 func _ready() -> void:
+	# The player's saved language first, so the HUD, the name picker and the story are built in it (Arabic mirrors from the start).
+	TranslationServer.set_locale(LanguageSetting.load_locale())
 	_drawn_era = EraSeen.load_seen("drawn")
 	RenderingServer.set_default_clear_color(GroundFrame.BACKGROUND)
 	# Under everything until the map is built, so loading is not an empty screen.
@@ -126,7 +128,7 @@ func _ready() -> void:
 	_top.pill.help_pressed.connect(_ask_help.bind("upgrade"))
 	add_child(_base)
 	_build_hud()
-	_apply_language("en")
+	_apply_language(TranslationServer.get_locale().substr(0, 2))
 	_show_screen("base")
 	_start()
 
@@ -811,7 +813,7 @@ func _build_hud() -> void:
 	# Settings: a full page above everything but the offline badge's row; Back returns to Base or Map.
 	_settings.theme = theme
 	_settings.back_pressed.connect(func() -> void: _show_screen(_home))
-	_settings.language_selected.connect(_apply_language)
+	_settings.language_selected.connect(_on_language_chosen)
 	_settings.set_crash_reports(Privacy.crash_reports_on())
 	_settings.crash_reports_toggled.connect(func(on: bool) -> void:
 		Privacy.set_crash_reports(on)
@@ -952,6 +954,11 @@ func _on_name_submitted(player_name: String) -> void:
 		_name_dialog.close()
 	elif r["reason"] != "busy":
 		_name_dialog.show_error(PlayerNameModel.error_text(r["reason"], r["nameChangeAt"], _session.clock.now_ms(_session.ticks.call())))
+
+## The player picked a language in Settings: it is kept on this device for the next launch, then applied.
+func _on_language_chosen(lang: String) -> void:
+	LanguageSetting.save_locale(lang)
+	_apply_language(lang)
 
 func _apply_language(lang: String) -> void:
 	TranslationServer.set_locale(lang)
