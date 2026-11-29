@@ -32,8 +32,9 @@ func test_outlines_stay_in_the_world() -> void:
 		for p: Vector2 in CampArt.outline(id, 1):
 			assert_true(world.grow(2.0).has_point(p), "%s %s" % [id, p])
 
-func test_no_figures_or_smoke_in_the_modern_camp() -> void:
-	assert_eq(CampLife.figures(1000).size(), 0)
+func test_no_people_or_smoke_in_the_modern_camp_only_vehicles() -> void:
+	for f: Dictionary in CampLife.figures(1000):
+		assert_true(f.get("vehicle", false), "only vehicles drive the town")
 
 func test_the_town_is_a_wide_picture_and_the_ground_fills_it() -> void:
 	assert_eq(CampLayout.world(), CampLayout.WORLD_MODERN)

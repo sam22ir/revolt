@@ -1,6 +1,6 @@
 extends SceneTree
 ## The camp as the game draws it today (BaseView, 2D pictures), for comparing with tools/camp3d_shot.gd. Needs a display:
-##   godot --path . -s tools/camp2d_shot.gd -- <out.png> [zoom 1 to CampLayout.MAX_ZOOM] [world x,y to zoom about] [w] [h] [state] [lang] [tap world x,y or -] [era: modern]
+##   godot --path . -s tools/camp2d_shot.gd -- <out.png> [zoom 1 to CampLayout.MAX_ZOOM] [world x,y to zoom about] [w] [h] [state] [lang] [tap world x,y or -] [era: modern] [seconds into the traffic]
 ## `state` is one of STATES (camp life, docs/camp-life-plan.md); with `tap`, whoever is there says their line in `lang`.
 ## In `ar` the name plates come out shifted (the tool sets the locale but not the layout direction the game sets); the game is fine.
 ## Prints the painting px at the middle of the picture (to centre the 3D shot on), saves it, then times 120 frames.
@@ -18,6 +18,8 @@ const STATES := {
 				{"departAt": NOW - 1200000, "arriveAt": NOW - 600000, "returnAt": NOW + 16000}]},
 		{"food": 1.0, "materiel": 0.95, "funds": 1.0, "support": 1.0},
 	],
+	# The modern town's traffic: tanks and trucks owned (ModernTraffic).
+	"army": [LEVELS, null, {"troops": {"infantry": 300, "sniper": 20, "tank": 60, "truck": 250}}, {"food": 0.5, "materiel": 0.5, "funds": 0.5, "support": 0.0}],
 	"lowfood": [LEVELS, null, {}, {"food": 0.05, "materiel": 0.5, "funds": 0.5, "support": 0.3}],
 }
 
@@ -53,7 +55,8 @@ func _initialize() -> void:
 	var summary := CampSummary.build(levels, preset[1], preset[2], amounts)
 	base.build()
 	base.apply_fit(Vector2(size), 0.0, 0.0)
-	base.set_state(levels, preset[1], NOW, summary)
+	var shift := int(args[9]) * 1000 if args.size() > 9 else 0
+	base.set_state(levels, preset[1], NOW + shift, summary)
 	if args.size() > 7 and args[7] != "-":
 		var tap := args[7].split(",")
 		print("TALK %s: %s" % [base.talk_at(Vector2(float(tap[0]), float(tap[1]))), base.talk_text()])

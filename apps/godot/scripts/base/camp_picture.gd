@@ -88,6 +88,9 @@ func _draw() -> void:
 func _draw_figures(list: Array) -> void:
 	for f: Dictionary in list:
 		var kind: String = f["kind"]
+		if f.get("vehicle", false):
+			_draw_vehicle(f)
+			continue
 		var sheet := CampLife.sheet_kind(kind)
 		var picture: Texture2D = CampLife.still(kind) if sheet == "" else null
 		if sheet == "" and picture == null:
@@ -102,3 +105,12 @@ func _draw_figures(list: Array) -> void:
 		else:
 			var size := picture.get_size() * CampLife.FIGURE_SCALE
 			draw_texture_rect(picture, Rect2(f["at"] - Vector2(size.x * 0.5, size.y * CampLife.STILL_FOOT), size), false)
+
+## A tank or truck on the road: its shade, then its picture (mirrored when it heads down and left), faded at the ends of its route.
+func _draw_vehicle(f: Dictionary) -> void:
+	var kind: String = f["kind"]
+	var at: Vector2 = f["at"]
+	var tint := Color(1, 1, 1, float(f["alpha"]))
+	var width := ModernTraffic.picture(kind).get_width() * ModernTraffic.SCALE * 0.9
+	draw_texture_rect(_puff, Rect2(at - Vector2(width, width * 0.5) * 0.5, Vector2(width, width * 0.5)), false, Color(CampLife.GROUND_SHADOW, CampLife.GROUND_SHADOW.a * tint.a))
+	draw_texture_rect(ModernTraffic.picture(kind), ModernTraffic.rect(kind, at, f["flip"]), false, tint)

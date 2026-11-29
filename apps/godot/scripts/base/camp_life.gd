@@ -136,6 +136,8 @@ static func puff(index: int, now_ms: int) -> Dictionary:
 static func figures(now_ms: int, summary: Dictionary = {}) -> Array:
 	var out := []
 	if CampArt.modern:
+		out = ModernTraffic.figures(now_ms, summary)
+		out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["at"].y < b["at"].y)
 		return out
 	for i in CampLayout.WALKERS.size():
 		var w: Dictionary = CampLayout.WALKERS[i]
