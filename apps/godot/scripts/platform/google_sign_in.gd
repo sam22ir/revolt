@@ -8,6 +8,8 @@ extends Node
 const SINGLETON := "RevoltGoogleSignIn"
 ## Project setting holding the Google *web* client ID (public: the same value as the server's GOOGLE_CLIENT_IDS).
 const CLIENT_ID_SETTING := "revolt/google/web_client_id"
+## Used when the project setting is empty or unreadable in an export: the same public web client ID.
+const FALLBACK_CLIENT_ID := "254207355743-i8htv25144bqa2ftf1m2g1jif8e5bka8.apps.googleusercontent.com"
 
 ## An ID token arrived; send it to the server.
 signal id_token_received(id_token: String)
@@ -24,7 +26,8 @@ func setup() -> void:
 	_plugin.connect("signInFailure", func(code: String) -> void: failed.emit(code == "cancelled", code))
 
 static func client_id() -> String:
-	return String(ProjectSettings.get_setting(CLIENT_ID_SETTING, ""))
+	var configured := String(ProjectSettings.get_setting(CLIENT_ID_SETTING, ""))
+	return configured if configured != "" else FALLBACK_CLIENT_ID
 
 ## Why `available()` is false, as a short code for debug builds (Settings shows it next to "Later"): "no-android", "no-client-id",
 ## or "no-plugin:<names>" with the singletons the engine does have.
