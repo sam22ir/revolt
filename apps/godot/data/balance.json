@@ -1515,7 +1515,7 @@
       "trainSecPerUnit": 6,
       "attack": 10,
       "hp": 30,
-      "speed": 2,
+      "speed": 22,
       "carry": 20,
       "fuelPerMarch": 0,
       "counters": "tank"
@@ -1533,7 +1533,7 @@
       "trainSecPerUnit": 7,
       "attack": 24,
       "hp": 25,
-      "speed": 2,
+      "speed": 22,
       "carry": 10,
       "fuelPerMarch": 0,
       "counters": "infantry"
@@ -1551,7 +1551,7 @@
       "trainSecPerUnit": 20,
       "attack": 0,
       "hp": 40,
-      "speed": 3,
+      "speed": 33,
       "carry": 100,
       "fuelPerMarch": 1,
       "counters": null
@@ -1569,7 +1569,7 @@
       "trainSecPerUnit": 18,
       "attack": 30,
       "hp": 120,
-      "speed": 3,
+      "speed": 33,
       "carry": 0,
       "fuelPerMarch": 2,
       "counters": "sniper"
@@ -1939,7 +1939,7 @@
   "hqRanks": ["leader"],
   "rally": {
     "gatherOptionsMs": [60000,300000,900000],
-    "speed": 2,
+    "speed": 22,
     "startRanks": ["leader","officer"]
   },
   "allianceBuildingIds": ["field_hospital","command_post","training_camp","radio_tower","supply_depot"],

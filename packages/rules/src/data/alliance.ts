@@ -32,7 +32,7 @@ export const RALLY_MAX_PARTICIPANTS = 10;
  * Tiles per minute for a rally's march. Fixed, so the timing is known when the rally starts and
  * joiners need no re-timing. A deviation from GDD §4.5 (troop speed), to revisit with heroes.
  */
-export const RALLY_SPEED = 2;
+export const RALLY_SPEED = 22;
 
 /** Tiles a captured colonial zone claims around its stronghold (the zone joins the alliance's territory). Placeholder. */
 export const CAPTURED_ZONE_RADIUS = 3;

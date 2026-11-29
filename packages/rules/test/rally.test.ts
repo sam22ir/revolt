@@ -25,8 +25,8 @@ test("rally timing and gather options", () => {
     const gather = T0 + 5 * MIN;
     e(rallyTiming({ x: 0, y: 0 }, { x: 6, y: 8 }, gather), "timing").toEqual({
       departAt: gather,
-      arriveAt: gather + (10 / RALLY_SPEED) * MIN,
-      returnAt: gather + 2 * (10 / RALLY_SPEED) * MIN,
+      arriveAt: gather + Math.ceil((10 / RALLY_SPEED) * MIN),
+      returnAt: gather + 2 * Math.ceil((10 / RALLY_SPEED) * MIN),
     });
     e(rallyTiming({ x: 3, y: 3 }, { x: 3, y: 3 }, gather).arriveAt, "zero distance").toBe(gather + 1000);
   }
