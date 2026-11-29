@@ -198,11 +198,11 @@ BUILDINGS = [
 def main():
     os.makedirs(OUT, exist_ok=True)
     data = {}
-    g = key_out(Image.open(os.path.join(SRC, "ground.png")))
+    g = key_out(Image.open(os.path.join(SRC, "ground-hires.jpg")))
     ys, xs = np.nonzero(g[..., 3] > 40)
     g = g[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
     Image.fromarray(g, "RGBA").save(os.path.join(OUT, "ground.png"), optimize=True)
-    data["ground"] = {"size": [g.shape[1], g.shape[0]]}
+    data["ground"] = {"size": [g.shape[1], g.shape[0]], "offset": [int(xs.min()), int(ys.min())]}
     print("ground", g.shape)
     b = key_out(Image.open(os.path.join(SRC, "buildings-hires.jpg")))
     Image.fromarray(b, "RGBA").save(os.path.join(OUT, "_buildings_keyed.png"))
