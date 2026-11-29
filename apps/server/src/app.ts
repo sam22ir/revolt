@@ -26,6 +26,7 @@ import { getState } from "./handlers/state.ts";
 import { postName } from "./handlers/name.ts";
 import { getEvents, postEventClaim } from "./handlers/events.ts";
 import { getLeaderboard } from "./handlers/leaderboard.ts";
+import { getHall } from "./handlers/hall.ts";
 import { getMissions, postMissionClaim, postQuestClaim } from "./handlers/missions.ts";
 import { postScout } from "./handlers/scout.ts";
 import { getPass, postPassClaim } from "./handlers/pass.ts";
@@ -61,6 +62,7 @@ const ROUTES: Record<string, Handler> = {
   "GET /v1/events": getEvents,
   "POST /v1/events/claim": postEventClaim,
   "GET /v1/leaderboard": getLeaderboard,
+  "GET /v1/hall": getHall,
   "GET /v1/pass": getPass,
   "POST /v1/pass/claim": postPassClaim,
   "GET /v1/store": getStore,

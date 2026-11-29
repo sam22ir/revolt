@@ -10,7 +10,7 @@ const EVENTS: EventsResponse = {
   now: 1,
   events: [{ key: "supply_route:1", id: "supply_route", startsAt: 0, endsAt: 10, active: false, score: 80, rank: 1, tier: 0, tiers: [{ score: 50 }], claimed: false, claimable: true, needsReview: false }],
 };
-const BOARD: LeaderboardResponse = { board: "power", event: null, entries: [{ rank: 1, name: "ABC234", score: 9, mine: true }], me: { rank: 1, score: 9 }, now: 1 };
+const BOARD: LeaderboardResponse = { board: "power", event: null, entries: [{ rank: 1, name: "ABC234", score: 9, mine: true, badge: 0, card: { kind: "player", power: 9, regions: 0, alliance: "" } }], me: { rank: 1, score: 9 }, now: 1 };
 const PASS: PassView = { season: 0, startsAt: 0, endsAt: 10, xp: 100, tier: 1, premium: false, claimedFree: 0, claimedPremium: 0, now: 1 };
 const STORE: StoreView = {
   products: [],

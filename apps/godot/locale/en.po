@@ -2488,6 +2488,87 @@ msgstr "Can't reach the server. Retrying…"
 msgid "sync.offline"
 msgstr "Offline — reconnecting…"
 
+msgid "ranks.title"
+msgstr "Rankings"
+
+msgid "ranks.tab.players"
+msgstr "Players"
+
+msgid "ranks.tab.alliances"
+msgstr "Alliances"
+
+msgid "ranks.tab.hall"
+msgstr "Hall of Heroes"
+
+msgid "ranks.you"
+msgstr "You"
+
+msgid "ranks.pinned"
+msgstr "Your place: {rank}"
+
+msgid "ranks.members"
+msgstr "{count} members"
+
+msgid "ranks.badge.1"
+msgstr "Gold badge"
+
+msgid "ranks.badge.2"
+msgstr "Silver badge"
+
+msgid "ranks.badge.3"
+msgstr "Bronze badge"
+
+msgid "ranks.card.power"
+msgstr "Power"
+
+msgid "ranks.card.regions"
+msgstr "Regions liberated"
+
+msgid "ranks.card.alliance"
+msgstr "Alliance"
+
+msgid "ranks.card.noAlliance"
+msgstr "No alliance"
+
+msgid "ranks.card.members"
+msgstr "Members"
+
+msgid "ranks.card.zones"
+msgstr "Zones held"
+
+msgid "ranks.card.buildings"
+msgstr "Buildings"
+
+msgid "ranks.card.territory"
+msgstr "Territory score"
+
+msgid "ranks.card.noHq"
+msgstr "No headquarters yet"
+
+msgid "ranks.card.viewOnMap"
+msgstr "View on map"
+
+msgid "ranks.card.close"
+msgstr "Close"
+
+msgid "ranks.hall.title"
+msgstr "Hall of Heroes"
+
+msgid "ranks.hall.intro"
+msgstr "The leaders of the colonial era. Players on the podium keep their badge on every server they join."
+
+msgid "ranks.hall.closed"
+msgstr "The Hall opens when the colonial era ends."
+
+msgid "ranks.hall.empty"
+msgstr "Nobody made the podium."
+
+msgid "ranks.hall.yourBadges"
+msgstr "Your badges"
+
+msgid "ranks.hall.none"
+msgstr "You have no badge yet."
+
 msgid "live.title"
 msgstr "Live"
 
@@ -2586,6 +2667,9 @@ msgstr "Regions"
 
 msgid "live.board.alliance"
 msgstr "Alliances"
+
+msgid "live.board.territory"
+msgstr "Territory"
 
 msgid "live.board.event"
 msgstr "Event"

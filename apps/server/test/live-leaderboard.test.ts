@@ -38,7 +38,7 @@ describe("power and regions boards", () => {
     const text = JSON.stringify(b);
     expect(text).not.toContain(f.id);
     expect(text).not.toContain("rival-");
-    expect(Object.keys(b.entries[0]).sort()).toEqual(["mine", "name", "rank", "score"]);
+    expect(Object.keys(b.entries[0]).sort()).toEqual(["badge", "card", "mine", "name", "rank", "score"]);
   });
 
   test("another server's players are not on the board", async () => {

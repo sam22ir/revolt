@@ -8,6 +8,8 @@ import {
   passKey,
   passSeasonAt,
   slotOf,
+  TERRITORY_PER_BUILDING,
+  TERRITORY_PER_ZONE,
   totalTroops,
   type BattleReport,
   type CosmeticId,
@@ -157,6 +159,18 @@ export interface BoardQuery {
 export const powerBoard = (server: string, column: "power" | "regions"): BoardQuery => ({
   inner: `SELECT s.account_id AS id, a.handle AS name, s.${column} AS score, s.updated_at AS reached
           FROM score_snapshots s JOIN accounts a ON a.id = s.account_id WHERE s.server = ? AND s.${column} > 0`,
+  binds: [server],
+});
+
+/** Alliances ranked by captured zones and finished buildings (rules `territoryScore`); those holding none are not ranked. */
+export const territoryBoard = (server: string): BoardQuery => ({
+  inner: `SELECT id, name, score, reached FROM (
+            SELECT al.id AS id, al.name AS name,
+              ((SELECT COUNT(*) FROM alliance_zones z WHERE z.alliance_id = al.id) * ${TERRITORY_PER_ZONE}
+               + (SELECT COUNT(*) FROM alliance_buildings b WHERE b.alliance_id = al.id AND b.status = 'done') * ${TERRITORY_PER_BUILDING}) AS score,
+              MAX(COALESCE((SELECT MAX(z.captured_at) FROM alliance_zones z WHERE z.alliance_id = al.id), 0),
+                  COALESCE((SELECT MAX(b.completed_at) FROM alliance_buildings b WHERE b.alliance_id = al.id AND b.status = 'done'), 0)) AS reached
+            FROM alliances al WHERE al.server = ?) WHERE score > 0`,
   binds: [server],
 });
 
