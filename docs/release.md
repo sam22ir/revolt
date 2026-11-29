@@ -14,13 +14,15 @@ Built: the Worker's verifier (`apps/server/src/billing/revenuecat-billing.ts`) p
 8. The Godot store page (`scripts/store/`, the round button in the base's bottom corner) sells only when `Billing.available()` and the server says `canRedeem`; otherwise it shows the offers with Buy off and says why.
 
 ## Crash reporting (Sentry)
-Built: `apps/godot/scripts/platform/crash_reporting.gd` starts Sentry's Godot SDK only when the player turned crash reports on (Settings > About > Privacy switch, which explains what is sent before turning on; off by default, saved in `user://settings.cfg`). Auto-init is off in `project.godot`; no user, account id or guest tag is attached and default PII stays off. Still to do by hand:
-1. Sentry account (free tier) and a Godot project; copy its DSN.
-2. Install the SDK from https://github.com/getsentry/sentry-godot/releases into `apps/godot/addons/sentry/` (keep the folder name). It needs the Gradle build from Billing step 1.
-3. Set Project Settings > `revolt/crash/sentry_dsn` to the DSN in the release build only. Keep `sentry/options/auto_init` off (a test checks it).
-4. On the phone: check that nothing is sent with the switch off, and that a test error arrives with it on.
-5. Server errors (`telemetry.ts`) still go nowhere in production; a Sentry sink for the Worker is a follow-up.
-6. Analytics events are not wired; the switch's text already covers "usage" so the same choice can gate them later. Have the consent text and privacy policy reviewed (ar, fr, en) before release.
+Built, both sides, one Sentry project (events tagged `service=client` or `service=server`). The DSN is a public client key, so it is committed: the Worker's `SENTRY_DSN` var (`apps/server/wrangler.jsonc`) and the Godot setting `revolt/crash/sentry_dsn` (`apps/godot/project.godot`).
+- Client: `apps/godot/scripts/platform/sentry_reporter.gd` (autoload `SentryReporter`) posts script and engine errors to Sentry's envelope endpoint over HTTP, with no SDK. It is on only when the player turned crash reports on (Settings > About > Privacy; the switch explains what is sent first; off by default, saved in `user://settings.cfg`). It is off in headless runs and defers to the official SDK (`CrashReporting`, `addons/sentry/`) if that is ever installed, so nothing is sent twice. No user, account id, guest tag or typed text is attached.
+- Server: `apps/server/src/worker-handler.ts` wraps the Worker with `@sentry/cloudflare` (`src/sentry.ts`). Errors the app catches and answers with a 500 are sent through `sentryCrashReporter`. Without a DSN the SDK sends nothing.
+
+Still to do by hand:
+1. Deploy the Worker (`docs/deploy.md`); the new `nodejs_compat` flag and the `SENTRY_DSN` var take effect with it.
+2. On the phone: check that nothing is sent with the switch off, and that a test error arrives with it on (Sentry shows `service` and `platform` tags).
+3. Have the consent text and privacy policy reviewed (ar, fr, en) before release.
+4. Analytics events are not wired; the switch's text already covers "usage" so the same choice can gate them later.
 
 ## Play Console forms
 - Data safety: guest account id, optional Google email, analytics and crash data (only if consented), purchase records.

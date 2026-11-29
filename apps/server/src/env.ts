@@ -22,7 +22,7 @@ export interface Env {
   readonly REVENUECAT_SECRET?: string;
   /** "1" accepts Play sandbox (license tester) purchases. Only for the internal test track, never production. */
   readonly BILLING_ALLOW_SANDBOX?: string;
-  /** Sentry DSN for server errors. Unset: errors are not reported. A DSN is not a secret, but keep it out of the repo. */
+  /** Sentry DSN for server errors (src/sentry.ts). Unset: nothing is sent. Set as a [vars] entry in wrangler.jsonc: the DSN is public. */
   readonly SENTRY_DSN?: string;
 }
 
