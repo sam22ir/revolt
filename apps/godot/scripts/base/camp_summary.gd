@@ -8,6 +8,7 @@ extends RefCounted
 ## - `wounded`: all wounded troops; `piles`: resource -> "near" or "full" (HudModel.chips(), so piles and HUD chips agree).
 ## - `food_low`: food under CampLayout.FOOD_LOW of its cap; `support_fill`: support over its cap, 0 to 1.
 ## - `marches`: [{depart, back}] server ms (a march still gathering for a rally has not left).
+## - `troops`: troop id -> how many the player owns (the modern town drives that many tanks and trucks, ModernTraffic).
 ## - `hq`: the HQ level; `looks`: the look each building shows.
 ## `state` is the server's base state (training, wounded, marches), `queue` the running upgrade or null, `amounts` accrued to now.
 static func build(levels: Dictionary, queue: Variant, state: Dictionary, amounts: Dictionary) -> Dictionary:
@@ -33,6 +34,11 @@ static func build(levels: Dictionary, queue: Variant, state: Dictionary, amounts
 		for m: Variant in list:
 			if m is Dictionary and m.has("departAt") and m.has("returnAt"):
 				marches.append({"depart": int(m["departAt"]), "back": int(m["returnAt"])})
+	var troops := {}
+	var owned: Variant = state.get("troops")
+	if owned is Dictionary:
+		for troop: String in owned:
+			troops[troop] = int(owned[troop])
 	var looks := {}
 	for id: String in CampLayout.buildings():
 		looks[id] = CampArt.look_for(int(levels.get(id, 1)))
@@ -46,4 +52,5 @@ static func build(levels: Dictionary, queue: Variant, state: Dictionary, amounts
 		"hq": hq,
 		"support_fill": support_fill,
 		"looks": looks,
+		"troops": troops,
 	}
