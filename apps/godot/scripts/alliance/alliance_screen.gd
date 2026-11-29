@@ -137,7 +137,6 @@ func _on_visibility_changed() -> void:
 func setup(session: Session) -> void:
 	_session = session
 	_sheet.setup(session)
-	_sheet.pick_requested.connect(func(building: String) -> void: pick_map_requested.emit(building))
 	_buildings_panel.action_requested.connect(_on_building_action)
 	session.alliance_refreshed.connect(_render_state)
 	session.chat_changed.connect(_on_chat_changed)
@@ -589,14 +588,27 @@ func _render_buildings() -> void:
 		return
 	_buildings_panel.render(_session.alliance, EraModel.era_of(_session.era))
 
-## A building row asked for a sheet: the start, donate or workers sheet for that building.
+## A building row asked for a sheet: "build" places the building's ghost on the map; donate or workers opens that sheet.
 func _on_building_action(kind: String, building: String) -> void:
+	if kind == "build":
+		pick_map_requested.emit(building)
+	else:
+		_sheet.open(kind, building)
+
+## Shows the Buildings tab (after a build starts on the map, or for a tapped site).
+func show_buildings() -> void:
+	select_tab("buildings")
+
+## A tapped site on the map: the Buildings tab with the sheet for it. Donation first; workers once the donation is complete.
+func open_building(building: String) -> void:
+	select_tab("buildings")
+	var kind := "donate"
+	if _session != null and _session.alliance is Dictionary:
+		for b: Variant in _session.alliance.get("buildings", []):
+			if b is Dictionary and String(b.get("building", "")) == building and bool(AllianceBuildingsModel.progress(b)["donation_met"]):
+				kind = "workers"
 	_sheet.open(kind, building)
 
-## Back from the map after a spot pick: the build sheet opens again on `building`, with `tile` as its spot when it is one
-## ((-1, -1) keeps the HQ's tile).
-func resume_spot(building: String, tile: Vector2i) -> void:
-	_sheet.open("build", building, tile)
 
 ## A member's row and, under it, what the player may do about them: closed until the row is tapped, so a long list stays short.
 func _member(m: Dictionary, my_rank: String) -> Control:

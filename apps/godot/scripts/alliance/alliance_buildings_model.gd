@@ -9,6 +9,10 @@ const STATUS_DONE := "done"
 const MARKER_BUILDING := "building"
 const MARKER_DONE := "done"
 const MARKER_INACTIVE := "inactive"
+const LOCK_NONE := ""
+const LOCK_DONATE := "donate_first"
+const LOCK_NOTHING := "nothing"
+const LOCK_DONE := "done"
 ## The effect numbers a locale text can show as whole percentages (balance keys), and the ones shown as counts.
 const PERCENT_EFFECTS: Array[String] = ["healShare", "gatherTimeShare", "trainSpeedBonus", "supplyShare"]
 
@@ -120,7 +124,18 @@ static func workers_wanted(b: Dictionary) -> int:
 
 ## Workers may be sent once the donation is complete, while the build still wants some.
 static func can_send_workers(b: Dictionary) -> bool:
-	return String(b.get("status", "")) == STATUS_BUILDING and bool(progress(b)["donation_met"]) and workers_wanted(b) > 0
+	return send_lock(b) == LOCK_NONE
+
+## Why workers cannot be sent to a build now: LOCK_DONE, LOCK_DONATE (donation not complete), LOCK_NOTHING (none wanted), or LOCK_NONE
+## when they can. The Send button is always shown; a lock is its disabled reason (locale alliance.buildings.sendLock.<lock>).
+static func send_lock(b: Dictionary) -> String:
+	if String(b.get("status", "")) == STATUS_DONE:
+		return LOCK_DONE
+	if not bool(progress(b)["donation_met"]):
+		return LOCK_DONATE
+	if workers_wanted(b) <= 0:
+		return LOCK_NOTHING
+	return LOCK_NONE
 
 ## The most workers one member may send now: what the build wants, and the worker troops at home.
 static func workers_max(b: Dictionary, troops_home: int) -> int:

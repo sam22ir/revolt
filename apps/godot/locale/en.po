@@ -1351,6 +1351,45 @@ msgstr "Give"
 msgid "alliance.buildings.donationDone"
 msgstr "Donations are complete."
 
+msgid "alliance.buildings.ghostHint"
+msgstr "Tap a tile to move the ghost. Green is a valid spot."
+
+msgid "alliance.buildings.buildHere"
+msgstr "Build here"
+
+msgid "alliance.buildings.cancelGhost"
+msgstr "Cancel"
+
+msgid "alliance.buildings.spotOk"
+msgstr "Valid spot."
+
+msgid "alliance.buildings.spotReason.off_map"
+msgstr "Off the map."
+
+msgid "alliance.buildings.spotReason.tile_taken"
+msgstr "That tile is taken."
+
+msgid "alliance.buildings.spotReason.not_connected"
+msgstr "The spot must touch the alliance territory."
+
+msgid "alliance.buildings.sendLock.donate_first"
+msgstr "Give the full donation first."
+
+msgid "alliance.buildings.sendLock.nothing"
+msgstr "No more workers are needed."
+
+msgid "alliance.buildings.sendLock.done"
+msgstr "This building is finished."
+
+msgid "alliance.buildings.donateNoStock"
+msgstr "You hold none of what this build still needs."
+
+msgid "alliance.buildings.donatePick"
+msgstr "Choose how much to give."
+
+msgid "alliance.buildings.slotsFull"
+msgstr "All building slots are in use. Reach the next level to build more."
+
 msgid "alliance.buildings.sendWorkers"
 msgstr "Send workers"
 

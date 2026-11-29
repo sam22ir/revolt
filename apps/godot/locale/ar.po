@@ -1351,6 +1351,45 @@ msgstr "تبرّع"
 msgid "alliance.buildings.donationDone"
 msgstr "اكتملت التبرعات."
 
+msgid "alliance.buildings.ghostHint"
+msgstr "اضغط مربعًا لتحريك الشبح. الأخضر مكان صالح."
+
+msgid "alliance.buildings.buildHere"
+msgstr "ابنِ هنا"
+
+msgid "alliance.buildings.cancelGhost"
+msgstr "إلغاء"
+
+msgid "alliance.buildings.spotOk"
+msgstr "مكان صالح."
+
+msgid "alliance.buildings.spotReason.off_map"
+msgstr "خارج الخريطة."
+
+msgid "alliance.buildings.spotReason.tile_taken"
+msgstr "هذا المربع مشغول."
+
+msgid "alliance.buildings.spotReason.not_connected"
+msgstr "يجب أن يلامس المكان أرض التحالف."
+
+msgid "alliance.buildings.sendLock.donate_first"
+msgstr "قدّم التبرع كاملًا أولًا."
+
+msgid "alliance.buildings.sendLock.nothing"
+msgstr "لا حاجة إلى عمال أكثر."
+
+msgid "alliance.buildings.sendLock.done"
+msgstr "هذا المبنى مكتمل."
+
+msgid "alliance.buildings.donateNoStock"
+msgstr "ليس لديك شيء مما يحتاجه هذا المبنى."
+
+msgid "alliance.buildings.donatePick"
+msgstr "اختر الكمية التي تتبرع بها."
+
+msgid "alliance.buildings.slotsFull"
+msgstr "كل خانات المباني مشغولة. ارفع المستوى لبناء المزيد."
+
 msgid "alliance.buildings.sendWorkers"
 msgstr "إرسال عمال"
 

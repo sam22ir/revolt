@@ -91,3 +91,11 @@ func test_territory_tiles_drop_malformed_entries() -> void:
 func test_the_socket_reads_a_buildings_changed_frame() -> void:
 	assert_eq(AllianceMessages.parse('{"type":"buildings_changed"}'), {"type": "buildings_changed"})
 	assert_null(AllianceMessages.parse('{"type":"buildings_gone"}'))
+
+func test_send_lock_says_why_workers_cannot_be_sent() -> void:
+	var full: Dictionary = AllianceBuildingsModel.def_of("field_hospital")["donation"]
+	assert_eq(AllianceBuildingsModel.send_lock(_build("field_hospital", {}, "building", 0)), AllianceBuildingsModel.LOCK_DONATE, "donation first")
+	assert_eq(AllianceBuildingsModel.send_lock(_build("field_hospital", full, "building", 30, 10)), AllianceBuildingsModel.LOCK_NOTHING, "nothing wanted")
+	assert_eq(AllianceBuildingsModel.send_lock(_build("field_hospital", full, "building", 10, 5)), AllianceBuildingsModel.LOCK_NONE)
+	assert_eq(AllianceBuildingsModel.send_lock(_build("field_hospital", full, "done", 40)), AllianceBuildingsModel.LOCK_DONE)
+	assert_eq(AllianceBuildingsModel.can_send_workers(_build("field_hospital", {}, "building", 0)), false, "agrees with can_send_workers")

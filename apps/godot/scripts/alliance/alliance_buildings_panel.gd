@@ -4,7 +4,7 @@ extends ScrollContainer
 ## donation and worker progress. Its buttons ask the screen for a sheet (AllianceBuildingSheet); it draws what the session holds
 ## and never decides (the server checks every start, donation and send).
 
-## A button was pressed: kind "build" (building is the id to start), "donate" or "workers" (building is the building's id).
+## A button was pressed: kind "build" (building is the id to start, placed on the map), "donate" or "workers" (building is the building's id).
 signal action_requested(kind: String, building: String)
 
 const MUTED := HudTheme.TEXT_SECOND
@@ -19,6 +19,7 @@ var _slots := UiKit.label("", UiKit.SMALL, MUTED, false, true)
 var _build_card := UiKit.section("base", "")
 var _build_rows := VBoxContainer.new()
 var _build_empty := UiKit.label("", UiKit.BODY, MUTED, false, true)
+var _build_full := UiKit.label("", UiKit.SMALL, MUTED, false, true)
 var _list_card := UiKit.section("base", "")
 var _list_rows := VBoxContainer.new()
 var _list_empty := UiKit.label("", UiKit.BODY, MUTED, false, true)
@@ -38,6 +39,7 @@ func _init() -> void:
 	_box.add_child(_build_card)
 	UiKit.card_body(_build_card).add_child(_build_rows)
 	UiKit.card_body(_build_card).add_child(_build_empty)
+	UiKit.card_body(_build_card).add_child(_build_full)
 	_box.add_child(_list_card)
 	UiKit.card_body(_list_card).add_child(_list_rows)
 	UiKit.card_body(_list_card).add_child(_list_empty)
@@ -57,7 +59,8 @@ func render(alliance: Dictionary, era: String) -> void:
 	_build_card.visible = has_hq and leader
 	if _build_card.visible:
 		UiKit.section_title(_build_card).text = Loc.t("alliance.buildings.buildTitle")
-		_render_build_list(AllianceBuildingsModel.startable(era, built))
+		var s := AllianceBuildingsModel.level_summary(alliance)
+		_render_build_list(AllianceBuildingsModel.startable(era, built), int(s["slots_used"]) >= int(s["slots_total"]))
 	_list_card.visible = has_hq
 	UiKit.section_title(_list_card).text = Loc.t("alliance.buildings.title")
 	_render_buildings(built)
@@ -77,15 +80,19 @@ func _render_level(alliance: Dictionary) -> void:
 		"points": Fmt.amount(lang, int(s["next_points"]) - int(s["points"])), "level": Fmt.amount(lang, int(s["level"]) + 1)})
 	_slots.text = Loc.t("alliance.buildings.slotsLine", {"used": Fmt.amount(lang, s["slots_used"]), "total": Fmt.amount(lang, s["slots_total"])})
 
-func _render_build_list(offered: Array[String]) -> void:
+## The offered buildings to start. With every slot in use the Start buttons are off and say why.
+func _render_build_list(offered: Array[String], slots_full: bool) -> void:
 	_clear(_build_rows)
 	_build_empty.visible = offered.is_empty()
 	_build_empty.text = Loc.t("alliance.buildings.nothingLeft")
+	_build_full.visible = slots_full and not offered.is_empty()
+	_build_full.text = Loc.t("alliance.buildings.slotsFull")
 	for id: String in offered:
 		var row := _wrap(ListRow.new("base", false))
 		row.title.text = Loc.t("alliance.buildingDef.%s.name" % id)
 		row.subtitle.text = Loc.t("alliance.buildingDef.%s.effect" % id, AllianceBuildingsModel.effect_vars(id))
 		var start := _row_button(Loc.t("alliance.buildings.build"))
+		start.disabled = slots_full
 		start.pressed.connect(func() -> void: action_requested.emit("build", id))
 		row.extra.add_child(start)
 		_build_rows.add_child(row)
@@ -115,10 +122,15 @@ func _building_row(b: Dictionary) -> ListRow:
 		var donate := _row_button(Loc.t("alliance.buildings.donate"))
 		donate.pressed.connect(func() -> void: action_requested.emit("donate", id))
 		row.extra.add_child(donate)
-	if AllianceBuildingsModel.can_send_workers(b):
+	# Send workers is always there while the build stands; until the donation is complete (or when none is wanted) it is off, with the reason.
+	if String(b.get("status", "")) == AllianceBuildingsModel.STATUS_BUILDING:
+		var lock := AllianceBuildingsModel.send_lock(b)
 		var send := _row_button(Loc.t("alliance.buildings.sendWorkers"))
+		send.disabled = lock != AllianceBuildingsModel.LOCK_NONE
 		send.pressed.connect(func() -> void: action_requested.emit("workers", id))
 		row.extra.add_child(send)
+		if lock != AllianceBuildingsModel.LOCK_NONE:
+			row.subtitle.text += "\n" + Loc.t("alliance.buildings.sendLock." + lock)
 	return row
 
 ## A bar filled to `fraction` (0 to 1) of its width.
