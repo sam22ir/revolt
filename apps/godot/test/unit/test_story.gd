@@ -132,10 +132,9 @@ func _screen(state: Dictionary) -> Array:
 	s.state_changed.emit()
 	return [s, screen]
 
-func test_the_page_shows_the_draft_notice_the_chapter_and_its_objectives() -> void:
+func test_the_page_shows_the_chapter_and_its_objectives() -> void:
 	var screen: StoryScreen = _screen(_state(0, 1))[1]
 	var texts := _texts(screen)
-	assert_has(texts, Loc.t("story.draftNotice"))
 	assert_has(texts, Loc.t("story.algeria.ch1.scene1"))
 	assert_has(texts, Loc.t("story.sceneOf", {"n": "1", "total": "2"}))
 	assert_has(texts, Loc.t("story.objective.building_level", {"building": Loc.t("building.hq.name"), "level": "2"}))

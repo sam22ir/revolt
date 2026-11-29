@@ -174,19 +174,16 @@ describe("heroes and story", () => {
     for (const bg of BACKGROUND_IDS) expect(keys(en).some((x) => x.startsWith(`story.${bg}.`)), bg).toBe(true);
   });
 
-  test("all chapter text is marked as a draft in every language, until a chapter is reviewed", () => {
-    const TITLE = { en: "[Draft]", fr: "[Brouillon]", ar: "[مسودة]" } as const;
-    const SCENE = { en: "[Draft, needs historian review]", fr: "[Brouillon, relecture d’historien requise]", ar: "[مسودة، تحتاج مراجعة مؤرخ]" } as const;
-    for (const [lang, locale] of Object.entries(LOCALES) as [keyof typeof TITLE, object][]) {
+  test("chapter text shows no draft markers to players (the user chose to hide them; historian review is still pending)", () => {
+    const MARKER = /\[(Draft|Brouillon|مسودة)/;
+    for (const [lang, locale] of Object.entries(LOCALES)) {
       for (const [bg, chapters] of Object.entries(STORY)) {
         for (const c of chapters) {
-          if (c.reviewed) continue;
-          expect(String(at(locale, `story.${bg}.${c.id}.title`)).startsWith(TITLE[lang]), `${lang}:${c.id}.title`).toBe(true);
-          for (let n = 1; n <= c.scenes; n++) expect(String(at(locale, `story.${bg}.${c.id}.scene${n}`)).startsWith(SCENE[lang]), `${lang}:${c.id}.scene${n}`).toBe(true);
+          expect(String(at(locale, `story.${bg}.${c.id}.title`)), `${lang}:${c.id}.title`).not.toMatch(MARKER);
+          for (let n = 1; n <= c.scenes; n++) expect(String(at(locale, `story.${bg}.${c.id}.scene${n}`)), `${lang}:${c.id}.scene${n}`).not.toMatch(MARKER);
         }
       }
     }
-    expect(en.story.draftNotice).toMatch(/historian review/i);
   });
 
   test("hero names and chapter text are translated, not copied from English", () => {

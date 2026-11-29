@@ -111,6 +111,7 @@ func _ready() -> void:
 	add_child(_loading_layer)
 	_api.base_url = Api.resolve_base_url()
 	add_child(_api)
+	ArtPrewarm.start()
 	# Crash reports only when the player turned them on in Settings (off by default).
 	CrashReporting.apply(Privacy.crash_reports_on())
 	_setup_sockets()
@@ -142,6 +143,10 @@ func _ready() -> void:
 	_show_screen("base")
 	_start()
 
+func _prompt_name_if_needed() -> void:
+	if PlayerNameModel.should_prompt(_session.account):
+		_name_dialog.open("")
+
 func _start() -> void:
 	var started_ms := Time.get_ticks_msec()
 	_refresh_status()
@@ -151,8 +156,6 @@ func _start() -> void:
 		return
 	_session.apply(session["data"])
 	_show_account()
-	if PlayerNameModel.should_prompt(_session.account):
-		_name_dialog.open("")
 	# The base needs only the state, so it is ready (and the default screen) before the heavy map build.
 	_base.build()
 	_debug_time("base ready", started_ms)
@@ -194,6 +197,14 @@ func _start() -> void:
 	_loaded = true
 	_refresh_status()
 	_update_coords()
+	# The name prompt waits until the player has seen the game, so it is not the first thing on a fresh install.
+	if EraSeen.load_seen("intro") == "":
+		# A new player reads what the camp is for first; the name prompt follows once the card is closed.
+		EraSeen.save_seen("1", "intro")
+		_era_notice.closed.connect(_prompt_name_if_needed, CONNECT_ONE_SHOT)
+		_era_notice.open_intro()
+	else:
+		_prompt_name_if_needed()
 	# The live feeds start once the first build is done, so no snapshot arrives while the map is being built.
 	_map_socket.start(Time.get_ticks_msec())
 

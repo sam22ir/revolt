@@ -56,6 +56,13 @@ func open_welcome() -> void:
 	ok.text = Loc.t("era.welcomeOk")
 	visible = true
 
+## The first-launch card: what the camp is for and where the next goal lives (shown once per device, see EraSeen "intro").
+func open_intro() -> void:
+	title.text = Loc.t("intro.title")
+	body.text = Loc.t("intro.body")
+	ok.text = Loc.t("intro.ok")
+	visible = true
+
 func close() -> void:
 	if not visible:
 		return
