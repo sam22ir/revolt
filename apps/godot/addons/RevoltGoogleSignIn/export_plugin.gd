@@ -26,6 +26,7 @@ class _Export extends EditorExportPlugin:
 		if not FileAccess.file_exists(AAR):
 			return PackedStringArray()
 		return PackedStringArray([
+			"org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1",
 			"androidx.credentials:credentials:1.3.0",
 			"androidx.credentials:credentials-play-services-auth:1.3.0",
 			"com.google.android.libraries.identity.googleid:googleid:1.1.1",
