@@ -87,7 +87,7 @@ func _render_build_list(offered: Array[String]) -> void:
 		row.subtitle.text = Loc.t("alliance.buildingDef.%s.effect" % id, AllianceBuildingsModel.effect_vars(id))
 		var start := _row_button(Loc.t("alliance.buildings.build"))
 		start.pressed.connect(func() -> void: action_requested.emit("build", id))
-		row.trailing.add_child(start)
+		row.extra.add_child(start)
 		_build_rows.add_child(row)
 
 func _render_buildings(built: Array) -> void:
@@ -114,20 +114,22 @@ func _building_row(b: Dictionary) -> ListRow:
 	if AllianceBuildingsModel.can_donate(b):
 		var donate := _row_button(Loc.t("alliance.buildings.donate"))
 		donate.pressed.connect(func() -> void: action_requested.emit("donate", id))
-		row.trailing.add_child(donate)
+		row.extra.add_child(donate)
 	if AllianceBuildingsModel.can_send_workers(b):
 		var send := _row_button(Loc.t("alliance.buildings.sendWorkers"))
 		send.pressed.connect(func() -> void: action_requested.emit("workers", id))
-		row.trailing.add_child(send)
+		row.extra.add_child(send)
 	return row
 
 ## A bar filled to `fraction` (0 to 1) of its width.
 func _meter(fraction: float) -> SegmentBar:
 	var bar := SegmentBar.new(1.0, [[clampf(fraction, 0.0, 1.0), FILLED]])
 	bar.custom_minimum_size.x = HudTheme.px(120)
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return bar
 
-## A row's name and line wrap onto more lines rather than ending in "...": the button at the end takes the width on a phone.
+## A row's name and line wrap onto more lines rather than ending in "...". Its buttons sit under the text (not at the end), so a long
+## name in French or Arabic keeps the full width of the row instead of breaking inside a word.
 func _wrap(row: ListRow) -> ListRow:
 	for label: Label in [row.title, row.subtitle]:
 		label.clip_text = false

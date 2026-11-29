@@ -1280,7 +1280,7 @@ msgid "alliance.buildings.topLevel"
 msgstr "Niveau maximum atteint"
 
 msgid "alliance.buildings.slotsLine"
-msgstr "Bâtiments : {used} sur {total} emplacements"
+msgstr "Emplacements de bâtiment : {used} sur {total}"
 
 msgid "alliance.buildings.pickOnMap"
 msgstr "Choisir sur la carte"
