@@ -34,7 +34,7 @@ var _drawn := false
 ## The way each march walks, by march id (RoutePath), and which snapshot list it was made for.
 var _paths := {}
 var _paths_for: Array = []
-## The player's own marches from the base state, by id: {"figures": int, "result": "victory"|"defeat"|""}.
+## The player's own marches from the base state, by id: {"figures": int, "result": "victory"|"defeat"|"", "troops": {id: int}}.
 var _own := {}
 ## How many times it drew (tests use it).
 var draw_count := 0
@@ -55,7 +55,7 @@ func set_own(marches: Array) -> void:
 		var result := ""
 		if m.get("outcome") is Dictionary:
 			result = String(m["outcome"].get("result", ""))
-		_own[String(m["id"])] = {"figures": figures_for(total), "result": result}
+		_own[String(m["id"])] = {"figures": figures_for(total), "result": result, "troops": m.get("troops", {})}
 
 func _path(m: Dictionary) -> PackedVector2Array:
 	var id := String(m.get("id", ""))
@@ -132,7 +132,8 @@ func _draw() -> void:
 		var way := RoutePath.heading_at(path, f) * (1.0 if outbound else -1.0)
 		var heading := Iso.tile_to_world(way.x, way.y) - Iso.tile_to_world(0.0, 0.0)
 		if heading.length() > 0.001:
-			_draw_column(at, radius, heading.normalized(), int(own.get("figures", 2)))
+			var walkers := MarchColumn.walkers(own.get("troops", {}), int(own.get("figures", 2)), CampArt.modern)
+			_draw_column(at, radius, heading.normalized(), walkers, MarchColumn.tint(mine, CampArt.modern))
 		if MarchesModel.battle_flash(m, _now):
 			_draw_clash(target, since, k)
 
@@ -173,16 +174,16 @@ static func column_for(figures: int) -> Array:
 		return COLUMN_BIG.slice(0, 3)
 	return COLUMN_BIG.duplicate()
 
-## The walkers, farthest first so the nearer one covers the other.
-func _draw_column(at: Vector2, radius: float, dir: Vector2, figures := 2) -> void:
-	var way := CampLife.way(dir)
+## The walkers and vehicles (MarchColumn.walkers), farthest first so the nearer one covers the other.
+func _draw_column(at: Vector2, radius: float, dir: Vector2, walkers: Array, tint := Color.WHITE) -> void:
+	var way := MarchColumn.way_for(dir)
 	var frame := posmod(floori(_now / CampLife.STEP_MS), CampLife.STEPS)
-	var size := radius * 2.0 * FIGURE_DISCS
-	var foot := CampLife.FOOT / CampLife.CELL * size
-	var walkers := column_for(figures)
 	if dir.y < 0.0:
 		walkers.reverse()
 	walkers.reverse()
 	for w: Array in walkers:
+		var kind := String(w[0])
+		var size := radius * 2.0 * FIGURE_DISCS * MarchColumn.size_of(kind)
+		var foot := CampLife.FOOT / CampLife.CELL * size
 		var pos := at - dir * float(w[1]) * radius * 2.0
-		draw_texture_rect_region(CampLife.sheet(w[0]), Rect2(pos - foot, Vector2(size, size)), CampLife.cell(w[0], way, frame))
+		draw_texture_rect_region(CampLife.sheet(kind), Rect2(pos - foot, Vector2(size, size)), CampLife.cell(kind, way, MarchColumn.frame_for(kind, frame)), tint)
