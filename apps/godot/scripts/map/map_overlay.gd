@@ -207,7 +207,7 @@ const VILLAGE_BADGE_RING := Color("e0b43c")
 ## answered it today. Never a target: no level, no hostile colour.
 func _draw_village(v: Dictionary) -> void:
 	var c := Iso.tile_center(int(v["x"]), int(v["y"]))
-	var piece := "village_" + String(v["kind"])
+	var piece := MapArt.era_piece("village_" + String(v["kind"]))
 	if MapArt.has(piece):
 		_draw_piece(piece, c)
 	if map.helped_villages.has(String(v["id"])):
@@ -250,7 +250,7 @@ func _draw_hq(h: Dictionary) -> void:
 	var r := 0.62 * Iso.TILE_H
 	draw_circle(c, r, Color(color, 0.35))
 	draw_arc(c, r, 0.0, TAU, 28, color, 4.0 if h["mine"] else 3.0)
-	_draw_piece("alliance_hq", c)
+	_draw_piece(MapArt.era_piece("alliance_hq"), c)
 	var tag := String(h["tag"])
 	if _tag_re.search(tag) != null:
 		_draw_text(tag, c + Vector2(0, -r - 22), 16, Color("fff8e6"))

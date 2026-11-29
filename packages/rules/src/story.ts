@@ -3,6 +3,7 @@ import { advance } from "./advance.ts";
 import type { BaseState } from "./base-state.ts";
 import { DEFAULT_BACKGROUND, type BackgroundId } from "./background.ts";
 import { STORY, type Objective, type StoryChapter } from "./data/story.ts";
+import { FIRST_ERA, type EraId } from "./era-id.ts";
 import { HERO_IDS } from "./hero-id.ts";
 import { addShardsToOwned } from "./hero-shards.ts";
 import { storageCapFor } from "./production.ts";
@@ -18,9 +19,14 @@ export type StoryResult =
 
 export const chaptersFor = (background: BackgroundId = DEFAULT_BACKGROUND): readonly StoryChapter[] => STORY[background];
 
-/** The chapter the player is on, or null when the campaign is finished. */
-export const currentChapter = (state: BaseState, background: BackgroundId = DEFAULT_BACKGROUND): StoryChapter | null =>
-  chaptersFor(background)[state.story.chapter] ?? null;
+/** Whether a chapter can be read and claimed in `era`: a modern chapter waits for the jump. */
+export const chapterInEra = (chapter: StoryChapter, era: EraId = FIRST_ERA): boolean => (chapter.era ?? FIRST_ERA) === FIRST_ERA || era === "modern";
+
+/** The chapter the player is on, or null when the campaign is finished (or the next chapter belongs to a later era). */
+export const currentChapter = (state: BaseState, background: BackgroundId = DEFAULT_BACKGROUND, era: EraId = FIRST_ERA): StoryChapter | null => {
+  const chapter = chaptersFor(background)[state.story.chapter];
+  return chapter !== undefined && chapterInEra(chapter, era) ? chapter : null;
+};
 
 export interface ObjectiveProgress {
   readonly done: boolean;
@@ -58,6 +64,18 @@ export const objectiveProgress = (state: BaseState, o: Objective): ObjectiveProg
       have = state.story.victories;
       need = o.count;
       break;
+    case "troop_owned":
+      have = state.troops[o.troop] + state.marches.reduce((n, m) => n + m.troops[o.troop], 0);
+      need = o.count;
+      break;
+    case "era_victories":
+      have = Math.max(0, state.story.victories - (state.eraJump?.victories ?? 0));
+      need = o.count;
+      break;
+    case "villages_helped":
+      have = Object.values(state.villages).filter((v) => v.helpedDay >= 0).length;
+      need = o.count;
+      break;
   }
   return { done: have >= need, have: Math.min(have, need), need };
 };
@@ -65,16 +83,16 @@ export const objectiveProgress = (state: BaseState, o: Objective): ObjectiveProg
 export type ChapterStatus = "in_progress" | "ready" | "complete";
 
 /** Where the current chapter stands: objectives under way, all met and waiting to be claimed, or the campaign is done. */
-export const chapterStatus = (state: BaseState, background: BackgroundId = DEFAULT_BACKGROUND): ChapterStatus => {
-  const chapter = currentChapter(state, background);
+export const chapterStatus = (state: BaseState, background: BackgroundId = DEFAULT_BACKGROUND, era: EraId = FIRST_ERA): ChapterStatus => {
+  const chapter = currentChapter(state, background, era);
   if (chapter === null) return "complete";
   return chapter.objectives.every((o) => objectiveProgress(state, o).done) ? "ready" : "in_progress";
 };
 
 /** Claims the current chapter's reward once its objectives are met and moves on to the next chapter. */
-export const claimChapter = (state: BaseState, now: number, world: World, background: BackgroundId = DEFAULT_BACKGROUND): StoryResult => {
+export const claimChapter = (state: BaseState, now: number, world: World, background: BackgroundId = DEFAULT_BACKGROUND, era: EraId = FIRST_ERA): StoryResult => {
   const s = advance(state, now, world);
-  const chapter = currentChapter(s, background);
+  const chapter = currentChapter(s, background, era);
   if (chapter === null) return { ok: false, reason: "story_complete", state: s };
   if (!chapter.objectives.every((o) => objectiveProgress(s, o).done)) return { ok: false, reason: "objectives_unmet", state: s };
   const cap = storageCapFor(s);

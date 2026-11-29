@@ -2229,6 +2229,91 @@
           "shards": 10
         },
         "reviewed": false
+      },
+      {
+        "id": "ch4",
+        "era": "modern",
+        "scenes": 3,
+        "objectives": [
+          {
+            "kind": "building_level",
+            "building": "well",
+            "level": 4
+          },
+          {
+            "kind": "building_level",
+            "building": "oil_depot",
+            "level": 4
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 200,
+            "materiel": 200,
+            "funds": 300,
+            "support": 30,
+            "water": 300,
+            "fuel": 250
+          },
+          "shards": 10
+        },
+        "reviewed": false
+      },
+      {
+        "id": "ch5",
+        "era": "modern",
+        "scenes": 3,
+        "objectives": [
+          {
+            "kind": "troop_owned",
+            "troop": "sniper",
+            "count": 15
+          },
+          {
+            "kind": "troop_owned",
+            "troop": "tank",
+            "count": 5
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 500,
+            "materiel": 500,
+            "funds": 400,
+            "support": 40,
+            "water": 200,
+            "fuel": 200
+          },
+          "shards": 15
+        },
+        "reviewed": false
+      },
+      {
+        "id": "ch6",
+        "era": "modern",
+        "scenes": 3,
+        "objectives": [
+          {
+            "kind": "era_victories",
+            "count": 5
+          },
+          {
+            "kind": "villages_helped",
+            "count": 3
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 700,
+            "materiel": 700,
+            "funds": 700,
+            "support": 60,
+            "water": 400,
+            "fuel": 300
+          },
+          "shards": 20
+        },
+        "reviewed": false
       }
     ],
     "vietnam": [

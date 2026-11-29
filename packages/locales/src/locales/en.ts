@@ -350,6 +350,16 @@ export const en = {
     heroes: "Heroes",
     heroEntry: "{{name}}, level {{level}}",
   },
+  raid: {
+    banner: "Ash Legion raid in {{time}}: {{force}}",
+    reportTitle: "Ash Legion raid",
+    legion: "Ash Legion",
+    garrison: "Your garrison",
+    supplies: "Supplies captured",
+    noSupplies: "The raid was not beaten off, so no supplies were captured.",
+    stolen: "Taken by the raid",
+    nothingStolen: "Nothing was taken.",
+  },
   alliance: {
     title: "Alliance",
     loading: "Loading…",
@@ -546,6 +556,9 @@ export const en = {
       hero_level: "Raise a hero to level {{level}}",
       hero_level_named: "Raise {{hero}} to level {{level}}",
       victories: "Win {{count}} with a hero leading the march",
+      troop_owned: "Have {{count}} × {{troop}}",
+      era_victories: "Win {{count}} battles against the Ash Legion with a hero leading the march",
+      villages_helped: "Help {{count}} villages",
     },
     algeria: {
       ch1: {
@@ -564,6 +577,24 @@ export const en = {
         scene1: "Through the winter of 1954–55, the colonial army sends reinforcements into the Aurès and sweeps the valleys. The fighters avoid open battle and strike where they are least expected.",
         scene2: "The first target is a supply column on a mountain road. The unit strikes fast and disappears into the ridges before help can arrive.",
         scene3: "Back at camp, the leader takes stock. The villages that feed and hide the fighters pay a heavy price in searches and reprisals; protecting them is part of the struggle.",
+      },
+      ch4: {
+        title: "Wells and Fuel",
+        scene1: "The war is won and the land is free. But a free land must be fed, watered and powered, and the old camp cannot carry all of that alone.",
+        scene2: "Engineers and farmers sink deep wells into the dry ground, and the first fuel flows from the depot. Every drop is a promise: no village in this land will go thirsty again.",
+        scene3: "Raise your well and your oil depot. Water and fuel will keep your people, and your columns, on the move.",
+      },
+      ch5: {
+        title: "Eyes and Steel",
+        scene1: "From the ridges, sharpshooters watch every road. Behind them rolls armour built in free workshops, shielding the villages the revolution fought to protect.",
+        scene2: "The Iron Crown remembers what it lost. Its hired men, the Ash Legion, creep along the borders by night, burning crops and cutting roads.",
+        scene3: "Train snipers to see them coming and tanks to meet them. A free land is safe only while it is watched.",
+      },
+      ch6: {
+        title: "Hold the Line",
+        scene1: "Now the Ash Legion shows itself: camps in the hills, convoys on the back roads, hired rifles paid by a crown that cannot accept defeat.",
+        scene2: "The villages look to you. Bring them water, medicine and bread, and they will tell you which valleys the militia hides in.",
+        scene3: "Strike their camps, stand with the villages, and show every doorway that the revolution did not end with victory. It only changed its work.",
       },
     },
     vietnam: {
@@ -671,6 +702,22 @@ export const en = {
     welcomeTitle: "Welcome to your new base",
     welcomeBody: "The region is free and a new era begins. Your buildings keep their levels under their new names, and your heroes, troops and resources are all here. New units and buildings are on the way.",
     welcomeOk: "Let's go",
+    final: {
+      countdown: "Final push: {{time}} until the new era",
+      banner: "Every mission pays more until dawn. Make your last day count.",
+    },
+    newBanner: "A new era has begun",
+    shield: "Shielded for {{time}}",
+    transform: {
+      title: "A new era dawns",
+      sub: "The camp falls quiet, and a walled town rises in its place.",
+    },
+    push: {
+      finalTitle: "The final push begins",
+      finalBody: "One day left. Missions pay extra until the new era dawns.",
+      jumpTitle: "A new era has begun",
+      jumpBody: "Your camp is now a walled town. A 2-hour shield protects every base while you settle in.",
+    },
     jump: {
       p1Title: "The region is free",
       p1Body: "After long years of struggle, the land breathes at last. The banners of the revolution fly over every hill, and the camp you built stands strong. Everything you made is still yours, with new names for a new age.",
@@ -706,6 +753,9 @@ export const en = {
       support: "Population",
       water: "Water",
       fuel: "Fuel",
+    },
+    mission: {
+      daily_fight: "Beat {{count}} Ash Legion patrols, convoys or camps",
     },
     building: {
       hq: { name: "Main building" },
@@ -962,6 +1012,9 @@ export const en = {
     daily_train: "Train {{count}} troops",
     daily_fight: "Beat {{count}} colonial patrols, convoys or outposts",
     daily_help: "Help alliance members {{count}} times",
+    push_build: "Final push: start {{count}} upgrades",
+    push_train: "Final push: train {{count}} troops",
+    push_fight: "Final push: beat {{count}} colonial patrols, convoys or outposts",
   },
   quest: {
     first_farm: "Upgrade {{building}} to level {{count}}",
@@ -974,6 +1027,14 @@ export const en = {
     first_chapter: "Finish the first story chapter",
     first_alliance: "Join or found an alliance",
     first_hq: "Upgrade {{building}} to level {{count}}",
+    modern_well: "Upgrade {{building}} to level {{count}}",
+    modern_oil: "Upgrade {{building}} to level {{count}}",
+    modern_snipers: "Train {{count}} snipers",
+    modern_tanks: "Train {{count}} tanks",
+    modern_trucks: "Build {{count}} supply trucks",
+    modern_camps: "Win {{count}} battles against the Ash Legion with a hero leading the march",
+    modern_village: "Help {{count}} villages",
+    modern_hq: "Upgrade {{building}} to level {{count}}",
   },
   reward: {
     missionDone: "Mission complete!",

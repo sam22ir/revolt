@@ -97,4 +97,4 @@ func tower_spots() -> PackedVector2Array:
 
 func _draw_towers(_out: float) -> void:
 	for p in tower_spots():
-		_built.draw_texture_rect(MapArt.texture("frontier_tower"), MapArt.rect("frontier_tower", p), false)
+		_built.draw_texture_rect(MapArt.texture(MapArt.era_piece("frontier_tower")), MapArt.rect(MapArt.era_piece("frontier_tower"), p), false)

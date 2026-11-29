@@ -1,4 +1,4 @@
-import { CATCH_UP_PACK, CATCH_UP_WINDOW_MS, ERA_JUMP_PACK, ERA_NOTICE_MS, ERA_TRANSITION_MS, NEW_SERVER_EVERY_MS } from "@revolt/rules";
+import { CATCH_UP_PACK, CATCH_UP_WINDOW_MS, ERA_JUMP_PACK, ERA_NOTICE_MS, ERA_SHIELD_MS, ERA_TRANSITION_MS, NEW_SERVER_EVERY_MS } from "@revolt/rules";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { serverOpenedAt } from "../src/db/servers.ts";
 import { intent } from "./map-helpers.ts";
@@ -32,6 +32,9 @@ test("the state carries the server's era timeline at the server's own time", asy
     noticeAt: T0 + ERA_TRANSITION_MS - ERA_NOTICE_MS,
     transitionAt: T0 + ERA_TRANSITION_MS,
     noticeActive: false,
+    finalPushActive: false,
+    shieldUntil: T0 + ERA_TRANSITION_MS + ERA_SHIELD_MS,
+    shieldActive: false,
   });
   server.now = T0 + ERA_TRANSITION_MS - ERA_NOTICE_MS;
   expect(await era(g.token)).toMatchObject({ era: "liberation", noticeActive: true });
@@ -42,7 +45,7 @@ test("the state carries the server's era timeline at the server's own time", asy
 test("a server with no recorded opening stays in the first era", async () => {
   const g = await newGuest(server);
   await server.env.DB.prepare("DELETE FROM servers").run();
-  expect(await era(g.token)).toEqual({ era: "liberation", openedAt: null, noticeAt: null, transitionAt: null, noticeActive: false });
+  expect(await era(g.token)).toEqual({ era: "liberation", openedAt: null, noticeAt: null, transitionAt: null, noticeActive: false, finalPushActive: false, shieldUntil: null, shieldActive: false });
 });
 
 test("snipers and tanks can only be trained once the server is in the modern era", async () => {
@@ -102,4 +105,20 @@ test("a base that has not reached the jump has no era record", async () => {
   server.now = T0 + ERA_TRANSITION_MS - 1000;
   const s = (await body(await server.request("GET", "/v1/state", { token: g.token }))).state as { eraJump?: unknown };
   expect(s.eraJump).toBeUndefined();
+});
+
+test("modern missions and chapters stay hidden until the jump, then follow the beginner chain", async () => {
+  server.now = T0;
+  const g = await newGuest(server);
+  const missions = async () => body(await server.request("GET", "/v1/missions", { token: g.token }));
+  // First era: the beginner chain only (10 steps) and no modern chapter can be claimed.
+  expect((await missions()).quest).toMatchObject({ id: "first_farm", steps: 10 });
+  // Every beginner quest claimed: nothing is left in the first era, but the modern chain opens at the jump.
+  for (const id of ["first_farm", "first_armory", "first_treasury", "first_troops", "first_barracks", "first_hero", "first_victory", "first_chapter", "first_alliance", "first_hq"]) {
+    await server.env.DB.prepare("INSERT INTO claims (account_id, key, granted, at) VALUES (?, ?, 1, ?)").bind((g.res.account as { id: string }).id, `quest:${id}`, T0).run();
+  }
+  expect((await missions()).quest).toBeNull();
+  server.now = T0 + ERA_TRANSITION_MS;
+  expect((await missions()).quest).toMatchObject({ id: "modern_well", step: 11, steps: 18, done: false });
+  expect(await (await server.request("POST", "/v1/quests/claim", { token: g.token, body: { quest: "modern_well" } })).json()).toMatchObject({ ok: false, reason: "not_done" });
 });

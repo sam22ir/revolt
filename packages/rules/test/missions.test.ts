@@ -14,6 +14,7 @@ import {
   missionDayStart,
   missionTick,
   QUEST_IDS,
+  questChain,
   QUESTS,
   rewardHasBaseParts,
   type DailyMissionId,
@@ -77,6 +78,16 @@ describe("daily missions", () => {
     expect(by("daily_train")).toMatchObject({ progress: DAILY_MISSIONS.daily_train.target, done: true });
     expect(by("daily_fight")).toMatchObject({ progress: 3, done: true });
     expect(by("daily_help")).toMatchObject({ progress: 0, done: false });
+  });
+
+  test("the final-push missions join only in the last day before the era jump", () => {
+    const plain = dailyMissions({}, new Set()).map((m) => m.id);
+    const push = dailyMissions({ upgrades_started: 3 }, new Set(), true);
+    expect(plain).toEqual(["daily_build", "daily_train", "daily_fight", "daily_help"]);
+    expect(push.map((m) => m.id)).toEqual([...plain, "push_build", "push_train", "push_fight"]);
+    expect(push.find((m) => m.id === "push_build")).toMatchObject({ done: true, progress: 3 });
+    expect(checkDailyClaim(dailyMissions({ upgrades_started: 3 }, new Set()), "push_build")).toBe("unknown_mission");
+    expect(checkDailyClaim(push, "push_build")).toBeNull();
   });
 
   test("negative or fractional sums are read as whole counts from zero", () => {
@@ -162,5 +173,37 @@ describe("beginner quests", () => {
       expect(rewardHasBaseParts(q.reward) || (q.reward.speedupTokens ?? 0) > 0).toBe(true);
       if (q.goal.kind === "building_level") expect(base().levels[q.goal.building]).toBeLessThan(q.goal.level);
     }
+  });
+});
+
+describe("modern quests", () => {
+  const beginner = questChain().length;
+  const claimedBeginner = all(questChain());
+
+  test("the modern chain exists only in the modern era, after the beginner chain", () => {
+    expect(beginner).toBe(10);
+    expect(questChain("modern")).toHaveLength(QUEST_IDS.length);
+    expect(questChain("modern").slice(0, beginner)).toEqual(questChain());
+    expect(currentQuest(base(), out, claimedBeginner)).toBeNull();
+    expect(currentQuest(base(), out, claimedBeginner, "modern")).toMatchObject({ id: "modern_well", target: 3 });
+    expect(checkQuestClaim(base(), out, claimedBeginner, "modern_well")).toBe("not_current");
+  });
+
+  test("a modern base still finishes an unclaimed beginner quest first", () => {
+    expect(currentQuest(base(), out, new Set(), "modern")?.id).toBe("first_farm");
+  });
+
+  test("troop, village and era-victory goals read the base", () => {
+    const s = { ...base(), troops: { ...ZERO_TROOPS, sniper: 12, truck: 1 }, story: { chapter: 0, victories: 6 }, eraJump: { at: 0, veterans: 0, catchUp: false, victories: 4 } };
+    expect(goalProgress(QUESTS.modern_snipers.goal, s, out)).toBe(10);
+    expect(goalProgress(QUESTS.modern_trucks.goal, s, out)).toBe(1);
+    expect(goalProgress(QUESTS.modern_camps.goal, s, out)).toBe(2);
+    expect(goalProgress(QUESTS.modern_village.goal, s, out)).toBe(0);
+    const helped = { ...s, villages: { v: { trust: 5, at: 0, taught: 0, helpedDay: 2 } } };
+    expect(goalProgress(QUESTS.modern_village.goal, helped, out)).toBe(1);
+  });
+
+  test("the whole modern chain ends", () => {
+    expect(currentQuest(base(), out, all(QUEST_IDS), "modern")).toBeNull();
   });
 });

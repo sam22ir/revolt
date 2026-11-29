@@ -103,7 +103,15 @@ export interface MarchState {
   readonly outcome: MarchOutcome | null;
 }
 
+/** Ash Legion raid bookkeeping (src/raid.ts): the last window settled, and when the shield a lost raid left ends (epoch ms, 0 for none). */
+export interface RaidLedger {
+  readonly settledWindow: number;
+  readonly shieldUntil: number;
+}
+
 export interface BaseState {
+  /** Raids settled so far. Absent until the first modern-era read. */
+  readonly raid?: RaidLedger;
   /** Set once, when the server's jump to the modern era was applied to this base (`applyEraJump`); absent before. */
   readonly eraJump?: EraJump;
   readonly resources: Resources;

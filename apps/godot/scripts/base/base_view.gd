@@ -118,6 +118,13 @@ func set_state(levels: Dictionary, queue: Variant, now_ms: int, summary: Diction
 	_place_talk()
 	_overlay.queue_redraw()
 
+## The town builds up piece by piece over `seconds` (the era jump). Returns when it stands.
+func play_build_in(seconds: float) -> void:
+	_picture.reveal = 0.0
+	var t := create_tween()
+	t.tween_property(_picture, "reveal", 1.0, seconds)
+	await t.finished
+
 ## The look a building shows.
 func look(id: String) -> int:
 	return CampArt.look_for(int(_levels.get(id, 1)))

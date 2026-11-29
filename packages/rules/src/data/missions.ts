@@ -1,6 +1,8 @@
 import type { BackgroundId } from "../background.ts";
 import type { BuildingId } from "../building-id.ts";
+import type { EraId } from "../era-id.ts";
 import type { Reward } from "../reward.ts";
+import type { TroopId } from "../troop-id.ts";
 
 /**
  * Daily missions and the beginner quest chain (GDD §4.8). Names and goal texts are i18n keys `mission.<id>` and
@@ -14,7 +16,10 @@ import type { Reward } from "../reward.ts";
 export const MISSION_METRICS = ["upgrades_started", "troops_trained", "npc_victories", "helps_given"] as const;
 export type MissionMetric = (typeof MISSION_METRICS)[number];
 
-export const DAILY_MISSION_IDS = ["daily_build", "daily_train", "daily_fight", "daily_help"] as const;
+/** The ordinary dailies, then the "final push" ones that open only in the last day before the era jump. */
+export const REGULAR_DAILY_MISSION_IDS = ["daily_build", "daily_train", "daily_fight", "daily_help"] as const;
+export const FINAL_PUSH_MISSION_IDS = ["push_build", "push_train", "push_fight"] as const;
+export const DAILY_MISSION_IDS = [...REGULAR_DAILY_MISSION_IDS, ...FINAL_PUSH_MISSION_IDS] as const;
 export type DailyMissionId = (typeof DAILY_MISSION_IDS)[number];
 
 export const isDailyMissionId = (v: unknown): v is DailyMissionId => DAILY_MISSION_IDS.some((id) => id === v);
@@ -35,6 +40,10 @@ export const DAILY_MISSIONS: Readonly<Record<DailyMissionId, DailyMissionDef>> =
   daily_train: { metric: "troops_trained", target: 20, reward: { resources: res(300, 200, 100) }, passXp: 30 },
   daily_fight: { metric: "npc_victories", target: 3, reward: { resources: res(200, 300, 200), shards: 1 }, passXp: 40 },
   daily_help: { metric: "helps_given", target: 3, reward: { speedupTokens: 1 }, passXp: 30 },
+  // Final push (last 24 h before the era jump): bigger targets, bigger rewards.
+  push_build: { metric: "upgrades_started", target: 3, reward: { resources: res(500, 500, 500), speedupTokens: 1 }, passXp: 60 },
+  push_train: { metric: "troops_trained", target: 40, reward: { resources: res(600, 300, 300), speedupTokens: 1 }, passXp: 60 },
+  push_fight: { metric: "npc_victories", target: 5, reward: { resources: res(300, 600, 300), shards: 2 }, passXp: 70 },
 };
 
 /**
@@ -55,7 +64,13 @@ export type QuestGoal =
   | { readonly kind: "heroes_owned"; readonly count: number }
   | { readonly kind: "hero_victories"; readonly count: number }
   | { readonly kind: "chapters_claimed"; readonly count: number }
-  | { readonly kind: "in_alliance" };
+  | { readonly kind: "in_alliance" }
+  /** Troops of one type owned (at home or out on marches). */
+  | { readonly kind: "troop_type"; readonly troop: TroopId; readonly count: number }
+  /** Hero-led victories won since the server's jump to the modern era (all of them, for a base with no jump record). */
+  | { readonly kind: "era_victories"; readonly count: number }
+  /** Villages the player has helped at least once. */
+  | { readonly kind: "villages_helped"; readonly count: number };
 
 export const QUEST_IDS = [
   "first_farm",
@@ -68,6 +83,15 @@ export const QUEST_IDS = [
   "first_chapter",
   "first_alliance",
   "first_hq",
+  // The modern era's chain (docs: modern-era goals). Shown only once the server has made the jump, after the beginner chain.
+  "modern_well",
+  "modern_oil",
+  "modern_snipers",
+  "modern_tanks",
+  "modern_trucks",
+  "modern_camps",
+  "modern_village",
+  "modern_hq",
 ] as const;
 export type QuestId = (typeof QUEST_IDS)[number];
 
@@ -76,6 +100,8 @@ export const isQuestId = (v: unknown): v is QuestId => QUEST_IDS.some((id) => id
 export interface QuestDef {
   readonly goal: QuestGoal;
   readonly reward: Reward;
+  /** The era this quest appears in; the first era when absent. A modern base still finishes any beginner quest it has left. */
+  readonly era?: EraId;
 }
 
 /** In chain order: a quest can be claimed only once every quest before it is claimed. */
@@ -90,4 +116,13 @@ export const QUESTS: Readonly<Record<QuestId, QuestDef>> = {
   first_chapter: { goal: { kind: "chapters_claimed", count: 1 }, reward: { resources: res(400, 400, 400) } },
   first_alliance: { goal: { kind: "in_alliance" }, reward: { speedupTokens: 2 } },
   first_hq: { goal: { kind: "building_level", building: "hq", level: 3 }, reward: { resources: res(600, 600, 600), speedupTokens: 2 } },
+  // Modern era. Rewards are a few hours of the producer they point at, so they speed the step along without replacing it.
+  modern_well: { era: "modern", goal: { kind: "building_level", building: "well", level: 3 }, reward: { resources: { ...res(0, 0, 200), water: 250 } } },
+  modern_oil: { era: "modern", goal: { kind: "building_level", building: "oil_depot", level: 3 }, reward: { resources: { ...res(0, 200, 0), fuel: 200 } } },
+  modern_snipers: { era: "modern", goal: { kind: "troop_type", troop: "sniper", count: 10 }, reward: { resources: { ...res(300, 0, 0), water: 120 } } },
+  modern_tanks: { era: "modern", goal: { kind: "troop_type", troop: "tank", count: 3 }, reward: { resources: { ...res(0, 300, 0), fuel: 150 } } },
+  modern_trucks: { era: "modern", goal: { kind: "troop_type", troop: "truck", count: 2 }, reward: { resources: { ...res(0, 200, 0), fuel: 100 }, speedupTokens: 1 } },
+  modern_camps: { era: "modern", goal: { kind: "era_victories", count: 3 }, reward: { resources: { ...res(300, 300, 300), water: 150 }, shards: 2 } },
+  modern_village: { era: "modern", goal: { kind: "villages_helped", count: 2 }, reward: { resources: { ...res(300, 0, 200), support: 40 } } },
+  modern_hq: { era: "modern", goal: { kind: "building_level", building: "hq", level: 5 }, reward: { resources: res(800, 800, 800), speedupTokens: 2 } },
 };

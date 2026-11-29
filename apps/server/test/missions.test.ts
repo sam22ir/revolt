@@ -1,4 +1,4 @@
-import { DAILY_MISSIONS, metricKey, missionDay, missionDayStart, passSeasonAt, QUEST_IDS, QUESTS, storageCap } from "@revolt/rules";
+import { DAILY_MISSIONS, metricKey, missionDay, missionDayStart, passSeasonAt, QUEST_IDS, questChain, QUESTS, storageCap } from "@revolt/rules";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { create as createAlliance, join, player as allianceMember } from "./alliance-helpers.ts";
 import { HOUR, startServer, type Server } from "./harness.ts";
@@ -27,7 +27,7 @@ describe("daily missions", () => {
     const v = await get(server, f.token, "/v1/missions");
     expect(v.day).toBe(today());
     expect(v.resetsAt).toBe(missionDayStart(today() + 1, "algeria"));
-    expect(v.daily.map((m: { id: string }) => m.id)).toEqual(Object.keys(DAILY_MISSIONS));
+    expect(v.daily.map((m: { id: string }) => m.id)).toEqual(["daily_build", "daily_train", "daily_fight", "daily_help"]);
     for (const m of v.daily) expect(m).toMatchObject({ progress: 0, done: false, claimed: false });
   });
 
@@ -108,7 +108,7 @@ describe("daily missions", () => {
 describe("beginner quests", () => {
   test("the chain starts at the first quest and is claimed in order", async () => {
     const f = await fighter(server);
-    expect((await get(server, f.token, "/v1/missions")).quest).toMatchObject({ id: QUEST_IDS[0], goal: QUESTS.first_farm.goal, step: 1, steps: QUEST_IDS.length, done: false });
+    expect((await get(server, f.token, "/v1/missions")).quest).toMatchObject({ id: QUEST_IDS[0], goal: QUESTS.first_farm.goal, step: 1, steps: questChain().length, done: false });
     expect(await post(server, f.token, "/v1/quests/claim", { quest: "first_farm" })).toMatchObject({ ok: false, reason: "not_done" });
     await editBase(server, f.id, (s) => {
       s.levels.farm = 2;

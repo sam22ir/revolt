@@ -12,6 +12,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
   "dependencies": {
+    "@revolt/locales": "workspace:*",
     "@revolt/rules": "workspace:*",
     "@sentry/cloudflare": "11.20.0",
     "jose": "6.2.12"

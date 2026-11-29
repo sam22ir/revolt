@@ -1135,6 +1135,30 @@ msgstr "الأبطال"
 msgid "report.heroEntry"
 msgstr "{name}، المستوى {level}"
 
+msgid "raid.banner"
+msgstr "غارة فيلق الرماد بعد {time}: {force}"
+
+msgid "raid.reportTitle"
+msgstr "غارة فيلق الرماد"
+
+msgid "raid.legion"
+msgstr "فيلق الرماد"
+
+msgid "raid.garrison"
+msgstr "حاميتك"
+
+msgid "raid.supplies"
+msgstr "المؤن المغنومة"
+
+msgid "raid.noSupplies"
+msgstr "لم تُصدّ الغارة، فلم تُغنم أي مؤن."
+
+msgid "raid.stolen"
+msgstr "ما أخذته الغارة"
+
+msgid "raid.nothingStolen"
+msgstr "لم يؤخذ شيء."
+
 msgid "alliance.title"
 msgstr "التحالف"
 
@@ -1765,6 +1789,15 @@ msgstr "ارفع {hero} إلى المستوى {level}"
 msgid "story.objective.victories"
 msgstr "حقق {count} من الانتصارات بحملة يقودها بطل"
 
+msgid "story.objective.troop_owned"
+msgstr "امتلك {count} × {troop}"
+
+msgid "story.objective.era_victories"
+msgstr "حقق {count} انتصارات على فيلق الرماد بحملة يقودها بطل"
+
+msgid "story.objective.villages_helped"
+msgstr "ساعد {count} من القرى"
+
 msgid "story.algeria.ch1.title"
 msgstr "الاستعدادات"
 
@@ -1797,6 +1830,42 @@ msgstr "أول هدف قافلة تموين على طريق جبلي. تضرب �
 
 msgid "story.algeria.ch3.scene3"
 msgstr "في المخيم، يراجع القائد ما جرى. القرى التي تُطعم المجاهدين وتؤويهم تدفع ثمنًا باهظًا من التفتيش والانتقام، وحمايتها جزء من الكفاح."
+
+msgid "story.algeria.ch4.title"
+msgstr "الآبار والوقود"
+
+msgid "story.algeria.ch4.scene1"
+msgstr "انتهت الحرب وتحررت الأرض. لكن الأرض الحرة تحتاج إلى من يطعمها ويسقيها ويمدها بالطاقة، والمعسكر القديم لا يقدر على ذلك وحده."
+
+msgid "story.algeria.ch4.scene2"
+msgstr "يحفر المهندسون والفلاحون آبارًا عميقة في الأرض الجافة، ويتدفق أول وقود من المستودع. كل قطرة وعد: لن يعطش بعد اليوم أي قرية في هذه البلاد."
+
+msgid "story.algeria.ch4.scene3"
+msgstr "طوّر بئرك ومستودع نفطك. الماء والوقود يُبقيان شعبك وأرتالك في حركة."
+
+msgid "story.algeria.ch5.title"
+msgstr "عيون وفولاذ"
+
+msgid "story.algeria.ch5.scene1"
+msgstr "من فوق التلال، يراقب القنّاصة كل طريق. ومن خلفهم تتقدم مدرعات صُنعت في ورش حرة، تحمي القرى التي ناضلت الثورة من أجلها."
+
+msgid "story.algeria.ch5.scene2"
+msgstr "التاج الحديدي لا ينسى ما خسره. ومأجوروه، فيلق الرماد، يتسللون عند الحدود ليلًا، يحرقون المحاصيل ويقطعون الطرق."
+
+msgid "story.algeria.ch5.scene3"
+msgstr "درّب القنّاصة ليروهم قبل أن يصلوا، والدبابات لتلاقيهم. الأرض الحرة لا تأمن إلا ما دامت مراقَبة."
+
+msgid "story.algeria.ch6.title"
+msgstr "اثبت في موقعك"
+
+msgid "story.algeria.ch6.scene1"
+msgstr "يظهر فيلق الرماد الآن: معسكرات في التلال، وقوافل على الطرق الخلفية، وبنادق مأجورة يدفع ثمنها تاج لا يقبل الهزيمة."
+
+msgid "story.algeria.ch6.scene2"
+msgstr "القرى تنظر إليك. أوصل إليها الماء والدواء والخبز، فتدلك على الوديان التي تختبئ فيها الميليشيا."
+
+msgid "story.algeria.ch6.scene3"
+msgstr "اضرب معسكراتهم، وقف مع القرى، وأرِ كل بيت أن الثورة لم تنتهِ بالنصر، وإنما تغيّر عملها."
 
 msgid "story.vietnam.ch1.title"
 msgstr "الاستعدادات"
@@ -2122,6 +2191,36 @@ msgstr "تحررت المنطقة وبدأ عصر جديد. مبانيك تحت�
 msgid "era.welcomeOk"
 msgstr "هيا بنا"
 
+msgid "era.final.countdown"
+msgstr "الهجوم الأخير: {time} على العصر الجديد"
+
+msgid "era.final.banner"
+msgstr "كل مهمة تمنح مكافأة أكبر حتى الفجر. اجعل يومك الأخير يُحسب."
+
+msgid "era.newBanner"
+msgstr "بدأ عصر جديد"
+
+msgid "era.shield"
+msgstr "محميّ لمدة {time}"
+
+msgid "era.transform.title"
+msgstr "فجر عصر جديد"
+
+msgid "era.transform.sub"
+msgstr "يهدأ المعسكر، وترتفع مكانه مدينة محصّنة بالأسوار."
+
+msgid "era.push.finalTitle"
+msgstr "بدأ الهجوم الأخير"
+
+msgid "era.push.finalBody"
+msgstr "بقي يوم واحد. المهام تمنح مكافآت إضافية حتى فجر العصر الجديد."
+
+msgid "era.push.jumpTitle"
+msgstr "بدأ عصر جديد"
+
+msgid "era.push.jumpBody"
+msgstr "أصبح معسكرك مدينة محصّنة. درع مدته ساعتان يحمي كل قاعدة ريثما تستقر."
+
 msgid "era.jump.p1Title"
 msgstr "المنطقة حرّة"
 
@@ -2193,6 +2292,9 @@ msgstr "الماء"
 
 msgid "modern.resource.fuel"
 msgstr "الوقود"
+
+msgid "modern.mission.daily_fight"
+msgstr "انتصر على {count} من دوريات فيلق الرماد وقوافله ومعسكراته"
 
 msgid "modern.building.hq.name"
 msgstr "المبنى الرئيسي"
@@ -2869,6 +2971,15 @@ msgstr "انتصر على {count} من الدوريات أو القوافل أو
 msgid "mission.daily_help"
 msgstr "ساعد أعضاء التحالف {count} مرات"
 
+msgid "mission.push_build"
+msgstr "الهجوم الأخير: ابدأ {count} ترقيات"
+
+msgid "mission.push_train"
+msgstr "الهجوم الأخير: درّب {count} جنديًا"
+
+msgid "mission.push_fight"
+msgstr "الهجوم الأخير: اهزم {count} من الدوريات أو القوافل أو المواقع الاستعمارية"
+
 msgid "quest.first_farm"
 msgstr "ارفع {building} إلى المستوى {count}"
 
@@ -2897,6 +3008,30 @@ msgid "quest.first_alliance"
 msgstr "انضم إلى تحالف أو أسّس تحالفًا"
 
 msgid "quest.first_hq"
+msgstr "ارفع {building} إلى المستوى {count}"
+
+msgid "quest.modern_well"
+msgstr "ارفع {building} إلى المستوى {count}"
+
+msgid "quest.modern_oil"
+msgstr "ارفع {building} إلى المستوى {count}"
+
+msgid "quest.modern_snipers"
+msgstr "درّب {count} من القنّاصة"
+
+msgid "quest.modern_tanks"
+msgstr "درّب {count} من الدبابات"
+
+msgid "quest.modern_trucks"
+msgstr "ابنِ {count} من شاحنات المؤن"
+
+msgid "quest.modern_camps"
+msgstr "حقق {count} انتصارات على فيلق الرماد بحملة يقودها بطل"
+
+msgid "quest.modern_village"
+msgstr "ساعد {count} من القرى"
+
+msgid "quest.modern_hq"
 msgstr "ارفع {building} إلى المستوى {count}"
 
 msgid "reward.missionDone"

@@ -238,8 +238,9 @@ export {
 export { HEROES_BY_BACKGROUND, heroesFor, isHeroId, isHeroOf } from "./hero-id.ts";
 export { addShardsToOwned } from "./hero-shards.ts";
 export { STORY, type ChapterReward, type Objective, type StoryChapter } from "./data/story.ts";
-export { BACKGROUND_IDS, BACKGROUND_SERVER, backgroundOfServer, DEFAULT_BACKGROUND, isBackgroundId, serverFor, type BackgroundId } from "./background.ts";
+export { BACKGROUND_IDS, BACKGROUND_SERVER, backgroundOfServer, DEFAULT_BACKGROUND, isBackgroundId, isPreviewServer, PREVIEW_SERVER_PREFIX, serverFor, type BackgroundId } from "./background.ts";
 export {
+  chapterInEra,
   chapterStatus,
   chaptersFor,
   claimChapter,
@@ -331,6 +332,8 @@ export { liberatedCount, liberatedRegions, multiplierBreakpoints, NO_WORLD, prod
 
 export {
   DAILY_MISSION_IDS,
+  FINAL_PUSH_MISSION_IDS,
+  REGULAR_DAILY_MISSION_IDS,
   DAILY_MISSIONS,
   DAILY_RESET_OFFSET_MS,
   isDailyMissionId,
@@ -348,6 +351,7 @@ export {
 export {
   checkDailyClaim,
   checkQuestClaim,
+  questChain,
   currentQuest,
   dailyClaimKey,
   dailyMissions,
@@ -407,8 +411,11 @@ export { internalTruckBonus, productionFor, storageCapFor } from "./production.t
 export { healingLessons, NO_HEALING_LESSONS, type HealingLessons } from "./healing.ts";
 export { NO_TRAINING_LESSONS, trainingLessons, type TrainingLessons } from "./training.ts";
 export { NEW_SERVER_EVERY_MS, serverNumber, serverToJoin, type ServerOpening } from "./server-join.ts";
-export { ERA_BUILDINGS, ERA_NOTICE_MS, ERA_TRANSITION_MS, ERA_TROOPS } from "./data/eras.ts";
+export { ERA_BUILDINGS, ERA_FINAL_PUSH_MS, ERA_NOTICE_MS, ERA_SHIELD_MS, ERA_TRANSITION_MS, ERA_TROOPS } from "./data/eras.ts";
 export { ERA_IDS, FIRST_ERA, isEraId, type EraId } from "./era-id.ts";
 export { eraTimeline, eraTrainsTroop, foldBaseToEra, foldTroopsToEra, type EraTimeline } from "./era.ts";
 export { CATCH_UP_PACK, CATCH_UP_WINDOW_MS, ERA_JUMP_PACK, VETERAN_ATTACK_BONUS } from "./data/era-jump.ts";
 export { applyEraJump, combineModifiers, infantryEverywhere, veteranModifier, veteranShare, type EraJump } from "./era-jump.ts";
+export * from "./data/raids.ts";
+export { raidableStores, raidPlanFor, settleRaids, shieldEnd, stringSeed, upcomingRaid, type RaidContext, type RaidPlan, type RaidSettled } from "./raid.ts";
+export type { RaidLedger } from "./base-state.ts";

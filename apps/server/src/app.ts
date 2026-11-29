@@ -1,6 +1,8 @@
 import type { Deps, Env } from "./env.ts";
 import { errorResponse, HttpError, withCors } from "./http.ts";
 import type { Ctx } from "./handlers/context.ts";
+import { postEraPreview } from "./handlers/admin.ts";
+import { postPushRegister } from "./handlers/push.ts";
 import { postGoogle } from "./handlers/google.ts";
 import { createGuest } from "./handlers/guest.ts";
 import { postIntent } from "./handlers/intent.ts";
@@ -72,6 +74,8 @@ const ROUTES: Record<string, Handler> = {
   "POST /v1/missions/claim": postMissionClaim,
   "POST /v1/quests/claim": postQuestClaim,
   "POST /v1/scout": postScout,
+  "POST /v1/push/register": postPushRegister,
+  "POST /v1/admin/era-preview": postEraPreview,
 };
 
 const route = async (req: Request, env: Env, deps: Deps): Promise<Response> => {

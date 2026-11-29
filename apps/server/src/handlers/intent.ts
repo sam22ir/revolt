@@ -198,8 +198,11 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
       });
     case "hero_level":
       return changeBase(ctx, account, (s) => levelUpHero(s, intent.hero));
-    case "story_claim":
-      return changeBase(ctx, account, (s, w) => claimChapter(s, ctx.now, w, backgroundOfServer(account.server)));
+    case "story_claim": {
+      // Modern chapters wait for the server's jump.
+      const era = eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now).era;
+      return changeBase(ctx, account, (s, w) => claimChapter(s, ctx.now, w, backgroundOfServer(account.server), era));
+    }
     case "speedup":
       return speedUpIntent(ctx, account, intent.job, intent.tokens);
     case "march": {

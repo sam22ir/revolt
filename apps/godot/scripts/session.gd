@@ -64,6 +64,8 @@ var last_updated := 0
 var liberations: Array = []
 ## The server's era timeline (`EraModel.parse`); {} until a state reply carries one.
 var era: Dictionary = {}
+## The Ash Legion raid warning ({warnAt, arriveAt, force}), or {} when none is announced (RaidModel).
+var raid: Dictionary = {}
 var reports: Array = []
 ## The player's alliance (the view from GET /v1/alliance, or null) and the open help requests of its members (see HelpModel).
 var alliance: Variant = null
@@ -109,6 +111,7 @@ var _watched := {}
 var _base_now := -1
 var _liberations_now := -1
 var _era_now := -1
+var _era_polled_ticks := -1
 
 func _init(api_ref: Object, clock_ref: Clock) -> void:
 	api = api_ref
@@ -148,6 +151,7 @@ func apply(reply: Dictionary) -> void:
 	if reply.get("state") is Dictionary and _newer_than(reply_now, stamped, _base_now):
 		var s: Dictionary = reply["state"]
 		state = s
+		raid = RaidModel.parse(reply.get("raid"))
 		Balance.lessons = s.get("lessons", []) if s.get("lessons") is Array else []
 		resources = s.get("resources", {})
 		levels = s.get("levels", {})
@@ -166,10 +170,25 @@ func queue() -> Variant:
 ## server's clock is a little behind), it asks again after COMPLETION_RETRY_MS, up to MAX_COMPLETION_ASKS times for that job.
 func tick() -> void:
 	_retry_when_offline()
+	_poll_era()
 	_watch_job("upgrade", queue())
 	_watch_job("training", state.get("training"))
 	_watch_job("healing", state.get("healing"))
 	_watch_job("study", state.get("study"))
+
+## Asks the server for the base now and then even when nothing else would, so a phone left open on the camp learns by itself that
+## the server made the jump (EraModel.poll_interval_ms: every minute, every few seconds around the jump).
+func _poll_era() -> void:
+	if era.is_empty():
+		return
+	var now_ticks: int = ticks.call()
+	if _era_polled_ticks < 0:
+		_era_polled_ticks = now_ticks
+		return
+	if not online or now_ticks - _era_polled_ticks < EraModel.poll_interval_ms(era, clock.now_ms(now_ticks)):
+		return
+	_era_polled_ticks = now_ticks
+	refresh()
 
 func _watch_job(kind: String, job: Variant) -> void:
 	if job == null:
@@ -531,6 +550,11 @@ func refresh() -> void:
 		if not _refresh_again:
 			break
 	_refreshing = false
+
+## Tells the server this device's push token and language, so the era announcements reach it.
+func register_push(token: String, locale: String) -> void:
+	if PushRegistration.usable(token):
+		await api.post_json("/v1/push/register", {"token": token, "locale": locale})
 
 ## Sends an intent. Returns the server's verdict: {"ok": true} or {"ok": false, "reason": String}; the reason
 ## "unreachable" means no answer arrived. A refused intent still carries the base, which is applied either way.

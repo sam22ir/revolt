@@ -16,11 +16,16 @@ static func claimed(state: Dictionary) -> int:
 	var story: Variant = state.get("story")
 	return maxi(0, int(story.get("chapter", 0))) if story is Dictionary else 0
 
-## The chapter the player is on, or {} once every chapter is claimed.
+## Whether `chapter` can be read in `era` ("" means the era the screens are drawn for): a modern chapter waits for the server's jump.
+static func in_era(chapter: Dictionary, era := "") -> bool:
+	var now := era if era != "" else Loc.era_id
+	return String(chapter.get("era", "liberation")) == "liberation" or now == "modern"
+
+## The chapter the player is on, or {} once every chapter is claimed (or the next one belongs to a later era).
 static func current(state: Dictionary, background: String) -> Dictionary:
 	var all := chapters(background)
 	var i := claimed(state)
-	return all[i] if i < all.size() else {}
+	return all[i] if i < all.size() and in_era(all[i]) else {}
 
 ## Troops owned: at home and out on marches.
 static func owned_troops(state: Dictionary) -> int:
@@ -30,6 +35,19 @@ static func owned_troops(state: Dictionary) -> int:
 		for m: Variant in marches:
 			if m is Dictionary:
 				n += _sum(m.get("troops"))
+	return n
+
+## Troops of one type owned: at home and out on marches.
+static func owned_of(state: Dictionary, troop: String) -> int:
+	var n := 0
+	var home: Variant = state.get("troops")
+	if home is Dictionary:
+		n += maxi(0, int(home.get(troop, 0)))
+	var marches: Variant = state.get("marches")
+	if marches is Array:
+		for m: Variant in marches:
+			if m is Dictionary and m.get("troops") is Dictionary:
+				n += maxi(0, int(m["troops"].get(troop, 0)))
 	return n
 
 static func _sum(troops: Variant) -> int:
@@ -76,6 +94,23 @@ static func progress(state: Dictionary, o: Dictionary) -> Dictionary:
 			var story: Variant = state.get("story")
 			have = int(story.get("victories", 0)) if story is Dictionary else 0
 			need = int(o.get("count", 1))
+		"troop_owned":
+			have = owned_of(state, String(o.get("troop", "")))
+			need = int(o.get("count", 1))
+		"era_victories":
+			var st: Variant = state.get("story")
+			var jump: Variant = state.get("eraJump")
+			var base := int(jump.get("victories", 0)) if jump is Dictionary else 0
+			have = maxi(0, (int(st.get("victories", 0)) if st is Dictionary else 0) - base)
+			need = int(o.get("count", 1))
+		"villages_helped":
+			var villages: Variant = state.get("villages")
+			if villages is Dictionary:
+				for id: Variant in villages:
+					var v: Variant = villages[id]
+					if v is Dictionary and int(v.get("helpedDay", -1)) >= 0:
+						have += 1
+			need = int(o.get("count", 1))
 		_:
 			return {"done": false, "have": 0, "need": 1}
 	return {"done": have >= need, "have": mini(have, need), "need": need}
@@ -111,6 +146,12 @@ static func objective_text(o: Dictionary) -> Dictionary:
 			return {"key": "story.objective.hero_level", "level": int(o.get("level", 1))}
 		"victories":
 			return {"key": "story.objective.victories", "count": int(o.get("count", 1))}
+		"troop_owned":
+			return {"key": "story.objective.troop_owned", "troop": String(o.get("troop", "")), "count": int(o.get("count", 1))}
+		"era_victories":
+			return {"key": "story.objective.era_victories", "count": int(o.get("count", 1))}
+		"villages_helped":
+			return {"key": "story.objective.villages_helped", "count": int(o.get("count", 1))}
 	return {"key": ""}
 
 ## The i18n key of a chapter's title, or of its scene `n` (1-based).

@@ -24,6 +24,10 @@ export interface Env {
   readonly BILLING_ALLOW_SANDBOX?: string;
   /** Sentry DSN for server errors (src/sentry.ts). Unset: nothing is sent. Set as a [vars] entry in wrangler.jsonc: the DSN is public. */
   readonly SENTRY_DSN?: string;
+  /** Service-account JSON key for Firebase Cloud Messaging (`wrangler secret put FCM_SERVICE_ACCOUNT`). Unset: no push notifications. */
+  readonly FCM_SERVICE_ACCOUNT?: string;
+  /** Bearer token for the era preview tool (`wrangler secret put ADMIN_TOKEN`). Unset: the admin routes answer 404. */
+  readonly ADMIN_TOKEN?: string;
 }
 
 export const DEFAULT_GUEST_LIMIT_PER_HOUR = 30;
