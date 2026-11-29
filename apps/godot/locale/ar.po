@@ -2158,6 +2158,21 @@ msgstr "فلنبدأ"
 msgid "era.jump.page"
 msgstr "{n} من {total}"
 
+msgid "modern.alliance.buildingDef.field_hospital.name"
+msgstr "المركز الطبي"
+
+msgid "modern.alliance.buildingDef.command_post.name"
+msgstr "مركز العمليات"
+
+msgid "modern.alliance.buildingDef.training_camp.name"
+msgstr "أكاديمية القتال"
+
+msgid "modern.alliance.buildingDef.radio_tower.name"
+msgstr "محطة الرادار"
+
+msgid "modern.alliance.buildingDef.supply_depot.name"
+msgstr "المركز اللوجستي"
+
 msgid "modern.resource.food"
 msgstr "القمح"
 

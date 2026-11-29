@@ -693,6 +693,16 @@ export const fr: LocaleShape = {
   },
   /** The modern era's names (era plan): `modern.<key>` overrides `<key>` once the server has made the jump. */
   modern: {
+    /** Alliance buildings keep their place and level through the jump; only the names change. */
+    alliance: {
+      buildingDef: {
+        field_hospital: { name: "Centre médical" },
+        command_post: { name: "Centre d’opérations" },
+        training_camp: { name: "Académie de combat" },
+        radio_tower: { name: "Station radar" },
+        supply_depot: { name: "Plateforme logistique" },
+      },
+    },
     resource: {
       food: "Blé",
       materiel: "Caisses",

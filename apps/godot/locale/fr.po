@@ -2158,6 +2158,21 @@ msgstr "Commençons"
 msgid "era.jump.page"
 msgstr "{n} sur {total}"
 
+msgid "modern.alliance.buildingDef.field_hospital.name"
+msgstr "Centre médical"
+
+msgid "modern.alliance.buildingDef.command_post.name"
+msgstr "Centre d’opérations"
+
+msgid "modern.alliance.buildingDef.training_camp.name"
+msgstr "Académie de combat"
+
+msgid "modern.alliance.buildingDef.radio_tower.name"
+msgstr "Station radar"
+
+msgid "modern.alliance.buildingDef.supply_depot.name"
+msgstr "Plateforme logistique"
+
 msgid "modern.resource.food"
 msgstr "Blé"
 

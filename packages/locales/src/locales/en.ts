@@ -688,6 +688,16 @@ export const en = {
   },
   /** The modern era's names (era plan): `modern.<key>` overrides `<key>` once the server has made the jump. */
   modern: {
+    /** Alliance buildings keep their place and level through the jump; only the names change. */
+    alliance: {
+      buildingDef: {
+        field_hospital: { name: "Medical center" },
+        command_post: { name: "Operations center" },
+        training_camp: { name: "Combat academy" },
+        radio_tower: { name: "Radar station" },
+        supply_depot: { name: "Logistics hub" },
+      },
+    },
     resource: {
       food: "Wheat",
       materiel: "Crates",

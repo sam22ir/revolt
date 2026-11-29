@@ -45,3 +45,12 @@ func test_the_scene_turns_through_the_panels_and_closes() -> void:
 	scene._turn()
 	assert_false(scene.visible)
 	assert_signal_emitted(scene, "closed")
+
+func test_alliance_buildings_take_modern_names_in_the_modern_era_only() -> void:
+	var key := "alliance.buildingDef.command_post.name"
+	Loc.era_id = "liberation"
+	assert_eq(Loc.t(key), "Command post")
+	Loc.era_id = "modern"
+	assert_eq(Loc.t(key), "Operations center")
+	assert_eq(Loc.t("alliance.buildingDef.command_post.effect", {"riders": 1, "percent": 2}), Loc.t("alliance.buildingDef.command_post.effect", {"riders": 1, "percent": 2}))
+	Loc.era_id = "liberation"
