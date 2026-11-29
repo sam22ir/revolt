@@ -26,6 +26,7 @@ const HQ_OTHER := Color("6a55a8")
 const ZONE_FILL := Color(0.18, 0.62, 0.56, 0.22)
 ## The tiles a pending alliance building may take (picked on the map).
 const SPOT_FILL := Color(0.86, 0.72, 0.28, 0.45)
+const SPOT_EDGE := Color(1.0, 0.92, 0.5, 0.9)
 const BUILDING_DONE := Color("e0b43c")
 const BUILDING_PENDING := Color("d9cfb0")
 const BUILDING_INACTIVE := Color("7a7770")
@@ -72,7 +73,10 @@ func _draw() -> void:
 	for t: Vector2i in zone_tiles:
 		draw_colored_polygon(Iso.footprint(t.x, t.y, 1, 1), ZONE_FILL)
 	for t: Vector2i in spot_tiles:
-		draw_colored_polygon(Iso.footprint(t.x, t.y, 1, 1), SPOT_FILL)
+		var lit := Iso.footprint(t.x, t.y, 1, 1)
+		draw_colored_polygon(lit, SPOT_FILL)
+		# A rim per tile: the lit set is the ground's own colour under a tint, so its edge is what the eye finds.
+		draw_polyline(PackedVector2Array([lit[0], lit[1], lit[2], lit[3], lit[0]]), SPOT_EDGE, 1.5)
 	# Villages and sites first: they are scenery under the camps, NPCs and HQs.
 	for v: Dictionary in VillageModel.villages(snap):
 		_draw_village(v)

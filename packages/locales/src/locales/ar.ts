@@ -400,7 +400,7 @@ export const ar: LocaleShape = {
       topLevel: "بلغت أعلى مستوى",
       slotsLine: "المباني: {{used}} من {{total}} أماكن",
       pickOnMap: "اختر على الخريطة",
-      pickHint: "اضغط على مربع مضيء لـ {{name}}.",
+      pickHint: "اضغط على مربع مضيء لبناء {{name}}.",
       pickCancel: "رجوع",
       pickBad: "اختر مربعًا مضيئًا.",
       build: "بدء مبنى",

@@ -82,7 +82,7 @@ func _render_build_list(offered: Array[String]) -> void:
 	_build_empty.visible = offered.is_empty()
 	_build_empty.text = Loc.t("alliance.buildings.nothingLeft")
 	for id: String in offered:
-		var row := ListRow.new("base", false)
+		var row := _wrap(ListRow.new("base", false))
 		row.title.text = Loc.t("alliance.buildingDef.%s.name" % id)
 		row.subtitle.text = Loc.t("alliance.buildingDef.%s.effect" % id, AllianceBuildingsModel.effect_vars(id))
 		var start := _row_button(Loc.t("alliance.buildings.build"))
@@ -102,7 +102,7 @@ func _building_row(b: Dictionary) -> ListRow:
 	var lang := Fmt.lang()
 	var id := String(b.get("building", ""))
 	var p := AllianceBuildingsModel.progress(b)
-	var row := ListRow.new("base", false)
+	var row := _wrap(ListRow.new("base", false))
 	row.title.text = Loc.t("alliance.buildingDef.%s.name" % id)
 	row.subtitle.text = Loc.t("alliance.buildings.status." + AllianceBuildingsModel.marker_state(b))
 	row.extra.add_child(UiKit.label(Loc.t("alliance.buildings.progressDonation", {"count": Fmt.amount(lang, p["donation_given"]), "max": Fmt.amount(lang, p["donation_total"])}), UiKit.SMALL, MUTED))
@@ -126,6 +126,14 @@ func _meter(fraction: float) -> SegmentBar:
 	var bar := SegmentBar.new(1.0, [[clampf(fraction, 0.0, 1.0), FILLED]])
 	bar.custom_minimum_size.x = HudTheme.px(120)
 	return bar
+
+## A row's name and line wrap onto more lines rather than ending in "...": the button at the end takes the width on a phone.
+func _wrap(row: ListRow) -> ListRow:
+	for label: Label in [row.title, row.subtitle]:
+		label.clip_text = false
+		label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return row
 
 func _row_button(text: String) -> Button:
 	var button := Button.new()
