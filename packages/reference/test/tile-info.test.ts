@@ -32,8 +32,8 @@ RA.push(["no troops chosen: no travel time and a reason", () => {
 RA.push(["a valid march has travel time and carry capacity", () => {
   const p = previewMarch(state, { x: 0, y: 0 }, { x: 3, y: 4 }, troops(5));
   expect(p.reason).toBeNull();
-  // 5 tiles at 2 tiles/min would be 150 s, capped at 30 s.
-  expect(p.travelMs).toBe(30_000);
+  // 5 tiles at 2 tiles/min = 150 s.
+  expect(p.travelMs).toBe(150_000);
   expect(p.carry).toBe(100);
 }]);
 

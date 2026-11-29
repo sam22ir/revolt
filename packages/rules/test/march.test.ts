@@ -12,7 +12,6 @@ import {
   startMarch,
   storageCap,
   travelMs,
-  MARCH_MAX_LEG_MS,
   ZERO_TROOPS,
   type BaseState,
   type MarchOutcome,
@@ -58,11 +57,9 @@ test("travel: slowest unit's speed, distance over speed, planMarch", () => {
 
   {
     const e = ex("travel time is distance over speed, in whole ms, at least a second");
-    e(travelMs(FROM, TO, t(5)), "10 tiles at 2/min would be 5 min: capped").toBe(MARCH_MAX_LEG_MS);
-    e(travelMs(FROM, { x: FROM.x + 0.5, y: FROM.y }, t(5)), "0.5 tile at 2/min is 15 s: not stretched").toBe(15 * SEC);
+    e(travelMs(FROM, TO, t(5)), "infantry").toBe(5 * MIN); // 10 tiles at 2/min
     e(travelMs(FROM, FROM, t(5)), "zero distance").toBe(SEC);
-    e(travelMs({ x: 0, y: 0 }, { x: 190, y: 190 }, t(5), 0.2), "far corner to corner").toBe(MARCH_MAX_LEG_MS);
-    e(planMarch(FROM, TO, t(5), T0), "planMarch").toEqual({ departAt: T0, arriveAt: T0 + MARCH_MAX_LEG_MS, returnAt: T0 + 2 * MARCH_MAX_LEG_MS });
+    e(planMarch(FROM, TO, t(5), T0), "planMarch").toEqual({ departAt: T0, arriveAt: T0 + 5 * MIN, returnAt: T0 + 10 * MIN });
   }
 });
 
@@ -172,10 +169,10 @@ test("march return: settle once, exact returnAt, loot cap, rescue, clock backwar
     const s0: BaseState = {
       ...createBaseState(T0),
       resources: { food: cap1, materiel: 0, funds: 0, support: 0, water: 0, fuel: 0 },
-      queue: { building: "hq", toLevel: 2, startedAt: T0, endsAt: T0 + 10 * SEC },
+      queue: { building: "hq", toLevel: 2, startedAt: T0, endsAt: T0 + MIN },
     };
     const s = settleMarch(sent(s0, m), m.id, win(m)).state;
-    // HQ 2 at T0+10s raises the cap before the march returns at T0+60s with 300 food.
+    // HQ 2 at T0+1min raises the cap before the march returns at T0+10min with 300 food.
     const withoutLoot = advance(sent(s0, m), m.returnAt - 1, NO_WORLD).resources.food;
     e(withoutLoot, "cap raised first").toBeGreaterThan(cap1);
     e(advance(s, m.returnAt, NO_WORLD).resources.food, "loot added").toBeCloseTo(withoutLoot + 300, 0);

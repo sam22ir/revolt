@@ -45,8 +45,7 @@ describe("the academy", () => {
     const r = await march(server, f.token, npc.id, { infantry: 20 });
     const m = r.state.marches.at(-1);
     const plain = travelMs(mine, npc, { ...ZERO_TROOPS, infantry: 20 });
-    // Every leg is capped at 30 s, so the bonus can only show on trips shorter than the cap: never slower.
-    expect(m.arriveAt - m.departAt).toBeLessThanOrEqual(plain);
+    expect(m.arriveAt - m.departAt).toBeLessThan(plain);
   });
 
   test("the messengers' lookout lesson sharpens the forecast like a higher watchtower", async () => {

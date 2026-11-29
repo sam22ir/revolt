@@ -103,7 +103,6 @@ export {
   marchFuelCost,
   MARCH_BLOCK_REASONS,
   marchSpeed,
-  MARCH_MAX_LEG_MS,
   planMarch,
   settleMarch,
   startMarch,

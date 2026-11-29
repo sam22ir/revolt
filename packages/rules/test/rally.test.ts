@@ -7,7 +7,6 @@ import {
   RALLY_GATHER_OPTIONS_MS,
   RALLY_SPEED,
   rallyTiming,
-  MARCH_MAX_LEG_MS,
   resolveRally,
   seededRng,
   splitOutcome,
@@ -24,12 +23,11 @@ test("rally timing and gather options", () => {
   {
     const e = ex("leaves when the gathering ends, at the fixed rally speed, and returns the same way");
     const gather = T0 + 5 * MIN;
-    e(rallyTiming({ x: 0, y: 0 }, { x: 6, y: 8 }, gather), "timing, long leg capped").toEqual({
+    e(rallyTiming({ x: 0, y: 0 }, { x: 6, y: 8 }, gather), "timing").toEqual({
       departAt: gather,
-      arriveAt: gather + MARCH_MAX_LEG_MS,
-      returnAt: gather + 2 * MARCH_MAX_LEG_MS,
+      arriveAt: gather + (10 / RALLY_SPEED) * MIN,
+      returnAt: gather + 2 * (10 / RALLY_SPEED) * MIN,
     });
-    e(rallyTiming({ x: 0, y: 0 }, { x: 0.5, y: 0 }, gather).arriveAt, "short leg not stretched").toBe(gather + (0.5 / RALLY_SPEED) * MIN);
     e(rallyTiming({ x: 3, y: 3 }, { x: 3, y: 3 }, gather).arriveAt, "zero distance").toBe(gather + 1000);
   }
 

@@ -357,7 +357,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 150000,
       "carry": 100
     },
     {
@@ -375,7 +375,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 150000,
       "carry": 100
     },
     {
@@ -393,7 +393,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 150000,
       "carry": 20
     },
     {
@@ -411,7 +411,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 150000,
       "carry": 180
     },
     {
@@ -429,7 +429,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 150000,
       "carry": 100
     },
     {
@@ -447,7 +447,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 150000,
       "carry": 80
     },
     {
@@ -465,7 +465,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 150000,
       "carry": 80
     },
     {
@@ -483,7 +483,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 150000,
       "carry": 160
     },
     {
@@ -519,7 +519,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 67083,
       "carry": 100
     },
     {
@@ -537,7 +537,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 67083,
       "carry": 100
     },
     {
@@ -555,7 +555,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 67083,
       "carry": 20
     },
     {
@@ -573,7 +573,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 67083,
       "carry": 180
     },
     {
@@ -591,7 +591,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 67083,
       "carry": 100
     },
     {
@@ -609,7 +609,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 67083,
       "carry": 80
     },
     {
@@ -627,7 +627,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 67083,
       "carry": 80
     },
     {
@@ -645,7 +645,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 67083,
       "carry": 160
     },
     {
@@ -681,7 +681,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 969330,
       "carry": 100
     },
     {
@@ -699,7 +699,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 969330,
       "carry": 100
     },
     {
@@ -717,7 +717,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 969330,
       "carry": 20
     },
     {
@@ -735,7 +735,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 969330,
       "carry": 180
     },
     {
@@ -753,7 +753,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 969330,
       "carry": 100
     },
     {
@@ -771,7 +771,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 969330,
       "carry": 80
     },
     {
@@ -789,7 +789,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 969330,
       "carry": 80
     },
     {
@@ -807,7 +807,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 969330,
       "carry": 160
     },
     {
@@ -843,7 +843,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 1544345,
       "carry": 100
     },
     {
@@ -861,7 +861,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 1544345,
       "carry": 100
     },
     {
@@ -879,7 +879,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 1544345,
       "carry": 20
     },
     {
@@ -897,7 +897,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 1544345,
       "carry": 180
     },
     {
@@ -915,7 +915,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 1544345,
       "carry": 100
     },
     {
@@ -933,7 +933,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 1544345,
       "carry": 80
     },
     {
@@ -951,7 +951,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 1544345,
       "carry": 80
     },
     {
@@ -969,7 +969,7 @@
         "tank": 0,
         "truck": 0
       },
-      "travel_ms": 30000,
+      "travel_ms": 1544345,
       "carry": 160
     },
     {
