@@ -1766,64 +1766,64 @@ msgid "story.objective.victories"
 msgstr "Remporter {count} victoire(s) avec un héros à la tête de la marche"
 
 msgid "story.algeria.ch1.title"
-msgstr "[Brouillon] Préparatifs"
+msgstr "Préparatifs"
 
 msgid "story.algeria.ch1.scene1"
-msgstr "[Brouillon, relecture d’historien requise] Automne 1954, dans les montagnes des Aurès. Après des années de pétitions, d’élections truquées et d’arrestations, beaucoup de familles ne croient plus que la liberté viendra en la demandant."
+msgstr "Automne 1954, dans les montagnes des Aurès. Après des années de pétitions, d’élections truquées et d’arrestations, beaucoup de familles ne croient plus que la liberté viendra en la demandant."
 
 msgid "story.algeria.ch1.scene2"
-msgstr "[Brouillon, relecture d’historien requise] Des nouvelles arrivent des villes : quelques jeunes militants ont rompu avec l’ancien parti et décidé d’agir. Ici, la première tâche est de s’organiser : le poste de commandement doit grandir avant de pouvoir planifier quoi que ce soit."
+msgstr "Des nouvelles arrivent des villes : quelques jeunes militants ont rompu avec l’ancien parti et décidé d’agir. Ici, la première tâche est de s’organiser : le poste de commandement doit grandir avant de pouvoir planifier quoi que ce soit."
 
 msgid "story.algeria.ch2.title"
-msgstr "[Brouillon] La nuit du 1er novembre"
+msgstr "La nuit du 1er novembre"
 
 msgid "story.algeria.ch2.scene1"
-msgstr "[Brouillon, relecture d’historien requise] Dans la nuit du 1er novembre 1954, de petits groupes frappent des postes de police, des casernes et des dépôts à travers l’Algérie. Les coups les plus durs tombent ici, dans les Aurès."
+msgstr "Dans la nuit du 1er novembre 1954, de petits groupes frappent des postes de police, des casernes et des dépôts à travers l’Algérie. Les coups les plus durs tombent ici, dans les Aurès."
 
 msgid "story.algeria.ch2.scene2"
-msgstr "[Brouillon, relecture d’historien requise] Une proclamation signée d’un nom nouveau, le Front de libération nationale, appelle à l’indépendance. Les autorités coloniales répondent par des arrestations et l’envoi de troupes."
+msgstr "Une proclamation signée d’un nom nouveau, le Front de libération nationale, appelle à l’indépendance. Les autorités coloniales répondent par des arrestations et l’envoi de troupes."
 
 msgid "story.algeria.ch2.scene3"
-msgstr "[Brouillon, relecture d’historien requise] Les combattants sont peu nombreux et mal armés. Il leur faut quelqu’un de confiance pour les mener, et assez de volontaires pour former une première unité."
+msgstr "Les combattants sont peu nombreux et mal armés. Il leur faut quelqu’un de confiance pour les mener, et assez de volontaires pour former une première unité."
 
 msgid "story.algeria.ch3.title"
-msgstr "[Brouillon] Un hiver dans la montagne"
+msgstr "Un hiver dans la montagne"
 
 msgid "story.algeria.ch3.scene1"
-msgstr "[Brouillon, relecture d’historien requise] Tout l’hiver 1954-1955, l’armée coloniale envoie des renforts dans les Aurès et ratisse les vallées. Les combattants évitent la bataille ouverte et frappent là où on ne les attend pas."
+msgstr "Tout l’hiver 1954-1955, l’armée coloniale envoie des renforts dans les Aurès et ratisse les vallées. Les combattants évitent la bataille ouverte et frappent là où on ne les attend pas."
 
 msgid "story.algeria.ch3.scene2"
-msgstr "[Brouillon, relecture d’historien requise] La première cible est un convoi de ravitaillement sur une route de montagne. L’unité frappe vite et disparaît dans les crêtes avant l’arrivée des secours."
+msgstr "La première cible est un convoi de ravitaillement sur une route de montagne. L’unité frappe vite et disparaît dans les crêtes avant l’arrivée des secours."
 
 msgid "story.algeria.ch3.scene3"
-msgstr "[Brouillon, relecture d’historien requise] De retour au camp, le chef fait le bilan. Les villages qui nourrissent et cachent les combattants paient cher, en fouilles et en représailles ; les protéger fait partie de la lutte."
+msgstr "De retour au camp, le chef fait le bilan. Les villages qui nourrissent et cachent les combattants paient cher, en fouilles et en représailles ; les protéger fait partie de la lutte."
 
 msgid "story.vietnam.ch1.title"
-msgstr "[Brouillon] Préparatifs"
+msgstr "Préparatifs"
 
 msgid "story.vietnam.ch1.scene1"
-msgstr "[Brouillon, relecture d’historien requise] La communauté se réunit sous les arbres après la tombée de la nuit. La première tâche est claire : le poste de commandement doit grandir pour que les plans soient faits et tenus en ordre."
+msgstr "La communauté se réunit sous les arbres après la tombée de la nuit. La première tâche est claire : le poste de commandement doit grandir pour que les plans soient faits et tenus en ordre."
 
 msgid "story.vietnam.ch1.scene2"
-msgstr "[Brouillon, relecture d’historien requise] Le travail commence aux premières lueurs. Chacun a un rôle à jouer, aussi petit soit-il."
+msgstr "Le travail commence aux premières lueurs. Chacun a un rôle à jouer, aussi petit soit-il."
 
 msgid "story.vietnam.ch2.title"
-msgstr "[Brouillon] Un allié de confiance"
+msgstr "Un allié de confiance"
 
 msgid "story.vietnam.ch2.scene1"
-msgstr "[Brouillon, relecture d’historien requise] Le bruit court qu’une personne de confiance qui connaît les sentiers est prête à aider. Quelqu’un aux bonnes compétences pourrait guider les efforts de la communauté."
+msgstr "Le bruit court qu’une personne de confiance qui connaît les sentiers est prête à aider. Quelqu’un aux bonnes compétences pourrait guider les efforts de la communauté."
 
 msgid "story.vietnam.ch2.scene2"
-msgstr "[Brouillon, relecture d’historien requise] Un premier petit groupe est prêt à s’organiser. Il faudra l’entraîner, et quelqu’un pour le mener."
+msgstr "Un premier petit groupe est prêt à s’organiser. Il faudra l’entraîner, et quelqu’un pour le mener."
 
 msgid "story.vietnam.ch3.title"
-msgstr "[Brouillon] La première sortie"
+msgstr "La première sortie"
 
 msgid "story.vietnam.ch3.scene1"
-msgstr "[Brouillon, relecture d’historien requise] La première sortie est préparée avec soin. Le chef et le groupe partent mettre à l’épreuve ce qu’ils ont préparé."
+msgstr "La première sortie est préparée avec soin. Le chef et le groupe partent mettre à l’épreuve ce qu’ils ont préparé."
 
 msgid "story.vietnam.ch3.scene2"
-msgstr "[Brouillon, relecture d’historien requise] De retour au camp, le groupe fait le point sur ce qui a bien marché et sur ce qu’il faut améliorer."
+msgstr "De retour au camp, le groupe fait le point sur ce qui a bien marché et sur ce qu’il faut améliorer."
 
 msgid "background.pick.title"
 msgstr "Choisissez votre révolution"
@@ -2052,6 +2052,15 @@ msgstr "Éclats de héros"
 
 msgid "bag.shards.desc"
 msgstr "Gardés sur vos héros. Dépensez-les dans la page Héros pour monter un héros de niveau."
+
+msgid "intro.title"
+msgstr "Bienvenue, commandant"
+
+msgid "intro.body"
+msgstr "Votre camp est petit, mais il peut grandir. Construisez et améliorez depuis le camp, entraînez des troupes et envoyez-les prendre des villages pour libérer le pays. Votre prochain objectif est toujours dans Missions, le bouton rond dans le coin du camp. Touchez-le dès que vous vous demandez quoi faire."
+
+msgid "intro.ok"
+msgstr "Commençons"
 
 msgid "era.countdown"
 msgstr "Libération dans {time}"

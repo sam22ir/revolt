@@ -1766,64 +1766,64 @@ msgid "story.objective.victories"
 msgstr "Win {count} with a hero leading the march"
 
 msgid "story.algeria.ch1.title"
-msgstr "[Draft] Preparations"
+msgstr "Preparations"
 
 msgid "story.algeria.ch1.scene1"
-msgstr "[Draft, needs historian review] Autumn 1954, in the Aurès mountains. After years of petitions, rigged elections and arrests, many families no longer believe that freedom will come by asking for it."
+msgstr "Autumn 1954, in the Aurès mountains. After years of petitions, rigged elections and arrests, many families no longer believe that freedom will come by asking for it."
 
 msgid "story.algeria.ch1.scene2"
-msgstr "[Draft, needs historian review] Word comes from the towns: a few young militants have broken with the old party and decided to act. Here, the first task is to get organized. The command post must grow before anything else can be planned."
+msgstr "Word comes from the towns: a few young militants have broken with the old party and decided to act. Here, the first task is to get organized. The command post must grow before anything else can be planned."
 
 msgid "story.algeria.ch2.title"
-msgstr "[Draft] The Night of 1 November"
+msgstr "The Night of 1 November"
 
 msgid "story.algeria.ch2.scene1"
-msgstr "[Draft, needs historian review] On the night of 1 November 1954, small groups strike police posts, barracks and depots across Algeria. The heaviest blows fall here, in the Aurès."
+msgstr "On the night of 1 November 1954, small groups strike police posts, barracks and depots across Algeria. The heaviest blows fall here, in the Aurès."
 
 msgid "story.algeria.ch2.scene2"
-msgstr "[Draft, needs historian review] A proclamation signed by a new name, the National Liberation Front, calls for independence. The colonial authorities answer with arrests and more troops."
+msgstr "A proclamation signed by a new name, the National Liberation Front, calls for independence. The colonial authorities answer with arrests and more troops."
 
 msgid "story.algeria.ch2.scene3"
-msgstr "[Draft, needs historian review] The fighters are few and poorly armed. They need someone they trust to lead them, and enough volunteers to form a first unit."
+msgstr "The fighters are few and poorly armed. They need someone they trust to lead them, and enough volunteers to form a first unit."
 
 msgid "story.algeria.ch3.title"
-msgstr "[Draft] Winter in the Mountains"
+msgstr "Winter in the Mountains"
 
 msgid "story.algeria.ch3.scene1"
-msgstr "[Draft, needs historian review] Through the winter of 1954–55, the colonial army sends reinforcements into the Aurès and sweeps the valleys. The fighters avoid open battle and strike where they are least expected."
+msgstr "Through the winter of 1954–55, the colonial army sends reinforcements into the Aurès and sweeps the valleys. The fighters avoid open battle and strike where they are least expected."
 
 msgid "story.algeria.ch3.scene2"
-msgstr "[Draft, needs historian review] The first target is a supply column on a mountain road. The unit strikes fast and disappears into the ridges before help can arrive."
+msgstr "The first target is a supply column on a mountain road. The unit strikes fast and disappears into the ridges before help can arrive."
 
 msgid "story.algeria.ch3.scene3"
-msgstr "[Draft, needs historian review] Back at camp, the leader takes stock. The villages that feed and hide the fighters pay a heavy price in searches and reprisals; protecting them is part of the struggle."
+msgstr "Back at camp, the leader takes stock. The villages that feed and hide the fighters pay a heavy price in searches and reprisals; protecting them is part of the struggle."
 
 msgid "story.vietnam.ch1.title"
-msgstr "[Draft] Preparations"
+msgstr "Preparations"
 
 msgid "story.vietnam.ch1.scene1"
-msgstr "[Draft, needs historian review] The community gathers under the trees after dark. The first task is clear: the command post must grow so that plans can be made and kept in order."
+msgstr "The community gathers under the trees after dark. The first task is clear: the command post must grow so that plans can be made and kept in order."
 
 msgid "story.vietnam.ch1.scene2"
-msgstr "[Draft, needs historian review] Work begins at first light. Everyone has a part to play, however small."
+msgstr "Work begins at first light. Everyone has a part to play, however small."
 
 msgid "story.vietnam.ch2.title"
-msgstr "[Draft] A Trusted Helper"
+msgstr "A Trusted Helper"
 
 msgid "story.vietnam.ch2.scene1"
-msgstr "[Draft, needs historian review] Word spreads that a trusted person who knows the paths is ready to help. Someone with the right skills could guide the community's efforts."
+msgstr "Word spreads that a trusted person who knows the paths is ready to help. Someone with the right skills could guide the community's efforts."
 
 msgid "story.vietnam.ch2.scene2"
-msgstr "[Draft, needs historian review] A first small group is ready to be organized. They will need training, and someone to lead them."
+msgstr "A first small group is ready to be organized. They will need training, and someone to lead them."
 
 msgid "story.vietnam.ch3.title"
-msgstr "[Draft] The First Outing"
+msgstr "The First Outing"
 
 msgid "story.vietnam.ch3.scene1"
-msgstr "[Draft, needs historian review] The first outing is planned with care. The leader and the group set out to test what they have prepared."
+msgstr "The first outing is planned with care. The leader and the group set out to test what they have prepared."
 
 msgid "story.vietnam.ch3.scene2"
-msgstr "[Draft, needs historian review] Back at camp, the group reflects on what went well, and on what to improve."
+msgstr "Back at camp, the group reflects on what went well, and on what to improve."
 
 msgid "background.pick.title"
 msgstr "Choose your revolution"
@@ -2052,6 +2052,15 @@ msgstr "Hero shards"
 
 msgid "bag.shards.desc"
 msgstr "Banked on your heroes. Spend them on the Heroes page to level a hero up."
+
+msgid "intro.title"
+msgstr "Welcome, commander"
+
+msgid "intro.body"
+msgstr "Your camp is small, but it can grow. Build and upgrade from the camp, train troops, and send them out to take villages and free the land. Your next goal is always in Missions, the round button at the bottom corner of the camp. Tap it whenever you wonder what to do next."
+
+msgid "intro.ok"
+msgstr "Let us begin"
 
 msgid "era.countdown"
 msgstr "Liberation in {time}"

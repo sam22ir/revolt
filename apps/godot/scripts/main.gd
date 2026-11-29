@@ -143,6 +143,10 @@ func _ready() -> void:
 	_show_screen("base")
 	_start()
 
+func _prompt_name_if_needed() -> void:
+	if PlayerNameModel.should_prompt(_session.account):
+		_name_dialog.open("")
+
 func _start() -> void:
 	var started_ms := Time.get_ticks_msec()
 	_refresh_status()
@@ -194,8 +198,13 @@ func _start() -> void:
 	_refresh_status()
 	_update_coords()
 	# The name prompt waits until the player has seen the game, so it is not the first thing on a fresh install.
-	if PlayerNameModel.should_prompt(_session.account):
-		_name_dialog.open("")
+	if EraSeen.load_seen("intro") == "":
+		# A new player reads what the camp is for first; the name prompt follows once the card is closed.
+		EraSeen.save_seen("1", "intro")
+		_era_notice.closed.connect(_prompt_name_if_needed, CONNECT_ONE_SHOT)
+		_era_notice.open_intro()
+	else:
+		_prompt_name_if_needed()
 	# The live feeds start once the first build is done, so no snapshot arrives while the map is being built.
 	_map_socket.start(Time.get_ticks_msec())
 

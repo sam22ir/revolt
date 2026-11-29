@@ -82,7 +82,7 @@ func _render() -> void:
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	body.add_child(UiKit.warning(Loc.t("story.draftNotice")))
+	# The draft notice is hidden from players (the user's call, 2026-11-29); the chapters still await historian review.
 	if state.is_empty():
 		body.add_child(EmptyState.new("info", Loc.t("missions.loading" if _session.online else "missions.offline")))
 		return
