@@ -688,6 +688,15 @@ func link_google(id_token: String) -> Dictionary:
 		apply(reply)
 	return {"ok": true, "switched": switched}
 
+## Signs out of this phone: ends the server session (POST /v1/logout, best effort) and forgets the token, so the next start is a
+## new guest. Only for a signed-in account: a guest's base cannot be recovered. Returns false for a guest (nothing done).
+func sign_out() -> bool:
+	if not account.get("google") is Dictionary:
+		return false
+	await api.post_json("/v1/logout", {})
+	api.forget_token()
+	return true
+
 func _trim_chat() -> void:
 	if chat.size() > MAX_CHAT:
 		chat = chat.slice(chat.size() - MAX_CHAT)

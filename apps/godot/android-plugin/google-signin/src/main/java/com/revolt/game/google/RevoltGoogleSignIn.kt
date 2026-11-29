@@ -1,6 +1,7 @@
 package com.revolt.game.google
 
 import androidx.credentials.CredentialManager
+import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
@@ -45,6 +46,19 @@ class RevoltGoogleSignIn(godot: Godot) : GodotPlugin(godot) {
                 emitSignal("signInFailure", "${e.type.substringAfterLast('.')}|${e.message ?: ""}")
             } catch (e: Throwable) {
                 emitSignal("signInFailure", "${e.javaClass.simpleName}|${e.message ?: ""}")
+            }
+        }
+    }
+
+    /** Forgets Credential Manager's signed-in state after a sign-out in the game. */
+    @UsedByGodot
+    fun signOut() {
+        val activity = activity ?: return
+        CoroutineScope(Dispatchers.Main).launch {
+            try {
+                CredentialManager.create(activity).clearCredentialState(ClearCredentialStateRequest())
+            } catch (e: Throwable) {
+                // Nothing to report: the game already signed the player out.
             }
         }
     }

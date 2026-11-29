@@ -245,10 +245,13 @@ func test_google_can_be_pressed_when_the_build_can_sign_in_and_shows_the_link_on
 	watch_signals(page)
 	page.set_google_available(true)
 	assert_false(page.link_button().disabled)
+	assert_eq(page.link_button().text, Loc.t("settings.accountManage"))
 	page.link_button().pressed.emit()
+	assert_true(page.account_sheet().visible)
+	page.account_sheet().google_button().pressed.emit()
 	assert_signal_emitted(page, "link_pressed")
 	page.set_account({"handle": "x", "google": {"email": "a@b.co"}})
-	assert_true(page.link_button().disabled)
+	assert_false(page.link_button().disabled)
 	assert_true(page.link_button().text.contains("a@b.co"))
 
 func test_the_sound_toggles_flip_and_report() -> void:
@@ -300,7 +303,7 @@ func test_the_settings_texts_follow_the_language() -> void:
 	assert_ne(page.title_text(), "settings.title", "the key exists in Arabic")
 
 func test_settings_and_hud_keys_exist_in_en_and_ar() -> void:
-	var keys := ["settings.title", "settings.account", "settings.guestId", "settings.linkGoogle", "settings.googleLinked", "settings.googleLinkedNoEmail", "settings.googleFailed", "settings.later", "settings.sound", "settings.music", "settings.effects", "settings.on", "settings.off", "settings.about", "settings.help", "settings.privacy", "settings.version", "settings.back", "hud.full", "hud.rate", "hud.level", "hud.power", "hud.marches", "hud.marchesNone"]
+	var keys := ["settings.title", "settings.account", "settings.guestId", "settings.linkGoogle", "settings.googleLinked", "settings.accountManage", "settings.googleLinkedNoEmail", "settings.googleFailed", "settings.later", "settings.sound", "settings.music", "settings.effects", "settings.on", "settings.off", "settings.about", "settings.help", "settings.privacy", "settings.version", "settings.back", "hud.full", "hud.rate", "hud.level", "hud.power", "hud.marches", "hud.marchesNone"]
 	for lang in ["en", "ar", "fr"]:
 		TranslationServer.set_locale(lang)
 		for key: String in keys:

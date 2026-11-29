@@ -80,3 +80,11 @@ func save_token(new_token: String) -> void:
 	cfg.load(SESSION_FILE)
 	cfg.set_value("session", "token", token)
 	cfg.save(SESSION_FILE)
+
+## Forgets the saved token (sign-out): the next start creates a new guest.
+func forget_token() -> void:
+	token = ""
+	var cfg := ConfigFile.new()
+	cfg.load(SESSION_FILE)
+	cfg.set_value("session", "token", "")
+	cfg.save(SESSION_FILE)
