@@ -73,6 +73,11 @@ func ensure_session() -> Dictionary:
 		cfg.save(SESSION_FILE)
 	return guest
 
+## Whether this device has a saved session: a first launch, or the start after signing out, has none (the onboarding screen shows).
+func has_saved_token() -> bool:
+	var cfg := ConfigFile.new()
+	return cfg.load(SESSION_FILE) == OK and String(cfg.get_value("session", "token", "")) != ""
+
 ## Replaces the saved token (Google sign-in on a device whose Google account already owns another base).
 func save_token(new_token: String) -> void:
 	token = new_token
