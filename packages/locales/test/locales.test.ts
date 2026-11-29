@@ -139,7 +139,7 @@ RA.push(["NPC names stay an army or institution, never a people", () => {
 describe("heroes and story", () => {
   const at = (locale: object, k: string): unknown => k.split(".").reduce<unknown>((o, p) => (o as Record<string, unknown>)[p], locale);
   const all = new Set(keys(en));
-  const OBJECTIVE_KEYS = ["building_level", "troops_owned", "hero_recruited", "hero_recruited_named", "hero_level", "hero_level_named", "victories"];
+  const OBJECTIVE_KEYS = ["building_level", "troops_owned", "hero_recruited", "hero_recruited_named", "hero_level", "hero_level_named", "victories", "troop_owned", "era_victories", "villages_helped"];
 
   test("every hero, rarity, skill kind, hero and story refusal has a key", () => {
     for (const id of HERO_IDS) for (const part of ["name", "desc"]) expect(all.has(`hero.${id}.${part}`), `${id}.${part}`).toBe(true);

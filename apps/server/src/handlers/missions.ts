@@ -6,16 +6,18 @@ import {
   DAILY_MISSIONS,
   dailyClaimKey,
   dailyMissions,
-  eraTimeline,
   isDailyMissionId,
   missionDay,
   missionDayStart,
   passKey,
   passSeasonAt,
+  eraTimeline,
   QUEST_IDS,
+  questChain,
   questClaimKey,
   QUESTS,
   type BaseState,
+  type EraId,
   type MissionBlockReason,
   type MissionsView,
   type QuestContext,
@@ -33,13 +35,14 @@ import { backgroundOf } from "./live-support.ts";
 
 const refuse = (ctx: Ctx, reason: MissionBlockReason): Response => json({ ok: false, reason, now: ctx.now });
 
-/** The base at server time, and whether the player is in an alliance: everything a quest goal reads. */
-const questInputs = async (ctx: Ctx, account: Account): Promise<{ state: BaseState; qctx: QuestContext }> => {
+/** The base at server time, whether the player is in an alliance, and the server's era: everything a quest goal reads. */
+const questInputs = async (ctx: Ctx, account: Account): Promise<{ state: BaseState; qctx: QuestContext; era: EraId }> => {
   const stored = await loadBase(ctx.env.DB, account.id);
   if (stored === null) throw new HttpError("not_found");
   const state = advance(stored.state, ctx.now, await loadWorld(ctx.env.DB, account.server));
   const qctx = { inAlliance: (await findMembership(ctx.env.DB, account.id)) !== null };
-  return { state, qctx };
+  const era = eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now).era;
+  return { state, qctx, era };
 };
 
 /** Whether the account's server is in the last day before its era jump: the "final push" missions are open. */
@@ -52,13 +55,15 @@ export const getMissions = async (ctx: Ctx): Promise<Response> => {
   const bg = backgroundOf(account);
   const day = missionDay(ctx.now, bg);
   const statuses = dailyMissions(await daySums(db, account.id, day), await claimedDaily(db, account.id, day), await finalPushOn(ctx, account));
-  const { state, qctx } = await questInputs(ctx, account);
-  const q = currentQuest(state, qctx, await claimedQuests(db, account.id));
+  const { state, qctx, era } = await questInputs(ctx, account);
+  const claimedIds = await claimedQuests(db, account.id);
+  const chain = questChain(era);
+  const q = currentQuest(state, qctx, claimedIds, era);
   const body: MissionsView = {
     day,
     resetsAt: missionDayStart(day + 1, bg),
     daily: statuses.map((m) => ({ ...m, reward: DAILY_MISSIONS[m.id].reward, passXp: DAILY_MISSIONS[m.id].passXp })),
-    quest: q === null ? null : { ...q, goal: QUESTS[q.id].goal, reward: QUESTS[q.id].reward, step: QUEST_IDS.indexOf(q.id) + 1, steps: QUEST_IDS.length },
+    quest: q === null ? null : { ...q, goal: QUESTS[q.id].goal, reward: QUESTS[q.id].reward, step: chain.indexOf(q.id) + 1, steps: chain.length },
     now: ctx.now,
   };
   return json(body);
@@ -103,8 +108,8 @@ export const postQuestClaim = async (ctx: Ctx): Promise<Response> => {
   const { account } = await authenticate(ctx);
   const id = (await readJson(ctx.req)).quest;
   if (typeof id !== "string" || id.length > 64) throw new HttpError("bad_request");
-  const { state, qctx } = await questInputs(ctx, account);
-  const why = checkQuestClaim(state, qctx, await claimedQuests(ctx.env.DB, account.id), id);
+  const { state, qctx, era } = await questInputs(ctx, account);
+  const why = checkQuestClaim(state, qctx, await claimedQuests(ctx.env.DB, account.id), id, era);
   const quest = QUEST_IDS.find((q) => q === id);
   if (why !== null || quest === undefined) return refuse(ctx, why ?? "unknown_mission");
   const reward = QUESTS[quest].reward;

@@ -27,7 +27,7 @@ describe("the jump to the modern era", () => {
     const s = base({ troops: { ...ZERO_TROOPS, infantry: 10 }, wounded: { ...ZERO_TROOPS, infantry: 3 }, marches: [out(5)] });
     expect(infantryEverywhere(s)).toBe(18);
     const j = applyEraJump(s, JUMP, T0);
-    expect(j.eraJump).toEqual({ at: JUMP, veterans: 18, catchUp: false });
+    expect(j.eraJump).toEqual({ at: JUMP, veterans: 18, catchUp: false, victories: 0 });
     expect(applyEraJump(j, JUMP + DAY, T0)).toBe(j);
   });
 

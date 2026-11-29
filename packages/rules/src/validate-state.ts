@@ -114,7 +114,7 @@ export const isBaseState = (v: unknown): v is BaseState => {
     isHeroRoster(v.heroes) &&
     isStory(v.story) &&
     (v.raid === undefined || (isRecord(v.raid) && isFiniteNumber(v.raid.settledWindow) && isFiniteNumber(v.raid.shieldUntil))) &&
-    (v.eraJump === undefined || (isRecord(v.eraJump) && isFiniteNumber(v.eraJump.at) && isFiniteNumber(v.eraJump.veterans) && typeof v.eraJump.catchUp === "boolean")) &&
+    (v.eraJump === undefined || (isRecord(v.eraJump) && isFiniteNumber(v.eraJump.at) && isFiniteNumber(v.eraJump.veterans) && typeof v.eraJump.catchUp === "boolean" && (v.eraJump.victories === undefined || isFiniteNumber(v.eraJump.victories)))) &&
     isQueue(v.queue) &&
     isTroops(v.troops) &&
     isTroops(v.wounded) &&

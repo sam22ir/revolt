@@ -1789,6 +1789,15 @@ msgstr "Raise {hero} to level {level}"
 msgid "story.objective.victories"
 msgstr "Win {count} with a hero leading the march"
 
+msgid "story.objective.troop_owned"
+msgstr "Have {count} × {troop}"
+
+msgid "story.objective.era_victories"
+msgstr "Win {count} battles against the Ash Legion with a hero leading the march"
+
+msgid "story.objective.villages_helped"
+msgstr "Help {count} villages"
+
 msgid "story.algeria.ch1.title"
 msgstr "Preparations"
 
@@ -1821,6 +1830,42 @@ msgstr "The first target is a supply column on a mountain road. The unit strikes
 
 msgid "story.algeria.ch3.scene3"
 msgstr "Back at camp, the leader takes stock. The villages that feed and hide the fighters pay a heavy price in searches and reprisals; protecting them is part of the struggle."
+
+msgid "story.algeria.ch4.title"
+msgstr "Wells and Fuel"
+
+msgid "story.algeria.ch4.scene1"
+msgstr "The war is won and the land is free. But a free land must be fed, watered and powered, and the old camp cannot carry all of that alone."
+
+msgid "story.algeria.ch4.scene2"
+msgstr "Engineers and farmers sink deep wells into the dry ground, and the first fuel flows from the depot. Every drop is a promise: no village in this land will go thirsty again."
+
+msgid "story.algeria.ch4.scene3"
+msgstr "Raise your well and your oil depot. Water and fuel will keep your people, and your columns, on the move."
+
+msgid "story.algeria.ch5.title"
+msgstr "Eyes and Steel"
+
+msgid "story.algeria.ch5.scene1"
+msgstr "From the ridges, sharpshooters watch every road. Behind them rolls armour built in free workshops, shielding the villages the revolution fought to protect."
+
+msgid "story.algeria.ch5.scene2"
+msgstr "The Iron Crown remembers what it lost. Its hired men, the Ash Legion, creep along the borders by night, burning crops and cutting roads."
+
+msgid "story.algeria.ch5.scene3"
+msgstr "Train snipers to see them coming and tanks to meet them. A free land is safe only while it is watched."
+
+msgid "story.algeria.ch6.title"
+msgstr "Hold the Line"
+
+msgid "story.algeria.ch6.scene1"
+msgstr "Now the Ash Legion shows itself: camps in the hills, convoys on the back roads, hired rifles paid by a crown that cannot accept defeat."
+
+msgid "story.algeria.ch6.scene2"
+msgstr "The villages look to you. Bring them water, medicine and bread, and they will tell you which valleys the militia hides in."
+
+msgid "story.algeria.ch6.scene3"
+msgstr "Strike their camps, stand with the villages, and show every doorway that the revolution did not end with victory. It only changed its work."
 
 msgid "story.vietnam.ch1.title"
 msgstr "Preparations"
@@ -2247,6 +2292,9 @@ msgstr "Water"
 
 msgid "modern.resource.fuel"
 msgstr "Fuel"
+
+msgid "modern.mission.daily_fight"
+msgstr "Beat {count} Ash Legion patrols, convoys or camps"
 
 msgid "modern.building.hq.name"
 msgstr "Main building"
@@ -2960,6 +3008,30 @@ msgid "quest.first_alliance"
 msgstr "Join or found an alliance"
 
 msgid "quest.first_hq"
+msgstr "Upgrade {building} to level {count}"
+
+msgid "quest.modern_well"
+msgstr "Upgrade {building} to level {count}"
+
+msgid "quest.modern_oil"
+msgstr "Upgrade {building} to level {count}"
+
+msgid "quest.modern_snipers"
+msgstr "Train {count} snipers"
+
+msgid "quest.modern_tanks"
+msgstr "Train {count} tanks"
+
+msgid "quest.modern_trucks"
+msgstr "Build {count} supply trucks"
+
+msgid "quest.modern_camps"
+msgstr "Win {count} battles against the Ash Legion with a hero leading the march"
+
+msgid "quest.modern_village"
+msgstr "Help {count} villages"
+
+msgid "quest.modern_hq"
 msgstr "Upgrade {building} to level {count}"
 
 msgid "reward.missionDone"
