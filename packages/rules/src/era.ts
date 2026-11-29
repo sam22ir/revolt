@@ -1,4 +1,4 @@
-import { ERA_NOTICE_MS, ERA_TRANSITION_MS, ERA_TROOPS } from "./data/eras.ts";
+import { ERA_FINAL_PUSH_MS, ERA_NOTICE_MS, ERA_SHIELD_MS, ERA_TRANSITION_MS, ERA_TROOPS } from "./data/eras.ts";
 import type { BaseState } from "./base-state.ts";
 import { FIRST_ERA, type EraId } from "./era-id.ts";
 import { TROOP_IDS } from "./troop-id.ts";
@@ -19,17 +19,33 @@ export interface EraTimeline {
   readonly transitionAt: number | null;
   /** True from `noticeAt` until the transition: the countdown and its scenario show. */
   readonly noticeActive: boolean;
+  /** True in the last day before the jump: the countdown, the darkening sky and the "final push" missions. */
+  readonly finalPushActive: boolean;
+  /** When the post-jump shield ends (the jump plus `ERA_SHIELD_MS`); null without an opening. */
+  readonly shieldUntil: number | null;
+  /** True for the first hours after the jump: no base of the server can be raided (the raid code asks this). */
+  readonly shieldActive: boolean;
 }
 
 /** The timeline of a server that opened at `openedAt`. A `now` before the opening (a clock gone back) is the first era. */
 export const eraTimeline = (openedAt: number | null, now: number): EraTimeline => {
   if (openedAt === null || !Number.isFinite(openedAt)) {
-    return { era: FIRST_ERA, openedAt: null, noticeAt: null, transitionAt: null, noticeActive: false };
+    return { era: FIRST_ERA, openedAt: null, noticeAt: null, transitionAt: null, noticeActive: false, finalPushActive: false, shieldUntil: null, shieldActive: false };
   }
   const transitionAt = openedAt + ERA_TRANSITION_MS;
   const noticeAt = transitionAt - ERA_NOTICE_MS;
   const era: EraId = now >= transitionAt ? "modern" : FIRST_ERA;
-  return { era, openedAt, noticeAt, transitionAt, noticeActive: now >= noticeAt && now < transitionAt };
+  const shieldUntil = transitionAt + ERA_SHIELD_MS;
+  return {
+    era,
+    openedAt,
+    noticeAt,
+    transitionAt,
+    noticeActive: now >= noticeAt && now < transitionAt,
+    finalPushActive: now >= transitionAt - ERA_FINAL_PUSH_MS && now < transitionAt,
+    shieldUntil,
+    shieldActive: now >= transitionAt && now < shieldUntil,
+  };
 };
 
 /** Whether `troop` can be trained in `era`: infantry in both, snipers and tanks only once the modern era has begun. */

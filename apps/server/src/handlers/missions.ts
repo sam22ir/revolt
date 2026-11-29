@@ -6,6 +6,7 @@ import {
   DAILY_MISSIONS,
   dailyClaimKey,
   dailyMissions,
+  eraTimeline,
   isDailyMissionId,
   missionDay,
   missionDayStart,
@@ -24,6 +25,7 @@ import { findMembership } from "../db/alliances.ts";
 import { loadBase } from "../db/bases.ts";
 import { runGrant } from "../db/grants.ts";
 import { loadWorld } from "../db/liberations.ts";
+import { serverOpenedAt } from "../db/servers.ts";
 import { claimedDaily, claimedQuests, daySums } from "../db/missions.ts";
 import { HttpError, json, readJson } from "../http.ts";
 import { authenticate, type Ctx } from "./context.ts";
@@ -40,13 +42,16 @@ const questInputs = async (ctx: Ctx, account: Account): Promise<{ state: BaseSta
   return { state, qctx };
 };
 
+/** Whether the account's server is in the last day before its era jump: the "final push" missions are open. */
+const finalPushOn = async (ctx: Ctx, account: Account): Promise<boolean> => eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now).finalPushActive;
+
 /** GET /v1/missions — today's daily missions with their progress, and the current step of the beginner quest chain. */
 export const getMissions = async (ctx: Ctx): Promise<Response> => {
   const { account } = await authenticate(ctx);
   const db = ctx.env.DB;
   const bg = backgroundOf(account);
   const day = missionDay(ctx.now, bg);
-  const statuses = dailyMissions(await daySums(db, account.id, day), await claimedDaily(db, account.id, day));
+  const statuses = dailyMissions(await daySums(db, account.id, day), await claimedDaily(db, account.id, day), await finalPushOn(ctx, account));
   const { state, qctx } = await questInputs(ctx, account);
   const q = currentQuest(state, qctx, await claimedQuests(db, account.id));
   const body: MissionsView = {
@@ -70,7 +75,7 @@ export const postMissionClaim = async (ctx: Ctx): Promise<Response> => {
   const db = ctx.env.DB;
   const bg = backgroundOf(account);
   const day = missionDay(ctx.now, bg);
-  const why = checkDailyClaim(dailyMissions(await daySums(db, account.id, day), await claimedDaily(db, account.id, day)), id);
+  const why = checkDailyClaim(dailyMissions(await daySums(db, account.id, day), await claimedDaily(db, account.id, day), await finalPushOn(ctx, account)), id);
   if (why !== null || !isDailyMissionId(id)) return refuse(ctx, why ?? "unknown_mission");
   const def = DAILY_MISSIONS[id];
   const claimKey = dailyClaimKey(day, id);

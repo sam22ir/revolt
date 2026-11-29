@@ -4,7 +4,7 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-10-01",
   // Daily cleanup (src/cleanup.ts). Locally: `wrangler dev --test-scheduled`, then GET /cdn-cgi/local/scheduled.
-  "triggers": { "crons": ["0 3 * * *"] },
+  "triggers": { "crons": ["0 3 * * *", "*/5 * * * *"] },
   // Sentry (src/sentry.ts) needs nodejs_compat for its async context.
   "compatibility_flags": ["nodejs_compat"],
   // One WorldMap Durable Object per server map (src/map/world-map.ts). SQLite storage: the only kind on the Free plan.
@@ -39,6 +39,10 @@
     // (events are tagged service=server). Empty string: nothing is sent.
     "SENTRY_DSN": "https://e7efae5cd739c5ad7de3d754253300e1@o4511096219238400.ingest.de.sentry.io/4511096226119760"
     // Secrets, never values in this file (docs/release.md, "Billing"). Set each with `wrangler secret put <NAME>`:
+    //   FCM_SERVICE_ACCOUNT  Firebase service-account JSON for push notifications of the era jump. Unset: none are sent.
+    //   ADMIN_TOKEN        Bearer token (16+ chars) for POST /v1/admin/era-preview. Unset: the route is 404.
+    //   FCM_SERVICE_ACCOUNT  Firebase service-account JSON key, for the era-jump push notifications. Unset: none are sent.
+    //   ADMIN_TOKEN          Bearer token (16+ chars) for POST /v1/admin/era-preview. Unset: the route is 404.
     //   REVENUECAT_SECRET  RevenueCat server-side key for checking purchase receipts. Unset: the store is browse-only
     //                      and POST /v1/store/redeem answers 503 billing_not_configured.
   }

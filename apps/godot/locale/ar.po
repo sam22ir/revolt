@@ -2122,6 +2122,36 @@ msgstr "تحررت المنطقة وبدأ عصر جديد. مبانيك تحت�
 msgid "era.welcomeOk"
 msgstr "هيا بنا"
 
+msgid "era.final.countdown"
+msgstr "الهجوم الأخير: {time} على العصر الجديد"
+
+msgid "era.final.banner"
+msgstr "كل مهمة تمنح مكافأة أكبر حتى الفجر. اجعل يومك الأخير يُحسب."
+
+msgid "era.newBanner"
+msgstr "بدأ عصر جديد"
+
+msgid "era.shield"
+msgstr "محميّ لمدة {time}"
+
+msgid "era.transform.title"
+msgstr "فجر عصر جديد"
+
+msgid "era.transform.sub"
+msgstr "يهدأ المعسكر، وترتفع مكانه مدينة محصّنة بالأسوار."
+
+msgid "era.push.finalTitle"
+msgstr "بدأ الهجوم الأخير"
+
+msgid "era.push.finalBody"
+msgstr "بقي يوم واحد. المهام تمنح مكافآت إضافية حتى فجر العصر الجديد."
+
+msgid "era.push.jumpTitle"
+msgstr "بدأ عصر جديد"
+
+msgid "era.push.jumpBody"
+msgstr "أصبح معسكرك مدينة محصّنة. درع مدته ساعتان يحمي كل قاعدة ريثما تستقر."
+
 msgid "era.jump.p1Title"
 msgstr "المنطقة حرّة"
 
@@ -2868,6 +2898,15 @@ msgstr "انتصر على {count} من الدوريات أو القوافل أو
 
 msgid "mission.daily_help"
 msgstr "ساعد أعضاء التحالف {count} مرات"
+
+msgid "mission.push_build"
+msgstr "الهجوم الأخير: ابدأ {count} ترقيات"
+
+msgid "mission.push_train"
+msgstr "الهجوم الأخير: درّب {count} جنديًا"
+
+msgid "mission.push_fight"
+msgstr "الهجوم الأخير: اهزم {count} من الدوريات أو القوافل أو المواقع الاستعمارية"
 
 msgid "quest.first_farm"
 msgstr "ارفع {building} إلى المستوى {count}"

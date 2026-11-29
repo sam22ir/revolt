@@ -79,6 +79,16 @@ describe("daily missions", () => {
     expect(by("daily_help")).toMatchObject({ progress: 0, done: false });
   });
 
+  test("the final-push missions join only in the last day before the era jump", () => {
+    const plain = dailyMissions({}, new Set()).map((m) => m.id);
+    const push = dailyMissions({ upgrades_started: 3 }, new Set(), true);
+    expect(plain).toEqual(["daily_build", "daily_train", "daily_fight", "daily_help"]);
+    expect(push.map((m) => m.id)).toEqual([...plain, "push_build", "push_train", "push_fight"]);
+    expect(push.find((m) => m.id === "push_build")).toMatchObject({ done: true, progress: 3 });
+    expect(checkDailyClaim(dailyMissions({ upgrades_started: 3 }, new Set()), "push_build")).toBe("unknown_mission");
+    expect(checkDailyClaim(push, "push_build")).toBeNull();
+  });
+
   test("negative or fractional sums are read as whole counts from zero", () => {
     const m = dailyMissions({ upgrades_started: -4, helps_given: 2.9 }, new Set());
     expect(m.find((x) => x.id === "daily_build")!.progress).toBe(0);

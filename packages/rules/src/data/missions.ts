@@ -14,7 +14,10 @@ import type { Reward } from "../reward.ts";
 export const MISSION_METRICS = ["upgrades_started", "troops_trained", "npc_victories", "helps_given"] as const;
 export type MissionMetric = (typeof MISSION_METRICS)[number];
 
-export const DAILY_MISSION_IDS = ["daily_build", "daily_train", "daily_fight", "daily_help"] as const;
+/** The ordinary dailies, then the "final push" ones that open only in the last day before the era jump. */
+export const REGULAR_DAILY_MISSION_IDS = ["daily_build", "daily_train", "daily_fight", "daily_help"] as const;
+export const FINAL_PUSH_MISSION_IDS = ["push_build", "push_train", "push_fight"] as const;
+export const DAILY_MISSION_IDS = [...REGULAR_DAILY_MISSION_IDS, ...FINAL_PUSH_MISSION_IDS] as const;
 export type DailyMissionId = (typeof DAILY_MISSION_IDS)[number];
 
 export const isDailyMissionId = (v: unknown): v is DailyMissionId => DAILY_MISSION_IDS.some((id) => id === v);
@@ -35,6 +38,10 @@ export const DAILY_MISSIONS: Readonly<Record<DailyMissionId, DailyMissionDef>> =
   daily_train: { metric: "troops_trained", target: 20, reward: { resources: res(300, 200, 100) }, passXp: 30 },
   daily_fight: { metric: "npc_victories", target: 3, reward: { resources: res(200, 300, 200), shards: 1 }, passXp: 40 },
   daily_help: { metric: "helps_given", target: 3, reward: { speedupTokens: 1 }, passXp: 30 },
+  // Final push (last 24 h before the era jump): bigger targets, bigger rewards.
+  push_build: { metric: "upgrades_started", target: 3, reward: { resources: res(500, 500, 500), speedupTokens: 1 }, passXp: 60 },
+  push_train: { metric: "troops_trained", target: 40, reward: { resources: res(600, 300, 300), speedupTokens: 1 }, passXp: 60 },
+  push_fight: { metric: "npc_victories", target: 5, reward: { resources: res(300, 600, 300), shards: 2 }, passXp: 70 },
 };
 
 /**

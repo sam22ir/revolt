@@ -39,6 +39,8 @@ var _offline_badge := OfflineBadge.new()
 var _era_banner := EraBanner.new()
 var _era_notice := EraNotice.new()
 var _era_jump := EraJumpScene.new()
+var _era_sky := EraSky.new()
+var _era_transform := EraTransform.new()
 var _era_seen := ""
 var _era_welcomed := ""
 ## The era the texts were last drawn in: when the server makes the jump, every label is redrawn with the modern names.
@@ -145,6 +147,7 @@ func _ready() -> void:
 	_session.help_changed.connect(_update_dots)
 	_top.pill.help_pressed.connect(_ask_help.bind("upgrade"))
 	add_child(_base)
+	add_child(_era_sky)
 	_build_hud()
 	_apply_language(TranslationServer.get_locale().substr(0, 2))
 	_show_screen("base")
@@ -167,6 +170,7 @@ func _start() -> void:
 	_show_account()
 	# The base needs only the state, so it is ready (and the default screen) before the heavy map build.
 	_base.build()
+	_play_era_reveal()
 	_debug_time("base ready", started_ms)
 	_refit()
 	_refresh_status()
@@ -175,6 +179,7 @@ func _start() -> void:
 	_session.refresh_alliance()
 	_session.load_wallet()
 	_session.load_missions()
+	_setup_push()
 	# Play purchases need a session: bought-but-unredeemed ones are sent again once billing connects (Billing.reconcile).
 	_setup_billing()
 	_setup_google()
@@ -932,6 +937,12 @@ func _build_hud() -> void:
 	_hud_root.add_child(_era_notice)
 	_era_jump.theme = theme
 	_hud_root.add_child(_era_jump)
+	# The transformation card covers everything, the tab bar included, while it plays.
+	var transform_layer := CanvasLayer.new()
+	transform_layer.layer = 90
+	add_child(transform_layer)
+	_era_transform.theme = theme
+	transform_layer.add_child(_era_transform)
 	_era_jump.hall_requested.connect(_show_screen.bind("hall"))
 	_top.resource_pressed.connect(_open_resource_sheet)
 	_resource_sheet.building_requested.connect(_go_to_building)
@@ -1039,7 +1050,11 @@ func _build_offline_badge() -> void:
 	_era_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_era_banner.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_era_banner.offset_bottom = -NAV_HEIGHT - HudTheme.px(84.0)
-	_era_banner.pressed.connect(func() -> void: _era_notice.open(_session.era, _clock.now_ms(Time.get_ticks_msec())))
+	_era_banner.pressed.connect(func() -> void:
+		if EraModel.era_of(_session.era) == "modern":
+			_era_jump.open(_session.state)
+		else:
+			_era_notice.open(_session.era, _clock.now_ms(Time.get_ticks_msec())))
 	_hud_root.add_child(_era_banner)
 	_era_seen = EraSeen.load_seen()
 	_era_welcomed = EraSeen.load_seen("welcomed")
@@ -1199,19 +1214,16 @@ func _process(_delta: float) -> void:
 	_settings.set_player(int(_session.levels["hq"]), HudModel.power(_session.state.get("troops", {})))
 	_top.marches.set_count(_session.state.get("marches", []).size())
 	_era_banner.show_for(_session.era, now)
+	_era_sky.show_for(_session.era, now)
 	if EraNoticeModel.should_auto_open(_session.era, now, _era_seen) and not _era_notice.visible:
 		_era_seen = EraNoticeModel.seen_key(_session.era)
 		EraSeen.save_seen(_era_seen)
 		_era_notice.open(_session.era, now)
 	if EraModel.redraw_needed(_drawn_era, Loc.era_id):
-		# The kit's boxes are handed out as the screens are built, so a new era's look takes a fresh scene.
-		EraSeen.save_seen(Loc.era_id, "drawn")
-		HudTheme.use_era(Loc.era_id)
-		CampArt.use_era(Loc.era_id)
 		set_process(false)
-		get_tree().reload_current_scene.call_deferred()
+		_reload_for_era()
 		return
-	if EraNoticeModel.should_welcome(_session.era, _era_welcomed) and not _era_notice.visible and not _era_jump.visible:
+	if EraNoticeModel.should_welcome(_session.era, _era_welcomed) and not _era_notice.visible and not _era_jump.visible and not _era_transform.busy():
 		_era_welcomed = EraNoticeModel.seen_key(_session.era)
 		EraSeen.save_seen(_era_welcomed, "welcomed")
 		_era_jump.open(_session.state)
@@ -1246,6 +1258,39 @@ func _process(_delta: float) -> void:
 	_top.pill.update_model(HudModel.pill(_session.queue(), now, _screen, can_help), _session.background)
 	if _screen == "base":
 		_base.update(now, amounts)
+
+## The server's era changed the look: the camp fades into the "new era" card when a first-era screen was showing, then the scene is
+## rebuilt in the new era's kit (the new scene lifts the card and builds the town up, see `_play_era_reveal`).
+func _reload_for_era() -> void:
+	var displayed := _loaded and _base.is_built()
+	if EraTransformModel.plays_out(_drawn_era, Loc.era_id, displayed):
+		await _era_transform.play_out(get_viewport().get_texture().get_image())
+	if Loc.era_id == "modern":
+		EraSeen.save_seen("1", "transform_in")
+	# The kit's boxes are handed out as the screens are built, so a new era's look takes a fresh scene.
+	EraSeen.save_seen(Loc.era_id, "drawn")
+	HudTheme.use_era(Loc.era_id)
+	CampArt.use_era(Loc.era_id)
+	get_tree().reload_current_scene.call_deferred()
+
+## The first scene after the jump: the dark card lifts and the walled town rises building by building.
+func _play_era_reveal() -> void:
+	if not EraTransformModel.plays_in(EraSeen.load_seen("transform_in"), Loc.era_id):
+		return
+	EraSeen.save_seen("", "transform_in")
+	_era_transform.play_in()
+	await _base.view.play_build_in(EraTransformModel.BUILD_S)
+
+## Registers this device for push notifications when the build has the native plugin (PushRegistration); the token is sent again
+## whenever Firebase hands out a new one.
+func _setup_push() -> void:
+	var plugin := PushRegistration.plugin()
+	if plugin == null:
+		return
+	var locale := TranslationServer.get_locale().substr(0, 2)
+	_session.register_push(str(plugin.call("get_token")), locale)
+	if plugin.has_signal("token_changed"):
+		plugin.connect("token_changed", func(token: String) -> void: _session.register_push(token, TranslationServer.get_locale().substr(0, 2)))
 
 ## The first-launch screen: sign in or sign up with Google, or continue as a guest. Returns true when the start goes on (the account
 ## exists and is this device's), false when the scene is restarting on another account.

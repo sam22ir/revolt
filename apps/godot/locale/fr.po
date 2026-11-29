@@ -2122,6 +2122,36 @@ msgstr "La région est libre et une nouvelle ère commence. Vos bâtiments garde
 msgid "era.welcomeOk"
 msgstr "C’est parti"
 
+msgid "era.final.countdown"
+msgstr "Dernier assaut : {time} avant la nouvelle ère"
+
+msgid "era.final.banner"
+msgstr "Chaque mission rapporte plus jusqu’à l’aube. Faites compter votre dernier jour."
+
+msgid "era.newBanner"
+msgstr "Une nouvelle ère a commencé"
+
+msgid "era.shield"
+msgstr "Sous bouclier pendant {time}"
+
+msgid "era.transform.title"
+msgstr "Une nouvelle ère se lève"
+
+msgid "era.transform.sub"
+msgstr "Le camp se tait, et une ville fortifiée s’élève à sa place."
+
+msgid "era.push.finalTitle"
+msgstr "Le dernier assaut commence"
+
+msgid "era.push.finalBody"
+msgstr "Il reste un jour. Les missions rapportent plus jusqu’à l’aube de la nouvelle ère."
+
+msgid "era.push.jumpTitle"
+msgstr "Une nouvelle ère a commencé"
+
+msgid "era.push.jumpBody"
+msgstr "Votre camp est devenu une ville fortifiée. Un bouclier de 2 heures protège chaque base le temps de vous installer."
+
 msgid "era.jump.p1Title"
 msgstr "La région est libre"
 
@@ -2868,6 +2898,15 @@ msgstr "Battre {count} patrouilles, convois ou postes coloniaux"
 
 msgid "mission.daily_help"
 msgstr "Aider des membres de l’alliance {count} fois"
+
+msgid "mission.push_build"
+msgstr "Dernier assaut : lancez {count} améliorations"
+
+msgid "mission.push_train"
+msgstr "Dernier assaut : entraînez {count} soldats"
+
+msgid "mission.push_fight"
+msgstr "Dernier assaut : battez {count} patrouilles, convois ou avant-postes coloniaux"
 
 msgid "quest.first_farm"
 msgstr "Améliorer : {building}, niveau {count}"

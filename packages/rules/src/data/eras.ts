@@ -10,6 +10,12 @@ export const ERA_TRANSITION_MS = 14 * DAY_MS;
 /** The coming transition is announced this long before it (era plan: day 11), with its scenario. */
 export const ERA_NOTICE_MS = 3 * DAY_MS;
 
+/** The last stretch before the jump (era plan: the final push): the sky darkens, a countdown shows and bonus missions open. */
+export const ERA_FINAL_PUSH_MS = DAY_MS;
+
+/** After the jump every base of the server is shielded this long, so nobody is raided while learning the new base. */
+export const ERA_SHIELD_MS = 2 * 3_600_000;
+
 /** Troop types each era can train: infantry only in the first, plus snipers and tanks in the modern era. Trucks are logistics, not troops. */
 export const ERA_TROOPS: Readonly<Record<EraId, readonly TroopId[]>> = {
   liberation: ["infantry"],
