@@ -10,6 +10,12 @@ extends Camera2D
 signal moved
 ## A tap on the map (a short press that did not become a drag or a pinch, and that no HUD control took): the screen position.
 signal tapped(screen_position: Vector2)
+## A press began (a finger or the mouse button), before any pan: the caller may take the drag by setting pan_blocked.
+signal press_started(screen_position: Vector2)
+## The pointer moved while held down, whether or not the camera pans (see pan_blocked).
+signal dragged(screen_position: Vector2)
+## The press ended (before any tap is decided).
+signal released(screen_position: Vector2)
 
 ## How far a finger may move and still be a tap, in CSS pixels (so it means the same on every phone).
 const TAP_SLOP_CSS := 10.0
@@ -23,6 +29,8 @@ var bounds := Rect2()
 var map_size := 0
 var view_zoom := START_VIEW_ZOOM
 
+## While true, a held drag does not pan the map (the caller is moving something under the pointer).
+var pan_blocked := false
 var _touches := {}
 var _mouse_down := false
 var _tap := TapTracker.new()
@@ -89,20 +97,24 @@ func _input(event: InputEvent) -> void:
 			_release_tap = false
 			_touches[event.index] = event.position
 			_tap.press(event.index, event.position, Time.get_ticks_msec(), _touches.size(), _slop())
+			press_started.emit(event.position)
 		else:
 			_release_tap = _tap.release(event.index, event.position, Time.get_ticks_msec())
 			_release_pos = event.position
 			_touches.erase(event.index)
+			released.emit(event.position)
 	elif event is InputEventScreenDrag:
 		_tap.move(event.index, event.position)
 	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			_release_tap = false
 			_tap.press(-2, event.position, Time.get_ticks_msec(), 1, _slop())
+			press_started.emit(event.position)
 		else:
 			_mouse_down = false
 			_release_tap = _tap.release(-2, event.position, Time.get_ticks_msec())
 			_release_pos = event.position
+			released.emit(event.position)
 	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
 		_tap.move(-2, event.position)
 
@@ -125,14 +137,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			_zoom_about(1.0 / 1.1, event.position)
 	elif event is InputEventMouseMotion:
 		if event.device != InputEvent.DEVICE_ID_EMULATION and _mouse_down:
-			_pan_by(event.relative)
+			dragged.emit(event.position)
+			if not pan_blocked:
+				_pan_by(event.relative)
 	elif event is InputEventMagnifyGesture:
 		_zoom_about(event.factor, event.position)
 
 func _on_screen_drag(event: InputEventScreenDrag) -> void:
 	if _touches.size() == 1:
 		_touches[event.index] = event.position
-		_pan_by(event.relative)
+		dragged.emit(event.position)
+		if not pan_blocked:
+			_pan_by(event.relative)
 	elif _touches.size() >= 2 and _touches.has(event.index):
 		var ids := _touches.keys()
 		var before_a: Vector2 = _touches[ids[0]]

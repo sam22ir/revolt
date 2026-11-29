@@ -1381,6 +1381,15 @@ msgstr "No more workers are needed."
 msgid "alliance.buildings.sendLock.done"
 msgstr "This building is finished."
 
+msgid "alliance.buildings.donateNoStock"
+msgstr "You hold none of what this build still needs."
+
+msgid "alliance.buildings.donatePick"
+msgstr "Choose how much to give."
+
+msgid "alliance.buildings.slotsFull"
+msgstr "All building slots are in use. Reach the next level to build more."
+
 msgid "alliance.buildings.sendWorkers"
 msgstr "Send workers"
 

@@ -31,7 +31,7 @@ const BUILDING_DONE := Color("e0b43c")
 const BUILDING_PENDING := Color("d9cfb0")
 const BUILDING_INACTIVE := Color("7a7770")
 ## The ground of a site: sand while it is built (with scaffold lines), gold when finished, grey when cut off.
-const BUILDING_SITE_FILL := Color(0.86, 0.72, 0.46, 0.5)
+const BUILDING_SITE_FILL := Color(0.92, 0.76, 0.42, 0.8)
 const BUILDING_DONE_FILL := Color(0.88, 0.7, 0.24, 0.45)
 const BUILDING_INACTIVE_FILL := Color(0.48, 0.47, 0.44, 0.45)
 const GHOST_HAMMER_ALPHA := 0.6
@@ -269,20 +269,24 @@ func _draw_alliance_building(b: Dictionary) -> void:
 		fill = BUILDING_INACTIVE_FILL
 		edge = BUILDING_INACTIVE
 	draw_colored_polygon(corners, fill)
-	_outline(corners, edge, 3.0)
 	if state == AllianceBuildingsModel.MARKER_BUILDING:
+		# A dark backing under the bright edge keeps the site readable on sand, grass and rock alike.
+		_outline(corners, BADGE_FILL, 7.0)
+		_outline(corners, OUTLINE, 3.5)
 		# Scaffold lines across the site, and the hammer over its centre.
-		draw_line(corners[0], corners[2], edge, 2.0)
-		draw_line(corners[1], corners[3], edge, 2.0)
+		draw_line(corners[0], corners[2], OUTLINE, 2.5)
+		draw_line(corners[1], corners[3], OUTLINE, 2.5)
 		_draw_hammer(Iso.tile_center(int(b["x"]), int(b["y"])), 1.0)
+	else:
+		_outline(corners, edge, 3.0)
 
 ## The hammer over a building site at `c`, drawn at `alpha` (the ghost is see-through).
 func _draw_hammer(c: Vector2, alpha: float) -> void:
 	var hammer := HudIcon.load_texture("hammer")
 	if hammer == null:
 		return
-	var r := 0.42 * Iso.TILE_H
-	draw_texture_rect(hammer, Rect2(c - Vector2.ONE * r * 0.9, Vector2.ONE * r * 1.8), false, Color(1, 1, 1, alpha))
+	var size := Vector2.ONE * 0.9 * Iso.TILE_H
+	draw_texture_rect(hammer, Rect2(c - size * 0.5, size), false, Color(1, 1, 1, alpha))
 
 func _outline(corners: PackedVector2Array, colour: Color, width: float) -> void:
 	var closed := corners.duplicate()

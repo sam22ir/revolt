@@ -71,6 +71,8 @@ var _spot_valid: Array[Vector2i] = []
 var _spot_territory := {}
 var _spot_blocked := {}
 var _ghost_tile := AllianceGhostModel.NO_TILE
+## A press that began on the ghost: the held pointer moves the ghost and does not pan the map.
+var _ghost_drag := false
 ## The leader's question before an HQ move that would lose alliance buildings, and the tile it is about (-1, -1 for none).
 var _hq_warning := KitDialog.new()
 var _hq_move_tile := Vector2i(-1, -1)
@@ -117,6 +119,9 @@ func _ready() -> void:
 	_world.add_child(_camera)
 	_camera.moved.connect(_update_coords)
 	_camera.tapped.connect(_on_map_tapped)
+	_camera.press_started.connect(_on_map_pressed)
+	_camera.dragged.connect(_on_map_dragged)
+	_camera.released.connect(func(_p: Vector2) -> void: _end_ghost_drag())
 	_camera.moved.connect(_on_camera_moved)
 	_base.setup(_session)
 	# Members or help requests changed on the alliance socket: the view is fetched again (see Session.refresh_alliance).
@@ -338,6 +343,27 @@ func _on_map_tapped(screen: Vector2) -> void:
 		return
 	_select_tile(tile)
 
+## A press on the ghost while placing takes the drag: the held pointer moves the ghost tile by tile and the map does not pan.
+func _on_map_pressed(screen: Vector2) -> void:
+	if _spot_building == "" or _screen != "map" or _spot_bar.get_global_rect().has_point(screen):
+		return
+	if _ghost_tile != AllianceGhostModel.NO_TILE and MapPicker.pick(_map.snapshot, _map.size, _camera.world_at(screen)) == _ghost_tile:
+		_ghost_drag = true
+		_camera.pan_blocked = true
+
+## The held pointer over the ghost's drag: the ghost follows the tile under it; the tint and Build here update at each step.
+func _on_map_dragged(screen: Vector2) -> void:
+	if not _ghost_drag:
+		return
+	var tile := MapPicker.pick(_map.snapshot, _map.size, _camera.world_at(screen))
+	if tile != AllianceGhostModel.NO_TILE and tile != _ghost_tile:
+		_move_ghost(tile)
+
+## The drag ends (the ghost stays where it was dropped, valid or not); the map pans again.
+func _end_ghost_drag() -> void:
+	_ghost_drag = false
+	_camera.pan_blocked = false
+
 ## The id of the viewer's own alliance building on `tile`, or "" when there is none.
 func _alliance_building_at(tile: Vector2i) -> String:
 	var a: Variant = _session.alliance if _session != null else null
@@ -366,7 +392,11 @@ func _start_spot_pick(building: String) -> void:
 	_show_screen("map")
 	_map.set_spot_tiles(_spot_valid)
 	_spot_bar.show_for(Loc.t("alliance.buildingDef.%s.name" % building))
-	_move_ghost(AllianceGhostModel.default_tile(hq_tile, _spot_valid))
+	var start := AllianceGhostModel.default_tile(hq_tile, _spot_valid)
+	_move_ghost(start)
+	# Centre the map on the ghost, so the spot is in view when placement starts.
+	if start != AllianceGhostModel.NO_TILE:
+		_camera.focus_world(Iso.tile_to_world(start.x + 0.5, start.y + 0.5))
 
 ## Puts the ghost on `tile` (any tile on the map): the map tints it green or red, and the bar says whether Build here may be pressed.
 func _move_ghost(tile: Vector2i) -> void:
@@ -390,6 +420,7 @@ func _end_spot_pick() -> void:
 	_spot_building = ""
 	_spot_valid = none
 	_ghost_tile = AllianceGhostModel.NO_TILE
+	_end_ghost_drag()
 	_map.set_spot_tiles(none)
 	_map.set_ghost(AllianceGhostModel.NO_TILE, true)
 	_spot_bar.hide_bar()

@@ -8,6 +8,7 @@ signal changed(value: int)
 var value := 1
 var maximum := 1
 var _minus := Button.new()
+var floor_value := 1
 var _input := LineEdit.new()
 var _plus := Button.new()
 var _max_button := Button.new()
@@ -61,6 +62,13 @@ func set_value(to: float) -> void:
 	_keep(to)
 	_show()
 
+## The lowest value the control keeps: 1 for counts (the default), 0 where none may be chosen (a donation of nothing).
+func set_floor(low: int) -> void:
+	floor_value = maxi(0, low)
+	_keep(value)
+	if not _input.has_focus():
+		_show()
+
 ## The texts of the language: "Max" and the hints of the buttons and the field.
 func retranslate(hint: String) -> void:
 	_max_button.text = Loc.t("panel.max")
@@ -70,8 +78,8 @@ func retranslate(hint: String) -> void:
 
 func _keep(to: float) -> void:
 	var before := value
-	value = TrainingModel.clamp_count(to, maximum)
-	_minus.disabled = value <= 1
+	value = TrainingModel.clamp_count(to, maximum) if floor_value > 0 else clampi(roundi(to), 0, maxi(0, maximum))
+	_minus.disabled = value <= floor_value
 	_plus.disabled = value >= maximum
 	_max_button.disabled = value >= maximum
 	if value != before:

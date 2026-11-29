@@ -1381,6 +1381,15 @@ msgstr "Plus d'ouvriers ne sont nécessaires."
 msgid "alliance.buildings.sendLock.done"
 msgstr "Ce bâtiment est terminé."
 
+msgid "alliance.buildings.donateNoStock"
+msgstr "Vous n'avez rien de ce qu'il faut encore à ce bâtiment."
+
+msgid "alliance.buildings.donatePick"
+msgstr "Choisissez la quantité à donner."
+
+msgid "alliance.buildings.slotsFull"
+msgstr "Tous les emplacements de bâtiments sont occupés. Atteignez le niveau suivant pour en construire davantage."
+
 msgid "alliance.buildings.sendWorkers"
 msgstr "Envoyer des ouvriers"
 

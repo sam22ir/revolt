@@ -1381,6 +1381,15 @@ msgstr "لا حاجة إلى عمال أكثر."
 msgid "alliance.buildings.sendLock.done"
 msgstr "هذا المبنى مكتمل."
 
+msgid "alliance.buildings.donateNoStock"
+msgstr "ليس لديك شيء مما يحتاجه هذا المبنى."
+
+msgid "alliance.buildings.donatePick"
+msgstr "اختر الكمية التي تتبرع بها."
+
+msgid "alliance.buildings.slotsFull"
+msgstr "كل خانات المباني مشغولة. ارفع المستوى لبناء المزيد."
+
 msgid "alliance.buildings.sendWorkers"
 msgstr "إرسال عمال"
 

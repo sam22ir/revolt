@@ -13,6 +13,8 @@ var _busy := false
 ## The controls of the open sheet: the donation per resource, and the workers to send.
 var _steppers := {}
 var _workers: Stepper
+## Why Give is off on a donation (no stock, or nothing picked yet); empty when Give is on.
+var _why := UiKit.label("", UiKit.SMALL, HudTheme.TEXT_SECOND, false, true)
 var _title := UiKit.label("", UiKit.BODY + 2.0, HudTheme.RING, true, true)
 var _hint := UiKit.label("", UiKit.SMALL, HudTheme.TEXT_SECOND, false, true)
 var _body := VBoxContainer.new()
@@ -42,6 +44,7 @@ func _init() -> void:
 	box.add_child(_hint)
 	_body.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
 	box.add_child(_body)
+	box.add_child(_why)
 	box.add_child(_note)
 	var answers := HBoxContainer.new()
 	answers.add_theme_constant_override("separation", roundi(HudTheme.px(10)))
@@ -123,12 +126,16 @@ func _build_donation() -> void:
 	var left := AllianceBuildingsModel.donation_left(b)
 	var lang := Fmt.lang()
 	for r: String in left:
+		# Only what this build needs is offered: a resource it does not ask for has no row.
+		if int(need.get(r, 0)) <= 0:
+			continue
 		var available := mini(int(left[r]), int(held.get(r, 0)))
 		var line := VBoxContainer.new()
 		line.add_child(UiKit.label(Loc.t("alliance.buildings.donateLine", {
 			"resource": Loc.t("resource." + r), "given": Fmt.amount(lang, int(donated.get(r, 0))), "need": Fmt.amount(lang, int(need.get(r, 0))),
 			"held": Fmt.amount(lang, int(held.get(r, 0)))}), UiKit.SMALL, HudTheme.TEXT))
 		var stepper := _stepper()
+		stepper.set_floor(0)
 		stepper.set_maximum(maxi(0, available))
 		stepper.set_value(0.0)
 		stepper.retranslate(Loc.t("alliance.buildings.donate"))
@@ -175,9 +182,25 @@ func _refresh_act() -> void:
 	match _kind:
 		Kind.DONATE:
 			_act.disabled = _busy or _offer().is_empty()
+			_why.text = _donate_reason()
+			_why.visible = _why.text != ""
 		Kind.WORKERS:
+			_why.visible = false
 			var locked := AllianceBuildingsModel.send_lock(_building_view()) != AllianceBuildingsModel.LOCK_NONE
 			_act.disabled = _busy or locked or _workers == null or _workers.value <= 0
+
+## Why a donation cannot be given yet: nothing held of what it needs, or nothing picked. "" when Give may be pressed or the donation is done.
+func _donate_reason() -> String:
+	if _building_view().is_empty() or AllianceBuildingsModel.donation_left(_building_view()).is_empty():
+		return ""
+	var any := false
+	var held: Dictionary = _session.resources if _session != null else {}
+	for r: String in AllianceBuildingsModel.donation_left(_building_view()):
+		if mini(int(AllianceBuildingsModel.donation_left(_building_view())[r]), int(held.get(r, 0))) > 0:
+			any = true
+	if not any:
+		return Loc.t("alliance.buildings.donateNoStock")
+	return Loc.t("alliance.buildings.donatePick") if _offer().is_empty() else ""
 
 ## The donation offer from the steppers: resources with a positive amount only.
 func _offer() -> Dictionary:
