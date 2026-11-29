@@ -24,6 +24,7 @@ var _power_chip := UiKit.stat_chip("power", "")
 var _rename := Button.new()
 var _link := Button.new()
 var _google_available := false
+var _google_note := ""
 var _titles := {}
 var _version: Label
 var _lang_buttons := {}
@@ -244,8 +245,9 @@ func rename_button() -> Button:
 
 ## Whether this build can sign in with Google (Android build with the plugin and a web client ID). Without it the button
 ## stays disabled and says "Later".
-func set_google_available(on: bool) -> void:
+func set_google_available(on: bool, debug_note: String = "") -> void:
 	_google_available = on
+	_google_note = debug_note
 	_refresh_link()
 
 ## Shows that the last attempt failed, in the line under the player's name, until the page is refreshed again.
@@ -263,6 +265,9 @@ func _refresh_link() -> void:
 		_link.disabled = false
 	else:
 		_link.text = "%s · %s" % [Loc.t("settings.linkGoogle"), Loc.t("settings.later")]
+		# Debug builds say why (set by main), so a phone test shows what is missing.
+		if _google_note != "":
+			_link.text += " [%s]" % _google_note
 		_link.disabled = true
 
 func link_button() -> Button:

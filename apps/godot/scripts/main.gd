@@ -1200,7 +1200,7 @@ func _process(_delta: float) -> void:
 func _setup_google() -> void:
 	add_child(_google)
 	_google.setup()
-	_settings.set_google_available(_google.available())
+	_settings.set_google_available(_google.available(), _google.why_unavailable() if OS.is_debug_build() else "")
 	_settings.link_pressed.connect(_google.sign_in)
 	_google.failed.connect(func(cancelled: bool, _code: String) -> void:
 		if not cancelled:
