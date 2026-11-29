@@ -37,6 +37,7 @@ signal _onboard_event(kind: String, value: String)
 var _offline_badge := OfflineBadge.new()
 ## The liberation countdown over the tab bar (day 11 to 14) and its story card.
 var _era_banner := EraBanner.new()
+var _raid_banner := RaidBanner.new()
 var _era_notice := EraNotice.new()
 var _era_jump := EraJumpScene.new()
 var _era_sky := EraSky.new()
@@ -1056,6 +1057,12 @@ func _build_offline_badge() -> void:
 		else:
 			_era_notice.open(_session.era, _clock.now_ms(Time.get_ticks_msec())))
 	_hud_root.add_child(_era_banner)
+	_raid_banner.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_raid_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_raid_banner.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_raid_banner.offset_bottom = -NAV_HEIGHT - HudTheme.px(132.0)
+	_raid_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_root.add_child(_raid_banner)
 	_era_seen = EraSeen.load_seen()
 	_era_welcomed = EraSeen.load_seen("welcomed")
 
@@ -1215,6 +1222,7 @@ func _process(_delta: float) -> void:
 	_top.marches.set_count(_session.state.get("marches", []).size())
 	_era_banner.show_for(_session.era, now)
 	_era_sky.show_for(_session.era, now)
+	_raid_banner.show_for(_session.raid, now)
 	if EraNoticeModel.should_auto_open(_session.era, now, _era_seen) and not _era_notice.visible:
 		_era_seen = EraNoticeModel.seen_key(_session.era)
 		EraSeen.save_seen(_era_seen)

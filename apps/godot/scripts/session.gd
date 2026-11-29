@@ -64,6 +64,8 @@ var last_updated := 0
 var liberations: Array = []
 ## The server's era timeline (`EraModel.parse`); {} until a state reply carries one.
 var era: Dictionary = {}
+## The Ash Legion raid warning ({warnAt, arriveAt, force}), or {} when none is announced (RaidModel).
+var raid: Dictionary = {}
 var reports: Array = []
 ## The player's alliance (the view from GET /v1/alliance, or null) and the open help requests of its members (see HelpModel).
 var alliance: Variant = null
@@ -149,6 +151,7 @@ func apply(reply: Dictionary) -> void:
 	if reply.get("state") is Dictionary and _newer_than(reply_now, stamped, _base_now):
 		var s: Dictionary = reply["state"]
 		state = s
+		raid = RaidModel.parse(reply.get("raid"))
 		Balance.lessons = s.get("lessons", []) if s.get("lessons") is Array else []
 		resources = s.get("resources", {})
 		levels = s.get("levels", {})

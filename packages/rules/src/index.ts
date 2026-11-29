@@ -414,3 +414,6 @@ export { ERA_IDS, FIRST_ERA, isEraId, type EraId } from "./era-id.ts";
 export { eraTimeline, eraTrainsTroop, foldBaseToEra, foldTroopsToEra, type EraTimeline } from "./era.ts";
 export { CATCH_UP_PACK, CATCH_UP_WINDOW_MS, ERA_JUMP_PACK, VETERAN_ATTACK_BONUS } from "./data/era-jump.ts";
 export { applyEraJump, combineModifiers, infantryEverywhere, veteranModifier, veteranShare, type EraJump } from "./era-jump.ts";
+export * from "./data/raids.ts";
+export { raidableStores, raidPlanFor, settleRaids, shieldEnd, stringSeed, upcomingRaid, type RaidContext, type RaidPlan, type RaidSettled } from "./raid.ts";
+export type { RaidLedger } from "./base-state.ts";

@@ -51,7 +51,7 @@ func test_a_malformed_report_is_dropped() -> void:
 
 func test_row_has_the_result_target_and_time() -> void:
 	var row := ReportsModel.row(_report("a", 1234, "defeat", "convoy"))
-	assert_eq(row, {"id": "a", "result": "defeat", "target_kind": "convoy", "level": 3, "at": 1234})
+	assert_eq(row, {"id": "a", "result": "defeat", "target_kind": "convoy", "level": 3, "at": 1234, "raid": false})
 
 func test_a_gone_target_has_no_kind_in_the_row() -> void:
 	var row := ReportsModel.row(_report("a", 1, "target_gone", null))
