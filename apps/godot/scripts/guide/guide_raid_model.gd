@@ -4,7 +4,7 @@ extends RefCounted
 ## player has decides whether the wall holds. The scene plays `beats()`; the client then sends `guide_next` for the raid step,
 ## and the server grants the reward. Nothing here is random, so every player sees the same raid.
 
-const ENEMIES := 4
+const ENEMIES := 6
 ## Infantry needed to hold the wall against the raid.
 const NEEDED := 4
 ## Seconds between one enemy's steps toward the wall.
