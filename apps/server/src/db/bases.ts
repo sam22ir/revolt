@@ -8,10 +8,11 @@ export interface StoredBase {
   readonly guide: GuideState;
 }
 
-export const insertBase = (db: Db, accountId: string, state: BaseState, now: number): DbStatement =>
+/** A new base. `guide` is the opening the account starts with: a new player gets the opening, an imported save has finished it. */
+export const insertBase = (db: Db, accountId: string, state: BaseState, now: number, guide: GuideState = START_GUIDE): DbStatement =>
   db
     .prepare("INSERT INTO bases (account_id, state, version, updated_at, guide) VALUES (?, ?, 1, ?, ?)")
-    .bind(accountId, JSON.stringify(state), now, JSON.stringify(START_GUIDE));
+    .bind(accountId, JSON.stringify(state), now, JSON.stringify(guide));
 
 export const loadBase = async (db: Db, accountId: string): Promise<StoredBase | null> => {
   const r = await db

@@ -1,3 +1,4 @@
+import { START_GUIDE } from "@revolt/rules";
 import { createBaseState } from "@revolt/rules";
 import { verifyGoogleIdToken, type GoogleIdentity } from "../auth/google.ts";
 import { newToken } from "../auth/tokens.ts";
@@ -22,7 +23,7 @@ const createLinkedAccount = async (ctx: Ctx, who: GoogleIdentity, server: string
     const handle = await withNewHandle(async (h) => {
       await db.batch([
         insertAccount(db, { id, handle: h, now: ctx.now, server, googleSub: who.sub, googleEmail: who.email }),
-        insertBase(db, id, createBaseState(ctx.now), ctx.now),
+        insertBase(db, id, createBaseState(ctx.now), ctx.now, START_GUIDE),
         recordServerOpened(db, server, ctx.now),
       ]);
       return h;
@@ -79,6 +80,6 @@ export const postGoogle = async (ctx: Ctx): Promise<Response> => {
     const db = ctx.env.DB;
     await db.batch([await insertSession(db, outToken, target.id, ctx.now), ...endSession(db, session, ctx.now)]);
   }
-  const { state, world } = await currentBase(ctx, target);
-  return json({ token: outToken, account: accountView(target), state, liberations: world.liberations, now: ctx.now, switched });
+  const { state, world, guide } = await currentBase(ctx, target);
+  return json({ token: outToken, account: accountView(target), state, guide, liberations: world.liberations, now: ctx.now, switched });
 };

@@ -1,6 +1,6 @@
-import { GUIDE_LOOT_IDS } from "@revolt/rules";
+import { createBaseState, GUIDE_LOOT_IDS, NO_WORLD, startUpgrade } from "@revolt/rules";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { body, newGuest, startServer, type Json, type Server } from "./harness.ts";
+import { body, newGuest, startServer, T0, HOUR, type Json, type Server } from "./harness.ts";
 import { getState, intent } from "./map-helpers.ts";
 
 let server: Server;
@@ -83,5 +83,16 @@ describe("guided opening intents", () => {
     expect((await get(g.token, "/v1/missions")).quest).toBeNull();
     expect(await say(g.token, { type: "guide_skip" })).toMatchObject({ ok: true });
     expect((await get(g.token, "/v1/missions")).quest?.id).toBe("first_farm");
+  });
+});
+
+describe("an imported save", () => {
+  test("starts with the opening already finished, so nothing is replayed", async () => {
+    const r = startUpgrade(createBaseState(T0 - HOUR), "hq", T0 - HOUR, NO_WORLD);
+    if (!r.ok) throw new Error(r.reason);
+    const g = await newGuest(server, r.state);
+    expect(g.res.imported).toBe(true);
+    expect(g.res.guide).toEqual({ stage: "done", loot: [] });
+    expect((await get(g.token, "/v1/state")).guide).toEqual({ stage: "done", loot: [] });
   });
 });
