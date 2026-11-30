@@ -2164,6 +2164,75 @@ msgstr "Your camp is small, but it can grow. Build and upgrade from the camp, tr
 msgid "intro.ok"
 msgstr "Let us begin"
 
+msgid "guide.skip"
+msgstr "Skip"
+
+msgid "guide.progress"
+msgstr "Step {step} of {total}"
+
+msgid "guide.loot.trees"
+msgstr "Trees"
+
+msgid "guide.loot.stones"
+msgstr "Stones"
+
+msgid "guide.loot.dirt"
+msgstr "Dirt pile"
+
+msgid "guide.loot.water_can"
+msgstr "Water can"
+
+msgid "guide.step.loot.title"
+msgstr "Gather what is around you"
+
+msgid "guide.step.loot.reason"
+msgstr "Tap each pile around the house. Every pile gives the camp what it needs to start."
+
+msgid "guide.step.hq.title"
+msgstr "Make the house your command post"
+
+msgid "guide.step.hq.reason"
+msgstr "The camp must be built where people gather, so your goals can grow around it. Tap the house."
+
+msgid "guide.step.housing.title"
+msgstr "Build housing"
+
+msgid "guide.step.housing.reason"
+msgstr "Settlers need a roof. Watch them move in."
+
+msgid "guide.step.supplies.title"
+msgstr "Feed and water the camp"
+
+msgid "guide.step.supplies.reason"
+msgstr "People need food and water to live with dignity. Build the farm, the water store and the armory."
+
+msgid "guide.step.wall.title"
+msgstr "Build the sandbag wall"
+
+msgid "guide.step.wall.reason"
+msgstr "Protect the camp. Once the supplies are safe, the wall keeps the raiders out."
+
+msgid "guide.step.garrison.title"
+msgstr "Raise soldiers"
+
+msgid "guide.step.garrison.reason"
+msgstr "Train infantry at the barracks to defend the wall."
+
+msgid "guide.step.raid.title"
+msgstr "Defend the wall"
+
+msgid "guide.step.raid.reason"
+msgstr "The Ash Legion, a militia of The Iron Crown, is coming to the wall. Hold it with your infantry."
+
+msgid "guide.raid.from"
+msgstr "Militia of The Iron Crown"
+
+msgid "guide.raid.won"
+msgstr "Enemies defeated, we are safe now."
+
+msgid "guide.raid.settler"
+msgstr "Thank you, commander. The camp is safe now."
+
 msgid "era.countdown"
 msgstr "Liberation in {time}"
 

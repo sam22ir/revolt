@@ -2164,6 +2164,75 @@ msgstr "معسكرك صغير لكنه سيكبر. ابنِ وطوّر من ال
 msgid "intro.ok"
 msgstr "لنبدأ"
 
+msgid "guide.skip"
+msgstr "تخطي"
+
+msgid "guide.progress"
+msgstr "الخطوة {step} من {total}"
+
+msgid "guide.loot.trees"
+msgstr "الأشجار"
+
+msgid "guide.loot.stones"
+msgstr "الحجارة"
+
+msgid "guide.loot.dirt"
+msgstr "كومة تراب"
+
+msgid "guide.loot.water_can"
+msgstr "إبريق ماء"
+
+msgid "guide.step.loot.title"
+msgstr "اجمع ما حولك"
+
+msgid "guide.step.loot.reason"
+msgstr "المس كل كومة حول البيت. كل كومة تعطي المخيم ما يحتاجه ليبدأ."
+
+msgid "guide.step.hq.title"
+msgstr "اجعل البيت مركز القيادة"
+
+msgid "guide.step.hq.reason"
+msgstr "يجب أن يُبنى المخيم حيث يجتمع الناس، فتنمو حولك أهدافك. المس البيت."
+
+msgid "guide.step.housing.title"
+msgstr "ابنِ مساكن"
+
+msgid "guide.step.housing.reason"
+msgstr "يحتاج السكان إلى سقف. شاهدهم يدخلون بيوتهم."
+
+msgid "guide.step.supplies.title"
+msgstr "وفّر الأكل والماء للمخيم"
+
+msgid "guide.step.supplies.reason"
+msgstr "يحتاج الناس إلى الطعام والماء ليعيشوا حياة كريمة. ابنِ المزرعة ومخزن المياه والمخزن الحربي."
+
+msgid "guide.step.wall.title"
+msgstr "ابنِ سور أكياس الرمل"
+
+msgid "guide.step.wall.reason"
+msgstr "احمِ المخيم. بعد تأمين الموارد يمنع السور المغيرين من الدخول."
+
+msgid "guide.step.garrison.title"
+msgstr "جنّد الجنود"
+
+msgid "guide.step.garrison.reason"
+msgstr "درّب المشاة في المركز العسكري للدفاع عن السور."
+
+msgid "guide.step.raid.title"
+msgstr "دافع عن السور"
+
+msgid "guide.step.raid.reason"
+msgstr "جيش الرماد، ميليشيا تابعة للتاج الحديدي، يتجه نحو السور. احمه بمشاتك."
+
+msgid "guide.raid.from"
+msgstr "ميليشيا التاج الحديدي"
+
+msgid "guide.raid.won"
+msgstr "تم الدفاع والقضاء على الأعداء، نحن بأمان الآن."
+
+msgid "guide.raid.settler"
+msgstr "شكرا أيها القائد. المخيم بأمان الآن."
+
 msgid "era.countdown"
 msgstr "التحرير بعد {time}"
 

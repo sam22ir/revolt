@@ -697,6 +697,25 @@ export const fr: LocaleShape = {
     body: "Votre camp est petit, mais il peut grandir. Construisez et améliorez depuis le camp, entraînez des troupes et envoyez-les prendre des villages pour libérer le pays. Votre prochain objectif est toujours dans Missions, le bouton rond dans le coin du camp. Touchez-le dès que vous vous demandez quoi faire.",
     ok: "Commençons",
   },
+  guide: {
+    skip: "Passer",
+    progress: "Étape {{step}} sur {{total}}",
+    loot: { trees: "Arbres", stones: "Pierres", dirt: "Tas de terre", water_can: "Bidon d'eau" },
+    step: {
+      loot: { title: "Ramassez ce qui vous entoure", reason: "Touchez chaque tas autour de la maison. Chacun donne au camp de quoi démarrer." },
+      hq: { title: "Faites de la maison votre poste de commandement", reason: "Le camp doit être bâti là où les gens se rassemblent, pour que vos projets y prennent forme. Touchez la maison." },
+      housing: { title: "Construisez des logements", reason: "Les colons ont besoin d'un toit. Regardez-les emménager." },
+      supplies: { title: "Nourrir et abreuver le camp", reason: "Les gens ont besoin de nourriture et d'eau pour vivre dignement. Construisez la ferme, le point d'eau et l'armurerie." },
+      wall: { title: "Construisez le mur de sacs de sable", reason: "Protégez le camp. Une fois les vivres assurés, le mur tiendra les pillards à distance." },
+      garrison: { title: "Levez des soldats", reason: "Formez de l'infanterie à la caserne pour défendre le mur." },
+      raid: { title: "Défendez le mur", reason: "La Légion de cendre, une milice de la Couronne de fer, arrive au mur. Tenez-le avec votre infanterie." },
+    },
+    raid: {
+      from: "Milice de la Couronne de fer",
+      won: "Ennemis vaincus, nous sommes en sécurité maintenant.",
+      settler: "Merci, commandant. Le camp est en sécurité maintenant.",
+    },
+  },
   era: {
     countdown: "Libération dans {{time}}",
     noticeTitle: "La libération approche",

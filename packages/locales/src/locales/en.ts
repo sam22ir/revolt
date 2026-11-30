@@ -692,6 +692,25 @@ export const en = {
     body: "Your camp is small, but it can grow. Build and upgrade from the camp, train troops, and send them out to take villages and free the land. Your next goal is always in Missions, the round button at the bottom corner of the camp. Tap it whenever you wonder what to do next.",
     ok: "Let us begin",
   },
+  guide: {
+    skip: "Skip",
+    progress: "Step {{step}} of {{total}}",
+    loot: { trees: "Trees", stones: "Stones", dirt: "Dirt pile", water_can: "Water can" },
+    step: {
+      loot: { title: "Gather what is around you", reason: "Tap each pile around the house. Every pile gives the camp what it needs to start." },
+      hq: { title: "Make the house your command post", reason: "The camp must be built where people gather, so your goals can grow around it. Tap the house." },
+      housing: { title: "Build housing", reason: "Settlers need a roof. Watch them move in." },
+      supplies: { title: "Feed and water the camp", reason: "People need food and water to live with dignity. Build the farm, the water store and the armory." },
+      wall: { title: "Build the sandbag wall", reason: "Protect the camp. Once the supplies are safe, the wall keeps the raiders out." },
+      garrison: { title: "Raise soldiers", reason: "Train infantry at the barracks to defend the wall." },
+      raid: { title: "Defend the wall", reason: "The Ash Legion, a militia of The Iron Crown, is coming to the wall. Hold it with your infantry." },
+    },
+    raid: {
+      from: "Militia of The Iron Crown",
+      won: "Enemies defeated, we are safe now.",
+      settler: "Thank you, commander. The camp is safe now.",
+    },
+  },
   era: {
     countdown: "Liberation in {{time}}",
     noticeTitle: "Liberation is near",

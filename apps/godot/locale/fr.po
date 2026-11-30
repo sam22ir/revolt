@@ -2164,6 +2164,75 @@ msgstr "Votre camp est petit, mais il peut grandir. Construisez et améliorez de
 msgid "intro.ok"
 msgstr "Commençons"
 
+msgid "guide.skip"
+msgstr "Passer"
+
+msgid "guide.progress"
+msgstr "Étape {step} sur {total}"
+
+msgid "guide.loot.trees"
+msgstr "Arbres"
+
+msgid "guide.loot.stones"
+msgstr "Pierres"
+
+msgid "guide.loot.dirt"
+msgstr "Tas de terre"
+
+msgid "guide.loot.water_can"
+msgstr "Bidon d'eau"
+
+msgid "guide.step.loot.title"
+msgstr "Ramassez ce qui vous entoure"
+
+msgid "guide.step.loot.reason"
+msgstr "Touchez chaque tas autour de la maison. Chacun donne au camp de quoi démarrer."
+
+msgid "guide.step.hq.title"
+msgstr "Faites de la maison votre poste de commandement"
+
+msgid "guide.step.hq.reason"
+msgstr "Le camp doit être bâti là où les gens se rassemblent, pour que vos projets y prennent forme. Touchez la maison."
+
+msgid "guide.step.housing.title"
+msgstr "Construisez des logements"
+
+msgid "guide.step.housing.reason"
+msgstr "Les colons ont besoin d'un toit. Regardez-les emménager."
+
+msgid "guide.step.supplies.title"
+msgstr "Nourrir et abreuver le camp"
+
+msgid "guide.step.supplies.reason"
+msgstr "Les gens ont besoin de nourriture et d'eau pour vivre dignement. Construisez la ferme, le point d'eau et l'armurerie."
+
+msgid "guide.step.wall.title"
+msgstr "Construisez le mur de sacs de sable"
+
+msgid "guide.step.wall.reason"
+msgstr "Protégez le camp. Une fois les vivres assurés, le mur tiendra les pillards à distance."
+
+msgid "guide.step.garrison.title"
+msgstr "Levez des soldats"
+
+msgid "guide.step.garrison.reason"
+msgstr "Formez de l'infanterie à la caserne pour défendre le mur."
+
+msgid "guide.step.raid.title"
+msgstr "Défendez le mur"
+
+msgid "guide.step.raid.reason"
+msgstr "La Légion de cendre, une milice de la Couronne de fer, arrive au mur. Tenez-le avec votre infanterie."
+
+msgid "guide.raid.from"
+msgstr "Milice de la Couronne de fer"
+
+msgid "guide.raid.won"
+msgstr "Ennemis vaincus, nous sommes en sécurité maintenant."
+
+msgid "guide.raid.settler"
+msgstr "Merci, commandant. Le camp est en sécurité maintenant."
+
 msgid "era.countdown"
 msgstr "Libération dans {time}"
 
