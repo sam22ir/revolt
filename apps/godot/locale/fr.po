@@ -3076,6 +3076,9 @@ msgstr "Avoir {count} soldats prêts"
 msgid "quest.first_barracks"
 msgstr "Améliorer : {building}, niveau {count}"
 
+msgid "quest.first_hall"
+msgstr "Améliorer : {building}, niveau {count}"
+
 msgid "quest.first_hero"
 msgstr "Recruter votre premier héros"
 

@@ -1048,6 +1048,7 @@ export const fr: LocaleShape = {
     first_treasury: "Améliorer : {{building}}, niveau {{count}}",
     first_troops: "Avoir {{count}} soldats prêts",
     first_barracks: "Améliorer : {{building}}, niveau {{count}}",
+    first_hall: "Améliorer : {{building}}, niveau {{count}}",
     first_hero: "Recruter votre premier héros",
     first_victory: "Gagner une bataille avec un héros à la tête de la marche",
     first_chapter: "Terminer le premier chapitre de l’histoire",

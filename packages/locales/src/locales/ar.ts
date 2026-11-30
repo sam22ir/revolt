@@ -1045,6 +1045,7 @@ export const ar: LocaleShape = {
     first_treasury: "ارفع {{building}} إلى المستوى {{count}}",
     first_troops: "جهّز {{count}} من الجنود",
     first_barracks: "ارفع {{building}} إلى المستوى {{count}}",
+    first_hall: "ارفع {{building}} إلى المستوى {{count}}",
     first_hero: "جنّد بطلك الأول",
     first_victory: "انتصر في معركة يقودها بطل",
     first_chapter: "أنهِ الفصل الأول من القصة",

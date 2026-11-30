@@ -78,6 +78,7 @@ export const QUEST_IDS = [
   "first_treasury",
   "first_troops",
   "first_barracks",
+  "first_hall",
   "first_hero",
   "first_victory",
   "first_chapter",
@@ -111,6 +112,9 @@ export const QUESTS: Readonly<Record<QuestId, QuestDef>> = {
   first_treasury: { goal: { kind: "building_level", building: "treasury", level: 2 }, reward: { resources: res(200, 200, 300) } },
   first_troops: { goal: { kind: "troops_total", count: 20 }, reward: { resources: res(400, 200, 0) } },
   first_barracks: { goal: { kind: "building_level", building: "barracks", level: 2 }, reward: { resources: res(300, 400, 300) } },
+  // The hero hall must be level 2 before a hero can be drawn (HERO_DRAW_MIN_HALL), so the chain asks for it first. The reward
+  // keeps at least the draw's funds (HERO_DRAW_COST) in hand after the upgrade.
+  first_hall: { goal: { kind: "building_level", building: "hero_hall", level: 2 }, reward: { resources: res(200, 200, 400) } },
   first_hero: { goal: { kind: "heroes_owned", count: 1 }, reward: { resources: res(300, 300, 300) } },
   first_victory: { goal: { kind: "hero_victories", count: 1 }, reward: { resources: res(400, 400, 200), shards: 2 } },
   first_chapter: { goal: { kind: "chapters_claimed", count: 1 }, reward: { resources: res(400, 400, 400) } },

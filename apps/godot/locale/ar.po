@@ -3076,6 +3076,9 @@ msgstr "جهّز {count} من الجنود"
 msgid "quest.first_barracks"
 msgstr "ارفع {building} إلى المستوى {count}"
 
+msgid "quest.first_hall"
+msgstr "ارفع {building} إلى المستوى {count}"
+
 msgid "quest.first_hero"
 msgstr "جنّد بطلك الأول"
 

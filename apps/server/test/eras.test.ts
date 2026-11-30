@@ -113,14 +113,14 @@ test("modern missions and chapters stay hidden until the jump, then follow the b
   // The beginner quests start after the guided opening, which this test skips.
   await server.request("POST", "/v1/intent", { token: g.token, body: { type: "guide_skip" } });
   const missions = async () => body(await server.request("GET", "/v1/missions", { token: g.token }));
-  // First era: the beginner chain only (10 steps) and no modern chapter can be claimed.
-  expect((await missions()).quest).toMatchObject({ id: "first_farm", steps: 10 });
+  // First era: the beginner chain only (11 steps) and no modern chapter can be claimed.
+  expect((await missions()).quest).toMatchObject({ id: "first_farm", steps: 11 });
   // Every beginner quest claimed: nothing is left in the first era, but the modern chain opens at the jump.
-  for (const id of ["first_farm", "first_armory", "first_treasury", "first_troops", "first_barracks", "first_hero", "first_victory", "first_chapter", "first_alliance", "first_hq"]) {
+  for (const id of ["first_farm", "first_armory", "first_treasury", "first_troops", "first_barracks", "first_hall", "first_hero", "first_victory", "first_chapter", "first_alliance", "first_hq"]) {
     await server.env.DB.prepare("INSERT INTO claims (account_id, key, granted, at) VALUES (?, ?, 1, ?)").bind((g.res.account as { id: string }).id, `quest:${id}`, T0).run();
   }
   expect((await missions()).quest).toBeNull();
   server.now = T0 + ERA_TRANSITION_MS;
-  expect((await missions()).quest).toMatchObject({ id: "modern_well", step: 11, steps: 18, done: false });
+  expect((await missions()).quest).toMatchObject({ id: "modern_well", step: 12, steps: 19, done: false });
   expect(await (await server.request("POST", "/v1/quests/claim", { token: g.token, body: { quest: "modern_well" } })).json()).toMatchObject({ ok: false, reason: "not_done" });
 });

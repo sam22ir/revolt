@@ -1043,6 +1043,7 @@ export const en = {
     first_treasury: "Upgrade {{building}} to level {{count}}",
     first_troops: "Have {{count}} troops ready",
     first_barracks: "Upgrade {{building}} to level {{count}}",
+    first_hall: "Upgrade {{building}} to level {{count}}",
     first_hero: "Recruit your first hero",
     first_victory: "Win a battle with a hero leading the march",
     first_chapter: "Finish the first story chapter",
