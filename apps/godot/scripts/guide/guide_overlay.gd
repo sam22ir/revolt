@@ -27,8 +27,8 @@ var _last_stage := ""
 func setup(session: Session, bottom_inset: float) -> void:
 	_session = session
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	_scene.set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_scene)
 	_build_card(bottom_inset)
 	_scene.loot_pressed.connect(_on_loot)
@@ -54,7 +54,9 @@ func _build_card(bottom_inset: float) -> void:
 	_card.offset_left = 12
 	_card.offset_right = -12
 	_card.offset_bottom = -bottom_inset - 8
-	_card.offset_top = _card.offset_bottom - 176
+	_card.offset_top = _card.offset_bottom
+	# The card grows upward from its bottom edge, so a long reason never runs under the bottom bar.
+	_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6)
 	_card.add_child(column)
@@ -63,10 +65,12 @@ func _build_card(bottom_inset: float) -> void:
 	_progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(_progress)
 	head.add_child(_skip)
-	_title.add_theme_font_size_override("font_size", 18)
+	_title.add_theme_font_size_override("font_size", HudTheme.font(UiKit.TITLE))
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_title)
 	_reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_reason.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY))
+	_progress.add_theme_font_size_override("font_size", HudTheme.font(UiKit.SMALL))
 	column.add_child(_reason)
 	_action.custom_minimum_size = Vector2(0, 44)
 	column.add_child(_action)

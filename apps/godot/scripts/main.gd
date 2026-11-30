@@ -759,8 +759,6 @@ func _build_hud() -> void:
 	_base.card_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_base.card_layer.offset_bottom = -NAV_HEIGHT
 	_hud_root.add_child(_base.card_layer)
-	_hud_root.add_child(_guide)
-	_guide.setup(_session, NAV_HEIGHT)
 	_base.panel.anchor_left = 0.0
 	_base.panel.anchor_right = 1.0
 	_base.panel.anchor_top = 0.5
@@ -965,6 +963,9 @@ func _build_hud() -> void:
 	# Above the reward popup too: it holds the keyboard while it is open.
 	_name_dialog.theme = theme
 	_hud_root.add_child(_name_dialog)
+	# Last, so the opening's buttons take taps over every page above (the overlay itself passes taps through).
+	_hud_root.add_child(_guide)
+	_guide.setup(_session, NAV_HEIGHT)
 	_name_dialog.submitted.connect(_on_name_submitted)
 	_settings.rename_pressed.connect(func() -> void:
 		_name_dialog.open(_session.account.get("handle", "") if _session.account.get("nameChosen") == true else ""))

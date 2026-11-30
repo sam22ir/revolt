@@ -8,9 +8,9 @@ signal loot_pressed(item: String)
 signal house_pressed
 signal raid_finished
 
-const HOUSE_AT := Vector2(0.5, 0.42)
-const LOOT_AT := {"trees": Vector2(0.24, 0.30), "stones": Vector2(0.76, 0.30), "dirt": Vector2(0.22, 0.56), "water_can": Vector2(0.78, 0.56)}
-const WALL_Y := 0.70
+const HOUSE_AT := Vector2(0.5, 0.21)
+const LOOT_AT := {"trees": Vector2(0.22, 0.27), "stones": Vector2(0.78, 0.27), "dirt": Vector2(0.22, 0.46), "water_can": Vector2(0.78, 0.46)}
+const WALL_Y := 0.60
 const WALL_FROM := 0.14
 const WALL_TO := 0.86
 const WALL_ROWS := 2
@@ -41,7 +41,6 @@ func _ready() -> void:
 	add_child(_home)
 	for item: String in GuideModel.LOOT:
 		var b := Button.new()
-		b.text = _loot_name(item)
 		b.pressed.connect(func() -> void: loot_pressed.emit(item))
 		add_child(b)
 		_loot[item] = b
@@ -60,6 +59,7 @@ func show_guide(guide: Dictionary) -> void:
 	_guide = guide
 	for item: String in GuideModel.LOOT:
 		var b: Button = _loot[item]
+		b.text = _loot_name(item)
 		b.visible = GuideModel.is_active(guide) and GuideModel.stage(guide) == "loot" and not GuideModel.loot_collected(guide, item)
 		b.disabled = not GuideModel.can_tap_loot(guide, item)
 	_house.text = Loc.t("building.hq.name")
