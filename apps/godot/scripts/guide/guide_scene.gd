@@ -11,20 +11,22 @@ signal raid_finished
 
 ## World points (the camp's painting px) where the opening's pieces stand.
 ## Free ground round the house, clear of the building labels (checked on the web build at 375x812).
-const LOOT_AT := {"trees": Vector2(206, 640), "stones": Vector2(400, 790), "dirt": Vector2(232, 748), "water_can": Vector2(535, 715)}
-const GLOW := Color(1.0, 0.86, 0.45, 0.5)
+## World points on the painted ground: the dusty plaza, the sand yard by the hero hall and the open ground by the academy road.
+## Converted from the 375x812 web build's grid (world x = css x * 2.048, world y = css y * 2.048 - 193.5).
+const LOOT_AT := {"trees": Vector2(246, 574), "stones": Vector2(379, 667), "dirt": Vector2(256, 732), "water_can": Vector2(307, 686)}
+const GLOW := Color(1.0, 0.86, 0.45, 0.28)
 ## The small house is drawn over the command post: its footprint sits this far from the building point, measured on the web build.
 const HOUSE_NUDGE := Vector2(70, 40)
 const CONFETTI := [Color("eac9a0"), Color("b5532d"), Color("74704f"), Color("e8dcc0"), Color("5f7a3a")]
 const CHEER_S := 0.28
 const FLAG := Color("b5532d")
 const LOOT_PICTURE := {"trees": "pile_wood", "stones": "pile_stone", "dirt": "pile_dirt", "water_can": "pile_water"}
-const WALL_START := Vector2(300, 760)
-const WALL_RUNS := 3
-const WALL_Y := 760.0
+const WALL_START := Vector2(307, 474)
+const WALL_RUNS := 2
+const WALL_Y := 474.0
 const DEFENDERS := 4
 const ENEMY_START := Vector2(240, 120)
-const SETTLER_FROM := Vector2(150, 820)
+const SETTLER_FROM := Vector2(150, 640)
 const SETTLERS := 3
 const FIRST_DEFENDER_X := 0.5
 const SEGMENT := 96.0
@@ -53,10 +55,10 @@ func _ready() -> void:
 	add_child(_house)
 	for item: String in GuideModel.LOOT:
 		# The pile is the picture; the button is the tap, with its name on a small dark chip under the pile.
+		# No label on the ground: the name shows in the card when the pile is pressed.
 		var b := Button.new()
-		b.add_theme_font_size_override("font_size", 22)
-		for style in ["normal", "hover", "pressed", "focus"]:
-			b.add_theme_stylebox_override(style, _chip())
+		for style in ["normal", "hover", "pressed", "focus", "disabled"]:
+			b.add_theme_stylebox_override(style, StyleBoxEmpty.new())
 		b.pressed.connect(func() -> void: loot_pressed.emit(item))
 		add_child(b)
 		_loot[item] = b
@@ -71,13 +73,14 @@ func _ensure_pictures() -> void:
 		return
 	_pictures = true
 	for item: String in LOOT_AT:
-		var glow := _disc(LOOT_AT[item], 70.0, GLOW)
+		var glow := _disc(LOOT_AT[item], 46.0, GLOW)
 		_world.layer.add_child(glow)
 		_glows[item] = glow
 		var tw := glow.create_tween().set_loops()
 		tw.tween_property(glow, "modulate:a", 0.35, 0.7).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(glow, "modulate:a", 1.0, 0.7).set_trans(Tween.TRANS_SINE)
 		var p := GuideArt.piece(LOOT_PICTURE[item], LOOT_AT[item])
+		_grade(p)
 		_world.layer.add_child(p)
 		_piles[item] = p
 	# The small house covers the command post until the player turns it: then it falls away and the command post shows.
@@ -93,12 +96,14 @@ func _ensure_pictures() -> void:
 		elif i == WALL_RUNS - 1:
 			name = "wall_corner"
 		var p := GuideArt.piece(name, at)
+		_grade(p)
 		_world.layer.add_child(p)
 		_wall.append(p)
 	var guard := GuideArt.life_sheet("guard")
 	for i in DEFENDERS:
 		var at := WALL_START + Vector2(SEGMENT * (FIRST_DEFENDER_X + 0.8 * i), -30.0)
 		var d := GuideArt.figure(guard, GuideArt.cell_of(GuideArt.WAY_AWAY, 0, GuideArt.LIFE_CELL), GuideArt.LIFE_FOOT, at)
+		_grade(d)
 		d.visible = false
 		_world.layer.add_child(d)
 		_defenders.append(d)
@@ -110,7 +115,7 @@ func show_guide(guide: Dictionary) -> void:
 	_ensure_pictures()
 	for item: String in GuideModel.LOOT:
 		var b: Button = _loot[item]
-		b.text = _loot_name(item)
+		b.text = ""
 		var left := GuideModel.is_active(guide) and GuideModel.stage(guide) == "loot" and not GuideModel.loot_collected(guide, item)
 		b.visible = left
 		b.disabled = not GuideModel.can_tap_loot(guide, item)
@@ -319,6 +324,15 @@ func _cheer(figure: Node2D) -> void:
 	tw.tween_property(figure, "position", base + Vector2(0, -7), CHEER_S).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(figure, "position", base, CHEER_S).set_trans(Tween.TRANS_SINE)
 
+## Puts a picture in the painting's light: a little warmer and duller, as the camp's own sprites are, and a contact shadow
+## under its foot, drawn as a child so it moves with the picture.
+func _grade(pic: Sprite2D) -> void:
+	pic.modulate = Color(0.97, 0.92, 0.82)
+	var shadow := _disc(Vector2.ZERO, 40.0 * GuideArt.px_per_world(), Color(0.12, 0.07, 0.04, 0.42))
+	shadow.scale = Vector2(1.0, 0.42)
+	shadow.z_index = -1
+	pic.add_child(shadow)
+
 ## A flat round picture: a disc of `radius` world px at `at`.
 func _disc(at: Vector2, radius: float, col: Color) -> Polygon2D:
 	var pts := PackedVector2Array()
@@ -331,18 +345,9 @@ func _disc(at: Vector2, radius: float, col: Color) -> Polygon2D:
 	d.position = at
 	return d
 
-## The tap chip: a small dark plate with a warm edge, so a pile's name reads on any ground.
-func _chip() -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0.11, 0.07, 0.05, 0.78)
-	box.border_color = Color(0.95, 0.75, 0.40, 0.9)
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(8)
-	box.content_margin_left = 8
-	box.content_margin_right = 8
-	box.content_margin_top = 2
-	box.content_margin_bottom = 2
-	return box
+## The name of a pile, for the card when it is pressed.
+func loot_name(item: String) -> String:
+	return _loot_name(item)
 
 func _loot_name(item: String) -> String:
 	match item:

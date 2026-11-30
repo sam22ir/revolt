@@ -158,6 +158,12 @@ func _send(intent: Dictionary, wait_s := 0.0) -> void:
 func _on_loot(item: String) -> void:
 	if GuideModel.can_tap_loot(_session.guide, item):
 		_send(GuideModel.loot_intent(item))
+	# The pile's name shows in the card for a moment, so the ground stays clean.
+	var reason := _reason.text
+	_reason.text = _scene.loot_name(item)
+	await get_tree().create_timer(1.6).timeout
+	if _reason.text == _scene.loot_name(item):
+		_reason.text = reason
 
 func _on_house() -> void:
 	if GuideModel.can_tap_house(_session.guide):
