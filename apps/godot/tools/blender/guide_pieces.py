@@ -5,15 +5,16 @@ ground. The defenders reuse the camp's guard sheet; the settlers reuse the farme
 
 import math
 
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 import camp_kit as ck
 
+WOOD = ck.WOOD
 DIRT, WATER_TIN, RUST = ck.rgb("7c5d3e"), ck.rgb("8c9088"), ck.rgb("7a4a2a")
 LOG, LOG_END = ck.rgb("8a6040"), ck.rgb("c9a06c")
 ASH_RED, ASH_COAT, ASH_TROUSERS = ck.rgb("6e2a22"), ck.rgb("3b2a24"), ck.rgb("5a4a40")
 # How much bigger a piece is drawn than modelled: the water can and the stones are small at phone size.
-GROW = {"pile_water": 1.8, "pile_stone": 1.35, "pile_dirt": 1.3, "pile_wood": 1.35}
+GROW = {"pile_water": 2.3, "pile_stone": 1.7, "pile_dirt": 1.7, "pile_wood": 1.75, "hq_house": 1.0}
 RUN = 96.0  # one wall run, along x, in painting px
 
 
@@ -70,9 +71,21 @@ def pile_water(k):
     k.rod((9, 0, 10), (21, 0, 22), 2.6, 1.4, WATER_TIN, ck.THIN, 8)
 
 
+def hq_house(k):
+    """The small house the opening starts with: a plastered gable house, its scaffold poles still standing above the eaves.
+    Built from its corner at the origin, then moved so its footprint's centre is the origin, as the other pieces are."""
+    k.frame = Matrix.Translation((-46, -35, 0))
+    k.gable_house(92.0, 70.0, 40.0, 26.0)
+    for x, y in ((-92, 0), (0, 0), (-92, 70), (0, 70)):
+        k.rod((x, y, 0), (x, y, 66), 1.8, 1.6, WOOD, None, 6)
+    for z in (30, 52):
+        k.box(-92, 0, -3, 0, z, z + 3, WOOD, None, 0.5)
+
+
 PIECES = {
     "wall_segment": wall_segment, "wall_corner": wall_corner, "wall_gate": wall_gate,
     "pile_wood": pile_wood, "pile_stone": pile_stone, "pile_dirt": pile_dirt, "pile_water": pile_water,
+    "hq_house": hq_house,
 }
 
 

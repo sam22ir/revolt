@@ -177,6 +177,7 @@ func _on_action() -> void:
 
 func _on_raid_finished() -> void:
 	_outro = true
+	_scene.play_victory()
 	_refresh()
 	await get_tree().create_timer(OUTRO_S).timeout
 	_raiding = false

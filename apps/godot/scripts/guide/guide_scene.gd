@@ -10,7 +10,14 @@ signal house_pressed
 signal raid_finished
 
 ## World points (the camp's painting px) where the opening's pieces stand.
-const LOOT_AT := {"trees": Vector2(225, 560), "stones": Vector2(410, 600), "dirt": Vector2(250, 700), "water_can": Vector2(520, 690)}
+## Free ground round the house, clear of the building labels (checked on the web build at 375x812).
+const LOOT_AT := {"trees": Vector2(206, 640), "stones": Vector2(400, 790), "dirt": Vector2(232, 748), "water_can": Vector2(535, 715)}
+const GLOW := Color(1.0, 0.86, 0.45, 0.5)
+## The small house is drawn over the command post: its footprint sits this far from the building point, measured on the web build.
+const HOUSE_NUDGE := Vector2(70, 40)
+const CONFETTI := [Color("eac9a0"), Color("b5532d"), Color("74704f"), Color("e8dcc0"), Color("5f7a3a")]
+const CHEER_S := 0.28
+const FLAG := Color("b5532d")
 const LOOT_PICTURE := {"trees": "pile_wood", "stones": "pile_stone", "dirt": "pile_dirt", "water_can": "pile_water"}
 const WALL_START := Vector2(300, 760)
 const WALL_RUNS := 3
@@ -35,6 +42,9 @@ var _wall: Array[Sprite2D] = []
 var _defenders: Array[Sprite2D] = []
 var _enemies: Array[Sprite2D] = []
 var _raid_running := false
+var _house_art: Sprite2D
+var _house_turned := false
+var _glows: Dictionary = {}
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -42,9 +52,11 @@ func _ready() -> void:
 	_house.pressed.connect(func() -> void: house_pressed.emit())
 	add_child(_house)
 	for item: String in GuideModel.LOOT:
-		# The pile is the picture; the button is the tap, flat, with its name under the pile.
+		# The pile is the picture; the button is the tap, with its name on a small dark chip under the pile.
 		var b := Button.new()
-		b.flat = true
+		b.add_theme_font_size_override("font_size", 22)
+		for style in ["normal", "hover", "pressed", "focus"]:
+			b.add_theme_stylebox_override(style, _chip())
 		b.pressed.connect(func() -> void: loot_pressed.emit(item))
 		add_child(b)
 		_loot[item] = b
@@ -59,9 +71,18 @@ func _ensure_pictures() -> void:
 		return
 	_pictures = true
 	for item: String in LOOT_AT:
+		var glow := _disc(LOOT_AT[item], 70.0, GLOW)
+		_world.layer.add_child(glow)
+		_glows[item] = glow
+		var tw := glow.create_tween().set_loops()
+		tw.tween_property(glow, "modulate:a", 0.35, 0.7).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(glow, "modulate:a", 1.0, 0.7).set_trans(Tween.TRANS_SINE)
 		var p := GuideArt.piece(LOOT_PICTURE[item], LOOT_AT[item])
 		_world.layer.add_child(p)
 		_piles[item] = p
+	# The small house covers the command post until the player turns it: then it falls away and the command post shows.
+	_house_art = GuideArt.piece("hq_house", _world.building_point("hq") + HOUSE_NUDGE)
+	_world.layer.add_child(_house_art)
 	var segments := WALL_RUNS
 	for i in segments:
 		var at := WALL_START + Vector2(SEGMENT * (i + 0.5), 0.0)
@@ -96,9 +117,11 @@ func show_guide(guide: Dictionary) -> void:
 		_hint(b, b.visible and not b.disabled)
 		if _piles.has(item):
 			(_piles[item] as Sprite2D).visible = left
+			(_glows[item] as Polygon2D).visible = left
 	_house.text = Loc.t("building.hq.name")
 	_house.visible = GuideModel.is_active(guide)
 	_house.disabled = not GuideModel.can_tap_house(guide)
+	_house_art.visible = GuideModel.is_active(guide) and not _house_turned and (GuideModel.stage(guide) == "loot" or GuideModel.stage(guide) == "hq")
 	var walled := GuideModel.passed(guide, "wall")
 	for p in _wall:
 		p.visible = walled
@@ -211,12 +234,115 @@ func _clear_enemies() -> void:
 		e.queue_free()
 	_enemies.clear()
 
-## The house grows into the command post: it swells, then settles, over `seconds`.
+## The small house falls in on itself in dust, and the command post shows with its flag raised. Over `seconds`.
 func turn_house(seconds: float) -> void:
+	_house_turned = true
+	if _house_art != null:
+		var tw := create_tween().set_parallel(true)
+		var base := _house_art.scale
+		tw.tween_property(_house_art, "scale", Vector2(base.x * 1.04, base.y * 0.05), seconds * 0.6).set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(_house_art, "modulate:a", 0.0, seconds * 0.6)
+		tw.chain().tween_callback(_house_art.hide)
+	var at: Vector2 = (_world.building_point("hq") + HOUSE_NUDGE) if _world != null else Vector2.ZERO
+	_dust(at, seconds)
+	_raise_flag(at, seconds)
 	_house.pivot_offset = _house.size * 0.5
-	var tw := create_tween()
-	tw.tween_property(_house, "scale", Vector2(1.25, 1.25), seconds * 0.5).set_trans(Tween.TRANS_BACK)
-	tw.tween_property(_house, "scale", Vector2.ONE, seconds * 0.5)
+	var pulse := create_tween()
+	pulse.tween_property(_house, "scale", Vector2(1.25, 1.25), seconds * 0.5).set_trans(Tween.TRANS_BACK)
+	pulse.tween_property(_house, "scale", Vector2.ONE, seconds * 0.5)
+
+## Dust puffs at the foot of the house: pale discs that spread and fade.
+func _dust(at: Vector2, seconds: float) -> void:
+	if _world == null or _world.layer == null:
+		return
+	for i in 5:
+		var puff := _disc(at + Vector2(-60 + 30 * i, 8 + (i % 2) * 6), 26.0, Color(0.85, 0.78, 0.62, 0.7))
+		_world.layer.add_child(puff)
+		var tw := puff.create_tween().set_parallel(true)
+		tw.tween_property(puff, "scale", Vector2(2.2, 1.6), seconds)
+		tw.tween_property(puff, "modulate:a", 0.0, seconds)
+		tw.chain().tween_callback(puff.queue_free)
+
+## A pole and a flag on the command post's roof, the flag hauled up the pole.
+func _raise_flag(at: Vector2, seconds: float) -> void:
+	if _world == null or _world.layer == null:
+		return
+	var top := at + Vector2(0, -150)
+	var pole := Polygon2D.new()
+	pole.polygon = PackedVector2Array([Vector2(-2, 0), Vector2(2, 0), Vector2(2, -70), Vector2(-2, -70)])
+	pole.color = Color("3d2e26")
+	pole.position = top
+	_world.layer.add_child(pole)
+	var flag := Polygon2D.new()
+	flag.polygon = PackedVector2Array([Vector2(0, 0), Vector2(46, 8), Vector2(0, 18)])
+	flag.color = FLAG
+	flag.position = top + Vector2(2, -70)
+	flag.scale = Vector2(1, 0)
+	_world.layer.add_child(flag)
+	var tw := flag.create_tween()
+	tw.tween_interval(seconds * 0.4)
+	tw.tween_property(flag, "scale", Vector2.ONE, seconds * 0.6).set_trans(Tween.TRANS_BACK)
+
+## The victory: the survivors fall back, the settlers and defenders cheer, and confetti falls over the command post.
+func play_victory() -> void:
+	if _world == null or _world.layer == null:
+		return
+	for e in _enemies:
+		if e.visible:
+			var tw := e.create_tween().set_parallel(true)
+			tw.tween_property(e, "position", e.position + Vector2(170, -110), 1.4)
+			tw.tween_property(e, "modulate:a", 0.0, 1.4)
+	for d in _defenders:
+		_cheer(d)
+	var at: Vector2 = _world.building_point("hq")
+	for i in SETTLERS:
+		var s := GuideArt.figure(GuideArt.life_sheet("worker"), GuideArt.cell_of(GuideArt.WAY_TOWARDS, 0, GuideArt.LIFE_CELL),
+				GuideArt.LIFE_FOOT, at + Vector2(-70 + 70 * i, 70))
+		_world.layer.add_child(s)
+		_cheer(s)
+	for i in 30:
+		var bit := Polygon2D.new()
+		bit.polygon = PackedVector2Array([Vector2(-4, -3), Vector2(4, -3), Vector2(4, 3), Vector2(-4, 3)])
+		bit.color = CONFETTI[i % CONFETTI.size()]
+		bit.position = at + Vector2(randf_range(-90, 90), -40)
+		_world.layer.add_child(bit)
+		var ct := bit.create_tween().set_parallel(true)
+		ct.tween_property(bit, "position", bit.position + Vector2(randf_range(-80, 80), randf_range(150, 230)), 2.2).set_trans(Tween.TRANS_QUAD)
+		ct.tween_property(bit, "rotation", randf_range(-6.0, 6.0), 2.2)
+		ct.tween_property(bit, "modulate:a", 0.0, 2.2).set_delay(1.2)
+		ct.chain().tween_callback(bit.queue_free)
+
+## A figure that bounces on the spot, as if cheering.
+func _cheer(figure: Node2D) -> void:
+	var base := figure.position
+	var tw := figure.create_tween().set_loops()
+	tw.tween_property(figure, "position", base + Vector2(0, -7), CHEER_S).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(figure, "position", base, CHEER_S).set_trans(Tween.TRANS_SINE)
+
+## A flat round picture: a disc of `radius` world px at `at`.
+func _disc(at: Vector2, radius: float, col: Color) -> Polygon2D:
+	var pts := PackedVector2Array()
+	for i in 24:
+		var a := TAU * float(i) / 24.0
+		pts.append(Vector2(cos(a), sin(a)) * radius)
+	var d := Polygon2D.new()
+	d.polygon = pts
+	d.color = col
+	d.position = at
+	return d
+
+## The tap chip: a small dark plate with a warm edge, so a pile's name reads on any ground.
+func _chip() -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.11, 0.07, 0.05, 0.78)
+	box.border_color = Color(0.95, 0.75, 0.40, 0.9)
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(8)
+	box.content_margin_left = 8
+	box.content_margin_right = 8
+	box.content_margin_top = 2
+	box.content_margin_bottom = 2
+	return box
 
 func _loot_name(item: String) -> String:
 	match item:
@@ -252,4 +378,4 @@ func _place() -> void:
 	for item: String in GuideModel.LOOT:
 		var b: Button = _loot[item]
 		b.size = Vector2(120, 56)
-		b.position = _screen_of(LOOT_AT[item]) - Vector2(b.size.x * 0.5, b.size.y * 0.25)
+		b.position = _screen_of(LOOT_AT[item]) - Vector2(b.size.x * 0.5, b.size.y * 0.5)
