@@ -49,6 +49,8 @@ var _drawn_era := ""
 var _loading_layer := CanvasLayer.new()
 var _loaded := false
 var _base := BaseScreen.new()
+## The guided opening (first ~5 minutes) over the base; hidden once the player finishes or skips it.
+var _guide := GuideOverlay.new()
 var _reports_screen := ReportsScreen.new()
 var _alliance_screen := AllianceScreen.new()
 var _heroes_screen := HeroesScreen.new()
@@ -619,6 +621,7 @@ func _show_screen(requested: String) -> void:
 	_world.visible = on_map
 	_world.process_mode = Node.PROCESS_MODE_INHERIT if on_map else Node.PROCESS_MODE_DISABLED
 	_base.set_active(screen == "base")
+	_guide.set_page_active(screen == "base")
 	_reports_screen.visible = screen == "reports"
 	_alliance_screen.visible = screen == "alliance"
 	_heroes_screen.visible = screen == "heroes"
@@ -756,6 +759,8 @@ func _build_hud() -> void:
 	_base.card_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_base.card_layer.offset_bottom = -NAV_HEIGHT
 	_hud_root.add_child(_base.card_layer)
+	_hud_root.add_child(_guide)
+	_guide.setup(_session, NAV_HEIGHT)
 	_base.panel.anchor_left = 0.0
 	_base.panel.anchor_right = 1.0
 	_base.panel.anchor_top = 0.5
