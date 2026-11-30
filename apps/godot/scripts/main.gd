@@ -970,6 +970,7 @@ func _build_hud() -> void:
 	# Last, so the opening's buttons take taps over every page above (the overlay itself passes taps through).
 	_hud_root.add_child(_guide)
 	_guide.setup(_session, NAV_HEIGHT)
+	_guide.attach_world(_base.view)
 	_name_dialog.submitted.connect(_on_name_submitted)
 	_settings.rename_pressed.connect(func() -> void:
 		_name_dialog.open(_session.account.get("handle", "") if _session.account.get("nameChosen") == true else ""))

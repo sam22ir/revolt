@@ -45,6 +45,10 @@ func setup(session: Session, bottom_inset: float) -> void:
 	session.state_changed.connect(_refresh)
 	_refresh()
 
+## The base view the pictures stand in (its layer pans and zooms with them).
+func attach_world(view: BaseView) -> void:
+	_scene.attach_world(view)
+
 ## The base is the page on screen: the opening's pictures and card show only there.
 func set_page_active(active: bool) -> void:
 	_page_active = active

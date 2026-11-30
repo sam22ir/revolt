@@ -7,6 +7,11 @@ func before_each() -> void:
 	_scene = GuideScene.new()
 	_scene.size = Vector2(375, 700)
 	add_child_autofree(_scene)
+	# The pictures stand in the base's layer, so the scene needs a base view with one.
+	var view: BaseView = autofree(BaseView.new())
+	view.layer = CanvasLayer.new()
+	add_child_autofree(view.layer)
+	_scene.attach_world(view)
 
 func after_each() -> void:
 	TranslationServer.set_locale("en")
@@ -43,9 +48,9 @@ func test_the_house_is_tappable_only_on_its_step() -> void:
 
 func test_the_wall_appears_once_its_step_is_passed() -> void:
 	_scene.show_guide({"stage": "wall", "loot": []})
-	assert_false(_scene._bags[0].visible)
+	assert_false(_scene._wall[0].visible)
 	_scene.show_guide({"stage": "garrison", "loot": []})
-	assert_true(_scene._bags[0].visible)
+	assert_true(_scene._wall[0].visible)
 
 func test_the_raid_signals_when_the_wall_holds() -> void:
 	watch_signals(_scene)

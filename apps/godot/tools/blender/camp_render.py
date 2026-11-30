@@ -3,7 +3,7 @@
   blender -b -P tools/blender/camp_render.py -- preview <out.png> <x,y,w,h> [scale] [id:look,...]   a look at part of the camp
   blender -b -P tools/blender/camp_render.py -- ground                                             art/camp/ground/<col>_<row>.webp
   blender -b -P tools/blender/camp_render.py -- looks [id:look ...]                                art/camp/buildings/, cards/, data/camp-art.json
-  ... -- figures [kind ...] | stills [name ...] | pieces [name ...] | nature [atlas ...]   art/camp/life/, art/camp/still/, art/map/, art/terrain/
+  ... -- figures [kind ...] | stills [name ...] | pieces [name ...] | nature [atlas ...] | guide [name ...]   art/camp/life/, art/camp/still/, art/map/, art/terrain/
 
 The camera is fixed: 30 degrees up, 45 round, 1 unit = 1 painting px, and the world's origin shows at the painting's centre.
 """
@@ -557,10 +557,49 @@ def make_fence(args):
         print("FENCE", name, flush=True)
 
 
+def make_guide(args):
+    """The guided opening's pictures: the sandbag wall, the loot piles and the raiders. art/guide/<name>.webp; the
+    centre (the ground origin, in the picture's px) and size of each piece go to data/guide-art.json. Pieces are at FINE/SHRINK px
+    per painting px (OUT), and so is the raider sheet, laid out like art/camp/life/ (CELL cells, a row per step, a column per way)."""
+    import camp_figures as cf
+    import guide_pieces as gp
+    s, mat = setup(), material()
+    names = args or list(gp.PIECES) + ["raider"]
+    out = os.path.join(os.getcwd(), "art", "guide")
+    path = os.path.join(os.getcwd(), "data", "guide-art.json")
+    data = json.load(open(path)) if os.path.exists(path) else {}
+    data["px_per_painting_px"] = OUT
+    for name in names:
+        if name == "raider":
+            cf.CLOTHES["raider"] = gp.raider_clothes()
+            obj = add("raider", cf.build("raider"), mat)
+            img, _ = shoot(s, (0, 0, cf.CELL[0] * cf.WAYS, cf.CELL[1] * cf.STEPS), FINE, 0.62)
+            bpy.data.objects.remove(obj)
+            webp(os.path.join(out, "raider.webp"), camp_ink.shrink(img, SHRINK), 92)
+            data["raider"] = {"cell": [int(cf.CELL[0] * OUT), int(cf.CELL[1] * OUT)], "foot": [int(cf.FOOT[0] * OUT), int(cf.FOOT[1] * OUT)],
+                              "steps": cf.STEPS, "ways": cf.WAYS}
+            print("GUIDE raider", flush=True)
+            continue
+        kit = ck.Kit(sum(map(ord, name)), ck.BODY)
+        gp.PIECES[name](kit)
+        kit.frame = None
+        # A few pieces are drawn larger than their model, so they read at phone size.
+        kit.verts = [v * gp.GROW.get(name, 1.0) for v in kit.verts]
+        rect = bounds(kit, 10)
+        img = sprite(s, mat, kit, rect, FINE, SHRINK)
+        full = np.argwhere(img[..., 3] > 0.01)
+        (y0, x0), (y1, x1) = full.min(0), full.max(0) + 1
+        centre = [(ck.CENTRE[0] - rect[0]) * OUT - int(x0), (ck.CENTRE[1] - rect[1]) * OUT - int(y0)]
+        webp(os.path.join(out, name + ".webp"), img[y0:y1, x0:x1], 92)
+        data[name] = {"centre": centre, "size": [int(x1 - x0), int(y1 - y0)]}
+        print("GUIDE", name, flush=True)
+    json.dump(data, open(path, "w"), indent=1, sort_keys=True)
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
     t = time.time()
-    {"preview": preview, "ground": make_ground, "looks": make_looks, "figures": make_figures, "stills": make_stills, "pieces": make_pieces, "nature": make_nature, "ground_art": make_ground_art, "fence": make_fence}[args[0]](args[1:])
+    {"preview": preview, "ground": make_ground, "looks": make_looks, "figures": make_figures, "stills": make_stills, "pieces": make_pieces, "nature": make_nature, "ground_art": make_ground_art, "fence": make_fence, "guide": make_guide}[args[0]](args[1:])
     print("DONE %.0fs" % (time.time() - t))
 
 
