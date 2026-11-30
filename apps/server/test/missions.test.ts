@@ -108,6 +108,8 @@ describe("daily missions", () => {
 describe("beginner quests", () => {
   test("the chain starts at the first quest and is claimed in order", async () => {
     const f = await fighter(server);
+    // The quest chain starts after the guided opening, which this test skips.
+    await post(server, f.token, "/v1/intent", { type: "guide_skip" });
     expect((await get(server, f.token, "/v1/missions")).quest).toMatchObject({ id: QUEST_IDS[0], goal: QUESTS.first_farm.goal, step: 1, steps: questChain().length, done: false });
     expect(await post(server, f.token, "/v1/quests/claim", { quest: "first_farm" })).toMatchObject({ ok: false, reason: "not_done" });
     await editBase(server, f.id, (s) => {
@@ -123,6 +125,7 @@ describe("beginner quests", () => {
 
   test("the alliance quest reads membership", async () => {
     const p = await allianceMember(server);
+    await post(server, p.token, "/v1/intent", { type: "guide_skip" });
     for (const id of QUEST_IDS.slice(0, QUEST_IDS.indexOf("first_alliance"))) {
       await server.env.DB.prepare("INSERT INTO claims (account_id, key, granted, at) VALUES (?, ?, 1, ?)").bind(p.id, `quest:${id}`, server.now).run();
     }

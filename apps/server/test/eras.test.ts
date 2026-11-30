@@ -110,6 +110,8 @@ test("a base that has not reached the jump has no era record", async () => {
 test("modern missions and chapters stay hidden until the jump, then follow the beginner chain", async () => {
   server.now = T0;
   const g = await newGuest(server);
+  // The beginner quests start after the guided opening, which this test skips.
+  await server.request("POST", "/v1/intent", { token: g.token, body: { type: "guide_skip" } });
   const missions = async () => body(await server.request("GET", "/v1/missions", { token: g.token }));
   // First era: the beginner chain only (10 steps) and no modern chapter can be claimed.
   expect((await missions()).quest).toMatchObject({ id: "first_farm", steps: 10 });
