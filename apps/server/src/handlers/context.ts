@@ -1,3 +1,4 @@
+import type { GuideState } from "@revolt/rules";
 import { advance, applyEraJump, settleRaids, upcomingRaid, type RaidPlan, backgroundOfServer, eraTimeline, foldBaseToEra, TROOP_IDS, nextNameChangeAt, type BackgroundId, type BaseState, type World } from "@revolt/rules";
 import { bearerToken } from "../auth/tokens.ts";
 import type { Account } from "../db/accounts.ts";
@@ -60,7 +61,7 @@ export const authenticateToken = async (ctx: Ctx, token: string | null): Promise
 };
 
 /** The account's base brought up to `now`. Reads never write: `advance` is pure. */
-export const currentBase = async (ctx: Ctx, account: Account): Promise<{ state: BaseState; version: number; world: World; raid: RaidPlan | null }> => {
+export const currentBase = async (ctx: Ctx, account: Account): Promise<{ state: BaseState; version: number; world: World; raid: RaidPlan | null; guide: GuideState }> => {
   const stored = await loadBase(ctx.env.DB, account.id);
   if (stored === null) throw new HttpError("not_found");
   const world = await loadWorld(ctx.env.DB, account.server);
@@ -98,5 +99,5 @@ export const currentBase = async (ctx: Ctx, account: Account): Promise<{ state: 
       version += 1;
     }
   }
-  return { state, version, world, raid };
+  return { state, version, world, raid, guide: stored.guide };
 };
