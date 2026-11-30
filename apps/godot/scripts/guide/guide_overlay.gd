@@ -1,5 +1,8 @@
 class_name GuideOverlay
 extends Control
+
+## The opening is over (finished or skipped): the name prompt and the other start-up cards wait for this.
+signal finished
 ## The guided opening over the base: the pictures (GuideScene) and the instruction card with Skip. It forwards taps to the
 ## Session as intents and plays a picture when the server confirms the step. Shown only while the opening runs and the base
 ## is the page on screen. The server decides every grant; the card's text is the step's locale key.
@@ -22,6 +25,8 @@ var _busy := false
 var _raiding := false
 var _outro := false
 var _last_stage := ""
+var _was_active := false
+var _dots: Array[Panel] = []
 
 ## Connects to the session and builds the card above `bottom_inset` (the bottom bar's height).
 func setup(session: Session, bottom_inset: float) -> void:
@@ -65,6 +70,15 @@ func _build_card(bottom_inset: float) -> void:
 	_progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(_progress)
 	head.add_child(_skip)
+	# One dot per step: the done ones and the current one are lit.
+	var dots := HBoxContainer.new()
+	dots.add_theme_constant_override("separation", 5)
+	column.add_child(dots)
+	for i in GuideModel.total():
+		var dot := Panel.new()
+		dot.custom_minimum_size = Vector2(14, 6)
+		dots.add_child(dot)
+		_dots.append(dot)
 	_title.add_theme_font_size_override("font_size", HudTheme.font(UiKit.TITLE))
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_title)
@@ -82,9 +96,21 @@ func _refresh() -> void:
 	if _last_stage == "housing" and GuideModel.passed(guide, "housing"):
 		_scene.play_housing()
 	_last_stage = stage
-	visible = _page_active and GuideModel.is_active(guide)
+	var active := GuideModel.is_active(guide)
+	if _was_active and not active:
+		visible = false
+		_was_active = false
+		finished.emit()
+		return
+	_was_active = active
+	visible = _page_active and active
 	if not visible:
 		return
+	_show_dots(guide)
+	# A new step fades its card in, so the change of step reads at a glance.
+	if stage != _last_stage:
+		_card.modulate = Color(1, 1, 1, 0)
+		create_tween().tween_property(_card, "modulate", Color.WHITE, 0.3)
 	_scene.show_guide(guide)
 	_progress.text = Loc.t("guide.progress", GuideModel.progress_vars(guide))
 	_skip.disabled = _busy
@@ -100,6 +126,14 @@ func _refresh() -> void:
 	if action != "":
 		_action.text = Loc.t(action)
 		_action.disabled = _busy or _raiding or (stage == "raid" and not GuideRaidModel.victory(_infantry()))
+
+func _show_dots(guide: Dictionary) -> void:
+	var lit := GuideModel.step_number(guide) - 1
+	for i in _dots.size():
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(0.85, 0.62, 0.28) if i <= lit else Color(0.35, 0.27, 0.2)
+		box.set_corner_radius_all(3)
+		_dots[i].add_theme_stylebox_override("panel", box)
 
 func _infantry() -> int:
 	var troops: Variant = _session.state.get("troops")
@@ -123,6 +157,7 @@ func _on_loot(item: String) -> void:
 
 func _on_house() -> void:
 	if GuideModel.can_tap_house(_session.guide):
+		_scene.turn_house(HQ_TURN_S)
 		_send(GuideModel.next_intent(_session.guide), HQ_TURN_S)
 
 func _on_action() -> void:

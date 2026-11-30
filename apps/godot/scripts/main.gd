@@ -157,6 +157,10 @@ func _ready() -> void:
 	_start()
 
 func _prompt_name_if_needed() -> void:
+	# The opening's card is on the base: the name prompt waits for it to finish (or be skipped).
+	if GuideModel.is_active(_session.guide):
+		_guide.finished.connect(_prompt_name_if_needed, CONNECT_ONE_SHOT)
+		return
 	if PlayerNameModel.should_prompt(_session.account):
 		_name_dialog.open("")
 

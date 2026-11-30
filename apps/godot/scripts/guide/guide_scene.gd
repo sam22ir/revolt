@@ -75,6 +75,7 @@ func show_guide(guide: Dictionary) -> void:
 		b.text = _loot_name(item)
 		b.visible = GuideModel.is_active(guide) and GuideModel.stage(guide) == "loot" and not GuideModel.loot_collected(guide, item)
 		b.disabled = not GuideModel.can_tap_loot(guide, item)
+		_hint(b, b.visible and not b.disabled)
 	_house.text = Loc.t("building.hq.name")
 	_house.visible = GuideModel.is_active(guide)
 	_house.disabled = not GuideModel.can_tap_house(guide)
@@ -84,6 +85,22 @@ func show_guide(guide: Dictionary) -> void:
 	for d in _defenders:
 		d.visible = GuideModel.passed(guide, "wall")
 	_place()
+
+## A tap hint: a tappable pile gently pulses, so the player sees what to touch. Stops when the pile is no longer tappable.
+func _hint(b: Button, on: bool) -> void:
+	if not on:
+		if b.has_meta("hint"):
+			(b.get_meta("hint") as Tween).kill()
+			b.remove_meta("hint")
+		b.scale = Vector2.ONE
+		return
+	if b.has_meta("hint"):
+		return
+	b.pivot_offset = b.size * 0.5
+	var tw := create_tween().set_loops()
+	tw.tween_property(b, "scale", Vector2(1.08, 1.08), 0.6).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(b, "scale", Vector2.ONE, 0.6).set_trans(Tween.TRANS_SINE)
+	b.set_meta("hint", tw)
 
 ## Settlers walk from the edge into the new homes, then go in and are gone. Plays once, when the housing is built.
 func play_housing() -> void:
@@ -139,6 +156,15 @@ func _beat(beat: Dictionary) -> void:
 			create_tween().tween_property(e, "position", stop, GuideRaidModel.STEP_S)
 		"enemy_falls":
 			var f := _enemies[index]
+			# A hit: a spark at the enemy that fades out at once.
+			var spark := ColorRect.new()
+			spark.color = FLASH
+			spark.size = Vector2(34, 34)
+			spark.position = f.position + Vector2(12, 20)
+			add_child(spark)
+			var sp := create_tween()
+			sp.tween_property(spark, "modulate:a", 0.0, 0.4)
+			sp.tween_callback(spark.queue_free)
 			var tw := create_tween()
 			tw.tween_property(f, "modulate", Color(1, 1, 1, 0), 0.35)
 			tw.tween_callback(f.hide)
@@ -168,6 +194,13 @@ func _clear_enemies() -> void:
 	for e in _enemies:
 		e.queue_free()
 	_enemies.clear()
+
+## The house grows into the command post: it swells, then settles, over `seconds`.
+func turn_house(seconds: float) -> void:
+	_house.pivot_offset = _house.size * 0.5
+	var tw := create_tween()
+	tw.tween_property(_house, "scale", Vector2(1.25, 1.25), seconds * 0.5).set_trans(Tween.TRANS_BACK)
+	tw.tween_property(_house, "scale", Vector2.ONE, seconds * 0.5)
 
 func _loot_name(item: String) -> String:
 	match item:
