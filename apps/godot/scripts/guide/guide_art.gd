@@ -37,6 +37,21 @@ static func piece(name: String, world: Vector2) -> Sprite2D:
 	s.position = world
 	return s
 
+## A camp still (sacks, crates, a chest), painted by the same pipeline as the camp: its foot (the ground under it) is STILL_FOOT
+## of the way down the picture, as CampLife places it, so it stands on the world point.
+const STILL_DIR := "res://art/camp/still/"
+const STILL_FOOT := 0.8
+
+static func still(name: String, world: Vector2) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = load(STILL_DIR + name + ".webp")
+	s.centered = true
+	var size := s.texture.get_size()
+	s.offset = Vector2(0, size.y * (0.5 - STILL_FOOT))
+	s.scale = Vector2.ONE / px_per_world()
+	s.position = world
+	return s
+
 ## A figure from a sheet: `cell` is the frame's rect in the sheet, its feet stand on the world point.
 static func figure(sheet: Texture2D, cell_rect: Rect2, foot: Vector2, world: Vector2) -> Sprite2D:
 	var frame := AtlasTexture.new()

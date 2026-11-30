@@ -586,7 +586,7 @@ def make_guide(args):
         # A few pieces are drawn larger than their model, so they read at phone size.
         kit.verts = [v * gp.GROW.get(name, 1.0) for v in kit.verts]
         rect = bounds(kit, 10)
-        img = sprite(s, mat, kit, rect, FINE, SHRINK)
+        img = sprite(s, mat, kit, rect, FINE, SHRINK, 0.5)
         full = np.argwhere(img[..., 3] > 0.01)
         (y0, x0), (y1, x1) = full.min(0), full.max(0) + 1
         centre = [(ck.CENTRE[0] - rect[0]) * OUT - int(x0), (ck.CENTRE[1] - rect[1]) * OUT - int(y0)]

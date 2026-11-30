@@ -9,9 +9,13 @@ from mathutils import Matrix, Vector
 
 import camp_kit as ck
 
-WOOD = ck.WOOD
-DIRT, WATER_TIN, RUST = ck.rgb("7c5d3e"), ck.rgb("8c9088"), ck.rgb("7a4a2a")
-LOG, LOG_END = ck.rgb("8a6040"), ck.rgb("c9a06c")
+# The palette, sampled from the painted base art (sand cba172, rock b2895c, dry wood 725138) and pulled a little toward grey,
+# so the pieces sit in the painting's colours. The sandbags take the sand; the shadows are the camp's own, lifted.
+ck.SACK = ck.rgb("c9ad85")
+STONE_G = ck.rgb("a8926f")
+WOOD = ck.rgb("7a5a40")
+DIRT, WATER_TIN, RUST = ck.rgb("8a7055"), ck.rgb("8a8a82"), ck.rgb("7a5232")
+LOG, LOG_END = ck.rgb("8a6a4a"), ck.rgb("bfa27a")
 ASH_RED, ASH_COAT, ASH_TROUSERS = ck.rgb("6e2a22"), ck.rgb("3b2a24"), ck.rgb("5a4a40")
 # How much bigger a piece is drawn than modelled: the water can and the stones are small at phone size.
 GROW = {"pile_water": 2.3, "pile_stone": 1.7, "pile_dirt": 1.7, "pile_wood": 1.75, "hq_house": 1.0}
@@ -52,13 +56,13 @@ def pile_stone(k):
     """Rough stones heaped in a cluster."""
     for at, size, turn in (((-14, -6, 0), (30, 24, 16), 15), ((12, 4, 0), (26, 22, 14), -20),
                            ((-2, 10, 12), (22, 18, 12), 40), ((2, -12, 0), (18, 16, 10), 5)):
-        k.stone(Vector(at), size, turn, ck.STONE, jitter=0.14, round_=0.4, tex=0.8)
+        k.stone(Vector(at), size, turn, STONE_G, jitter=0.14, round_=0.4, tex=0.8)
 
 
 def pile_dirt(k):
     """A mound of loose earth with a spade's worth of stones on top."""
     k.lathe((0, 0, 0), [(36, 0, DIRT), (31, 7, DIRT), (23, 15, DIRT), (13, 22, DIRT), (4, 26, DIRT), (0, 27, DIRT)], DIRT, None, 14, 0.9)
-    k.stone(Vector((-8, 4, 20)), (12, 10, 8), 20, ck.STONE, jitter=0.1, round_=0.5, tex=0.8)
+    k.stone(Vector((-8, 4, 20)), (12, 10, 8), 20, STONE_G, jitter=0.1, round_=0.5, tex=0.8)
 
 
 def pile_water(k):

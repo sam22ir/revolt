@@ -19,7 +19,9 @@ const HOUSE_NUDGE := Vector2(70, 40)
 const CONFETTI := [Color("eac9a0"), Color("b5532d"), Color("74704f"), Color("e8dcc0"), Color("5f7a3a")]
 const CHEER_S := 0.28
 const FLAG := Color("b5532d")
-const LOOT_PICTURE := {"trees": "pile_wood", "stones": "pile_stone", "dirt": "pile_dirt", "water_can": "pile_water"}
+## The camp's own painted stills stand for the piles: the same pipeline and scale as the camp's stock.
+const LOOT_SCALE := 1.8
+const LOOT_STILL := {"trees": "crates_big", "stones": "sacks_big", "dirt": "sacks_small", "water_can": "chest_small"}
 const WALL_START := Vector2(307, 474)
 const WALL_RUNS := 2
 const WALL_Y := 474.0
@@ -83,7 +85,9 @@ func _ensure_pictures() -> void:
 		var tw := arrow.create_tween().set_loops()
 		tw.tween_property(arrow, "position:y", LOOT_AT[item].y - 58, 0.45).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(arrow, "position:y", LOOT_AT[item].y - 66, 0.45).set_trans(Tween.TRANS_SINE)
-		var p := GuideArt.piece(LOOT_PICTURE[item], LOOT_AT[item])
+		var p := GuideArt.still(LOOT_STILL[item], LOOT_AT[item])
+		# Drawn larger than the camp's stock so the pile reads at phone size.
+		p.scale *= LOOT_SCALE
 		_grade(p)
 		_world.layer.add_child(p)
 		_piles[item] = p
