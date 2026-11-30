@@ -2224,6 +2224,18 @@ msgstr "Defend the wall"
 msgid "guide.step.raid.reason"
 msgstr "The Ash Legion, a militia of The Iron Crown, is coming to the wall. Hold it with your infantry."
 
+msgid "guide.action.build"
+msgstr "Build"
+
+msgid "guide.action.train"
+msgstr "Train"
+
+msgid "guide.action.defend"
+msgstr "Fight the raid"
+
+msgid "guide.raid.title"
+msgstr "Ash Legion raid"
+
 msgid "guide.raid.from"
 msgstr "Militia of The Iron Crown"
 

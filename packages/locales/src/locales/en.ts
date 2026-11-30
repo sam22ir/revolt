@@ -705,7 +705,9 @@ export const en = {
       garrison: { title: "Raise soldiers", reason: "Train infantry at the barracks to defend the wall." },
       raid: { title: "Defend the wall", reason: "The Ash Legion, a militia of The Iron Crown, is coming to the wall. Hold it with your infantry." },
     },
+    action: { build: "Build", train: "Train", defend: "Fight the raid" },
     raid: {
+      title: "Ash Legion raid",
       from: "Militia of The Iron Crown",
       won: "Enemies defeated, we are safe now.",
       settler: "Thank you, commander. The camp is safe now.",

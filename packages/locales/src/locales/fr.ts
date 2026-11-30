@@ -710,7 +710,9 @@ export const fr: LocaleShape = {
       garrison: { title: "Levez des soldats", reason: "Formez de l'infanterie à la caserne pour défendre le mur." },
       raid: { title: "Défendez le mur", reason: "La Légion de cendre, une milice de la Couronne de fer, arrive au mur. Tenez-le avec votre infanterie." },
     },
+    action: { build: "Construire", train: "Former", defend: "Combattre le raid" },
     raid: {
+      title: "Raid de la Légion de cendre",
       from: "Milice de la Couronne de fer",
       won: "Ennemis vaincus, nous sommes en sécurité maintenant.",
       settler: "Merci, commandant. Le camp est en sécurité maintenant.",

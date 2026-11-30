@@ -2224,6 +2224,18 @@ msgstr "دافع عن السور"
 msgid "guide.step.raid.reason"
 msgstr "جيش الرماد، ميليشيا تابعة للتاج الحديدي، يتجه نحو السور. احمه بمشاتك."
 
+msgid "guide.action.build"
+msgstr "ابنِ"
+
+msgid "guide.action.train"
+msgstr "درّب"
+
+msgid "guide.action.defend"
+msgstr "قاتل الغزاة"
+
+msgid "guide.raid.title"
+msgstr "غارة جيش الرماد"
+
 msgid "guide.raid.from"
 msgstr "ميليشيا التاج الحديدي"
 

@@ -2224,6 +2224,18 @@ msgstr "Défendez le mur"
 msgid "guide.step.raid.reason"
 msgstr "La Légion de cendre, une milice de la Couronne de fer, arrive au mur. Tenez-le avec votre infanterie."
 
+msgid "guide.action.build"
+msgstr "Construire"
+
+msgid "guide.action.train"
+msgstr "Former"
+
+msgid "guide.action.defend"
+msgstr "Combattre le raid"
+
+msgid "guide.raid.title"
+msgstr "Raid de la Légion de cendre"
+
 msgid "guide.raid.from"
 msgstr "Milice de la Couronne de fer"
 
