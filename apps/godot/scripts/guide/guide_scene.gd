@@ -18,19 +18,19 @@ const LOOT_AT := {"trees": Vector2(246, 574), "stones": Vector2(379, 667), "dirt
 const HOUSE_NUDGE := Vector2(70, 40)
 const CONFETTI := [Color("eac9a0"), Color("b5532d"), Color("74704f"), Color("e8dcc0"), Color("5f7a3a")]
 const CHEER_S := 0.28
+const RAIDER_TINT := Color(1.0, 0.55, 0.5)
 const FLAG := Color("b5532d")
 ## The camp's own painted stills stand for the piles: the same pipeline and scale as the camp's stock.
 const LOOT_SCALE := 1.8
 const LOOT_STILL := {"trees": "crates_big", "stones": "sacks_big", "dirt": "sacks_small", "water_can": "chest_small"}
-const WALL_START := Vector2(307, 474)
-const WALL_RUNS := 2
-const WALL_Y := 474.0
+## The wall is the painted low sandbag row already on the ground by the barracks (CSS about 152-178 x 391-403, measured on the
+## web build): the defenders stand behind it and the raiders come up in front of it.
+const WALL_CENTRE := Vector2(338, 619)
+const WALL_Y := 619.0
 const DEFENDERS := 4
 const ENEMY_START := Vector2(240, 120)
 const SETTLER_FROM := Vector2(150, 640)
 const SETTLERS := 3
-const FIRST_DEFENDER_X := 0.5
-const SEGMENT := 96.0
 const SPARK := Color(1.0, 0.85, 0.35)
 const SETTLER_WALK_S := 1.6
 const FRAMES := 6
@@ -41,14 +41,12 @@ var _loot: Dictionary = {}
 var _world: BaseView
 var _pictures := false
 var _piles: Dictionary = {}
-var _wall: Array[Sprite2D] = []
 var _defenders: Array[Sprite2D] = []
 var _enemies: Array[Sprite2D] = []
 var _raid_running := false
 var _house_art: Sprite2D
 var _house_turned := false
 var _arrows: Dictionary = {}
-var _wall_shown := false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -94,22 +92,9 @@ func _ensure_pictures() -> void:
 	# The small house covers the command post until the player turns it: then it falls away and the command post shows.
 	_house_art = GuideArt.piece("hq_house", _world.building_point("hq") + HOUSE_NUDGE)
 	_world.layer.add_child(_house_art)
-	var segments := WALL_RUNS
-	for i in segments:
-		var at := WALL_START + Vector2(SEGMENT * (i + 0.5), 0.0)
-		# The middle run is the gate; the last run turns the corner.
-		var name := "wall_segment"
-		if i == WALL_RUNS / 2:
-			name = "wall_gate"
-		elif i == WALL_RUNS - 1:
-			name = "wall_corner"
-		var p := GuideArt.piece(name, at)
-		_grade(p)
-		_world.layer.add_child(p)
-		_wall.append(p)
 	var guard := GuideArt.life_sheet("guard")
 	for i in DEFENDERS:
-		var at := WALL_START + Vector2(SEGMENT * (FIRST_DEFENDER_X + 0.8 * i), -30.0)
+		var at := Vector2(WALL_CENTRE.x - 30.0 + 20.0 * i, WALL_Y - 26.0)
 		var d := GuideArt.figure(guard, GuideArt.cell_of(GuideArt.WAY_AWAY, 0, GuideArt.LIFE_CELL), GuideArt.LIFE_FOOT, at)
 		_grade(d)
 		d.visible = false
@@ -136,11 +121,6 @@ func show_guide(guide: Dictionary) -> void:
 	_house.disabled = not GuideModel.can_tap_house(guide)
 	_house_art.visible = GuideModel.is_active(guide) and not _house_turned and (GuideModel.stage(guide) == "loot" or GuideModel.stage(guide) == "hq")
 	var walled := GuideModel.passed(guide, "wall")
-	if walled and not _wall_shown:
-		_wall_shown = true
-		_build_wall()
-	for p in _wall:
-		p.visible = walled
 	for d in _defenders:
 		d.visible = walled
 	_place()
@@ -186,10 +166,12 @@ func play_raid() -> void:
 	_clear_enemies()
 	for d in _defenders:
 		d.visible = true
-	var cell := GuideArt.raider_cell()
-	var sheet := GuideArt.raider_sheet()
+	var cell := GuideArt.LIFE_CELL
+	var sheet := GuideArt.life_sheet("pack")
 	for i in GuideRaidModel.ENEMIES:
-		var e := GuideArt.figure(sheet, GuideArt.cell_of(GuideArt.WAY_TOWARDS, 0, cell), GuideArt.raider_foot(), _stop_of(i) + ENEMY_START)
+		var e := GuideArt.figure(sheet, GuideArt.cell_of(GuideArt.WAY_TOWARDS, 0, cell), GuideArt.LIFE_FOOT, _stop_of(i) + ENEMY_START)
+		# The camp's porter sheet, recoloured to the ash-red of the Legion's coats.
+		e.modulate = RAIDER_TINT
 		_world.layer.add_child(e)
 		_enemies.append(e)
 		_march(e, cell)
@@ -206,7 +188,7 @@ func play_raid() -> void:
 
 ## Where an enemy stops in front of the wall: three to a row, the rows a little further out, so the crowd reads in depth.
 func _stop_of(index: int) -> Vector2:
-	return Vector2(WALL_START.x + SEGMENT * (0.8 + 0.9 * float(index % 3)), WALL_Y + 44.0 + 24.0 * float(index / 3))
+	return Vector2(WALL_CENTRE.x - 60.0 + 40.0 * float(index % 3), WALL_Y + 34.0 + 30.0 * float(index / 3))
 
 ## An enemy's walk cycle, looping while it runs in: the frames step through and the picture is set at each one.
 func _march(e: Sprite2D, cell: Vector2) -> void:
@@ -334,22 +316,6 @@ func _cheer(figure: Node2D) -> void:
 	var tw := figure.create_tween().set_loops()
 	tw.tween_property(figure, "position", base + Vector2(0, -7), CHEER_S).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(figure, "position", base, CHEER_S).set_trans(Tween.TRANS_SINE)
-
-## The wall goes up course by course: each run rises out of the ground, one after another, when the step is passed.
-func _build_wall() -> void:
-	for i in _wall.size():
-		var p := _wall[i]
-		var base := p.scale
-		p.visible = true
-		p.scale = Vector2(base.x, 0.0)
-		var tw := p.create_tween()
-		tw.tween_interval(0.25 * i)
-		tw.tween_property(p, "scale", base, 0.5).set_trans(Tween.TRANS_BACK)
-	for d in _defenders:
-		d.modulate.a = 0.0
-		var dt := d.create_tween()
-		dt.tween_interval(0.9)
-		dt.tween_property(d, "modulate:a", 1.0, 0.4)
 
 ## Puts a picture in the painting's light: a warm grade, a dust skirt on the ground and a soft contact shadow under its foot,
 ## both drawn as children so they move with the picture.

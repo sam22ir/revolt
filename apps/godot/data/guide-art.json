@@ -1,95 +1,13 @@
 {
  "hq_house": {
   "centre": [
-   227.0,
-   181.0
+   226.0,
+   180.0
   ],
   "size": [
-   272,
-   189
+   271,
+   188
   ]
  },
- "pile_dirt": {
-  "centre": [
-   93.0,
-   73.0
-  ],
-  "size": [
-   187,
-   121
-  ]
- },
- "pile_stone": {
-  "centre": [
-   82.0,
-   63.0
-  ],
-  "size": [
-   155,
-   91
-  ]
- },
- "pile_water": {
-  "centre": [
-   60.0,
-   104.0
-  ],
-  "size": [
-   135,
-   127
-  ]
- },
- "pile_wood": {
-  "centre": [
-   91.0,
-   88.0
-  ],
-  "size": [
-   187,
-   132
-  ]
- },
- "px_per_painting_px": 1.5,
- "raider": {
-  "cell": [
-   168,
-   168
-  ],
-  "foot": [
-   84,
-   138
-  ],
-  "steps": 6,
-  "ways": 8
- },
- "wall_corner": {
-  "centre": [
-   68.0,
-   78.0
-  ],
-  "size": [
-   191,
-   108
-  ]
- },
- "wall_gate": {
-  "centre": [
-   68.0,
-   84.0
-  ],
-  "size": [
-   152,
-   115
-  ]
- },
- "wall_segment": {
-  "centre": [
-   68.0,
-   77.0
-  ],
-  "size": [
-   142,
-   106
-  ]
- }
+ "px_per_painting_px": 1.5
 }

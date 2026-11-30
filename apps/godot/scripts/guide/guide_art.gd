@@ -69,16 +69,6 @@ static func figure(sheet: Texture2D, cell_rect: Rect2, foot: Vector2, world: Vec
 static func cell_of(way: int, step: int, cell: Vector2) -> Rect2:
 	return Rect2(Vector2(way, step) * cell, cell)
 
-static func raider_sheet() -> Texture2D:
-	return load(DIR + "raider.webp")
-
 static func life_sheet(kind: String) -> Texture2D:
 	return load(LIFE_DIR + kind + ".webp")
 
-static func raider_cell() -> Vector2:
-	var entry: Dictionary = _all()["raider"]
-	return Vector2(float(entry["cell"][0]), float(entry["cell"][1]))
-
-static func raider_foot() -> Vector2:
-	var entry: Dictionary = _all()["raider"]
-	return Vector2(float(entry["foot"][0]), float(entry["foot"][1]))

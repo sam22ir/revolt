@@ -558,33 +558,18 @@ def make_fence(args):
 
 
 def make_guide(args):
-    """The guided opening's pictures: the sandbag wall, the loot piles and the raiders. art/guide/<name>.webp; the
-    centre (the ground origin, in the picture's px) and size of each piece go to data/guide-art.json. Pieces are at FINE/SHRINK px
-    per painting px (OUT), and so is the raider sheet, laid out like art/camp/life/ (CELL cells, a row per step, a column per way)."""
-    import camp_figures as cf
+    """The guided opening's picture from Blender: the small house the opening starts with (art/guide/hq_house.webp), its
+    centre (the ground origin, in the picture's px) and size in data/guide-art.json. Pieces are at OUT px per painting px."""
     import guide_pieces as gp
     s, mat = setup(), material()
-    names = args or list(gp.PIECES) + ["raider"]
     out = os.path.join(os.getcwd(), "art", "guide")
     path = os.path.join(os.getcwd(), "data", "guide-art.json")
     data = json.load(open(path)) if os.path.exists(path) else {}
     data["px_per_painting_px"] = OUT
-    for name in names:
-        if name == "raider":
-            cf.CLOTHES["raider"] = gp.raider_clothes()
-            obj = add("raider", cf.build("raider"), mat)
-            img, _ = shoot(s, (0, 0, cf.CELL[0] * cf.WAYS, cf.CELL[1] * cf.STEPS), FINE, 0.62)
-            bpy.data.objects.remove(obj)
-            webp(os.path.join(out, "raider.webp"), camp_ink.shrink(img, SHRINK), 92)
-            data["raider"] = {"cell": [int(cf.CELL[0] * OUT), int(cf.CELL[1] * OUT)], "foot": [int(cf.FOOT[0] * OUT), int(cf.FOOT[1] * OUT)],
-                              "steps": cf.STEPS, "ways": cf.WAYS}
-            print("GUIDE raider", flush=True)
-            continue
+    for name in args or list(gp.PIECES):
         kit = ck.Kit(sum(map(ord, name)), ck.BODY)
         gp.PIECES[name](kit)
         kit.frame = None
-        # A few pieces are drawn larger than their model, so they read at phone size.
-        kit.verts = [v * gp.GROW.get(name, 1.0) for v in kit.verts]
         rect = bounds(kit, 10)
         img = sprite(s, mat, kit, rect, FINE, SHRINK, 0.5)
         full = np.argwhere(img[..., 3] > 0.01)
@@ -594,6 +579,7 @@ def make_guide(args):
         data[name] = {"centre": centre, "size": [int(x1 - x0), int(y1 - y0)]}
         print("GUIDE", name, flush=True)
     json.dump(data, open(path, "w"), indent=1, sort_keys=True)
+
 
 
 def main():
