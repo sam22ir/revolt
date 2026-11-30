@@ -419,3 +419,5 @@ export { applyEraJump, combineModifiers, infantryEverywhere, veteranModifier, ve
 export * from "./data/raids.ts";
 export { raidableStores, raidPlanFor, settleRaids, shieldEnd, stringSeed, upcomingRaid, type RaidContext, type RaidPlan, type RaidSettled } from "./raid.ts";
 export type { RaidLedger } from "./base-state.ts";
+
+export * from "./guide.ts";
