@@ -14,7 +14,6 @@ signal raid_finished
 ## World points on the painted ground: the dusty plaza, the sand yard by the hero hall and the open ground by the academy road.
 ## Converted from the 375x812 web build's grid (world x = css x * 2.048, world y = css y * 2.048 - 193.5).
 const LOOT_AT := {"trees": Vector2(246, 574), "stones": Vector2(379, 667), "dirt": Vector2(256, 732), "water_can": Vector2(307, 686)}
-const GLOW := Color(1.0, 0.86, 0.45, 0.28)
 ## The small house is drawn over the command post: its footprint sits this far from the building point, measured on the web build.
 const HOUSE_NUDGE := Vector2(70, 40)
 const CONFETTI := [Color("eac9a0"), Color("b5532d"), Color("74704f"), Color("e8dcc0"), Color("5f7a3a")]
@@ -46,7 +45,8 @@ var _enemies: Array[Sprite2D] = []
 var _raid_running := false
 var _house_art: Sprite2D
 var _house_turned := false
-var _glows: Dictionary = {}
+var _arrows: Dictionary = {}
+var _wall_shown := false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -73,12 +73,16 @@ func _ensure_pictures() -> void:
 		return
 	_pictures = true
 	for item: String in LOOT_AT:
-		var glow := _disc(LOOT_AT[item], 46.0, GLOW)
-		_world.layer.add_child(glow)
-		_glows[item] = glow
-		var tw := glow.create_tween().set_loops()
-		tw.tween_property(glow, "modulate:a", 0.35, 0.7).set_trans(Tween.TRANS_SINE)
-		tw.tween_property(glow, "modulate:a", 1.0, 0.7).set_trans(Tween.TRANS_SINE)
+		# A small arrow over the pile bobs while it can be tapped.
+		var arrow := Polygon2D.new()
+		arrow.polygon = PackedVector2Array([Vector2(-14, 0), Vector2(14, 0), Vector2(0, 18)])
+		arrow.color = Color(1.0, 0.92, 0.7, 0.95)
+		arrow.position = LOOT_AT[item] + Vector2(0, -66)
+		_world.layer.add_child(arrow)
+		_arrows[item] = arrow
+		var tw := arrow.create_tween().set_loops()
+		tw.tween_property(arrow, "position:y", LOOT_AT[item].y - 58, 0.45).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(arrow, "position:y", LOOT_AT[item].y - 66, 0.45).set_trans(Tween.TRANS_SINE)
 		var p := GuideArt.piece(LOOT_PICTURE[item], LOOT_AT[item])
 		_grade(p)
 		_world.layer.add_child(p)
@@ -122,12 +126,15 @@ func show_guide(guide: Dictionary) -> void:
 		_hint(b, b.visible and not b.disabled)
 		if _piles.has(item):
 			(_piles[item] as Sprite2D).visible = left
-			(_glows[item] as Polygon2D).visible = left
+			(_arrows[item] as Polygon2D).visible = left
 	_house.text = Loc.t("building.hq.name")
 	_house.visible = GuideModel.is_active(guide)
 	_house.disabled = not GuideModel.can_tap_house(guide)
 	_house_art.visible = GuideModel.is_active(guide) and not _house_turned and (GuideModel.stage(guide) == "loot" or GuideModel.stage(guide) == "hq")
 	var walled := GuideModel.passed(guide, "wall")
+	if walled and not _wall_shown:
+		_wall_shown = true
+		_build_wall()
 	for p in _wall:
 		p.visible = walled
 	for d in _defenders:
@@ -324,14 +331,48 @@ func _cheer(figure: Node2D) -> void:
 	tw.tween_property(figure, "position", base + Vector2(0, -7), CHEER_S).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(figure, "position", base, CHEER_S).set_trans(Tween.TRANS_SINE)
 
-## Puts a picture in the painting's light: a little warmer and duller, as the camp's own sprites are, and a contact shadow
-## under its foot, drawn as a child so it moves with the picture.
+## The wall goes up course by course: each run rises out of the ground, one after another, when the step is passed.
+func _build_wall() -> void:
+	for i in _wall.size():
+		var p := _wall[i]
+		var base := p.scale
+		p.visible = true
+		p.scale = Vector2(base.x, 0.0)
+		var tw := p.create_tween()
+		tw.tween_interval(0.25 * i)
+		tw.tween_property(p, "scale", base, 0.5).set_trans(Tween.TRANS_BACK)
+	for d in _defenders:
+		d.modulate.a = 0.0
+		var dt := d.create_tween()
+		dt.tween_interval(0.9)
+		dt.tween_property(d, "modulate:a", 1.0, 0.4)
+
+## Puts a picture in the painting's light: a warm grade, a dust skirt on the ground and a soft contact shadow under its foot,
+## both drawn as children so they move with the picture.
 func _grade(pic: Sprite2D) -> void:
 	pic.modulate = Color(0.97, 0.92, 0.82)
-	var shadow := _disc(Vector2.ZERO, 40.0 * GuideArt.px_per_world(), Color(0.12, 0.07, 0.04, 0.42))
-	shadow.scale = Vector2(1.0, 0.42)
+	var px := GuideArt.px_per_world()
+	var skirt := _soft(56.0 * px, Color(0.62, 0.48, 0.30, 0.45))
+	skirt.scale = Vector2(1.0, 0.36)
+	skirt.z_index = -2
+	pic.add_child(skirt)
+	var shadow := _soft(38.0 * px, Color(0.10, 0.06, 0.03, 0.6))
+	shadow.scale = Vector2(1.0, 0.4)
 	shadow.z_index = -1
 	pic.add_child(shadow)
+
+## A disc whose colour fades to nothing at its rim: a soft shadow or a dust skirt, not a hard ellipse.
+func _soft(radius: float, col: Color) -> Polygon2D:
+	var pts := PackedVector2Array([Vector2.ZERO])
+	var cols := PackedColorArray([col])
+	for i in 24:
+		var a := TAU * float(i) / 24.0
+		pts.append(Vector2(cos(a), sin(a)) * radius)
+		cols.append(Color(col.r, col.g, col.b, 0.0))
+	var d := Polygon2D.new()
+	d.polygon = pts
+	d.vertex_colors = cols
+	return d
 
 ## A flat round picture: a disc of `radius` world px at `at`.
 func _disc(at: Vector2, radius: float, col: Color) -> Polygon2D:
