@@ -51,8 +51,8 @@ const SRC = join(root, "art/raw");
 const GODOT = join(root, "apps/godot/art");
 /** The legacy Phaser client's copy of every sprite; skipped once apps/client is gone. */
 const PHASER = existsSync(join(root, "apps/client")) ? join(root, "apps/client/public/art") : null;
-/** The sprites the Godot base screen draws. Its map art is its own (apps/godot/art/map, not from art/raw). */
-const GODOT_KEYS = new Set(["hq", "farm", "armory", "treasury", "barracks", "hero_hall", "ground_tile"].map((id) => `buildings/${id}`));
+/** The sprites the Godot base screen draws (plot_unbuilt: the empty plot of a building at level 0). Its map art is its own (apps/godot/art/map, not from art/raw). */
+const GODOT_KEYS = new Set(["hq", "farm", "armory", "treasury", "barracks", "hero_hall", "ground_tile", "plot_unbuilt"].map((id) => `buildings/${id}`));
 
 /** Ground anchors from the alpha mask: lowest opaque point, and the left/right extremes of the lower 40%. */
 const anchors = (alpha, w, h) => {
