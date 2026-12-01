@@ -120,7 +120,9 @@ func _draw() -> void:
 			if _scaffold_of != id:
 				_scaffold_of = id
 				_scaffold = CampArt.scaffold(id)
-			draw_texture_rect(_scaffold, CampArt.scaffold_rect(id), false)
+			# An unbuilt HQ is the plain house: its scaffold covers the house's footprint, not the building body's.
+			var scaffold_at := CampArt.scaffold_rect(id) if built(id) else _unbuilt_rect(id)
+			draw_texture_rect(_scaffold, scaffold_at, false)
 	_draw_figures(figures[1])
 
 func _draw_figures(list: Array) -> void:
