@@ -7,8 +7,8 @@ signal finished
 ## Session as intents and plays a picture when the server confirms the step. Shown only while the opening runs and the base
 ## is the page on screen. The server decides every grant and every step; the card's text is the step's locale key.
 
-## How long the outcome lines stay on the card after the picture of the fight, before the card goes.
-const OUTRO_S := 3.0
+## How long the outcome lines stay on the card after the picture of the fight, before the card goes (long enough to read).
+const OUTRO_S := 6.0
 
 var _session: Session
 var _scene := GuideScene.new()
@@ -116,7 +116,7 @@ func _refresh() -> void:
 		_card.modulate = Color(1, 1, 1, 0)
 		create_tween().tween_property(_card, "modulate", Color.WHITE, 0.3)
 	var levels: Dictionary = _session.levels
-	_scene.show_guide(guide, levels)
+	_scene.show_guide(guide, levels, _infantry())
 	_progress.text = Loc.t("guide.progress", GuideModel.progress_vars(guide) if not _raiding else {"step": GuideModel.total(), "total": GuideModel.total()})
 	_skip.disabled = _busy or _raiding
 	if _outro:
@@ -142,7 +142,8 @@ func _refresh() -> void:
 		_send(GuideModel.next_intent(guide))
 
 func _show_dots(guide: Dictionary) -> void:
-	var lit := GuideModel.step_number(guide) - 1
+	# During the fight every step is done; the opening's last dot is the raid's.
+	var lit := GuideModel.total() - 1 if _raiding else GuideModel.step_number(guide) - 1
 	for i in _dots.size():
 		var box := StyleBoxFlat.new()
 		box.bg_color = Color(0.85, 0.62, 0.28) if i <= lit else Color(0.35, 0.27, 0.2)
@@ -180,12 +181,14 @@ func _on_action() -> void:
 		return
 	_raiding = true
 	battle = {}
+	# The home soldiers before the fight: the picture draws them, and the battle takes some of them down.
+	var home := _infantry()
 	_refresh()
 	var verdict := await _send(GuideModel.next_intent(_session.guide))
 	var raid: Variant = verdict.get("raid")
 	if raid is Dictionary and GuideRaidModel.raiders(raid) > 0:
 		battle = raid
-		_scene.play_raid(battle)
+		_scene.play_raid(battle, home)
 	else:
 		# Refused or lost on the way: the raid stays on the card, so the player can try again.
 		_raiding = false

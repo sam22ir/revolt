@@ -19,13 +19,12 @@ const RAIDER_TINT := Color(1.0, 0.55, 0.5)
 ## The camp's own painted stills stand for the piles: the same pipeline and scale as the camp's stock.
 const LOOT_SCALE := 1.8
 const LOOT_STILL := {"crates": "crates_big", "sacks": "sacks_big", "strongbox": "chest_small"}
-## The wall is the painted low sandbag row already on the ground by the barracks (CSS about 152-178 x 391-403, measured on the
-## web build): the defenders stand behind it and the raiders come up in front of it.
-const WALL_CENTRE := Vector2(338, 619)
-const WALL_Y := 619.0
-const DEFENDERS := 4
+## The wall is the painted low sandbag row already on the ground by the barracks (CSS about 150-190 x 318-345 at 375x812, on the
+## current camp painting): the home soldiers stand behind it and the raiders come up in front of it.
+const WALL_CENTRE := Vector2(340, 490)
+const WALL_Y := 490.0
 ## Where the raiders come in: the upper-left of the camp, off the road they walk; each pair steps back along it.
-const ENTRY := Vector2(WALL_CENTRE.x - 300.0, WALL_Y - 300.0)
+const ENTRY := Vector2(WALL_CENTRE.x - 340.0, WALL_Y - 180.0)
 const SETTLERS := 3
 const SPARK := Color(1.0, 0.85, 0.35)
 const FRAMES := 6
@@ -43,6 +42,12 @@ var _piles: Dictionary = {}
 var _defenders: Array[Sprite2D] = []
 var _enemies: Array[Sprite2D] = []
 var _raid_running := false
+## Once the fight has been played, the home soldiers stay as it left them (the fallen stay down).
+var _raid_played := false
+## The home soldiers the picture draws for the raid (see GuideRaidModel.home_drawn).
+var _home_drawn := 0
+## The infantry at home as the overlay last gave it (the pictures are shown again with it).
+var _home := GuideRaidModel.MAX_HOME
 var _arrows: Dictionary = {}
 ## The pointer over the plot the step points at (its own node, so it bobs and moves as one), and the building it points at.
 var _pointer: Node2D
@@ -97,7 +102,7 @@ func _ensure_pictures() -> void:
 	tw.tween_property(shape, "position:y", -BOB, BOB_S).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(shape, "position:y", 0.0, BOB_S).set_trans(Tween.TRANS_SINE)
 	var guard := GuideArt.life_sheet("guard")
-	for i in DEFENDERS:
+	for i in GuideRaidModel.MAX_HOME:
 		var at := _defender_of(i)
 		var d := GuideArt.figure(guard, GuideArt.cell_of(GuideArt.WAY_AWAY, 0, GuideArt.LIFE_CELL), GuideArt.LIFE_FOOT, at)
 		_grade(d)
@@ -105,11 +110,13 @@ func _ensure_pictures() -> void:
 		_world.layer.add_child(d)
 		_defenders.append(d)
 
-## Shows the guide's stage: the loot piles still to take, the pointer over the plot the step points at, and the defenders once the
-## wall's step is passed. Keeps a raid that is playing. `levels` are the building levels (the plot is the target's).
-func show_guide(guide: Dictionary, levels: Dictionary = {}) -> void:
+## Shows the guide's stage: the loot piles still to take, the pointer over the plot the step points at, and the home soldiers once
+## the wall's step is passed (`infantry` of them at home, drawn up to GuideRaidModel.MAX_HOME). Keeps a raid that is playing.
+## `levels` are the building levels (the plot is the target's).
+func show_guide(guide: Dictionary, levels: Dictionary = {}, infantry: int = GuideRaidModel.MAX_HOME) -> void:
 	_guide = guide
 	_levels = levels
+	_home = infantry
 	_ensure_pictures()
 	for item: String in GuideModel.LOOT:
 		var b: Button = _loot[item]
@@ -125,9 +132,12 @@ func show_guide(guide: Dictionary, levels: Dictionary = {}) -> void:
 	_pointer_of = target
 	if _pointer != null:
 		_pointer.visible = target != ""
-	var walled := GuideModel.passed(guide, "wall")
-	for d in _defenders:
-		d.visible = walled
+	# The home soldiers stand once the wall's step is passed; after the fight they stay as it left them.
+	if not _raid_played:
+		var walled := GuideModel.passed(guide, "wall")
+		var drawn := GuideRaidModel.home_drawn(infantry)
+		for i in _defenders.size():
+			_defenders[i].visible = walled and i < drawn
 	_place()
 
 ## A tap hint: a tappable pile gently pulses, so the player sees what to touch. Stops when the pile is no longer tappable.
@@ -148,29 +158,32 @@ func _hint(b: Button, on: bool) -> void:
 
 ## The home troops behind the wall: loose and staggered, not in a row.
 func _defender_of(index: int) -> Vector2:
-	return Vector2(WALL_CENTRE.x - 56.0 + 34.0 * float(index), WALL_Y - 22.0 + 12.0 * float(index % 2))
+	return Vector2(WALL_CENTRE.x - 66.0 + 26.0 * float(index), WALL_Y - 40.0 + 10.0 * float(index % 2))
 
 ## Where raider `index` stands in front of the wall: three to a row, each row a little further out and staggered.
 func _stop_of(index: int) -> Vector2:
 	var row := index / 3
 	var col := index % 3
-	return Vector2(WALL_CENTRE.x - 74.0 + 46.0 * float(col) + 16.0 * float(row), WALL_Y + 40.0 + 24.0 * float(row) + 10.0 * float(col % 2))
+	return Vector2(WALL_CENTRE.x - 74.0 + 46.0 * float(col) + 16.0 * float(row), WALL_Y + 52.0 + 24.0 * float(row) + 10.0 * float(col % 2))
 
 ## Where raider `index` comes in from: the edge of the camp, a loose column along the road.
 func _entry_of(index: int) -> Vector2:
 	return ENTRY + Vector2(-44.0 * float(index / 2), 26.0 * float(index % 2))
 
 ## The scripted raid, as the server fought it: the raiders come in from the edge and the fight plays its rounds, then
-## `raid_finished`. Does nothing while it plays, or when the battle has no raiders.
-func play_raid(raid: Dictionary) -> void:
+## `raid_finished`. `home` is the infantry at home before the fight. Does nothing while it plays, or when the battle has no raiders.
+func play_raid(raid: Dictionary, home: int) -> void:
 	var count := GuideRaidModel.raiders(raid)
 	if _raid_running or count == 0:
 		return
 	_ensure_pictures()
 	_raid_running = true
+	_raid_played = true
+	_home_drawn = maxi(1, GuideRaidModel.home_drawn(home))
 	_clear_enemies()
-	for d in _defenders:
-		d.visible = true
+	for i in _defenders.size():
+		_defenders[i].visible = i < GuideRaidModel.home_drawn(home)
+		_defenders[i].modulate = Color.WHITE
 	var cell := GuideArt.LIFE_CELL
 	var sheet := GuideArt.life_sheet("pack")
 	for i in count:
@@ -182,7 +195,7 @@ func play_raid(raid: Dictionary) -> void:
 		e.set_meta("march", _march(e, cell))
 	var tw := create_tween()
 	var last := 0.0
-	for beat: Dictionary in GuideRaidModel.beats(raid):
+	for beat: Dictionary in GuideRaidModel.beats(raid, home):
 		var at := float(beat["at"])
 		if at > last:
 			tw.tween_interval(at - last)
@@ -228,10 +241,16 @@ func _beat(beat: Dictionary) -> void:
 			tw.tween_property(f, "modulate", Color(1, 1, 1, 0), 0.35)
 			tw.tween_callback(f.hide)
 			# The defender who shot it flashes, so the player sees the wall hold.
-			var d := _defenders[index % _defenders.size()]
+			var d := _defenders[index % _home_drawn]
 			var flash := create_tween()
 			flash.tween_property(d, "modulate", SPARK, 0.12)
 			flash.tween_property(d, "modulate", Color.WHITE, 0.25)
+		"home_falls":
+			# A home soldier the raiders brought down: he fades out where he stands.
+			var h := _defenders[index]
+			var fade := create_tween()
+			fade.tween_property(h, "modulate", Color(1, 1, 1, 0), 0.4)
+			fade.tween_callback(h.hide)
 
 func _raid_over() -> void:
 	_raid_running = false
@@ -253,7 +272,8 @@ func play_outcome(held: bool) -> void:
 			tw.tween_property(e, "position", e.position + Vector2(170, -110), 1.4)
 			tw.tween_property(e, "modulate:a", 0.0, 1.4)
 	for d in _defenders:
-		_cheer(d)
+		if d.visible:
+			_cheer(d)
 	var at: Vector2 = _world.building_point("hq")
 	for i in SETTLERS:
 		var s := GuideArt.figure(GuideArt.life_sheet("worker"), GuideArt.cell_of(GuideArt.WAY_TOWARDS, 0, GuideArt.LIFE_CELL),
@@ -313,7 +333,7 @@ func loot_name(item: String) -> String:
 func _process(_delta: float) -> void:
 	# The base layer may come after the first guide state: the pictures are made, and their stage shown, once it exists.
 	if not _pictures and _world != null and _world.layer != null:
-		show_guide(_guide, _levels)
+		show_guide(_guide, _levels, _home)
 	if is_visible_in_tree():
 		_place()
 
