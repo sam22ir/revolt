@@ -5,10 +5,8 @@ extends Control
 signal finished
 ## The guided opening over the base: the pictures (GuideScene) and the instruction card with Skip. It forwards taps to the
 ## Session as intents and plays a picture when the server confirms the step. Shown only while the opening runs and the base
-## is the page on screen. The server decides every grant; the card's text is the step's locale key.
+## is the page on screen. The server decides every grant and every step; the card's text is the step's locale key.
 
-## The house turns into the command post in about a second before its step is sent.
-const HQ_TURN_S := 1.0
 ## How long the "we are safe now" lines stay on the card before the raid step is sent.
 const OUTRO_S := 3.0
 
@@ -25,8 +23,12 @@ var _busy := false
 var _raiding := false
 var _outro := false
 var _last_stage := ""
+## The build step `guide_next` was last sent for on its own (see _refresh), so one step is not sent twice.
+var _auto_stage := ""
 var _was_active := false
 var _dots: Array[Panel] = []
+## The first raid's battle from the server's answer to the raid step ({} until then). The raid's picture does not use it yet.
+var battle: Dictionary = {}
 
 ## Connects to the session and builds the card above `bottom_inset` (the bottom bar's height).
 func setup(session: Session, bottom_inset: float) -> void:
@@ -37,7 +39,6 @@ func setup(session: Session, bottom_inset: float) -> void:
 	add_child(_scene)
 	_build_card(bottom_inset)
 	_scene.loot_pressed.connect(_on_loot)
-	_scene.house_pressed.connect(_on_house)
 	_scene.raid_finished.connect(_on_raid_finished)
 	_action.pressed.connect(_on_action)
 	_skip.text = Loc.t("guide.skip")
@@ -96,9 +97,7 @@ func _build_card(bottom_inset: float) -> void:
 func _refresh() -> void:
 	var guide: Dictionary = _session.guide
 	var stage := GuideModel.stage(guide)
-	# A housing that was just built plays its settlers once; the step's picture is the change, not the state.
-	if _last_stage == "housing" and GuideModel.passed(guide, "housing"):
-		_scene.play_housing()
+	var changed := stage != _last_stage
 	_last_stage = stage
 	var active := GuideModel.is_active(guide)
 	if _was_active and not active:
@@ -112,10 +111,11 @@ func _refresh() -> void:
 		return
 	_show_dots(guide)
 	# A new step fades its card in, so the change of step reads at a glance.
-	if stage != _last_stage:
+	if changed:
 		_card.modulate = Color(1, 1, 1, 0)
 		create_tween().tween_property(_card, "modulate", Color.WHITE, 0.3)
-	_scene.show_guide(guide)
+	var levels: Dictionary = _session.levels
+	_scene.show_guide(guide, levels)
 	_progress.text = Loc.t("guide.progress", GuideModel.progress_vars(guide))
 	_skip.disabled = _busy
 	if _outro:
@@ -129,7 +129,11 @@ func _refresh() -> void:
 	_action.visible = action != ""
 	if action != "":
 		_action.text = Loc.t(action)
-		_action.disabled = _busy or _raiding or (stage == "raid" and not GuideRaidModel.victory(_infantry()))
+		_action.disabled = _busy or _raiding
+	# A build step the base already meets is passed without a tap: the server checks the step, the client only asks once.
+	if not _busy and _auto_stage != stage and GuideModel.can_advance(guide, levels, _infantry()):
+		_auto_stage = stage
+		_send(GuideModel.next_intent(guide))
 
 func _show_dots(guide: Dictionary) -> void:
 	var lit := GuideModel.step_number(guide) - 1
@@ -143,17 +147,16 @@ func _infantry() -> int:
 	var troops: Variant = _session.state.get("troops")
 	return int(troops.get("infantry", 0)) if troops is Dictionary else 0
 
-## Sends an intent (after a wait for the house), then shows the answer. One request at a time.
-func _send(intent: Dictionary, wait_s := 0.0) -> void:
+## Sends an intent and shows the answer. One request at a time: {} when one is already out. Returns the server's verdict.
+func _send(intent: Dictionary) -> Dictionary:
 	if _busy:
-		return
+		return {}
 	_busy = true
 	_refresh()
-	if wait_s > 0.0:
-		await get_tree().create_timer(wait_s).timeout
-	await _session.send_intent(intent)
+	var verdict: Dictionary = await _session.send_intent(intent)
 	_busy = false
 	_refresh()
+	return verdict
 
 func _on_loot(item: String) -> void:
 	if GuideModel.can_tap_loot(_session.guide, item):
@@ -165,21 +168,12 @@ func _on_loot(item: String) -> void:
 	if _reason.text == _scene.loot_name(item):
 		_reason.text = reason
 
-func _on_house() -> void:
-	if GuideModel.can_tap_house(_session.guide):
-		_scene.turn_house(HQ_TURN_S)
-		_send(GuideModel.next_intent(_session.guide), HQ_TURN_S)
-
 func _on_action() -> void:
-	var guide: Dictionary = _session.guide
-	if GuideModel.stage(guide) == "raid":
-		# The raid plays its beats; the step is sent when the wall has held.
+	# The raid plays its beats; the step is sent when the wall has held (see _on_raid_finished).
+	if GuideModel.stage(_session.guide) == "raid" and not _raiding:
 		_raiding = true
 		_scene.play_raid()
 		_refresh()
-		return
-	if GuideModel.action_key(guide) != "":
-		_send(GuideModel.next_intent(guide))
 
 func _on_raid_finished() -> void:
 	_outro = true
@@ -188,7 +182,9 @@ func _on_raid_finished() -> void:
 	await get_tree().create_timer(OUTRO_S).timeout
 	_raiding = false
 	_outro = false
-	_send(GuideModel.next_intent(_session.guide))
+	# The server resolves the raid on this step and answers with its battle.
+	var verdict := await _send(GuideModel.next_intent(_session.guide))
+	battle = verdict.get("raid", {}) if verdict.get("raid") is Dictionary else {}
 
 func _on_skip() -> void:
 	_send(GuideModel.skip_intent())

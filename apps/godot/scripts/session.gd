@@ -573,6 +573,9 @@ func _take_verdict(result: Dictionary) -> Dictionary:
 		var verdict := {"ok": bool(data["ok"]), "reason": String(data.get("reason", ""))}
 		if data.get("draw") is Dictionary:
 			verdict["draw"] = data["draw"]
+		# The guided opening's first raid, on the raid step only: the server's battle (GuideRaidModel plays the picture).
+		if data.get("raid") is Dictionary:
+			verdict["raid"] = data["raid"]
 		return verdict
 	return {"ok": false, "reason": "unreachable" if int(result["status"]) == 0 else "error"}
 

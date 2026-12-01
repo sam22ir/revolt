@@ -1,11 +1,16 @@
 class_name GuideModel
 extends RefCounted
-## The guided opening: which step the player is on, what the overlay shows, and the intent each tap sends. A port of the stage
-## order in `packages/rules/src/guide.ts`. Pure: no nodes, no translation. The server decides every grant (the intents
-## `guide_loot`, `guide_next` and `guide_skip`); the client only asks.
+## The guided opening: which step the player is on, what the overlay shows, which plot it points at, and the intent each tap
+## sends. A port of the stage order and the step checks in `packages/rules/src/guide.ts` (the checks are golden-tested against
+## `data/guide-fixtures.json`). Pure: no nodes, no translation. The server decides every grant and every step (`guide_next` is
+## refused until the base meets the step); the client sends `guide_next` once the state it was given meets the step.
 
-const LOOT := ["trees", "stones", "dirt", "water_can"]
-const STEPS := ["loot", "hq", "housing", "supplies", "wall", "garrison", "raid"]
+const LOOT := ["crates", "sacks", "strongbox"]
+const STEPS := ["loot", "hq", "supplies", "barracks", "train", "wall", "raid"]
+## The steps that are built and trained through the normal queue; each waits for the base to meet it (`requirement_met`).
+const BUILD_STEPS := ["hq", "supplies", "barracks", "train", "wall"]
+## Infantry the train step needs (`GUIDE_RECRUITS` in packages/rules/src/data/guide.ts; the fixture carries it too).
+const RECRUITS := 10
 
 ## {stage, loot} from a reply's "guide" entry, or {} when it is missing or malformed (then no guide is shown).
 static func parse(v: Variant) -> Dictionary:
@@ -47,10 +52,6 @@ static func loot_collected(guide: Dictionary, item: String) -> bool:
 static func can_tap_loot(guide: Dictionary, item: String) -> bool:
 	return is_active(guide) and stage(guide) == "loot" and LOOT.has(item) and not loot_collected(guide, item)
 
-## Whether the command post (the house) can be tapped now.
-static func can_tap_house(guide: Dictionary) -> bool:
-	return is_active(guide) and stage(guide) == "hq"
-
 ## The loot piles still to collect, in order.
 static func loot_left(guide: Dictionary) -> Array[String]:
 	var out: Array[String] = []
@@ -65,29 +66,58 @@ static func passed(guide: Dictionary, step: String) -> bool:
 		return STEPS.has(step)
 	return STEPS.find(stage(guide)) > STEPS.find(step)
 
-## The locale key of the current step's title and reason. Only the steps listed in STEPS have keys.
+## Whether the base meets a build step (the port of `REQUIRED` in guide.ts). A step with no check (loot, raid) always passes.
+## `levels` are the building levels (a missing building counts as level 0), `infantry` the infantry the base holds.
+static func requirement_met(step: String, levels: Dictionary, infantry: int) -> bool:
+	match step:
+		"hq":
+			return _level(levels, "hq") >= 1
+		"supplies":
+			return _level(levels, "farm") >= 1 and _level(levels, "armory") >= 1
+		"barracks":
+			return _level(levels, "barracks") >= 1
+		"train":
+			return infantry >= RECRUITS
+		"wall":
+			return _level(levels, "watchtower") >= 1
+	return true
+
+## Whether the overlay sends `guide_next` now without a tap: a build step the base already meets.
+static func can_advance(guide: Dictionary, levels: Dictionary, infantry: int) -> bool:
+	return is_active(guide) and BUILD_STEPS.has(stage(guide)) and requirement_met(stage(guide), levels, infantry)
+
+## The building the current step points the player at (the plot to tap), or "" for none. Supplies points at the farm, then the
+## armory, whichever is still unbuilt.
+static func target(guide: Dictionary, levels: Dictionary) -> String:
+	match stage(guide):
+		"hq":
+			return "hq"
+		"supplies":
+			return "farm" if _level(levels, "farm") < 1 else "armory"
+		"barracks", "train":
+			return "barracks"
+		"wall":
+			return "watchtower"
+	return ""
+
+## The locale key of the current step's title and reason.
 static func title_key(guide: Dictionary) -> String:
 	return "guide.step.%s.title" % stage(guide)
 
 static func reason_key(guide: Dictionary) -> String:
 	return "guide.step.%s.reason" % stage(guide)
 
-## The locale key of the button on the card, or "" when the step is done by tapping the scene (loot, house) or by the raid.
+## The locale key of the button on the card, or "" when the step is done by tapping the scene or a plot. Only the raid has one.
 static func action_key(guide: Dictionary) -> String:
-	match stage(guide):
-		"housing", "supplies", "wall":
-			return "guide.action.build"
-		"garrison":
-			return "guide.action.train"
-		"raid":
-			return "guide.action.defend"
+	if stage(guide) == "raid":
+		return "guide.action.defend"
 	return ""
 
 ## The intent a loot pile sends.
 static func loot_intent(item: String) -> Dictionary:
 	return {"type": "guide_loot", "item": item}
 
-## The intent that completes the current step (not the loot, not the house tap of the HQ step, which sends it too).
+## The intent that completes the current step.
 static func next_intent(guide: Dictionary) -> Dictionary:
 	return {"type": "guide_next", "step": stage(guide)}
 
@@ -97,3 +127,6 @@ static func skip_intent() -> Dictionary:
 ## Vars for the "Step {step} of {total}" line.
 static func progress_vars(guide: Dictionary) -> Dictionary:
 	return {"step": step_number(guide), "total": total()}
+
+static func _level(levels: Dictionary, id: String) -> int:
+	return int(levels.get(id, 0))

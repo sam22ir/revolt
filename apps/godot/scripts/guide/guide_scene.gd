@@ -1,42 +1,40 @@
 class_name GuideScene
 extends Control
-## The pictures of the guided opening, drawn on the base itself: the loot piles, the sandbag wall, the defenders, the settlers and
-## the raiders stand at world points of the camp (CampLayout's coordinates) in the base's own layer, so they pan and zoom with it.
-## The taps are buttons on this screen that follow their world points. Display and input only; each decision is the model's or
-## the server's.
+## The pictures of the guided opening, drawn on the base itself: the loot piles, the pointer over the plot a build step points at,
+## the sandbag wall, the defenders and the raiders stand at world points of the camp (CampLayout's coordinates) in the base's own
+## layer, so they pan and zoom with it. The loot taps are buttons on this screen that follow their world points. Display and input
+## only; each decision is the model's or the server's.
 
 signal loot_pressed(item: String)
-signal house_pressed
 signal raid_finished
 
 ## World points (the camp's painting px) where the opening's pieces stand.
-## Free ground round the house, clear of the building labels (checked on the web build at 375x812).
+## Free ground round the camp, clear of the building labels (checked on the web build at 375x812).
 ## World points on the painted ground: the dusty plaza, the sand yard by the hero hall and the open ground by the academy road.
 ## Converted from the 375x812 web build's grid (world x = css x * 2.048, world y = css y * 2.048 - 193.5).
-const LOOT_AT := {"trees": Vector2(246, 574), "stones": Vector2(379, 667), "dirt": Vector2(256, 732), "water_can": Vector2(307, 686)}
-## The small house is drawn over the command post: its footprint sits this far from the building point, measured on the web build.
-const HOUSE_NUDGE := Vector2(70, 40)
+const LOOT_AT := {"crates": Vector2(246, 574), "sacks": Vector2(379, 667), "strongbox": Vector2(307, 686)}
 const CONFETTI := [Color("eac9a0"), Color("b5532d"), Color("74704f"), Color("e8dcc0"), Color("5f7a3a")]
 const CHEER_S := 0.28
 const RAIDER_TINT := Color(1.0, 0.55, 0.5)
-const FLAG := Color("b5532d")
 ## The camp's own painted stills stand for the piles: the same pipeline and scale as the camp's stock.
 const LOOT_SCALE := 1.8
-const LOOT_STILL := {"trees": "crates_big", "stones": "sacks_big", "dirt": "sacks_small", "water_can": "chest_small"}
+const LOOT_STILL := {"crates": "crates_big", "sacks": "sacks_big", "strongbox": "chest_small"}
 ## The wall is the painted low sandbag row already on the ground by the barracks (CSS about 152-178 x 391-403, measured on the
 ## web build): the defenders stand behind it and the raiders come up in front of it.
 const WALL_CENTRE := Vector2(338, 619)
 const WALL_Y := 619.0
 const DEFENDERS := 4
 const ENEMY_START := Vector2(240, 120)
-const SETTLER_FROM := Vector2(150, 640)
 const SETTLERS := 3
 const SPARK := Color(1.0, 0.85, 0.35)
-const SETTLER_WALK_S := 1.6
 const FRAMES := 6
+## The pointer over the plot a build step points at: this far above the plot's centre (world units), bobbing by BOB_S.
+const POINT_LIFT := 150.0
+const BOB := 12.0
+const BOB_S := 0.45
 
 var _guide: Dictionary = {}
-var _house: Button
+var _levels: Dictionary = {}
 var _loot: Dictionary = {}
 var _world: BaseView
 var _pictures := false
@@ -44,15 +42,13 @@ var _piles: Dictionary = {}
 var _defenders: Array[Sprite2D] = []
 var _enemies: Array[Sprite2D] = []
 var _raid_running := false
-var _house_art: Sprite2D
-var _house_turned := false
 var _arrows: Dictionary = {}
+## The pointer over the plot the step points at (its own node, so it bobs and moves as one), and the building it points at.
+var _pointer: Node2D
+var _pointer_of := ""
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_house = Button.new()
-	_house.pressed.connect(func() -> void: house_pressed.emit())
-	add_child(_house)
 	for item: String in GuideModel.LOOT:
 		# The pile is the picture; the button is the tap, with its name on a small dark chip under the pile.
 		# No label on the ground: the name shows in the card when the pile is pressed.
@@ -89,9 +85,16 @@ func _ensure_pictures() -> void:
 		_grade(p)
 		_world.layer.add_child(p)
 		_piles[item] = p
-	# The small house covers the command post until the player turns it: then it falls away and the command post shows.
-	_house_art = GuideArt.piece("hq_house", _world.building_point("hq") + HOUSE_NUDGE)
-	_world.layer.add_child(_house_art)
+	_pointer = Node2D.new()
+	_pointer.visible = false
+	var shape := Polygon2D.new()
+	shape.polygon = PackedVector2Array([Vector2(-14, 0), Vector2(14, 0), Vector2(0, 18)])
+	shape.color = Color(1.0, 0.92, 0.7, 0.95)
+	_pointer.add_child(shape)
+	_world.layer.add_child(_pointer)
+	var tw := _pointer.create_tween().set_loops()
+	tw.tween_property(shape, "position:y", -BOB, BOB_S).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(shape, "position:y", 0.0, BOB_S).set_trans(Tween.TRANS_SINE)
 	var guard := GuideArt.life_sheet("guard")
 	for i in DEFENDERS:
 		var at := Vector2(WALL_CENTRE.x - 30.0 + 20.0 * i, WALL_Y - 26.0)
@@ -101,10 +104,11 @@ func _ensure_pictures() -> void:
 		_world.layer.add_child(d)
 		_defenders.append(d)
 
-## Shows the guide's stage: the loot piles still to take, the house (tappable on its step), the wall once its step is done.
-## Keeps a raid that is playing.
-func show_guide(guide: Dictionary) -> void:
+## Shows the guide's stage: the loot piles still to take, the pointer over the plot the step points at, and the defenders once the
+## wall's step is passed. Keeps a raid that is playing. `levels` are the building levels (the plot is the target's).
+func show_guide(guide: Dictionary, levels: Dictionary = {}) -> void:
 	_guide = guide
+	_levels = levels
 	_ensure_pictures()
 	for item: String in GuideModel.LOOT:
 		var b: Button = _loot[item]
@@ -116,10 +120,10 @@ func show_guide(guide: Dictionary) -> void:
 		if _piles.has(item):
 			(_piles[item] as Sprite2D).visible = left
 			(_arrows[item] as Polygon2D).visible = left
-	_house.text = Loc.t("building.hq.name")
-	_house.visible = GuideModel.is_active(guide)
-	_house.disabled = not GuideModel.can_tap_house(guide)
-	_house_art.visible = GuideModel.is_active(guide) and not _house_turned and (GuideModel.stage(guide) == "loot" or GuideModel.stage(guide) == "hq")
+	var target := GuideModel.target(guide, levels)
+	_pointer_of = target
+	if _pointer != null:
+		_pointer.visible = target != ""
 	var walled := GuideModel.passed(guide, "wall")
 	for d in _defenders:
 		d.visible = walled
@@ -140,22 +144,6 @@ func _hint(b: Button, on: bool) -> void:
 	tw.tween_property(b, "scale", Vector2(1.08, 1.08), 0.6).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(b, "scale", Vector2.ONE, 0.6).set_trans(Tween.TRANS_SINE)
 	b.set_meta("hint", tw)
-
-## Settlers walk from the road into the command post and go in. Plays once, when the housing is built.
-func play_housing() -> void:
-	_ensure_pictures()
-	if _world == null or _world.layer == null:
-		return
-	var door := _world.building_point("hq")
-	for i in SETTLERS:
-		var s := GuideArt.figure(GuideArt.life_sheet("farmer"), GuideArt.cell_of(GuideArt.WAY_TOWARDS, 0, GuideArt.LIFE_CELL),
-				GuideArt.LIFE_FOOT, SETTLER_FROM + Vector2(i * 22.0, 0.0))
-		_world.layer.add_child(s)
-		var tw := create_tween()
-		tw.tween_interval(0.35 * i)
-		tw.tween_property(s, "position", door, SETTLER_WALK_S)
-		tw.tween_property(s, "modulate:a", 0.0, 0.3)
-		tw.tween_callback(s.queue_free)
 
 ## The scripted raid: the enemies come down the road and fall at the wall; then `raid_finished`. Does nothing while it plays.
 func play_raid() -> void:
@@ -232,55 +220,6 @@ func _clear_enemies() -> void:
 		e.queue_free()
 	_enemies.clear()
 
-## The small house falls in on itself in dust, and the command post shows with its flag raised. Over `seconds`.
-func turn_house(seconds: float) -> void:
-	_house_turned = true
-	if _house_art != null:
-		var tw := create_tween().set_parallel(true)
-		var base := _house_art.scale
-		tw.tween_property(_house_art, "scale", Vector2(base.x * 1.04, base.y * 0.05), seconds * 0.6).set_trans(Tween.TRANS_QUAD)
-		tw.tween_property(_house_art, "modulate:a", 0.0, seconds * 0.6)
-		tw.chain().tween_callback(_house_art.hide)
-	var at: Vector2 = (_world.building_point("hq") + HOUSE_NUDGE) if _world != null else Vector2.ZERO
-	_dust(at, seconds)
-	_raise_flag(at, seconds)
-	_house.pivot_offset = _house.size * 0.5
-	var pulse := create_tween()
-	pulse.tween_property(_house, "scale", Vector2(1.25, 1.25), seconds * 0.5).set_trans(Tween.TRANS_BACK)
-	pulse.tween_property(_house, "scale", Vector2.ONE, seconds * 0.5)
-
-## Dust puffs at the foot of the house: pale discs that spread and fade.
-func _dust(at: Vector2, seconds: float) -> void:
-	if _world == null or _world.layer == null:
-		return
-	for i in 5:
-		var puff := _disc(at + Vector2(-60 + 30 * i, 8 + (i % 2) * 6), 26.0, Color(0.85, 0.78, 0.62, 0.7))
-		_world.layer.add_child(puff)
-		var tw := puff.create_tween().set_parallel(true)
-		tw.tween_property(puff, "scale", Vector2(2.2, 1.6), seconds)
-		tw.tween_property(puff, "modulate:a", 0.0, seconds)
-		tw.chain().tween_callback(puff.queue_free)
-
-## A pole and a flag on the command post's roof, the flag hauled up the pole.
-func _raise_flag(at: Vector2, seconds: float) -> void:
-	if _world == null or _world.layer == null:
-		return
-	var top := at + Vector2(0, -150)
-	var pole := Polygon2D.new()
-	pole.polygon = PackedVector2Array([Vector2(-2, 0), Vector2(2, 0), Vector2(2, -70), Vector2(-2, -70)])
-	pole.color = Color("3d2e26")
-	pole.position = top
-	_world.layer.add_child(pole)
-	var flag := Polygon2D.new()
-	flag.polygon = PackedVector2Array([Vector2(0, 0), Vector2(46, 8), Vector2(0, 18)])
-	flag.color = FLAG
-	flag.position = top + Vector2(2, -70)
-	flag.scale = Vector2(1, 0)
-	_world.layer.add_child(flag)
-	var tw := flag.create_tween()
-	tw.tween_interval(seconds * 0.4)
-	tw.tween_property(flag, "scale", Vector2.ONE, seconds * 0.6).set_trans(Tween.TRANS_BACK)
-
 ## The victory: the survivors fall back, the settlers and defenders cheer, and confetti falls over the command post.
 func play_victory() -> void:
 	if _world == null or _world.layer == null:
@@ -344,38 +283,14 @@ func _soft(radius: float, col: Color) -> Polygon2D:
 	d.vertex_colors = cols
 	return d
 
-## A flat round picture: a disc of `radius` world px at `at`.
-func _disc(at: Vector2, radius: float, col: Color) -> Polygon2D:
-	var pts := PackedVector2Array()
-	for i in 24:
-		var a := TAU * float(i) / 24.0
-		pts.append(Vector2(cos(a), sin(a)) * radius)
-	var d := Polygon2D.new()
-	d.polygon = pts
-	d.color = col
-	d.position = at
-	return d
-
 ## The name of a pile, for the card when it is pressed.
 func loot_name(item: String) -> String:
-	return _loot_name(item)
-
-func _loot_name(item: String) -> String:
-	match item:
-		"trees":
-			return Loc.t("guide.loot.trees")
-		"stones":
-			return Loc.t("guide.loot.stones")
-		"dirt":
-			return Loc.t("guide.loot.dirt")
-		"water_can":
-			return Loc.t("guide.loot.water_can")
-	return item
+	return Loc.t("guide.loot.%s" % item) if GuideModel.LOOT.has(item) else item
 
 func _process(_delta: float) -> void:
 	# The base layer may come after the first guide state: the pictures are made, and their stage shown, once it exists.
 	if not _pictures and _world != null and _world.layer != null:
-		show_guide(_guide)
+		show_guide(_guide, _levels)
 	if is_visible_in_tree():
 		_place()
 
@@ -385,12 +300,10 @@ func _screen_of(world: Vector2) -> Vector2:
 		return Vector2(-1000, -1000)
 	return _world.layer.offset + world * _world.layer.scale
 
-## Lays the tap buttons over their world points. The pictures themselves are in the base layer and need no placing here.
+## Lays the loot taps over their world points, and the pointer over its plot. The pictures themselves are in the base layer.
 func _place() -> void:
-	if _world != null and _world.layer != null and GuideModel.is_active(_guide):
-		var house := _screen_of(_world.building_point("hq"))
-		_house.size = Vector2(120, 44)
-		_house.position = house - _house.size * 0.5
+	if _pointer != null and _pointer_of != "":
+		_pointer.position = CampLayout.plot_centre(_pointer_of) + Vector2(0, -POINT_LIFT)
 	for item: String in GuideModel.LOOT:
 		var b: Button = _loot[item]
 		b.size = Vector2(120, 56)
