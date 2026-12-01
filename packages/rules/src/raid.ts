@@ -1,6 +1,7 @@
 import { advance } from "./advance.ts";
 import type { BaseState, RaidLedger } from "./base-state.ts";
-import { resolveBattle, NO_BATTLE_MODIFIER, type BattleModifier } from "./battle.ts";
+import { resolveBattle, NO_BATTLE_MODIFIER } from "./battle.ts";
+import { watchtowerDefence } from "./guide-raid.ts";
 import {
   RAID_CATCHUP_MAX,
   RAID_CHANCE_PERCENT,
@@ -16,7 +17,6 @@ import {
   RAID_SAFE_PER_TREASURY_LEVEL,
   RAID_WARNING_MS,
   RAID_WINDOW_MS,
-  WATCHTOWER_DEFENSE_PER_LEVEL,
   raidBudget,
 } from "./data/raids.ts";
 import { LOST_SHARE, TROOPS } from "./data/troops.ts";
@@ -79,11 +79,6 @@ export const raidableStores = (s: BaseState): Resources => {
   return mapResources((id) => (id === "support" ? 0 : Math.floor(s.resources[id] * (1 - safe) * RAID_LOOT_SHARE)));
 };
 
-const legionModifier = (s: BaseState): BattleModifier => ({
-  ...NO_BATTLE_MODIFIER,
-  damageTaken: 1 / (1 + WATCHTOWER_DEFENSE_PER_LEVEL * Math.max(0, s.levels.watchtower - 1)),
-});
-
 /** The raid that is announced now (warned, not yet arrived), for the countdown. Null when there is none. */
 export const upcomingRaid = (s: BaseState, ctx: RaidContext): RaidPlan | null => {
   if (s.levels.hq < RAID_MIN_HQ) return null;
@@ -132,7 +127,8 @@ export const settleRaids = (state: BaseState, ctx: RaidContext): RaidSettled => 
 
 const fightRaid = (s: BaseState, plan: RaidPlan, accountId: string): { state: BaseState; report: BattleReport } => {
   const home = s.troops;
-  const battle = resolveBattle(plan.force, home, raidableStores(s), plan.seed, legionModifier(s));
+  // The watchtower protects the home troops: it scales the damage the raiders deal to them (the defender's side), not the raiders'.
+  const battle = resolveBattle(plan.force, home, raidableStores(s), plan.seed, NO_BATTLE_MODIFIER, watchtowerDefence(s));
   const killed = battle.defenderKilled;
   const lost = mapTroops((id) => Math.floor(killed[id] * LOST_SHARE));
   const wounded = subtractTroops(killed, lost);
