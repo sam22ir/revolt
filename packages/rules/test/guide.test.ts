@@ -14,7 +14,6 @@ import {
   GUIDE_LOOT_IDS,
   GUIDE_RAID_REWARD,
   GUIDE_RECRUITS,
-  GUIDE_WATER,
   NO_WORLD,
   parseGuideState,
   START_GUIDE,
@@ -57,20 +56,21 @@ const built = (...ids: BuildingId[]): BaseState => {
 };
 
 describe("guide loot", () => {
-  test("the four piles pay exactly the opening's cost: crates materiel, sacks food, strongbox funds, water can water", () => {
+  test("the three piles pay exactly the opening's cost: crates materiel, sacks food, strongbox funds", () => {
     const b0 = fresh();
     const r = run(b0, START_GUIDE, lootAll());
     expect(r.guide).toEqual({ stage: "hq", loot: [...GUIDE_LOOT_IDS] });
-    expect(r.base.resources).toEqual({ food: GUIDE_COST.food, materiel: GUIDE_COST.materiel, funds: GUIDE_COST.funds, support: 0, water: GUIDE_WATER, fuel: 0 });
+    expect(r.base.resources).toEqual({ food: GUIDE_COST.food, materiel: GUIDE_COST.materiel, funds: GUIDE_COST.funds, support: 0, water: 0, fuel: 0 });
     expect(GUIDE_LOOT.crates.resources?.materiel).toBe(GUIDE_COST.materiel);
     expect(GUIDE_LOOT.sacks.resources?.food).toBe(GUIDE_COST.food);
     expect(GUIDE_LOOT.strongbox.resources?.funds).toBe(GUIDE_COST.funds);
-    expect(GUIDE_LOOT.water_can.resources?.water).toBe(100);
+    expect(GUIDE_LOOT_IDS).toEqual(["crates", "sacks", "strongbox"]);
   });
 
   test("the opening's cost is the first-build costs of the six buildings plus ten infantry", () => {
-    expect(GUIDE_BUILDS).toEqual(["hq", "farm", "well", "armory", "barracks", "watchtower"]);
-    expect(GUIDE_COST).toEqual({ food: 330, materiel: 360, funds: 290, support: 0, water: 0, fuel: 0 });
+    expect(GUIDE_BUILDS).toEqual(["hq", "farm", "armory", "barracks", "watchtower"]);
+    // The well's 0→1 cost (30 materiel, 40 funds) is left out: it is built later, in the modern era.
+    expect(GUIDE_COST).toEqual({ food: 330, materiel: 330, funds: 250, support: 0, water: 0, fuel: 0 });
     expect(GUIDE_RECRUITS).toBe(10);
   });
 
@@ -110,10 +110,10 @@ describe("guide steps check the base, they grant nothing", () => {
     expect(applyGuideIntent(built("hq"), afterLoot, { type: "guide_next", step: "loot" as GuideStep }, now, world)).toEqual({ ok: false, reason: "unknown_step" });
   });
 
-  test("supplies need the farm, the well and the armory", () => {
+  test("supplies need the farm and the armory", () => {
     const sup: GuideState = { stage: "supplies", loot: [...ALL_LOOT] };
-    expect(applyGuideIntent(built("farm", "armory"), sup, { type: "guide_next", step: "supplies" }, now, world)).toEqual({ ok: false, reason: "requirement_unmet" });
-    const r = run(built("farm", "well", "armory"), sup, [{ type: "guide_next", step: "supplies" }]);
+    expect(applyGuideIntent(built("farm"), sup, { type: "guide_next", step: "supplies" }, now, world)).toEqual({ ok: false, reason: "requirement_unmet" });
+    const r = run(built("farm", "armory"), sup, [{ type: "guide_next", step: "supplies" }]);
     expect(r.guide.stage).toBe("barracks");
   });
 
@@ -202,7 +202,7 @@ describe("guide skip and finished accounts", () => {
     expect(r.base.resources.food).toBe(GUIDE_COST.food);
     expect(r.base.resources.materiel).toBe(0);
     expect(r.base.resources.funds).toBe(GUIDE_COST.funds);
-    expect(r.base.resources.water).toBe(GUIDE_WATER);
+    expect(r.base.resources.water).toBe(0);
   });
 
   test("skip with every pile collected grants nothing more", () => {
@@ -261,7 +261,6 @@ describe("the whole opening, through the real queue and training", () => {
     build("hq");
     step({ type: "guide_next", step: "hq" });
     build("farm");
-    build("well");
     build("armory");
     step({ type: "guide_next", step: "supplies" });
     build("barracks");

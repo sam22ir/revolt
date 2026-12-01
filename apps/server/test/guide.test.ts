@@ -15,7 +15,7 @@ const get = async (token: string, path: string): Promise<Json> => body(await ser
 const wait = (ms: number): void => {
   server.now += ms + 1_000;
 };
-const BUILD_MS: Record<string, number> = { hq: 5_000, farm: 10_000, well: 10_000, armory: 10_000, barracks: 15_000, watchtower: 15_000 };
+const BUILD_MS: Record<string, number> = { hq: 5_000, farm: 10_000, armory: 10_000, barracks: 15_000, watchtower: 15_000 };
 
 describe("guided opening intents", () => {
   test("a new account starts at the loot step, on a base of plots: level 0 everywhere, empty stores, no troops", async () => {
@@ -37,7 +37,7 @@ describe("guided opening intents", () => {
     const s = await getState(server, g.token);
     expect(s.resources.food).toBe(GUIDE_COST.food);
     expect(s.resources.funds).toBe(GUIDE_COST.funds);
-    expect(s.resources.water).toBe(100);
+    expect(s.resources.water).toBe(0);
     expect((await get(g.token, "/v1/state")).guide.stage).toBe("hq");
   });
 
@@ -45,10 +45,11 @@ describe("guided opening intents", () => {
     const g = await newGuest(server);
     expect((await intent(server, g.token, { type: "guide_loot", item: "trees" })).status).toBe(400);
     expect((await intent(server, g.token, { type: "guide_next", step: "loot" })).status).toBe(400);
-    const r = await say(g.token, { type: "guide_loot", item: "water_can", water: 1e9, resources: { food: 1e9 } });
+    expect((await intent(server, g.token, { type: "guide_loot", item: "water_can" })).status).toBe(400);
+    const r = await say(g.token, { type: "guide_loot", item: "crates", materiel: 1e9, resources: { food: 1e9 } });
     expect(r.ok).toBe(true);
     expect(r.state.resources.food).toBe(0);
-    expect(r.state.resources.water).toBe(100);
+    expect(r.state.resources.materiel).toBe(GUIDE_COST.materiel);
   });
 
   test("a step is refused until the base meets it, and a step out of turn does nothing", async () => {
@@ -70,7 +71,6 @@ describe("guided opening intents", () => {
     await build("hq");
     expect((await say(g.token, { type: "guide_next", step: "hq" })).ok).toBe(true);
     await build("farm");
-    await build("well");
     await build("armory");
     expect((await say(g.token, { type: "guide_next", step: "supplies" })).ok).toBe(true);
     await build("barracks");
@@ -97,13 +97,13 @@ describe("guided opening intents", () => {
     expect([...r.guide.loot].sort()).toEqual([...GUIDE_LOOT_IDS].sort());
     expect(r.state.resources.materiel).toBe(GUIDE_COST.materiel);
     expect(r.state.resources.funds).toBe(GUIDE_COST.funds);
-    expect(r.state.resources.water).toBe(100);
+    expect(r.state.resources.water).toBe(0);
     expect(await say(g.token, { type: "guide_skip" })).toMatchObject({ ok: false, reason: "guide_done" });
   });
 
-  test("the well is let through only while the opening runs: after it, the liberation era refuses it again", async () => {
+  test("the well is refused in the liberation era, the opening or not", async () => {
     const g = await newGuest(server);
-    expect(await say(g.token, { type: "upgrade", building: "well" })).toMatchObject({ ok: false, reason: "hq_gate" });
+    expect(await say(g.token, { type: "upgrade", building: "well" })).toMatchObject({ ok: false, reason: "not_in_era" });
     expect(await say(g.token, { type: "guide_skip" })).toMatchObject({ ok: true });
     expect(await say(g.token, { type: "upgrade", building: "well" })).toMatchObject({ ok: false, reason: "not_in_era" });
   });

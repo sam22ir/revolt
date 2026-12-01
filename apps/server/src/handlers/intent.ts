@@ -11,10 +11,7 @@ import {
   isHelpKind,
   type HelpKind,
   levelUpHero,
-  FINISHED_GUIDE,
-  GUIDE_BUILDS,
   GUIDE_NEXT_STEPS,
-  guideActive,
   isGuideLootId,
   missionTick,
   type GuideIntent,
@@ -170,15 +167,12 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
   const intent = parseIntent(await readJson(ctx.req));
   switch (intent.type) {
     case "upgrade": {
-      // A building of the modern era (the well, the oil depot) is refused until the server has made the jump. The guided
-      // opening builds its own list (GDD 4.11, the well among them) while it runs, so those builds are let through then.
+      // A building of the modern era (the well, the oil depot) is refused until the server has made the jump.
       const era = eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now).era;
-      const openingRunning = guideActive((await loadBase(ctx.env.DB, account.id))?.guide ?? FINISHED_GUIDE);
-      const inEra = ERA_BUILDINGS[era].includes(intent.building) || (openingRunning && (GUIDE_BUILDS as readonly BuildingId[]).includes(intent.building));
       return changeBase(
         ctx,
         account,
-        (s, w) => (inEra ? startUpgrade(s, intent.building, ctx.now, w) : { ok: false, reason: "not_in_era", state: advance(s, ctx.now, w) }),
+        (s, w) => (ERA_BUILDINGS[era].includes(intent.building) ? startUpgrade(s, intent.building, ctx.now, w) : { ok: false, reason: "not_in_era", state: advance(s, ctx.now, w) }),
         (next) => {
           const job = next.queue;
           return [job === null ? null : missionTick(backgroundOfServer(account.server), ctx.now, "upgrades_started", `upgrade:${job.building}:${job.toLevel}:${job.startedAt}`, 1)];

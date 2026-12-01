@@ -7,7 +7,7 @@ import { guideRaid } from "./guide-raid.ts";
 import { grantReward } from "./reward.ts";
 
 /**
- * The guided opening for brand-new accounts (GDD 4.11, the first ~10 minutes). Four loot piles pay for the first builds
+ * The guided opening for brand-new accounts (GDD 4.11, the first ~10 minutes). Three loot piles pay for the first builds
  * and recruits; then the player builds through the real queue, and each `guide_next` checks that the base meets the step.
  * The only grants are the loot piles and the first raid's reward. Every number is the server's.
  */
@@ -31,7 +31,7 @@ export const GUIDE_NEXT_STEPS = GUIDE_STEPS.filter((s) => s !== "loot");
  */
 const REQUIRED: Readonly<Partial<Record<GuideStep, (s: BaseState) => boolean>>> = {
   hq: (s) => s.levels.hq >= 1,
-  supplies: (s) => s.levels.farm >= 1 && s.levels.well >= 1 && s.levels.armory >= 1,
+  supplies: (s) => s.levels.farm >= 1 && s.levels.armory >= 1,
   barracks: (s) => s.levels.barracks >= 1,
   train: (s) => s.troops.infantry >= GUIDE_RECRUITS,
   wall: (s) => s.levels.watchtower >= 1,

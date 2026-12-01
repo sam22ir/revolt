@@ -423,4 +423,4 @@ export type { RaidLedger } from "./base-state.ts";
 
 export * from "./guide.ts";
 export * from "./guide-raid.ts";
-export { GUIDE_BUILDS, GUIDE_COST, GUIDE_RAID_FORCE, GUIDE_RAID_REWARD, GUIDE_RAID_SEED, GUIDE_RECRUITS, GUIDE_WATER } from "./data/guide.ts";
+export { GUIDE_BUILDS, GUIDE_COST, GUIDE_RAID_FORCE, GUIDE_RAID_REWARD, GUIDE_RAID_SEED, GUIDE_RECRUITS } from "./data/guide.ts";

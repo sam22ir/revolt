@@ -167,15 +167,15 @@ Goal: by minute 10 the player knows the loop they will repeat for months (tap, p
 
 | Minute | Beat | Mechanic |
 |---|---|---|
-| 0–1 | Collect four loot piles from the camp's painted props: crates (materiel), sacks (food), a strongbox (funds), a water can (water) | Server grant, once per pile, sized to pay exactly for the builds below |
+| 0–1 | Collect three loot piles from the camp's painted props: crates (materiel), sacks (food), a strongbox (funds) | Server grant, once per pile, sized to pay exactly for the builds below |
 | 1–2 | The house becomes the HQ | Real HQ build 0→1 (~5 s); the house picture swaps to the command post |
-| 2–4 | Farm, well, armory | Real 0→1 builds (~10 s each) through the one build queue; production starts; the player collects |
+| 2–4 | Farm, armory | Real 0→1 builds (~10 s each) through the one build queue; production starts; the player collects |
 | 4–6 | Barracks; settlers walk in | Barracks 0→1 (~15 s). The settlers are the recruits who arrive; the player trains 10 infantry (6 s each). There is no separate housing building |
 | 6–8 | The sandbag wall | Watchtower 0→1 (~15 s), drawn as the sandbag row plus the tower |
 | 8–10 | First Ash Legion raid: "We're safe now" | The server resolves a real battle (`resolveBattle`, fixed seed) against a weak raid (about 6 infantry), sized so the player wins. Drawn with the camp's own small soldier figures |
 | 10–30 | Hand-off to the missions | Farm, armory, treasury to level 2; hero hall and first hero; a first march to a level-1 patrol on the world map; first victory; alliance invitation. Level 1→2 timers stay at 30–120 s |
 
-Infirmary, academy, treasury, hero hall and oil depot stay empty plots after the opening; the missions lead the player to build them.
+The well is a modern-era building and is not part of the opening. Infirmary, academy, treasury, hero hall and oil depot stay empty plots after the opening; the missions lead the player to build them.
 
 Balance: 0→1 builds cost a little and take seconds (instead of free and instant); these numbers live in `packages/rules/src/data/` like all others. Level 0 is a real state in the rules: it produces nothing and only allows building to level 1.
 
