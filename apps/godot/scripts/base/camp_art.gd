@@ -83,6 +83,12 @@ static func shade(id: String, look: int) -> Texture2D:
 static func shade_rect(id: String, look: int) -> Rect2:
 	return _rect(_look(id, look)["shade"])
 
+## The empty plot a building at level 0 stands on (art/buildings, the same for every era).
+const PLOT := "res://art/buildings/plot_unbuilt.webp"
+
+static func plot() -> Texture2D:
+	return load(PLOT)
+
 static func scaffold(id: String) -> Texture2D:
 	return load(DIR + "buildings/%s_scaffold.webp" % id)
 

@@ -37,6 +37,17 @@ static func piece(name: String, world: Vector2) -> Sprite2D:
 	s.position = world
 	return s
 
+## The world rect `piece` covers when it stands with its footprint centre at the world point (the same placement, as a rect).
+static func piece_rect(name: String, world: Vector2) -> Rect2:
+	var entry: Dictionary = _all()[name]
+	var c := Vector2(float(entry["centre"][0]), float(entry["centre"][1]))
+	var size := Vector2(float(entry["size"][0]), float(entry["size"][1]))
+	return Rect2(world - c / px_per_world(), size / px_per_world())
+
+## The texture of a piece (for a picture drawn as a rect rather than a Sprite2D).
+static func texture(name: String) -> Texture2D:
+	return load(DIR + name + ".webp")
+
 ## A camp still (sacks, crates, a chest), painted by the same pipeline as the camp: its foot (the ground under it) is STILL_FOOT
 ## of the way down the picture, as CampLife places it, so it stands on the world point.
 const STILL_DIR := "res://art/camp/still/"

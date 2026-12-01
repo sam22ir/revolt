@@ -20,6 +20,8 @@ var _bodies := {}
 var _scaffold: Texture2D
 var _scaffold_of := ""
 var _puff: GradientTexture2D
+var _plot: Texture2D
+var _house: Texture2D
 
 ## Loads the ground and the figures. Called once.
 func build() -> void:
@@ -44,14 +46,33 @@ func set_state(levels: Dictionary, upgrading: String, now_ms: int, summary: Dict
 func look(id: String) -> int:
 	return CampArt.look_for(int(_levels.get(id, 1)))
 
-## Everyone at the time set, as [those behind a building, those in front of all].
+## Whether the building stands (level 1 and up); at level 0 it is an empty plot, or the plain house for the HQ.
+func built(id: String) -> bool:
+	return CampLayout.built(_levels, id)
+
+## The picture of an unbuilt building's plot or house, and where it stands in world units.
+func _unbuilt_rect(id: String) -> Rect2:
+	if CampLayout.unbuilt_picture(id) == "house":
+		return GuideArt.piece_rect("hq_house", CampLayout.house_point(id))
+	return CampLayout.plot_rect(id)
+
+func _unbuilt_texture(id: String) -> Texture2D:
+	if CampLayout.unbuilt_picture(id) == "house":
+		if _house == null:
+			_house = GuideArt.texture("hq_house")
+		return _house
+	if _plot == null:
+		_plot = CampArt.plot()
+	return _plot
+
+## Everyone at the time set, as [those behind a building, those in front of all]. A building at level 0 has no walls to hide behind.
 func sorted_figures() -> Array:
 	var behind := []
 	var front := []
 	for f: Dictionary in CampLife.figures(_now_ms, _summary):
 		var hidden := false
 		for id: String in CampLayout.buildings():
-			hidden = hidden or CampArt.is_behind(id, look(id), f["at"])
+			hidden = hidden or (built(id) and CampArt.is_behind(id, look(id), f["at"]))
 		(behind if hidden else front).append(f)
 	return [behind, front]
 
@@ -77,6 +98,8 @@ func _draw() -> void:
 	draw_count += 1
 	var ids := CampLayout.buildings()
 	for i in ids.size():
+		if not built(ids[i]):
+			continue
 		var p := _pictures(ids[i])
 		var a := EraTransformModel.piece_alpha(reveal, i, ids.size())
 		if a > 0.0:
@@ -85,11 +108,14 @@ func _draw() -> void:
 	_draw_figures(figures[0])
 	for i in ids.size():
 		var id := ids[i]
-		var p := _pictures(id)
 		var a := EraTransformModel.piece_alpha(reveal, i, ids.size())
 		if a <= 0.0:
 			continue
-		draw_texture_rect(p["body"], p["body_rect"], false, Color(1, 1, 1, a))
+		if built(id):
+			var p := _pictures(id)
+			draw_texture_rect(p["body"], p["body_rect"], false, Color(1, 1, 1, a))
+		else:
+			draw_texture_rect(_unbuilt_texture(id), _unbuilt_rect(id), false, Color(1, 1, 1, a))
 		if id == _upgrading:
 			if _scaffold_of != id:
 				_scaffold_of = id
