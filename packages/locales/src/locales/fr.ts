@@ -716,6 +716,9 @@ export const fr: LocaleShape = {
       from: "Milice de la Couronne de fer",
       won: "Ennemis vaincus, nous sommes en sécurité maintenant.",
       settler: "Merci, commandant. Le camp est en sécurité maintenant.",
+      raiding: "L’Armée des Cendres attaque le camp !",
+      lost: "L’Armée des Cendres a percé le mur.",
+      lostSettler: "Le camp a subi de lourdes pertes. Formez davantage d’infanterie avant le prochain raid.",
     },
   },
   era: {

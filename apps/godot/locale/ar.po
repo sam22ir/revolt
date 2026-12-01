@@ -2236,6 +2236,15 @@ msgstr "تم الدفاع والقضاء على الأعداء، نحن بأما
 msgid "guide.raid.settler"
 msgstr "شكرا أيها القائد. المخيم بأمان الآن."
 
+msgid "guide.raid.raiding"
+msgstr "جيش الرماد يغير على المخيم!"
+
+msgid "guide.raid.lost"
+msgstr "اخترق جيش الرماد السور."
+
+msgid "guide.raid.lostSettler"
+msgstr "تكبد المخيم خسائر فادحة. درّب المزيد من المشاة قبل الغارة القادمة."
+
 msgid "era.countdown"
 msgstr "التحرير بعد {time}"
 

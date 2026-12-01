@@ -2236,6 +2236,15 @@ msgstr "Ennemis vaincus, nous sommes en sécurité maintenant."
 msgid "guide.raid.settler"
 msgstr "Merci, commandant. Le camp est en sécurité maintenant."
 
+msgid "guide.raid.raiding"
+msgstr "L’Armée des Cendres attaque le camp !"
+
+msgid "guide.raid.lost"
+msgstr "L’Armée des Cendres a percé le mur."
+
+msgid "guide.raid.lostSettler"
+msgstr "Le camp a subi de lourdes pertes. Formez davantage d’infanterie avant le prochain raid."
+
 msgid "era.countdown"
 msgstr "Libération dans {time}"
 

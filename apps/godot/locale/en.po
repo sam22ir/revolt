@@ -2236,6 +2236,15 @@ msgstr "Enemies defeated, we are safe now."
 msgid "guide.raid.settler"
 msgstr "Thank you, commander. The camp is safe now."
 
+msgid "guide.raid.raiding"
+msgstr "The Ash Legion is raiding the camp!"
+
+msgid "guide.raid.lost"
+msgstr "The Ash Legion broke through the wall."
+
+msgid "guide.raid.lostSettler"
+msgstr "The camp took heavy losses. Train more infantry before the next raid."
+
 msgid "era.countdown"
 msgstr "Liberation in {time}"
 

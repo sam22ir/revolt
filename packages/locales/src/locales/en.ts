@@ -711,6 +711,9 @@ export const en = {
       from: "Militia of The Iron Crown",
       won: "Enemies defeated, we are safe now.",
       settler: "Thank you, commander. The camp is safe now.",
+      raiding: "The Ash Legion is raiding the camp!",
+      lost: "The Ash Legion broke through the wall.",
+      lostSettler: "The camp took heavy losses. Train more infantry before the next raid.",
     },
   },
   era: {
