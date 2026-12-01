@@ -9,13 +9,16 @@ import { lessonBonus } from "./effects.ts";
 
 const MS_PER_HOUR = 3_600_000;
 
+/** The row of a table for `level` (1 and up). Level 0 has no row: callers handle it (a level-0 building is not built yet). */
 const levelRow = <T>(rows: readonly T[], level: number): T => {
-  const row = rows[Math.min(Math.max(level, 1), rows.length) - 1];
+  if (!Number.isInteger(level) || level < 1) throw new Error(`no table row for level ${level}`);
+  const row = rows[Math.min(level, rows.length) - 1];
   if (row === undefined) throw new Error(`empty table`);
   return row;
 };
 
-export const storageCap = (hqLevel: number): Resources => levelRow(STORAGE_CAPS, hqLevel);
+/** The HQ's storage cap. HQ level 0 holds what HQ level 1 holds (the new base's HQ is still a house). */
+export const storageCap = (hqLevel: number): Resources => levelRow(STORAGE_CAPS, Math.max(1, hqLevel));
 
 /** The storage cap of a base: the HQ's, raised by the weavers' storage lessons (rounded down). */
 export const storageCapFor = (state: Pick<BaseState, "levels" | "lessons">): Resources => {
@@ -42,7 +45,8 @@ export const productionPerHour = (levels: Readonly<Record<BuildingId, number>>, 
   const out = { ...ZERO_RESOURCES };
   for (const id of BUILDING_IDS) {
     const def = BUILDINGS[id];
-    if (def.produces !== null) out[def.produces] += levelRow(def.levels, levels[id]).ratePerHour * multiplier;
+    // Level 0 is not built yet: it produces nothing.
+    if (def.produces !== null && levels[id] > 0) out[def.produces] += levelRow(def.levels, levels[id]).ratePerHour * multiplier;
   }
   return out;
 };

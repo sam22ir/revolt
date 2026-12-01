@@ -81,7 +81,7 @@ export const raidableStores = (s: BaseState): Resources => {
 
 const legionModifier = (s: BaseState): BattleModifier => ({
   ...NO_BATTLE_MODIFIER,
-  damageTaken: 1 / (1 + WATCHTOWER_DEFENSE_PER_LEVEL * (s.levels.watchtower - 1)),
+  damageTaken: 1 / (1 + WATCHTOWER_DEFENSE_PER_LEVEL * Math.max(0, s.levels.watchtower - 1)),
 });
 
 /** The raid that is announced now (warned, not yet arrived), for the countdown. Null when there is none. */
