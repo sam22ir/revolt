@@ -2,9 +2,9 @@ import type { BuildingId } from "../building-id.ts";
 import type { ResourceId } from "../resource-id.ts";
 import type { Resources } from "../resources.ts";
 
-/** One row per level. Row `i` describes level `i + 1`. */
+/** One row per level. Row `i` describes level `i + 1`; level 0 (not built) has no row of its own. */
 export interface BuildingLevel {
-  /** Cost to upgrade *to* this level. Level 1 is free (starting level). */
+  /** Cost to upgrade *to* this level. Row 0 is the first build (level 0 to 1): a little, and seconds. */
   readonly cost: Resources;
   /** Upgrade time to reach this level, in seconds. */
   readonly durationSec: number;
@@ -29,15 +29,13 @@ const c = (food: number, materiel: number, funds: number, support = 0): Resource
   fuel: 0,
 });
 
-const FREE = c(0, 0, 0);
-
 // Placeholder balance for M1. The HQ's `support` rate is a stand-in until
 // missions exist (GDD §2.3 says support grows from missions and buildings).
 export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = {
   hq: {
     produces: "support",
     levels: [
-      { cost: FREE, durationSec: 0, ratePerHour: 20 },
+      { cost: c(0, 50, 50), durationSec: 5, ratePerHour: 20 },
       { cost: c(200, 200, 300), durationSec: 60, ratePerHour: 30 },
       { cost: c(500, 500, 700, 50), durationSec: 600, ratePerHour: 40 },
       { cost: c(1000, 1000, 1500, 100), durationSec: 1800, ratePerHour: 55 },
@@ -52,7 +50,7 @@ export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = {
   farm: {
     produces: "food",
     levels: [
-      { cost: FREE, durationSec: 0, ratePerHour: 120 },
+      { cost: c(0, 40, 30), durationSec: 10, ratePerHour: 120 },
       { cost: c(60, 40, 80), durationSec: 30, ratePerHour: 180 },
       { cost: c(120, 90, 160), durationSec: 120, ratePerHour: 260 },
       { cost: c(240, 180, 320), durationSec: 600, ratePerHour: 360 },
@@ -67,7 +65,7 @@ export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = {
   armory: {
     produces: "materiel",
     levels: [
-      { cost: FREE, durationSec: 0, ratePerHour: 100 },
+      { cost: c(30, 0, 40), durationSec: 10, ratePerHour: 100 },
       { cost: c(70, 30, 90), durationSec: 30, ratePerHour: 150 },
       { cost: c(150, 70, 180), durationSec: 120, ratePerHour: 220 },
       { cost: c(300, 140, 360), durationSec: 600, ratePerHour: 300 },
@@ -82,7 +80,7 @@ export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = {
   treasury: {
     produces: "funds",
     levels: [
-      { cost: FREE, durationSec: 0, ratePerHour: 110 },
+      { cost: c(40, 40, 0), durationSec: 15, ratePerHour: 110 },
       { cost: c(70, 60, 40), durationSec: 30, ratePerHour: 165 },
       { cost: c(150, 130, 90), durationSec: 120, ratePerHour: 240 },
       { cost: c(300, 260, 180), durationSec: 600, ratePerHour: 330 },
@@ -97,7 +95,7 @@ export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = {
   barracks: {
     produces: null,
     levels: [
-      { cost: FREE, durationSec: 0, ratePerHour: 0 },
+      { cost: c(60, 60, 40), durationSec: 15, ratePerHour: 0 },
       { cost: c(80, 80, 60), durationSec: 60, ratePerHour: 0 },
       { cost: c(160, 160, 120), durationSec: 300, ratePerHour: 0 },
       { cost: c(320, 320, 240), durationSec: 900, ratePerHour: 0 },
@@ -113,7 +111,7 @@ export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = {
   hero_hall: {
     produces: null,
     levels: [
-      { cost: FREE, durationSec: 0, ratePerHour: 0 },
+      { cost: c(60, 40, 60), durationSec: 20, ratePerHour: 0 },
       { cost: c(100, 60, 150), durationSec: 90, ratePerHour: 0 },
       { cost: c(240, 150, 340), durationSec: 420, ratePerHour: 0 },
       { cost: c(480, 300, 680), durationSec: 1200, ratePerHour: 0 },
@@ -129,7 +127,7 @@ export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = {
   watchtower: {
     produces: null,
     levels: [
-      { cost: FREE, durationSec: 0, ratePerHour: 0 },
+      { cost: c(40, 80, 40), durationSec: 15, ratePerHour: 0 },
       { cost: c(60, 120, 80), durationSec: 90, ratePerHour: 0 },
       { cost: c(140, 260, 180), durationSec: 360, ratePerHour: 0 },
       { cost: c(280, 520, 360), durationSec: 1200, ratePerHour: 0 },
@@ -145,7 +143,7 @@ export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = {
   infirmary: {
     produces: null,
     levels: [
-      { cost: FREE, durationSec: 0, ratePerHour: 0 },
+      { cost: c(60, 30, 50), durationSec: 20, ratePerHour: 0 },
       { cost: c(120, 50, 100), durationSec: 90, ratePerHour: 0 },
       { cost: c(260, 110, 220), durationSec: 360, ratePerHour: 0 },
       { cost: c(520, 220, 440), durationSec: 1200, ratePerHour: 0 },
@@ -161,7 +159,7 @@ export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = {
   academy: {
     produces: null,
     levels: [
-      { cost: FREE, durationSec: 0, ratePerHour: 0 },
+      { cost: c(60, 60, 80), durationSec: 30, ratePerHour: 0 },
       { cost: c(100, 100, 160), durationSec: 120, ratePerHour: 0 },
       { cost: c(230, 230, 360), durationSec: 480, ratePerHour: 0 },
       { cost: c(460, 460, 720), durationSec: 1500, ratePerHour: 0 },
@@ -177,7 +175,7 @@ export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = {
   well: {
     produces: "water",
     levels: [
-      { cost: FREE, durationSec: 0, ratePerHour: 80 },
+      { cost: c(0, 30, 40), durationSec: 10, ratePerHour: 80 },
       { cost: c(80, 60, 100), durationSec: 30, ratePerHour: 120 },
       { cost: c(170, 130, 210), durationSec: 120, ratePerHour: 175 },
       { cost: c(340, 260, 420), durationSec: 600, ratePerHour: 245 },
@@ -192,7 +190,7 @@ export const BUILDINGS: Readonly<Record<BuildingId, BuildingDef>> = {
   oil_depot: {
     produces: "fuel",
     levels: [
-      { cost: FREE, durationSec: 0, ratePerHour: 60 },
+      { cost: c(50, 50, 50), durationSec: 20, ratePerHour: 60 },
       { cost: c(90, 80, 110), durationSec: 30, ratePerHour: 90 },
       { cost: c(190, 170, 230), durationSec: 120, ratePerHour: 130 },
       { cost: c(380, 340, 460), durationSec: 600, ratePerHour: 185 },
