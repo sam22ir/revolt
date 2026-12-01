@@ -63,6 +63,7 @@ export { HELP_KINDS, helpableJob, isHelpKind, reduceJob, type HelpKind, type Hel
 export { apportion, isGatherOption, resolveRally, rallyTiming, splitOutcome, type RallyParticipant, type RallyShare } from "./rally.ts";
 export {
   createBaseState,
+  createNewBaseState,
   MARCH_RESULTS,
   START_STORY,
   type BaseState,
@@ -92,7 +93,7 @@ export { BASE_EDGE_MARGIN, BASE_MOUNTAIN_CLEARANCE, MAP_SIZE, MARCH_RESCUE_GRACE
 export { baseSiteOk } from "./base-site.ts";
 export { MAX_NPC_LEVEL, NPC_KINDS, NPC_LEVELS, NPC_RESPAWN_MS, type NpcKind, type NpcLevelDef } from "./data/npcs.ts";
 export { STORAGE_CAPS } from "./data/storage.ts";
-export { START_LEVELS, START_RESOURCES, START_TROOPS } from "./data/start.ts";
+export { DEVELOPED_LEVELS, DEVELOPED_RESOURCES, DEVELOPED_TROOPS, NEW_BASE_LEVELS, NEW_BASE_RESOURCES, NEW_BASE_TROOPS } from "./data/start.ts";
 export { COUNTER_BONUS, INTERNAL_TRUCK_BONUS, INTERNAL_TRUCK_CAP, LOST_SHARE, MAX_BATTLE_ROUNDS, TRAINING_BATCH_PER_LEVEL, TROOPS, type TroopDef } from "./data/troops.ts";
 export { accrue, productionPerHour, storageCap } from "./production.ts";
 export { importM1Save } from "./import-m1.ts";

@@ -46,7 +46,7 @@ import { zonesOf } from "../zones.ts";
 import { terrainAt, valueNoise, type TerrainId } from "../terrain.ts";
 import { NPC_LEVELS, NPC_RESPAWN_MS } from "../data/npcs.ts";
 import { PASS_TIERS, PASS_TIER_COUNT } from "../data/battle-pass.ts";
-import { START_LEVELS, START_RESOURCES, START_TROOPS } from "../data/start.ts";
+import { DEVELOPED_LEVELS, DEVELOPED_RESOURCES, DEVELOPED_TROOPS, NEW_BASE_LEVELS, NEW_BASE_RESOURCES, NEW_BASE_TROOPS } from "../data/start.ts";
 import { STORAGE_CAPS } from "../data/storage.ts";
 import { PRODUCTS } from "../data/store.ts";
 import { STORY } from "../data/story.ts";
@@ -71,7 +71,8 @@ export const buildGodotBalance = (): unknown => ({
   liberation: { bonusPerRegion: LIBERATION_BONUS_PER_REGION, bonusCap: LIBERATION_BONUS_CAP },
   buildings: BUILDINGS,
   storageCaps: STORAGE_CAPS,
-  start: { levels: START_LEVELS, resources: START_RESOURCES, troops: START_TROOPS },
+  start: { levels: DEVELOPED_LEVELS, resources: DEVELOPED_RESOURCES, troops: DEVELOPED_TROOPS },
+  newBase: { levels: NEW_BASE_LEVELS, resources: NEW_BASE_RESOURCES, troops: NEW_BASE_TROOPS },
   troops: TROOPS,
   trainingBatchPerLevel: TRAINING_BATCH_PER_LEVEL,
   healing: { batchPerLevel: HEAL_BATCH_PER_LEVEL, costShare: HEAL_COST_SHARE, timeShare: HEAL_TIME_SHARE },
@@ -141,7 +142,7 @@ const t0 = 1_700_000_000_000;
 const res = (food: number, materiel: number, funds: number, support: number): Resources => ({ food, materiel, funds, support, water: 0, fuel: 0 });
 
 const levels = (hq: number, farm: number, armory: number, treasury: number): Record<BuildingId, number> => ({
-  ...START_LEVELS,
+  ...DEVELOPED_LEVELS,
   hq,
   farm,
   armory,
@@ -158,12 +159,12 @@ interface DisplayCase {
 }
 
 const CASES: readonly DisplayCase[] = [
-  { name: "fresh base, one hour", state: { resources: START_RESOURCES, levels: START_LEVELS, lastUpdated: t0 }, now: t0 + HOUR_MS },
-  { name: "no time passed", state: { resources: START_RESOURCES, levels: START_LEVELS, lastUpdated: t0 }, now: t0 },
-  { name: "time going backwards keeps the amounts", state: { resources: res(500, 400, 300, 20), levels: START_LEVELS, lastUpdated: t0 }, now: t0 - 5 * HOUR_MS },
-  { name: "cap reached on one resource only", state: { resources: res(1990, 100, 100, 10), levels: START_LEVELS, lastUpdated: t0 }, now: t0 + 10 * HOUR_MS },
-  { name: "amount above the cap is kept, never clamped down", state: { resources: res(9000, 2500, 2001, 400), levels: START_LEVELS, lastUpdated: t0 }, now: t0 + 3 * HOUR_MS },
-  { name: "amount exactly at the cap", state: { resources: res(2000, 2000, 2000, 300), levels: START_LEVELS, lastUpdated: t0 }, now: t0 + HOUR_MS },
+  { name: "fresh base, one hour", state: { resources: DEVELOPED_RESOURCES, levels: DEVELOPED_LEVELS, lastUpdated: t0 }, now: t0 + HOUR_MS },
+  { name: "no time passed", state: { resources: DEVELOPED_RESOURCES, levels: DEVELOPED_LEVELS, lastUpdated: t0 }, now: t0 },
+  { name: "time going backwards keeps the amounts", state: { resources: res(500, 400, 300, 20), levels: DEVELOPED_LEVELS, lastUpdated: t0 }, now: t0 - 5 * HOUR_MS },
+  { name: "cap reached on one resource only", state: { resources: res(1990, 100, 100, 10), levels: DEVELOPED_LEVELS, lastUpdated: t0 }, now: t0 + 10 * HOUR_MS },
+  { name: "amount above the cap is kept, never clamped down", state: { resources: res(9000, 2500, 2001, 400), levels: DEVELOPED_LEVELS, lastUpdated: t0 }, now: t0 + 3 * HOUR_MS },
+  { name: "amount exactly at the cap", state: { resources: res(2000, 2000, 2000, 300), levels: DEVELOPED_LEVELS, lastUpdated: t0 }, now: t0 + HOUR_MS },
   { name: "ten years offline", state: { resources: res(0, 0, 0, 0), levels: levels(4, 3, 3, 3), lastUpdated: t0 }, now: t0 + 10 * 365 * 24 * HOUR_MS },
   { name: "mid levels, fractional hours", state: { resources: res(120.5, 80, 10, 3), levels: levels(5, 6, 4, 7), lastUpdated: t0 }, now: t0 + Math.round(2.37 * HOUR_MS) },
   { name: "max levels", state: { resources: res(1, 2, 3, 4), levels: levels(MAX_BUILDING_LEVEL, MAX_BUILDING_LEVEL, MAX_BUILDING_LEVEL, MAX_BUILDING_LEVEL), lastUpdated: t0 }, now: t0 + 7 * HOUR_MS },
@@ -187,7 +188,7 @@ const CASES: readonly DisplayCase[] = [
   },
   {
     name: "time before lastUpdated is never paid retroactively",
-    state: { resources: res(10, 10, 10, 1), levels: START_LEVELS, lastUpdated: t0 },
+    state: { resources: res(10, 10, 10, 1), levels: DEVELOPED_LEVELS, lastUpdated: t0 },
     now: t0 + HOUR_MS,
     liberations: [{ region: 5, from: t0 - 10 * HOUR_MS, until: t0 - 5 * HOUR_MS }],
   },
@@ -243,7 +244,7 @@ const resourcesOf = (v: number): Resources => ({ food: v, materiel: v, funds: v,
 /** Upgrade checks over every building, level, HQ level and wallet that matters: the GDScript display check must match `checkUpgrade`. */
 const upgradeCases = (): UpgradeCase[] => {
   const out: UpgradeCase[] = [];
-  const at = (building: BuildingId, level: number, hq: number): Record<BuildingId, number> => ({ ...START_LEVELS, hq, [building]: level });
+  const at = (building: BuildingId, level: number, hq: number): Record<BuildingId, number> => ({ ...DEVELOPED_LEVELS, hq, [building]: level });
   for (const building of BUILDING_IDS)
     for (const level of [1, 2, 9, MAX_BUILDING_LEVEL])
       for (const hq of [1, MAX_BUILDING_LEVEL])
