@@ -57,8 +57,16 @@ func test_the_defenders_stand_at_the_wall_once_its_step_is_passed() -> void:
 	_scene.show_guide({"stage": "raid", "loot": []})
 	assert_true(_scene._defenders[0].visible)
 
-func test_the_raid_signals_when_the_wall_holds() -> void:
+func test_the_raid_signals_when_the_fight_is_over() -> void:
 	watch_signals(_scene)
-	_scene.play_raid()
-	await wait_seconds(GuideRaidModel.beats()[-1]["at"] + GuideRaidModel.STEP_S + 0.5, "the raid plays")
+	var raid := {"held": true, "battle": {"victory": false, "rounds": [{"attackerKilled": {"infantry": 2}, "defenderKilled": {}}],
+		"attackerWounded": {"infantry": 0}, "attackerLost": {"infantry": 0}, "attackerSurvivors": {"infantry": 1}, "defenderKilled": {}, "loot": {}}}
+	_scene.play_raid(raid)
+	await wait_seconds(GuideRaidModel.duration(raid) + 0.5, "the raid plays")
 	assert_signal_emitted(_scene, "raid_finished")
+
+func test_a_raid_with_no_battle_plays_nothing() -> void:
+	watch_signals(_scene)
+	_scene.play_raid({})
+	await wait_seconds(0.2, "nothing plays")
+	assert_signal_not_emitted(_scene, "raid_finished")

@@ -72,7 +72,8 @@ static func figure(sheet: Texture2D, cell_rect: Rect2, foot: Vector2, world: Vec
 	s.texture = frame
 	s.centered = true
 	s.offset = cell_rect.size * 0.5 - foot
-	s.scale = Vector2.ONE / px_per_world()
+	# The camp's own walkers' scale (CampLife.FIGURE_SCALE), so the soldiers are the size of the camp's people.
+	s.scale = Vector2.ONE * CampLife.FIGURE_SCALE
 	s.position = world
 	return s
 

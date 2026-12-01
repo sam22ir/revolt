@@ -7,7 +7,7 @@ signal finished
 ## Session as intents and plays a picture when the server confirms the step. Shown only while the opening runs and the base
 ## is the page on screen. The server decides every grant and every step; the card's text is the step's locale key.
 
-## How long the "we are safe now" lines stay on the card before the raid step is sent.
+## How long the outcome lines stay on the card after the picture of the fight, before the card goes.
 const OUTRO_S := 3.0
 
 var _session: Session
@@ -27,7 +27,7 @@ var _last_stage := ""
 var _auto_stage := ""
 var _was_active := false
 var _dots: Array[Panel] = []
-## The first raid's battle from the server's answer to the raid step ({} until then). The raid's picture does not use it yet.
+## The first raid as the server answered the raid step: {held, battle} ({} until then). The picture plays it, the card says it.
 var battle: Dictionary = {}
 
 ## Connects to the session and builds the card above `bottom_inset` (the bottom bar's height).
@@ -99,7 +99,8 @@ func _refresh() -> void:
 	var stage := GuideModel.stage(guide)
 	var changed := stage != _last_stage
 	_last_stage = stage
-	var active := GuideModel.is_active(guide)
+	# The fight stays on the card until its outcome has shown, even though the server has finished the step.
+	var active := GuideModel.is_active(guide) or _raiding
 	if _was_active and not active:
 		visible = false
 		_was_active = false
@@ -116,11 +117,16 @@ func _refresh() -> void:
 		create_tween().tween_property(_card, "modulate", Color.WHITE, 0.3)
 	var levels: Dictionary = _session.levels
 	_scene.show_guide(guide, levels)
-	_progress.text = Loc.t("guide.progress", GuideModel.progress_vars(guide))
-	_skip.disabled = _busy
+	_progress.text = Loc.t("guide.progress", GuideModel.progress_vars(guide) if not _raiding else {"step": GuideModel.total(), "total": GuideModel.total()})
+	_skip.disabled = _busy or _raiding
 	if _outro:
-		_title.text = Loc.t("guide.raid.won")
-		_reason.text = Loc.t("guide.raid.settler")
+		_title.text = Loc.t(GuideRaidModel.outcome_key(battle))
+		_reason.text = Loc.t(GuideRaidModel.outcome_reason_key(battle))
+		_action.visible = false
+		return
+	if _raiding:
+		_title.text = Loc.t("guide.raid.raiding")
+		_reason.text = ""
 		_action.visible = false
 		return
 	_title.text = Loc.t(GuideModel.title_key(guide))
@@ -169,22 +175,31 @@ func _on_loot(item: String) -> void:
 		_reason.text = reason
 
 func _on_action() -> void:
-	# The raid plays its beats; the step is sent when the wall has held (see _on_raid_finished).
-	if GuideModel.stage(_session.guide) == "raid" and not _raiding:
-		_raiding = true
-		_scene.play_raid()
+	# The server fights the raid when the step is sent; the picture then plays the battle it answers with.
+	if GuideModel.stage(_session.guide) != "raid" or _raiding:
+		return
+	_raiding = true
+	battle = {}
+	_refresh()
+	var verdict := await _send(GuideModel.next_intent(_session.guide))
+	var raid: Variant = verdict.get("raid")
+	if raid is Dictionary and GuideRaidModel.raiders(raid) > 0:
+		battle = raid
+		_scene.play_raid(battle)
+	else:
+		# Refused or lost on the way: the raid stays on the card, so the player can try again.
+		_raiding = false
 		_refresh()
 
 func _on_raid_finished() -> void:
 	_outro = true
-	_scene.play_victory()
+	_scene.play_outcome(GuideRaidModel.held(battle))
 	_refresh()
 	await get_tree().create_timer(OUTRO_S).timeout
-	_raiding = false
 	_outro = false
-	# The server resolves the raid on this step and answers with its battle.
-	var verdict := await _send(GuideModel.next_intent(_session.guide))
-	battle = verdict.get("raid", {}) if verdict.get("raid") is Dictionary else {}
+	_raiding = false
+	# The step is done on the server: the card goes, and the opening ends with `finished`.
+	_refresh()
 
 func _on_skip() -> void:
 	_send(GuideModel.skip_intent())

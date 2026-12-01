@@ -24,7 +24,8 @@ const LOOT_STILL := {"crates": "crates_big", "sacks": "sacks_big", "strongbox": 
 const WALL_CENTRE := Vector2(338, 619)
 const WALL_Y := 619.0
 const DEFENDERS := 4
-const ENEMY_START := Vector2(240, 120)
+## Where the raiders come in: the upper-left of the camp, off the road they walk; each pair steps back along it.
+const ENTRY := Vector2(WALL_CENTRE.x - 300.0, WALL_Y - 300.0)
 const SETTLERS := 3
 const SPARK := Color(1.0, 0.85, 0.35)
 const FRAMES := 6
@@ -97,7 +98,7 @@ func _ensure_pictures() -> void:
 	tw.tween_property(shape, "position:y", 0.0, BOB_S).set_trans(Tween.TRANS_SINE)
 	var guard := GuideArt.life_sheet("guard")
 	for i in DEFENDERS:
-		var at := Vector2(WALL_CENTRE.x - 30.0 + 20.0 * i, WALL_Y - 26.0)
+		var at := _defender_of(i)
 		var d := GuideArt.figure(guard, GuideArt.cell_of(GuideArt.WAY_AWAY, 0, GuideArt.LIFE_CELL), GuideArt.LIFE_FOOT, at)
 		_grade(d)
 		d.visible = false
@@ -145,9 +146,25 @@ func _hint(b: Button, on: bool) -> void:
 	tw.tween_property(b, "scale", Vector2.ONE, 0.6).set_trans(Tween.TRANS_SINE)
 	b.set_meta("hint", tw)
 
-## The scripted raid: the enemies come down the road and fall at the wall; then `raid_finished`. Does nothing while it plays.
-func play_raid() -> void:
-	if _raid_running:
+## The home troops behind the wall: loose and staggered, not in a row.
+func _defender_of(index: int) -> Vector2:
+	return Vector2(WALL_CENTRE.x - 56.0 + 34.0 * float(index), WALL_Y - 22.0 + 12.0 * float(index % 2))
+
+## Where raider `index` stands in front of the wall: three to a row, each row a little further out and staggered.
+func _stop_of(index: int) -> Vector2:
+	var row := index / 3
+	var col := index % 3
+	return Vector2(WALL_CENTRE.x - 74.0 + 46.0 * float(col) + 16.0 * float(row), WALL_Y + 40.0 + 24.0 * float(row) + 10.0 * float(col % 2))
+
+## Where raider `index` comes in from: the edge of the camp, a loose column along the road.
+func _entry_of(index: int) -> Vector2:
+	return ENTRY + Vector2(-44.0 * float(index / 2), 26.0 * float(index % 2))
+
+## The scripted raid, as the server fought it: the raiders come in from the edge and the fight plays its rounds, then
+## `raid_finished`. Does nothing while it plays, or when the battle has no raiders.
+func play_raid(raid: Dictionary) -> void:
+	var count := GuideRaidModel.raiders(raid)
+	if _raid_running or count == 0:
 		return
 	_ensure_pictures()
 	_raid_running = true
@@ -156,33 +173,37 @@ func play_raid() -> void:
 		d.visible = true
 	var cell := GuideArt.LIFE_CELL
 	var sheet := GuideArt.life_sheet("pack")
-	for i in GuideRaidModel.ENEMIES:
-		var e := GuideArt.figure(sheet, GuideArt.cell_of(GuideArt.WAY_TOWARDS, 0, cell), GuideArt.LIFE_FOOT, _stop_of(i) + ENEMY_START)
+	for i in count:
+		var e := GuideArt.figure(sheet, GuideArt.cell_of(GuideArt.WAY_TOWARDS, 0, cell), GuideArt.LIFE_FOOT, _entry_of(i))
 		# The camp's porter sheet, recoloured to the ash-red of the Legion's coats.
 		e.modulate = RAIDER_TINT
 		_world.layer.add_child(e)
 		_enemies.append(e)
-		_march(e, cell)
+		e.set_meta("march", _march(e, cell))
 	var tw := create_tween()
 	var last := 0.0
-	for beat: Dictionary in GuideRaidModel.beats():
+	for beat: Dictionary in GuideRaidModel.beats(raid):
 		var at := float(beat["at"])
 		if at > last:
 			tw.tween_interval(at - last)
 		tw.tween_callback(_beat.bind(beat))
 		last = at
-	tw.tween_interval(GuideRaidModel.STEP_S)
+	tw.tween_interval(GuideRaidModel.HOLD_S)
 	tw.tween_callback(_raid_over)
 
-## Where an enemy stops in front of the wall: three to a row, the rows a little further out, so the crowd reads in depth.
-func _stop_of(index: int) -> Vector2:
-	return Vector2(WALL_CENTRE.x - 60.0 + 40.0 * float(index % 3), WALL_Y + 34.0 + 30.0 * float(index / 3))
-
-## An enemy's walk cycle, looping while it runs in: the frames step through and the picture is set at each one.
-func _march(e: Sprite2D, cell: Vector2) -> void:
+## A raider's walk cycle, looping while it walks in: the frames step through and the picture is set at each one. Returns the tween.
+func _march(e: Sprite2D, cell: Vector2) -> Tween:
 	var frame := e.texture as AtlasTexture
 	var tw := create_tween().set_loops()
 	tw.tween_method(func(f: float) -> void: frame.region = GuideArt.cell_of(GuideArt.WAY_TOWARDS, int(f) % FRAMES, cell), 0.0, float(FRAMES), 0.6)
+	return tw
+
+## A raider reached its place: the walk stops and it stands, facing the wall.
+func _arrive(e: Sprite2D) -> void:
+	if e.has_meta("march"):
+		(e.get_meta("march") as Tween).kill()
+		e.remove_meta("march")
+	(e.texture as AtlasTexture).region = GuideArt.cell_of(GuideArt.WAY_TOWARDS, 0, GuideArt.LIFE_CELL)
 
 func _beat(beat: Dictionary) -> void:
 	var index := int(beat["index"])
@@ -190,7 +211,8 @@ func _beat(beat: Dictionary) -> void:
 		"enemy_walks":
 			var e := _enemies[index]
 			var tw := create_tween()
-			tw.tween_property(e, "position", _stop_of(index) + Vector2(0, 0), GuideRaidModel.STEP_S)
+			tw.tween_property(e, "position", _stop_of(index), GuideRaidModel.WALK_S)
+			tw.tween_callback(_arrive.bind(e))
 		"enemy_falls":
 			var f := _enemies[index]
 			# A hit: a spark at the enemy that fades out at once.
@@ -220,9 +242,10 @@ func _clear_enemies() -> void:
 		e.queue_free()
 	_enemies.clear()
 
-## The victory: the survivors fall back, the settlers and defenders cheer, and confetti falls over the command post.
-func play_victory() -> void:
-	if _world == null or _world.layer == null:
+## The outcome of the fight. A held wall: the survivors fall back, the settlers and defenders cheer, and confetti falls over the
+## command post. A broken wall: nothing cheers; the card says so.
+func play_outcome(held: bool) -> void:
+	if not held or _world == null or _world.layer == null:
 		return
 	for e in _enemies:
 		if e.visible:
