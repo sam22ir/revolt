@@ -105,6 +105,13 @@ execFileSync("pnpm", ["--filter", "@revolt/reference", "exec", "vitest", "run", 
   env: { ...process.env, GODOT_EXPORT: "1" },
 });
 
+console.log("generating data/guide-fixtures.json (vitest)");
+execFileSync("pnpm", ["--filter", "@revolt/reference", "exec", "vitest", "run", "test/godot-guide.test.ts"], {
+  cwd: root,
+  stdio: "inherit",
+  env: { ...process.env, GODOT_EXPORT: "1" },
+});
+
 console.log("generating data/tile-fixtures.json (vitest)");
 execFileSync("pnpm", ["--filter", "@revolt/reference", "exec", "vitest", "run", "test/godot-tile.test.ts"], {
   cwd: root,
