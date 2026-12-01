@@ -154,7 +154,9 @@ func apply(reply: Dictionary) -> void:
 		var s: Dictionary = reply["state"]
 		state = s
 		raid = RaidModel.parse(reply.get("raid"))
-		guide = GuideModel.parse(reply.get("guide"))
+		# Only a reply that carries the guide sets it: a build or a march answers with the base alone, and must not end the opening.
+		if reply.has("guide"):
+			guide = GuideModel.parse(reply.get("guide"))
 		Balance.lessons = s.get("lessons", []) if s.get("lessons") is Array else []
 		resources = s.get("resources", {})
 		levels = s.get("levels", {})
