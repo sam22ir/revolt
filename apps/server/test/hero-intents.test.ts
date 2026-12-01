@@ -1,12 +1,12 @@
 import { createBaseState } from "@revolt/rules";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { body, newGuest, startServer, T0, type Device, type Server } from "./harness.ts";
+import { body, newGuest, startServer, T0, type Device, type Server, developedGuest } from "./harness.ts";
 
 let server: Server;
 let device: Device;
 beforeEach(async () => {
   server = await startServer();
-  device = await newGuest(server);
+  device = await developedGuest(server);
 });
 afterEach(() => server.dispose());
 

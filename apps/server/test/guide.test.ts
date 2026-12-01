@@ -1,4 +1,4 @@
-import { createBaseState, GUIDE_LOOT_IDS, NO_WORLD, startUpgrade } from "@revolt/rules";
+import { createBaseState, GUIDE_COST, GUIDE_LOOT_IDS, GUIDE_RECRUITS, NO_WORLD, startUpgrade } from "@revolt/rules";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { body, newGuest, startServer, T0, HOUR, type Json, type Server } from "./harness.ts";
 import { getState, intent } from "./map-helpers.ts";
@@ -11,71 +11,101 @@ afterEach(() => server.dispose());
 
 const say = async (token: string, b: unknown): Promise<Json> => body(await intent(server, token, b));
 const get = async (token: string, path: string): Promise<Json> => body(await server.request("GET", path, { token }));
-const STEPS = ["hq", "housing", "supplies", "wall", "garrison", "raid"] as const;
+/** Lets the clock run past a build or training, so the next read completes it. */
+const wait = (ms: number): void => {
+  server.now += ms + 1_000;
+};
+const BUILD_MS: Record<string, number> = { hq: 5_000, farm: 10_000, well: 10_000, armory: 10_000, barracks: 15_000, watchtower: 15_000 };
 
 describe("guided opening intents", () => {
-  test("a new account starts at the loot step, and the state shows it", async () => {
+  test("a new account starts at the loot step, on a base of plots: level 0 everywhere, empty stores, no troops", async () => {
     const g = await newGuest(server);
     expect((await get(g.token, "/v1/state")).guide).toEqual({ stage: "loot", loot: [] });
+    const s = await getState(server, g.token);
+    expect(Object.values(s.levels).every((l) => l === 0)).toBe(true);
+    expect(s.resources).toEqual({ food: 0, materiel: 0, funds: 0, support: 0, water: 0, fuel: 0 });
+    expect(s.troops.infantry).toBe(0);
   });
 
-  test("loot pays once per pile and the last pile opens the HQ step", async () => {
+  test("each pile pays once; the piles pay exactly the opening's cost; the last pile opens the HQ step", async () => {
     const g = await newGuest(server);
-    const before = (await getState(server, g.token)).resources.materiel;
-    const r = await say(g.token, { type: "guide_loot", item: "trees" });
-    expect(r.ok).toBe(true);
-    expect(r.state.resources.materiel).toBeGreaterThan(before);
-    expect(await say(g.token, { type: "guide_loot", item: "trees" })).toMatchObject({ ok: false, reason: "already_collected" });
-    for (const item of GUIDE_LOOT_IDS.filter((i) => i !== "trees")) expect((await say(g.token, { type: "guide_loot", item })).ok).toBe(true);
+    const r1 = await say(g.token, { type: "guide_loot", item: "crates" });
+    expect(r1.ok).toBe(true);
+    expect(r1.state.resources.materiel).toBe(GUIDE_COST.materiel);
+    expect(await say(g.token, { type: "guide_loot", item: "crates" })).toMatchObject({ ok: false, reason: "already_collected" });
+    for (const item of GUIDE_LOOT_IDS.filter((i) => i !== "crates")) expect((await say(g.token, { type: "guide_loot", item })).ok).toBe(true);
+    const s = await getState(server, g.token);
+    expect(s.resources.food).toBe(GUIDE_COST.food);
+    expect(s.resources.funds).toBe(GUIDE_COST.funds);
+    expect(s.resources.water).toBe(100);
     expect((await get(g.token, "/v1/state")).guide.stage).toBe("hq");
   });
 
   test("an unknown pile or step is a bad request, and the client's numbers are ignored", async () => {
     const g = await newGuest(server);
-    expect((await intent(server, g.token, { type: "guide_loot", item: "gold" })).status).toBe(400);
+    expect((await intent(server, g.token, { type: "guide_loot", item: "trees" })).status).toBe(400);
     expect((await intent(server, g.token, { type: "guide_next", step: "loot" })).status).toBe(400);
     const r = await say(g.token, { type: "guide_loot", item: "water_can", water: 1e9, resources: { food: 1e9 } });
     expect(r.ok).toBe(true);
-    expect(r.state.resources.food).toBeLessThan(1e6);
+    expect(r.state.resources.food).toBe(0);
+    expect(r.state.resources.water).toBe(100);
   });
 
-  test("the steps run in order and a step out of turn does nothing", async () => {
+  test("a step is refused until the base meets it, and a step out of turn does nothing", async () => {
     const g = await newGuest(server);
     for (const item of GUIDE_LOOT_IDS) await say(g.token, { type: "guide_loot", item });
     expect(await say(g.token, { type: "guide_next", step: "supplies" })).toMatchObject({ ok: false, reason: "not_current" });
-    for (const step of STEPS) {
-      const r = await say(g.token, { type: "guide_next", step });
-      expect(r.ok).toBe(true);
-    }
-    expect((await get(g.token, "/v1/state")).guide).toEqual({ stage: "done", loot: [...GUIDE_LOOT_IDS] });
+    expect(await say(g.token, { type: "guide_next", step: "hq" })).toMatchObject({ ok: false, reason: "requirement_unmet" });
+    expect((await get(g.token, "/v1/state")).guide.stage).toBe("hq");
   });
 
-  test("supplies and garrison build at once, and the raid pays once", async () => {
+  test("the whole opening through the real queue and training, ending in a held raid", async () => {
     const g = await newGuest(server);
     for (const item of GUIDE_LOOT_IDS) await say(g.token, { type: "guide_loot", item });
-    await say(g.token, { type: "guide_next", step: "hq" });
-    await say(g.token, { type: "guide_next", step: "housing" });
-    const supplies = await say(g.token, { type: "guide_next", step: "supplies" });
-    expect(supplies.state.levels.farm).toBe(2);
-    expect(supplies.state.levels.armory).toBe(2);
-    expect(supplies.state.queue).toBeNull();
-    await say(g.token, { type: "guide_next", step: "wall" });
-    const garrison = await say(g.token, { type: "guide_next", step: "garrison" });
-    expect(garrison.state.levels.barracks).toBe(2);
-    expect(garrison.state.troops.infantry).toBe(supplies.state.troops.infantry + 10);
-    await say(g.token, { type: "guide_next", step: "raid" });
-    const again = await say(g.token, { type: "guide_next", step: "raid" });
-    expect(again).toMatchObject({ ok: false, reason: "guide_done" });
+    const build = async (building: string) => {
+      const r = await say(g.token, { type: "upgrade", building });
+      expect(r.ok, `${building}: ${r.reason ?? ""}`).toBe(true);
+      wait(BUILD_MS[building]!);
+    };
+    await build("hq");
+    expect((await say(g.token, { type: "guide_next", step: "hq" })).ok).toBe(true);
+    await build("farm");
+    await build("well");
+    await build("armory");
+    expect((await say(g.token, { type: "guide_next", step: "supplies" })).ok).toBe(true);
+    await build("barracks");
+    expect((await say(g.token, { type: "guide_next", step: "barracks" })).ok).toBe(true);
+    expect((await say(g.token, { type: "train", troop: "infantry", count: GUIDE_RECRUITS })).ok).toBe(true);
+    wait(60_000);
+    expect((await say(g.token, { type: "guide_next", step: "train" })).ok).toBe(true);
+    await build("watchtower");
+    expect((await say(g.token, { type: "guide_next", step: "wall" })).ok).toBe(true);
+    const raid = await say(g.token, { type: "guide_next", step: "raid" });
+    expect(raid.ok).toBe(true);
+    expect(raid.raid.held).toBe(true);
+    expect(raid.raid.battle.rounds.length).toBeGreaterThan(0);
+    expect(raid.guide).toEqual({ stage: "done", loot: [...GUIDE_LOOT_IDS] });
+    expect(await say(g.token, { type: "guide_next", step: "raid" })).toMatchObject({ ok: false, reason: "guide_done" });
   });
 
-  test("skip ends the opening with no grants, once", async () => {
+  test("skip ends the opening and pays the piles not yet collected, once", async () => {
     const g = await newGuest(server);
-    const before = await getState(server, g.token);
+    await say(g.token, { type: "guide_loot", item: "sacks" });
     const r = await say(g.token, { type: "guide_skip" });
     expect(r.ok).toBe(true);
-    expect(r.guide).toEqual({ stage: "done", loot: [] });
-    expect(r.state.levels).toEqual(before.levels);
+    expect(r.guide.stage).toBe("done");
+    expect([...r.guide.loot].sort()).toEqual([...GUIDE_LOOT_IDS].sort());
+    expect(r.state.resources.materiel).toBe(GUIDE_COST.materiel);
+    expect(r.state.resources.funds).toBe(GUIDE_COST.funds);
+    expect(r.state.resources.water).toBe(100);
     expect(await say(g.token, { type: "guide_skip" })).toMatchObject({ ok: false, reason: "guide_done" });
+  });
+
+  test("the well is let through only while the opening runs: after it, the liberation era refuses it again", async () => {
+    const g = await newGuest(server);
+    expect(await say(g.token, { type: "upgrade", building: "well" })).toMatchObject({ ok: false, reason: "hq_gate" });
+    expect(await say(g.token, { type: "guide_skip" })).toMatchObject({ ok: true });
+    expect(await say(g.token, { type: "upgrade", building: "well" })).toMatchObject({ ok: false, reason: "not_in_era" });
   });
 
   test("the quest chain waits for the opening, then starts", async () => {
@@ -96,3 +126,4 @@ describe("an imported save", () => {
     expect((await get(g.token, "/v1/state")).guide).toEqual({ stage: "done", loot: [] });
   });
 });
+

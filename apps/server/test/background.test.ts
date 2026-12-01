@@ -1,7 +1,7 @@
 import { chaptersFor, heroesFor, type BackgroundId } from "@revolt/rules";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { MANY_GUESTS, create, join, call, type Player } from "./alliance-helpers.ts";
-import { body, startServer, type Json, type Server } from "./harness.ts";
+import { body, developedGuest, startServer, type Json, type Server } from "./harness.ts";
 import { editBase, getMap, getState, heroIntent, intent } from "./map-helpers.ts";
 
 let server: Server;
@@ -11,8 +11,9 @@ beforeEach(async () => {
 afterEach(() => server.dispose());
 
 const guestOn = async (bg?: unknown): Promise<{ token: string; res: Json }> => {
-  const res = await body(await server.request("POST", "/v1/guest", { body: bg === undefined ? {} : { background: bg } }));
-  return { token: res.token as string, res };
+  // A built base (developed start): these tests upgrade and claim on it.
+  const g = await developedGuest(server, bg === undefined ? {} : { background: bg });
+  return { token: g.token, res: g.res };
 };
 
 const playerOn = async (bg: BackgroundId): Promise<Player> => {

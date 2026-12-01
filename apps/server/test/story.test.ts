@@ -1,6 +1,6 @@
 import { chaptersFor } from "@revolt/rules";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { body, newGuest, startServer, type Json, type Server } from "./harness.ts";
+import { body, startServer, type Json, type Server, developedGuest } from "./harness.ts";
 import { editBase, getMap, getState, heroIntent, intent, march, nearestNpc } from "./map-helpers.ts";
 
 let server: Server;
@@ -13,7 +13,7 @@ const say = async (token: string, b: unknown): Promise<Json> => body(await inten
 
 describe("story_claim", () => {
   test("refused until the objectives are met, then pays the reward once and moves on", async () => {
-    const g = await newGuest(server);
+    const g = await developedGuest(server);
     expect(await say(g.token, { type: "story_claim" })).toMatchObject({ ok: false, reason: "objectives_unmet" });
     expect((await say(g.token, { type: "upgrade", building: "hq" })).ok).toBe(true);
     server.now += 59_000;
@@ -29,14 +29,14 @@ describe("story_claim", () => {
   });
 
   test("numbers and chapters sent by the client are ignored", async () => {
-    const g = await newGuest(server);
+    const g = await developedGuest(server);
     const r = await say(g.token, { type: "story_claim", chapter: 3, reward: { support: 1e9 }, victories: 99 });
     expect(r).toMatchObject({ ok: false, reason: "objectives_unmet" });
     expect(r.state.story).toEqual({ chapter: 0, victories: 0 });
   });
 
   test("the whole placeholder campaign can be played through the public intents", async () => {
-    const g = await newGuest(server);
+    const g = await developedGuest(server);
     const t = g.token;
     // Chapter 1: upgrade the headquarters.
     await say(t, { type: "upgrade", building: "hq" });
@@ -77,7 +77,7 @@ describe("story_claim", () => {
   });
 
   test("a stale base without story progress still claims from chapter 1", async () => {
-    const g = await newGuest(server);
+    const g = await developedGuest(server);
     await editBase(server, g.res.account.id, (s) => {
       delete s.story;
       s.levels.hq = 2;

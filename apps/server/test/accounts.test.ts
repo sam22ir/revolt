@@ -1,11 +1,11 @@
-import { advance, createBaseState, M1_IMPORT_MAX_LEVEL, NO_WORLD, START_TROOPS, startUpgrade, storageCap, ZERO_TROOPS } from "@revolt/rules";
+import { advance, createBaseState, createNewBaseState, M1_IMPORT_MAX_LEVEL, NO_WORLD, DEVELOPED_TROOPS, startUpgrade, storageCap, ZERO_TROOPS } from "@revolt/rules";
 import { test } from "vitest";
 import { ipBucket } from "../src/client-ip.ts";
 import { hashToken } from "../src/auth/tokens.ts";
 import { isHandleCollision, newHandle, withNewHandle } from "../src/db/accounts.ts";
 import { deleteOldGuestRate } from "../src/db/guest-rate.ts";
 import { MANY_GUESTS, player } from "./alliance-helpers.ts";
-import { body, CLIENT_ID, DAY, HOUR, keypair, MIN, newGuest, signIdToken, T0, type Server } from "./harness.ts";
+import { body, CLIENT_ID, DAY, HOUR, keypair, MIN, newGuest, signIdToken, T0, type Server, developedGuest } from "./harness.ts";
 import { LONG, rows } from "./rows.ts";
 
 const state = (s: Server, token: string): Promise<Response> => s.request("GET", "/v1/state", { token });
@@ -25,19 +25,19 @@ test("guest accounts: creation, token reload, bad tokens, unknown routes, CORS",
       const b = await body(res);
       ex(b.token).toMatch(/^[A-Za-z0-9_-]{43}$/);
       ex(b.account.google).toBeNull();
-      ex(b.state).toEqual(createBaseState(T0));
+      ex(b.state).toEqual(createNewBaseState(T0));
       ex(b.now).toBe(T0);
       ex(b.imported).toBe(false);
     },
     "the token reloads the same base": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       const b = await body(await state(s, a.token));
       ex(b.account.id).toBe(a.res.account.id);
       ex(b.state).toEqual(createBaseState(T0));
     },
     "two guests are separate accounts": async (s, ex) => {
-      const a = await newGuest(s);
-      const b = await newGuest(s);
+      const a = await developedGuest(s);
+      const b = await developedGuest(s);
       ex(a.res.account.id).not.toBe(b.res.account.id);
       ex(a.token).not.toBe(b.token);
     },
@@ -68,20 +68,20 @@ test("http: unknown routes and CORS preflight", async () => {
 test("server time: resources accrue, cap, clock going backwards, lazy upgrade completion", async () => {
   await rows({}, {
     "resources accrue with server time": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       s.now = T0 + HOUR;
       const b = await body(await state(s, a.token));
       ex(b.state).toEqual(advance(createBaseState(T0), T0 + HOUR, NO_WORLD));
       ex(b.now).toBe(T0 + HOUR);
     },
     "a very long offline gap stops at the storage cap": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       s.now = T0 + 365 * DAY;
       const b = await body(await state(s, a.token));
       ex(b.state.resources).toEqual(storageCap(1));
     },
     "the server clock going backwards never loses production": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       s.now = T0 + HOUR;
       await upgradeHq(s, a.token);
       s.now = T0 - DAY;
@@ -91,7 +91,7 @@ test("server time: resources accrue, cap, clock going backwards, lazy upgrade co
       ex(b.state).toEqual(expected.state);
     },
     "an upgrade completes at server time, read lazily": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       const r = await body(await upgradeHq(s, a.token));
       ex(r.ok).toBe(true);
       s.now = r.state.queue.endsAt - 1;
@@ -136,7 +136,7 @@ test("M1 save import: bounded, troop-free, no import for existing accounts", asy
         marches: [march],
       });
       ex(a.res.imported).toBe(true);
-      ex(a.res.state).toMatchObject({ troops: START_TROOPS, wounded: ZERO_TROOPS, training: null, marches: [] });
+      ex(a.res.state).toMatchObject({ troops: DEVELOPED_TROOPS, wounded: ZERO_TROOPS, training: null, marches: [] });
       ex(a.res.state.levels.barracks).toBe(M1_IMPORT_MAX_LEVEL);
     },
     "clearing the session and importing again only ever yields another bounded base": async (s, ex) => {
@@ -148,10 +148,10 @@ test("M1 save import: bounded, troop-free, no import for existing accounts", asy
     "an invalid save gives a fresh base": async (s, ex) => {
       const a = await newGuest(s, { levels: "lots" });
       ex(a.res.imported).toBe(false);
-      ex(a.res.state).toEqual(createBaseState(T0));
+      ex(a.res.state).toEqual(createNewBaseState(T0));
     },
     "an existing account cannot import: there is no import route for it": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       const res = await s.request("POST", "/v1/state", { token: a.token, body: { importSave: forged } });
       ex(res.status).toBe(404);
       ex((await body(await state(s, a.token))).state).toEqual(createBaseState(T0));
@@ -272,7 +272,7 @@ test("player handles", async () => {
 test("Google sign-in: linking a guest and verifying ID tokens", async () => {
   await rows({}, {
     "links Google to the guest account and keeps its base": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       await upgradeHq(s, a.token);
       const res = await signIn(s, a.token, await s.idToken("g-1", "player@example.com"));
       ex(res.status).toBe(200);
@@ -283,7 +283,7 @@ test("Google sign-in: linking a guest and verifying ID tokens", async () => {
       ex(b.state.queue.building).toBe("hq");
     },
     "signing in again with the same Google account is a no-op": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       await signIn(s, a.token, await s.idToken("g-1"));
       const b = await body(await signIn(s, a.token, await s.idToken("g-1")));
       ex(b.switched).toBe(false);
@@ -291,12 +291,12 @@ test("Google sign-in: linking a guest and verifying ID tokens", async () => {
       ex(b.account.id).toBe(a.res.account.id);
     },
     "an account linked to one Google account signing in with another gets a new account": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       await signIn(s, a.token, await s.idToken("g-1"));
       const b = await body(await signIn(s, a.token, await s.idToken("g-2")));
       ex(b.switched).toBe(true);
       ex(b.account.id).not.toBe(a.res.account.id);
-      ex(b.state).toEqual(createBaseState(T0));
+      ex(b.state).toEqual(createNewBaseState(T0));
     },
     "requires the device's session": async (s, ex) => {
       ex((await s.request("POST", "/v1/auth/google", { body: { idToken: await s.idToken("g-1") } })).status).toBe(401);
@@ -304,7 +304,7 @@ test("Google sign-in: linking a guest and verifying ID tokens", async () => {
   });
   await rows({ GOOGLE_CLIENT_IDS: "" }, {
     "Google sign-in is refused when no client ID is configured": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       ex((await s.request("POST", "/v1/auth/google", { token: a.token, body: { idToken: await s.idToken("g-1") } })).status).toBe(503);
     },
   });
@@ -314,7 +314,7 @@ test("Google ID token verification", async () => {
   const t = Math.floor(T0 / 1000);
   await rows({}, {
     "rejects forged, foreign, expired and malformed tokens": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       const attacker = await keypair("google-1"); // same kid, different key
       const bad: [string, string][] = [
         ["forged", await signIdToken(attacker, { sub: "g-1", iat: t, exp: t + 3600 })],
@@ -328,13 +328,13 @@ test("Google ID token verification", async () => {
       ex((await body(await state(s, a.token))).account.google, "still a plain guest").toBeNull();
     },
     "accepts both issuer forms Google uses": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       ex((await signIn(s, a.token, await s.idToken("g-1", undefined, { iss: "accounts.google.com" }))).status).toBe(200);
-      const b = await newGuest(s);
+      const b = await developedGuest(s);
       ex((await signIn(s, b.token, await s.idToken("g-2", undefined, { iss: "https://accounts.google.com" }))).status).toBe(200);
     },
     "an unverified email is not stored": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       const tok = await signIdToken(s.google, { sub: "g-1", iat: t, exp: t + 3600, aud: CLIENT_ID });
       ex((await body(await signIn(s, a.token, tok))).account.google).toEqual({ email: null });
     },
@@ -345,12 +345,12 @@ test("Google sign-in on two devices", async () => {
   await rows({}, {
     "signing in with the linked Google account on a second device loads the same base": async (s, ex) => {
       // Device A: guest, upgrades the HQ, links Google.
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       await upgradeHq(s, a.token);
       await signIn(s, a.token, await s.idToken("g-1", "player@example.com"));
       // Device B, an hour later: first launch makes a guest, then the player signs in with Google.
       s.now = T0 + HOUR;
-      const b = await newGuest(s);
+      const b = await developedGuest(s);
       const res = await body(await signIn(s, b.token, await s.idToken("g-1", "player@example.com")));
       ex(res.switched).toBe(true);
       ex(res.token).not.toBe(b.token);
@@ -366,8 +366,8 @@ test("Google sign-in on two devices", async () => {
       ex(later.state.queue.building).toBe("farm");
     },
     "two guests linking the same Google account at once end up on one account": async (s, ex) => {
-      const a = await newGuest(s);
-      const b = await newGuest(s);
+      const a = await developedGuest(s);
+      const b = await developedGuest(s);
       const [ra, rb] = await Promise.all([
         signIn(s, a.token, await s.idToken("g-1")).then(body),
         signIn(s, b.token, await s.idToken("g-1")).then(body),
@@ -381,15 +381,15 @@ test("Google sign-in on two devices", async () => {
 test("sessions: logout, device switch, last_used_at, last_seen_at", async () => {
   /** Two sessions of one linked Google account: [first, second]. */
   const twoSessions = async (s: Server): Promise<[Awaited<ReturnType<typeof newGuest>>, string]> => {
-    const a = await newGuest(s);
+    const a = await developedGuest(s);
     await signIn(s, a.token, await s.idToken("g-1"));
-    const b = await newGuest(s);
+    const b = await developedGuest(s);
     const second = await body(await signIn(s, b.token, await s.idToken("g-1")));
     return [a, second.token as string];
   };
   await rows({}, {
     "ends the session: the token is rejected afterwards": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       const res = await s.request("POST", "/v1/logout", { token: a.token });
       ex(res.status).toBe(200);
       ex(await body(res)).toEqual({ ok: true, now: T0 });
@@ -419,10 +419,10 @@ test("sessions: logout, device switch, last_used_at, last_seen_at", async () => 
       ex((await s.request("POST", "/v1/logout", { token: "x".repeat(43) })).status).toBe(401);
     },
     "the guest token left behind no longer works": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       await signIn(s, a.token, await s.idToken("g-1"));
       s.now = T0 + MIN;
-      const b = await newGuest(s);
+      const b = await developedGuest(s);
       const res = await body(await signIn(s, b.token, await s.idToken("g-1")));
       ex(res.switched).toBe(true);
       ex((await state(s, b.token)).status).toBe(401);
@@ -430,7 +430,7 @@ test("sessions: logout, device switch, last_used_at, last_seen_at", async () => 
       ex(await lastSeen(s, b.res.account.id)).toBe(T0 + MIN);
     },
     "linking a guest in place keeps its session": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       await signIn(s, a.token, await s.idToken("g-1"));
       ex((await state(s, a.token)).status).toBe(200);
     },
@@ -440,13 +440,13 @@ test("sessions: logout, device switch, last_used_at, last_seen_at", async () => 
 test("sessions.last_used_at", async () => {
   await rows({}, {
     "is not rewritten within the hour": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       s.now = T0 + HOUR - 1;
       await state(s, a.token);
       ex(await lastUsed(s, a.token)).toBe(T0);
     },
     "is refreshed once an hour has passed": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       s.now = T0 + HOUR;
       await state(s, a.token);
       ex(await lastUsed(s, a.token)).toBe(T0 + HOUR);
@@ -455,13 +455,13 @@ test("sessions.last_used_at", async () => {
       ex(await lastUsed(s, a.token), "half an hour later").toBe(T0 + HOUR);
     },
     "is refreshed by any authenticated route": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       s.now = T0 + 2 * HOUR;
       await upgradeHq(s, a.token);
       ex(await lastUsed(s, a.token)).toBe(T0 + 2 * HOUR);
     },
     "never moves backwards when the clock does": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       s.now = T0 + 5 * HOUR;
       await state(s, a.token);
       s.now = T0 - 10 * HOUR;
@@ -469,7 +469,7 @@ test("sessions.last_used_at", async () => {
       ex(await lastUsed(s, a.token)).toBe(T0 + 5 * HOUR);
     },
     "concurrent requests write it once and all succeed": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       s.now = T0 + 3 * HOUR;
       const results = await Promise.all([state(s, a.token), state(s, a.token), state(s, a.token)]);
       ex(results.map((r) => r.status)).toEqual([200, 200, 200]);

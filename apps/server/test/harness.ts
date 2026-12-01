@@ -1,3 +1,4 @@
+import { createBaseState, FINISHED_GUIDE } from "@revolt/rules";
 import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { seededRng } from "@revolt/rules";
@@ -325,4 +326,18 @@ export interface Device {
 export const newGuest = async (server: Server, importSave?: unknown): Promise<Device & { res: Json }> => {
   const res = await body(await server.request("POST", "/v1/guest", { body: importSave === undefined ? {} : { importSave } }));
   return { token: res.token as string, res };
+};
+
+/**
+ * A guest whose base is the developed start (createBaseState: built levels, starting stores and troops), for tests that
+ * need a built base. New guests get the new-base start (empty, every building a plot), so these tests set it explicitly.
+ * The guest's opening is finished: a built base belongs to a player who has already been through it.
+ */
+export const developedGuest = async (server: Server, requestBody: Record<string, unknown> = {}): Promise<Device & { res: Json }> => {
+  const res = await body(await server.request("POST", "/v1/guest", { body: requestBody }));
+  const g = { token: res.token as string, res };
+  const state = createBaseState(server.now);
+  // A built base is an existing player's: its opening is finished, as for an imported save.
+  await server.env.DB.prepare("UPDATE bases SET state = ?, guide = ? WHERE account_id = ?").bind(JSON.stringify(state), JSON.stringify(FINISHED_GUIDE), g.res.account.id).run();
+  return { token: g.token, res: { ...g.res, state } };
 };

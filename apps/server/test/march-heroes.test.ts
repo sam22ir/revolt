@@ -10,7 +10,7 @@ import {
 } from "@revolt/rules";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { loadBase, saveBase } from "../src/db/bases.ts";
-import { body, newGuest, startServer, T0, type Json, type Server } from "./harness.ts";
+import { body, startServer, T0, type Json, type Server, developedGuest } from "./harness.ts";
 import { getMap, getState, intent, nearestNpc } from "./map-helpers.ts";
 
 let server: Server;
@@ -30,7 +30,7 @@ const withHeroes = (owned: Partial<Record<HeroId, number>>) => ({
  * writes the base straight into the database, as the rules would have left it after recruiting.
  */
 const heroPlayer = async (owned: Partial<Record<HeroId, number>>) => {
-  const d = await newGuest(server);
+  const d = await developedGuest(server);
   const accountId = d.res.account.id as string;
   const stored = await loadBase(server.env.DB, accountId);
   if (stored === null) throw new Error("no base");

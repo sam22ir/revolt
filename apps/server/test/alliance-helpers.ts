@@ -1,5 +1,5 @@
 import type { AllianceView, HelpRequestView } from "@revolt/rules";
-import { body, newGuest, type Json, type Server, type TestRoomSocket } from "./harness.ts";
+import { body, developedGuest, type Json, type Server, type TestRoomSocket } from "./harness.ts";
 
 /** Plenty of guests from one test IP. */
 export const MANY_GUESTS = { GUEST_LIMIT_PER_HOUR: "100000" } as const;
@@ -11,7 +11,7 @@ export interface Player {
 }
 
 export const player = async (server: Server): Promise<Player> => {
-  const g = await newGuest(server);
+  const g = await developedGuest(server);
   return { token: g.token, id: g.res.account.id as string, handle: g.res.account.handle as string };
 };
 

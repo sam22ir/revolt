@@ -23,7 +23,8 @@ export const guideIntent = async (ctx: Ctx, account: Account, intent: GuideInten
     if (!r.ok) return json({ ok: false, reason: r.reason, state: current, guide: stored.guide, liberations: world.liberations, now: ctx.now });
     if (await saveBaseWithGuide(db, account.id, r.base, r.guide, stored.version, ctx.now)) {
       await syncSnapshot(ctx, account, r.base);
-      return json({ ok: true, state: r.base, guide: r.guide, liberations: world.liberations, now: ctx.now });
+      // `raid` is the first raid's battle on the raid step (null otherwise), so the client can show it.
+      return json({ ok: true, state: r.base, guide: r.guide, raid: r.raid, liberations: world.liberations, now: ctx.now });
     }
   }
   throw new HttpError("conflict");

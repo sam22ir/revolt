@@ -1,4 +1,4 @@
-import { createBaseState, DEFAULT_BACKGROUND, FINISHED_GUIDE, importM1Save, isBackgroundId, isBaseState, isPreviewServer, migrateBaseState, START_GUIDE, type BackgroundId } from "@revolt/rules";
+import { createNewBaseState, DEFAULT_BACKGROUND, FINISHED_GUIDE, importM1Save, isBackgroundId, isBaseState, isPreviewServer, migrateBaseState, START_GUIDE, type BackgroundId } from "@revolt/rules";
 import { hashToken, newToken } from "../auth/tokens.ts";
 import { ipBucket } from "../client-ip.ts";
 import { insertAccount, withNewHandle } from "../db/accounts.ts";
@@ -31,7 +31,7 @@ export const createGuest = async (ctx: Ctx): Promise<Response> => {
 export const newGuest = async (ctx: Ctx, background: BackgroundId, server: string, body: Record<string, unknown>): Promise<Response> => {
   // Saves from M1 predate the barracks and troops; migrate before the shape check.
   const imported = background === DEFAULT_BACKGROUND && !isPreviewServer(server) && "importSave" in body && isBaseState(migrateBaseState(body.importSave));
-  const state = imported ? importM1Save(body.importSave, ctx.now) : createBaseState(ctx.now);
+  const state = imported ? importM1Save(body.importSave, ctx.now) : createNewBaseState(ctx.now);
   const id = crypto.randomUUID();
   const token = newToken();
   const db = ctx.env.DB;

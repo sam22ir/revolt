@@ -15,7 +15,7 @@ const troops = (infantry: number): Troops => ({ ...ZERO_TROOPS, infantry });
 const heal = async (token: string) => (await intent(server, token, { type: "heal" })).json() as Promise<Record<string, any>>;
 
 describe("infirmary", () => {
-  test("a new base has both buildings at level 1 and nobody healing", async () => {
+  test("a built base has both buildings at level 1 and nobody healing", async () => {
     const f = await fighter(server);
     const s = await getState(server, f.token);
     expect([s.levels.watchtower, s.levels.infirmary, s.healing]).toEqual([1, 1, null]);

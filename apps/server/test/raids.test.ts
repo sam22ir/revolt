@@ -1,6 +1,6 @@
 import { ERA_TRANSITION_MS, RAID_NEWBIE_SHIELD_MS, RAID_WINDOW_MS, raidPlanFor, stringSeed, type BattleReport } from "@revolt/rules";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { body, newGuest, startServer, T0, type Server } from "./harness.ts";
+import { body, startServer, T0, type Server, developedGuest } from "./harness.ts";
 
 let server: Server;
 beforeEach(async () => {
@@ -15,7 +15,7 @@ const JUMP = T0 + ERA_TRANSITION_MS;
 
 test("no raids in the first era, and none during the newbie shield after the jump", async () => {
   server.now = T0;
-  const g = await newGuest(server);
+  const g = await developedGuest(server);
   server.now = JUMP - 1;
   expect((await state(g.token)).raid).toBeNull();
   server.now = JUMP + RAID_NEWBIE_SHIELD_MS - 1;
@@ -25,7 +25,7 @@ test("no raids in the first era, and none during the newbie shield after the jum
 
 test("after the shield the Legion raids: one report per raid, written once, and a warning before the next", async () => {
   server.now = T0;
-  const g = await newGuest(server);
+  const g = await developedGuest(server);
   server.now = JUMP;
   await state(g.token);
   // Lift the HQ so the base is raidable; the starter base is level 1.

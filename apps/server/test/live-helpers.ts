@@ -1,5 +1,5 @@
 import { eventWindow, totalTroops, type BattleReport, type EventId } from "@revolt/rules";
-import { body, DAY, newGuest, type Json, type Server } from "./harness.ts";
+import { body, DAY, developedGuest, newGuest, type Json, type Server } from "./harness.ts";
 import { editBase, getMap, intent, march, nearestNpc } from "./map-helpers.ts";
 
 /** A moment well inside window `index` of an event, so a few minutes of play never cross its edges. */
@@ -18,7 +18,8 @@ export interface Fighter {
 
 /** A guest with plenty of troops at home, so several marches can be sent. */
 export const fighter = async (server: Server, background?: "algeria" | "vietnam"): Promise<Fighter> => {
-  const res = await body(await server.request("POST", "/v1/guest", { body: background === undefined ? {} : { background } }));
+  // A built base (developed start), as the fights and upgrades in these tests need.
+  const { res } = await developedGuest(server, background === undefined ? {} : { background });
   const f: Fighter = { token: res.token, id: res.account.id, handle: res.account.handle, server: background === "vietnam" ? "vietnam-1" : "algeria-1" };
   await editBase(server, f.id, (s) => {
     s.troops.infantry = 400;
