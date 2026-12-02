@@ -432,8 +432,12 @@ class Kit:
         step = run / rows
         # Only the two rows at the eave are modelled as tiles; the rest of the slope is a flat deck in the tile colour (the roof
         # swatch in the atlas carries the tile pattern there). Halves the roof's triangles with no change to the eave edge.
-        deck = [t + normal * 0.5, t + along * (b - a).length + normal * 0.5, t + along * (b - a).length + slope * run + normal * 0.5, t + slope * run + normal * 0.5]
-        self.mesh(deck, [[0, 1, 2, 3]], self.shade(TILE, 0.2), None, 0.3)
+        # The deck is a closed slab, not one open quad: an open quad has no inside, so the exporter's normal pass could turn it
+        # face down, and the roof then read as a dark slab in the sun.
+        plane = [t, t + along * (b - a).length, t + along * (b - a).length + slope * run, t + slope * run]
+        top = [p + normal * 0.5 for p in plane]
+        bottom = [p - normal * 0.5 for p in plane]
+        self.mesh(top + bottom, [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]], self.shade(TILE, 0.2), None, 0.3)
         for c in range(cols):
             for r in range(max(0, rows - 2), rows):
                 col = self.shade(TILE, 0.2)

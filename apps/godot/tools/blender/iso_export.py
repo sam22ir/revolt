@@ -125,7 +125,7 @@ def paint_uvs(me, cols):
             cell.data[li].uv = (c * 0.25, 1.0 - r * 0.5)
 
 
-def build_mesh(name, verts, faces, cols, shade=True, vertex_cols=None):
+def build_mesh(name, verts, faces, cols, shade=True, vertex_cols=None, smooth_deg=SMOOTH_DEG):
     """A mesh with vertex colours. `cols` holds one colour per face (the kit's faces); `vertex_cols` one per vertex, for the ground,
     where neighbouring cells blend and the vertices are shared."""
     me = bpy.data.meshes.new(name)
@@ -154,7 +154,7 @@ def build_mesh(name, verts, faces, cols, shade=True, vertex_cols=None):
                 colour.data[li].color = (c[0] * a, c[1] * a, c[2] * a, 1.0)
     if vertex_cols is None:
         paint_uvs(me, cols)
-    smooth_normals(me)
+    smooth_normals(me, smooth_deg)
     return me
 
 
