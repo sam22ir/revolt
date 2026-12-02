@@ -64,8 +64,29 @@ The camp is exported as 3D models and placed from a generated layout, shown in t
 - **Known gaps:** the blob shadows are still faint at full camp zoom; the dark roof stripes were not traced beyond the deck fix (the
   roof deck was an open quad that the exporter could turn face down, now a closed slab); the terrain's southern edge ends at the
   world's bottom with a visible cut; the scaffolds (phase 4) are not exported; the stress scene's soldier blobs use the same disc.
-- **Phase 2b (next):** the camp screen uses this 3D scene behind a setting; tap picking (3D) opens the building sheet; Control-node
-  labels are anchored over the 3D positions with the RTL rules; the guide pointers map from the 3D positions; scaffolds and build states.
+## Phase 2b (2 Dec 2026): the camp screen draws the live 3D camp
+
+The base screen shows the 3D camp when `revolt/camp/live_3d` is on (project setting, on in this branch; off keeps the 2D camp exactly).
+The phone build opens the real game (`revolt/dev/iso_test_on_start` is off).
+
+- **Code:** `scripts/base/camp_live_view.gd` (the world, pick, anchors), `camp_live_math.gd` (pure pan and zoom limits, box pick, the
+  fit from the 2D camp to the ground, the overlay scale; GUT in `test_camp_live_math.gd`), `camp_live_scaffold.gd` (poles and planks
+  from boxes), and `BaseView` in live mode (labels, selection outline and progress bars in screen space over the 3D anchors).
+- **Camera:** the same fixed orthographic camera. Default view 80 m high (the 2D camp's scale on a phone; the 30 m of the stress scene
+  was too close), limits 12 m to 160 m and the terrain's own bounds, so the view never shows past the camp's edge.
+- **Picking:** a ray from the camera against each building's box (its world AABB from the model); the nearest box wins. Level 0 taps
+  its plot.
+- **Labels and outlines:** Control labels at the roof anchor (`unproject_position`), kept the same size on the screen at any zoom. The
+  outline is the building's footprint, projected.
+- **Scaffold:** procedural boxes (no asset) round the box of the building being upgraded, with the timer bar kept.
+- **Guide:** the loot piles, the arrows, the pointer, the home soldiers and the raiders are pinned to their camp points and re-placed
+  every frame (`guide_scene.gd`, `_pin`), so they follow the camera. The points are the 2D camp's; they map to the ground through a
+  least-squares fit over the nine building plots. The fit's error is a few metres, so the loot and the raid stand within a plot of
+  where they should; the pointer and the house use the buildings' own 3D anchors.
+- **Not done in 2b:** the first-raid picture is still the 2D sprites (placed through the same mapping, not a 3D soldier scene); the
+  camp life figures (the 2D walkers, the carts, the talking people) are not drawn in live mode, only the 20 soldiers on the yard loops;
+  the modern (era 2) camp stays 2D.
+
 
 ## Superseded: the 25 Nov 2026 plan (2D layers from Blender renders)
 

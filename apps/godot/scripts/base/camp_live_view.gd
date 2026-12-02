@@ -15,9 +15,12 @@ const INK := preload("res://shaders/camp_3d_outline.gdshader")
 const BLOB := preload("res://shaders/iso_blob.gdshader")
 const ELEVATION_DEG := 30.0
 const YAW_DEG := 45.0
-const DEFAULT_SIZE := 30.0
-const MIN_SIZE := 7.0
-const MAX_SIZE := 130.0
+## The view's height in metres at the default zoom, and its limits: the default shows the camp's middle at about the 2D camp's
+## scale (the stress scene's 30 m is too close for a camp about 100 m across). The zoom out stops where the view would reach past
+## the terrain (CampLiveMath.max_size_within).
+const DEFAULT_SIZE := 60.0
+const MIN_SIZE := 12.0
+const MAX_SIZE := 160.0
 const WHEEL_STEP := 1.1
 const INK_PX := 2.4
 const PEOPLE_SCALE := 1.5
@@ -61,6 +64,7 @@ func build() -> void:
 	_camp = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT))
 	_build_terrain(_camp["terrain"])
 	_target = VIEW_AT
+	_size = minf(DEFAULT_SIZE, _max_size())
 	_fit_painting(_camp["buildings"])
 	_build_props(_camp["props"])
 	_spawn_loops(_camp["loops"])

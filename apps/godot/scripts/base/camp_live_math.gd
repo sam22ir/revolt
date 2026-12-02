@@ -4,10 +4,13 @@ extends RefCounted
 ## building's box, the fit from the 2D camp's coordinates to the ground in metres, and the scale that keeps the 2D overlay in step
 ## with the 3D view. No engine state: the camera and the models live in CampLiveView.
 
-## The ground a view of `size` metres high reaches from its centre (30 degrees down): its height over sin(30), about twice `size`
-## across, so the view's edge stays this far from the centre on the ground.
+## How far a view of `size` metres high reaches from its centre along each ground axis, for the camera at 30 degrees down and 45 round
+## on a portrait phone (aspect about 0.46): the screen's half-height is size / 2 on the ground's depth (over sin 30, so size), and its
+## half-width is size * aspect / 2; both project onto x and z at 1 / sqrt(2). Worked out to 0.707 * (1 + 0.46 / 2), about 0.87 * size.
+const REACH_PER_SIZE := 0.87
+
 static func reach_of(size: float) -> float:
-	return size
+	return size * REACH_PER_SIZE
 
 ## The camera's ground centre, kept so the view never shows past the terrain: inside `bounds` shrunk by the view's reach. A
 ## bounds too small for the view centres it.
@@ -17,9 +20,10 @@ static func clamp_target(target: Vector2, bounds: Rect2, reach: float) -> Vector
 		return bounds.get_center()
 	return target.clamp(inner.position, inner.end)
 
-## The zoom limit (metres of height) that keeps the view inside `bounds`: at most `limit`, and at most half the bounds' smaller side.
+## The zoom limit (metres of height) that keeps the view inside `bounds`: at most `limit`, and at most the size whose reach is half
+## the bounds' smaller side.
 static func max_size_within(bounds: Rect2, limit: float) -> float:
-	return minf(limit, minf(bounds.size.x, bounds.size.y) * 0.5)
+	return minf(limit, minf(bounds.size.x, bounds.size.y) * 0.5 / REACH_PER_SIZE)
 
 ## The distance along `dir` from `origin` to the box's near face, or -1.0 when the ray misses the box (or it is behind).
 static func ray_box_distance(origin: Vector3, dir: Vector3, box: AABB) -> float:

@@ -13,8 +13,9 @@ func test_a_view_wider_than_the_bounds_is_centred() -> void:
 
 func test_zoom_out_stops_before_the_view_shows_past_the_terrain() -> void:
 	var bounds := Rect2(0.0, 0.0, 120.0, 90.0)
-	assert_eq(CampLiveMath.max_size_within(bounds, 130.0), 45.0)
+	assert_almost_eq(CampLiveMath.max_size_within(bounds, 130.0), 45.0 / CampLiveMath.REACH_PER_SIZE, 1e-6)
 	assert_eq(CampLiveMath.max_size_within(bounds, 30.0), 30.0)
+	assert_almost_eq(CampLiveMath.reach_of(60.0), 60.0 * CampLiveMath.REACH_PER_SIZE, 1e-6)
 
 func test_the_ray_hits_a_box_at_its_near_face() -> void:
 	var box := AABB(Vector3(-1.0, 0.0, -1.0), Vector3(2.0, 3.0, 2.0))
