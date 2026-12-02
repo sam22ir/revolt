@@ -32,7 +32,7 @@ import camp_kit as ck  # noqa: E402
 OUT = os.path.normpath(os.path.join(HERE, "..", "..", "art", "iso_test"))
 PX = 1.0 / 25.0  # metres per kit px for the buildings and props
 SMOOTH_DEG = 30.0  # normals are averaged across edges shallower than this; sharper edges stay split
-SATURATION = 0.7  # the camp's paint, pulled toward dusty tones (1.0 keeps the kit's colours)
+SATURATION = 0.62  # the camp's paint, pulled toward dusty tones (1.0 keeps the kit's colours)
 
 GROUND_EARTH = ck.rgb("b89c7a")
 GROUND_PATH = ck.rgb("cdb792")
@@ -49,6 +49,7 @@ def tone(col):
     """A linear colour pulled toward its grey by SATURATION: dusty rather than neon, the same hue."""
     srgb = [max(0.0, min(1.0, c)) ** (1 / 2.2) for c in col]
     h, s, v = colorsys.rgb_to_hsv(*srgb)
+    v = min(1.0, v * 1.06 + 0.02)  # a little lift, so the terracotta and wood read as sunlit paint
     r, g, b = colorsys.hsv_to_rgb(h, s * SATURATION, v)
     return tuple(c ** 2.2 for c in (r, g, b))
 

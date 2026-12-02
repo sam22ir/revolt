@@ -13,14 +13,17 @@ const DEFAULT_SIZE := 30.0
 const MIN_SIZE := 7.0
 const MAX_SIZE := 46.0
 const WHEEL_STEP := 1.12
-const OUTLINE_WIDTH := 0.04
+const INK_PX := 1.4  # the ink's thickness in screen pixels, at any zoom
+const PEOPLE_SCALE := 1.5  # the soldiers read better at 1.5x the metre-true size
 const SUN_ROTATION := Vector3(-52.0, -35.0, 0.0)
 
 var _camera := Camera3D.new()
 var _target := Vector3.ZERO
 var _size := DEFAULT_SIZE
-var _palette: Texture2D
+var _earth_tex: Texture2D
 var _toon: ShaderMaterial
+var _earth: ShaderMaterial
+var _ink: ShaderMaterial
 var _soldiers: Array[Dictionary] = []
 var _touches: Dictionary = {}
 var _touch_gap := 0.0
@@ -30,8 +33,8 @@ var _clock := 0.0
 
 func _ready() -> void:
 	_build_environment()
-	_palette = load(ART + "palette.png")
-	_toon = _toon_material()
+	_earth_tex = load(ART + "ground_earth.webp")
+	_build_materials()
 	_build_camera()
 	var layout := _read_layout()
 	_place_objects(layout.get("objects", []))
@@ -99,10 +102,10 @@ func _zoom(factor: float) -> void:
 func _build_environment() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("e9dcc0")
+	env.background_color = Color("e6d7bb")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("f1dfbf")
-	env.ambient_light_energy = 0.42
+	env.ambient_light_color = Color("f4e4c6")
+	env.ambient_light_energy = 0.5
 	var world := WorldEnvironment.new()
 	world.environment = env
 	add_child(world)
@@ -123,6 +126,9 @@ func _build_camera() -> void:
 
 func _place_camera() -> void:
 	_camera.size = _size
+	if _ink != null:
+		# Metres per pixel of the view, times the ink's pixel width: the same thickness on screen at every zoom.
+		_ink.set_shader_parameter("width", INK_PX * _size / get_viewport().get_visible_rect().size.y)
 	var el := deg_to_rad(ELEVATION_DEG)
 	var yaw := deg_to_rad(YAW_DEG)
 	var dir := Vector3(sin(yaw) * cos(el), sin(el), cos(yaw) * cos(el))
@@ -170,23 +176,29 @@ func _instance(model: String) -> Node3D:
 	if scene == null:
 		return null
 	var node := scene.instantiate() as Node3D
+	if model == "iso_soldier":
+		node.scale = Vector3.ONE * PEOPLE_SCALE
 	for child in node.find_children("*", "MeshInstance3D", true, false):
-		(child as MeshInstance3D).material_override = _toon
+		var mesh := child as MeshInstance3D
+		# The ground is the earth texture (no ink: it is flat); the boulders on it are toon, with ink.
+		var is_rock := "rocks" in String(mesh.name)
+		mesh.material_override = _earth if model == "iso_ground" and not is_rock else _toon
 	return node
 
 func _find_player(node: Node) -> AnimationPlayer:
 	var found := node.find_children("*", "AnimationPlayer", true, false)
 	return found[0] as AnimationPlayer if not found.is_empty() else null
 
-func _toon_material() -> ShaderMaterial:
-	var mat := ShaderMaterial.new()
-	mat.shader = TOON
-	mat.set_shader_parameter("palette", _palette)
-	var ink := ShaderMaterial.new()
-	ink.shader = INK
-	ink.set_shader_parameter("width", OUTLINE_WIDTH)
-	mat.next_pass = ink
-	return mat
+func _build_materials() -> void:
+	_ink = ShaderMaterial.new()
+	_ink.shader = INK
+	_toon = ShaderMaterial.new()
+	_toon.shader = TOON
+	_toon.next_pass = _ink
+	_earth = ShaderMaterial.new()
+	_earth.shader = TOON
+	_earth.set_shader_parameter("use_earth", true)
+	_earth.set_shader_parameter("earth", _earth_tex)
 
 func _build_fps() -> void:
 	var layer := CanvasLayer.new()
