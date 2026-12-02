@@ -8,7 +8,7 @@ and put its folder on PYTHONPATH (for example `pip install --target <dir> numpy`
 Writes apps/godot/art/iso_test/*.glb. One Blender unit is one metre. Every model's origin is the centre of its footprint on the
 ground. The barracks and the props are built in painting px by camp_kit and scaled by PX (25 px = 1 m); the ground and the soldier
 are built in metres. Each vertex carries its full colour in vertex colours (the camp colour, softened toward the design system's
-dusty tones, times a height-based contact shade); there is no palette and no UV. Normals are smoothed across shallow angles and
+dusty tones, times a height-based contact shade); each face also gets a painted material kind (roof, wall, wood, ...) with UVs into one shared atlas. Normals are smoothed across shallow angles and
 kept split on sharp edges, so faces share vertices and the files stay small. The ground's earth texture is sampled in world space
 in the shader. Nothing here is a face, flag, insignia or real place (GDD 6).
 """
@@ -82,6 +82,42 @@ def smooth_normals(me, angle=SMOOTH_DEG):
     me.normals_split_custom_set(normals)
 
 
+# The painted materials: one swatch per kind in a 4 x 2 atlas (art/iso_test/materials/iso_atlas.webp), read in the shader. Each kit
+# colour belongs to the kind whose named colour it is nearest to, so no kit needs to change.
+KINDS = ["roof", "wall", "wood", "canvas", "stone", "foliage", "cloth"]
+KIND_OF = [
+    (ck.TILE, "roof"),
+    (ck.PLASTER, "wall"), (ck.QUOIN, "wall"), (SKIN, "wall"),
+    (ck.WOOD, "wood"), (ck.DARK, "wood"), (ck.SHADE, "wood"), (ck.IRON, "wood"), (BOOT, "wood"),
+    (ck.CANVAS, "canvas"),
+    (ck.STONE, "stone"), (ck.ROCK, "stone"), (ck.ROCK_TOP, "stone"), (ck.SAND, "stone"),
+    (ck.LEAF, "foliage"), (ck.PINE, "foliage"),
+    (ck.SACK, "cloth"), (COAT, "cloth"), (TROUSER, "cloth"), (CAP, "cloth"),
+]
+TILE_M = 2.0  # one swatch tile is two metres across
+
+
+def kind_of(col):
+    return min(KIND_OF, key=lambda kc: sum((a - b) ** 2 for a, b in zip(kc[0], col)))[1]
+
+
+def paint_uvs(me, cols):
+    """Two UV layers for the face-coloured meshes. UVMap: box projection, two metres to a tile, unwrapped so the shader can tile it
+    inside the kind's atlas cell. UV2: the cell's top-left corner in the atlas (Blender's v is up, so the exporter flips it)."""
+    uv = me.uv_layers.new(name="UVMap")
+    cell = me.uv_layers.new(name="UV2")
+    for poly, col in zip(me.polygons, cols):
+        i = KINDS.index(kind_of(col))
+        c, r = i % 4, i // 4
+        n = poly.normal
+        ax = max(range(3), key=lambda k: abs(n[k]))
+        a, b = [k for k in range(3) if k != ax]
+        for li in poly.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            uv.data[li].uv = (co[a] / TILE_M, -co[b] / TILE_M)
+            cell.data[li].uv = (c * 0.25, 1.0 - r * 0.5)
+
+
 def build_mesh(name, verts, faces, cols, shade=True, vertex_cols=None):
     """A mesh with vertex colours. `cols` holds one colour per face (the kit's faces); `vertex_cols` one per vertex, for the ground,
     where neighbouring cells blend and the vertices are shared."""
@@ -109,6 +145,8 @@ def build_mesh(name, verts, faces, cols, shade=True, vertex_cols=None):
                 z = verts[me.loops[li].vertex_index][2]
                 a = contact(z) if shade else 1.0
                 colour.data[li].color = (c[0] * a, c[1] * a, c[2] * a, 1.0)
+    if vertex_cols is None:
+        paint_uvs(me, cols)
     smooth_normals(me)
     return me
 
@@ -154,7 +192,7 @@ def export(name, objects, animated=False):
         export_apply=False,
         export_image_format="NONE",
         export_colors=True,
-        export_texcoords=False,
+        export_texcoords=True,
         export_skins=True,
         export_animations=animated,
         export_animation_mode="ACTIONS",

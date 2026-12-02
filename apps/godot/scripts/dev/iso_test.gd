@@ -5,6 +5,7 @@ extends Node3D
 
 const LAYOUT_PATH := "res://data/iso_test_layout.json"
 const ART := "res://art/iso_test/"
+const ATLAS := "res://art/iso_test/materials/iso_atlas.webp"
 const TOON := preload("res://shaders/iso_toon.gdshader")
 const INK := preload("res://shaders/camp_3d_outline.gdshader")
 const ELEVATION_DEG := 30.0
@@ -13,7 +14,7 @@ const DEFAULT_SIZE := 30.0
 const MIN_SIZE := 7.0
 const MAX_SIZE := 46.0
 const WHEEL_STEP := 1.12
-const INK_PX := 1.4  # the ink's thickness in screen pixels, at any zoom
+const INK_PX := 2.0  # the ink's thickness in screen pixels, at any zoom
 const PEOPLE_SCALE := 1.5  # the soldiers read better at 1.5x the metre-true size
 const SUN_ROTATION := Vector3(-52.0, -35.0, 0.0)
 
@@ -195,6 +196,8 @@ func _build_materials() -> void:
 	_toon = ShaderMaterial.new()
 	_toon.shader = TOON
 	_toon.next_pass = _ink
+	_toon.set_shader_parameter("use_atlas", true)
+	_toon.set_shader_parameter("atlas", load(ATLAS))
 	_earth = ShaderMaterial.new()
 	_earth.shader = TOON
 	_earth.set_shader_parameter("use_earth", true)

@@ -7,6 +7,14 @@ shader_type spatial;
 render_mode specular_disabled, cull_disabled;
 
 uniform bool use_earth = false;
+// The painted materials: one 4 x 2 atlas shared by every model. UV is the box projection in tiles (two metres a tile), UV2 the
+// top-left corner of the face's cell. The tile repeats inside its cell; the derivatives come from the unwrapped UV, so the mip
+// levels do not seam at the repeat.
+uniform bool use_atlas = false;
+uniform sampler2D atlas : source_color, filter_linear_mipmap, repeat_disable;
+uniform vec2 cell_size = vec2(0.25, 0.5);
+// How much each kit's vertex colour (the camp's paint, with the contact shade) tints the painted swatch.
+uniform float paint_tint = 0.45;
 uniform sampler2D earth : source_color, filter_linear_mipmap, repeat_enable;
 uniform float earth_tile_m = 8.0;
 // The colour the earth texture was painted against: the vertex colour divided by this tints the texture toward the cell patches.
@@ -28,6 +36,10 @@ void fragment() {
 	vec3 base = COLOR.rgb;
 	if (use_earth) {
 		base = earth_gain * texture(earth, world_xz / earth_tile_m).rgb * mix(vec3(1.0), COLOR.rgb / tint_ref, tint_strength);
+	} else if (use_atlas) {
+		vec2 at = UV2 + fract(UV) * cell_size;
+		vec3 paint = textureGrad(atlas, at, dFdx(UV) * cell_size, dFdy(UV) * cell_size).rgb;
+		base = paint * mix(vec3(1.0), COLOR.rgb * 1.3, paint_tint);
 	}
 	ALBEDO = base;
 }
