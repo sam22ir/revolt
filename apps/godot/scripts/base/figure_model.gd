@@ -10,7 +10,9 @@ const SNIPER := "sniper"
 const GUARD := "guard"
 const FARMER := "farmer"
 const RAIDER := "raider"
-const ROLES := [INFANTRY, SNIPER, GUARD, FARMER, RAIDER]
+## The mule that pulls the cart (its own model: walk and idle only).
+const MULE := "mule"
+const ROLES := [INFANTRY, SNIPER, GUARD, FARMER, RAIDER, MULE]
 const ACTIONS := ["idle", "walk", "run", "carry", "cheer", "attack", "fall"]
 ## The actions that repeat while they play. The fall is a single drop that holds its last pose.
 const LOOPING := ["idle", "walk", "run", "carry", "cheer"]
