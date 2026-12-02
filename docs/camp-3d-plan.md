@@ -203,3 +203,21 @@ Not done (open): the shared skeleton (idle, walk, run, attack, fall, cheer, carr
 
   Targets: under 250 draw calls zoomed out (met), under 200 k triangles (met, narrowly). Software GL, not a phone figure.
 - **Open:** the phone check (fps, touch); the figures are small next to a building at the default zoom; the ink of the figures is off at the zoomed-out view by design.
+
+## Phase 3b, camp life (3 Dec 2026): the people in the camp, the mule and the cart
+
+- **Who is in the camp** (`scripts/base/camp_life_model.gd`, pure, GUT in `test_camp_life_model.gd`): the drill squad (3 to 6 soldiers, by HQ level) marches a 4 m square and halts at its start; a guard at the HQ door (HQ level 1 or more); a guard on the watchtower and a sniper on its ledge (watchtower level 1 or more); farmers on the farm's front (1 to 3, by farm level); porters (armory and barracks built) who carry between them; three people by the cooking fire who cheer for 3 s every 15 s; the mule and the cart on the camp road loop. Every point and path comes from `data/camp_live_layout.json` (`life.points`, `life.paths`, metres, `[x, y, z]`), written by `camp_live_export.py` (`people()`) from the building plots, the fire, the drill line and the road. No coordinates are typed in GDScript.
+- **Mule and cart:** `tools/blender/camp_mule_export.py` writes `figures/mule.glb` (a rigged mule: body, neck, head, tail, four legs; walk and idle; 280 triangles) and `props/cart.glb` (bed, sacks, two wheels on an axle, shafts; 264 triangles), on the same atlas, toon and ink. The mule walks the road at 1.1 m/s with the cart 2.5 m behind.
+- **Raider swatch:** one new atlas cell (index 7, the free bottom-right slot, "ash"), from one gpt-image-2 generation (`gen_swatches.py ash`; one generation, one kept). The raider's wool names the kind exactly (`iso.EXACT_KIND`), so no kit colour changes its cell. The repack keeps every cell at its position; the re-encode moves the old cells by about 4 levels on average.
+- **Layout export:** the mule and cart's road is the 2D camp's road (`ROUTES["road"]`) as metres, with the terrace height of each point. Farm rows run along the farm's front, from the projection's own frame, so the farmers do not walk through the house.
+- **Scale:** the people grow with the HQ (drill) and the farm (farmers), and porters with the HQ; at the most, 6 drilling, 2 guards, 3 farmers, 2 porters, 3 by the fire and a sniper: 17 people, plus the mule and cart. The 20 yard soldiers and the 2 walkers of phase 2c are unchanged.
+- **Numbers** (debug web build, software GL, 375 x 812 at 2x, the same developed base for both: HQ 10, farm 9, armory 4, barracks 4; before is HEAD without this phase's view):
+
+| View | Before: triangles / draw calls / objects | After |
+|---|---|---|
+| Default (60 m) | 190 k / 198 / 431 | 197 k / 213 / 456 |
+| Zoomed out | 189 k / 197 / 444 | 197 k / 212 / 459 |
+
+  Targets: zoomed out under 250 draw calls (met: 212) and under 200 k triangles (met, narrowly: 197 k).
+- **Checks:** GUT (full suite, 1044 passing, including the layout keys the plan uses and the mule's walk and idle), Vitest 95 and typecheck pass.
+- **Open:** the mule and the cart were not caught in any screenshot (they load and have geometry, GUT checks that; their road starts on the upper terrace, which the shots did not frame); the drill square, the guards and the sniper's ledge are not checked close up; the farmers read small at the default zoom; the phone check (fps, touch) is still open.

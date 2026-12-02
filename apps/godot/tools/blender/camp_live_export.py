@@ -74,6 +74,13 @@ WALKERS = [
     {"route": "road", "speed": 13.0, "start": 40.0},
 ]
 FIRE = (580.0, 1070.0)
+# Phase 3b, the camp's people and its mule (camp_life_model.gd reads the paths and points; the same numbers as the 2D camp's
+# camp_layout.gd: the drill line's middle, the road is ROUTES["road"] above). Speeds are metres a second, halts seconds.
+DRILL_AT = (362.0, 583.0)  # camp_layout.gd DRILL (the middle of the line)
+DRILL_HALF_M = 2.0  # the drill square is 4 m on a side
+FIRE_RING_M = 2.2  # the cooking fire's people stand this far from it
+TOWER_LEDGE = (-44.0, 60.0)  # the sniper's ledge: painting px from the watchtower's plot centre (beside the tower, on the rock)
+MULE_SPEED_M = 1.1
 HEIGHT_STEP_PX = 48.0  # the terrain height grid: one sample per this many painting px (about 2 m)
 
 
@@ -316,6 +323,83 @@ def export_fire():
     return triangles(ob.data)
 
 
+def at_painting(grid, px, py):
+    """A painting point as [x, y, z]: Godot metres on the ground at its terrace height (the guide's mapping)."""
+    pos, y = project(px, py, grid_height(grid, px, py))
+    return [pos[0], y, pos[1]]
+
+
+def plot_centre(art, id_):
+    b = art[id_ + "_1"]["base"]
+    return ((b[0][0] + b[2][0]) / 2.0, (b[0][1] + b[2][1]) / 2.0)
+
+
+def plot_front(art, id_):
+    """The painting point at the front of a building's look-1 base (the lower edge on the painting, the side the people face)."""
+    pts = sorted(art[id_ + "_1"]["base"], key=lambda p: p[1])[-2:]
+    return ((pts[0][0] + pts[1][0]) / 2.0, (pts[0][1] + pts[1][1]) / 2.0)
+
+
+def path_length(points):
+    return sum(math.dist(points[i - 1], points[i]) for i in range(1, len(points)))
+
+
+def people(layout, art, grid, plot_m):
+    """Phase 3b: the points and paths the camp's people walk (metres, [x, y, z] per point, y the terrace height). The model
+    (scripts/base/camp_life_model.gd) says which role goes where and when the mule walks. Everything is derived from the
+    buildings' own plots, the fire and the drill line, and the layout's road."""
+    life = layout["life"]
+    tower_top = (max(v[2] for v in houses.kit("watchtower", 4).verts) - houses.PLACES["watchtower"][1]) * PX
+    tc = plot_centre(art, "watchtower")
+    tower = at_painting(grid, tc[0], tc[1])
+    life["tower_top"] = round(tower_top, 3)
+    life["points"] = {
+        "guard_hq": at_painting(grid, *plot_front(art, "hq")),
+        "guard_tower": [tower[0], tower[1] + tower_top, tower[2]],
+    }
+    ledge = at_painting(grid, tc[0] + TOWER_LEDGE[0], tc[1] + TOWER_LEDGE[1])
+    life["points"]["sniper"] = [ledge[0], ledge[1] + 0.5 * tower_top, ledge[2]]
+    fire = at_painting(grid, *FIRE)
+    for i in range(3):
+        a = math.radians(120.0 * i)
+        life["points"]["fire_%d" % i] = [fire[0] + FIRE_RING_M * math.cos(a), fire[1], fire[2] + FIRE_RING_M * math.sin(a)]
+
+    centre = at_painting(grid, *DRILL_AT)
+    h = DRILL_HALF_M
+    square = [[centre[0] + dx, centre[1], centre[2] + dz] for dx, dz in ((-h, -h), (h, -h), (h, h), (-h, h))]
+    life["paths"] = {"drill": {"points": square, "closed": True, "speed": 1.3, "halt": 4.0}}
+
+    # The farm's rows run along its front (the side the people see), not through the house: the front's own frame (metres) comes
+    # from the projection, so `along` runs across the farm and `toward` runs out to the viewer.
+    fxp, fyp = plot_front(art, "farm")
+    origin, _ = project(fxp, fyp, grid_height(grid, fxp, fyp))
+    y_front = project(fxp, fyp, grid_height(grid, fxp, fyp))[1]
+
+    def unit_step(px, py):
+        p, _ = project(px, py, grid_height(grid, px, py))
+        d = (p[0] - origin[0], p[1] - origin[1])
+        n = math.hypot(*d)
+        return (d[0] / n, d[1] / n)
+
+    along = unit_step(fxp + 20.0, fyp)
+    toward = unit_step(fxp, fyp + 20.0)
+    half = 0.4 * plot_m["farm"][0]
+
+    def row(side, out):
+        x = origin[0] + along[0] * side + toward[0] * out
+        z = origin[1] + along[1] * side + toward[1] * out
+        return [x, y_front, z]
+
+    life["paths"]["farm_a"] = {"points": [row(-half, 1.2), row(half, 1.2)], "closed": False, "speed": 0.9, "halt": 3.0}
+    life["paths"]["farm_b"] = {"points": [row(half, 3.0), row(-half, 3.0)], "closed": False, "speed": 0.9, "halt": 3.0}
+    life["paths"]["porter"] = {"points": [at_painting(grid, *plot_front(art, "armory")), at_painting(grid, *plot_front(art, "barracks"))],
+                               "closed": False, "speed": 1.2, "halt": 2.0}
+    road = [at_painting(grid, px, py) for px, py in ROUTES["road"]]
+    life["paths"]["road"] = {"points": road, "closed": False, "speed": MULE_SPEED_M, "halt": 0.0}
+    life["paths"]["road"]["length_m"] = round(path_length(road), 2)
+    print("LIFE paths", {k: round(path_length(v["points"]), 1) for k, v in life["paths"].items()}, "tower top", round(tower_top, 2), flush=True)
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     for sub in ("buildings", "plots", "terrain", "props", "house"):
@@ -368,6 +452,7 @@ def main():
     # placement (camp_houses.PLACES) was up to several metres off the painting; the shifts are printed below.
     art = json.load(open(CAMP_ART))
     shifts = {}
+    plot_m = {}  # each plot's size in metres (x, z), the farm rows are laid out on it
     for id_, (at, ground_z, turn) in houses.PLACES.items():
         k1 = houses.kit(id_, 1)
         centre, size = bbox_centre(k1.verts)
@@ -383,6 +468,7 @@ def main():
             layout["buildings"][id_]["looks"][str(look)] = {"model": "camp_live/buildings/%s_%d" % (id_, look), "tris": tri}
             report["buildings/%s_%d" % (id_, look)] = tri
         layout["plots"][id_] = {"model": "camp_live/plots/%s" % id_, "pos": pos, "y": round(ground_z * PX, 3), "tris": export_plot(id_, size.x * PLOT_MARGIN, size.y * PLOT_MARGIN)}
+        plot_m[id_] = (size.x * PX * PLOT_MARGIN, size.y * PX * PLOT_MARGIN)
 
     # The HQ house, shown before the command post is built: nudged from the command post as the 2D game does.
     px, py, hz = houses.PLACES["hq"][0][0], houses.PLACES["hq"][0][1], houses.PLACES["hq"][1]
@@ -418,6 +504,7 @@ def main():
     layout["life"]["fire"] = {"model": "camp_live/props/fire", "painting": [fx, fy], "pos": fpos, "y": fy_h, "tris": export_fire()}
     report["props/fire"] = layout["life"]["fire"]["tris"]
 
+    people(layout, art, grid, plot_m)
     os.makedirs(os.path.dirname(LAYOUT), exist_ok=True)
     with open(LAYOUT, "w") as f:
         json.dump(layout, f, indent=1)

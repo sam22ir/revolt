@@ -22,6 +22,8 @@ const MAX_SIZE := 160.0
 const WHEEL_STEP := 1.1
 const INK_PX := 2.4
 const PEOPLE_SCALE := 1.5
+## The cart the mule pulls (a static prop on the atlas, exported by camp_mule_export.py).
+const CART_MODEL := "camp_live/props/cart"
 ## The camera's view size (metres) from which the figures drop their ink pass: zoomed out past the default (60 m) by a tenth.
 const FIGURE_INK_SIZE := 64.0
 const BLOB_SIZE := 1.8
@@ -42,6 +44,11 @@ var _bounds := Rect2(-100.0, -100.0, 200.0, 200.0)
 var _buildings := {}
 var _painting := Transform2D.IDENTITY
 var _soldiers: Array[Dictionary] = []
+## The camp's people, the mule and the cart (CampLifeModel.plan): {entry, node, anim, action, ...}, rebuilt when the plan changes.
+var _people: Array[Dictionary] = []
+var _people_key := ""
+var _people_blobs: MultiMesh
+var _people_blob_node: MultiMeshInstance3D
 var _blobs: MultiMesh
 var _toon: ShaderMaterial
 ## The toon without the ink pass: the terrain's rock, the small props, and the figures when zoomed out (one draw call per mesh).
@@ -92,6 +99,8 @@ func build() -> void:
 
 ## The shown picture of the camp: each building's look, the plot of one at level 0 and the HQ's house. `upgrading` gets a scaffold.
 func apply(levels: Dictionary, upgrading: String) -> void:
+	if not _camp.is_empty():
+		_build_people(levels)
 	for id in CampLayout.BUILDINGS:
 		var level := int(levels.get(id, 1))
 		var model := CampLiveModel.building_model(id, level)
@@ -149,6 +158,7 @@ func _process(delta: float) -> void:
 		if heading.length_squared() > 1e-8:
 			node.rotation.y = IsoPathMath.yaw_for_direction(heading.normalized())
 		_blobs.set_instance_transform(idx, Transform3D(Basis.from_scale(Vector3(BLOB_SIZE * grow, 1.0, BLOB_SIZE * grow)), Vector3(at.x, at.y + 0.02, at.z)))
+	_move_people(grow)
 	_update_stats(delta)
 
 ## Pan by a screen delta (the content follows the finger), clamped to the camp.
@@ -556,6 +566,91 @@ func _figure(role: String) -> Node3D:
 			if player.has_animation(action):
 				player.get_animation(action).loop_mode = Animation.LOOP_LINEAR
 	return node
+
+## The camp's people for these levels (CampLifeModel.plan): a figure or the cart at each entry, and a blob under each person (the
+## cart has none). Rebuilt only when the plan changes, so the upgrades that do not change it cost nothing.
+func _build_people(levels: Dictionary) -> void:
+	var plan := CampLifeModel.plan(levels)
+	var key := JSON.stringify(plan)
+	if key == _people_key:
+		return
+	_people_key = key
+	for p in _people:
+		(p["node"] as Node3D).queue_free()
+	_people.clear()
+	if _people_blob_node != null:
+		_people_blob_node.queue_free()
+		_people_blob_node = null
+	var life: Dictionary = _camp["life"]
+	var blobs := 0
+	for entry in plan:
+		var node: Node3D
+		if String(entry["role"]) == "cart":
+			node = _instance(CART_MODEL)
+			if node != null:
+				node.scale = Vector3.ONE * PEOPLE_SCALE
+		else:
+			node = _figure(String(entry["role"]))
+		if node == null:
+			continue
+		var person := {"entry": entry, "node": node, "anim": _find_player(node), "action": "", "blob": String(entry["role"]) != "cart"}
+		if entry["motion"] == "stand":
+			person["point"] = _vec3(life["points"][entry["key"]])
+		else:
+			var path: Dictionary = life["paths"][entry["key"]]
+			var points: Array[Vector3] = []
+			for p in path["points"]:
+				points.append(_vec3(p))
+			person["points"] = points
+			person["closed"] = bool(path["closed"])
+			person["speed"] = float(path["speed"])
+			person["halt"] = float(path["halt"])
+		if bool(person["blob"]):
+			person["blob_index"] = blobs
+			blobs += 1
+		node.name = "person_%d" % _people.size()
+		add_child(node)
+		_people.append(person)
+	if blobs > 0:
+		_people_blobs = MultiMesh.new()
+		_people_blobs.transform_format = MultiMesh.TRANSFORM_3D
+		var quad := PlaneMesh.new()
+		quad.size = Vector2.ONE
+		_people_blobs.mesh = quad
+		_people_blobs.instance_count = blobs
+		var blob_mat := ShaderMaterial.new()
+		blob_mat.shader = BLOB
+		_people_blob_node = MultiMeshInstance3D.new()
+		_people_blob_node.name = "people_blobs"
+		_people_blob_node.multimesh = _people_blobs
+		_people_blob_node.material_override = blob_mat
+		add_child(_people_blob_node)
+
+## Places each person from its stand point or its walk (the path at the clock), plays its action and sets its blob.
+func _move_people(grow: float) -> void:
+	for p in _people:
+		var entry: Dictionary = p["entry"]
+		var node := p["node"] as Node3D
+		var at: Vector3
+		var heading := Vector2.ZERO
+		var moving := false
+		if entry["motion"] == "stand":
+			at = p["point"]
+		else:
+			var pose := CampLifeModel.march_at(p["points"], bool(p["closed"]), float(p["speed"]), float(p["halt"]), float(entry["offset"]), _clock)
+			at = pose["at"]
+			heading = pose["heading"]
+			moving = bool(pose["moving"])
+		_play(p, CampLifeModel.action_at(entry, moving, _clock))
+		node.position = at
+		if heading.length_squared() > 1e-8:
+			node.rotation.y = IsoPathMath.yaw_for_direction(heading.normalized())
+		if bool(p["blob"]):
+			_people_blobs.set_instance_transform(int(p["blob_index"]), Transform3D(Basis.from_scale(Vector3(BLOB_SIZE * grow, 1.0, BLOB_SIZE * grow)), Vector3(at.x, at.y + 0.02, at.z)))
+
+## A layout point ([x, y, z] in metres) as a vector.
+static func _vec3(p: Array) -> Vector3:
+	return Vector3(float(p[0]), float(p[1]), float(p[2]))
 
 ## The material of a figure now: the toon with its ink while the view is close, the toon alone when zoomed out.
 func _figure_material() -> ShaderMaterial:
