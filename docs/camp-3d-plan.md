@@ -83,6 +83,13 @@ The phone build opens the real game (`revolt/dev/iso_test_on_start` is off).
   every frame (`guide_scene.gd`, `_pin`), so they follow the camera. The points are the 2D camp's; they map to the ground through a
   least-squares fit over the nine building plots. The fit's error is a few metres, so the loot and the raid stand within a plot of
   where they should; the pointer and the house use the buildings' own 3D anchors.
+- **Checked (web build, 375 x 812, en):** a new guest's camp (the guided opening's piles, the arrow over a pile, the labels, the
+  soldiers on their yards); a developed base (levels 1 to 9 across the looks, the armory upgrading with its scaffold, the timer); a tap
+  on the farm selects it (its footprint outlined, the Upgrade and Info ring); zoomed out (wheel) the whole camp reads without the
+  terrain's edge. Not checked in this pass: a drag or pinch on the device, a plot's sheet (the watchtower at level 0), and the Arabic
+  screens (the language switch in the web build did not take in the scripted run; see the report).
+- **Known look issues:** the phase 2a terrain's deep cuts read as canyons at the default zoom; the raid's and loot's positions are
+  about a plot off where they should be (the fit); the blob shadows are larger when zoomed out but not yet checked on a phone.
 - **Not done in 2b:** the first-raid picture is still the 2D sprites (placed through the same mapping, not a 3D soldier scene); the
   camp life figures (the 2D walkers, the carts, the talking people) are not drawn in live mode, only the 20 soldiers on the yard loops;
   the modern (era 2) camp stays 2D.
