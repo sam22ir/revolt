@@ -156,7 +156,7 @@ func show_guide(guide: Dictionary, levels: Dictionary = {}, infantry: int = Guid
 		var walled := GuideModel.passed(guide, "wall")
 		var drawn := GuideRaidModel.home_drawn(infantry)
 		for i in _defenders.size():
-			_defenders[i].visible = walled and i < drawn
+			_defenders[i].visible = walled and i < drawn and not _in_live()
 	_place()
 
 ## A tap hint: a tappable pile gently pulses, so the player sees what to touch. Stops when the pile is no longer tappable.
@@ -212,6 +212,11 @@ func play_raid(raid: Dictionary, home: int) -> void:
 	_ensure_pictures()
 	_raid_running = true
 	_raid_played = true
+	# In the live camp the figures are 3D (CampRaidView); the beats are the same, and the picture reports the same end.
+	if _in_live():
+		_world.live.raid_played.connect(_raid_over, CONNECT_ONE_SHOT)
+		_world.live.play_raid(raid, home)
+		return
 	_home_drawn = maxi(1, GuideRaidModel.home_drawn(home))
 	_clear_enemies()
 	for i in _defenders.size():
@@ -298,6 +303,11 @@ func _clear_enemies() -> void:
 ## The outcome of the fight. A held wall: the survivors fall back, the settlers and defenders cheer, and confetti falls over the
 ## command post. A broken wall: nothing cheers; the card says so.
 func play_outcome(held: bool) -> void:
+	if _in_live():
+		_world.live.raid_outcome(held)
+		if held:
+			_confetti()
+		return
 	if not held or _world == null or _world.layer == null:
 		return
 	for e in _enemies:
@@ -314,6 +324,11 @@ func play_outcome(held: bool) -> void:
 				GuideArt.LIFE_FOOT, at + Vector2(-70 + 70 * i, 70))
 		_world.layer.add_child(s)
 		_cheer(s)
+	_confetti()
+
+## Confetti over the command post: 2D bits that fall and fade (the 2D camp and the live one).
+func _confetti() -> void:
+	var at: Vector2 = _world.building_point("hq")
 	for i in 30:
 		var bit := Polygon2D.new()
 		bit.polygon = PackedVector2Array([Vector2(-4, -3), Vector2(4, -3), Vector2(4, 3), Vector2(-4, 3)])

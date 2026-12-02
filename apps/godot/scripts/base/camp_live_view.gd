@@ -65,6 +65,12 @@ var _proj: Dictionary = {}
 var _grid: Dictionary = {}
 ## The loot piles' 3D models by item: {node, box}. A pile is shown while it can still be taken (set_loot_shown).
 var _loot_nodes := {}
+## The guided opening's first raid (CampRaidView), while it plays and through its aftermath; null otherwise. Its wall point (metres).
+var _raid: CampRaidView
+var _raid_rest := Vector2.ZERO
+var _raid_rest_size := DEFAULT_SIZE
+var _ease: Tween
+var _wall := Vector2.ZERO
 var _stats_layer: CanvasLayer
 var _stats: Label
 var _stats_clock := 0.0
@@ -82,6 +88,7 @@ func build() -> void:
 	_camera.near = 0.1
 	_camera.far = 400.0
 	_camp = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT))
+	_wall = _guide_xz("wall_wall")
 	_build_terrain(_camp["terrain"])
 	_target = VIEW_AT
 	_size = minf(DEFAULT_SIZE, _max_size())
@@ -96,6 +103,9 @@ func build() -> void:
 	_spawn_walkers(walkers, _camp["life"]["routes"])
 	_build_stats()
 	_place_camera()
+
+## Emitted when the raid's beats have played out (the picture holds on the last one); the outcome follows with raid_outcome.
+signal raid_played
 
 ## The shown picture of the camp: each building's look, the plot of one at level 0 and the HQ's house. `upgrading` gets a scaffold.
 func apply(levels: Dictionary, upgrading: String) -> void:
@@ -157,7 +167,9 @@ func _process(delta: float) -> void:
 		node.position = at
 		if heading.length_squared() > 1e-8:
 			node.rotation.y = IsoPathMath.yaw_for_direction(heading.normalized())
-		_blobs.set_instance_transform(idx, Transform3D(Basis.from_scale(Vector3(BLOB_SIZE * grow, 1.0, BLOB_SIZE * grow)), Vector3(at.x, at.y + 0.02, at.z)))
+		var clear := _clear_of_raid(at)
+		node.visible = clear
+		_blobs.set_instance_transform(idx, Transform3D(Basis.from_scale(Vector3(BLOB_SIZE * grow * float(clear), 1.0, BLOB_SIZE * grow * float(clear))), Vector3(at.x, at.y + 0.02, at.z)))
 	_move_people(grow)
 	_update_stats(delta)
 
@@ -645,8 +657,89 @@ func _move_people(grow: float) -> void:
 		node.position = at
 		if heading.length_squared() > 1e-8:
 			node.rotation.y = IsoPathMath.yaw_for_direction(heading.normalized())
+		var clear := _clear_of_raid(at)
+		node.visible = clear
 		if bool(p["blob"]):
-			_people_blobs.set_instance_transform(int(p["blob_index"]), Transform3D(Basis.from_scale(Vector3(BLOB_SIZE * grow, 1.0, BLOB_SIZE * grow)), Vector3(at.x, at.y + 0.02, at.z)))
+			_people_blobs.set_instance_transform(int(p["blob_index"]), Transform3D(Basis.from_scale(Vector3(BLOB_SIZE * grow * float(clear), 1.0, BLOB_SIZE * grow * float(clear))), Vector3(at.x, at.y + 0.02, at.z)))
+
+## The first raid (phase 3c): the raiders come in from the raid entry and the home soldiers fight at the wall (CampRaidView). The
+## view eases to the wall, and the camp's people near it step aside, until `end_raid`. A raid already playing is replaced.
+func play_raid(raid: Dictionary, home: int) -> void:
+	if _raid != null:
+		_raid.clear()
+	else:
+		_raid_rest = _target
+		_raid_rest_size = _size
+	_raid = CampRaidView.new()
+	add_child(_raid)
+	_raid.setup(_raid_points(), Callable(self, "_figure"))
+	_raid.played.connect(raid_played.emit)
+	_ease_view(_wall, CampRaidModel.RAID_SIZE, CampRaidModel.EASE_S)
+	_raid.play(raid, home)
+
+## The outcome of the raid: the figures cheer or fall back, and the figures leave, and the camp's people return, after the aftermath.
+func raid_outcome(held: bool) -> void:
+	if _raid == null:
+		return
+	_raid.outcome(held)
+	var raid := _raid
+	var tw := create_tween()
+	tw.tween_interval(CampRaidModel.AFTERMATH_S)
+	tw.tween_callback(func() -> void:
+		if raid == _raid:
+			end_raid())
+
+## Frees the raid's figures and eases the camera back to where it was before the raid. Does nothing when no raid is on.
+func end_raid() -> void:
+	if _raid == null:
+		return
+	_raid.clear()
+	_raid = null
+	_ease_view(_raid_rest, _raid_rest_size, CampRaidModel.EASE_S)
+
+## Eases the view to a ground point (metres, x and z) and a size over `seconds`, from where it is now.
+func _ease_view(to_target: Vector2, to_size: float, seconds: float) -> void:
+	if _ease != null:
+		_ease.kill()
+	var from_target := _target
+	var from_size := _size
+	_ease = create_tween()
+	_ease.tween_method(func(k: float) -> void:
+		_target = from_target.lerp(to_target, k)
+		_size = lerpf(from_size, to_size, k)
+		_place_camera(), 0.0, 1.0, seconds).set_trans(Tween.TRANS_SINE)
+
+## The raid's points in metres: the wall, the entries, the stops and the home soldiers' points, from the layout's guide.
+func _raid_points() -> Dictionary:
+	return {
+		"wall": Vector3(_wall.x, _guide_y("wall_wall"), _wall.y),
+		"entries": _ring_of("entry"),
+		"stops": _ring_of("stops"),
+		"defenders": _ring_of("defenders"),
+	}
+
+## The guide points `prefix_0`, `prefix_1`, ... of the layout, in order, as metres.
+func _ring_of(prefix: String) -> Array:
+	var out: Array = []
+	var i := 0
+	while _camp["guide"]["points"].has("%s_%d" % [prefix, i]):
+		var key := "%s_%d" % [prefix, i]
+		var xz := _guide_xz(key)
+		out.append(Vector3(xz.x, _guide_y(key), xz.y))
+		i += 1
+	return out
+
+## A guide point's ground (x, z) in metres.
+func _guide_xz(key: String) -> Vector2:
+	var at: Array = _camp["guide"]["points"][key]["pos"]
+	return Vector2(float(at[0]), float(at[1]))
+
+func _guide_y(key: String) -> float:
+	return float(_camp["guide"]["points"][key]["y"])
+
+## Whether a figure at `at` may stand: false while the raid plays and it is by the wall.
+func _clear_of_raid(at: Vector3) -> bool:
+	return _raid == null or not CampRaidModel.near_wall(Vector2(at.x, at.z), _wall)
 
 ## A layout point ([x, y, z] in metres) as a vector.
 static func _vec3(p: Array) -> Vector3:
