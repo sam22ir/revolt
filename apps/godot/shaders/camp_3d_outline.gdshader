@@ -5,7 +5,7 @@ shader_type spatial;
 render_mode unshaded, cull_front;
 
 uniform float width = 0.06;
-uniform vec4 ink : source_color = vec4(0.35, 0.24, 0.17, 1.0);  // #5a3d2b, a warm brown rather than black
+uniform vec4 ink : source_color = vec4(0.22, 0.14, 0.09, 1.0);  // #382417, a dark warm brown rather than black
 
 void vertex() {
 	float s = max(length(MODEL_MATRIX[0].xyz), 0.0001);

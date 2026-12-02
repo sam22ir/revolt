@@ -14,7 +14,7 @@ const DEFAULT_SIZE := 30.0
 const MIN_SIZE := 7.0
 const MAX_SIZE := 46.0
 const WHEEL_STEP := 1.12
-const INK_PX := 2.0  # the ink's thickness in screen pixels, at any zoom
+const INK_PX := 2.4  # the ink's thickness in screen pixels, at any zoom
 const PEOPLE_SCALE := 1.5  # the soldiers read better at 1.5x the metre-true size
 const SUN_ROTATION := Vector3(-52.0, -35.0, 0.0)
 
@@ -114,7 +114,13 @@ func _build_environment() -> void:
 	sun.light_color = Color("fff1d6")
 	sun.light_energy = 1.0
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 60.0
+	# The view is at most MAX_SIZE metres high and the camera sits 60 m back, so 90 m covers every visible shadow with room to spare.
+	sun.directional_shadow_max_distance = 90.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_split_1 = 1.0
+	sun.shadow_bias = 0.03
+	sun.shadow_normal_bias = 1.2
+	sun.shadow_blur = 2.0
 	sun.rotation_degrees = SUN_ROTATION
 	add_child(sun)
 

@@ -45,12 +45,16 @@ SKIN = ck.rgb("b08565")
 CAP = ck.rgb("7a6450")
 
 
-def tone(col):
-    """A linear colour pulled toward its grey by SATURATION: dusty rather than neon, the same hue."""
+def tone(col, roof=False):
+    """A linear colour pulled toward its grey by SATURATION: dusty rather than neon, the same hue. Roof tiles are also muted toward
+    a dusty terracotta (less orange, a touch darker) so they stop shouting against the earth."""
     srgb = [max(0.0, min(1.0, c)) ** (1 / 2.2) for c in col]
     h, s, v = colorsys.rgb_to_hsv(*srgb)
     v = min(1.0, v * 1.06 + 0.02)  # a little lift, so the terracotta and wood read as sunlit paint
-    r, g, b = colorsys.hsv_to_rgb(h, s * SATURATION, v)
+    sat = SATURATION * 0.7 if roof else SATURATION
+    if roof:
+        v *= 0.9
+    r, g, b = colorsys.hsv_to_rgb(h, s * sat, v)
     return tuple(c ** 2.2 for c in (r, g, b))
 
 
@@ -140,7 +144,7 @@ def build_mesh(name, verts, faces, cols, shade=True, vertex_cols=None):
     else:
         colour = me.color_attributes.new("Col", "FLOAT_COLOR", "CORNER")
         for poly, col in zip(me.polygons, cols):
-            c = tone(col)
+            c = tone(col, roof=tuple(col) == tuple(ck.TILE))
             for li in poly.loop_indices:
                 z = verts[me.loops[li].vertex_index][2]
                 a = contact(z) if shade else 1.0
@@ -200,18 +204,18 @@ def export(name, objects, animated=False):
     print("ISO", name, "tris", sum(triangles(ob.data) for ob in objects if ob.type == "MESH"), "bytes", os.path.getsize(path))
 
 
-# The ground patch: 30 x 30 m of packed earth, a pale path that meanders past the barracks, and a few rocks.
+# The ground patch: 60 x 60 m of packed earth, a pale path that meanders past the barracks, and a few rocks.
 
 def ground_parts():
-    """The ground as one shared grid of 30 x 30 m cells (vertices shared, so the file is small). Each cell has a patch colour, a
+    """The ground as one shared grid of 60 x 60 m cells (vertices shared, so the file is small). Each cell has a patch colour, a
     pale path that meanders past the barracks, and each vertex takes the mean of the cells around it, so the edges soften a little.
     Returns (verts, faces, vertex colours)."""
     rng = random.Random(3)
-    n = 30
+    n = 60
     cell = {}
     for i in range(n):
         for j in range(n):
-            cx, cy = -15.0 + i + 0.5, -15.0 + j + 0.5
+            cx, cy = -30.0 + i + 0.5, -30.0 + j + 0.5
             on_path = abs(cy - 2.5 * math.sin(cx / 7.0)) < 0.9
             # Patches of darker earth from smooth noise (not a random chequer), and a little grain on each cell.
             patch = noise.noise(Vector((cx * 0.22, cy * 0.22, 0.5)))
@@ -222,7 +226,7 @@ def ground_parts():
     for a in range(n + 1):
         for b in range(n + 1):
             index[a, b] = len(verts)
-            verts.append((-15.0 + a, -15.0 + b, 0.0))
+            verts.append((-30.0 + a, -30.0 + b, 0.0))
             near = [cell[i, j] for i in (a - 1, a) for j in (b - 1, b) if (i, j) in cell]
             vcols.append(tuple(sum(c[k] for c in near) / len(near) for k in range(3)))
     faces = [[index[a, b], index[a + 1, b], index[a + 1, b + 1], index[a, b + 1]] for a in range(n) for b in range(n)]
@@ -262,10 +266,9 @@ def soldier_kit():
         groups.setdefault(bone, []).extend(range(a, len(k.verts)))
 
     part("body", lambda: k.lathe((0, 0, 0.85), [(0.16, 0, None), (0.2, 0.2, COAT), (0.22, 0.42, COAT), (0.23, 0.6, COAT)], COAT, sides=12))
-    part("head", lambda: k.rod((0, 0, 1.43), (0, 0, 1.5), 0.05, 0.05, SKIN, sides=8))
-    part("head", lambda: k.stone((0, 0, 1.6), (0.17, 0.19, 0.22), 0, SKIN, jitter=0.02, round_=0.4))
-    part("head", lambda: k.lathe((0, 0, 1.66), [(0.13, 0, None), (0.14, 0.03, CAP), (0.135, 0.07, CAP), (0.09, 0.1, CAP)], CAP, sides=12))
-    part("head", lambda: k.prism([(-0.1, 0.08), (0.1, 0.08), (0.12, 0.2), (-0.12, 0.2)], 1.7, 1.715, CAP))
+    # The head: a turned, rounded shape with a faceless skin ring, and the cap a turned shell that sits on it (no loose brim).
+    part("head", lambda: k.lathe((0, 0, 1.44), [(0.035, 0, None), (0.06, 0.04, SKIN), (0.095, 0.1, SKIN), (0.105, 0.15, SKIN), (0.09, 0.2, SKIN), (0.05, 0.225, SKIN)], SKIN, sides=10))
+    part("head", lambda: k.lathe((0, 0, 1.44), [(0.11, 0.12, CAP), (0.12, 0.16, CAP), (0.105, 0.19, CAP), (0.07, 0.215, CAP), (0.03, 0.235, CAP)], CAP, sides=10))
     for side, name in ((1, "L"), (-1, "R")):
         x = 0.1 * side
         part("thigh" + name, lambda x=x: k.rod((x, 0, 0.9), (x, 0, 0.46), 0.12, 0.105, TROUSER, sides=8))

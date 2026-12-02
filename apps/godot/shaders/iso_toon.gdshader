@@ -47,10 +47,12 @@ void fragment() {
 		earth_rgb = mix(vec3(dot(earth_rgb, vec3(0.299, 0.587, 0.114))), earth_rgb, 1.0 - earth_desat);
 		base = earth_gain * earth_rgb * mix(vec3(1.0), COLOR.rgb / tint_ref, tint_strength);
 	} else if (use_atlas) {
-		vec2 at = UV2 + fract(UV) * cell_size;
+		// The repeat is taken inside the cell with a 1/64 inset, so mip bleed from the neighbouring cell cannot show at the edge.
+		vec2 inset = cell_size * (1.0 / 64.0);
+		vec2 at = UV2 + inset + fract(UV) * (cell_size - 2.0 * inset);
 		vec3 paint = textureGrad(atlas, at, dFdx(UV) * cell_size, dFdy(UV) * cell_size).rgb;
-		// The cell's average tone, from mip 7 (a 512 px cell is 4 texels there): the contrast is pulled toward it.
-		vec3 mean_tone = textureLod(atlas, UV2 + cell_size * 0.5, 7.0).rgb;
+		// The cell's average tone, from a coarse mip (the cell is a few texels there): the contrast is pulled toward it.
+		vec3 mean_tone = textureLod(atlas, UV2 + cell_size * 0.5, 6.0).rgb;
 		paint = mix(mean_tone, paint, paint_contrast);
 		paint = mix(vec3(dot(paint, vec3(0.299, 0.587, 0.114))), paint, 1.0 - paint_desat) * paint_gain;
 		base = paint * mix(vec3(1.0), COLOR.rgb * 1.3, paint_tint);
@@ -63,5 +65,7 @@ void light() {
 	// Lit, half-lit and shadow bands, with the steps between them kept small.
 	float lit = ndl > 0.6 ? 1.0 : (ndl > 0.2 ? 0.6 : 0.0);
 	vec3 sun = mix(shadow_tint, vec3(1.0), lit);
-	DIFFUSE_LIGHT += ALBEDO * LIGHT_COLOR * sun * sun_strength * ATTENUATION;
+	// Sunlit albedo is pulled down a little before the light, so bright whitewash keeps its texture instead of clipping to white.
+	vec3 lit_albedo = ALBEDO * (1.0 - 0.18 * lit * max(max(ALBEDO.r, ALBEDO.g), ALBEDO.b));
+	DIFFUSE_LIGHT += lit_albedo * LIGHT_COLOR * sun * sun_strength * ATTENUATION;
 }
