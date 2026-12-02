@@ -717,8 +717,8 @@ export const fr: LocaleShape = {
       won: "Ennemis vaincus, nous sommes en sécurité maintenant.",
       settler: "Merci, commandant. Le camp est en sécurité maintenant.",
       raiding: "L’Armée des Cendres attaque le camp !",
-      lost: "L’Armée des Cendres a percé le mur.",
-      lostSettler: "Le camp a subi de lourdes pertes. Formez davantage d’infanterie avant le prochain raid.",
+      lost: "Ils ont percé, mais le camp tient encore. Nous serons prêts la prochaine fois.",
+      lostSettler: "Les pertes pèsent, mais le camp se relèvera. Formez davantage d’infanterie pour tenir le mur la prochaine fois.",
     },
   },
   era: {

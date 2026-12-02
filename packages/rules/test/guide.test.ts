@@ -182,12 +182,15 @@ describe("the first raid", () => {
     expect(applyGuideIntent(r.base, r.guide, { type: "guide_next", step: "raid" }, now, world)).toEqual({ ok: false, reason: "guide_done" });
   });
 
-  test("a base that does not hold still ends the guide, with no reward", () => {
+  test("a base that does not hold still pays the reward and ends the guide, with no retry", () => {
     const b = built("watchtower");
     const r = applyGuideIntent(b, { stage: "raid", loot: [...ALL_LOOT] }, { type: "guide_next", step: "raid" }, now, world);
-    expect(r.ok && r.guide.stage).toBe("done");
-    expect(r.ok && r.raid?.held).toBe(false);
-    expect(r.ok && r.base.resources.food).toBe(advance(b, now, world).resources.food);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.guide).toEqual({ stage: "done", loot: [...ALL_LOOT] });
+    expect(r.raid?.held).toBe(false);
+    expect(r.base.resources.food).toBe(advance(b, now, world).resources.food + (GUIDE_RAID_REWARD.resources?.food ?? 0));
+    expect(applyGuideIntent(r.base, r.guide, { type: "guide_next", step: "raid" }, now, world)).toEqual({ ok: false, reason: "guide_done" });
   });
 });
 

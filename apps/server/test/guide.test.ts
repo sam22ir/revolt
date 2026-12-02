@@ -1,4 +1,4 @@
-import { createBaseState, GUIDE_COST, GUIDE_LOOT_IDS, GUIDE_RECRUITS, NO_WORLD, startUpgrade } from "@revolt/rules";
+import { createBaseState, createNewBaseState, GUIDE_COST, GUIDE_LOOT_IDS, GUIDE_RAID_REWARD, GUIDE_RECRUITS, NO_WORLD, startUpgrade } from "@revolt/rules";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { body, newGuest, startServer, T0, HOUR, type Json, type Server } from "./harness.ts";
 import { getState, intent } from "./map-helpers.ts";
@@ -85,6 +85,22 @@ describe("guided opening intents", () => {
     expect(raid.raid.held).toBe(true);
     expect(raid.raid.battle.rounds.length).toBeGreaterThan(0);
     expect(raid.guide).toEqual({ stage: "done", loot: [...GUIDE_LOOT_IDS] });
+    expect(await say(g.token, { type: "guide_next", step: "raid" })).toMatchObject({ ok: false, reason: "guide_done" });
+  });
+
+  test("a lost first raid still pays the reward, and the opening ends with no retry", async () => {
+    const g = await newGuest(server);
+    // A base with a watchtower and no soldiers: the raid is lost, the step is reached without the recruits.
+    const base = createNewBaseState(server.now);
+    base.levels.watchtower = 1;
+    await server.env.DB.prepare("UPDATE bases SET state = ?, guide = ? WHERE account_id = ?")
+      .bind(JSON.stringify(base), JSON.stringify({ stage: "raid", loot: [...GUIDE_LOOT_IDS] }), g.res.account.id).run();
+    const raid = await say(g.token, { type: "guide_next", step: "raid" });
+    expect(raid.ok).toBe(true);
+    expect(raid.raid.held).toBe(false);
+    expect(raid.guide).toEqual({ stage: "done", loot: [...GUIDE_LOOT_IDS] });
+    expect(raid.state.resources.food).toBeGreaterThanOrEqual(GUIDE_RAID_REWARD.resources?.food ?? 0);
+    expect(raid.state.resources.materiel).toBeGreaterThanOrEqual(GUIDE_RAID_REWARD.resources?.materiel ?? 0);
     expect(await say(g.token, { type: "guide_next", step: "raid" })).toMatchObject({ ok: false, reason: "guide_done" });
   });
 

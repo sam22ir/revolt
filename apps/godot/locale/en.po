@@ -2240,10 +2240,10 @@ msgid "guide.raid.raiding"
 msgstr "The Ash Legion is raiding the camp!"
 
 msgid "guide.raid.lost"
-msgstr "The Ash Legion broke through the wall."
+msgstr "They broke through, but the camp still stands. We’ll be ready next time."
 
 msgid "guide.raid.lostSettler"
-msgstr "The camp took heavy losses. Train more infantry before the next raid."
+msgstr "The losses hurt, but the camp will recover. Train more infantry to hold the wall next time."
 
 msgid "era.countdown"
 msgstr "Liberation in {time}"

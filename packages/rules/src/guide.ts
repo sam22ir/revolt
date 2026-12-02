@@ -98,7 +98,8 @@ export const applyGuideIntent = (base: BaseState, guide: GuideState, intent: Gui
 
   if (intent.step === "raid") {
     const fought = guideRaid(s);
-    const rewarded = fought.held ? grantReward(fought.state, GUIDE_RAID_REWARD, now, world) : fought.state;
+    // The reward is granted whether or not the base held: a lost first raid still gives the camp its supplies (GDD 4.11).
+    const rewarded = grantReward(fought.state, GUIDE_RAID_REWARD, now, world);
     return { ok: true, base: rewarded, guide: { stage: "done", loot: guide.loot }, raid: { held: fought.held, battle: fought.battle } };
   }
   const required = REQUIRED[intent.step];

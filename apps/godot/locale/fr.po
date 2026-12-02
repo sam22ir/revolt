@@ -2240,10 +2240,10 @@ msgid "guide.raid.raiding"
 msgstr "L’Armée des Cendres attaque le camp !"
 
 msgid "guide.raid.lost"
-msgstr "L’Armée des Cendres a percé le mur."
+msgstr "Ils ont percé, mais le camp tient encore. Nous serons prêts la prochaine fois."
 
 msgid "guide.raid.lostSettler"
-msgstr "Le camp a subi de lourdes pertes. Formez davantage d’infanterie avant le prochain raid."
+msgstr "Les pertes pèsent, mais le camp se relèvera. Formez davantage d’infanterie pour tenir le mur la prochaine fois."
 
 msgid "era.countdown"
 msgstr "Libération dans {time}"

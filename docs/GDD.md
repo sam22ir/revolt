@@ -172,7 +172,7 @@ Goal: by minute 10 the player knows the loop they will repeat for months (tap, p
 | 2–4 | Farm, armory | Real 0→1 builds (~10 s each) through the one build queue; production starts; the player collects |
 | 4–6 | Barracks; settlers walk in | Barracks 0→1 (~15 s). The settlers are the recruits who arrive; the player trains 10 infantry (6 s each). There is no separate housing building |
 | 6–8 | The sandbag wall | Watchtower 0→1 (~15 s), drawn as the sandbag row plus the tower |
-| 8–10 | First Ash Legion raid: "We're safe now" | The server resolves a real battle (`resolveBattle`, fixed seed) against a weak raid (about 6 infantry), sized so the player wins. Drawn with the camp's own small soldier figures |
+| 8–10 | First Ash Legion raid: "We're safe now" | The server resolves a real battle (`resolveBattle`, fixed seed) against a weak raid (about 6 infantry), sized so the player wins. Drawn with the camp's own small soldier figures. A lost raid still pays the same supplies, with a gentler line ("They broke through, but the camp still stands"); the opening ends either way, with no retry |
 | 10–30 | Hand-off to the missions | Farm, armory, treasury to level 2; hero hall and first hero; a first march to a level-1 patrol on the world map; first victory; alliance invitation. Level 1→2 timers stay at 30–120 s |
 
 The well is a modern-era building and is not part of the opening. Infirmary, academy, treasury, hero hall and oil depot stay empty plots after the opening; the missions lead the player to build them.

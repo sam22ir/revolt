@@ -30,5 +30,5 @@ export const GUIDE_LOOT: Readonly<Record<GuideLootId, Reward>> = {
 export const GUIDE_RAID_FORCE: Troops = { ...ZERO_TROOPS, infantry: 6 };
 /** Fixed seed of the first raid: the same base always fights the same battle. */
 export const GUIDE_RAID_SEED = 1_113_001;
-/** Reward for beating the first raid. Granted once, on the `raid` step, only on victory. */
+/** Reward for the first raid, held or lost. Granted once, on the `raid` step; the opening ends either way. */
 export const GUIDE_RAID_REWARD: Reward = { resources: { food: 100, materiel: 100, funds: 100 } };
