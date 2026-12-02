@@ -21,6 +21,8 @@ var _skip := Button.new()
 var _page_active := true
 var _busy := false
 var _raiding := false
+## A building sheet is up on the base: the card steps aside (its buttons are the sheet's).
+var _sheet_open := false
 var _outro := false
 var _last_stage := ""
 ## The build step `guide_next` was last sent for on its own (see _refresh), so one step is not sent twice.
@@ -53,6 +55,11 @@ func attach_world(view: BaseView) -> void:
 ## The base is the page on screen: the opening's pictures and card show only there.
 func set_page_active(active: bool) -> void:
 	_page_active = active
+	_refresh()
+
+## A building sheet opened (true) or closed (false): the card hides while it is up and comes back after.
+func set_sheet_open(open: bool) -> void:
+	_sheet_open = open
 	_refresh()
 
 func _build_card(bottom_inset: float) -> void:
@@ -111,6 +118,7 @@ func _refresh() -> void:
 	if not visible:
 		return
 	_show_dots(guide)
+	_card.visible = not _sheet_open
 	# A new step fades its card in, so the change of step reads at a glance.
 	if changed:
 		_card.modulate = Color(1, 1, 1, 0)

@@ -7,6 +7,8 @@ extends Node
 
 ## The hero hall sheet asked for the Heroes screen.
 signal heroes_requested
+## The building card (sheet) opened or closed: the guide's card steps aside while a sheet is up.
+signal sheet_changed(open: bool)
 
 ## Space kept between the building sheet and the top box or nav bar, in viewport px.
 const SHEET_GAP := 16.0
@@ -76,7 +78,7 @@ func set_active(active: bool) -> void:
 func select(id: String) -> void:
 	view.set_selected(id)
 	panel.close()
-	card_layer.visible = false
+	_set_card_open(false)
 	ring.show_for(id)
 
 ## Opens building `id`'s card on `mode` ("upgrade", "info" or "train"); the ring makes way for it.
@@ -84,14 +86,21 @@ func open_card(id: String, mode := "upgrade") -> void:
 	view.set_selected(id)
 	ring.hide_ring()
 	panel.open_for(id, mode)
-	card_layer.visible = true
+	_set_card_open(true)
 
 ## Closing the card, a tap on empty ground or leaving the screen: nothing selected, no ring, no card.
 func deselect() -> void:
 	view.set_selected("")
 	ring.hide_ring()
 	panel.close()
-	card_layer.visible = false
+	_set_card_open(false)
+
+## Shows or hides the card layer, and tells listeners when it changes.
+func _set_card_open(open: bool) -> void:
+	if card_layer.visible == open:
+		return
+	card_layer.visible = open
+	sheet_changed.emit(open)
 
 func _on_ring_action(kind: String) -> void:
 	var id := ring.shown_id

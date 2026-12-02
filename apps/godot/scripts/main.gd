@@ -971,6 +971,8 @@ func _build_hud() -> void:
 	_hud_root.add_child(_guide)
 	_guide.setup(_session, NAV_HEIGHT)
 	_guide.attach_world(_base.view)
+	# The guide's card steps aside while a building sheet is up, so the sheet's buttons (Train, Upgrade) stay in reach.
+	_base.sheet_changed.connect(_guide.set_sheet_open)
 	_name_dialog.submitted.connect(_on_name_submitted)
 	_settings.rename_pressed.connect(func() -> void:
 		_name_dialog.open(_session.account.get("handle", "") if _session.account.get("nameChosen") == true else ""))
