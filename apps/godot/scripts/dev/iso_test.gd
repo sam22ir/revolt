@@ -17,6 +17,11 @@ const WHEEL_STEP := 1.12
 const INK_PX := 2.4  # the ink's thickness in screen pixels, at any zoom
 const PEOPLE_SCALE := 1.5  # the soldiers read better at 1.5x the metre-true size
 const SUN_ROTATION := Vector3(-52.0, -35.0, 0.0)
+const BLOB := preload("res://shaders/iso_blob.gdshader")
+const SHADOW_MAP := 3072  # the sun's shadow map: the smallest size that keeps the wall edges clean at the default view
+const SHADOW_RANGE := 70.0  # metres from the camera: the view reaches at most MAX_SIZE and the camera sits 60 m back
+const MULTI := ["iso_pine", "iso_crate", "iso_sandbags"]  # repeated props: one MultiMeshInstance3D per mesh
+const BLOB_SIZE := 1.3  # the soldier's disc, in metres across
 
 var _camera := Camera3D.new()
 var _target := Vector3.ZERO
@@ -29,6 +34,7 @@ var _soldiers: Array[Dictionary] = []
 var _touches: Dictionary = {}
 var _touch_gap := 0.0
 var _fps := Label.new()
+var _blobs: MultiMesh
 var _fps_time := 0.0
 var _clock := 0.0
 
@@ -44,16 +50,21 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	for s in _soldiers:
+	for idx in range(_soldiers.size()):
+		var s := _soldiers[idx]
 		var node := s["node"] as Node3D
 		var angle := IsoPathMath.angle_at(s["phase"], s["speed"], s["radius"], _clock, s["clockwise"])
 		var p := IsoPathMath.point_on_loop(s["centre"], s["radius"], angle)
 		node.position = Vector3(p.x, 0.0, p.y)
 		node.rotation.y = IsoPathMath.yaw_for_direction(IsoPathMath.heading(angle, s["clockwise"]))
+		_blobs.set_instance_transform(idx, Transform3D(Basis.from_scale(Vector3(BLOB_SIZE, 1.0, BLOB_SIZE)), Vector3(p.x, 0.02, p.y)))
 	_fps_time += delta
 	if _fps_time >= 0.25:
 		_fps_time = 0.0
-		_fps.text = str(Engine.get_frames_per_second())
+		_fps.text = "%d  %dk  %d  %d" % [Engine.get_frames_per_second(), _counter(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000, _counter(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), _counter(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)]
+
+func _counter(id: Performance.Monitor) -> int:
+	return int(Performance.get_monitor(id))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
@@ -101,6 +112,8 @@ func _zoom(factor: float) -> void:
 	_place_camera()
 
 func _build_environment() -> void:
+	RenderingServer.directional_shadow_atlas_set_size(SHADOW_MAP, false)
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color("e6d7bb")
@@ -115,12 +128,12 @@ func _build_environment() -> void:
 	sun.light_energy = 1.0
 	sun.shadow_enabled = true
 	# The view is at most MAX_SIZE metres high and the camera sits 60 m back, so 90 m covers every visible shadow with room to spare.
-	sun.directional_shadow_max_distance = 90.0
+	sun.directional_shadow_max_distance = SHADOW_RANGE
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	sun.directional_shadow_split_1 = 1.0
-	sun.shadow_bias = 0.03
-	sun.shadow_normal_bias = 1.2
-	sun.shadow_blur = 2.0
+	sun.shadow_bias = 0.05
+	sun.shadow_normal_bias = 0.6
+	sun.shadow_blur = 3.5
 	sun.rotation_degrees = SUN_ROTATION
 	add_child(sun)
 
@@ -146,8 +159,15 @@ func _read_layout() -> Dictionary:
 	return parsed if parsed is Dictionary else {}
 
 func _place_objects(items: Array) -> void:
+	var repeated := {}
 	for item in items:
-		var node := _instance(String(item["model"]))
+		var model := String(item["model"])
+		if model in MULTI:
+			if not repeated.has(model):
+				repeated[model] = []
+			repeated[model].append(item)
+			continue
+		var node := _instance(model)
 		if node == null:
 			continue
 		node.name = String(item["id"])
@@ -155,8 +175,58 @@ func _place_objects(items: Array) -> void:
 		node.position = Vector3(float(at[0]), 0.0, float(at[1]))
 		node.rotation_degrees.y = float(item.get("rot", 0.0))
 		add_child(node)
+	for model in repeated:
+		_place_multi(String(model), repeated[model])
+
+func _place_multi(model: String, items: Array) -> void:
+	var scene := load(ART + model + ".glb") as PackedScene
+	if scene == null:
+		return
+	var root := scene.instantiate() as Node3D
+	for child in root.find_children("*", "MeshInstance3D", true, false):
+		var part := child as MeshInstance3D
+		var local := _chain(part, root)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = part.mesh
+		mm.instance_count = items.size()
+		for i in range(items.size()):
+			var at: Array = items[i]["pos"]
+			var turn := Basis(Vector3.UP, deg_to_rad(float(items[i].get("rot", 0.0))))
+			mm.set_instance_transform(i, Transform3D(turn, Vector3(float(at[0]), 0.0, float(at[1]))) * local)
+		var inst := MultiMeshInstance3D.new()
+		inst.name = "%s_%s" % [model, part.name]
+		inst.multimesh = mm
+		inst.material_override = _toon
+		add_child(inst)
+	root.free()
+
+# The transform of a node relative to the model's root (the glb nodes are usually identity, but the walk keeps it exact).
+func _chain(node: Node3D, root: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var n: Node3D = node
+	while n != null and n != root:
+		xf = n.transform * xf
+		n = n.get_parent() as Node3D
+	return xf
 
 func _spawn_loops(loops: Array) -> void:
+	var total := 0
+	for loop in loops:
+		total += int(loop["soldiers"])
+	_blobs = MultiMesh.new()
+	_blobs.transform_format = MultiMesh.TRANSFORM_3D
+	var quad := PlaneMesh.new()
+	quad.size = Vector2.ONE
+	_blobs.mesh = quad
+	_blobs.instance_count = total
+	var blob_mat := ShaderMaterial.new()
+	blob_mat.shader = BLOB
+	var blob_node := MultiMeshInstance3D.new()
+	blob_node.name = "soldier_blobs"
+	blob_node.multimesh = _blobs
+	blob_node.material_override = blob_mat
+	add_child(blob_node)
 	for loop in loops:
 		var at: Array = loop["centre"]
 		var count := int(loop["soldiers"])
@@ -166,6 +236,8 @@ func _spawn_loops(loops: Array) -> void:
 				continue
 			node.name = "%s_%d" % [loop["id"], i]
 			add_child(node)
+			for mesh in node.find_children("*", "MeshInstance3D", true, false):
+				(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var anim := _find_player(node)
 			if anim != null:
 				anim.play("walk")
@@ -190,6 +262,9 @@ func _instance(model: String) -> Node3D:
 		# The ground is the earth texture (no ink: it is flat); the boulders on it are toon, with ink.
 		var is_rock := "rocks" in String(mesh.name)
 		mesh.material_override = _earth if model == "iso_ground" and not is_rock else _toon
+		# The eave tiles (a separate mesh from the export) cast no shadow: their steps would show as a saw-tooth on the sunlit walls.
+		if "_tiles" in String(mesh.name):
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return node
 
 func _find_player(node: Node) -> AnimationPlayer:
