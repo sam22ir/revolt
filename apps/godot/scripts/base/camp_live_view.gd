@@ -6,10 +6,8 @@ extends Node3D
 ## overlay (BaseView) the screen points of its labels and outlines. Dev-free, and nothing here is user-facing text.
 
 const LAYOUT := "res://data/camp_live_layout.json"
-const ART := "res://art/iso_test/"
 const ATLAS := "res://art/iso_test/materials/iso_atlas.webp"
 const EARTH := "res://art/iso_test/ground_earth.webp"
-const SOLDIER := "iso_soldier"
 const TOON := preload("res://shaders/iso_toon.gdshader")
 const INK := preload("res://shaders/camp_3d_outline.gdshader")
 const BLOB := preload("res://shaders/iso_blob.gdshader")
@@ -133,6 +131,8 @@ func _process(delta: float) -> void:
 			var p := IsoPathMath.point_on_loop(s["centre"], s["radius"], angle)
 			at = Vector3(p.x, float(s["y"]), p.y)
 			heading = IsoPathMath.heading(angle, s["clockwise"])
+		# A figure walks while it moves and stands idle when it stops (FigureModel.action_for).
+		_play(s, FigureModel.action_for(at.distance_squared_to(node.position) > 1e-6))
 		node.position = at
 		if heading.length_squared() > 1e-8:
 			node.rotation.y = IsoPathMath.yaw_for_direction(heading.normalized())
@@ -332,20 +332,15 @@ func _build_fire(fire: Dictionary) -> void:
 func _spawn_walkers(walkers: Array, routes: Dictionary) -> void:
 	for i in range(walkers.size()):
 		var w: Dictionary = walkers[i]
-		var node := _instance(SOLDIER)
+		var node := _figure(FigureModel.INFANTRY)
 		if node == null:
 			continue
 		node.name = "walker_%d" % i
 		add_child(node)
-		for mesh in node.find_children("*", "MeshInstance3D", true, false):
-			(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var anim := _find_player(node)
-		if anim != null:
-			anim.play("walk")
 		var route: Array = []
 		for p in routes[w["route"]]:
 			route.append(Vector2(float(p[0]), float(p[1])))
-		_soldiers.append({"kind": "walk", "node": node, "route": route, "start": float(w["start"]), "speed": float(w["speed"])})
+		_soldiers.append({"kind": "walk", "node": node, "route": route, "start": float(w["start"]), "speed": float(w["speed"]), "anim": _find_player(node), "action": ""})
 
 ## The dev numbers (fps, triangles, draw calls, objects) in the corner: only in a debug build with revolt/dev/show_stats on.
 func _build_stats() -> void:
@@ -506,17 +501,14 @@ func _spawn_loops(loops: Array, walkers: int) -> void:
 		var at: Array = loop["centre"]
 		var count := int(loop["soldiers"])
 		for i in range(count):
-			var node := _instance(SOLDIER)
+			var node := _figure(FigureModel.INFANTRY)
 			if node == null:
 				continue
 			node.name = "%s_%d" % [loop["id"], i]
 			add_child(node)
-			for mesh in node.find_children("*", "MeshInstance3D", true, false):
-				(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var anim := _find_player(node)
-			if anim != null:
-				anim.play("walk")
 			_soldiers.append({
+				"anim": _find_player(node),
+				"action": "",
 				"kind": "loop",
 				"y": float(loop["y"]),
 				"node": node,
@@ -527,15 +519,39 @@ func _spawn_loops(loops: Array, walkers: int) -> void:
 				"phase": TAU * float(i) / float(count),
 			})
 
+## A person of a role (FigureModel): one skinned mesh on the shared skeleton, faceless, scaled to the camp's people. It casts no
+## shadow (its blob does the work). Its cyclic actions loop, as FigureModel.LOOPING says.
+func _figure(role: String) -> Node3D:
+	var scene := load(FigureModel.path_of(role)) as PackedScene
+	if scene == null:
+		return null
+	var node := scene.instantiate() as Node3D
+	node.scale = Vector3.ONE * PEOPLE_SCALE
+	for mesh in node.find_children("*", "MeshInstance3D", true, false):
+		var m := mesh as MeshInstance3D
+		m.material_override = _toon
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var player := _find_player(node)
+	if player != null:
+		for action in FigureModel.LOOPING:
+			if player.has_animation(action):
+				player.get_animation(action).loop_mode = Animation.LOOP_LINEAR
+	return node
+
+## Plays a figure's action when it changes (walk while it moves, idle when it stops).
+func _play(s: Dictionary, action: String) -> void:
+	if s["action"] == action or s["anim"] == null:
+		return
+	s["action"] = action
+	(s["anim"] as AnimationPlayer).play(action)
+
 ## A model's scene with its materials set: the ground gets the earth texture, everything else the toon atlas and ink.
 func _instance(model: String) -> Node3D:
-	var path := ART + model + ".glb" if model == SOLDIER else CampLiveModel.path(model)
+	var path := CampLiveModel.path(model)
 	var scene := load(path) as PackedScene
 	if scene == null:
 		return null
 	var node := scene.instantiate() as Node3D
-	if model == SOLDIER:
-		node.scale = Vector3.ONE * PEOPLE_SCALE
 	for child in node.find_children("*", "MeshInstance3D", true, false):
 		var mesh := child as MeshInstance3D
 		var is_rock := "rocks" in String(mesh.name)

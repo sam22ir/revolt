@@ -172,3 +172,19 @@ Done in this pass:
 - The guide card and its Skip label re-read their text on a language change (`GuideOverlay.refresh_language`, called from `_apply_language`). Starting in Arabic already built the card in Arabic (the card is built after the saved locale is set).
 
 Not done (open): the shared skeleton (idle, walk, run, attack, fall, cheer, carry), merged skinned soldier bodies per troop type, the mules and carts, the camp life in 3D, the first raid in 3D, the 3D loot pile look (item c), the browser checks (loot tap, Arabic screenshots, 2D camp recheck) and the draw call and triangle numbers after the change.
+
+## Phase 3a (3 Dec 2026): the people as figures on one skeleton
+
+- **Export:** `blender -b --factory-startup --python apps/godot/tools/blender/figures_export.py` (numpy as in `iso_export.py`). It writes
+  `apps/godot/art/camp_live/figures/{infantry,sniper,guard,farmer,raider}.glb`: one armature (hips, spine, head, upper and lower arms,
+  upper and lower legs) and one rigidly skinned mesh per figure, faceless, on the shared atlas palette (`iso_export.build_mesh`, so the
+  same material kinds, box UVs and texel density). Actions in every file: idle, walk, run, carry, cheer, attack, fall. 600 to 700
+  triangles each (budget 1 500). Tanks and trucks are vehicles, so they are not figures; the legacy scouts, heavy and porters are gone.
+- **Godot:** `scripts/base/figure_model.gd` (role to file, the walk or idle choice; GUT `test_figure_model.gd`). The yard soldiers and
+  the two walkers are `infantry`; they walk while they move and idle when they stop. The old `iso_soldier` stays for the dev scene.
+- **Finding:** the old soldier was already one skinned mesh (its bones were vertex groups), so merging did not cut draw calls.
+  Measured zoomed out (debug web, software GL, 375 x 812): 280 draw calls and 172 k triangles, before and after alike (the triangles
+  fell from 183 k, the figures' parts). The 250 target is not met: the rest is the terrain chunks, the buildings and the ink passes
+  (every mesh draws twice). Next: fewer terrain chunks, or merging the building looks per camp.
+- **Open:** the lineup still (`figures_export.py -- lineup <png>`) shows the poses; the arm and fall sign conventions were checked by
+  eye only. Figures use the existing atlas cells (cloth, wood, stone) and no new generated swatch.
