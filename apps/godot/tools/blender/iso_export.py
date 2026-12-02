@@ -144,7 +144,7 @@ def build_mesh(name, verts, faces, cols, shade=True, vertex_cols=None):
     else:
         colour = me.color_attributes.new("Col", "FLOAT_COLOR", "CORNER")
         for poly, col in zip(me.polygons, cols):
-            c = tone(col, roof=tuple(col) == tuple(ck.TILE))
+            c = tone(col, roof=kind_of(col) == "roof")
             for li in poly.loop_indices:
                 z = verts[me.loops[li].vertex_index][2]
                 a = contact(z) if shade else 1.0
