@@ -3,15 +3,16 @@ extends GutTest
 ## strikes come from the right side, the outcome sends the defenders and the raiders the right way, and the camp's people step
 ## aside only near the wall.
 
-func test_a_raider_falls_from_its_idle_pose_and_a_defender_lies_down() -> void:
-	assert_eq(CampRaidModel.fall_pose(FigureModel.RAIDER), "idle")
-	assert_eq(CampRaidModel.fall_pose(FigureModel.INFANTRY), "fall")
-
-func test_a_raider_runs_in_and_a_fall_holds() -> void:
+func test_a_raider_runs_in_and_both_sides_fall_with_the_fall_clip() -> void:
 	assert_eq(CampRaidModel.beat_action("enemy_walks", FigureModel.RAIDER), "run")
 	assert_eq(CampRaidModel.beat_action("enemy_falls", FigureModel.RAIDER), "fall")
 	assert_eq(CampRaidModel.beat_action("home_falls", FigureModel.INFANTRY), "fall")
 	assert_false(FigureModel.LOOPING.has("fall"))
+
+func test_a_fall_lies_a_moment_then_a_lost_figure_sinks_and_a_wounded_one_gets_up() -> void:
+	assert_eq(CampRaidModel.LIE_S, 1.5)
+	assert_gt(CampRaidModel.SINK_M, 0.0)
+	assert_eq(CampRaidModel.FALL_ACTION, "fall")
 
 func test_only_a_raider_walks_in_and_only_a_broken_wall_cheers_the_raiders() -> void:
 	assert_eq(CampRaidModel.beat_action("enemy_walks", FigureModel.INFANTRY), "")
@@ -32,11 +33,35 @@ func test_the_wall_lost_defenders_fall_back_and_raiders_cheer() -> void:
 	assert_eq(CampRaidModel.outcome_action(false, FigureModel.INFANTRY), "run")
 	assert_eq(CampRaidModel.outcome_action(false, FigureModel.RAIDER), "cheer")
 
-func test_people_clear_only_near_the_wall() -> void:
-	var wall := Vector2(-22.0, -20.0)
-	assert_true(CampRaidModel.near_wall(Vector2(-22.0, -20.0), wall))
-	assert_true(CampRaidModel.near_wall(Vector2(-22.0 + CampRaidModel.CLEAR_RADIUS, -20.0), wall))
-	assert_false(CampRaidModel.near_wall(Vector2(-22.0, -20.0 + CampRaidModel.CLEAR_RADIUS + 0.5), wall))
+func test_the_yard_is_the_box_round_the_raid_with_a_margin() -> void:
+	var area := CampRaidModel.raid_area([Vector2(-50.0, -20.0), Vector2(-14.0, -12.0), Vector2(-22.0, -18.0)])
+	var m := CampRaidModel.AREA_MARGIN_M
+	assert_true(CampRaidModel.in_raid_area(Vector2(-50.0 + m / 2.0, -20.0), area))
+	assert_true(CampRaidModel.in_raid_area(Vector2(-14.0, -12.0), area))
+	assert_false(CampRaidModel.in_raid_area(Vector2(-14.0 + m + 1.0, -12.0), area))
+	assert_false(CampRaidModel.in_raid_area(Vector2(-30.0, -20.0 - m - 1.0), area))
+
+func test_an_empty_raid_clears_no_yard() -> void:
+	var area := CampRaidModel.raid_area([])
+	assert_false(CampRaidModel.in_raid_area(Vector2.ZERO, area))
+
+func test_the_lost_are_spread_through_the_falls_at_the_server_share() -> void:
+	var lost := 0
+	for k in 10:
+		if CampRaidModel.lost_fallen(k, 0.2):
+			lost += 1
+	assert_eq(lost, 2)
+	assert_false(CampRaidModel.lost_fallen(0, 0.2))
+	assert_true(CampRaidModel.lost_fallen(4, 0.2))
+	assert_false(CampRaidModel.lost_fallen(3, 0.0))
+
+func test_a_wounded_defender_walks_toward_the_barracks_up_to_its_limit() -> void:
+	var at := Vector3(0.0, 0.0, 0.0)
+	var far := CampRaidModel.wounded_target(at, Vector3(0.0, 0.0, 40.0))
+	assert_almost_eq(far.z, CampRaidModel.WOUNDED_WALK_M, 0.001)
+	var near := CampRaidModel.wounded_target(at, Vector3(0.0, 0.0, 4.0))
+	assert_almost_eq(near.z, 4.0, 0.001)
+	assert_eq(CampRaidModel.wounded_target(at, at), at)
 
 func test_a_ring_reuses_its_points_for_more_figures() -> void:
 	assert_eq(CampRaidModel.ring_index(0, 12), 0)

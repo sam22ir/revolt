@@ -323,6 +323,29 @@ def export_fire():
     return triangles(ob.data)
 
 
+# Phase 3d: the sandbag wall at the guide's wall point (guide_scene.gd WALL_CENTRE): a row across the plaza, behind which the home
+# soldiers stand and in front of which the raiders come up. It is shown from the watchtower step on (GuideScene: the wall's step).
+WALL_HALF_PX = 96.0  # the row's half length on the painting (about 3.8 m each way)
+WALL_COURSES = 3
+
+
+def export_wall(grid):
+    """The sandbag wall: the kit's own sandbags along a line through the wall point, built round that point on the ground at its
+    terrace height (the layout's wall point is its origin, so the model stands where the defenders and raiders are placed)."""
+    k = ck.Kit(77)
+    line = []
+    for i in range(5):
+        px = WALL[0] - WALL_HALF_PX + i * (2.0 * WALL_HALF_PX / 4.0)
+        line.append(Vector(ck.Kit(1).ground(px, WALL[1], grid_height(grid, px, WALL[1]))))
+    k.sandbags(line, WALL_COURSES)
+    origin = Vector(ck.Kit(1).ground(WALL[0], WALL[1], grid_height(grid, WALL[0], WALL[1])))
+    verts = [(Vector(v) - origin) * PX for v in k.verts]
+    name = "props/sandbag_wall"
+    ob = iso.place(name, iso.build_mesh(name, verts, k.faces, k.cols, shade=True))
+    iso.export(name, [ob])
+    return triangles(ob.data)
+
+
 def at_painting(grid, px, py):
     """A painting point as [x, y, z]: Godot metres on the ground at its terrace height (the guide's mapping)."""
     pos, y = project(px, py, grid_height(grid, px, py))
@@ -495,6 +518,10 @@ def main():
         for key, (px, py) in points.items():
             pos, y = project(px, py, grid_height(grid, px, py))
             layout["guide"]["points"]["%s_%s" % (group, key)] = {"painting": [px, py], "pos": pos, "y": y}
+
+    wall_pos, wall_y = project(WALL[0], WALL[1], grid_height(grid, WALL[0], WALL[1]))
+    layout["guide"]["wall"] = {"model": "camp_live/props/sandbag_wall", "pos": wall_pos, "y": wall_y, "tris": export_wall(grid)}
+    report["props/sandbag_wall"] = layout["guide"]["wall"]["tris"]
 
     # The camp life: the walkers' routes on the painting (a soldier walks each, faceless, along the 2D camp's road), the cooking fire.
     layout["life"]["routes"] = {name: [list(p) for p in pts] for name, pts in ROUTES.items()}

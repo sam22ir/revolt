@@ -522,23 +522,37 @@ def _clone(rig, ob, name):
     return rig2, ob2
 
 
+def clear_actions(figs):
+    """Forgets the actions of the figures already exported (the next role keys its own under the plain names)."""
+    for rig, _ in figs.values():
+        if rig.animation_data is not None:
+            rig.animation_data.action = None
+    for act in list(bpy.data.actions):
+        bpy.data.actions.remove(act)
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     bpy.ops.wm.read_factory_settings(use_empty=True)
     os.makedirs(OUT, exist_ok=True)
     figs = {}
-    actions = None
     tris = {}
+    # Each figure's actions are keyed on its own rig and exported with it, one role at a time. Keying every rig from the first one's
+    # actions left the raider's hips at rest in its fall clip (the other rigs' fcurves were not written for it), so the actions are
+    # cleared and keyed again for each role: only that role's actions are in the file, under their plain names.
     for role in ROLES:
+        clear_actions(figs)
         rig, ob = figure(role)
-        if actions is None:
-            actions = key_actions(rig)
-        figs[role] = (rig, ob)
-    # Each figure's glb carries all the actions (each figure's rig plays them through its AnimationPlayer).
-    for role, (rig, ob) in figs.items():
+        actions = key_actions(rig)
         rig.animation_data.action = actions["idle"]
+        figs[role] = (rig, ob)
         tris[role] = export(role, rig, ob)
     if "lineup" in argv:
+        clear_actions(figs)
+        rig, ob = figs["infantry"]
+        actions = key_actions(rig)
+        for r, (other, _) in figs.items():
+            other.animation_data.action = actions["idle"]
         lineup(argv[argv.index("lineup") + 1], actions, figs)
     worst = max(tris.values())
     assert worst <= 1500, "a figure is over 1 500 triangles: %d" % worst

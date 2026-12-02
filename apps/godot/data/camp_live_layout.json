@@ -4224,6 +4224,15 @@
     ],
     "y": 0.068
    }
+  },
+  "wall": {
+   "model": "camp_live/props/sandbag_wall",
+   "pos": [
+    -22.566,
+    -19.851
+   ],
+   "y": 0.05,
+   "tris": 2160
   }
  },
  "life": {

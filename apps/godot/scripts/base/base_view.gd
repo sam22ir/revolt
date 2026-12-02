@@ -113,6 +113,11 @@ func set_loot_shown(item: String, on: bool) -> void:
 	if live != null:
 		live.set_loot_shown(item, on)
 
+## The guided opening's sandbag wall (live 3D camp only; the 2D camp's wall is its painted row).
+func set_wall_shown(on: bool) -> void:
+	if live != null:
+		live.set_wall_shown(on)
+
 func _make_label() -> Label:
 	var label := Label.new()
 	label.z_index = D_LABEL

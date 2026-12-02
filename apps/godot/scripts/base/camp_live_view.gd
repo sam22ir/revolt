@@ -65,12 +65,16 @@ var _proj: Dictionary = {}
 var _grid: Dictionary = {}
 ## The loot piles' 3D models by item: {node, box}. A pile is shown while it can still be taken (set_loot_shown).
 var _loot_nodes := {}
+## The sandbag wall at the guide's wall point (phase 3d): built once, shown from the watchtower step on (set_wall_shown).
+var _wall_node: Node3D
 ## The guided opening's first raid (CampRaidView), while it plays and through its aftermath; null otherwise. Its wall point (metres).
 var _raid: CampRaidView
 var _raid_rest := Vector2.ZERO
 var _raid_rest_size := DEFAULT_SIZE
 var _ease: Tween
 var _wall := Vector2.ZERO
+## The yard the raid clears (metres, x and z): the camp's people and soldiers inside it stand aside while the raid plays.
+var _raid_area := Rect2()
 var _stats_layer: CanvasLayer
 var _stats: Label
 var _stats_clock := 0.0
@@ -97,6 +101,7 @@ func build() -> void:
 	_painting = CampLiveMath.painting_transform(_proj)
 	_build_props(_camp["props"])
 	_build_loot(_camp["guide"]["loot"])
+	_build_wall(_camp["guide"]["wall"])
 	_build_fire(_camp["life"]["fire"])
 	var walkers: Array = _camp["life"]["walkers"]
 	_spawn_loops(_camp["loops"], walkers.size())
@@ -325,6 +330,24 @@ func _build_loot(loot: Dictionary) -> void:
 		add_child(node)
 		_merge([node], node)
 		_loot_nodes[item] = {"node": node, "box": _world_box(node)}
+
+## The sandbag wall at the guide's wall point (its model stands on the point). Hidden until set_wall_shown.
+func _build_wall(wall: Dictionary) -> void:
+	var node := _instance(String(wall["model"]))
+	if node == null:
+		return
+	var at: Array = wall["pos"]
+	node.position = Vector3(float(at[0]), float(wall["y"]), float(at[1]))
+	node.name = "sandbag_wall"
+	node.visible = false
+	add_child(node)
+	_merge([node], node)
+	_wall_node = node
+
+## Shows the sandbag wall or hides it (the guide's wall step: the watchtower is being built or was built).
+func set_wall_shown(on: bool) -> void:
+	if _wall_node != null:
+		_wall_node.visible = on
 
 ## The cooking fire: its model and a plume of smoke from above it (CPU particles, which every renderer runs).
 func _build_fire(fire: Dictionary) -> void:
@@ -672,7 +695,9 @@ func play_raid(raid: Dictionary, home: int) -> void:
 		_raid_rest_size = _size
 	_raid = CampRaidView.new()
 	add_child(_raid)
-	_raid.setup(_raid_points(), Callable(self, "_figure"))
+	var points := _raid_points()
+	_raid_area = CampRaidModel.raid_area(_raid_xz(points))
+	_raid.setup(points, Callable(self, "_figure"))
 	_raid.played.connect(raid_played.emit)
 	_ease_view(_wall, CampRaidModel.RAID_SIZE, CampRaidModel.EASE_S)
 	_raid.play(raid, home)
@@ -695,6 +720,7 @@ func end_raid() -> void:
 		return
 	_raid.clear()
 	_raid = null
+	_raid_area = Rect2()
 	_ease_view(_raid_rest, _raid_rest_size, CampRaidModel.EASE_S)
 
 ## Eases the view to a ground point (metres, x and z) and a size over `seconds`, from where it is now.
@@ -709,14 +735,27 @@ func _ease_view(to_target: Vector2, to_size: float, seconds: float) -> void:
 		_size = lerpf(from_size, to_size, k)
 		_place_camera(), 0.0, 1.0, seconds).set_trans(Tween.TRANS_SINE)
 
-## The raid's points in metres: the wall, the entries, the stops and the home soldiers' points, from the layout's guide.
+## The raid's points in metres: the wall, the entries, the stops, the home soldiers' points and the barracks, from the layout.
 func _raid_points() -> Dictionary:
+	var barracks: Dictionary = _camp["buildings"]["barracks"]
+	var at: Array = barracks["pos"]
 	return {
 		"wall": Vector3(_wall.x, _guide_y("wall_wall"), _wall.y),
 		"entries": _ring_of("entry"),
 		"stops": _ring_of("stops"),
 		"defenders": _ring_of("defenders"),
+		"barracks": Vector3(float(at[0]), float(barracks["y"]), float(at[1])),
 	}
+
+## The ground (x, z) of every point of the raid, for its yard: the wall, the entries, the stops and the home soldiers' points.
+static func _raid_xz(points: Dictionary) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var wall: Vector3 = points["wall"]
+	out.append(Vector2(wall.x, wall.z))
+	for key in ["entries", "stops", "defenders"]:
+		for p: Vector3 in points[key]:
+			out.append(Vector2(p.x, p.z))
+	return out
 
 ## The guide points `prefix_0`, `prefix_1`, ... of the layout, in order, as metres.
 func _ring_of(prefix: String) -> Array:
@@ -737,9 +776,9 @@ func _guide_xz(key: String) -> Vector2:
 func _guide_y(key: String) -> float:
 	return float(_camp["guide"]["points"][key]["y"])
 
-## Whether a figure at `at` may stand: false while the raid plays and it is by the wall.
+## Whether a figure at `at` may stand: false while the raid plays and it is inside the raid's yard.
 func _clear_of_raid(at: Vector3) -> bool:
-	return _raid == null or not CampRaidModel.near_wall(Vector2(at.x, at.z), _wall)
+	return _raid == null or not CampRaidModel.in_raid_area(Vector2(at.x, at.z), _raid_area)
 
 ## A layout point ([x, y, z] in metres) as a vector.
 static func _vec3(p: Array) -> Vector3:

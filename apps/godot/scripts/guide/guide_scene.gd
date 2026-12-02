@@ -147,6 +147,9 @@ func show_guide(guide: Dictionary, levels: Dictionary = {}, infantry: int = Guid
 		if _piles.has(item):
 			(_piles[item] as Sprite2D).visible = left
 		(_arrows[item] as Node2D).visible = left
+	# The sandbag wall stands from the watchtower step on (GDD 4.11: the wall's row and the tower), in the live camp.
+	if _world != null:
+		_world.set_wall_shown((GuideModel.is_active(guide) and GuideModel.stage(guide) == "wall") or GuideModel.passed(guide, "wall"))
 	var target := GuideModel.target(guide, levels)
 	_pointer_of = target
 	if _pointer != null:
