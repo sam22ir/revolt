@@ -38,6 +38,9 @@ dev/iso_test_on_start=false
 ; The camp is drawn as live 3D (scripts/base/camp_live_view.gd, docs/camp-3d-plan.md phase 2b) when true; false keeps the 2D camp.
 camp/live_3d=true
 
+; Dev corner numbers (fps, triangles, draw calls, objects) in the live camp. Shown only in a debug build (CampLiveView._build_stats).
+dev/show_stats=true
+
 ; The Google *web* client ID (public, same as the server's GOOGLE_CLIENT_IDS); empty keeps Google sign-in off. docs/google-oauth-setup.md.
 google/web_client_id="254207355743-i8htv25144bqa2ftf1m2g1jif8e5bka8.apps.googleusercontent.com"
 crash/sentry_dsn="https://e7efae5cd739c5ad7de3d754253300e1@o4511096219238400.ingest.de.sentry.io/4511096226119760"

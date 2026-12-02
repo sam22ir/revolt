@@ -30,7 +30,8 @@ const BLOB_GROW_MAX := 2.5
 const SUN_ROTATION := Vector3(-52.0, -35.0, 0.0)
 const SHADOW_MAP := 3072
 const SHADOW_RANGE := 70.0
-const VIEW_AT := Vector2(-15.0, -10.0)
+## The default view's middle: between the camp's north-west edge (the guided piles and the barracks) and the academy.
+const VIEW_AT := Vector2(-30.0, -14.0)
 const CAMERA_BACK := 60.0
 const PROPS := ["pine", "crate", "barrel"]
 
@@ -48,6 +49,14 @@ var _ink: ShaderMaterial
 var _scaffolds := {}
 var _clock := 0.0
 var _camp: Dictionary = {}
+## The kit's projection and the terrace height grid (CampLiveMath.ground_of, height_at): the 2D camp's points on the ground.
+var _proj: Dictionary = {}
+var _grid: Dictionary = {}
+## The loot piles' 3D models by item: {node, box}. A pile is shown while it can still be taken (set_loot_shown).
+var _loot_nodes := {}
+var _stats_layer: CanvasLayer
+var _stats: Label
+var _stats_clock := 0.0
 
 ## Whether the player's setting asks for the live camp (project setting revolt/camp/live_3d).
 static func enabled() -> bool:
@@ -65,9 +74,16 @@ func build() -> void:
 	_build_terrain(_camp["terrain"])
 	_target = VIEW_AT
 	_size = minf(DEFAULT_SIZE, _max_size())
-	_fit_painting(_camp["buildings"])
+	_proj = _camp["projection"]
+	_grid = _camp["heights"]
+	_painting = CampLiveMath.painting_transform(_proj)
 	_build_props(_camp["props"])
-	_spawn_loops(_camp["loops"])
+	_build_loot(_camp["guide"]["loot"])
+	_build_fire(_camp["life"]["fire"])
+	var walkers: Array = _camp["life"]["walkers"]
+	_spawn_loops(_camp["loops"], walkers.size())
+	_spawn_walkers(walkers, _camp["life"]["routes"])
+	_build_stats()
 	_place_camera()
 
 ## The shown picture of the camp: each building's look, the plot of one at level 0 and the HQ's house. `upgrading` gets a scaffold.
@@ -91,6 +107,8 @@ func apply(levels: Dictionary, upgrading: String) -> void:
 func show_camp(on: bool) -> void:
 	visible = on
 	set_process(on)
+	if _stats_layer != null:
+		_stats_layer.visible = on
 	_camera.current = on
 	if on:
 		_place_camera()
@@ -101,11 +119,25 @@ func _process(delta: float) -> void:
 	for idx in range(_soldiers.size()):
 		var s := _soldiers[idx]
 		var node := s["node"] as Node3D
-		var angle := IsoPathMath.angle_at(s["phase"], s["speed"], s["radius"], _clock, s["clockwise"])
-		var p := IsoPathMath.point_on_loop(s["centre"], s["radius"], angle)
-		node.position = Vector3(p.x, 0.0, p.y)
-		node.rotation.y = IsoPathMath.yaw_for_direction(IsoPathMath.heading(angle, s["clockwise"]))
-		_blobs.set_instance_transform(idx, Transform3D(Basis.from_scale(Vector3(BLOB_SIZE * grow, 1.0, BLOB_SIZE * grow)), Vector3(p.x, 0.02, p.y)))
+		var at: Vector3
+		var heading: Vector2
+		if s["kind"] == "walk":
+			# A walker goes along its painted route at the 2D camp's pace (the route's points are painting px).
+			var route: Array = s["route"]
+			var d := float(s["start"]) + float(s["speed"]) * _clock
+			at = ground_of_painting(CampLife.along(route, d)["at"])
+			var ahead := ground_of_painting(CampLife.along(route, d + 1.0)["at"])
+			heading = Vector2(ahead.x - at.x, ahead.z - at.z)
+		else:
+			var angle := IsoPathMath.angle_at(s["phase"], s["speed"], s["radius"], _clock, s["clockwise"])
+			var p := IsoPathMath.point_on_loop(s["centre"], s["radius"], angle)
+			at = Vector3(p.x, float(s["y"]), p.y)
+			heading = IsoPathMath.heading(angle, s["clockwise"])
+		node.position = at
+		if heading.length_squared() > 1e-8:
+			node.rotation.y = IsoPathMath.yaw_for_direction(heading.normalized())
+		_blobs.set_instance_transform(idx, Transform3D(Basis.from_scale(Vector3(BLOB_SIZE * grow, 1.0, BLOB_SIZE * grow)), Vector3(at.x, at.y + 0.02, at.z)))
+	_update_stats(delta)
 
 ## Pan by a screen delta (the content follows the finger), clamped to the camp.
 func pan_px(delta_px: Vector2) -> void:
@@ -150,18 +182,14 @@ func zoom_ratio() -> float:
 func screen_of(ground: Vector3) -> Vector2:
 	return _camera.unproject_position(ground)
 
-## The ground point (metres) of a 2D camp point, at the height of the nearest building.
+## The ground point (metres) of a 2D camp point: the kit's own projection at the terrace height under it (no fit).
 func ground_of_painting(world: Vector2) -> Vector3:
-	var g: Vector2 = _painting * world
-	var height := 0.0
-	var best := INF
-	for id in _buildings:
-		var at: Vector3 = _buildings[id]["ground"]
-		var d := Vector2(at.x, at.z).distance_squared_to(g)
-		if d < best:
-			best = d
-			height = at.y
-	return Vector3(g.x, height, g.y)
+	return CampLiveMath.ground_of(world, CampLiveMath.height_at(_grid, world), _proj)
+
+## Shows or hides a loot pile's 3D model (the guide's piles stay until they are taken).
+func set_loot_shown(item: String, on: bool) -> void:
+	if _loot_nodes.has(item):
+		(_loot_nodes[item]["node"] as Node3D).visible = on
 
 ## The roof anchor of a building: the middle of its box's top (where its name sits).
 func anchor_of(id: String) -> Vector3:
@@ -211,11 +239,14 @@ func footprint_outline(id: String) -> PackedVector2Array:
 	list.sort_custom(func(a: Vector2, b: Vector2) -> bool: return (a - centre).angle() < (b - centre).angle())
 	return PackedVector2Array(list)
 
-## The building whose box is under the screen point `screen` (nearest first), or "" for none.
+## What is under the screen point `screen` (nearest first): a building's id, "loot:<item>" for a loot pile still shown, or "" for none.
 func pick(screen: Vector2) -> String:
 	var boxes := {}
 	for id in _buildings:
 		boxes[id] = _buildings[id]["box"]
+	for item in _loot_nodes:
+		if (_loot_nodes[item]["node"] as Node3D).visible:
+			boxes["loot:" + item] = _loot_nodes[item]["box"]
 	return CampLiveMath.pick(_camera.project_ray_origin(screen), _camera.project_ray_normal(screen), boxes)
 
 func _box_points(box: AABB) -> PackedVector2Array:
@@ -247,14 +278,103 @@ func _place_camera() -> void:
 func _clamped(target: Vector2) -> Vector2:
 	return CampLiveMath.clamp_target(target, _bounds, CampLiveMath.reach_of(_size))
 
-func _fit_painting(buildings: Dictionary) -> void:
-	var src: Array = []
-	var dst: Array = []
-	for id in CampLayout.BUILDINGS:
-		src.append(CampLayout.plot_centre(id))
-		var at: Array = buildings[id]["pos"]
-		dst.append(Vector2(float(at[0]), float(at[1])))
-	_painting = CampLiveMath.fit_affine(src, dst)
+## The loot piles: a 3D model at each guide point (the layout's 3D position), hidden until shown (set_loot_shown).
+func _build_loot(loot: Dictionary) -> void:
+	for item in loot:
+		var node := _instance(String(loot[item]["model"]))
+		if node == null:
+			continue
+		var at: Array = loot[item]["pos"]
+		node.position = Vector3(float(at[0]), float(loot[item]["y"]), float(at[1]))
+		node.name = "loot_" + item
+		node.visible = false
+		add_child(node)
+		_loot_nodes[item] = {"node": node, "box": _world_box(node)}
+
+## The cooking fire: its model and a plume of smoke from above it (CPU particles, which every renderer runs).
+func _build_fire(fire: Dictionary) -> void:
+	var at: Array = fire["pos"]
+	var base := Vector3(float(at[0]), float(fire["y"]), float(at[1]))
+	var node := _instance(String(fire["model"]))
+	if node != null:
+		node.position = base
+		add_child(node)
+	var quad := QuadMesh.new()
+	quad.size = Vector2(1.5, 1.5)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.albedo_texture = CampLife.puff_texture()
+	mat.albedo_color = Color(0.96, 0.95, 0.92, 0.8)
+	quad.material = mat
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0.9))
+	fade.set_color(1, Color(1, 1, 1, 0.0))
+	var smoke := CPUParticles3D.new()
+	smoke.name = "smoke"
+	smoke.position = base + Vector3(0.0, 1.2, 0.0)
+	smoke.amount = 12
+	smoke.lifetime = 4.5
+	smoke.preprocess = 4.5
+	smoke.direction = Vector3.UP
+	smoke.spread = 12.0
+	smoke.initial_velocity_min = 0.5
+	smoke.initial_velocity_max = 0.9
+	smoke.gravity = Vector3(0.25, 0.15, 0.0)
+	smoke.scale_amount_min = 0.5
+	smoke.scale_amount_max = 1.1
+	smoke.color_ramp = fade
+	smoke.mesh = quad
+	add_child(smoke)
+
+## The walkers: soldiers (the same model, faceless) that go back and forth along the 2D camp's routes.
+func _spawn_walkers(walkers: Array, routes: Dictionary) -> void:
+	for i in range(walkers.size()):
+		var w: Dictionary = walkers[i]
+		var node := _instance(SOLDIER)
+		if node == null:
+			continue
+		node.name = "walker_%d" % i
+		add_child(node)
+		for mesh in node.find_children("*", "MeshInstance3D", true, false):
+			(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var anim := _find_player(node)
+		if anim != null:
+			anim.play("walk")
+		var route: Array = []
+		for p in routes[w["route"]]:
+			route.append(Vector2(float(p[0]), float(p[1])))
+		_soldiers.append({"kind": "walk", "node": node, "route": route, "start": float(w["start"]), "speed": float(w["speed"])})
+
+## The dev numbers (fps, triangles, draw calls, objects) in the corner: only in a debug build with revolt/dev/show_stats on.
+func _build_stats() -> void:
+	if not OS.is_debug_build() or not bool(ProjectSettings.get_setting("revolt/dev/show_stats", false)):
+		return
+	_stats_layer = CanvasLayer.new()
+	_stats_layer.layer = 100
+	add_child(_stats_layer)
+	_stats = Label.new()
+	_stats.position = Vector2(8, 8)
+	_stats.add_theme_font_size_override("font_size", 20)
+	_stats.add_theme_color_override("font_color", Color.WHITE)
+	_stats.add_theme_color_override("font_shadow_color", Color.BLACK)
+	_stats_layer.add_child(_stats)
+
+func _update_stats(delta: float) -> void:
+	if _stats == null:
+		return
+	_stats_clock += delta
+	if _stats_clock < 0.5:
+		return
+	_stats_clock = 0.0
+	# Developer numbers, not player text: fps, primitives in thousands, draw calls, objects.
+	_stats.text = "%d fps  %dk tri  %d draw  %d obj" % [
+		int(Performance.get_monitor(Performance.TIME_FPS)),
+		int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0),
+		int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+		int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+	]
 
 func _build_environment() -> void:
 	RenderingServer.directional_shadow_atlas_set_size(SHADOW_MAP, false)
@@ -364,8 +484,9 @@ func _place_multi(model: String, items: Array) -> void:
 		add_child(inst)
 	root.free()
 
-func _spawn_loops(loops: Array) -> void:
-	var total := 0
+## The yard loops (soldiers walking round their yards) and the blobs under every soldier, the walkers' included (`walkers`).
+func _spawn_loops(loops: Array, walkers: int) -> void:
+	var total := walkers
 	for loop in loops:
 		total += int(loop["soldiers"])
 	_blobs = MultiMesh.new()
@@ -396,6 +517,8 @@ func _spawn_loops(loops: Array) -> void:
 			if anim != null:
 				anim.play("walk")
 			_soldiers.append({
+				"kind": "loop",
+				"y": float(loop["y"]),
 				"node": node,
 				"centre": Vector2(float(at[0]), float(at[1])),
 				"radius": float(loop["radius"]),

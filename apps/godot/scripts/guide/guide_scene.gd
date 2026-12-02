@@ -10,19 +10,18 @@ signal raid_finished
 
 ## World points (the camp's painting px) where the opening's pieces stand.
 ## Free ground round the camp, clear of the building labels (checked on the web build at 375x812).
-## World points on the painted ground: the dusty plaza, the sand yard by the hero hall and the open ground by the academy road.
-## Converted from the 375x812 web build's grid (world x = css x * 2.048, world y = css y * 2.048 - 193.5).
-const LOOT_AT := {"crates": Vector2(246, 574), "sacks": Vector2(379, 667), "strongbox": Vector2(307, 686)}
+## World points on the open sand of the camp's plaza (phase 2c: the old points sat on the rock face, where the 2D piles floated).
+const LOOT_AT := {"crates": Vector2(470, 900), "sacks": Vector2(820, 1050), "strongbox": Vector2(560, 1110)}
 const CONFETTI := [Color("eac9a0"), Color("b5532d"), Color("74704f"), Color("e8dcc0"), Color("5f7a3a")]
 const CHEER_S := 0.28
 const RAIDER_TINT := Color(1.0, 0.55, 0.5)
 ## The camp's own painted stills stand for the piles: the same pipeline and scale as the camp's stock.
 const LOOT_SCALE := 1.8
 const LOOT_STILL := {"crates": "crates_big", "sacks": "sacks_big", "strongbox": "chest_small"}
-## The wall is the painted low sandbag row already on the ground by the barracks (CSS about 150-190 x 318-345 at 375x812, on the
+## The wall stands on the plaza (phase 2c: it was on the rock face). The painted sandbag row by the armory is at about 650, 1235 in
 ## current camp painting): the home soldiers stand behind it and the raiders come up in front of it.
-const WALL_CENTRE := Vector2(340, 490)
-const WALL_Y := 490.0
+const WALL_CENTRE := Vector2(720, 1000)
+const WALL_Y := 1000.0
 ## Where the raiders come in: the upper-left of the camp, off the road they walk; each pair steps back along it.
 const ENTRY := Vector2(WALL_CENTRE.x - 340.0, WALL_Y - 180.0)
 const SETTLERS := 3
@@ -71,6 +70,16 @@ func _ready() -> void:
 ## The base view whose layer the pictures stand in. Called once; the pictures are made when the base is built.
 func attach_world(view: BaseView) -> void:
 	_world = view
+	# In the live camp the piles are 3D models and their taps come through the view's 3D pick (BaseView.loot_tapped).
+	view.loot_tapped.connect(_on_loot_tapped)
+
+func _on_loot_tapped(item: String) -> void:
+	if GuideModel.can_tap_loot(_guide, item):
+		loot_pressed.emit(item)
+
+## Whether the pictures stand in the live 3D camp (its piles are 3D models).
+func _in_live() -> bool:
+	return _world != null and _world.live != null
 
 ## Makes the world pictures once the base layer exists. Does nothing before that, or after.
 func _ensure_pictures() -> void:
@@ -80,9 +89,7 @@ func _ensure_pictures() -> void:
 	for item: String in LOOT_AT:
 		# A small arrow over the pile bobs while it can be tapped: the arrow stands at the pile, its shape bobs above it.
 		var arrow := Node2D.new()
-		var shape := Polygon2D.new()
-		shape.polygon = PackedVector2Array([Vector2(-14, 0), Vector2(14, 0), Vector2(0, 18)])
-		shape.color = Color(1.0, 0.92, 0.7, 0.95)
+		var shape := _arrow_shape()
 		shape.position = Vector2(0, -66)
 		arrow.add_child(shape)
 		_pin(arrow, LOOT_AT[item])
@@ -91,6 +98,9 @@ func _ensure_pictures() -> void:
 		var tw := shape.create_tween().set_loops()
 		tw.tween_property(shape, "position:y", -58.0, 0.45).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(shape, "position:y", -66.0, 0.45).set_trans(Tween.TRANS_SINE)
+		# The live camp draws the pile as a 3D model (CampLiveView), so no flat picture is made there.
+		if _in_live():
+			continue
 		var p := GuideArt.still(LOOT_STILL[item], LOOT_AT[item])
 		# Drawn larger than the camp's stock so the pile reads at phone size.
 		p.scale *= LOOT_SCALE
@@ -100,9 +110,7 @@ func _ensure_pictures() -> void:
 		_piles[item] = p
 	_pointer = Node2D.new()
 	_pointer.visible = false
-	var shape := Polygon2D.new()
-	shape.polygon = PackedVector2Array([Vector2(-14, 0), Vector2(14, 0), Vector2(0, 18)])
-	shape.color = Color(1.0, 0.92, 0.7, 0.95)
+	var shape := _arrow_shape()
 	_pointer.add_child(shape)
 	_world.layer.add_child(_pointer)
 	var tw := _pointer.create_tween().set_loops()
@@ -130,12 +138,15 @@ func show_guide(guide: Dictionary, levels: Dictionary = {}, infantry: int = Guid
 		var b: Button = _loot[item]
 		b.text = ""
 		var left := GuideModel.is_active(guide) and GuideModel.stage(guide) == "loot" and not GuideModel.loot_collected(guide, item)
-		b.visible = left
+		# The live camp's piles are tapped in 3D (BaseView.loot_tapped), so their Control taps stay hidden there.
+		b.visible = left and not _in_live()
 		b.disabled = not GuideModel.can_tap_loot(guide, item)
 		_hint(b, b.visible and not b.disabled)
+		if _world != null:
+			_world.set_loot_shown(item, left)
 		if _piles.has(item):
 			(_piles[item] as Sprite2D).visible = left
-			(_arrows[item] as Node2D).visible = left
+		(_arrows[item] as Node2D).visible = left
 	var target := GuideModel.target(guide, levels)
 	_pointer_of = target
 	if _pointer != null:
@@ -163,6 +174,20 @@ func _hint(b: Button, on: bool) -> void:
 	tw.tween_property(b, "scale", Vector2(1.08, 1.08), 0.6).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(b, "scale", Vector2.ONE, 0.6).set_trans(Tween.TRANS_SINE)
 	b.set_meta("hint", tw)
+
+## The arrow over a pile or a plot: a cream triangle with a dark rim behind it, so it reads on the sand as well as on the rock.
+## The holder moves as one (the arrows bob by their holder's position).
+func _arrow_shape() -> Node2D:
+	var holder := Node2D.new()
+	var rim := Polygon2D.new()
+	rim.polygon = PackedVector2Array([Vector2(-18, -4), Vector2(18, -4), Vector2(0, 24)])
+	rim.color = Color(0.22, 0.14, 0.08, 0.9)
+	holder.add_child(rim)
+	var shape := Polygon2D.new()
+	shape.polygon = PackedVector2Array([Vector2(-14, 0), Vector2(14, 0), Vector2(0, 18)])
+	shape.color = Color(1.0, 0.92, 0.7, 0.95)
+	holder.add_child(shape)
+	return holder
 
 ## The home troops behind the wall: loose and staggered, not in a row.
 func _defender_of(index: int) -> Vector2:

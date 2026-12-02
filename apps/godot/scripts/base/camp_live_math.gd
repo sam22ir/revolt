@@ -4,6 +4,44 @@ extends RefCounted
 ## building's box, the fit from the 2D camp's coordinates to the ground in metres, and the scale that keeps the 2D overlay in step
 ## with the 3D view. No engine state: the camera and the models live in CampLiveView.
 
+## The kit's own projection of a painting point (docs/camp-3d-plan.md, phase 2c): a point (px, py) of the painting at terrace height
+## `height_px` (kit px) is ground_of(...) metres in Godot (x right, z towards the viewer, y up). `proj` is the layout's "projection"
+## block: centre (the painting px the world origin shows at), up (cos 30), s45 (sqrt(0.5)) and px (metres per kit px). Mirrors
+## tools/blender/camp_kit.py `Kit.ground` and camp_live_export.py `project`. It is exact: no fit to the buildings.
+static func ground_of(painting: Vector2, height_px: float, proj: Dictionary) -> Vector3:
+	var centre: Array = proj["centre"]
+	var right := painting.x - float(centre[0])
+	var up := float(centre[1]) - painting.y
+	var up_k := float(proj["up"])
+	var s45 := float(proj["s45"])
+	var px := float(proj["px"])
+	var back := (up - height_px * up_k) * 2.0
+	return Vector3((right - back) * s45 * px, height_px * px, -(right + back) * s45 * px)
+
+## The painting's own scale and direction as a Transform2D, painting px to ground metres (x, z): the derivative of `ground_of`, which
+## is affine for a fixed height. Its area scale is the metres per painting px (`scale_of`), which the 2D overlay uses.
+static func painting_transform(proj: Dictionary) -> Transform2D:
+	var s := float(proj["s45"]) * float(proj["px"])
+	return Transform2D(Vector2(s, -s), Vector2(2.0 * s, 2.0 * s), Vector2.ZERO)
+
+## The terrace height (kit px) at a painting point: bilinear over the layout's height grid (origin, step, values[row][col]), clamped
+## to the grid's edge. Mirrors camp_live_export.py `grid_height`.
+static func height_at(grid: Dictionary, painting: Vector2) -> float:
+	var origin: Array = grid["origin"]
+	var step := float(grid["step"])
+	var cols := int(grid["cols"])
+	var rows := int(grid["rows"])
+	var fx := (painting.x - float(origin[0])) / step
+	var fy := (painting.y - float(origin[1])) / step
+	var i := clampi(floori(fx), 0, cols - 2)
+	var j := clampi(floori(fy), 0, rows - 2)
+	var tx := clampf(fx - float(i), 0.0, 1.0)
+	var ty := clampf(fy - float(j), 0.0, 1.0)
+	var v: Array = grid["values"]
+	var top := lerpf(float(v[j][i]), float(v[j][i + 1]), tx)
+	var bottom := lerpf(float(v[j + 1][i]), float(v[j + 1][i + 1]), tx)
+	return lerpf(top, bottom, ty)
+
 ## How far a view of `size` metres high reaches from its centre along each ground axis, for the camera at 30 degrees down and 45 round
 ## on a portrait phone (aspect about 0.46): the screen's half-height is size / 2 on the ground's depth (over sin 30, so size), and its
 ## half-width is size * aspect / 2; both project onto x and z at 1 / sqrt(2). Worked out to 0.707 * (1 + 0.46 / 2), about 0.87 * size.

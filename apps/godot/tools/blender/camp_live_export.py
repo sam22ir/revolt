@@ -26,12 +26,14 @@ sys.path.insert(0, HERE)
 
 import camp_houses as houses  # noqa: E402
 import camp_kit as ck  # noqa: E402
+import camp_still as still  # noqa: E402
 import camp_terrain as land  # noqa: E402
 import guide_pieces  # noqa: E402
 import iso_export as iso  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", "art", "camp_live"))
 LAYOUT = os.path.normpath(os.path.join(HERE, "..", "..", "data", "camp_live_layout.json"))
+CAMP_ART = os.path.normpath(os.path.join(HERE, "..", "..", "data", "camp-art.json"))
 PX = iso.PX
 LOOKS = (1, 2, 3, 4)
 TERRAIN_CELL_M = 30.0  # the terrain is cut into chunks this big, in metres
@@ -48,6 +50,31 @@ LOOPS = [
 PLOT_MARGIN = 1.12
 # A fake camp for the dev scene: level per building id. Level 0 shows the plot (the HQ shows its house).
 DEV_LEVELS = {"hq": 0, "barracks": 1, "armory": 3, "academy": 6, "hero_hall": 9, "treasury": 0, "farm": 9, "watchtower": 0, "infirmary": 0}
+
+# Phase 2c. The 2D camp's points (painting px, the same numbers the 2D guide and life use: scripts/guide/guide_scene.gd and
+# scripts/base/camp_layout.gd) are mapped to the ground by the kit's own projection (`ck.Kit.ground`), not by a fit. The
+# painting's origin is the same in both (CENTRE), so the mapping is exact; the mirrored constants below are checked by the
+# GUT test that reads the layout.
+LOOT_AT = {"crates": (470.0, 900.0), "sacks": (820.0, 1050.0), "strongbox": (560.0, 1110.0)}  # guide_scene.gd LOOT_AT (the open plaza)
+LOOT_SCALE = 1.6  # the piles are read at phone size: larger than the camp's own stock (the 2D stills were drawn at 1.8)
+LOOT_MODELS = {"crates": lambda k: still.crates(k, True), "sacks": lambda k: still.sacks(k, True), "strongbox": lambda k: still.chests(k, False)}
+WALL = (720.0, 1000.0)  # guide_scene.gd WALL_CENTRE (the plaza)
+ENTRY = (WALL[0] - 340.0, WALL[1] - 180.0)  # guide_scene.gd ENTRY
+MAX_HOME = 6  # guide_raid_model.gd MAX_HOME
+RAIDER_SLOTS = 12  # the raider positions written to the layout (the game draws as many as the fight has)
+# camp_layout.gd ROUTES and WALKERS, and FIRE: two of the 2D camp's walkers, now soldiers on the road. Each soldier is about 8 draw
+# calls (its body parts), so the walkers stay few: the dev corner's draw count is the budget (docs/camp-3d-plan.md).
+ROUTES = {
+    "road": [(768, 520), (700, 552), (600, 606), (500, 660), (400, 712), (305, 762), (230, 810), (190, 880), (225, 950), (290, 1005)],
+    "yard": [(395, 440), (400, 520), (300, 585), (215, 560)],
+    "cave": [(360, 436), (395, 455), (405, 505), (385, 565)],
+}
+WALKERS = [
+    {"route": "road", "speed": 13.0, "start": 0.0},
+    {"route": "road", "speed": 13.0, "start": 40.0},
+]
+FIRE = (580.0, 1070.0)
+HEIGHT_STEP_PX = 48.0  # the terrain height grid: one sample per this many painting px (about 2 m)
 
 
 class RecKit(ck.Kit):
@@ -138,8 +165,18 @@ def export_plot(id_, w, l):
     k.box(-w / 2, w / 2, -l / 2, l / 2, 0.0, 1.0, dirt, None, 0.9)
     for x0, x1, y0, y1 in ((-w / 2, w / 2, -l / 2, -l / 2 + 6), (-w / 2, w / 2, l / 2 - 6, l / 2), (-w / 2, -w / 2 + 6, -l / 2, l / 2), (w / 2 - 6, w / 2, -l / 2, l / 2)):
         k.box(x0, x1, y0, y1, 1.0, 9.0, wood, None, 0.6)
-    for x, y in ((-w / 2, -l / 2), (w / 2, -l / 2), (-w / 2, l / 2), (w / 2, l / 2)):
+    corners = ((-w / 2, -l / 2), (w / 2, -l / 2), (w / 2, l / 2), (-w / 2, l / 2))
+    for x, y in corners:
         k.rod((x, y, 0), (x, y, 26), 2.6, 2.2, wood, None, 6)
+    # The line: a taut rope round the pegs at the height of their tops, then a few stones on the ground and a small stack of planks.
+    rope = ck.rgb("c9b48a")
+    for (x0, y0), (x1, y1) in zip(corners, corners[1:] + corners[:1]):
+        k.rod((x0, y0, 21), (x1, y1, 21), 1.3, 1.3, rope, None, 4)
+    for (x, y), turn in (((-w / 2 + 10, -l / 2 + 10), 20), ((w / 2 - 12, l / 2 - 9), 75), ((-w / 2 + 9, l / 2 - 14), 140)):
+        k.stone(Vector((x, y, 0)), (14, 12, 8), turn, k.shade(ck.STONE, 0.1), jitter=0.1, round_=0.7)
+    px0, py0 = -w / 2 + 16, -l / 2 + 14
+    for level in range(3):
+        k.obox(Vector((px0, py0, 1.0 + 3.5 * level)), (min(60.0, w * 0.42), 10.0, 3.2), 12.0 + level * 4.0, wood, None, 0.2)
     kind = iso.kit_mesh("plots/%s" % id_, k, PX)
     ob = iso.place("plots/%s" % id_, kind)
     iso.export("plots/%s" % id_, [ob])
@@ -193,13 +230,101 @@ def terrain_chunks(k):
     return out
 
 
+def project(px, py, z):
+    """A painting point (px, py) at terrace height z (kit px) as Godot metres [x, z] and its height: the kit's own projection
+    (`ck.Kit.ground`), the same one the camp's ground was built with. Mirrored in camp_live_math.gd (CampLiveMath.ground_of)."""
+    return godot_xz(ck.Kit(1).ground(px, py, z))
+
+
+def painting_of(v):
+    """The painting px of a kit vertex (x, y, z) (the inverse of `ck.Kit.ground`)."""
+    right = (v[0] + v[1]) / (2.0 * ck.S45)
+    back = (v[1] - v[0]) / (2.0 * ck.S45)
+    up = back / 2.0 + v[2] * ck.UP
+    return ck.CENTRE[0] + right, ck.CENTRE[1] - up
+
+
+def height_grid(verts):
+    """The terrace height (kit px) on a grid of painting px: each node takes the mean height of the ground vertices nearest to it;
+    empty nodes take the mean of their filled neighbours. Layout: origin (px, py), step, values[row][col] (row = py)."""
+    pts = [painting_of(v) + (v[2],) for v in verts]
+    x0 = math.floor(min(p[0] for p in pts) / HEIGHT_STEP_PX) * HEIGHT_STEP_PX
+    y0 = math.floor(min(p[1] for p in pts) / HEIGHT_STEP_PX) * HEIGHT_STEP_PX
+    cols = int(math.ceil((max(p[0] for p in pts) - x0) / HEIGHT_STEP_PX)) + 2
+    rows = int(math.ceil((max(p[1] for p in pts) - y0) / HEIGHT_STEP_PX)) + 2
+    sums = [[0.0] * cols for _ in range(rows)]
+    counts = [[0] * cols for _ in range(rows)]
+    for px, py, z in pts:
+        i = int(round((px - x0) / HEIGHT_STEP_PX))
+        j = int(round((py - y0) / HEIGHT_STEP_PX))
+        sums[j][i] += z
+        counts[j][i] += 1
+    values = [[(sums[j][i] / counts[j][i]) if counts[j][i] else None for i in range(cols)] for j in range(rows)]
+    for _ in range(200):
+        empty = [(j, i) for j in range(rows) for i in range(cols) if values[j][i] is None]
+        if not empty:
+            break
+        for j, i in empty:
+            near = [values[j + dj][i + di] for dj, di in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= j + dj < rows and 0 <= i + di < cols]
+            near = [n for n in near if n is not None]
+            if near:
+                values[j][i] = sum(near) / len(near)
+    values = [[round(v if v is not None else 0.0, 3) for v in row] for row in values]
+    return {"origin": [x0, y0], "step": HEIGHT_STEP_PX, "cols": cols, "rows": rows, "values": values}
+
+
+def grid_height(grid, px, py):
+    """Bilinear height (kit px) at a painting point, clamped to the grid. Mirrored in camp_live_math.gd (CampLiveMath.height_at)."""
+    fx = (px - grid["origin"][0]) / grid["step"]
+    fy = (py - grid["origin"][1]) / grid["step"]
+    i = min(max(int(math.floor(fx)), 0), grid["cols"] - 2)
+    j = min(max(int(math.floor(fy)), 0), grid["rows"] - 2)
+    tx = min(max(fx - i, 0.0), 1.0)
+    ty = min(max(fy - j, 0.0), 1.0)
+    v = grid["values"]
+    top = v[j][i] * (1 - tx) + v[j][i + 1] * tx
+    bottom = v[j + 1][i] * (1 - tx) + v[j + 1][i + 1] * tx
+    return top * (1 - ty) + bottom * ty
+
+
+def guide_points():
+    """Every point of the guided opening on the painting (guide_scene.gd): the loot piles, the wall, the raiders' entry, the
+    home troops and the raiders' stops. The raider and home positions are the scene's own formulas, mirrored here."""
+    out = {"loot": LOOT_AT, "wall": WALL, "entry": {}, "defenders": {}, "stops": {}}
+    for i in range(MAX_HOME):
+        out["defenders"][str(i)] = (WALL[0] - 66.0 + 26.0 * i, WALL[1] - 40.0 + 10.0 * (i % 2))
+    for i in range(RAIDER_SLOTS):
+        out["stops"][str(i)] = (WALL[0] - 74.0 + 46.0 * (i % 3) + 16.0 * (i // 3), WALL[1] + 52.0 + 24.0 * (i // 3) + 10.0 * ((i % 3) % 2))
+        out["entry"][str(i)] = (ENTRY[0] - 44.0 * (i // 2), ENTRY[1] + 26.0 * (i % 2))
+    return out
+
+
+def export_loot(item, build):
+    k = ck.Kit(sum(map(ord, item)) + 3)
+    build(k)
+    name = "props/loot_%s" % item
+    ob = iso.place(name, iso.kit_mesh(name, k, PX * LOOT_SCALE))
+    iso.export(name, [ob])
+    return triangles(ob.data)
+
+
+def export_fire():
+    k = ck.Kit(41)
+    still.fire(k)
+    ob = iso.place("props/fire", iso.kit_mesh("props/fire", k, PX))
+    iso.export("props/fire", [ob])
+    return triangles(ob.data)
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     for sub in ("buildings", "plots", "terrain", "props", "house"):
         os.makedirs(os.path.join(ROOT, sub), exist_ok=True)
     iso.OUT = ROOT
     layout = {"_note": "Generated by apps/godot/tools/blender/camp_live_export.py: do not edit by hand. Metres; x right, z towards the viewer; y up; rot in degrees about Y.",
-              "buildings": {}, "plots": {}, "house": {}, "terrain": [], "props": {}, "loops": []}
+              "buildings": {}, "plots": {}, "house": {}, "terrain": [], "props": {}, "loops": [],
+              "projection": {"centre": list(ck.CENTRE), "up": ck.UP, "s45": ck.S45, "px": PX},
+              "heights": {}, "guide": {"loot": {}, "points": {}}, "life": {"routes": {}, "walkers": [], "fire": {}}}
     report = {}
     for loop in LOOPS:
         cx, cy = loop["centre"]
@@ -211,6 +336,8 @@ def main():
     ground = RecKit(7)
     land.build(ground)
     layout["terrain"] = terrain_chunks(ground)
+    grid = height_grid(ground.verts)
+    layout["heights"] = grid
     for kind, items in ground.props.items():
         layout["props"][kind] = []
         for it in items:
@@ -236,11 +363,20 @@ def main():
     print("LAYOUT props", {k: len(v) for k, v in layout["props"].items()}, flush=True)
 
     # The buildings at each look, all on one anchor per building (the centre of its look-1 footprint, at its terrace height).
+    # Each building's anchor sits on its 2D plot's centre (the middle of the look-1 base on the painting, which is the 2D camp's own
+    # footprint), at the same terrace height. The models are centred on that anchor, so only the layout moves. The kit's own
+    # placement (camp_houses.PLACES) was up to several metres off the painting; the shifts are printed below.
+    art = json.load(open(CAMP_ART))
+    shifts = {}
     for id_, (at, ground_z, turn) in houses.PLACES.items():
         k1 = houses.kit(id_, 1)
         centre, size = bbox_centre(k1.verts)
         anchor = Vector((centre.x, centre.y, ground_z))
-        pos, _ = godot_xz(anchor)
+        kit_pos, _ = godot_xz(anchor)
+        b = art[id_ + "_1"]["base"]
+        pos, _ = project((b[0][0] + b[2][0]) / 2.0, (b[0][1] + b[2][1]) / 2.0, ground_z)
+        shifts[id_] = (pos[0] - kit_pos[0], pos[1] - kit_pos[1])
+        print("MOVED %s %.2f m" % (id_, math.hypot(*shifts[id_])), flush=True)
         layout["buildings"][id_] = {"pos": pos, "y": round(ground_z * PX, 3), "rot": 0.0, "looks": {}}
         for look in LOOKS:
             tri = export_building(id_, look, anchor, ground_z)
@@ -255,8 +391,32 @@ def main():
     centre, _ = bbox_centre(k1.verts)
     house_at = centre + nudged
     pos, _ = godot_xz(house_at)
+    # The house is nudged from the command post, so it moves with the command post's anchor.
+    pos = [pos[0] + shifts["hq"][0], pos[1] + shifts["hq"][1]]
     tri = export_house()
     layout["house"] = {"model": "camp_live/house/hq", "pos": pos, "y": round(hz * PX, 3), "tris": tri}
+
+    # The guide's points: each painting point on the ground at the terrace height of its place, and the loot piles' models there.
+    for item, (px, py) in LOOT_AT.items():
+        pos, y = project(px, py, grid_height(grid, px, py))
+        layout["guide"]["loot"][item] = {"model": "camp_live/props/loot_%s" % item, "painting": [px, py], "pos": pos, "y": y, "tris": export_loot(item, LOOT_MODELS[item])}
+        report["props/loot_%s" % item] = layout["guide"]["loot"][item]["tris"]
+    for group, points in guide_points().items():
+        if group == "loot":
+            continue
+        if group == "wall":
+            points = {"wall": points}
+        for key, (px, py) in points.items():
+            pos, y = project(px, py, grid_height(grid, px, py))
+            layout["guide"]["points"]["%s_%s" % (group, key)] = {"painting": [px, py], "pos": pos, "y": y}
+
+    # The camp life: the walkers' routes on the painting (a soldier walks each, faceless, along the 2D camp's road), the cooking fire.
+    layout["life"]["routes"] = {name: [list(p) for p in pts] for name, pts in ROUTES.items()}
+    layout["life"]["walkers"] = WALKERS
+    fx, fy = FIRE
+    fpos, fy_h = project(fx, fy, grid_height(grid, fx, fy))
+    layout["life"]["fire"] = {"model": "camp_live/props/fire", "painting": [fx, fy], "pos": fpos, "y": fy_h, "tris": export_fire()}
+    report["props/fire"] = layout["life"]["fire"]["tris"]
 
     os.makedirs(os.path.dirname(LAYOUT), exist_ok=True)
     with open(LAYOUT, "w") as f:

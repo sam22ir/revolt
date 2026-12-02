@@ -70,3 +70,48 @@ func test_the_overlay_scales_with_the_view_and_the_metres_per_unit() -> void:
 	assert_almost_eq(px, 30.0, 1e-6)
 	assert_almost_eq(CampLiveMath.overlay_scale(px, 0.05), 1.5, 1e-6)
 	assert_almost_eq(CampLiveMath.px_per_metre(900.0, 60.0), 15.0, 1e-6)
+
+## The kit's projection (phase 2c): a painting point at height 0 maps to the metres of `Kit.ground`, with no fit.
+func _proj() -> Dictionary:
+	return {"centre": [768.0, 1376.0], "up": cos(deg_to_rad(30.0)), "s45": sqrt(0.5), "px": 1.0 / 25.0}
+
+func test_the_projection_of_the_painting_origin_is_the_world_origin() -> void:
+	assert_almost_eq(CampLiveMath.ground_of(Vector2(768.0, 1376.0), 0.0, _proj()), Vector3.ZERO, Vector3.ONE * 1e-6)
+
+func test_a_painting_point_to_the_right_goes_along_x_and_minus_z() -> void:
+	# 25 painting px to the right, at height 0: right = 25, back = 0, so x = 25 * s45 / 25 m and z = -25 * s45 / 25 m.
+	var g := CampLiveMath.ground_of(Vector2(793.0, 1376.0), 0.0, _proj())
+	assert_almost_eq(g.x, sqrt(0.5), 1e-5)
+	assert_almost_eq(g.z, -sqrt(0.5), 1e-5)
+
+func test_the_painting_transform_is_the_projection_derivative() -> void:
+	var proj := _proj()
+	var xf := CampLiveMath.painting_transform(proj)
+	var p := Vector2(500.0, 900.0)
+	var d := Vector2(12.0, -7.0)
+	var moved := CampLiveMath.ground_of(p + d, 0.0, proj) - CampLiveMath.ground_of(p, 0.0, proj)
+	var mapped := xf * d
+	assert_almost_eq(moved.x, mapped.x, 1e-5)
+	assert_almost_eq(moved.z, mapped.y, 1e-5)
+	# The overlay's scale is the metres per painting px: 2 * s45 * px.
+	assert_almost_eq(CampLiveMath.scale_of(xf), 2.0 * sqrt(0.5) / 25.0, 1e-6)
+
+func test_the_height_grid_is_bilinear_and_clamped_to_its_edges() -> void:
+	var grid := {"origin": [0.0, 0.0], "step": 10.0, "cols": 2, "rows": 2, "values": [[0.0, 10.0], [20.0, 30.0]]}
+	assert_almost_eq(CampLiveMath.height_at(grid, Vector2(5.0, 5.0)), 15.0, 1e-6)
+	assert_almost_eq(CampLiveMath.height_at(grid, Vector2(10.0, 0.0)), 10.0, 1e-6)
+	assert_almost_eq(CampLiveMath.height_at(grid, Vector2(-50.0, 500.0)), 20.0, 1e-6)
+
+## The layout the export wrote: every loot pile's 3D position is the projection of its painting point on the height grid (the
+## exporter's own sums, checked here by the game's code), so the piles stand where the 2D camp's points are.
+func test_the_layout_loot_piles_are_the_projection_of_their_painting_points() -> void:
+	var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/camp_live_layout.json"))
+	var proj: Dictionary = layout["projection"]
+	var grid: Dictionary = layout["heights"]
+	for item in layout["guide"]["loot"]:
+		var pile: Dictionary = layout["guide"]["loot"][item]
+		var painting := Vector2(float(pile["painting"][0]), float(pile["painting"][1]))
+		var g := CampLiveMath.ground_of(painting, CampLiveMath.height_at(grid, painting), proj)
+		assert_almost_eq(g.x, float(pile["pos"][0]), 0.01, item)
+		assert_almost_eq(g.z, float(pile["pos"][1]), 0.01, item)
+		assert_almost_eq(g.y, float(pile["y"]), 0.01, item)

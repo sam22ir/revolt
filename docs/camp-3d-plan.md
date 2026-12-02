@@ -95,6 +95,40 @@ The phone build opens the real game (`revolt/dev/iso_test_on_start` is off).
   the modern (era 2) camp stays 2D.
 
 
+## Phase 2c (2 Dec 2026): the guide, the plots, the camp's life, Arabic and the dev numbers
+
+- **Guide in 3D, no fit.** The 2D camp's points (painting px) map to the ground with the kit's own projection (`ck.Kit.ground`,
+  mirrored in `CampLiveMath.ground_of`). The painting's origin is the same in both (`CENTRE`), so the mapping is exact. The layout
+  (`data/camp_live_layout.json`) carries the projection, a terrace height grid (`heights`, 48 px cells, bilinear in `height_at`),
+  and every guide point (`guide.loot`, `guide.points`: the wall, the entries, the home troops and the raiders' stops) in 3D.
+  The least-squares fit is gone. Its removal is tested: the layout's loot piles are checked against the projection (GUT).
+- **Loot piles are 3D models** (`props/loot_{crates,sacks,strongbox}`, shared atlas, 1.6 times the camp's own still scale), tapped
+  through the 3D pick (`CampLiveView.pick` returns `loot:<item>`; `BaseView.loot_tapped`), shown while they can be taken and hidden
+  when collected. The arrows and the pointer stay Control nodes anchored by the projection, with a dark rim.
+- **The guide's points moved to the plaza.** The 2b points (and the 2D ones) sat on the rock face: the piles floated over the cliff
+  in both camps. The piles, the wall and the raiders' entry now stand on the open sand of the plaza (`LOOT_AT`, `WALL_CENTRE` in
+  `guide_scene.gd`, mirrored in `camp_live_export.py`). The painted sandbag row is at about (650, 1235) on the painting, on the
+  cliff's edge, so the wall was not put there.
+- **Buildings sit on their painted plots.** The kit's placement (`camp_houses.PLACES`) was 0.9 to 3.5 m off each building's 2D plot
+  centre (the old fit hid it). The layout now puts each building's anchor on its plot centre at the same height (`MOVED` lines in the
+  export log); the models are centred on the anchor, so only the layout moved. The HQ house moves with the HQ.
+- **Plots read as a building site:** a taut rope round the pegs, four stones, a small stack of planks (`export_plot`).
+- **Camp life (cheap):** two soldiers walk the 2D camp's road route (faceless, the same model and `walk` animation); a cooking fire
+  (`props/fire`, the 2D camp's own fire model) with a CPU smoke plume; the twenty yard soldiers drill as before. The yard soldiers
+  now stand at their layout height (they used to stand at zero). Not done: mules and carts (no animated model in the kit; the 2D
+  mule is a sprite sheet), the talkers and the wounded, the fire's people.
+- **Dev corner:** fps, triangles, draw calls and objects top left, only in a debug build with `revolt/dev/show_stats` (on in
+  `project.godot`). The release web build shows nothing.
+- **Default view:** the view's middle moved to (-30, -14), so the guided piles and the barracks show at the opening.
+- **Arabic:** `window.revoltLang('ar')` changes the language in the web build once the page is up with `?debug=fps` (the hooks are
+  installed only with that flag). The screenshots were taken that way. The saved setting is not changed.
+- **Checks:** GUT `test_camp_live_math.gd` (projection, derivative, height grid, layout piles); full GUT 1022 passing, typecheck and Vitest pass.
+- **Budgets (debug web build, software GL, 375 x 812, the developed base):** developed base about 181 k triangles, 225 draw calls, 4 845 objects; zoomed out about 183 k triangles and 263 draw calls (over the 250 target, from the two walkers and the yard soldiers' body parts); fps is software GL, not a phone figure.
+- **Open:** the phone check (fps, touch); the walkers and the yard soldiers are about 8 draw calls each (their body parts); merging
+  the soldier meshes would free draw calls for more life. The 2D camp still has the same guide points (now the plaza) and was not
+  rechecked; the modern (era 2) camp stays 2D.
+
+
 ## Superseded: the 25 Nov 2026 plan (2D layers from Blender renders)
 
 Kept for history. The decision above replaces it.

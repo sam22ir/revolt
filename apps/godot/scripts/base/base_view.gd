@@ -6,6 +6,8 @@ extends Node2D
 ## `apply_fit` and the gestures move, so the map camera is left alone.
 
 signal building_tapped(id: String)
+## A loot pile of the guided opening tapped in the live camp (its 3D pick), by item.
+signal loot_tapped(item: String)
 signal ground_tapped
 
 ## Depths: painting, then outlines and bars, then names.
@@ -105,6 +107,11 @@ func build() -> void:
 ## Uses the live 3D camp for the picture (before `build`). A null camp is the 2D camp.
 func attach_live(camp: CampLiveView) -> void:
 	live = camp
+
+## Shows or hides a loot pile's 3D model in the live camp (a 2D camp has no 3D piles: this does nothing there).
+func set_loot_shown(item: String, on: bool) -> void:
+	if live != null:
+		live.set_loot_shown(item, on)
 
 func _make_label() -> Label:
 	var label := Label.new()
@@ -388,6 +395,8 @@ func _on_press(index: int, pos: Vector2, pressed: bool) -> void:
 		var picked := live.pick(pos)
 		if picked == "":
 			ground_tapped.emit()
+		elif picked.begins_with("loot:"):
+			loot_tapped.emit(picked.substr(5))
 		else:
 			building_tapped.emit(picked)
 		return
