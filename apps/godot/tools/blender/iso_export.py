@@ -16,8 +16,9 @@ import struct
 import sys
 import zlib
 
+import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Vector, noise
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -31,9 +32,9 @@ PAL_CELLS = 16  # the palette is 16 x 16 cells of 16 px
 PAL_TOL = 0.035  # how far (linear, per channel) a colour may sit from a palette colour before it gets its own cell
 PAL = []  # linear colours, in cell order
 
-GROUND_EARTH = ck.rgb("b8986f")
-GROUND_PATH = ck.rgb("d2b68c")
-GROUND_DARK = ck.rgb("8d7054")
+GROUND_EARTH = ck.rgb("b89c7a")
+GROUND_PATH = ck.rgb("cdb792")
+GROUND_DARK = ck.rgb("9a8061")
 ROCK = ck.rgb("a97d59")
 COAT = ck.rgb("6d6a4c")
 TROUSER = ck.rgb("4f4236")
@@ -43,16 +44,21 @@ CAP = ck.rgb("5c4a3a")
 
 
 def palette_slot(col):
-    """The palette cell for a linear colour, and the multiplier that turns the cell's colour into this one."""
+    """The palette cell for a linear colour, and the multiplier that turns the cell's colour into this one. A cell is reused only
+    when it is at least as bright as the colour in every channel, so the multiplier never needs to go above one."""
     best, best_d = None, 1e9
     for i, p in enumerate(PAL):
-        d = max(abs(a - b) for a, b in zip(col, p))
-        if d < best_d:
-            best, best_d = i, d
-    if best is None or (best_d > PAL_TOL and len(PAL) < PAL_CELLS * PAL_CELLS):
-        PAL.append(tuple(col))
-        best = len(PAL) - 1
-        best_d = 0.0
+        if all(c <= q + 1e-6 for c, q in zip(col, p)):
+            d = max(q - c for c, q in zip(col, p))
+            if d <= PAL_TOL and d < best_d:
+                best, best_d = i, d
+    if best is None:
+        if len(PAL) < PAL_CELLS * PAL_CELLS:
+            PAL.append(tuple(col))
+            best = len(PAL) - 1
+        else:
+            # The palette is full: the nearest cell, with the multiplier clamped (a rare small loss).
+            best = min(range(len(PAL)), key=lambda i: max(abs(a - b) for a, b in zip(col, PAL[i])))
     p = PAL[best]
     mult = tuple(min(1.0, c / q) if q > 1e-6 else 1.0 for c, q in zip(col, p))
     return best, mult
@@ -66,6 +72,13 @@ def contact(z):
 def build_mesh(name, verts, faces, cols, shade=True):
     me = bpy.data.meshes.new(name)
     me.from_pydata([tuple(v) for v in verts], [], faces)
+    me.update()
+    # The kit's faces are not always wound the same way: make every face point outward, or the toon shader lights the wrong side.
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.to_mesh(me)
+    bm.free()
     me.update()
     colour = me.color_attributes.new("Col", "FLOAT_COLOR", "CORNER")
     uv = me.uv_layers.new(name="UVMap")
@@ -139,8 +152,11 @@ def ground_kit():
             x0, y0 = -15.0 + i, -15.0 + j
             cx, cy = x0 + 0.5, y0 + 0.5
             on_path = abs(cy - 2.5 * math.sin(cx / 7.0)) < 0.9
-            col = GROUND_PATH if on_path else (GROUND_DARK if rng.random() < 0.16 else GROUND_EARTH)
-            col = tuple(c * (1.0 + rng.uniform(-0.05, 0.05)) for c in col)
+            # Patches of darker earth from smooth noise (not a random chequer), and a little grain on each cell.
+            patch = noise.noise(Vector((cx * 0.22, cy * 0.22, 0.5)))
+            base = GROUND_DARK if patch > 0.12 else GROUND_EARTH
+            col = GROUND_PATH if on_path else base
+            col = tuple(c * (1.0 + rng.uniform(-0.03, 0.03)) for c in col)
             k.mesh([(x0, y0, 0.0), (x0 + 1, y0, 0.0), (x0 + 1, y0 + 1, 0.0), (x0, y0 + 1, 0.0)], [[0, 1, 2, 3]], col, None, 0.8)
     for x, y, s in ((-11.0, -9.0, 1.2), (8.0, -12.0, 0.9), (12.0, 6.0, 1.5), (-13.0, 8.0, 1.0), (4.0, 12.0, 0.8), (-4.0, -13.0, 0.7)):
         k.rock((x, y, 0.35 * s), (s * 1.2, s * 1.0, s * 0.7), ROCK, 0.7, 11)

@@ -9,9 +9,9 @@ const TOON := preload("res://shaders/iso_toon.gdshader")
 const INK := preload("res://shaders/camp_3d_outline.gdshader")
 const ELEVATION_DEG := 30.0
 const YAW_DEG := 45.0
-const DEFAULT_SIZE := 22.0
+const DEFAULT_SIZE := 30.0
 const MIN_SIZE := 7.0
-const MAX_SIZE := 40.0
+const MAX_SIZE := 46.0
 const WHEEL_STEP := 1.12
 const OUTLINE_WIDTH := 0.04
 const SUN_ROTATION := Vector3(-52.0, -35.0, 0.0)
@@ -102,7 +102,7 @@ func _build_environment() -> void:
 	env.background_color = Color("e9dcc0")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("f1dfbf")
-	env.ambient_light_energy = 0.55
+	env.ambient_light_energy = 0.42
 	var world := WorldEnvironment.new()
 	world.environment = env
 	add_child(world)
@@ -193,4 +193,5 @@ func _build_fps() -> void:
 	add_child(layer)
 	_fps.position = Vector2(8, 8)
 	_fps.add_theme_color_override("font_color", Color.BLACK)
+	_fps.add_theme_font_size_override("font_size", 18)
 	layer.add_child(_fps)

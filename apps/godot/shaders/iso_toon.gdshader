@@ -1,12 +1,13 @@
 shader_type spatial;
 // The isometric test's toon look: the palette colour times the baked vertex colour (light and contact shade), lit in three flat
 // bands. Compatibility renderer: no specular, one light. The ink round the shapes is the next pass (camp_3d_outline.gdshader).
-render_mode specular_disabled, cull_back;
+// Double-sided: the kit's loose sheets (canvas quads, tiles) are not all wound one way, and Godot flips the normal on the back.
+render_mode specular_disabled, cull_disabled;
 
 uniform sampler2D palette : source_color, filter_nearest, repeat_disable;
 // Shadow side of a band is cooler and darker, the way a painted camp reads in sunlight.
 uniform vec3 shadow_tint : source_color = vec3(0.62, 0.6, 0.66);
-uniform float sun_strength = 1.0;
+uniform float sun_strength = 0.8;
 
 void fragment() {
 	ALBEDO = texture(palette, UV).rgb * COLOR.rgb;
