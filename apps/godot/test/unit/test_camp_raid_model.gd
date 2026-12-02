@@ -3,6 +3,10 @@ extends GutTest
 ## strikes come from the right side, the outcome sends the defenders and the raiders the right way, and the camp's people step
 ## aside only near the wall.
 
+func test_a_raider_falls_from_its_idle_pose_and_a_defender_lies_down() -> void:
+	assert_eq(CampRaidModel.fall_pose(FigureModel.RAIDER), "idle")
+	assert_eq(CampRaidModel.fall_pose(FigureModel.INFANTRY), "fall")
+
 func test_a_raider_runs_in_and_a_fall_holds() -> void:
 	assert_eq(CampRaidModel.beat_action("enemy_walks", FigureModel.RAIDER), "run")
 	assert_eq(CampRaidModel.beat_action("enemy_falls", FigureModel.RAIDER), "fall")

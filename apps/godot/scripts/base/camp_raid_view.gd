@@ -74,10 +74,13 @@ func _beat(beat: Dictionary) -> void:
 			_after(GuideRaidModel.WALK_S, r, "stand")
 		"enemy_falls":
 			_raider_fallen[index] = true
-			_act(_raiders[index], CampRaidModel.beat_action(kind, CampRaidModel.RAIDER))
+			_raiders[index].set_meta("down", true)
+			_act(_raiders[index], CampRaidModel.fall_pose(CampRaidModel.RAIDER))
+			_topple(_raiders[index])
 			_strike(CampRaidModel.DEFENDER, index)
 		"home_falls":
 			_defender_fallen[index] = true
+			_defenders[index].set_meta("down", true)
 			_act(_defenders[index], CampRaidModel.beat_action(kind, CampRaidModel.DEFENDER))
 			_strike(CampRaidModel.RAIDER, index)
 		"holds", "breaks":
@@ -97,12 +100,18 @@ func _strike(role: String, start: int) -> void:
 	_act(list[who], "attack")
 	_after(CampRaidModel.STRIKE_S, list[who], "stand")
 
-## Plays `action` on a figure after `seconds`; "stand" is the idle pose (a fallen figure is hidden from this, so stays down).
+## A raider that falls tips over at its feet (see CampRaidModel.fall_pose): the body turns down from its feet, so it lies on the ground.
+func _topple(node: Node3D) -> void:
+	var tw := create_tween()
+	tw.tween_property(node, "rotation:x", -PI * 0.5, CampRaidModel.FALL_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+## Plays `action` on a figure after `seconds`; "stand" is the idle pose. A figure that has fallen (meta "down") stays down: a strike
+## that ends after the figure fell does not stand it up.
 func _after(seconds: float, node: Node3D, action: String) -> void:
 	var tw := create_tween()
 	tw.tween_interval(seconds)
 	tw.tween_callback(func() -> void:
-		if is_instance_valid(node) and node.visible:
+		if is_instance_valid(node) and node.visible and not node.has_meta("down"):
 			_act(node, "idle" if action == "stand" else action))
 
 ## A figure that moves from `from` to `to` over `seconds`, facing the way it goes.

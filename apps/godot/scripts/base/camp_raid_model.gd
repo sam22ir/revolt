@@ -12,6 +12,8 @@ const CLEAR_RADIUS := 9.0
 const EASE_S := 0.8
 ## The view's height in metres while the raid plays (the default is 60 m).
 const RAID_SIZE := 40.0
+## Seconds a raider takes to tip over when it falls.
+const FALL_S := 0.5
 ## Seconds an attack pose holds before the figure stands again.
 const STRIKE_S := 0.6
 ## Seconds after the outcome before the raid's figures leave and the camp's people come back.
@@ -38,6 +40,11 @@ static func strike_role(kind: String) -> String:
 		"home_falls":
 			return RAIDER
 	return ""
+
+## The pose a figure holds while it falls, before any tipping. The raiders' fall clip (raider.glb) sinks the hips without tipping
+## them, so a raider stands its idle pose and tips over at its feet (CampRaidView._topple); the defenders' clip lies down by itself.
+static func fall_pose(role: String) -> String:
+	return "idle" if role == RAIDER else "fall"
 
 ## The action each figure plays once the outcome is known: the defenders cheer when the wall held and fall back when it did not;
 ## the raiders retreat when the wall held and cheer when it did not.
