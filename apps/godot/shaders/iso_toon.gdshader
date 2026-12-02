@@ -18,13 +18,16 @@ uniform float paint_tint = 0.45;
 // The swatch's contrast: 1.0 keeps the painted strokes as they are, lower mixes them toward the cell's average tone (sampled from a
 // coarse mip), so the walls and roofs read as soft paint at phone size rather than busy detail.
 uniform float paint_contrast = 0.6;
+// Pulls the painted swatches toward their grey and darkens them a little: the roofs and walls were too orange and bright in the sun.
+uniform float paint_desat = 0.35;
+uniform float paint_gain = 0.9;
 uniform sampler2D earth : source_color, filter_linear_mipmap, repeat_enable;
 uniform float earth_tile_m = 8.0;
 // The colour the earth texture was painted against: the vertex colour divided by this tints the texture toward the cell patches.
 uniform vec3 tint_ref = vec3(0.48, 0.36, 0.22);
 uniform float tint_strength = 0.6;
 // Dims the painted earth so the ground sits behind the buildings, not in front of them.
-uniform float earth_gain = 0.62;
+uniform float earth_gain = 0.52;
 // Pulls the earth toward its own grey: the painted ground was too orange against the dusty roofs.
 uniform float earth_desat = 0.3;
 // The shadow band is cooler and only a little darker than the sunlit one, so the jump between bands is small.
@@ -49,6 +52,7 @@ void fragment() {
 		// The cell's average tone, from mip 7 (a 512 px cell is 4 texels there): the contrast is pulled toward it.
 		vec3 mean_tone = textureLod(atlas, UV2 + cell_size * 0.5, 7.0).rgb;
 		paint = mix(mean_tone, paint, paint_contrast);
+		paint = mix(vec3(dot(paint, vec3(0.299, 0.587, 0.114))), paint, 1.0 - paint_desat) * paint_gain;
 		base = paint * mix(vec3(1.0), COLOR.rgb * 1.3, paint_tint);
 	}
 	ALBEDO = base;
