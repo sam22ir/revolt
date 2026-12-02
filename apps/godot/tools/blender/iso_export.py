@@ -5,18 +5,19 @@ Run: blender -b --factory-startup --python apps/godot/tools/blender/iso_export.p
 Blender's glTF exporter imports numpy, which Blender's own Python (3.12 in Blender 4.0) must find: install numpy for that Python
 and put its folder on PYTHONPATH (for example `pip install --target <dir> numpy` with a Python 3.12, then `PYTHONPATH=<dir>`).
 
-Writes apps/godot/art/iso_test/*.glb and palette.png. One Blender unit is one metre. Every model's origin is the centre of its
-footprint on the ground. The barracks and the props are built in painting px by camp_kit and scaled by PX (25 px = 1 m); the ground
-and the soldier are built in metres. Every face takes a colour from one shared 16 x 16 palette (palette.png, 256 x 256); the
-difference from the palette colour (light, weathering) and a height-based contact shade are baked into the vertex colours. Nothing
-here is a face, flag, insignia or real place (GDD 6).
+Writes apps/godot/art/iso_test/*.glb. One Blender unit is one metre. Every model's origin is the centre of its footprint on the
+ground. The barracks and the props are built in painting px by camp_kit and scaled by PX (25 px = 1 m); the ground and the soldier
+are built in metres. Each vertex carries its full colour in vertex colours (the camp colour, softened toward the design system's
+dusty tones, times a height-based contact shade); there is no palette and no UV. Normals are smoothed across shallow angles and
+kept split on sharp edges, so faces share vertices and the files stay small. The ground's earth texture is sampled in world space
+in the shader. Nothing here is a face, flag, insignia or real place (GDD 6).
 """
 
+import colorsys
 import math
 import os
-import struct
+import random
 import sys
-import zlib
 
 import bmesh
 import bpy
@@ -30,40 +31,26 @@ import camp_kit as ck  # noqa: E402
 
 OUT = os.path.normpath(os.path.join(HERE, "..", "..", "art", "iso_test"))
 PX = 1.0 / 25.0  # metres per kit px for the buildings and props
-PAL_CELLS = 16  # the palette is 16 x 16 cells of 16 px
-PAL_TOL = 0.035  # how far (linear, per channel) a colour may sit from a palette colour before it gets its own cell
-PAL = []  # linear colours, in cell order
+SMOOTH_DEG = 30.0  # normals are averaged across edges shallower than this; sharper edges stay split
+SATURATION = 0.7  # the camp's paint, pulled toward dusty tones (1.0 keeps the kit's colours)
 
 GROUND_EARTH = ck.rgb("b89c7a")
 GROUND_PATH = ck.rgb("cdb792")
 GROUND_DARK = ck.rgb("9a8061")
 ROCK = ck.rgb("a97d59")
-COAT = ck.rgb("6d6a4c")
-TROUSER = ck.rgb("4f4236")
-BOOT = ck.rgb("3a2e26")
-SKIN = ck.rgb("9c6f50")
-CAP = ck.rgb("5c4a3a")
+COAT = ck.rgb("9a9572")  # lighter khaki so the figures read against the earth
+TROUSER = ck.rgb("7a6a58")
+BOOT = ck.rgb("4e4036")
+SKIN = ck.rgb("b08565")
+CAP = ck.rgb("7a6450")
 
 
-def palette_slot(col):
-    """The palette cell for a linear colour, and the multiplier that turns the cell's colour into this one. A cell is reused only
-    when it is at least as bright as the colour in every channel, so the multiplier never needs to go above one."""
-    best, best_d = None, 1e9
-    for i, p in enumerate(PAL):
-        if all(c <= q + 1e-6 for c, q in zip(col, p)):
-            d = max(q - c for c, q in zip(col, p))
-            if d <= PAL_TOL and d < best_d:
-                best, best_d = i, d
-    if best is None:
-        if len(PAL) < PAL_CELLS * PAL_CELLS:
-            PAL.append(tuple(col))
-            best = len(PAL) - 1
-        else:
-            # The palette is full: the nearest cell, with the multiplier clamped (a rare small loss).
-            best = min(range(len(PAL)), key=lambda i: max(abs(a - b) for a, b in zip(col, PAL[i])))
-    p = PAL[best]
-    mult = tuple(min(1.0, c / q) if q > 1e-6 else 1.0 for c, q in zip(col, p))
-    return best, mult
+def tone(col):
+    """A linear colour pulled toward its grey by SATURATION: dusty rather than neon, the same hue."""
+    srgb = [max(0.0, min(1.0, c)) ** (1 / 2.2) for c in col]
+    h, s, v = colorsys.rgb_to_hsv(*srgb)
+    r, g, b = colorsys.hsv_to_rgb(h, s * SATURATION, v)
+    return tuple(c ** 2.2 for c in (r, g, b))
 
 
 def contact(z):
@@ -71,7 +58,32 @@ def contact(z):
     return 0.6 + 0.4 * min(1.0, max(0.0, z) / 0.9)
 
 
-def build_mesh(name, verts, faces, cols, shade=True):
+def smooth_normals(me, angle=SMOOTH_DEG):
+    """Per-corner normals: each face's normal averaged with the faces around a vertex that lie within `angle` of it. Edges sharper
+    than that keep their own normals, so boxes stay crisp and curves round."""
+    cos_t = math.cos(math.radians(angle))
+    fn = [p.normal.copy() for p in me.polygons]
+    around = [[] for _ in me.vertices]
+    for p in me.polygons:
+        for v in p.vertices:
+            around[v].append(p.index)
+    normals = [None] * len(me.loops)
+    for p in me.polygons:
+        for li in p.loop_indices:
+            v = me.loops[li].vertex_index
+            n = Vector((0.0, 0.0, 0.0))
+            for q in around[v]:
+                if fn[p.index].dot(fn[q]) >= cos_t:
+                    n += fn[q]
+            normals[li] = tuple(n.normalized())
+    if hasattr(me, "use_auto_smooth"):
+        me.use_auto_smooth = True  # Blender 4.0 needs this before custom normals take effect
+    me.normals_split_custom_set(normals)
+
+
+def build_mesh(name, verts, faces, cols, shade=True, vertex_cols=None):
+    """A mesh with vertex colours. `cols` holds one colour per face (the kit's faces); `vertex_cols` one per vertex, for the ground,
+    where neighbouring cells blend and the vertices are shared."""
     me = bpy.data.meshes.new(name)
     me.from_pydata([tuple(v) for v in verts], [], faces)
     me.update()
@@ -82,19 +94,23 @@ def build_mesh(name, verts, faces, cols, shade=True):
     bm.to_mesh(me)
     bm.free()
     me.update()
-    colour = me.color_attributes.new("Col", "FLOAT_COLOR", "CORNER")
-    uv = me.uv_layers.new(name="UVMap")
-    for poly, col in zip(me.polygons, cols):
-        slot, mult = palette_slot(col)
-        # Blender's v points up and glTF's down, so the palette row is flipped here and comes back right after export.
-        u = (slot % PAL_CELLS + 0.5) / PAL_CELLS
-        v = 1.0 - (slot // PAL_CELLS + 0.5) / PAL_CELLS
-        for li in poly.loop_indices:
-            z = verts[me.loops[li].vertex_index][2]
-            a = contact(z) if shade else 1.0
-            colour.data[li].color = (mult[0] * a, mult[1] * a, mult[2] * a, 1.0)
-            uv.data[li].uv = (u, v)
+    if vertex_cols is not None:
+        colour = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
+        for v in me.vertices:
+            c = tone(vertex_cols[v.index])
+            a = contact(v.co.z) if shade else 1.0
+            colour.data[v.index].color = (c[0] * a, c[1] * a, c[2] * a, 1.0)
+    else:
+        colour = me.color_attributes.new("Col", "FLOAT_COLOR", "CORNER")
+        for poly, col in zip(me.polygons, cols):
+            c = tone(col)
+            for li in poly.loop_indices:
+                z = verts[me.loops[li].vertex_index][2]
+                a = contact(z) if shade else 1.0
+                colour.data[li].color = (c[0] * a, c[1] * a, c[2] * a, 1.0)
+    smooth_normals(me)
     return me
+
 
 
 def kit_mesh(name, k, scale=1.0, shade=True):
@@ -137,6 +153,7 @@ def export(name, objects, animated=False):
         export_apply=False,
         export_image_format="NONE",
         export_colors=True,
+        export_texcoords=False,
         export_skins=True,
         export_animations=animated,
         export_animation_mode="ACTIONS",
@@ -146,22 +163,38 @@ def export(name, objects, animated=False):
 
 # The ground patch: 30 x 30 m of packed earth, a pale path that meanders past the barracks, and a few rocks.
 
-def ground_kit():
-    k = ck.Kit(3, ck.GROUND)
-    rng = k.rng
-    for i in range(30):
-        for j in range(30):
-            x0, y0 = -15.0 + i, -15.0 + j
-            cx, cy = x0 + 0.5, y0 + 0.5
+def ground_parts():
+    """The ground as one shared grid of 30 x 30 m cells (vertices shared, so the file is small). Each cell has a patch colour, a
+    pale path that meanders past the barracks, and each vertex takes the mean of the cells around it, so the edges soften a little.
+    Returns (verts, faces, vertex colours)."""
+    rng = random.Random(3)
+    n = 30
+    cell = {}
+    for i in range(n):
+        for j in range(n):
+            cx, cy = -15.0 + i + 0.5, -15.0 + j + 0.5
             on_path = abs(cy - 2.5 * math.sin(cx / 7.0)) < 0.9
             # Patches of darker earth from smooth noise (not a random chequer), and a little grain on each cell.
             patch = noise.noise(Vector((cx * 0.22, cy * 0.22, 0.5)))
             base = GROUND_DARK if patch > 0.12 else GROUND_EARTH
             col = GROUND_PATH if on_path else base
-            col = tuple(c * (1.0 + rng.uniform(-0.03, 0.03)) for c in col)
-            k.mesh([(x0, y0, 0.0), (x0 + 1, y0, 0.0), (x0 + 1, y0 + 1, 0.0), (x0, y0 + 1, 0.0)], [[0, 1, 2, 3]], col, None, 0.8)
+            cell[i, j] = tuple(c * (1.0 + rng.uniform(-0.03, 0.03)) for c in col)
+    verts, vcols, index = [], [], {}
+    for a in range(n + 1):
+        for b in range(n + 1):
+            index[a, b] = len(verts)
+            verts.append((-15.0 + a, -15.0 + b, 0.0))
+            near = [cell[i, j] for i in (a - 1, a) for j in (b - 1, b) if (i, j) in cell]
+            vcols.append(tuple(sum(c[k] for c in near) / len(near) for k in range(3)))
+    faces = [[index[a, b], index[a + 1, b], index[a + 1, b + 1], index[a, b + 1]] for a in range(n) for b in range(n)]
+    return verts, faces, vcols
+
+
+def ground_rocks():
+    """A few boulders on the ground, as their own part of the same file."""
+    k = ck.Kit(3, ck.GROUND)
     for x, y, s in ((-11.0, -9.0, 1.2), (8.0, -12.0, 0.9), (12.0, 6.0, 1.5), (-13.0, 8.0, 1.0), (4.0, 12.0, 0.8), (-4.0, -13.0, 0.7)):
-        k.rock((x, y, 0.35 * s), (s * 1.2, s * 1.0, s * 0.7), ROCK, 0.7, 11)
+        k.rock((x, y, 0.35 * s), (s * 1.2, s * 1.0, s * 0.7), ROCK, 0.7, 7)
     return k
 
 
@@ -272,41 +305,14 @@ def soldier():
     return rig, ob
 
 
-def write_png(path, size, rows):
-    raw = b"".join(b"\x00" + bytes(row) for row in rows)
-
-    def chunk(tag, data):
-        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
-
-    png = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
-           + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
-    with open(path, "wb") as f:
-        f.write(png)
-
-
-def palette_png():
-    """The shared palette: 16 x 16 cells of 16 px, row 0 at the top (so it reads the way Godot samples it)."""
-    size = PAL_CELLS * 16
-    rows = []
-    for py in range(size):
-        row = bytearray()
-        for px in range(size):
-            i = (py // 16) * PAL_CELLS + px // 16
-            col = PAL[i] if i < len(PAL) else (0.5, 0.5, 0.5)
-            for c in col:
-                c = max(0.0, min(1.0, c))
-                s = 1.055 * c ** (1 / 2.4) - 0.055 if c > 0.0031308 else 12.92 * c
-                row.append(int(round(s * 255)))
-        rows.append(row)
-    write_png(os.path.join(OUT, "palette.png"), size, rows)
-
-
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     os.makedirs(OUT, exist_ok=True)
 
-    ground = place("iso_ground", build_mesh("iso_ground", *_flat(ground_kit()), shade=False))
-    export("iso_ground", [ground])
+    gverts, gfaces, gcols = ground_parts()
+    ground = place("iso_ground", build_mesh("iso_ground", gverts, gfaces, None, shade=False, vertex_cols=gcols))
+    rocks = place("iso_ground_rocks", build_mesh("iso_ground_rocks", *_flat(ground_rocks()), shade=False))
+    export("iso_ground", [ground, rocks])
 
     kb = ck.Kit(sum(map(ord, "barracks")) * 10 + 1, ck.BODY)
     houses.barracks(kb, 1)
@@ -331,11 +337,11 @@ def main():
     rig, mesh_ob = soldier()
     export("iso_soldier", [rig, mesh_ob], animated=True)
 
-    palette_png()
-    print("ISO palette cells", len(PAL))
+    print("ISO done")
 
 
-def _flat(k):
+def _flat(k):  # a kit's verts, faces and per-face colours
+
     return list(k.verts), k.faces, k.cols
 
 
