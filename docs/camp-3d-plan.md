@@ -1,4 +1,23 @@
-# The camp and map art, modelled in Blender
+# Camp and world map: live 3D
+
+## Decision 2 Dec 2026: live 3D
+
+The camp moves to live 3D in Godot. The camp (then the soldiers, then the world map) is drawn by Godot from models, not from pre-rendered layers.
+
+- **Camera:** fixed orthographic, 30 degrees down, 45 degrees round. The player pans and pinches; the view never rotates.
+- **Models:** scripted in Blender (`apps/godot/tools/blender/`), exported as `.glb`. One building per level, as its own file.
+- **Materials:** hand-painted swatches made with gpt-image-2 (`apps/godot/tools/iso/`), packed into one shared atlas. One toon and ink shader (`iso_toon`, `camp_3d_outline`).
+- **Placement from data:** positions keyed by mechanical id in data files. Logic never names a background or a place.
+- **HUD and labels:** Godot Control nodes anchored over 3D positions. The HUD mirrors in Arabic; the world does not. Tap areas use 3D picking.
+- **Phases:** 1 style kit lock; 2 camp buildings and levels; 3 figures on a shared skeleton; 4 scaffolds and build states; 5 world map.
+- **Budgets (from the stress test, 2 Dec 2026):** about 150 k triangles and about 170 draw calls in the main pass for a camp of 10 buildings, 20 pines, 40 soldiers (before shadows), with web FPS measured under software GL only. Targets for a phone: under 200 k triangles, under 250 draw calls, textures within 16 MB for the atlas and earth. Revisit once measured on the acceptance device.
+- **Fallback:** if a low-end phone cannot keep up, pre-render the same models (same meshes, same camera) to layers, as the old plan did.
+- **Before release:** check the image model's commercial-use terms and Google Play's AI-content disclosure.
+
+## Superseded: the 25 Nov 2026 plan (2D layers from Blender renders)
+
+Kept for history. The decision above replaces it.
+
 
 Decided 25 Nov 2026: assets are modelled in Blender (scripts only, our own art), drawn in the current inked style, seen from one fixed camera (30° up, 45° round), and shown in Godot as 2D layers the player can zoom.
 
