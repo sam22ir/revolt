@@ -234,3 +234,12 @@ Not done (open): the shared skeleton (idle, walk, run, attack, fall, cheer, carr
 - **Picture length:** about 30 s from the first step to the outcome card for a six-raider fight (the server's battle has several rounds at 1.1 s each).
 - **Checks:** GUT (full suite, passing, including the new raid tests); typecheck and Vitest unchanged (no TypeScript change). Screenshots at 375 x 812, 2x, English and Arabic: the walk in, the fight at the wall, the falls, the outcome; a lost raid (no home soldiers) in English; the 2D raid with live off.
 - **Open:** the fallen bodies leave with the aftermath (no fade yet); the raider's own `fall` clip in `raider.glb` should be fixed in the export (then the tip-over can go); the phone check (fps, touch) is still open; the raid's camera ease is not tuned on a phone.
+
+## Phase 3d (3 Dec 2026): raid polish, the sandbag wall
+
+- **Falls:** a fallen figure lies 1.5 s (`CampRaidModel.LIE_S`). A lost one (the server's `lostShare` of the killed, spread through the falls, `CampRaidModel.lost_fallen`) sinks 1.2 m and is hidden; a wounded defender gets up (the fall clip played backwards) and walks 10 m toward the barracks. No tip-over: the raiders' `fall` clip now moves the hips.
+- **Export fix:** `figures_export.py` keyed every figure's actions on the first rig, so the raider's fall had identity hips. Each role's actions are now keyed on its own rig and exported with it (`clear_actions`).
+- **Yard:** the raid clears the box round its points (wall, entries, stops, home troops) with a 4 m margin, for the whole raid (`CampRaidModel.raid_area`). The old 9 m circle missed most of it.
+- **Sandbag wall:** `props/sandbag_wall.glb` (the kit's sandbags, three courses, 192 px long, on the wall point). Layout `guide.wall`. Shown from the watchtower step on (`GuideScene.show_guide` to `BaseView.set_wall_shown`).
+- **Checks:** GUT 1056 passing; browser (debug web, 375 x 812, en and ar): the raid's wall, the fallen figures heaped then gone, the yard clear by the wall.
+- **Not done:** the loot piles' look (still the old `camp_still` builders), the loot tap check, the Arabic start from the saved language, the 2D opening with `live_3d` off.
