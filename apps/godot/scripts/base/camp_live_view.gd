@@ -1,0 +1,443 @@
+class_name CampLiveView
+extends Node3D
+## The live 3D camp (docs/camp-3d-plan.md, phase 2b): the terrain, every building at its look (CampLiveModel), the plots, the HQ house,
+## the camp's props and about twenty soldiers walking their yards, placed from data/camp_live_layout.json. A fixed orthographic camera
+## (30 degrees down, 45 round) that the player pans and zooms inside the camp's bounds. It also picks buildings and gives the 2D
+## overlay (BaseView) the screen points of its labels and outlines. Dev-free, and nothing here is user-facing text.
+
+const LAYOUT := "res://data/camp_live_layout.json"
+const ART := "res://art/iso_test/"
+const ATLAS := "res://art/iso_test/materials/iso_atlas.webp"
+const EARTH := "res://art/iso_test/ground_earth.webp"
+const SOLDIER := "iso_soldier"
+const TOON := preload("res://shaders/iso_toon.gdshader")
+const INK := preload("res://shaders/camp_3d_outline.gdshader")
+const BLOB := preload("res://shaders/iso_blob.gdshader")
+const ELEVATION_DEG := 30.0
+const YAW_DEG := 45.0
+const DEFAULT_SIZE := 30.0
+const MIN_SIZE := 7.0
+const MAX_SIZE := 130.0
+const WHEEL_STEP := 1.1
+const INK_PX := 2.4
+const PEOPLE_SCALE := 1.5
+const BLOB_SIZE := 1.8
+## The soldiers' shadow discs grow with the zoom-out, up to this factor, so they stay readable on the phone.
+const BLOB_GROW_MAX := 2.5
+const SUN_ROTATION := Vector3(-52.0, -35.0, 0.0)
+const SHADOW_MAP := 3072
+const SHADOW_RANGE := 70.0
+const VIEW_AT := Vector2(-15.0, -10.0)
+const CAMERA_BACK := 60.0
+const PROPS := ["pine", "crate", "barrel"]
+
+var _camera := Camera3D.new()
+var _target := Vector2.ZERO
+var _size := DEFAULT_SIZE
+var _bounds := Rect2(-100.0, -100.0, 200.0, 200.0)
+var _buildings := {}
+var _painting := Transform2D.IDENTITY
+var _soldiers: Array[Dictionary] = []
+var _blobs: MultiMesh
+var _toon: ShaderMaterial
+var _earth: ShaderMaterial
+var _ink: ShaderMaterial
+var _scaffolds := {}
+var _clock := 0.0
+var _camp: Dictionary = {}
+
+## Whether the player's setting asks for the live camp (project setting revolt/camp/live_3d).
+static func enabled() -> bool:
+	return bool(ProjectSettings.get_setting("revolt/camp/live_3d", false))
+
+## Builds the whole camp once. `painting` is the 2D camp's centre of each building (CampLayout.plot_centre) fitted to the layout.
+func build() -> void:
+	_build_environment()
+	_build_materials()
+	add_child(_camera)
+	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_camera.near = 0.1
+	_camera.far = 400.0
+	_camp = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT))
+	_build_terrain(_camp["terrain"])
+	_target = VIEW_AT
+	_fit_painting(_camp["buildings"])
+	_build_props(_camp["props"])
+	_spawn_loops(_camp["loops"])
+	_place_camera()
+
+## The shown picture of the camp: each building's look, the plot of one at level 0 and the HQ's house. `upgrading` gets a scaffold.
+func apply(levels: Dictionary, upgrading: String) -> void:
+	for id in CampLayout.BUILDINGS:
+		var level := int(levels.get(id, 1))
+		var model := CampLiveModel.building_model(id, level)
+		if _buildings.get(id, {}).get("model", "") != model:
+			_swap(id, model, level)
+		var scaffold := _scaffolds.get(id) as Node3D
+		if id == upgrading and _buildings.has(id):
+			if scaffold == null:
+				scaffold = CampLiveScaffold.build(_buildings[id]["box"])
+				add_child(scaffold)
+				_scaffolds[id] = scaffold
+			scaffold.visible = true
+		elif scaffold != null:
+			scaffold.visible = false
+
+## Shows the camp (and takes the 3D view's camera) or hides it. A hidden camp draws nothing and runs no soldiers.
+func show_camp(on: bool) -> void:
+	visible = on
+	set_process(on)
+	_camera.current = on
+	if on:
+		_place_camera()
+
+func _process(delta: float) -> void:
+	_clock += delta
+	var grow := clampf(_size / DEFAULT_SIZE, 1.0, BLOB_GROW_MAX)
+	for idx in range(_soldiers.size()):
+		var s := _soldiers[idx]
+		var node := s["node"] as Node3D
+		var angle := IsoPathMath.angle_at(s["phase"], s["speed"], s["radius"], _clock, s["clockwise"])
+		var p := IsoPathMath.point_on_loop(s["centre"], s["radius"], angle)
+		node.position = Vector3(p.x, 0.0, p.y)
+		node.rotation.y = IsoPathMath.yaw_for_direction(IsoPathMath.heading(angle, s["clockwise"]))
+		_blobs.set_instance_transform(idx, Transform3D(Basis.from_scale(Vector3(BLOB_SIZE * grow, 1.0, BLOB_SIZE * grow)), Vector3(p.x, 0.02, p.y)))
+
+## Pan by a screen delta (the content follows the finger), clamped to the camp.
+func pan_px(delta_px: Vector2) -> void:
+	var k := _size / _view_h()
+	var xform := _camera.global_transform.basis
+	var right := Vector3(xform.x.x, 0.0, xform.x.z).normalized()
+	var forward := Vector3(-xform.z.x, 0.0, -xform.z.z).normalized()
+	var step := Vector2(right.x, right.z) * delta_px.x * k - Vector2(forward.x, forward.z) * delta_px.y * k / sin(deg_to_rad(ELEVATION_DEG))
+	_target -= step
+	_place_camera()
+
+## Zooms by `factor` (above 1 zooms in) about the screen point `about`, which stays under the same ground point.
+func zoom_about(factor: float, about: Vector2) -> void:
+	var before := ground_at(about)
+	_size = clampf(_size / factor, MIN_SIZE, _max_size())
+	_place_camera()
+	var after := ground_at(about)
+	_target += before - after
+	_place_camera()
+
+## The ground point (x, z) under a screen point.
+func ground_at(screen: Vector2) -> Vector2:
+	var origin := _camera.project_ray_origin(screen)
+	var dir := _camera.project_ray_normal(screen)
+	var t := -origin.y / dir.y if absf(dir.y) > 1e-6 else 0.0
+	var hit := origin + dir * t
+	return Vector2(hit.x, hit.z)
+
+## Pixels per metre of the current view.
+func px_per_metre() -> float:
+	return CampLiveMath.px_per_metre(_view_h(), _size)
+
+## Screen pixels per world unit of the 2D camp: the overlay's scale.
+func overlay_scale() -> float:
+	return CampLiveMath.overlay_scale(px_per_metre(), CampLiveMath.scale_of(_painting))
+
+## The zoom the camera is at, 1 at the default view and up when zoomed in.
+func zoom_ratio() -> float:
+	return DEFAULT_SIZE / _size
+
+## The screen point of a ground point (metres).
+func screen_of(ground: Vector3) -> Vector2:
+	return _camera.unproject_position(ground)
+
+## The ground point (metres) of a 2D camp point, at the height of the nearest building.
+func ground_of_painting(world: Vector2) -> Vector3:
+	var g: Vector2 = _painting * world
+	var height := 0.0
+	var best := INF
+	for id in _buildings:
+		var at: Vector3 = _buildings[id]["ground"]
+		var d := Vector2(at.x, at.z).distance_squared_to(g)
+		if d < best:
+			best = d
+			height = at.y
+	return Vector3(g.x, height, g.y)
+
+## The roof anchor of a building: the middle of its box's top (where its name sits).
+func anchor_of(id: String) -> Vector3:
+	if not _buildings.has(id):
+		return Vector3.ZERO
+	var box: AABB = _buildings[id]["box"]
+	return Vector3(box.get_center().x, box.end.y, box.get_center().z)
+
+## The screen point of a building's roof anchor.
+func anchor_screen(id: String) -> Vector2:
+	return screen_of(anchor_of(id))
+
+## The screen point of a building's ground centre (its plot or foot).
+func ground_screen(id: String) -> Vector2:
+	if not _buildings.has(id):
+		return Vector2.ZERO
+	return screen_of(_buildings[id]["ground"])
+
+## The screen rectangle a building's box covers (for the action ring).
+func screen_rect(id: String) -> Rect2:
+	if not _buildings.has(id):
+		return Rect2()
+	var pts := _box_points(_buildings[id]["box"])
+	var low := pts[0]
+	var high := pts[0]
+	for p in pts:
+		low = low.min(p)
+		high = high.max(p)
+	return Rect2(low, high - low)
+
+## The footprint of a building's box on the ground, in screen points, in order round it (the tap and selection outline).
+func footprint_outline(id: String) -> PackedVector2Array:
+	if not _buildings.has(id):
+		return PackedVector2Array()
+	var box: AABB = _buildings[id]["box"]
+	var floor_y := box.position.y
+	var pts := PackedVector2Array()
+	for c: Vector3 in [Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 1), Vector3(0, 0, 1)]:
+		var corner: Vector3 = box.position + box.size * c
+		corner.y = floor_y
+		pts.append(screen_of(corner))
+	var centre := Vector2.ZERO
+	for p in pts:
+		centre += p
+	centre /= pts.size()
+	var list: Array = Array(pts)
+	list.sort_custom(func(a: Vector2, b: Vector2) -> bool: return (a - centre).angle() < (b - centre).angle())
+	return PackedVector2Array(list)
+
+## The building whose box is under the screen point `screen` (nearest first), or "" for none.
+func pick(screen: Vector2) -> String:
+	var boxes := {}
+	for id in _buildings:
+		boxes[id] = _buildings[id]["box"]
+	return CampLiveMath.pick(_camera.project_ray_origin(screen), _camera.project_ray_normal(screen), boxes)
+
+func _box_points(box: AABB) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in 8:
+		var c := Vector3(i & 1, (i >> 1) & 1, (i >> 2) & 1)
+		pts.append(screen_of(box.position + box.size * c))
+	return pts
+
+func _max_size() -> float:
+	return CampLiveMath.max_size_within(_bounds, MAX_SIZE)
+
+func _view_h() -> float:
+	return maxf(1.0, get_viewport().get_visible_rect().size.y)
+
+func _place_camera() -> void:
+	_target = _clamped(_target)
+	_size = clampf(_size, MIN_SIZE, _max_size())
+	_camera.size = _size
+	if _ink != null:
+		# Metres per pixel of the view, times the ink's pixel width: the same thickness on screen at every zoom.
+		_ink.set_shader_parameter("width", INK_PX * _size / _view_h())
+	var el := deg_to_rad(ELEVATION_DEG)
+	var yaw := deg_to_rad(YAW_DEG)
+	var centre := Vector3(_target.x, 0.0, _target.y)
+	var dir := Vector3(sin(yaw) * cos(el), sin(el), cos(yaw) * cos(el))
+	_camera.look_at_from_position(centre + dir * CAMERA_BACK, centre, Vector3.UP)
+
+func _clamped(target: Vector2) -> Vector2:
+	return CampLiveMath.clamp_target(target, _bounds, CampLiveMath.reach_of(_size))
+
+func _fit_painting(buildings: Dictionary) -> void:
+	var src: Array = []
+	var dst: Array = []
+	for id in CampLayout.BUILDINGS:
+		src.append(CampLayout.plot_centre(id))
+		var at: Array = buildings[id]["pos"]
+		dst.append(Vector2(float(at[0]), float(at[1])))
+	_painting = CampLiveMath.fit_affine(src, dst)
+
+func _build_environment() -> void:
+	RenderingServer.directional_shadow_atlas_set_size(SHADOW_MAP, false)
+	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("e6d7bb")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("f4e4c6")
+	env.ambient_light_energy = 0.5
+	var world := WorldEnvironment.new()
+	world.environment = env
+	add_child(world)
+	var sun := DirectionalLight3D.new()
+	sun.light_color = Color("fff1d6")
+	sun.light_energy = 1.0
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = SHADOW_RANGE
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_split_1 = 1.0
+	sun.shadow_bias = 0.05
+	sun.shadow_normal_bias = 0.6
+	sun.shadow_blur = 3.5
+	sun.rotation_degrees = SUN_ROTATION
+	add_child(sun)
+
+func _build_materials() -> void:
+	_ink = ShaderMaterial.new()
+	_ink.shader = INK
+	_toon = ShaderMaterial.new()
+	_toon.shader = TOON
+	_toon.next_pass = _ink
+	_toon.set_shader_parameter("use_atlas", true)
+	_toon.set_shader_parameter("atlas", load(ATLAS))
+	_earth = ShaderMaterial.new()
+	_earth.shader = TOON
+	_earth.set_shader_parameter("use_earth", true)
+	_earth.set_shader_parameter("earth", load(EARTH))
+
+func _build_terrain(models: Array) -> void:
+	var bounds := AABB()
+	var first := true
+	for t in models:
+		var node := _instance(String(t["model"]))
+		if node == null:
+			continue
+		node.position = Vector3(float(t["pos"][0]), float(t["y"]), float(t["pos"][1]))
+		add_child(node)
+		var box := _world_box(node)
+		bounds = box if first else bounds.merge(box)
+		first = false
+	if not first:
+		_bounds = Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z))
+
+## Puts a building (or plot, or the house) on its model: a new node at its spot, its box, its anchor. The old node is freed.
+func _swap(id: String, model: String, level: int) -> void:
+	var old: Dictionary = _buildings.get(id, {})
+	if old.has("node"):
+		var gone := old["node"] as Node3D
+		remove_child(gone)
+		gone.queue_free()
+	# A scaffold wraps the box it was built for: a new look gets a new one.
+	if _scaffolds.has(id):
+		(_scaffolds[id] as Node3D).queue_free()
+		_scaffolds.erase(id)
+	var spot: Dictionary = _camp["house"] if model == CampLiveModel.ROOT + "house/hq" else (_camp["plots"][id] if level < 1 else _camp["buildings"][id])
+	var node := _instance(model)
+	if node == null:
+		return
+	var at: Array = spot["pos"]
+	var ground := Vector3(float(at[0]), float(spot["y"]), float(at[1]))
+	node.position = ground
+	node.name = id
+	add_child(node)
+	_buildings[id] = {"node": node, "model": model, "ground": ground, "box": _world_box(node)}
+
+func _build_props(kinds: Dictionary) -> void:
+	for kind in PROPS:
+		var items: Array = kinds.get(kind, [])
+		if items.is_empty():
+			continue
+		_place_multi(CampLiveModel.ROOT + "props/" + kind, items)
+
+func _place_multi(model: String, items: Array) -> void:
+	var scene := load(CampLiveModel.path(model)) as PackedScene
+	if scene == null:
+		return
+	var root := scene.instantiate() as Node3D
+	for child in root.find_children("*", "MeshInstance3D", true, false):
+		var part := child as MeshInstance3D
+		var local := _chain(part, root)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = part.mesh
+		mm.instance_count = items.size()
+		for i in range(items.size()):
+			var at: Array = items[i]["pos"]
+			var turn := Basis(Vector3.UP, deg_to_rad(float(items[i].get("rot", 0.0))))
+			var s: Array = items[i].get("scale", [1.0, 1.0, 1.0])
+			var stretch := Basis.from_scale(Vector3(float(s[0]), float(s[1]), float(s[2])))
+			var origin := Vector3(float(at[0]), float(items[i].get("y", 0.0)), float(at[1]))
+			mm.set_instance_transform(i, Transform3D(turn * stretch, origin) * local)
+		var inst := MultiMeshInstance3D.new()
+		inst.name = "%s_%s" % [model, part.name]
+		inst.multimesh = mm
+		inst.material_override = _toon
+		add_child(inst)
+	root.free()
+
+func _spawn_loops(loops: Array) -> void:
+	var total := 0
+	for loop in loops:
+		total += int(loop["soldiers"])
+	_blobs = MultiMesh.new()
+	_blobs.transform_format = MultiMesh.TRANSFORM_3D
+	var quad := PlaneMesh.new()
+	quad.size = Vector2.ONE
+	_blobs.mesh = quad
+	_blobs.instance_count = total
+	var blob_mat := ShaderMaterial.new()
+	blob_mat.shader = BLOB
+	var blob_node := MultiMeshInstance3D.new()
+	blob_node.name = "soldier_blobs"
+	blob_node.multimesh = _blobs
+	blob_node.material_override = blob_mat
+	add_child(blob_node)
+	for loop in loops:
+		var at: Array = loop["centre"]
+		var count := int(loop["soldiers"])
+		for i in range(count):
+			var node := _instance(SOLDIER)
+			if node == null:
+				continue
+			node.name = "%s_%d" % [loop["id"], i]
+			add_child(node)
+			for mesh in node.find_children("*", "MeshInstance3D", true, false):
+				(mesh as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var anim := _find_player(node)
+			if anim != null:
+				anim.play("walk")
+			_soldiers.append({
+				"node": node,
+				"centre": Vector2(float(at[0]), float(at[1])),
+				"radius": float(loop["radius"]),
+				"speed": float(loop["speed"]),
+				"clockwise": bool(loop["clockwise"]),
+				"phase": TAU * float(i) / float(count),
+			})
+
+## A model's scene with its materials set: the ground gets the earth texture, everything else the toon atlas and ink.
+func _instance(model: String) -> Node3D:
+	var path := ART + model + ".glb" if model == SOLDIER else CampLiveModel.path(model)
+	var scene := load(path) as PackedScene
+	if scene == null:
+		return null
+	var node := scene.instantiate() as Node3D
+	if model == SOLDIER:
+		node.scale = Vector3.ONE * PEOPLE_SCALE
+	for child in node.find_children("*", "MeshInstance3D", true, false):
+		var mesh := child as MeshInstance3D
+		var is_rock := "rocks" in String(mesh.name)
+		mesh.material_override = _earth if model.begins_with(CampLiveModel.ROOT + "terrain/") and not is_rock else _toon
+		# The eave tiles cast no shadow: their steps would show as a saw-tooth on the sunlit walls.
+		if "_tiles" in String(mesh.name):
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+## The world box of every mesh under `node` (it must be in the tree).
+func _world_box(node: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	for m in node.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		var b: AABB = mi.global_transform * mi.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box
+
+# The transform of a node relative to the model's root (the glb nodes are usually identity; the walk keeps it exact).
+func _chain(node: Node3D, root: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var n: Node3D = node
+	while n != null and n != root:
+		xf = n.transform * xf
+		n = n.get_parent() as Node3D
+	return xf
+
+func _find_player(node: Node) -> AnimationPlayer:
+	var found := node.find_children("*", "AnimationPlayer", true, false)
+	return found[0] as AnimationPlayer if not found.is_empty() else null

@@ -52,6 +52,9 @@ var _arrows: Dictionary = {}
 ## The pointer over the plot the step points at (its own node, so it bobs and moves as one), and the building it points at.
 var _pointer: Node2D
 var _pointer_of := ""
+## Pictures that stand at a world point of the camp (`world` meta) with a lift on top (`lift` meta): `_place` keeps them there as
+## the camp moves (the live 3D camp moves its ground under them). Freed ones are dropped.
+var _pinned: Array[Node2D] = []
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -75,20 +78,24 @@ func _ensure_pictures() -> void:
 		return
 	_pictures = true
 	for item: String in LOOT_AT:
-		# A small arrow over the pile bobs while it can be tapped.
-		var arrow := Polygon2D.new()
-		arrow.polygon = PackedVector2Array([Vector2(-14, 0), Vector2(14, 0), Vector2(0, 18)])
-		arrow.color = Color(1.0, 0.92, 0.7, 0.95)
-		arrow.position = LOOT_AT[item] + Vector2(0, -66)
+		# A small arrow over the pile bobs while it can be tapped: the arrow stands at the pile, its shape bobs above it.
+		var arrow := Node2D.new()
+		var shape := Polygon2D.new()
+		shape.polygon = PackedVector2Array([Vector2(-14, 0), Vector2(14, 0), Vector2(0, 18)])
+		shape.color = Color(1.0, 0.92, 0.7, 0.95)
+		shape.position = Vector2(0, -66)
+		arrow.add_child(shape)
+		_pin(arrow, LOOT_AT[item])
 		_world.layer.add_child(arrow)
 		_arrows[item] = arrow
-		var tw := arrow.create_tween().set_loops()
-		tw.tween_property(arrow, "position:y", LOOT_AT[item].y - 58, 0.45).set_trans(Tween.TRANS_SINE)
-		tw.tween_property(arrow, "position:y", LOOT_AT[item].y - 66, 0.45).set_trans(Tween.TRANS_SINE)
+		var tw := shape.create_tween().set_loops()
+		tw.tween_property(shape, "position:y", -58.0, 0.45).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(shape, "position:y", -66.0, 0.45).set_trans(Tween.TRANS_SINE)
 		var p := GuideArt.still(LOOT_STILL[item], LOOT_AT[item])
 		# Drawn larger than the camp's stock so the pile reads at phone size.
 		p.scale *= LOOT_SCALE
 		_grade(p)
+		_pin(p, LOOT_AT[item])
 		_world.layer.add_child(p)
 		_piles[item] = p
 	_pointer = Node2D.new()
@@ -107,6 +114,7 @@ func _ensure_pictures() -> void:
 		var d := GuideArt.figure(guard, GuideArt.cell_of(GuideArt.WAY_AWAY, 0, GuideArt.LIFE_CELL), GuideArt.LIFE_FOOT, at)
 		_grade(d)
 		d.visible = false
+		_pin(d, at)
 		_world.layer.add_child(d)
 		_defenders.append(d)
 
@@ -127,7 +135,7 @@ func show_guide(guide: Dictionary, levels: Dictionary = {}, infantry: int = Guid
 		_hint(b, b.visible and not b.disabled)
 		if _piles.has(item):
 			(_piles[item] as Sprite2D).visible = left
-			(_arrows[item] as Polygon2D).visible = left
+			(_arrows[item] as Node2D).visible = left
 	var target := GuideModel.target(guide, levels)
 	_pointer_of = target
 	if _pointer != null:
@@ -190,6 +198,7 @@ func play_raid(raid: Dictionary, home: int) -> void:
 		var e := GuideArt.figure(sheet, GuideArt.cell_of(GuideArt.WAY_TOWARDS, 0, cell), GuideArt.LIFE_FOOT, _entry_of(i))
 		# The camp's porter sheet, recoloured to the ash-red of the Legion's coats.
 		e.modulate = RAIDER_TINT
+		_pin(e, _entry_of(i))
 		_world.layer.add_child(e)
 		_enemies.append(e)
 		e.set_meta("march", _march(e, cell))
@@ -224,7 +233,7 @@ func _beat(beat: Dictionary) -> void:
 		"enemy_walks":
 			var e := _enemies[index]
 			var tw := create_tween()
-			tw.tween_property(e, "position", _stop_of(index), GuideRaidModel.WALK_S)
+			tw.tween_method(func(p: Vector2) -> void: e.set_meta("world", p), e.get_meta("world") as Vector2, _stop_of(index), GuideRaidModel.WALK_S)
 			tw.tween_callback(_arrive.bind(e))
 		"enemy_falls":
 			var f := _enemies[index]
@@ -269,7 +278,7 @@ func play_outcome(held: bool) -> void:
 	for e in _enemies:
 		if e.visible:
 			var tw := e.create_tween().set_parallel(true)
-			tw.tween_property(e, "position", e.position + Vector2(170, -110), 1.4)
+			tw.tween_method(func(v: Vector2) -> void: e.set_meta("lift", v), Vector2.ZERO, Vector2(170, -110), 1.4)
 			tw.tween_property(e, "modulate:a", 0.0, 1.4)
 	for d in _defenders:
 		if d.visible:
@@ -294,8 +303,13 @@ func play_outcome(held: bool) -> void:
 
 ## A figure that bounces on the spot, as if cheering.
 func _cheer(figure: Node2D) -> void:
-	var base := figure.position
 	var tw := figure.create_tween().set_loops()
+	# A pinned figure bobs by its lift (`_place` keeps it at its world point); any other bobs by its position.
+	if figure.has_meta("world"):
+		tw.tween_method(func(v: Vector2) -> void: figure.set_meta("lift", v), Vector2.ZERO, Vector2(0, -7), CHEER_S).set_trans(Tween.TRANS_SINE)
+		tw.tween_method(func(v: Vector2) -> void: figure.set_meta("lift", v), Vector2(0, -7), Vector2.ZERO, CHEER_S).set_trans(Tween.TRANS_SINE)
+		return
+	var base := figure.position
 	tw.tween_property(figure, "position", base + Vector2(0, -7), CHEER_S).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(figure, "position", base, CHEER_S).set_trans(Tween.TRANS_SINE)
 
@@ -341,12 +355,28 @@ func _process(_delta: float) -> void:
 func _screen_of(world: Vector2) -> Vector2:
 	if _world == null or _world.layer == null:
 		return Vector2(-1000, -1000)
-	return _world.layer.offset + world * _world.layer.scale
+	return _world.screen_point(world)
 
-## Lays the loot taps over their world points, and the pointer over its plot. The pictures themselves are in the base layer.
+## Records a picture at a world point of the camp: `_place` keeps it there (see `_pinned`).
+func _pin(node: Node2D, world: Vector2) -> void:
+	node.set_meta("world", world)
+	node.set_meta("lift", Vector2.ZERO)
+	_pinned.append(node)
+
+## Lays the pictures at their world points, the loot taps over their piles and the pointer over its plot. The pictures are in the
+## base layer; in the live camp the layer's points are the 3D camp's, so this runs as the camera moves.
 func _place() -> void:
+	if _world == null or _world.layer == null:
+		return
+	var alive: Array[Node2D] = []
+	for n in _pinned:
+		if not is_instance_valid(n):
+			continue
+		alive.append(n)
+		n.position = _world.stage_point(n.get_meta("world") as Vector2) + (n.get_meta("lift") as Vector2)
+	_pinned = alive
 	if _pointer != null and _pointer_of != "":
-		_pointer.position = CampLayout.plot_centre(_pointer_of) + Vector2(0, -POINT_LIFT)
+		_pointer.position = _world.plot_point(_pointer_of) + Vector2(0, -POINT_LIFT)
 	for item: String in GuideModel.LOOT:
 		var b: Button = _loot[item]
 		b.size = Vector2(120, 56)
