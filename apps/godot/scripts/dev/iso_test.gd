@@ -21,7 +21,7 @@ const BLOB := preload("res://shaders/iso_blob.gdshader")
 const SHADOW_MAP := 3072  # the sun's shadow map: the smallest size that keeps the wall edges clean at the default view
 const SHADOW_RANGE := 70.0  # metres from the camera: the view reaches at most MAX_SIZE and the camera sits 60 m back
 const MULTI := ["iso_pine", "iso_crate", "iso_sandbags"]  # repeated props: one MultiMeshInstance3D per mesh
-const BLOB_SIZE := 1.3  # the soldier's disc, in metres across
+const BLOB_SIZE := 1.8  # the soldier's disc, in metres across (1.3 m was too faint on the phone; the shader keeps it soft)
 
 var _camera := Camera3D.new()
 var _target := Vector3.ZERO
@@ -107,8 +107,12 @@ func _pan(delta_px: Vector2) -> void:
 	_target -= right * delta_px.x * k - forward * delta_px.y * k / sin(deg_to_rad(ELEVATION_DEG))
 	_place_camera()
 
+## How far the view can zoom out, in metres of height.
+func _max_size() -> float:
+	return MAX_SIZE
+
 func _zoom(factor: float) -> void:
-	_size = clampf(_size * factor, MIN_SIZE, MAX_SIZE)
+	_size = clampf(_size * factor, MIN_SIZE, _max_size())
 	_place_camera()
 
 func _build_environment() -> void:
@@ -162,7 +166,7 @@ func _place_objects(items: Array) -> void:
 	var repeated := {}
 	for item in items:
 		var model := String(item["model"])
-		if model in MULTI:
+		if _is_multi(model):
 			if not repeated.has(model):
 				repeated[model] = []
 			repeated[model].append(item)
@@ -172,14 +176,14 @@ func _place_objects(items: Array) -> void:
 			continue
 		node.name = String(item["id"])
 		var at: Array = item["pos"]
-		node.position = Vector3(float(at[0]), 0.0, float(at[1]))
+		node.position = Vector3(float(at[0]), float(item.get("y", 0.0)), float(at[1]))
 		node.rotation_degrees.y = float(item.get("rot", 0.0))
 		add_child(node)
 	for model in repeated:
 		_place_multi(String(model), repeated[model])
 
 func _place_multi(model: String, items: Array) -> void:
-	var scene := load(ART + model + ".glb") as PackedScene
+	var scene := load(_model_path(model)) as PackedScene
 	if scene == null:
 		return
 	var root := scene.instantiate() as Node3D
@@ -193,7 +197,9 @@ func _place_multi(model: String, items: Array) -> void:
 		for i in range(items.size()):
 			var at: Array = items[i]["pos"]
 			var turn := Basis(Vector3.UP, deg_to_rad(float(items[i].get("rot", 0.0))))
-			mm.set_instance_transform(i, Transform3D(turn, Vector3(float(at[0]), 0.0, float(at[1]))) * local)
+			var stretch := Basis.from_scale(_scale_of(items[i]))
+			var origin := Vector3(float(at[0]), float(items[i].get("y", 0.0)), float(at[1]))
+			mm.set_instance_transform(i, Transform3D(turn * stretch, origin) * local)
 		var inst := MultiMeshInstance3D.new()
 		inst.name = "%s_%s" % [model, part.name]
 		inst.multimesh = mm
@@ -251,7 +257,7 @@ func _spawn_loops(loops: Array) -> void:
 			})
 
 func _instance(model: String) -> Node3D:
-	var scene := load(ART + model + ".glb") as PackedScene
+	var scene := load(_model_path(model)) as PackedScene
 	if scene == null:
 		return null
 	var node := scene.instantiate() as Node3D
@@ -261,11 +267,28 @@ func _instance(model: String) -> Node3D:
 		var mesh := child as MeshInstance3D
 		# The ground is the earth texture (no ink: it is flat); the boulders on it are toon, with ink.
 		var is_rock := "rocks" in String(mesh.name)
-		mesh.material_override = _earth if model == "iso_ground" and not is_rock else _toon
+		mesh.material_override = _earth if _is_earth(model) and not is_rock else _toon
 		# The eave tiles (a separate mesh from the export) cast no shadow: their steps would show as a saw-tooth on the sunlit walls.
 		if "_tiles" in String(mesh.name):
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return node
+
+## The file a model's name stands for. A subclass can point other names elsewhere.
+func _model_path(model: String) -> String:
+	return ART + model + ".glb"
+
+## Whether a model is a repeated prop (one MultiMeshInstance3D per mesh).
+func _is_multi(model: String) -> bool:
+	return model in MULTI
+
+## Whether a model is ground drawn with the earth texture (no ink).
+func _is_earth(model: String) -> bool:
+	return model == "iso_ground"
+
+## A repeated prop's own size and stretch (1 on every axis when the layout gives none).
+func _scale_of(item: Dictionary) -> Vector3:
+	var s: Array = item.get("scale", [1.0, 1.0, 1.0])
+	return Vector3(float(s[0]), float(s[1]), float(s[2]))
 
 func _find_player(node: Node) -> AnimationPlayer:
 	var found := node.find_children("*", "AnimationPlayer", true, false)

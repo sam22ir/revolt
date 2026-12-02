@@ -25,7 +25,7 @@ Values from `apps/godot/scripts/dev/iso_test.gd`, `shaders/iso_toon.gdshader`, `
 - **Walls:** the wall swatch is pulled to warm cream at pack time (mean #e0d4bc), not yellow, not white.
 - **Ink:** 2.4 px on screen at any zoom, colour #382417 (a dark warm brown), drawn as an inverted-hull back-face pass.
 - **Atlas:** one 2048 x 1024 WebP, 4 x 2 cells of 512 px, in the order roof, wall, wood, canvas (top row); stone, foliage, cloth (bottom row). Texel density: one swatch tile is 4.5 m (canvas 9.0 m).
-- **People:** 1.5 x the metre-true soldier. Blob shadow: 1.3 m disc, alpha 0.32; soldiers cast no shadow.
+- **People:** 1.5 x the metre-true soldier. Blob shadow: 1.8 m disc, alpha 0.6 at the centre (phase 2a: 1.3 m and 0.32 were too faint on the phone); soldiers cast no shadow.
 - **Shadows:** directional, orthogonal, one cascade, 3072 map, soft filter high, range 70 m, bias 0.05, normal bias 0.6, blur 3.5. The eave tiles are a separate mesh (`*_tiles`) that casts no shadow. 2048 showed steps on the eave edge; 3072 is clean at the default and zoomed views.
 - **Repeated props:** pines, crates and sandbags are one `MultiMeshInstance3D` per mesh (one draw call per mesh per type).
 - **Budgets (web, software GL, stress camp of 10 barracks, 20 pines, 40 soldiers, zoomed out):**
@@ -40,6 +40,32 @@ Values from `apps/godot/scripts/dev/iso_test.gd`, `shaders/iso_toon.gdshader`, `
 | Texture memory | n/a | 11.2 MB atlas (with mips) + 1.4 MB earth | 16 MB for both |
 
 - **Frame rate:** not measured on a phone here (software GL in the browser gives 2 to 3 fps, so it does not count). Target: at least 30 fps on a mid phone with a full camp. Measure on the acceptance device with the dev corner (fps, primitives in k, draw calls, objects).
+
+## Phase 2a (2 Dec 2026): the real camp as live 3D assets
+
+The camp is exported as 3D models and placed from a generated layout, shown in the dev scene (`?scene=iso_test`, which now opens
+`scenes/dev/camp_live.tscn`). The camp screen is not changed yet (phase 2b).
+
+- **Export command** (run alone, about a minute): `blender -b --factory-startup --python apps/godot/tools/blender/camp_live_export.py`
+  (numpy for Blender's Python as in `iso_export.py`). It writes `apps/godot/art/camp_live/` (`terrain/`, `buildings/<id>_<look>.glb`,
+  `plots/<id>.glb`, `house/hq.glb`, `props/{pine,crate,barrel}.glb`) and `apps/godot/data/camp_live_layout.json`. Not in `pnpm godot:export`
+  (it needs Blender). Commit both outputs; they are generated, not hand-edited.
+- **Coordinates:** one px is 1/25 m (as `iso_export.py`). Positions in the layout are Godot metres (x right, z = -Blender y), `y` is the
+  terrace height. Every building keeps one anchor for all its looks (the centre of its look-1 footprint), so an upgrade swaps the model in place.
+- **Looks:** the same level-to-look mapping as the 2D camp (`CampArt.look_for`), through `CampLiveModel.building_model`. Level 0 is
+  an empty plot (`plots/<id>`), and the HQ at level 0 is the house.
+- **Budgets:** every building look is at most 4 000 triangles, eave tiles included. The walls of the looks over the budget were
+  collapsed (`DECIMATE`), which blends the atlas cells at the merged edges; the canvas is its own object, smoothed over the folds.
+  Terrain: 22 chunks of 30 m, each at most 3 500 triangles (70 k in total). Props are MultiMesh: pines 1 018 triangles, crates 80,
+  barrels 352.
+- **Dev scene numbers** (web build, software GL, 375 x 812 at 2x, whole camp at 130 m high, the fake base state of
+  `DEV_LEVELS`): 184 k primitives in frame, 164 draw calls, 174 objects, 2 fps (software GL, not a phone figure). Under the phone targets
+  (200 k, 250 draw calls).
+- **Known gaps:** the blob shadows are still faint at full camp zoom; the dark roof stripes were not traced beyond the deck fix (the
+  roof deck was an open quad that the exporter could turn face down, now a closed slab); the terrain's southern edge ends at the
+  world's bottom with a visible cut; the scaffolds (phase 4) are not exported; the stress scene's soldier blobs use the same disc.
+- **Phase 2b (next):** the camp screen uses this 3D scene behind a setting; tap picking (3D) opens the building sheet; Control-node
+  labels are anchored over the 3D positions with the RTL rules; the guide pointers map from the 3D positions; scaffolds and build states.
 
 ## Superseded: the 25 Nov 2026 plan (2D layers from Blender renders)
 
