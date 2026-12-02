@@ -164,3 +164,11 @@ Plain mountain-farm building that grows; no flags, insignia, faces, vehicles or 
 | hero_hall | open canvas pavilion | stone half walls | tiled roof | side room and taller roof |
 | treasury | stone strong room | taller, iron door | second room | outer wall and stores |
 | farm | tiled farmhouse, hay | bigger lean-to | round granary | barn |
+
+## Phase 3 (status, 2 Dec 2026): people in 3D, not started in full
+
+Done in this pass:
+- The dev corner's object count reads `RENDER_TOTAL_OBJECTS_IN_FRAME` (render objects in the frame), not `OBJECT_COUNT` (all Objects).
+- The guide card and its Skip label re-read their text on a language change (`GuideOverlay.refresh_language`, called from `_apply_language`). Starting in Arabic already built the card in Arabic (the card is built after the saved locale is set).
+
+Not done (open): the shared skeleton (idle, walk, run, attack, fall, cheer, carry), merged skinned soldier bodies per troop type, the mules and carts, the camp life in 3D, the first raid in 3D, the 3D loot pile look (item c), the browser checks (loot tap, Arabic screenshots, 2D camp recheck) and the draw call and triangle numbers after the change.
