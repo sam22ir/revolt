@@ -2,6 +2,8 @@
 with an idle and a walk, a crate, sandbags and a pine. Draft quality.
 
 Run: blender -b --factory-startup --python apps/godot/tools/blender/iso_export.py
+Blender's glTF exporter imports numpy, which Blender's own Python (3.12 in Blender 4.0) must find: install numpy for that Python
+and put its folder on PYTHONPATH (for example `pip install --target <dir> numpy` with a Python 3.12, then `PYTHONPATH=<dir>`).
 
 Writes apps/godot/art/iso_test/*.glb and palette.png. One Blender unit is one metre. Every model's origin is the centre of its
 footprint on the ground. The barracks and the props are built in painting px by camp_kit and scaled by PX (25 px = 1 m); the ground
