@@ -14,6 +14,33 @@ The camp moves to live 3D in Godot. The camp (then the soldiers, then the world 
 - **Fallback:** if a low-end phone cannot keep up, pre-render the same models (same meshes, same camera) to layers, as the old plan did.
 - **Before release:** check the image model's commercial-use terms and Google Play's AI-content disclosure.
 
+## Style kit (locked 2 Dec 2026, phase 1)
+
+Values from `apps/godot/scripts/dev/iso_test.gd`, `shaders/iso_toon.gdshader`, `shaders/camp_3d_outline.gdshader`, `shaders/iso_blob.gdshader` and `tools/blender/`. Change them only with a new measurement in this table.
+
+- **Camera:** orthographic, 30 degrees down, 45 degrees round, fixed. Default view 30 m high, zoom 7 m to 46 m, 60 m back. Pan and pinch only.
+- **Sun:** rotation (-52, -35, 0) degrees, colour #fff1d6, energy 1.0.
+- **Ambient:** colour #f4e4c6, energy 0.5. Background #e6d7bb.
+- **Light bands (toon):** lit above N.L 0.6 (full), half-lit above 0.2 (60 %), shadow below (shadow tint 0.82, 0.78, 0.76). Sunlit albedo pulled down 18 % before the light; sun strength 1.18.
+- **Walls:** the wall swatch is pulled to warm cream at pack time (mean #e0d4bc), not yellow, not white.
+- **Ink:** 2.4 px on screen at any zoom, colour #382417 (a dark warm brown), drawn as an inverted-hull back-face pass.
+- **Atlas:** one 2048 x 1024 WebP, 4 x 2 cells of 512 px, in the order roof, wall, wood, canvas (top row); stone, foliage, cloth (bottom row). Texel density: one swatch tile is 4.5 m (canvas 9.0 m).
+- **People:** 1.5 x the metre-true soldier. Blob shadow: 1.3 m disc, alpha 0.32; soldiers cast no shadow.
+- **Shadows:** directional, orthogonal, one cascade, 3072 map, soft filter high, range 70 m, bias 0.05, normal bias 0.6, blur 3.5. The eave tiles are a separate mesh (`*_tiles`) that casts no shadow. 2048 showed steps on the eave edge; 3072 is clean at the default and zoomed views.
+- **Repeated props:** pines, crates and sandbags are one `MultiMeshInstance3D` per mesh (one draw call per mesh per type).
+- **Budgets (web, software GL, stress camp of 10 barracks, 20 pines, 40 soldiers, zoomed out):**
+
+| Measure | Before (98c057a) | After (phase 1) | Target on a mid phone |
+|---|---|---|---|
+| Primitives in frame | 281 k | 142 k | under 200 k |
+| Draw calls in frame | 237 | 116 | under 250 |
+| Objects in frame | 247 | 126 | n/a |
+| Barracks triangles (look 1) | 7 436 | 3 936 | 4 000 per building |
+| Barracks file | 788 KB | 396 KB | n/a |
+| Texture memory | n/a | 11.2 MB atlas (with mips) + 1.4 MB earth | 16 MB for both |
+
+- **Frame rate:** not measured on a phone here (software GL in the browser gives 2 to 3 fps, so it does not count). Target: at least 30 fps on a mid phone with a full camp. Measure on the acceptance device with the dev corner (fps, primitives in k, draw calls, objects).
+
 ## Superseded: the 25 Nov 2026 plan (2D layers from Blender renders)
 
 Kept for history. The decision above replaces it.
