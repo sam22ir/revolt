@@ -53,6 +53,13 @@ func attach_world(view: BaseView) -> void:
 	_scene.attach_world(view)
 
 ## The base is the page on screen: the opening's pictures and card show only there.
+## The card re-reads its texts when the language changes (the Skip label is set here, the rest in _refresh).
+func refresh_language() -> void:
+	if _session == null:
+		return
+	_skip.text = Loc.t("guide.skip")
+	_refresh()
+
 func set_page_active(active: bool) -> void:
 	_page_active = active
 	_refresh()

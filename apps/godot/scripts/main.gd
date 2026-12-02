@@ -1118,6 +1118,7 @@ func _apply_language(lang: String) -> void:
 	_era_notice.close()
 	_era_jump.close()
 	_bottom.refresh_language()
+	_guide.refresh_language()
 	_bottom.set_screen(_screen)
 	_settings.set_language(lang)
 	_top.marches.refresh()
