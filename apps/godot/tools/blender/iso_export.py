@@ -38,8 +38,8 @@ GROUND_EARTH = ck.rgb("b89c7a")
 GROUND_PATH = ck.rgb("cdb792")
 GROUND_DARK = ck.rgb("9a8061")
 ROCK = ck.rgb("a97d59")
-COAT = ck.rgb("9a9572")  # lighter khaki so the figures read against the earth
-TROUSER = ck.rgb("7a6a58")
+COAT = ck.rgb("a39a74")  # khaki, a little lighter so the figures read against the earth
+TROUSER = ck.rgb("5c4d3f")  # darker trousers over the khaki coat
 BOOT = ck.rgb("4e4036")
 SKIN = ck.rgb("b08565")
 CAP = ck.rgb("7a6450")
@@ -94,7 +94,7 @@ KIND_OF = [
     (ck.LEAF, "foliage"), (ck.PINE, "foliage"),
     (ck.SACK, "cloth"), (COAT, "cloth"), (TROUSER, "cloth"), (CAP, "cloth"),
 ]
-TILE_M = 2.0  # one swatch tile is two metres across
+TILE_M = 4.5  # one swatch tile is about 4.5 metres across: the painted strokes read as soft paint, not as fine detail
 
 
 def kind_of(col):
@@ -261,19 +261,19 @@ def soldier_kit():
         fn()
         groups.setdefault(bone, []).extend(range(a, len(k.verts)))
 
-    part("body", lambda: k.lathe((0, 0, 0.85), [(0.15, 0, None), (0.17, 0.2, COAT), (0.18, 0.42, COAT), (0.19, 0.6, COAT)], COAT, sides=12))
+    part("body", lambda: k.lathe((0, 0, 0.85), [(0.16, 0, None), (0.2, 0.2, COAT), (0.22, 0.42, COAT), (0.23, 0.6, COAT)], COAT, sides=12))
     part("head", lambda: k.rod((0, 0, 1.43), (0, 0, 1.5), 0.05, 0.05, SKIN, sides=8))
     part("head", lambda: k.stone((0, 0, 1.6), (0.17, 0.19, 0.22), 0, SKIN, jitter=0.02, round_=0.4))
     part("head", lambda: k.lathe((0, 0, 1.66), [(0.13, 0, None), (0.14, 0.03, CAP), (0.135, 0.07, CAP), (0.09, 0.1, CAP)], CAP, sides=12))
     part("head", lambda: k.prism([(-0.1, 0.08), (0.1, 0.08), (0.12, 0.2), (-0.12, 0.2)], 1.7, 1.715, CAP))
     for side, name in ((1, "L"), (-1, "R")):
         x = 0.1 * side
-        part("thigh" + name, lambda x=x: k.rod((x, 0, 0.9), (x, 0, 0.46), 0.1, 0.085, TROUSER, sides=8))
-        part("shin" + name, lambda x=x: k.rod((x, 0, 0.46), (x, 0, 0.05), 0.085, 0.075, TROUSER, sides=8))
+        part("thigh" + name, lambda x=x: k.rod((x, 0, 0.9), (x, 0, 0.46), 0.12, 0.105, TROUSER, sides=8))
+        part("shin" + name, lambda x=x: k.rod((x, 0, 0.46), (x, 0, 0.05), 0.1, 0.09, TROUSER, sides=8))
         part("shin" + name, lambda x=x: k.stone((x, 0.035, 0.04), (0.13, 0.26, 0.09), 0, BOOT, jitter=0.0, round_=0.5))
         ax = 0.22 * side
-        part("arm" + name, lambda ax=ax: k.rod((ax, 0, 1.42), (ax * 1.05, 0, 0.98), 0.05, 0.045, COAT, sides=6))
-        part("arm" + name, lambda ax=ax: k.rod((ax * 1.05, 0, 0.98), (ax * 1.05, 0, 0.7), 0.045, 0.04, COAT, sides=6))
+        part("arm" + name, lambda ax=ax: k.rod((ax, 0, 1.42), (ax * 1.05, 0, 0.98), 0.065, 0.058, COAT, sides=6))
+        part("arm" + name, lambda ax=ax: k.rod((ax * 1.05, 0, 0.98), (ax * 1.05, 0, 0.7), 0.058, 0.05, COAT, sides=6))
         part("arm" + name, lambda ax=ax: k.stone((ax * 1.05, 0, 0.66), (0.07, 0.07, 0.08), 0, SKIN, jitter=0.0, round_=0.4))
     return k, groups
 

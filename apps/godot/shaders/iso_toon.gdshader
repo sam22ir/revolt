@@ -15,13 +15,18 @@ uniform sampler2D atlas : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec2 cell_size = vec2(0.25, 0.5);
 // How much each kit's vertex colour (the camp's paint, with the contact shade) tints the painted swatch.
 uniform float paint_tint = 0.45;
+// The swatch's contrast: 1.0 keeps the painted strokes as they are, lower mixes them toward the cell's average tone (sampled from a
+// coarse mip), so the walls and roofs read as soft paint at phone size rather than busy detail.
+uniform float paint_contrast = 0.6;
 uniform sampler2D earth : source_color, filter_linear_mipmap, repeat_enable;
 uniform float earth_tile_m = 8.0;
 // The colour the earth texture was painted against: the vertex colour divided by this tints the texture toward the cell patches.
 uniform vec3 tint_ref = vec3(0.48, 0.36, 0.22);
 uniform float tint_strength = 0.6;
 // Dims the painted earth so the ground sits behind the buildings, not in front of them.
-uniform float earth_gain = 0.72;
+uniform float earth_gain = 0.62;
+// Pulls the earth toward its own grey: the painted ground was too orange against the dusty roofs.
+uniform float earth_desat = 0.3;
 // The shadow band is cooler and only a little darker than the sunlit one, so the jump between bands is small.
 uniform vec3 shadow_tint : source_color = vec3(0.82, 0.78, 0.76);
 uniform float sun_strength = 1.18;
@@ -35,10 +40,15 @@ void vertex() {
 void fragment() {
 	vec3 base = COLOR.rgb;
 	if (use_earth) {
-		base = earth_gain * texture(earth, world_xz / earth_tile_m).rgb * mix(vec3(1.0), COLOR.rgb / tint_ref, tint_strength);
+		vec3 earth_rgb = texture(earth, world_xz / earth_tile_m).rgb;
+		earth_rgb = mix(vec3(dot(earth_rgb, vec3(0.299, 0.587, 0.114))), earth_rgb, 1.0 - earth_desat);
+		base = earth_gain * earth_rgb * mix(vec3(1.0), COLOR.rgb / tint_ref, tint_strength);
 	} else if (use_atlas) {
 		vec2 at = UV2 + fract(UV) * cell_size;
 		vec3 paint = textureGrad(atlas, at, dFdx(UV) * cell_size, dFdy(UV) * cell_size).rgb;
+		// The cell's average tone, from mip 7 (a 512 px cell is 4 texels there): the contrast is pulled toward it.
+		vec3 mean_tone = textureLod(atlas, UV2 + cell_size * 0.5, 7.0).rgb;
+		paint = mix(mean_tone, paint, paint_contrast);
 		base = paint * mix(vec3(1.0), COLOR.rgb * 1.3, paint_tint);
 	}
 	ALBEDO = base;
