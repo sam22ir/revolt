@@ -92,9 +92,9 @@ describe("guided opening intents", () => {
     const g = await newGuest(server);
     // A base with a watchtower and no soldiers: the raid is lost, the step is reached without the recruits.
     const base = createNewBaseState(server.now);
-    base.levels.watchtower = 1;
+    const withWatchtower = { ...base, levels: { ...base.levels, watchtower: 1 } };
     await server.env.DB.prepare("UPDATE bases SET state = ?, guide = ? WHERE account_id = ?")
-      .bind(JSON.stringify(base), JSON.stringify({ stage: "raid", loot: [...GUIDE_LOOT_IDS] }), g.res.account.id).run();
+      .bind(JSON.stringify(withWatchtower), JSON.stringify({ stage: "raid", loot: [...GUIDE_LOOT_IDS] }), g.res.account.id).run();
     const raid = await say(g.token, { type: "guide_next", step: "raid" });
     expect(raid.ok).toBe(true);
     expect(raid.raid.held).toBe(false);
