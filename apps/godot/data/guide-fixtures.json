@@ -1,0 +1,6245 @@
+{
+  "recruits": 10,
+  "cases": [
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "supplies",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "barracks",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "train",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 0,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 9,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 0
+      },
+      "infantry": 10,
+      "ok": false,
+      "reason": "requirement_unmet"
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 0,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 0,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 0,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 0,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "step": "wall",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "barracks": 1,
+        "watchtower": 1
+      },
+      "infantry": 10,
+      "ok": true,
+      "reason": ""
+    }
+  ]
+}

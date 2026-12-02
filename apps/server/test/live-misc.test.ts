@@ -8,7 +8,7 @@ import { LIVE_RETENTION_MS, pruneLive } from "../src/db/live-prune.ts";
 import { productionDeps } from "../src/production-deps.ts";
 import { scheduled } from "../src/scheduled.ts";
 import { consoleAnalytics, noAnalytics } from "../src/telemetry.ts";
-import { DAY, newGuest, startServer, T0, type Server } from "./harness.ts";
+import { DAY, startServer, T0, type Server, developedGuest } from "./harness.ts";
 import { eventWindow } from "@revolt/rules";
 import { fighter, inWindow, post, redeem, seedAward, sql } from "./live-helpers.ts";
 
@@ -72,7 +72,7 @@ describe("billing wiring", () => {
 
 describe("cleanup and housekeeping", () => {
   test("deleting a stale guest deletes its live rows too", async () => {
-    const g = await newGuest(server);
+    const g = await developedGuest(server);
     const id = g.res.account.id as string;
     await seedAward(server, id, "supply_route:1", 5);
     await redeem(server, g.token, "speedup_pack_small", "txn-clean-1");

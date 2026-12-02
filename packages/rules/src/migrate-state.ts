@@ -1,6 +1,6 @@
 import { START_STORY } from "./base-state.ts";
 import { EMPTY_HERO_ROSTER } from "./hero-roster.ts";
-import { START_LEVELS } from "./data/start.ts";
+import { DEVELOPED_LEVELS } from "./data/start.ts";
 import { LEGACY_TROOP_IDS } from "./troop-id.ts";
 import { migrateTroops, ZERO_TROOPS } from "./troops.ts";
 
@@ -52,13 +52,13 @@ export const migrateBaseState = (v: unknown): unknown => {
     ...v,
     levels: {
       ...v.levels,
-      barracks: v.levels.barracks ?? START_LEVELS.barracks,
-      hero_hall: v.levels.hero_hall ?? START_LEVELS.hero_hall,
-      watchtower: v.levels.watchtower ?? START_LEVELS.watchtower,
-      infirmary: v.levels.infirmary ?? START_LEVELS.infirmary,
-      academy: v.levels.academy ?? START_LEVELS.academy,
-      well: v.levels.well ?? START_LEVELS.well,
-      oil_depot: v.levels.oil_depot ?? START_LEVELS.oil_depot,
+      barracks: v.levels.barracks ?? DEVELOPED_LEVELS.barracks,
+      hero_hall: v.levels.hero_hall ?? DEVELOPED_LEVELS.hero_hall,
+      watchtower: v.levels.watchtower ?? DEVELOPED_LEVELS.watchtower,
+      infirmary: v.levels.infirmary ?? DEVELOPED_LEVELS.infirmary,
+      academy: v.levels.academy ?? DEVELOPED_LEVELS.academy,
+      well: v.levels.well ?? DEVELOPED_LEVELS.well,
+      oil_depot: v.levels.oil_depot ?? DEVELOPED_LEVELS.oil_depot,
     },
     heroes: v.heroes ?? EMPTY_HERO_ROSTER,
     story: v.story ?? START_STORY,

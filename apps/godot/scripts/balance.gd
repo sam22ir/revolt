@@ -31,8 +31,8 @@ static func data() -> Dictionary:
 static func level_row(rows: Array, level: int) -> Variant:
 	return rows[clampi(level, 1, rows.size()) - 1]
 
-## Resource id -> production per hour at the given building levels (building id -> level);
-## `multiplier` is the server-wide liberation bonus (see production_multiplier).
+## Resource id -> production per hour at the given building levels (building id -> level); a building at level 0 (not built) makes
+## nothing. `multiplier` is the server-wide liberation bonus (see production_multiplier).
 static func production_per_hour(levels: Dictionary, multiplier: float = 1.0) -> Dictionary:
 	var out := {}
 	for id: String in data()["resourceIds"]:
@@ -41,7 +41,7 @@ static func production_per_hour(levels: Dictionary, multiplier: float = 1.0) -> 
 	for building_id: String in data()["buildingIds"]:
 		var def: Dictionary = buildings[building_id]
 		var produces: Variant = def["produces"]
-		if produces != null:
+		if produces != null and int(levels.get(building_id, 1)) >= 1:
 			out[produces] += float(level_row(def["levels"], int(levels.get(building_id, 1)))["ratePerHour"]) * multiplier
 	# The messengers' support lesson (`productionFor`).
 	out["support"] *= 1.0 + lesson_bonus("support_rate")

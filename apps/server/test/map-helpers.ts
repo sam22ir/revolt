@@ -1,5 +1,5 @@
 import { tileDistance, type MapNpcView, type MapSnapshot } from "@revolt/rules";
-import { body, newGuest, type Device, type Json, type Server } from "./harness.ts";
+import { body, developedGuest, newGuest, type Device, type Json, type Server } from "./harness.ts";
 
 export const getMap = async (server: Server, token: string): Promise<MapSnapshot> => body(await server.request("GET", "/v1/map", { token }));
 
@@ -33,7 +33,7 @@ export const nearestNpc = (snap: MapSnapshot, level = 1): MapNpcView => {
 
 /** A guest with a placed base and the nearest level-1 target. */
 export const player = async (server: Server): Promise<Device & { res: Json; npc: MapNpcView; snap: MapSnapshot }> => {
-  const d = await newGuest(server);
+  const d = await developedGuest(server);
   const snap = await getMap(server, d.token);
   return { ...d, snap, npc: nearestNpc(snap) };
 };

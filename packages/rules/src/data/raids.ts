@@ -21,7 +21,7 @@ export const RAID_LOSS_SHIELD_MS = 3 * 3_600_000;
 export const RAID_MIN_HQ = 2;
 
 /** Resource worth of the Legion force, by HQ level: grows with the base. A defender who keeps an equal army at home fights an even battle. */
-export const raidBudget = (hqLevel: number): number => 300 + 350 * (Math.max(1, hqLevel) - 1);
+export const raidBudget = (hqLevel: number): number => (hqLevel < 1 ? 0 : 300 + 350 * (hqLevel - 1));
 
 /** Shares of the budget spent on [infantry, sniper, tank], one mix per raid. */
 export const RAID_MIXES: readonly (readonly [number, number, number])[] = [

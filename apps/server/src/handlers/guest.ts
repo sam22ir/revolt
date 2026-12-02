@@ -1,4 +1,4 @@
-import { createBaseState, DEFAULT_BACKGROUND, importM1Save, isBackgroundId, isBaseState, isPreviewServer, migrateBaseState, type BackgroundId } from "@revolt/rules";
+import { createNewBaseState, DEFAULT_BACKGROUND, FINISHED_GUIDE, importM1Save, isBackgroundId, isBaseState, isPreviewServer, migrateBaseState, START_GUIDE, type BackgroundId } from "@revolt/rules";
 import { hashToken, newToken } from "../auth/tokens.ts";
 import { ipBucket } from "../client-ip.ts";
 import { insertAccount, withNewHandle } from "../db/accounts.ts";
@@ -31,16 +31,16 @@ export const createGuest = async (ctx: Ctx): Promise<Response> => {
 export const newGuest = async (ctx: Ctx, background: BackgroundId, server: string, body: Record<string, unknown>): Promise<Response> => {
   // Saves from M1 predate the barracks and troops; migrate before the shape check.
   const imported = background === DEFAULT_BACKGROUND && !isPreviewServer(server) && "importSave" in body && isBaseState(migrateBaseState(body.importSave));
-  const state = imported ? importM1Save(body.importSave, ctx.now) : createBaseState(ctx.now);
+  const state = imported ? importM1Save(body.importSave, ctx.now) : createNewBaseState(ctx.now);
   const id = crypto.randomUUID();
   const token = newToken();
   const db = ctx.env.DB;
   const session = await insertSession(db, token, id, ctx.now);
   const handle = await withNewHandle(async (h) => {
-    await db.batch([insertAccount(db, { id, handle: h, now: ctx.now, server, importedM1: imported }), insertBase(db, id, state, ctx.now), session, recordServerOpened(db, server, ctx.now)]);
+    await db.batch([insertAccount(db, { id, handle: h, now: ctx.now, server, importedM1: imported }), insertBase(db, id, state, ctx.now, imported ? FINISHED_GUIDE : START_GUIDE), session, recordServerOpened(db, server, ctx.now)]);
     return h;
   });
   ctx.deps.analytics.track("guest_created", { background });
   const account = accountView({ id, googleSub: null, googleEmail: null, server, handle, nameChangedAt: null });
-  return json({ token, account, state, now: ctx.now, imported }, 201);
+  return json({ token, account, state, guide: imported ? FINISHED_GUIDE : START_GUIDE, now: ctx.now, imported }, 201);
 };

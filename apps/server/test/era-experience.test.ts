@@ -2,7 +2,7 @@ import { ERA_FINAL_PUSH_MS, ERA_SHIELD_MS, ERA_TRANSITION_MS } from "@revolt/rul
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { sendEraPushes } from "../src/push/era-push.ts";
 import type { PushMessage, PushSender } from "../src/push/sender.ts";
-import { body, newGuest, startServer, T0, type Server } from "./harness.ts";
+import { body, startServer, T0, type Server, developedGuest } from "./harness.ts";
 import { get, post } from "./live-helpers.ts";
 
 const ADMIN = "admin-token-0123456789";
@@ -17,7 +17,7 @@ const dailyIds = async (token: string): Promise<string[]> => ((await get(server,
 
 test("the state reports the final push and the post-jump shield", async () => {
   server.now = T0;
-  const g = await newGuest(server);
+  const g = await developedGuest(server);
   server.now = T0 + ERA_TRANSITION_MS - ERA_FINAL_PUSH_MS;
   expect(await era(g.token)).toMatchObject({ finalPushActive: true, shieldActive: false });
   server.now = T0 + ERA_TRANSITION_MS;
@@ -28,7 +28,7 @@ test("the state reports the final push and the post-jump shield", async () => {
 
 test("the final-push missions appear only in the last day before the jump", async () => {
   server.now = T0;
-  const g = await newGuest(server);
+  const g = await developedGuest(server);
   expect(await dailyIds(g.token)).toEqual(["daily_build", "daily_train", "daily_fight", "daily_help"]);
   server.now = T0 + ERA_TRANSITION_MS - 3_600_000;
   expect(await dailyIds(g.token)).toEqual(["daily_build", "daily_train", "daily_fight", "daily_help", "push_build", "push_train", "push_fight"]);
@@ -48,7 +48,7 @@ test("the era preview needs the admin token, and does not exist without one", as
 
 test("the era preview opens a private server that jumps soon, and never touches a real server or places players on it", async () => {
   server.now = T0;
-  const real = await newGuest(server);
+  const real = await developedGuest(server);
   const res = await preview(ADMIN, { jumpInMs: 60_000 });
   expect(res.status).toBe(201);
   const made = await body(res);
@@ -59,7 +59,7 @@ test("the era preview opens a private server that jumps soon, and never touches 
   expect(await era(made.token as string)).toMatchObject({ era: "modern", shieldActive: true });
   // The real server and the next ordinary guest are unaffected.
   expect(await era(real.token)).toMatchObject({ era: "liberation", openedAt: T0 });
-  const next = await newGuest(server);
+  const next = await developedGuest(server);
   expect(await era(next.token)).toMatchObject({ openedAt: T0 });
   // Running it again moves the same server's date back and gives a fresh account.
   const again = await body(await preview(ADMIN, { jumpInMs: 5 * 60_000 }));
@@ -83,8 +83,8 @@ class FakeSender implements PushSender {
 
 test("each era announcement is pushed once, in each device's language, and dead tokens are dropped", async () => {
   server.now = T0;
-  const a = await newGuest(server);
-  const b = await newGuest(server);
+  const a = await developedGuest(server);
+  const b = await developedGuest(server);
   await post(server, a.token, "/v1/push/register", { token: "tok-en", locale: "en" });
   await post(server, b.token, "/v1/push/register", { token: "tok-ar", locale: "ar" });
   const sender = new FakeSender();
@@ -106,7 +106,7 @@ test("each era announcement is pushed once, in each device's language, and dead 
 
 test("a server found long after its jump gets no stale announcement, and no sender means no pushes", async () => {
   server.now = T0;
-  const a = await newGuest(server);
+  const a = await developedGuest(server);
   await post(server, a.token, "/v1/push/register", { token: "tok", locale: "en" });
   const sender = new FakeSender();
   expect(await sendEraPushes(server.env.DB, T0 + ERA_TRANSITION_MS + 2 * 86_400_000, sender)).toBe(0);
@@ -115,6 +115,6 @@ test("a server found long after its jump gets no stale announcement, and no send
 
 test("registering a push token needs a session and a token", async () => {
   expect((await server.request("POST", "/v1/push/register", { body: { token: "x" } })).status).toBe(401);
-  const g = await newGuest(server);
+  const g = await developedGuest(server);
   expect((await server.request("POST", "/v1/push/register", { token: g.token, body: {} })).status).toBe(400);
 });

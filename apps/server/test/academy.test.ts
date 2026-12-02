@@ -14,7 +14,7 @@ afterEach(() => server.dispose());
 const study = async (token: string, lesson: unknown) => (await intent(server, token, { type: "study", lesson })).json() as Promise<Record<string, any>>;
 
 describe("the academy", () => {
-  test("a new base has it at level 1; a taught lesson is studied, paid now, learned at the end", async () => {
+  test("a built base has it at level 1; a taught lesson is studied, paid now, learned at the end", async () => {
     const f = await fighter(server);
     expect((await getState(server, f.token)).levels.academy).toBe(1);
     expect(await study(f.token, "hidden_paths")).toMatchObject({ ok: false, reason: "not_taught" });

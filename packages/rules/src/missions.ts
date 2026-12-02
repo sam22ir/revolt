@@ -82,6 +82,8 @@ export const checkDailyClaim = (missions: readonly DailyMissionStatus[], id: unk
 /** What a quest check may look at besides the base. */
 export interface QuestContext {
   readonly inAlliance: boolean;
+  /** False while the account is still in the guided opening: the quest chain starts once the guide is done. Absent means done. */
+  readonly guideDone?: boolean;
 }
 
 /** Troops the player has: at home, plus out on marches (wounded and in training do not count). */
@@ -143,6 +145,7 @@ export const questChain = (era: EraId = FIRST_ERA): readonly QuestId[] => QUEST_
 
 /** The first quest not yet claimed, with its progress, or null once the whole chain is claimed. */
 export const currentQuest = (s: BaseState, ctx: QuestContext, claimed: ReadonlySet<QuestId>, era: EraId = FIRST_ERA): QuestStatus | null => {
+  if (ctx.guideDone === false) return null;
   const id = questChain(era).find((q) => !claimed.has(q));
   if (id === undefined) return null;
   const goal = QUESTS[id].goal;

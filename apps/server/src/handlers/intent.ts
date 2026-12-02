@@ -11,7 +11,10 @@ import {
   isHelpKind,
   type HelpKind,
   levelUpHero,
+  GUIDE_NEXT_STEPS,
+  isGuideLootId,
   missionTick,
+  type GuideIntent,
   type MissionTick,
   parseHeroLoadout,
   parseTroops,
@@ -36,6 +39,7 @@ import { loadWorld } from "../db/liberations.ts";
 import { serverOpenedAt } from "../db/servers.ts";
 import { writeTicks } from "../db/missions.ts";
 import { speedUpIntent } from "./speedup.ts";
+import { guideIntent } from "./guide.ts";
 import { syncSnapshot } from "./live-support.ts";
 import { HttpError, json, readJson } from "../http.ts";
 import { authenticate, type Ctx } from "./context.ts";
@@ -56,7 +60,8 @@ export type Intent =
   | { readonly type: "recruit" }
   | { readonly type: "hero_level"; readonly hero: HeroId }
   | { readonly type: "story_claim" }
-  | { readonly type: "speedup"; readonly job: HelpKind; readonly tokens: number };
+  | { readonly type: "speedup"; readonly job: HelpKind; readonly tokens: number }
+  | GuideIntent;
 
 const MAX_TARGET_ID = 64;
 
@@ -71,6 +76,9 @@ export const parseIntent = (body: Record<string, unknown>): Intent => {
     return { type, troop: body.troop as TroopId, count: body.count };
   }
   if (type === "story_claim") return { type };
+  if (type === "guide_loot" && isGuideLootId(body.item)) return { type, item: body.item };
+  if (type === "guide_next" && (GUIDE_NEXT_STEPS as readonly unknown[]).includes(body.step)) return { type, step: body.step as (typeof GUIDE_NEXT_STEPS)[number] };
+  if (type === "guide_skip") return { type };
   if (type === "speedup" && isHelpKind(body.job) && typeof body.tokens === "number") return { type, job: body.job, tokens: body.tokens };
   if (type === "march" && typeof body.target === "string" && body.target.length > 0 && body.target.length <= MAX_TARGET_ID) {
     const troops = parseTroops(body.troops);
@@ -205,6 +213,10 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
     }
     case "speedup":
       return speedUpIntent(ctx, account, intent.job, intent.tokens);
+    case "guide_loot":
+    case "guide_next":
+    case "guide_skip":
+      return guideIntent(ctx, account, intent);
     case "march": {
       const { viewer } = await viewerFor(ctx, account);
       const r = await ctx.deps.map(ctx.env, account.server).sendMarch(viewer, intent.target, intent.troops, intent.heroes, ctx.now);

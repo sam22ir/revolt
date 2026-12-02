@@ -3,7 +3,7 @@
   blender -b -P tools/blender/camp_render.py -- preview <out.png> <x,y,w,h> [scale] [id:look,...]   a look at part of the camp
   blender -b -P tools/blender/camp_render.py -- ground                                             art/camp/ground/<col>_<row>.webp
   blender -b -P tools/blender/camp_render.py -- looks [id:look ...]                                art/camp/buildings/, cards/, data/camp-art.json
-  ... -- figures [kind ...] | stills [name ...] | pieces [name ...] | nature [atlas ...]   art/camp/life/, art/camp/still/, art/map/, art/terrain/
+  ... -- figures [kind ...] | stills [name ...] | pieces [name ...] | nature [atlas ...] | guide [name ...]   art/camp/life/, art/camp/still/, art/map/, art/terrain/
 
 The camera is fixed: 30 degrees up, 45 round, 1 unit = 1 painting px, and the world's origin shows at the painting's centre.
 """
@@ -557,10 +557,35 @@ def make_fence(args):
         print("FENCE", name, flush=True)
 
 
+def make_guide(args):
+    """The guided opening's picture from Blender: the small house the opening starts with (art/guide/hq_house.webp), its
+    centre (the ground origin, in the picture's px) and size in data/guide-art.json. Pieces are at OUT px per painting px."""
+    import guide_pieces as gp
+    s, mat = setup(), material()
+    out = os.path.join(os.getcwd(), "art", "guide")
+    path = os.path.join(os.getcwd(), "data", "guide-art.json")
+    data = json.load(open(path)) if os.path.exists(path) else {}
+    data["px_per_painting_px"] = OUT
+    for name in args or list(gp.PIECES):
+        kit = ck.Kit(sum(map(ord, name)), ck.BODY)
+        gp.PIECES[name](kit)
+        kit.frame = None
+        rect = bounds(kit, 10)
+        img = sprite(s, mat, kit, rect, FINE, SHRINK, 0.5)
+        full = np.argwhere(img[..., 3] > 0.01)
+        (y0, x0), (y1, x1) = full.min(0), full.max(0) + 1
+        centre = [(ck.CENTRE[0] - rect[0]) * OUT - int(x0), (ck.CENTRE[1] - rect[1]) * OUT - int(y0)]
+        webp(os.path.join(out, name + ".webp"), img[y0:y1, x0:x1], 92)
+        data[name] = {"centre": centre, "size": [int(x1 - x0), int(y1 - y0)]}
+        print("GUIDE", name, flush=True)
+    json.dump(data, open(path, "w"), indent=1, sort_keys=True)
+
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
     t = time.time()
-    {"preview": preview, "ground": make_ground, "looks": make_looks, "figures": make_figures, "stills": make_stills, "pieces": make_pieces, "nature": make_nature, "ground_art": make_ground_art, "fence": make_fence}[args[0]](args[1:])
+    {"preview": preview, "ground": make_ground, "looks": make_looks, "figures": make_figures, "stills": make_stills, "pieces": make_pieces, "nature": make_nature, "ground_art": make_ground_art, "fence": make_fence, "guide": make_guide}[args[0]](args[1:])
     print("DONE %.0fs" % (time.time() - t))
 
 

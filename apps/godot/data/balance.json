@@ -20,13 +20,13 @@
         {
           "cost": {
             "food": 0,
-            "materiel": 0,
-            "funds": 0,
+            "materiel": 50,
+            "funds": 50,
             "support": 0,
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 0,
+          "durationSec": 5,
           "ratePerHour": 20
         },
         {
@@ -145,13 +145,13 @@
         {
           "cost": {
             "food": 0,
-            "materiel": 0,
-            "funds": 0,
+            "materiel": 40,
+            "funds": 30,
             "support": 0,
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 0,
+          "durationSec": 10,
           "ratePerHour": 120
         },
         {
@@ -269,14 +269,14 @@
       "levels": [
         {
           "cost": {
-            "food": 0,
+            "food": 30,
             "materiel": 0,
-            "funds": 0,
+            "funds": 40,
             "support": 0,
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 0,
+          "durationSec": 10,
           "ratePerHour": 100
         },
         {
@@ -394,14 +394,14 @@
       "levels": [
         {
           "cost": {
-            "food": 0,
-            "materiel": 0,
+            "food": 40,
+            "materiel": 40,
             "funds": 0,
             "support": 0,
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 0,
+          "durationSec": 15,
           "ratePerHour": 110
         },
         {
@@ -519,14 +519,14 @@
       "levels": [
         {
           "cost": {
-            "food": 0,
-            "materiel": 0,
-            "funds": 0,
+            "food": 60,
+            "materiel": 60,
+            "funds": 40,
             "support": 0,
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 0,
+          "durationSec": 15,
           "ratePerHour": 0
         },
         {
@@ -644,14 +644,14 @@
       "levels": [
         {
           "cost": {
-            "food": 0,
-            "materiel": 0,
-            "funds": 0,
+            "food": 60,
+            "materiel": 40,
+            "funds": 60,
             "support": 0,
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 0,
+          "durationSec": 20,
           "ratePerHour": 0
         },
         {
@@ -769,14 +769,14 @@
       "levels": [
         {
           "cost": {
-            "food": 0,
-            "materiel": 0,
-            "funds": 0,
+            "food": 40,
+            "materiel": 80,
+            "funds": 40,
             "support": 0,
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 0,
+          "durationSec": 15,
           "ratePerHour": 0
         },
         {
@@ -894,14 +894,14 @@
       "levels": [
         {
           "cost": {
-            "food": 0,
-            "materiel": 0,
-            "funds": 0,
+            "food": 60,
+            "materiel": 30,
+            "funds": 50,
             "support": 0,
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 0,
+          "durationSec": 20,
           "ratePerHour": 0
         },
         {
@@ -1019,14 +1019,14 @@
       "levels": [
         {
           "cost": {
-            "food": 0,
-            "materiel": 0,
-            "funds": 0,
+            "food": 60,
+            "materiel": 60,
+            "funds": 80,
             "support": 0,
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 0,
+          "durationSec": 30,
           "ratePerHour": 0
         },
         {
@@ -1145,13 +1145,13 @@
         {
           "cost": {
             "food": 0,
-            "materiel": 0,
-            "funds": 0,
+            "materiel": 30,
+            "funds": 40,
             "support": 0,
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 0,
+          "durationSec": 10,
           "ratePerHour": 80
         },
         {
@@ -1269,14 +1269,14 @@
       "levels": [
         {
           "cost": {
-            "food": 0,
-            "materiel": 0,
-            "funds": 0,
+            "food": 50,
+            "materiel": 50,
+            "funds": 50,
             "support": 0,
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 0,
+          "durationSec": 20,
           "ratePerHour": 60
         },
         {
@@ -1496,6 +1496,35 @@
     },
     "troops": {
       "infantry": 10,
+      "sniper": 0,
+      "tank": 0,
+      "truck": 0
+    }
+  },
+  "newBase": {
+    "levels": {
+      "hq": 0,
+      "farm": 0,
+      "armory": 0,
+      "treasury": 0,
+      "barracks": 0,
+      "hero_hall": 0,
+      "watchtower": 0,
+      "infirmary": 0,
+      "academy": 0,
+      "well": 0,
+      "oil_depot": 0
+    },
+    "resources": {
+      "food": 0,
+      "materiel": 0,
+      "funds": 0,
+      "support": 0,
+      "water": 0,
+      "fuel": 0
+    },
+    "troops": {
+      "infantry": 0,
       "sniper": 0,
       "tank": 0,
       "truck": 0

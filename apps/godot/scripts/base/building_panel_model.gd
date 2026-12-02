@@ -59,7 +59,10 @@ static func build(id: String, levels: Dictionary, resources: Dictionary, queue: 
 	model["key"] = _key(model)
 	return model
 
+## Output per hour at `level`: none at level 0 (not built), as productionPerHour in the rules.
 static func rate_at(id: String, level: int) -> float:
+	if level < 1:
+		return 0.0
 	return float(Balance.level_row(Balance.data()["buildings"][id]["levels"], level)["ratePerHour"])
 
 static func _key(m: Dictionary) -> String:

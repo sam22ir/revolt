@@ -40,7 +40,8 @@ const questInputs = async (ctx: Ctx, account: Account): Promise<{ state: BaseSta
   const stored = await loadBase(ctx.env.DB, account.id);
   if (stored === null) throw new HttpError("not_found");
   const state = advance(stored.state, ctx.now, await loadWorld(ctx.env.DB, account.server));
-  const qctx = { inAlliance: (await findMembership(ctx.env.DB, account.id)) !== null };
+  // The beginner quest chain starts once the guided opening is done.
+  const qctx = { inAlliance: (await findMembership(ctx.env.DB, account.id)) !== null, guideDone: stored.guide.stage === "done" };
   const era = eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now).era;
   return { state, qctx, era };
 };
