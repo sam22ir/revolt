@@ -2164,6 +2164,87 @@ msgstr "Your camp is small, but it can grow. Build and upgrade from the camp, tr
 msgid "intro.ok"
 msgstr "Let us begin"
 
+msgid "guide.skip"
+msgstr "Skip"
+
+msgid "guide.progress"
+msgstr "Step {step} of {total}"
+
+msgid "guide.loot.crates"
+msgstr "Crates"
+
+msgid "guide.loot.sacks"
+msgstr "Sacks"
+
+msgid "guide.loot.strongbox"
+msgstr "Strongbox"
+
+msgid "guide.step.loot.title"
+msgstr "Gather what is around you"
+
+msgid "guide.step.loot.reason"
+msgstr "Tap each pile around the camp. Every pile gives the camp what it needs to start."
+
+msgid "guide.step.hq.title"
+msgstr "Make the house your command post"
+
+msgid "guide.step.hq.reason"
+msgstr "Tap the house to build the command post. Everything else is built from there."
+
+msgid "guide.step.supplies.title"
+msgstr "Feed the camp and arm it"
+
+msgid "guide.step.supplies.reason"
+msgstr "Build a farm for food and an armory for weapons. Tap an empty plot to build."
+
+msgid "guide.step.barracks.title"
+msgstr "Raise the barracks"
+
+msgid "guide.step.barracks.reason"
+msgstr "Soldiers train here. Tap the empty plot by the yard and build the barracks."
+
+msgid "guide.step.train.title"
+msgstr "Raise soldiers"
+
+msgid "guide.step.train.reason"
+msgstr "Train 10 infantry at the barracks to defend the wall."
+
+msgid "guide.step.wall.title"
+msgstr "Build the sandbag wall"
+
+msgid "guide.step.wall.reason"
+msgstr "Build the lookout post. Once the supplies are safe, the wall keeps the raiders out."
+
+msgid "guide.step.raid.title"
+msgstr "Defend the wall"
+
+msgid "guide.step.raid.reason"
+msgstr "The Ash Legion, a militia of The Iron Crown, is coming to the wall. Hold it with your infantry."
+
+msgid "guide.action.defend"
+msgstr "Fight the raid"
+
+msgid "guide.raid.title"
+msgstr "Ash Legion raid"
+
+msgid "guide.raid.from"
+msgstr "Militia of The Iron Crown"
+
+msgid "guide.raid.won"
+msgstr "Enemies defeated, we are safe now."
+
+msgid "guide.raid.settler"
+msgstr "Thank you, commander. The camp is safe now."
+
+msgid "guide.raid.raiding"
+msgstr "The Ash Legion is raiding the camp!"
+
+msgid "guide.raid.lost"
+msgstr "They broke through, but the camp still stands. We’ll be ready next time."
+
+msgid "guide.raid.lostSettler"
+msgstr "The losses hurt, but the camp will recover. Train more infantry to hold the wall next time."
+
 msgid "era.countdown"
 msgstr "Liberation in {time}"
 
@@ -2993,6 +3074,9 @@ msgid "quest.first_troops"
 msgstr "Have {count} troops ready"
 
 msgid "quest.first_barracks"
+msgstr "Upgrade {building} to level {count}"
+
+msgid "quest.first_hall"
 msgstr "Upgrade {building} to level {count}"
 
 msgid "quest.first_hero"

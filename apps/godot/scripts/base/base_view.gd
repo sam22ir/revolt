@@ -143,7 +143,9 @@ func _refresh_labels() -> void:
 	var lang := Fmt.lang()
 	for id: String in _labels:
 		var label: Label = _labels[id]
-		label.text = "%s · %s" % [Fmt.amount(lang, int(_levels.get(id, 0))), Loc.t("building.%s.name" % id, {}, background)]
+		# A building at level 0 is an empty plot: its name alone, without a level.
+		var title := Loc.t("building.%s.name" % id, {}, background)
+		label.text = "%s · %s" % [Fmt.amount(lang, int(_levels.get(id, 0))), title] if CampLayout.built(_levels, id) else title
 		label.reset_size()
 		label.scale = Vector2.ONE * _label_scale()
 		var at := CampLayout.label_at(id, look(id))
@@ -190,7 +192,8 @@ func _place_talk() -> void:
 	var top: Vector2 = who["at"] - Vector2(0.0, TALK_ABOVE + _talk.size.y * _label_scale())
 	_talk.position = Vector2(clampf(top.x - width * 0.5, LABEL_MARGIN, CampLayout.world().x - width - LABEL_MARGIN), maxf(top.y, LABEL_MARGIN))
 
-## The id of the building at `world` (this node's coordinates), or "" for empty ground. A name plate counts as its building.
+## The id of the building at `world` (this node's coordinates), or "" for empty ground. A name plate counts as its building, and a
+## building at level 0 is tapped on its plot.
 func hit_building(world: Vector2) -> String:
 	for id: String in _labels:
 		var label: Label = _labels[id]
@@ -199,7 +202,7 @@ func hit_building(world: Vector2) -> String:
 	var looks := {}
 	for id in CampLayout.buildings():
 		looks[id] = look(id)
-	return CampLayout.building_at(world, looks)
+	return CampLayout.building_at(world, looks, _levels)
 
 ## A point on the building's walls (for tests and tooling).
 func building_point(id: String) -> Vector2:
@@ -305,7 +308,7 @@ func _draw_overlay() -> void:
 		if is_shaded(id):
 			_draw_progress(CampLayout.label_at(id, look(id)))
 		if selected == id:
-			var closed := CampArt.outline(id, look(id))
+			var closed := CampArt.outline(id, look(id)) if CampLayout.built(_levels, id) else CampLayout.unbuilt_outline(id)
 			closed.append(closed[0])
 			_overlay.draw_polyline(closed, OUTLINE, 3.0 / _zoom_by, true)
 

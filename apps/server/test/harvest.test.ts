@@ -21,7 +21,7 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, test } from "vitest";
 import { MapService, PENDING_TIMEOUT_MS } from "../src/map/map-service.ts";
 import type { MapSql } from "../src/map/map-sql.ts";
-import { body, MIN, newGuest, T0, type Json, type Server } from "./harness.ts";
+import { body, MIN, T0, type Json, type Server, developedGuest } from "./harness.ts";
 import { editBase, getMap, getState, intent, march, nearestNpc } from "./map-helpers.ts";
 import { LONG, rows } from "./rows.ts";
 import { sqliteDb } from "./sqlite-db.ts";
@@ -53,7 +53,7 @@ const plan = (from: MapPoint, site: MapSiteView, n: number, now = T0) => {
 test("harvest: the troops go out, the site is timed, and a second march is refused until the first is home", async () => {
   await rows({}, {
     "a harvest sends the troops to the site and deducts them, timed for arrival, leave and home": async (s, ex) => {
-      const p = await newGuest(s);
+      const p = await developedGuest(s);
       const snap = await getMap(s, p.token);
       const [site] = sitesNear(snap);
       const r = await harvest(s, p.token, site!.id, 5);
@@ -74,8 +74,8 @@ test("harvest: the troops go out, the site is timed, and a second march is refus
       ex(after.marches[0]).toMatchObject({ siteId: site!.id, leaveSiteAt: t.leaveSiteAt, arriveAt: t.arriveAt });
     },
     "a site holds one march: the second is refused, and free again once the first is home": async (s, ex) => {
-      const a = await newGuest(s);
-      const b = await newGuest(s);
+      const a = await developedGuest(s);
+      const b = await developedGuest(s);
       const snap = await getMap(s, a.token);
       const [site] = sitesNear(snap);
       const first = await harvest(s, a.token, site!.id, 5);
@@ -87,12 +87,12 @@ test("harvest: the troops go out, the site is timed, and a second march is refus
       ex(await harvest(s, b.token, site!.id, 5)).toMatchObject({ ok: true });
     },
     "a harvest of a site that does not exist is refused": async (s, ex) => {
-      const p = await newGuest(s);
+      const p = await developedGuest(s);
       await getMap(s, p.token);
       ex(await harvest(s, p.token, "farmland:999", 2)).toMatchObject({ ok: false, reason: "no_such_site" });
     },
     "a player with two marches out cannot send a harvest": async (s, ex) => {
-      const p = await newGuest(s);
+      const p = await developedGuest(s);
       const snap = await getMap(s, p.token);
       const [a, b, c] = sitesNear(snap);
       ex((await harvest(s, p.token, a!.id, 2)).ok).toBe(true);
@@ -105,8 +105,8 @@ test("harvest: the troops go out, the site is timed, and a second march is refus
 test("harvest: the load comes home and is capped by the carry and by storage", async () => {
   await rows({}, {
     "one infantry carries 20: the base gets exactly that, over a control base that sent nothing": async (s, ex) => {
-      const p = await newGuest(s);
-      const control = await newGuest(s);
+      const p = await developedGuest(s);
+      const control = await developedGuest(s);
       const snap = await getMap(s, p.token);
       await getMap(s, control.token);
       const [site] = sitesNear(snap);
@@ -128,8 +128,8 @@ test("harvest: the load comes home and is capped by the carry and by storage", a
       ex(reports).toEqual({ n: 0 });
     },
     "a recall pays the load gathered so far into the base, brings the troops home at the recalled time, and frees the site": async (s, ex) => {
-      const p = await newGuest(s);
-      const control = await newGuest(s);
+      const p = await developedGuest(s);
+      const control = await developedGuest(s);
       const snap = await getMap(s, p.token);
       await getMap(s, control.token);
       const [site] = sitesNear(snap);
@@ -150,7 +150,7 @@ test("harvest: the load comes home and is capped by the carry and by storage", a
       ex(await harvest(s, p.token, site!.id, 5)).toMatchObject({ ok: true });
     },
     "a load never takes storage past its cap": async (s, ex) => {
-      const p = await newGuest(s);
+      const p = await developedGuest(s);
       const snap = await getMap(s, p.token);
       const [site] = sitesNear(snap);
       const res = SITE_RESOURCE[site!.kind];
@@ -172,7 +172,7 @@ test("harvest: the load comes home and is capped by the carry and by storage", a
 test("harvest: recall before arrival is refused, at the site it shortens the return, after the leave it is refused", async () => {
   await rows({}, {
     "a recall before the march has arrived is refused": async (s, ex) => {
-      const p = await newGuest(s);
+      const p = await developedGuest(s);
       const snap = await getMap(s, p.token);
       const [site] = sitesNear(snap);
       const r = await harvest(s, p.token, site!.id, 5);
@@ -181,7 +181,7 @@ test("harvest: recall before arrival is refused, at the site it shortens the ret
       ex(await recall(s, p.token, r.state.marches[0].id)).toMatchObject({ ok: false, reason: "not_at_site" });
     },
     "a recall at the site brings the march home sooner, one leg after the recall": async (s, ex) => {
-      const p = await newGuest(s);
+      const p = await developedGuest(s);
       const snap = await getMap(s, p.token);
       const [site] = sitesNear(snap);
       const r = await harvest(s, p.token, site!.id, 5);
@@ -195,7 +195,7 @@ test("harvest: recall before arrival is refused, at the site it shortens the ret
       ex((await getMap(s, p.token)).marches[0]).toMatchObject({ leaveSiteAt: s.now, returnAt: s.now + t.leg });
     },
     "a recall once the scheduled leave has passed is refused": async (s, ex) => {
-      const p = await newGuest(s);
+      const p = await developedGuest(s);
       const snap = await getMap(s, p.token);
       const [site] = sitesNear(snap);
       const r = await harvest(s, p.token, site!.id, 5);
@@ -204,14 +204,14 @@ test("harvest: recall before arrival is refused, at the site it shortens the ret
       ex(await recall(s, p.token, r.state.marches[0].id)).toMatchObject({ ok: false, reason: "already_leaving" });
     },
     "a battle march is not a harvest, and cannot be recalled as one": async (s, ex) => {
-      const p = await newGuest(s);
+      const p = await developedGuest(s);
       const snap = await getMap(s, p.token);
       const m = await march(s, p.token, nearestNpc(snap).id, troops(2));
       ex(await recall(s, p.token, m.state.marches[0].id)).toMatchObject({ ok: false, reason: "not_harvest" });
     },
     "another player's march cannot be recalled": async (s, ex) => {
-      const a = await newGuest(s);
-      const b = await newGuest(s);
+      const a = await developedGuest(s);
+      const b = await developedGuest(s);
       const snap = await getMap(s, a.token);
       const [site] = sitesNear(snap);
       const r = await harvest(s, a.token, site!.id, 5);
@@ -223,8 +223,8 @@ test("harvest: recall before arrival is refused, at the site it shortens the ret
 test("harvest: the map shows who holds each site, and a base on a site tile hides it", async () => {
   await rows({}, {
     "sites carry occupied and mine flags, per viewer": async (s, ex) => {
-      const a = await newGuest(s);
-      const b = await newGuest(s);
+      const a = await developedGuest(s);
+      const b = await developedGuest(s);
       const snap = await getMap(s, a.token);
       const [site, other] = sitesNear(snap);
       ex(snap.sites?.every((x) => !x.occupied)).toBe(true);
@@ -236,7 +236,7 @@ test("harvest: the map shows who holds each site, and a base on a site tile hide
       ex(theirs.find((x) => x.id === other!.id)).toMatchObject({ occupied: false, mine: false });
     },
     "a base standing on a site tile hides that site, and no harvest can be sent there": async (s, ex) => {
-      const p = await newGuest(s);
+      const p = await developedGuest(s);
       const snap = await getMap(s, p.token);
       const [site] = sitesNear(snap);
       s.map().sql.exec("INSERT INTO map_bases (account_id, tag, x, y, created_at) VALUES ('ghost', 'Ghost', ?, ?, ?)", site!.x, site!.y, T0);
@@ -250,7 +250,7 @@ test("harvest: the map shows who holds each site, and a base on a site tile hide
 test("harvest: the alarm wakes the map at arrival, at the leave, and at the return", async () => {
   await rows({}, {
     "the next wake-up is the arrival, then the leave, then the return": async (s, ex) => {
-      const p = await newGuest(s);
+      const p = await developedGuest(s);
       const snap = await getMap(s, p.token);
       const [site] = sitesNear(snap);
       await harvest(s, p.token, site!.id, 5);
@@ -269,7 +269,7 @@ test("harvest: the alarm wakes the map at arrival, at the leave, and at the retu
 test("harvest: a pending march that times out gives its troops back, or frees the site if the base never took it", async () => {
   await rows({}, {
     "a pending harvest the base never wrote is dropped, the site is free, the troops are still home": async (s, ex) => {
-      const p = await newGuest(s);
+      const p = await developedGuest(s);
       const snap = await getMap(s, p.token);
       const [site] = sitesNear(snap);
       s.map().sql.exec(
@@ -284,7 +284,7 @@ test("harvest: a pending march that times out gives its troops back, or frees th
       ex(await harvest(s, p.token, site!.id, 5)).toMatchObject({ ok: true });
     },
     "a pending harvest the base did take resumes, and the troops come home": async (s, ex) => {
-      const p = await newGuest(s);
+      const p = await developedGuest(s);
       const snap = await getMap(s, p.token);
       const [site] = sitesNear(snap);
       const r = await harvest(s, p.token, site!.id, 5);

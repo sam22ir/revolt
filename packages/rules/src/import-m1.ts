@@ -6,7 +6,7 @@ import { mapResources } from "./resources.ts";
 import { nextLevelQuote } from "./upgrade.ts";
 import { isBaseState } from "./validate-state.ts";
 import { migrateBaseState } from "./migrate-state.ts";
-import { START_TROOPS } from "./data/start.ts";
+import { DEVELOPED_TROOPS } from "./data/start.ts";
 import { START_STORY } from "./base-state.ts";
 import { EMPTY_HERO_ROSTER } from "./hero-roster.ts";
 import { ZERO_TROOPS } from "./troops.ts";
@@ -43,7 +43,7 @@ export const importM1Save = (raw: unknown, now: number): BaseState => {
     levels,
     queue: candidate.queue === null ? null : plausibleJob(candidate.queue, levels, now),
     // Troops, heroes and marches never come from a client save.
-    troops: START_TROOPS,
+    troops: DEVELOPED_TROOPS,
     wounded: ZERO_TROOPS,
     training: null,
     healing: null,

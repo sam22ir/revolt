@@ -19,7 +19,7 @@ RA.push(["rejects missing, corrupt, wrong-version and malformed saves", () => {
   expect(parseSave(JSON.stringify({ version: 99, state: createBaseState(T0) }))).toBeNull();
   const bad = { ...createBaseState(T0), resources: { food: "lots", materiel: 0, funds: 0, support: 0 } };
   expect(parseSave(JSON.stringify({ version: 1, state: bad }))).toBeNull();
-  const badLevel = { ...createBaseState(T0), levels: { hq: 0, farm: 1, armory: 1, treasury: 1 } };
+  const badLevel = { ...createBaseState(T0), levels: { hq: -1, farm: 1, armory: 1, treasury: 1 } };
   expect(parseSave(JSON.stringify({ version: 1, state: badLevel }))).toBeNull();
   const badQueue = { ...createBaseState(T0), queue: { building: "castle", toLevel: 2, startedAt: 0, endsAt: 1 } };
   expect(parseSave(JSON.stringify({ version: 1, state: badQueue }))).toBeNull();

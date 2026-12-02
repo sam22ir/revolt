@@ -78,7 +78,8 @@ export const takeLoot = (available: Resources, capacity: number): Resources => {
 /**
  * Deterministic battle: same forces and seed, same result, on client and server (GDD §4.6).
  * Up to MAX_BATTLE_ROUNDS simultaneous rounds. The attacker wins only by clearing every defender.
- * `attackerModifier` (hero effects) changes numbers only, never the random draws.
+ * `attackerModifier` (hero effects) changes numbers only, never the random draws. `defenderDamageTaken` (1 = none)
+ * scales the damage the defenders take, e.g. a watchtower's defence.
  */
 export const resolveBattle = (
   attacker: Troops,
@@ -86,13 +87,14 @@ export const resolveBattle = (
   available: Resources,
   seed: number,
   attackerModifier: BattleModifier = NO_BATTLE_MODIFIER,
+  defenderDamageTaken = 1,
 ): BattleResult => {
   const rng = seededRng(seed);
   let a = attacker;
   let d = defender;
   const rounds: BattleRound[] = [];
   for (let r = 0; r < MAX_BATTLE_ROUNDS && hasCombat(a) && totalTroops(d) > 0; r++) {
-    const toDefender = damage(a, d, rng, attackerModifier.attack);
+    const toDefender = damage(a, d, rng, attackerModifier.attack) * defenderDamageTaken;
     const toAttacker = damage(d, a, rng, NO_BATTLE_MODIFIER.attack) * attackerModifier.damageTaken;
     const defenderKilled = kills(toDefender, d);
     const attackerKilled = kills(toAttacker, a);

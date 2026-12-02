@@ -2164,6 +2164,87 @@ msgstr "معسكرك صغير لكنه سيكبر. ابنِ وطوّر من ال
 msgid "intro.ok"
 msgstr "لنبدأ"
 
+msgid "guide.skip"
+msgstr "تخطي"
+
+msgid "guide.progress"
+msgstr "الخطوة {step} من {total}"
+
+msgid "guide.loot.crates"
+msgstr "صناديق"
+
+msgid "guide.loot.sacks"
+msgstr "أكياس"
+
+msgid "guide.loot.strongbox"
+msgstr "خزنة"
+
+msgid "guide.step.loot.title"
+msgstr "اجمع ما حولك"
+
+msgid "guide.step.loot.reason"
+msgstr "المس كل كومة حول المخيم. كل كومة تعطي المخيم ما يحتاجه ليبدأ."
+
+msgid "guide.step.hq.title"
+msgstr "اجعل البيت مركز القيادة"
+
+msgid "guide.step.hq.reason"
+msgstr "المس البيت لتبني مركز القيادة. ومنه تُبنى بقية المخيم."
+
+msgid "guide.step.supplies.title"
+msgstr "وفّر الطعام للمخيم وسلّحه"
+
+msgid "guide.step.supplies.reason"
+msgstr "ابنِ مزرعة للطعام ومخزنًا حربيًا للسلاح. المس قطعة فارغة لتبني."
+
+msgid "guide.step.barracks.title"
+msgstr "ابنِ المركز العسكري"
+
+msgid "guide.step.barracks.reason"
+msgstr "يتدرب الجنود هنا. المس القطعة الفارغة بجانب الساحة وابنِ المركز العسكري."
+
+msgid "guide.step.train.title"
+msgstr "جنّد الجنود"
+
+msgid "guide.step.train.reason"
+msgstr "درّب 10 مشاة في المركز العسكري للدفاع عن السور."
+
+msgid "guide.step.wall.title"
+msgstr "ابنِ سور أكياس الرمل"
+
+msgid "guide.step.wall.reason"
+msgstr "ابنِ برج المراقبة. بعد تأمين الموارد يمنع السور المغيرين من الدخول."
+
+msgid "guide.step.raid.title"
+msgstr "دافع عن السور"
+
+msgid "guide.step.raid.reason"
+msgstr "جيش الرماد، ميليشيا تابعة للتاج الحديدي، يتجه نحو السور. احمه بمشاتك."
+
+msgid "guide.action.defend"
+msgstr "قاتل الغزاة"
+
+msgid "guide.raid.title"
+msgstr "غارة جيش الرماد"
+
+msgid "guide.raid.from"
+msgstr "ميليشيا التاج الحديدي"
+
+msgid "guide.raid.won"
+msgstr "تم الدفاع والقضاء على الأعداء، نحن بأمان الآن."
+
+msgid "guide.raid.settler"
+msgstr "شكرا أيها القائد. المخيم بأمان الآن."
+
+msgid "guide.raid.raiding"
+msgstr "جيش الرماد يغير على المخيم!"
+
+msgid "guide.raid.lost"
+msgstr "تسلّل المهاجمون عبر السور، لكن المخيم ما زال قائماً. سنكون مستعدين في المرة القادمة."
+
+msgid "guide.raid.lostSettler"
+msgstr "أوجعتنا الخسائر، لكن المخيم سيتعافى. درّب المزيد من المشاة ليصمد السور في المرة القادمة."
+
 msgid "era.countdown"
 msgstr "التحرير بعد {time}"
 
@@ -2993,6 +3074,9 @@ msgid "quest.first_troops"
 msgstr "جهّز {count} من الجنود"
 
 msgid "quest.first_barracks"
+msgstr "ارفع {building} إلى المستوى {count}"
+
+msgid "quest.first_hall"
 msgstr "ارفع {building} إلى المستوى {count}"
 
 msgid "quest.first_hero"

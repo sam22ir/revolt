@@ -8,7 +8,7 @@ import {
   NPC_RESPAWN_MS,
   planMarch,
   startUpgrade,
-  START_TROOPS,
+  DEVELOPED_TROOPS,
   ZERO_TROOPS,
   type BattleReport,
   type MapPoint,
@@ -16,7 +16,7 @@ import {
 import { expect, test } from "vitest";
 import { MIN_ALARM_DELAY_MS } from "../src/map/map-host.ts";
 import { PENDING_TIMEOUT_MS } from "../src/map/map-service.ts";
-import { body, HOUR, newGuest, startServer, T0, type Json, type Server } from "./harness.ts";
+import { body, HOUR, startServer, T0, type Json, type Server, developedGuest } from "./harness.ts";
 import { getMap, getState, intent, march, player } from "./map-helpers.ts";
 import { LONG, rows } from "./rows.ts";
 
@@ -30,26 +30,26 @@ test("upgrade intent: server time, refusals, races, tampered requests", async ()
   };
   await rows({}, {
     "is validated with the shared rules at server time and saved": async (s, ex) => {
-      const d = await newGuest(s);
+      const d = await developedGuest(s);
       s.now = T0 + HOUR;
       const b = await body(await intent(s, d.token, { type: "upgrade", building: "hq" }));
       ex(b).toEqual({ ok: true, state: upgraded(T0 + HOUR), liberations: [], now: T0 + HOUR });
       ex(await getState(s, d.token)).toEqual(upgraded(T0 + HOUR));
     },
     "a rule rejection returns the reason and changes nothing": async (s, ex) => {
-      const d = await newGuest(s);
+      const d = await developedGuest(s);
       const b = await body(await intent(s, d.token, { type: "upgrade", building: "farm" }));
       ex(b.ok).toBe(false);
       ex(b.reason).toBe("hq_gate");
       ex(await getState(s, d.token)).toEqual(createBaseState(T0));
     },
     "a second upgrade while one runs is refused": async (s, ex) => {
-      const d = await newGuest(s);
+      const d = await developedGuest(s);
       await intent(s, d.token, { type: "upgrade", building: "hq" });
       ex(await body(await intent(s, d.token, { type: "upgrade", building: "hq" }))).toMatchObject({ ok: false, reason: "queue_busy" });
     },
     "concurrent intents never both succeed": async (s, ex) => {
-      const d = await newGuest(s);
+      const d = await developedGuest(s);
       const results = await Promise.all([1, 2, 3].map(() => intent(s, d.token, { type: "upgrade", building: "hq" }).then(body)));
       ex(results.filter((r) => r.ok === true)).toHaveLength(1);
       ex(await getState(s, d.token)).toEqual(upgraded(T0));
@@ -66,7 +66,7 @@ test("upgrade intent: tampered requests", async () => {
   };
   await rows({}, {
     "numbers sent by the client are ignored": async (s, ex) => {
-      const d = await newGuest(s);
+      const d = await developedGuest(s);
       const b = await body(
         await intent(s, d.token, {
           type: "upgrade",
@@ -81,7 +81,7 @@ test("upgrade intent: tampered requests", async () => {
       ex(b.state).toEqual(upgraded(T0));
     },
     "an upgrade the base cannot pay for is refused even if the client claims to be rich": async (s, ex) => {
-      const d = await newGuest(s);
+      const d = await developedGuest(s);
       await intent(s, d.token, { type: "upgrade", building: "hq" });
       s.now = T0 + 61_000; // HQ 2 done; HQ 3 costs more than is left.
       const b = await body(await intent(s, d.token, { type: "upgrade", building: "hq", resources: rich, state: { resources: rich } }));
@@ -90,7 +90,7 @@ test("upgrade intent: tampered requests", async () => {
       ex(b.state.resources.food).toBeLessThan(500);
     },
     "malformed intents are rejected with 400 and change nothing": async (s, ex) => {
-      const d = await newGuest(s);
+      const d = await developedGuest(s);
       const bad: unknown[] = [
         { type: "setResources", food: 1e9 },
         { type: "upgrade", building: "castle" },
@@ -105,14 +105,14 @@ test("upgrade intent: tampered requests", async () => {
       ex(await getState(s, d.token)).toEqual(createBaseState(T0));
     },
     "an intent without a valid token is rejected": async (s, ex) => {
-      const d = await newGuest(s);
+      const d = await developedGuest(s);
       ex((await s.request("POST", "/v1/intent", { body: { type: "upgrade", building: "hq" } })).status, "no token").toBe(401);
       ex((await intent(s, "y".repeat(43), { type: "upgrade", building: "hq" })).status, "unknown token").toBe(401);
       ex(await getState(s, d.token)).toEqual(createBaseState(T0));
     },
     "one account's token cannot touch another account's base": async (s, ex) => {
-      const d = await newGuest(s);
-      const other = await newGuest(s);
+      const d = await developedGuest(s);
+      const other = await developedGuest(s);
       await intent(s, other.token, { type: "upgrade", building: "hq" });
       ex(await getState(s, d.token)).toEqual(createBaseState(T0));
     },
@@ -122,15 +122,15 @@ test("upgrade intent: tampered requests", async () => {
 test("train intent: server time, lazy completion, refusals", async () => {
   await rows({}, {
     "trains at server time and completes lazily": async (s, ex) => {
-      const g = await newGuest(s);
+      const g = await developedGuest(s);
       const r = await body(await intent(s, g.token, { type: "train", troop: "infantry", count: 5, endsAt: T0 }));
       ex(r).toMatchObject({ ok: true, now: T0, state: { training: { troop: "infantry", count: 5, startedAt: T0 } } });
       s.now = r.state.training.endsAt;
-      ex((await getState(s, g.token)).troops.infantry).toBe(START_TROOPS.infantry + 5);
-      ex(advance(r.state, r.state.training.endsAt, NO_WORLD).troops.infantry, "rules agree").toBe(START_TROOPS.infantry + 5);
+      ex((await getState(s, g.token)).troops.infantry).toBe(DEVELOPED_TROOPS.infantry + 5);
+      ex(advance(r.state, r.state.training.endsAt, NO_WORLD).troops.infantry, "rules agree").toBe(DEVELOPED_TROOPS.infantry + 5);
     },
     "rule refusals are answers; malformed intents are 400": async (s, ex) => {
-      const g = await newGuest(s);
+      const g = await developedGuest(s);
       ex(await body(await intent(s, g.token, { type: "train", troop: "infantry", count: 1000 })), "too many").toMatchObject({ ok: false, reason: "bad_count" });
       for (const b of [{ type: "train", troop: "cavalry", count: 1 }, { type: "train", troop: "scouts", count: 1 }, { type: "train", troop: "infantry", count: "1" }, { type: "train", troop: "infantry" }]) {
         ex((await intent(s, g.token, b)).status, JSON.stringify(b)).toBe(400);
@@ -147,7 +147,7 @@ test("march intent: timing, refusals, tampering, concurrency", async () => {
       const r = await march(s, p.token, p.npc.id, { infantry: 6 });
       ex(r.ok).toBe(true);
       ex(r.now).toBe(T0);
-      ex(r.state.troops.infantry).toBe(START_TROOPS.infantry - 6);
+      ex(r.state.troops.infantry).toBe(DEVELOPED_TROOPS.infantry - 6);
       const timing = planMarch(mine, p.npc, { ...ZERO_TROOPS, infantry: 6 }, T0);
       ex(r.state.marches).toEqual([
         {
@@ -165,9 +165,9 @@ test("march intent: timing, refusals, tampering, concurrency", async () => {
     },
     "refuses more troops than are home, and changes nothing": async (s, ex) => {
       const p = await player(s);
-      const r = await march(s, p.token, p.npc.id, { infantry: START_TROOPS.infantry + 1 });
+      const r = await march(s, p.token, p.npc.id, { infantry: DEVELOPED_TROOPS.infantry + 1 });
       ex(r).toMatchObject({ ok: false, reason: "not_enough_troops" });
-      ex((await getState(s, p.token)).troops).toEqual(START_TROOPS);
+      ex((await getState(s, p.token)).troops).toEqual(DEVELOPED_TROOPS);
       ex((await getMap(s, p.token)).marches).toEqual([]);
     },
     "refuses a march with no fighting troops": async (s, ex) => {
@@ -199,7 +199,7 @@ test("march intent: timing, refusals, tampering, concurrency", async () => {
         { type: "march", troops: { infantry: 1 } },
       ];
       for (const b of bad) ex((await intent(s, p.token, b)).status, JSON.stringify(b)).toBe(400);
-      ex((await getState(s, p.token)).troops).toEqual(START_TROOPS);
+      ex((await getState(s, p.token)).troops).toEqual(DEVELOPED_TROOPS);
       ex((await getMap(s, p.token)).marches).toEqual([]);
     },
     "times, seeds, origins and outcomes sent by the client are ignored": async (s, ex) => {
@@ -222,9 +222,9 @@ test("march intent: timing, refusals, tampering, concurrency", async () => {
     "an intent needs a valid token; one account cannot spend another's troops": async (s, ex) => {
       const p = await player(s);
       ex((await s.request("POST", "/v1/intent", { body: { type: "march", target: p.npc.id, troops: { infantry: 1 } } })).status).toBe(401);
-      const other = await newGuest(s);
+      const other = await developedGuest(s);
       await march(s, other.token, p.npc.id, { infantry: 10 });
-      ex((await getState(s, p.token)).troops).toEqual(START_TROOPS);
+      ex((await getState(s, p.token)).troops).toEqual(DEVELOPED_TROOPS);
     },
     "concurrent marches never spend the same troops twice": async (s, ex) => {
       const p = await player(s);
@@ -379,7 +379,7 @@ test("battle reports: empty list, session needed, replay from the seed", async (
     const s = await startServer();
     s.mapSeed = mapSeed;
     try {
-      const g = await newGuest(s);
+      const g = await developedGuest(s);
       const snap: Json = await body(await s.request("GET", "/v1/map", { token: g.token }));
       const npc = snap.npcs.find((n: Json) => n.level === 2);
       const r = await body(await s.request("POST", "/v1/intent", { token: g.token, body: { type: "march", target: npc.id, troops: { infantry: 10 } } }));
@@ -393,7 +393,7 @@ test("battle reports: empty list, session needed, replay from the seed", async (
   };
   await rows({}, {
     "starts empty and needs a session": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       ex(await body(await s.request("GET", "/v1/reports", { token: a.token }))).toEqual({ reports: [], now: s.now });
       ex((await s.request("GET", "/v1/reports")).status).toBe(401);
     },

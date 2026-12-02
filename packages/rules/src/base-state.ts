@@ -1,7 +1,7 @@
 import type { BuildingId } from "./building-id.ts";
 import type { HeroId } from "./hero-id.ts";
 import { EMPTY_HERO_ROSTER, type HeroRoster } from "./hero-roster.ts";
-import { START_LEVELS, START_RESOURCES, START_TROOPS } from "./data/start.ts";
+import { DEVELOPED_LEVELS, DEVELOPED_RESOURCES, DEVELOPED_TROOPS, NEW_BASE_LEVELS, NEW_BASE_RESOURCES, NEW_BASE_TROOPS } from "./data/start.ts";
 import type { EraJump } from "./era-jump.ts";
 import type { Resources } from "./resources.ts";
 import type { TroopId } from "./troop-id.ts";
@@ -144,11 +144,12 @@ export interface BaseState {
   readonly lastUpdated: number;
 }
 
+/** A built base with the developed start (DEVELOPED_*): for tests and imported saves. New accounts use `createNewBaseState`. */
 export const createBaseState = (now: number): BaseState => ({
-  resources: START_RESOURCES,
-  levels: START_LEVELS,
+  resources: DEVELOPED_RESOURCES,
+  levels: DEVELOPED_LEVELS,
   queue: null,
-  troops: START_TROOPS,
+  troops: DEVELOPED_TROOPS,
   wounded: ZERO_TROOPS,
   training: null,
   healing: null,
@@ -160,4 +161,12 @@ export const createBaseState = (now: number): BaseState => ({
   lessons: [],
   study: null,
   lastUpdated: now,
+});
+
+/** A brand-new account's base (GDD §4.11): every building a plot at level 0, empty stores, no troops. */
+export const createNewBaseState = (now: number): BaseState => ({
+  ...createBaseState(now),
+  resources: NEW_BASE_RESOURCES,
+  levels: NEW_BASE_LEVELS,
+  troops: NEW_BASE_TROOPS,
 });

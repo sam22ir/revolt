@@ -138,6 +138,57 @@ describe("settling raids", () => {
   });
 });
 
+describe("the watchtower defends the home troops, not the raiders", () => {
+  /** Settles the same garrison behind a watchtower of `tower` levels, and returns the reports by raid. */
+  const fights = (tower: number, troops: BaseState["troops"]) => {
+    const s = modern({ levels: { ...modern().levels, watchtower: tower }, troops });
+    const reports = settleRaids(s, ctx(AFTER_SHIELD + 10 * RAID_WINDOW_MS)).reports;
+    return new Map(reports.map((r) => [r.id, r]));
+  };
+  const garrison = army(40, 12, 8);
+
+  test("a higher watchtower loses fewer home troops in every raid, and is strictly better overall", () => {
+    const low = fights(1, garrison);
+    const high = fights(6, garrison);
+    expect(low.size).toBeGreaterThan(0);
+    let lowKilled = 0;
+    let highKilled = 0;
+    for (const [id, a] of low) {
+      const b = high.get(id)!;
+      const killedLow = totalTroopsOf(a.sent) - totalTroopsOf(a.survivors);
+      const killedHigh = totalTroopsOf(b.sent) - totalTroopsOf(b.survivors);
+      expect(killedHigh).toBeLessThanOrEqual(killedLow);
+      lowKilled += killedLow;
+      highKilled += killedHigh;
+    }
+    expect(highKilled).toBeLessThan(lowKilled);
+  });
+
+  test("a higher watchtower does not reduce the raiders' losses", () => {
+    const low = fights(1, garrison);
+    const high = fights(6, garrison);
+    let lowRaiders = 0;
+    let highRaiders = 0;
+    for (const [id, a] of low) {
+      const b = high.get(id)!;
+      const raidersLow = totalTroopsOf(a.defendersKilled);
+      const raidersHigh = totalTroopsOf(b.defendersKilled);
+      expect(raidersHigh).toBeGreaterThanOrEqual(raidersLow);
+      lowRaiders += raidersLow;
+      highRaiders += raidersHigh;
+    }
+    expect(highRaiders).toBeGreaterThanOrEqual(lowRaiders);
+  });
+
+  test("the same seed and the same garrison give the same result, every time", () => {
+    const s = modern({ levels: { ...modern().levels, watchtower: 6 }, troops: garrison });
+    const now = AFTER_SHIELD + 10 * RAID_WINDOW_MS;
+    expect(settleRaids(s, ctx(now))).toEqual(settleRaids(s, ctx(now)));
+  });
+});
+
+const totalTroopsOf = (t: BaseState["troops"]): number => Object.values(t).reduce((n, v) => n + v, 0);
+
 describe("balance", () => {
   const seedOf = (i: number) => `bal-${i}`;
   const winRate = (garrison: (budget: number) => ReturnType<typeof army>, hq: number): number => {

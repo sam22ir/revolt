@@ -3,7 +3,7 @@ import { test, vi } from "vitest";
 import { runCleanup, STALE_GUEST_MS } from "../src/cleanup.ts";
 import { scheduled } from "../src/scheduled.ts";
 import { join, MANY_GUESTS, player, post, team, type Player } from "./alliance-helpers.ts";
-import { body, DAY, HOUR, newGuest, T0, testMapApi, type Server } from "./harness.ts";
+import { body, DAY, HOUR, T0, testMapApi, type Server, developedGuest } from "./harness.ts";
 import { getMap } from "./map-helpers.ts";
 import { LONG, rows } from "./rows.ts";
 
@@ -28,7 +28,7 @@ const kept = { account: true, base: true };
 
 /** A guest whose device logged out at `server.now`. */
 const abandonedGuest = async (s: Server): Promise<string> => {
-  const g = await newGuest(s);
+  const g = await developedGuest(s);
   await s.request("POST", "/v1/logout", { token: g.token });
   return g.res.account.id as string;
 };
@@ -45,21 +45,21 @@ test("cleanup of stale guests: grace periods, clock skew, limits, scheduled hand
       ex(await exists(s, id)).toEqual(gone);
     },
     "a guest that still has a session is kept however long it is idle": async (s, ex) => {
-      const g = await newGuest(s);
+      const g = await developedGuest(s);
       await runCleanup(s.env.DB, T0 + 365 * DAY);
       ex(await exists(s, g.res.account.id)).toEqual(kept);
       s.now = T0 + 365 * DAY;
       ex((await s.request("GET", "/v1/state", { token: g.token })).status).toBe(200);
     },
     "a linked account with no session is kept": async (s, ex) => {
-      const g = await newGuest(s);
+      const g = await developedGuest(s);
       await signIn(s, g.token, await s.idToken("g-1"));
       await s.request("POST", "/v1/logout", { token: g.token });
       await runCleanup(s.env.DB, T0 + 365 * DAY);
       ex(await exists(s, g.res.account.id)).toEqual(kept);
     },
     "a recent base write keeps the grace period running": async (s, ex) => {
-      const g = await newGuest(s);
+      const g = await developedGuest(s);
       const id = g.res.account.id as string;
       s.now = T0 + 20 * DAY;
       await s.request("POST", "/v1/intent", { token: g.token, body: { type: "upgrade", building: "hq" } });
@@ -71,7 +71,7 @@ test("cleanup of stale guests: grace periods, clock skew, limits, scheduled hand
       ex(await exists(s, id), "on time").toEqual(gone);
     },
     "a recent logout keeps an old guest for 30 more days": async (s, ex) => {
-      const g = await newGuest(s);
+      const g = await developedGuest(s);
       s.now = T0 + 100 * DAY;
       await s.request("POST", "/v1/logout", { token: g.token });
       await runCleanup(s.env.DB, T0 + 100 * DAY + STALE_GUEST_MS - 1);
@@ -80,10 +80,10 @@ test("cleanup of stale guests: grace periods, clock skew, limits, scheduled hand
       ex(await exists(s, g.res.account.id), "on time").toEqual(gone);
     },
     "a guest left behind by a device switch is deleted after 30 days; the Google account is not": async (s, ex) => {
-      const a = await newGuest(s);
+      const a = await developedGuest(s);
       await signIn(s, a.token, await s.idToken("g-1"));
       s.now = T0 + HOUR;
-      const b = await newGuest(s);
+      const b = await developedGuest(s);
       const switched = await body(await signIn(s, b.token, await s.idToken("g-1")));
       ex(switched.switched).toBe(true);
       await runCleanup(s.env.DB, T0 + HOUR + STALE_GUEST_MS);
@@ -133,7 +133,7 @@ test("cleanup: scheduled handler, reports and the map", async () => {
       ex(await exists(s, id)).toEqual(gone);
     },
     "a deleted guest's reports go with it, and its base leaves the map": async (s, ex) => {
-      const g = await newGuest(s);
+      const g = await developedGuest(s);
       const snap = await body(await s.request("GET", "/v1/map", { token: g.token }));
       const npc = snap.npcs.find((n: { level: number }) => n.level === 1);
       const sent = await body(await s.request("POST", "/v1/intent", { token: g.token, body: { type: "march", target: npc.id, troops: { infantry: 10 } } }));
@@ -152,7 +152,7 @@ test("cleanup: scheduled handler, reports and the map", async () => {
       ex(removed).toEqual([[id]]);
       ex(await reports(), "after").toEqual({ n: 0 });
       ex(await exists(s, id)).toEqual(gone);
-      const other = await newGuest(s);
+      const other = await developedGuest(s);
       const after = await body(await s.request("GET", "/v1/map", { token: other.token }));
       ex(after.bases).toHaveLength(1);
     },

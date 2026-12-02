@@ -20,7 +20,7 @@ describe("a map created before strongholds", () => {
     const sql: MapSql = { exec: (q, ...b) => sqlite.prepare(q).all(...b) as never };
     const { db, close } = sqliteDb();
     // Only what the rally's settle reads: the participant's base is gone, so there is nothing to write back.
-    await db.prepare("CREATE TABLE bases (account_id TEXT PRIMARY KEY, state TEXT NOT NULL, version INTEGER NOT NULL, updated_at INTEGER NOT NULL)").run();
+    await db.prepare("CREATE TABLE bases (account_id TEXT PRIMARY KEY, state TEXT NOT NULL, version INTEGER NOT NULL, updated_at INTEGER NOT NULL, guide TEXT NOT NULL DEFAULT '{\"stage\":\"done\",\"loot\":[]}')").run();
     let n = 0;
     const service = new MapService({ sql, db, random: () => 0.5, newId: () => `id-${++n}` });
 

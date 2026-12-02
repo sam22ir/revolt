@@ -295,6 +295,16 @@ func test_hiding_the_screen_closes_the_sheet() -> void:
 	assert_false(screen.panel.is_open())
 	assert_false(screen.layer.visible)
 
+func test_the_sheet_reports_when_it_opens_and_closes_so_the_guide_card_can_step_aside() -> void:
+	var screen := _screen(FakeApi.new(), _state(_levels()))
+	watch_signals(screen)
+	screen.open_card("barracks", "train")
+	assert_signal_emitted_with_parameters(screen, "sheet_changed", [true])
+	screen.open_card("farm")
+	assert_signal_emit_count(screen, "sheet_changed", 1, "a second sheet on an open card is not a new change")
+	screen.view.ground_tapped.emit()
+	assert_signal_emitted_with_parameters(screen, "sheet_changed", [false])
+
 func test_the_upgrade_button_sends_the_intent_and_a_refusal_shows_its_reason() -> void:
 	var api := FakeApi.new()
 	api.reply = {"ok": true, "status": 200, "data": {"ok": false, "reason": "queue_busy", "state": _state(_levels()), "now": NOW + 1000}}

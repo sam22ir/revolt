@@ -49,6 +49,8 @@ var _drawn_era := ""
 var _loading_layer := CanvasLayer.new()
 var _loaded := false
 var _base := BaseScreen.new()
+## The guided opening (first ~5 minutes) over the base; hidden once the player finishes or skips it.
+var _guide := GuideOverlay.new()
 var _reports_screen := ReportsScreen.new()
 var _alliance_screen := AllianceScreen.new()
 var _heroes_screen := HeroesScreen.new()
@@ -161,6 +163,10 @@ func _ready() -> void:
 	_start()
 
 func _prompt_name_if_needed() -> void:
+	# The opening's card is on the base: the name prompt waits for it to finish (or be skipped).
+	if GuideModel.is_active(_session.guide):
+		_guide.finished.connect(_prompt_name_if_needed, CONNECT_ONE_SHOT)
+		return
 	if PlayerNameModel.should_prompt(_session.account):
 		_name_dialog.open("")
 
@@ -625,6 +631,7 @@ func _show_screen(requested: String) -> void:
 	_world.visible = on_map
 	_world.process_mode = Node.PROCESS_MODE_INHERIT if on_map else Node.PROCESS_MODE_DISABLED
 	_base.set_active(screen == "base")
+	_guide.set_page_active(screen == "base")
 	_reports_screen.visible = screen == "reports"
 	_alliance_screen.visible = screen == "alliance"
 	_heroes_screen.visible = screen == "heroes"
@@ -966,6 +973,12 @@ func _build_hud() -> void:
 	# Above the reward popup too: it holds the keyboard while it is open.
 	_name_dialog.theme = theme
 	_hud_root.add_child(_name_dialog)
+	# Last, so the opening's buttons take taps over every page above (the overlay itself passes taps through).
+	_hud_root.add_child(_guide)
+	_guide.setup(_session, NAV_HEIGHT)
+	_guide.attach_world(_base.view)
+	# The guide's card steps aside while a building sheet is up, so the sheet's buttons (Train, Upgrade) stay in reach.
+	_base.sheet_changed.connect(_guide.set_sheet_open)
 	_name_dialog.submitted.connect(_on_name_submitted)
 	_settings.rename_pressed.connect(func() -> void:
 		_name_dialog.open(_session.account.get("handle", "") if _session.account.get("nameChosen") == true else ""))

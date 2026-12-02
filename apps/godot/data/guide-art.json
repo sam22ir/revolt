@@ -1,0 +1,13 @@
+{
+ "hq_house": {
+  "centre": [
+   226.0,
+   180.0
+  ],
+  "size": [
+   271,
+   188
+  ]
+ },
+ "px_per_painting_px": 1.5
+}

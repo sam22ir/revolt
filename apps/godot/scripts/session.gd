@@ -66,6 +66,8 @@ var liberations: Array = []
 var era: Dictionary = {}
 ## The Ash Legion raid warning ({warnAt, arriveAt, force}), or {} when none is announced (RaidModel).
 var raid: Dictionary = {}
+## The guided opening: {stage, loot}, or {} when the reply carried none (see GuideModel).
+var guide: Dictionary = {}
 var reports: Array = []
 ## The player's alliance (the view from GET /v1/alliance, or null) and the open help requests of its members (see HelpModel).
 var alliance: Variant = null
@@ -152,6 +154,9 @@ func apply(reply: Dictionary) -> void:
 		var s: Dictionary = reply["state"]
 		state = s
 		raid = RaidModel.parse(reply.get("raid"))
+		# Only a reply that carries the guide sets it: a build or a march answers with the base alone, and must not end the opening.
+		if reply.has("guide"):
+			guide = GuideModel.parse(reply.get("guide"))
 		Balance.lessons = s.get("lessons", []) if s.get("lessons") is Array else []
 		resources = s.get("resources", {})
 		levels = s.get("levels", {})
@@ -570,6 +575,9 @@ func _take_verdict(result: Dictionary) -> Dictionary:
 		var verdict := {"ok": bool(data["ok"]), "reason": String(data.get("reason", ""))}
 		if data.get("draw") is Dictionary:
 			verdict["draw"] = data["draw"]
+		# The guided opening's first raid, on the raid step only: the server's battle (GuideRaidModel plays the picture).
+		if data.get("raid") is Dictionary:
+			verdict["raid"] = data["raid"]
 		return verdict
 	return {"ok": false, "reason": "unreachable" if int(result["status"]) == 0 else "error"}
 

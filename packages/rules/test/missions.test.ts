@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { ZERO_TROOPS } from "../src/index.ts";
+import { HERO_DRAW_COST, HERO_DRAW_MIN_HALL, ZERO_TROOPS } from "../src/index.ts";
 import {
   checkDailyClaim,
   checkQuestClaim,
@@ -181,7 +181,7 @@ describe("modern quests", () => {
   const claimedBeginner = all(questChain());
 
   test("the modern chain exists only in the modern era, after the beginner chain", () => {
-    expect(beginner).toBe(10);
+    expect(beginner).toBe(11);
     expect(questChain("modern")).toHaveLength(QUEST_IDS.length);
     expect(questChain("modern").slice(0, beginner)).toEqual(questChain());
     expect(currentQuest(base(), out, claimedBeginner)).toBeNull();
@@ -205,5 +205,24 @@ describe("modern quests", () => {
 
   test("the whole modern chain ends", () => {
     expect(currentQuest(base(), out, all(QUEST_IDS), "modern")).toBeNull();
+  });
+});
+
+describe("the hero hall comes before the first hero", () => {
+  test("first_hall asks for the hall at the level a draw needs, and comes right before first_hero", () => {
+    const goal = QUESTS.first_hall.goal;
+    expect(goal).toEqual({ kind: "building_level", building: "hero_hall", level: HERO_DRAW_MIN_HALL });
+    expect(QUEST_IDS.indexOf("first_hall")).toBe(QUEST_IDS.indexOf("first_hero") - 1);
+  });
+
+  test("the chain's rewards leave the draw's funds in hand after the hall upgrade", () => {
+    const hallReward = QUESTS.first_hall.reward.resources?.funds ?? 0;
+    expect(hallReward).toBeGreaterThanOrEqual(HERO_DRAW_COST.funds);
+  });
+
+  test("the hall quest is claimed after the barracks and before the hero, in chain order", () => {
+    const claimed = new Set<QuestId>(QUEST_IDS.slice(0, QUEST_IDS.indexOf("first_hall")));
+    expect(currentQuest(base(), out, claimed)?.id).toBe("first_hall");
+    expect(checkQuestClaim(base(), out, claimed, "first_hero")).toBe("not_current");
   });
 });

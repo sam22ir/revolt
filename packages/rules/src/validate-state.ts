@@ -13,6 +13,8 @@ const isFiniteNumber = (v: unknown): v is number => typeof v === "number" && Num
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
 
 const isLevel = (v: unknown): boolean => isFiniteNumber(v) && Number.isInteger(v) && v >= 1 && v <= MAX_BUILDING_LEVEL;
+/** A building's level: 0 is a plot not built yet (GDD §4.11). */
+const isBuildingLevel = (v: unknown): boolean => isFiniteNumber(v) && Number.isInteger(v) && v >= 0 && v <= MAX_BUILDING_LEVEL;
 
 const isResources = (v: unknown): boolean => isRecord(v) && RESOURCE_IDS.every((id) => isFiniteNumber(v[id]) && v[id] >= 0);
 
@@ -109,7 +111,7 @@ const isMarch = (m: unknown): boolean =>
 export const isBaseState = (v: unknown): v is BaseState => {
   if (!isRecord(v) || !isResources(v.resources) || !isRecord(v.levels) || !isFiniteNumber(v.lastUpdated)) return false;
   const { levels } = v;
-  if (!BUILDING_IDS.every((id) => isLevel(levels[id]))) return false;
+  if (!BUILDING_IDS.every((id) => isBuildingLevel(levels[id]))) return false;
   return (
     isHeroRoster(v.heroes) &&
     isStory(v.story) &&
