@@ -34,7 +34,7 @@ SIDES = 8  # the limbs and the loads are eight-sided
 
 # Colours (sRGB hex, as camp_kit.rgb). Khaki for the troops, plain linen for the farmer, ash grey for the raiders.
 KHAKI = iso.ck.rgb("a39a74")
-KHAKI_DARK = iso.ck.rgb("8c8462")
+KHAKI_DARK = iso.ck.rgb("6b6a4e")  # a dark olive for the sniper: the light khaki swatch reads orange on the atlas
 OLIVE = iso.ck.rgb("7f7a58")
 TROUSER = iso.ck.rgb("5c4d3f")
 LINEN = iso.ck.rgb("cbbd9f")
@@ -162,7 +162,7 @@ def build_body(role):
     b = Body()
     coat, trousers, hem = spec["coat"], spec["trousers"], spec["hem"]
     # The trunk: a coat from its hem to the shoulders, slightly wider at the chest.
-    b.lathe((0, 0), [(hem, 0.17, 0.12), (1.0, 0.19, 0.14), (1.2, 0.2, 0.15), (1.42, 0.19, 0.13), (1.48, 0.11, 0.1), (1.5, 0.0, 0.0)], coat, "spine")
+    b.lathe((0, 0), [(hem, 0.22, 0.16), (hem + 0.3, 0.17, 0.13), (1.0, 0.15, 0.12), (1.2, 0.19, 0.14), (1.4, 0.18, 0.13), (1.48, 0.11, 0.1), (1.5, 0.0, 0.0)], coat, "spine")
     # The hips and the legs' tops under the coat.
     b.lathe((0, 0), [(0.8, 0.16, 0.13), (1.0, 0.17, 0.14)], trousers, "hips")
     # Head: faceless, a skin ball under a cap, hood or hat.
@@ -173,7 +173,7 @@ def build_body(role):
     elif head_gear == "hood":
         b.sphere((0, -0.01, 1.6), 0.125, 0.135, 0.16, spec["hood"], "head")
     elif head_gear == "straw":
-        b.lathe((0, 0), [(1.7, 0.36, 0.36), (1.73, 0.3, 0.3), (1.76, 0.12, 0.12), (1.86, 0.1, 0.1), (1.9, 0.0, 0.0)], STRAW, "head")
+        b.lathe((0, 0), [(1.7, 0.2, 0.2), (1.73, 0.17, 0.17), (1.75, 0.1, 0.1), (1.84, 0.095, 0.095), (1.87, 0.0, 0.0)], STRAW, "head")
     # A scarf over the neck.
     b.lathe((0, 0), [(1.4, 0.11, 0.1), (1.48, 0.115, 0.105), (1.52, 0.0, 0.0)], SCARF, "spine")
     # The arms: a sleeve per segment, a hand (faceless), both sides.
@@ -190,7 +190,7 @@ def build_body(role):
     # The load.
     load = spec["load"]
     if load == "pack":
-        b.box((0, -0.2, 1.25), (0.3, 0.13, 0.36), SACK, "spine")
+        b.box((0, -0.2, 1.22), (0.24, 0.09, 0.3), TROUSER, "spine")  # a dark canvas-brown pack: SACK reads as roof tile on the atlas
     elif load == "bundle":
         b.tube((-0.16, -0.2, 1.72), (0.2, -0.2, 0.98), 0.05, 0.05, BUNDLE, "spine")
     elif load == "staff":
@@ -399,6 +399,57 @@ def export(name, rig, ob):
     return tris
 
 
+def atlas_albedo(tree, bsdf, atlas_path):
+    """The game's paint in the review: the atlas cell of each face (UV2 + the box UV's fraction inside the cell, as iso_toon.gdshader
+    samples it), times the vertex colour (the tone). The toon's bands are not drawn here: this is the paint, not the light."""
+    n = tree.nodes
+    links = tree.links
+
+    def add(kind, x, y):
+        nd = n.new(kind)
+        nd.location = (x, y)
+        return nd
+
+    uv = add("ShaderNodeUVMap", -1000, 200)
+    uv.uv_map = "UVMap"
+    cell = add("ShaderNodeUVMap", -1000, -200)
+    cell.uv_map = "UV2"
+    sep = add("ShaderNodeSeparateXYZ", -800, 200)
+    links.new(uv.outputs["UV"], sep.inputs["Vector"])
+    fu = add("ShaderNodeMath", -650, 260)
+    fu.operation = "FRACT"
+    fv = add("ShaderNodeMath", -650, 140)
+    fv.operation = "FRACT"
+    links.new(sep.outputs["X"], fu.inputs[0])
+    links.new(sep.outputs["Y"], fv.inputs[0])
+    mu = add("ShaderNodeMath", -500, 260)
+    mu.operation = "MULTIPLY"
+    mu.inputs[1].default_value = 0.25  # the cell is a quarter of the atlas across
+    mv = add("ShaderNodeMath", -500, 140)
+    mv.operation = "MULTIPLY"
+    mv.inputs[1].default_value = -0.5  # and half of it down (Blender's v is up, so the cell runs down from its top-left corner)
+    links.new(fu.outputs["Value"], mu.inputs[0])
+    links.new(fv.outputs["Value"], mv.inputs[0])
+    comb = add("ShaderNodeCombineXYZ", -350, 200)
+    links.new(mu.outputs["Value"], comb.inputs["X"])
+    links.new(mv.outputs["Value"], comb.inputs["Y"])
+    off = add("ShaderNodeVectorMath", -180, 200)
+    off.operation = "ADD"
+    links.new(comb.outputs["Vector"], off.inputs[0])
+    links.new(cell.outputs["UV"], off.inputs[1])
+    tex = add("ShaderNodeTexImage", 0, 200)
+    tex.image = bpy.data.images.load(os.path.abspath(atlas_path), check_existing=True)
+    links.new(off.outputs["Vector"], tex.inputs["Vector"])
+    vc = add("ShaderNodeVertexColor", 0, -60)
+    vc.layer_name = "Col"
+    tone = add("ShaderNodeMixRGB", 200, 100)
+    tone.blend_type = "MULTIPLY"
+    tone.inputs["Fac"].default_value = 1.0
+    links.new(tex.outputs["Color"], tone.inputs["Color1"])
+    links.new(vc.outputs["Color"], tone.inputs["Color2"])
+    links.new(tone.outputs["Color"], bsdf.inputs["Base Color"])
+
+
 def lineup(path, actions, figs):
     """One still for review: every role at idle in a row, and the infantry in each action in a second row. Workbench, no GPU."""
     scene = bpy.context.scene
@@ -415,9 +466,7 @@ def lineup(path, actions, figs):
         mat.use_nodes = True
         tree = mat.node_tree
         bsdf = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
-        col = tree.nodes.new("ShaderNodeVertexColor")
-        col.layer_name = "Col"
-        tree.links.new(col.outputs["Color"], bsdf.inputs["Base Color"])
+        atlas_albedo(tree, bsdf, os.path.join(HERE, "..", "..", "art", "iso_test", "materials", "iso_atlas.webp"))
     world = bpy.data.worlds.new("lineup_world")
     world.use_nodes = True
     world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.9, 0.84, 0.74, 1.0)
@@ -433,8 +482,6 @@ def lineup(path, actions, figs):
     cam = bpy.data.objects.new("lineup_cam", cam_data)
     bpy.context.collection.objects.link(cam)
     target = Vector((2.4, -0.7, 0.95))
-    cam.location = target + Vector((-6.0, -14.0, 8.0))
-    cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
     scene.camera = cam
     row_a = list(figs.items())
     for i, (role, (rig, ob)) in enumerate(row_a):  # the infantry row (figs) plus every role at idle
@@ -447,8 +494,13 @@ def lineup(path, actions, figs):
         dup_rig.location = (i * 1.1, -1.5, 0.0)
         dup_rig.animation_data.action = act
     scene.frame_set(7)  # one frame for every row: a mid-stride, mid-swing still
-    bpy.ops.render.render(write_still=True)
-    print("LINEUP", path)
+    # Two views: the front (+Y, the way the figures walk) and the back (-Y), so the packs and the hats can be checked from both.
+    for suffix, sign in (("", 1.0), ("_back", -1.0)):
+        cam.location = target + Vector((-6.0, sign * 14.0, 8.0))
+        cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
+        scene.render.filepath = path.replace(".png", suffix + ".png")
+        bpy.ops.render.render(write_still=True)
+        print("LINEUP", scene.render.filepath)
 
 
 def _clone(rig, ob, name):

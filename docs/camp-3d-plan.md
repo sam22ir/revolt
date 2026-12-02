@@ -188,3 +188,18 @@ Not done (open): the shared skeleton (idle, walk, run, attack, fall, cheer, carr
   (every mesh draws twice). Next: fewer terrain chunks, or merging the building looks per camp.
 - **Open:** the lineup still (`figures_export.py -- lineup <png>`) shows the poses; the arm and fall sign conventions were checked by
   eye only. Figures use the existing atlas cells (cloth, wood, stone) and no new generated swatch.
+
+## Phase 3b (3 Dec 2026): the figures' look and the draw-call budget
+
+- **Figures:** the packs sit on the back (the figures face +Y, so the back is -Y), slimmer and dark cloth brown; the farmer wears a small-brimmed straw hat; the coats taper at the waist and flare at the hem (still 620 to 720 triangles each); the sniper's coat is a dark olive, since the light khaki swatch reads orange on the atlas. The materials are the atlas kinds (cloth, wood, stone) by nearest colour, as before, with box UVs. No new swatch was generated. The raider's ash grey has no swatch and reads as dark olive-grey on the cloth cell (open).
+- **Review:** `figures_export.py -- lineup <png>` renders the front and the `_back` view with the atlas cells and the vertex tone (the toon bands are not drawn in the still).
+- **Draw calls:** static models (buildings, the HQ, loot piles, the fire) are merged per model into one mesh per material group, eave tiles apart (`_merge`). The terrain's rock and the small props (pines, crates, barrels, walkers' props) draw the toon without ink. The figures drop their ink pass when the view is zoomed out past 64 m (the default is 60 m). Merging the 22 terrain chunks cost about 60 k triangles in the frame (culling was not the cause, measured with 45 m and 90 m groups), so the terrain stays as chunks.
+- **Numbers** (debug web build, software GL, 375 x 812 at 2x, the developed base of `dev-1`/`dev-3`; before is HEAD):
+
+| View | Before: triangles / draw calls / objects | After |
+|---|---|---|
+| Default (60 m) | 169 k / 226 / 468 | 192 k / 200 / 442 |
+| Zoomed out (max) | 177 k / 268 / 547 | 194 k / 216 / 495 |
+
+  Targets: under 250 draw calls zoomed out (met), under 200 k triangles (met, narrowly). Software GL, not a phone figure.
+- **Open:** the phone check (fps, touch); the figures are small next to a building at the default zoom; the ink of the figures is off at the zoomed-out view by design.

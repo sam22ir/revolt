@@ -22,6 +22,8 @@ const MAX_SIZE := 160.0
 const WHEEL_STEP := 1.1
 const INK_PX := 2.4
 const PEOPLE_SCALE := 1.5
+## The camera's view size (metres) from which the figures drop their ink pass: zoomed out past the default (60 m) by a tenth.
+const FIGURE_INK_SIZE := 64.0
 const BLOB_SIZE := 1.8
 ## The soldiers' shadow discs grow with the zoom-out, up to this factor, so they stay readable on the phone.
 const BLOB_GROW_MAX := 2.5
@@ -42,6 +44,10 @@ var _painting := Transform2D.IDENTITY
 var _soldiers: Array[Dictionary] = []
 var _blobs: MultiMesh
 var _toon: ShaderMaterial
+## The toon without the ink pass: the terrain's rock, the small props, and the figures when zoomed out (one draw call per mesh).
+var _toon_flat: ShaderMaterial
+## Whether the figures draw their ink. Off once the view is zoomed out past FIGURE_INK_SIZE (the ink is then a pixel or two).
+var _figure_ink := true
 var _earth: ShaderMaterial
 var _ink: ShaderMaterial
 var _scaffolds := {}
@@ -113,6 +119,12 @@ func show_camp(on: bool) -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	var want_ink := _size < FIGURE_INK_SIZE
+	if want_ink != _figure_ink:
+		_figure_ink = want_ink
+		for s in _soldiers:
+			for mesh in (s["node"] as Node3D).find_children("*", "MeshInstance3D", true, false):
+				(mesh as MeshInstance3D).material_override = _figure_material()
 	var grow := clampf(_size / DEFAULT_SIZE, 1.0, BLOB_GROW_MAX)
 	for idx in range(_soldiers.size()):
 		var s := _soldiers[idx]
@@ -289,6 +301,7 @@ func _build_loot(loot: Dictionary) -> void:
 		node.name = "loot_" + item
 		node.visible = false
 		add_child(node)
+		_merge([node], node)
 		_loot_nodes[item] = {"node": node, "box": _world_box(node)}
 
 ## The cooking fire: its model and a plume of smoke from above it (CPU particles, which every renderer runs).
@@ -299,6 +312,7 @@ func _build_fire(fire: Dictionary) -> void:
 	if node != null:
 		node.position = base
 		add_child(node)
+		_merge([node], node)
 	var quad := QuadMesh.new()
 	quad.size = Vector2(1.5, 1.5)
 	var mat := StandardMaterial3D.new()
@@ -404,6 +418,10 @@ func _build_materials() -> void:
 	_toon.next_pass = _ink
 	_toon.set_shader_parameter("use_atlas", true)
 	_toon.set_shader_parameter("atlas", load(ATLAS))
+	_toon_flat = ShaderMaterial.new()
+	_toon_flat.shader = TOON
+	_toon_flat.set_shader_parameter("use_atlas", true)
+	_toon_flat.set_shader_parameter("atlas", load(ATLAS))
 	_earth = ShaderMaterial.new()
 	_earth.shader = TOON
 	_earth.set_shader_parameter("use_earth", true)
@@ -444,6 +462,7 @@ func _swap(id: String, model: String, level: int) -> void:
 	node.position = ground
 	node.name = id
 	add_child(node)
+	_merge([node], node)
 	_buildings[id] = {"node": node, "model": model, "ground": ground, "box": _world_box(node)}
 
 func _build_props(kinds: Dictionary) -> void:
@@ -475,7 +494,7 @@ func _place_multi(model: String, items: Array) -> void:
 		var inst := MultiMeshInstance3D.new()
 		inst.name = "%s_%s" % [model, part.name]
 		inst.multimesh = mm
-		inst.material_override = _toon
+		inst.material_override = _toon_flat
 		add_child(inst)
 	root.free()
 
@@ -529,7 +548,7 @@ func _figure(role: String) -> Node3D:
 	node.scale = Vector3.ONE * PEOPLE_SCALE
 	for mesh in node.find_children("*", "MeshInstance3D", true, false):
 		var m := mesh as MeshInstance3D
-		m.material_override = _toon
+		m.material_override = _figure_material()
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var player := _find_player(node)
 	if player != null:
@@ -537,6 +556,10 @@ func _figure(role: String) -> Node3D:
 			if player.has_animation(action):
 				player.get_animation(action).loop_mode = Animation.LOOP_LINEAR
 	return node
+
+## The material of a figure now: the toon with its ink while the view is close, the toon alone when zoomed out.
+func _figure_material() -> ShaderMaterial:
+	return _toon if _figure_ink else _toon_flat
 
 ## Plays a figure's action when it changes (walk while it moves, idle when it stops).
 func _play(s: Dictionary, action: String) -> void:
@@ -555,11 +578,48 @@ func _instance(model: String) -> Node3D:
 	for child in node.find_children("*", "MeshInstance3D", true, false):
 		var mesh := child as MeshInstance3D
 		var is_rock := "rocks" in String(mesh.name)
-		mesh.material_override = _earth if model.begins_with(CampLiveModel.ROOT + "terrain/") and not is_rock else _toon
+		var terrain := model.begins_with(CampLiveModel.ROOT + "terrain/")
+		mesh.material_override = _toon_flat if terrain and is_rock else (_earth if terrain else _toon)
 		# The eave tiles cast no shadow: their steps would show as a saw-tooth on the sunlit walls.
 		if "_tiles" in String(mesh.name):
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return node
+
+## Merges the meshes of static models into one mesh per material group, with each part's transform baked in: every mesh costs a
+## draw call (and the toon's ink pass a second), so a building or a stretch of terrain becomes a few draws. Groups are the body, the
+## eave tiles (no shadow), the earth and the rock of the ground, split again by `bucket` (a key per root, so the terrain keeps its
+## culling). The merged meshes are children of `target`; the roots are freed unless they are the target. Look is unchanged.
+func _merge(roots: Array, target: Node3D, bucket: Callable = Callable()) -> void:
+	var groups := {}
+	for root in roots:
+		var model_root := root as Node3D
+		var key_root := "" if not bucket.is_valid() else str(bucket.call(model_root))
+		for child in model_root.find_children("*", "MeshInstance3D", true, false):
+			var part := child as MeshInstance3D
+			if part.mesh == null:
+				continue
+			var key := "%s|%d|%s" % [key_root, part.material_override.get_instance_id(), str("_tiles" in String(part.name))]
+			if not groups.has(key):
+				groups[key] = {"tool": SurfaceTool.new(), "material": part.material_override, "shadow": part.cast_shadow}
+				(groups[key]["tool"] as SurfaceTool).begin(Mesh.PRIMITIVE_TRIANGLES)
+			var tool := groups[key]["tool"] as SurfaceTool
+			var xf := _chain(part, target)
+			for surface in range(part.mesh.get_surface_count()):
+				tool.append_from(part.mesh, surface, xf)
+			part.get_parent().remove_child(part)
+			part.queue_free()
+	for root in roots:
+		if root != target and root.get_parent() == target:
+			target.remove_child(root)
+			(root as Node).queue_free()
+	for key in groups:
+		var group: Dictionary = groups[key]
+		var merged := MeshInstance3D.new()
+		merged.name = "merged_%d" % groups.keys().find(key)
+		merged.mesh = (group["tool"] as SurfaceTool).commit()
+		merged.material_override = group["material"]
+		merged.cast_shadow = group["shadow"]
+		target.add_child(merged)
 
 ## The world box of every mesh under `node` (it must be in the tree).
 func _world_box(node: Node3D) -> AABB:
