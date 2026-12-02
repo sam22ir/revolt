@@ -111,8 +111,10 @@ static func _static_init() -> void:
 	CampArt.use_era(drawn)
 
 func _ready() -> void:
-	# The isometric test scene (dev only): `?scene=iso_test` on the web, or `--iso-test`. Normal play is untouched.
-	if UrlParam.value("scene") == "iso_test" or OS.get_cmdline_args().has("--iso-test"):
+	# The isometric test scene (dev only): `?scene=iso_test` on the web, `--iso-test`, or the revolt/dev/iso_test_on_start setting
+	# (for a phone build, which cannot pass arguments). Normal play is untouched while the setting is off.
+	if UrlParam.value("scene") == "iso_test" or OS.get_cmdline_args().has("--iso-test") \
+			or bool(ProjectSettings.get_setting("revolt/dev/iso_test_on_start", false)):
 		get_tree().change_scene_to_file.call_deferred("res://scenes/dev/iso_test.tscn")
 		return
 	# The player's saved language first, so the HUD, the name picker and the story are built in it (Arabic mirrors from the start).
