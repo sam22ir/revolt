@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", "..", ".."))
 RAW = os.path.join(ROOT, "art", "raw", "iso_test", "materials")
 OUT = os.path.join(ROOT, "apps", "godot", "art", "iso_test", "materials")
-KINDS = ["roof", "wall", "wood", "canvas", "stone", "foliage", "cloth"]
+KINDS = ["roof", "wall", "wood", "canvas", "stone", "foliage", "cloth", "ash"]
 CELL = 512
 
 

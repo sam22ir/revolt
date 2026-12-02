@@ -49,6 +49,9 @@ WOOD = iso.ck.rgb("6b4a33")
 ASH = iso.ck.rgb("6e6a66")
 ASH_DARK = iso.ck.rgb("4b4846")
 HOOD_ASH = iso.ck.rgb("5a5754")
+# The raider's wool reads as ash grey on its own atlas cell (the "ash" kind), not as the olive-grey of the nearest kit colour.
+for _c in (ASH, ASH_DARK, HOOD_ASH):
+    iso.EXACT_KIND[tuple(_c)] = "ash"
 BUNDLE = iso.ck.rgb("59493a")
 
 # The shared skeleton: name, head, tail (metres, rest pose), parent. Bones point down the limbs and up the spine.

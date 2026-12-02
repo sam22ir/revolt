@@ -88,7 +88,7 @@ def smooth_normals(me, angle=SMOOTH_DEG):
 
 # The painted materials: one swatch per kind in a 4 x 2 atlas (art/iso_test/materials/iso_atlas.webp), read in the shader. Each kit
 # colour belongs to the kind whose named colour it is nearest to, so no kit needs to change.
-KINDS = ["roof", "wall", "wood", "canvas", "stone", "foliage", "cloth"]
+KINDS = ["roof", "wall", "wood", "canvas", "stone", "foliage", "cloth", "ash"]
 KIND_OF = [
     (ck.TILE, "roof"),
     (ck.PLASTER, "wall"), (ck.QUOIN, "wall"), (SKIN, "wall"),
@@ -102,7 +102,14 @@ TILE_M = 4.5  # one swatch tile is about 4.5 metres across: the painted strokes 
 CANVAS_TILE_M = 9.0  # the awning cloth is one soft wash across the whole canopy: a larger tile stops the repeat reading as a mosaic
 
 
+# Colours that name their kind exactly (not by the nearest colour), so one figure's cloth can take a cell no kit colour is near:
+# the raider's ash-grey wool (figures_export.py registers its colours here).
+EXACT_KIND = {}
+
+
 def kind_of(col):
+    if tuple(col) in EXACT_KIND:
+        return EXACT_KIND[tuple(col)]
     return min(KIND_OF, key=lambda kc: sum((a - b) ** 2 for a, b in zip(kc[0], col)))[1]
 
 

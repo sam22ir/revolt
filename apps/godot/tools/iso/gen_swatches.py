@@ -33,6 +33,7 @@ SWATCHES = {
     "stone": "Warm sandstone blocks, soft.",
     "foliage": "Muted olive-green pine needles, mid value, soft clumps of one green, no camouflage blotches, no grey or purple patches.",
     "cloth": "Dusty khaki burlap.",
+    "ash": "Ash-grey wool cloth, a cool neutral grey with a faint warm tint (not olive, not green, not khaki), soft broad brush strokes, very low contrast, no pattern.",
 }
 
 
