@@ -1,0 +1,196 @@
+extends Node3D
+## The isometric test scene: dev only, reached from the main scene with `?scene=iso_test` (web) or `--iso-test`. Models are placed
+## from data/iso_test_layout.json; the camera looks down at 30 degrees, round at 45; soldiers walk a loop; a frame-rate number sits in
+## the corner. Not part of the game: nothing here is user-facing text.
+
+const LAYOUT_PATH := "res://data/iso_test_layout.json"
+const ART := "res://art/iso_test/"
+const TOON := preload("res://shaders/iso_toon.gdshader")
+const INK := preload("res://shaders/camp_3d_outline.gdshader")
+const ELEVATION_DEG := 30.0
+const YAW_DEG := 45.0
+const DEFAULT_SIZE := 22.0
+const MIN_SIZE := 7.0
+const MAX_SIZE := 40.0
+const WHEEL_STEP := 1.12
+const OUTLINE_WIDTH := 0.04
+const SUN_ROTATION := Vector3(-52.0, -35.0, 0.0)
+
+var _camera := Camera3D.new()
+var _target := Vector3.ZERO
+var _size := DEFAULT_SIZE
+var _palette: Texture2D
+var _toon: ShaderMaterial
+var _soldiers: Array[Dictionary] = []
+var _touches: Dictionary = {}
+var _touch_gap := 0.0
+var _fps := Label.new()
+var _fps_time := 0.0
+var _clock := 0.0
+
+func _ready() -> void:
+	_build_environment()
+	_palette = load(ART + "palette.png")
+	_toon = _toon_material()
+	_build_camera()
+	var layout := _read_layout()
+	_place_objects(layout.get("objects", []))
+	_spawn_loops(layout.get("loops", []))
+	_build_fps()
+
+func _process(delta: float) -> void:
+	_clock += delta
+	for s in _soldiers:
+		var node := s["node"] as Node3D
+		var angle := IsoPathMath.angle_at(s["phase"], s["speed"], s["radius"], _clock, s["clockwise"])
+		var p := IsoPathMath.point_on_loop(s["centre"], s["radius"], angle)
+		node.position = Vector3(p.x, 0.0, p.y)
+		node.rotation.y = IsoPathMath.yaw_for_direction(IsoPathMath.heading(angle, s["clockwise"]))
+	_fps_time += delta
+	if _fps_time >= 0.25:
+		_fps_time = 0.0
+		_fps.text = str(Engine.get_frames_per_second())
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_zoom(1.0 / WHEEL_STEP)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_zoom(WHEEL_STEP)
+	elif event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0 and _touches.is_empty():
+		_pan(event.relative)
+	elif event is InputEventMagnifyGesture:
+		_zoom(1.0 / event.factor)
+	elif event is InputEventScreenTouch:
+		if event.pressed:
+			_touches[event.index] = event.position
+		else:
+			_touches.erase(event.index)
+		_touch_gap = _pinch_gap()
+	elif event is InputEventScreenDrag:
+		_touches[event.index] = event.position
+		if _touches.size() == 1:
+			_pan(event.relative)
+		elif _touches.size() == 2:
+			var gap := _pinch_gap()
+			if _touch_gap > 0.0 and gap > 0.0:
+				_zoom(_touch_gap / gap)
+			_touch_gap = gap
+
+func _pinch_gap() -> float:
+	if _touches.size() != 2:
+		return 0.0
+	var pts: Array = _touches.values()
+	return (pts[0] as Vector2).distance_to(pts[1] as Vector2)
+
+func _pan(delta_px: Vector2) -> void:
+	# Screen px to metres on the ground: the view is _size metres high; the ground is foreshortened by the elevation.
+	var k := _size / get_viewport().get_visible_rect().size.y
+	var xform := _camera.global_transform.basis
+	var right := Vector3(xform.x.x, 0.0, xform.x.z).normalized()
+	var forward := Vector3(-xform.z.x, 0.0, -xform.z.z).normalized()
+	_target -= right * delta_px.x * k - forward * delta_px.y * k / sin(deg_to_rad(ELEVATION_DEG))
+	_place_camera()
+
+func _zoom(factor: float) -> void:
+	_size = clampf(_size * factor, MIN_SIZE, MAX_SIZE)
+	_place_camera()
+
+func _build_environment() -> void:
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("e9dcc0")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color("f1dfbf")
+	env.ambient_light_energy = 0.55
+	var world := WorldEnvironment.new()
+	world.environment = env
+	add_child(world)
+	var sun := DirectionalLight3D.new()
+	sun.light_color = Color("fff1d6")
+	sun.light_energy = 1.0
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 60.0
+	sun.rotation_degrees = SUN_ROTATION
+	add_child(sun)
+
+func _build_camera() -> void:
+	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_camera.near = 0.1
+	_camera.far = 400.0
+	add_child(_camera)
+	_place_camera()
+
+func _place_camera() -> void:
+	_camera.size = _size
+	var el := deg_to_rad(ELEVATION_DEG)
+	var yaw := deg_to_rad(YAW_DEG)
+	var dir := Vector3(sin(yaw) * cos(el), sin(el), cos(yaw) * cos(el))
+	_camera.look_at_from_position(_target + dir * 60.0, _target, Vector3.UP)
+
+func _read_layout() -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH))
+	return parsed if parsed is Dictionary else {}
+
+func _place_objects(items: Array) -> void:
+	for item in items:
+		var node := _instance(String(item["model"]))
+		if node == null:
+			continue
+		node.name = String(item["id"])
+		var at: Array = item["pos"]
+		node.position = Vector3(float(at[0]), 0.0, float(at[1]))
+		node.rotation_degrees.y = float(item.get("rot", 0.0))
+		add_child(node)
+
+func _spawn_loops(loops: Array) -> void:
+	for loop in loops:
+		var at: Array = loop["centre"]
+		var count := int(loop["soldiers"])
+		for i in range(count):
+			var node := _instance("iso_soldier")
+			if node == null:
+				continue
+			node.name = "%s_%d" % [loop["id"], i]
+			add_child(node)
+			var anim := _find_player(node)
+			if anim != null:
+				anim.play("walk")
+			_soldiers.append({
+				"node": node,
+				"centre": Vector2(float(at[0]), float(at[1])),
+				"radius": float(loop["radius"]),
+				"speed": float(loop["speed"]),
+				"clockwise": bool(loop["clockwise"]),
+				"phase": TAU * i / count,
+			})
+
+func _instance(model: String) -> Node3D:
+	var scene := load(ART + model + ".glb") as PackedScene
+	if scene == null:
+		return null
+	var node := scene.instantiate() as Node3D
+	for child in node.find_children("*", "MeshInstance3D", true, false):
+		(child as MeshInstance3D).material_override = _toon
+	return node
+
+func _find_player(node: Node) -> AnimationPlayer:
+	var found := node.find_children("*", "AnimationPlayer", true, false)
+	return found[0] as AnimationPlayer if not found.is_empty() else null
+
+func _toon_material() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = TOON
+	mat.set_shader_parameter("palette", _palette)
+	var ink := ShaderMaterial.new()
+	ink.shader = INK
+	ink.set_shader_parameter("width", OUTLINE_WIDTH)
+	mat.next_pass = ink
+	return mat
+
+func _build_fps() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	_fps.position = Vector2(8, 8)
+	_fps.add_theme_color_override("font_color", Color.BLACK)
+	layer.add_child(_fps)

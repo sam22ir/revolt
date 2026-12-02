@@ -1,0 +1,15 @@
+{
+	"_note": "Hand-written test layout for the isometric scene (scenes/dev/iso_test). Not generated. Positions are metres on the ground as [x, z]; rot is degrees about Y.",
+	"objects": [
+		{ "id": "ground", "model": "iso_ground", "pos": [0, 0], "rot": 0 },
+		{ "id": "barracks", "model": "iso_barracks", "pos": [0, 0], "rot": 0 },
+		{ "id": "crate_a", "model": "iso_crate", "pos": [-10, -3], "rot": 12 },
+		{ "id": "crate_b", "model": "iso_crate", "pos": [-9, 4], "rot": -8 },
+		{ "id": "sandbags_a", "model": "iso_sandbags", "pos": [10, -6], "rot": 22 },
+		{ "id": "pine_a", "model": "iso_pine", "pos": [-11, 11], "rot": 0 },
+		{ "id": "pine_b", "model": "iso_pine", "pos": [12, 10], "rot": 40 }
+	],
+	"loops": [
+		{ "id": "patrol", "centre": [0, 0], "radius": 7.5, "speed": 1.3, "clockwise": false, "soldiers": 5 }
+	]
+}

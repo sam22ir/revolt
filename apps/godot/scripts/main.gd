@@ -111,6 +111,10 @@ static func _static_init() -> void:
 	CampArt.use_era(drawn)
 
 func _ready() -> void:
+	# The isometric test scene (dev only): `?scene=iso_test` on the web, or `--iso-test`. Normal play is untouched.
+	if UrlParam.value("scene") == "iso_test" or OS.get_cmdline_args().has("--iso-test"):
+		get_tree().change_scene_to_file.call_deferred("res://scenes/dev/iso_test.tscn")
+		return
 	# The player's saved language first, so the HUD, the name picker and the story are built in it (Arabic mirrors from the start).
 	TranslationServer.set_locale(LanguageSetting.load_locale())
 	_drawn_era = EraSeen.load_seen("drawn")
