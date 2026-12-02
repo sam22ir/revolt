@@ -34,6 +34,19 @@ def seamless(img: Image.Image) -> Image.Image:
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
 
+# The walls are pulled to a warm cream (not yellow, not white): a little less colour, then per-channel gains that bring the cell's
+# mean to the target. Gains keep the brush texture; only the average tone moves.
+CREAM_MEAN = np.array([224.0, 212.0, 188.0], dtype=np.float32)
+
+
+def to_cream(img: Image.Image) -> Image.Image:
+    a = np.asarray(img.convert("RGB")).astype(np.float32)
+    lum = a @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+    a = a * 0.7 + lum[..., None] * 0.3
+    a = a * (CREAM_MEAN / a.reshape(-1, 3).mean(axis=0))
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--sheet", help="optional preview PNG of the cells (not committed)")
@@ -45,6 +58,8 @@ def main() -> None:
     for i, kind in enumerate(KINDS):
         src = os.path.join(RAW, kind + ".webp")
         img = Image.open(src).convert("RGB").resize((1024, 1024), Image.LANCZOS)
+        if kind == "wall":
+            img = to_cream(img)
         cell = seamless(img).resize((CELL, CELL), Image.LANCZOS)
         c, r = i % 4, i // 4
         atlas.paste(cell, (c * CELL, r * CELL))

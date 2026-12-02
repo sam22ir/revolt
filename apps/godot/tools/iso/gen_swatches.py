@@ -29,7 +29,7 @@ SWATCHES = {
     "roof": "Muted dusty terracotta clay roof tiles, large tiles, faded, not saturated.",
     "wall": "Warm lime whitewash wall, warm cream to light ochre (not green, not yellow-green, not grey), with soft broad streaks of dust at the bottom.",
     "wood": "Sun-bleached warm grey-brown planks, broad strokes.",
-    "canvas": "Pale dusty ochre canvas.",
+    "canvas": "Plain woven canvas cloth, pale dusty ochre, soft large brush strokes, very low contrast, no pattern, no checks, no squares, no mosaic, no grid, no texture of tiles.",
     "stone": "Warm sandstone blocks, soft.",
     "foliage": "Muted olive-green pine needles, mid value, soft clumps of one green, no camouflage blotches, no grey or purple patches.",
     "cloth": "Dusty khaki burlap.",

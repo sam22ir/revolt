@@ -99,6 +99,7 @@ KIND_OF = [
     (ck.SACK, "cloth"), (COAT, "cloth"), (TROUSER, "cloth"), (CAP, "cloth"),
 ]
 TILE_M = 4.5  # one swatch tile is about 4.5 metres across: the painted strokes read as soft paint, not as fine detail
+CANVAS_TILE_M = 9.0  # the awning cloth is one soft wash across the whole canopy: a larger tile stops the repeat reading as a mosaic
 
 
 def kind_of(col):
@@ -111,14 +112,16 @@ def paint_uvs(me, cols):
     uv = me.uv_layers.new(name="UVMap")
     cell = me.uv_layers.new(name="UV2")
     for poly, col in zip(me.polygons, cols):
-        i = KINDS.index(kind_of(col))
+        kind = kind_of(col)
+        i = KINDS.index(kind)
         c, r = i % 4, i // 4
+        tile_m = CANVAS_TILE_M if kind == "canvas" else TILE_M
         n = poly.normal
         ax = max(range(3), key=lambda k: abs(n[k]))
         a, b = [k for k in range(3) if k != ax]
         for li in poly.loop_indices:
             co = me.vertices[me.loops[li].vertex_index].co
-            uv.data[li].uv = (co[a] / TILE_M, -co[b] / TILE_M)
+            uv.data[li].uv = (co[a] / tile_m, -co[b] / tile_m)
             cell.data[li].uv = (c * 0.25, 1.0 - r * 0.5)
 
 
@@ -163,6 +166,24 @@ def kit_mesh(name, k, scale=1.0, shade=True):
     hi = [max(v[i] for v in verts) for i in range(3)]
     centre = Vector(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]))
     return build_mesh(name, [v - centre for v in verts], k.faces, k.cols, shade)
+
+
+def split_kit(name, k, scale=1.0):
+    """A kit as two objects: the body (casts shadows) and the faces in k.no_shadow (the eave tiles, which do not). Both share one
+    centre, so they line up; the glb holds them as two nodes that the scene can treat apart."""
+    verts = [Vector(v) * scale for v in k.verts]
+    lo = [min(v[i] for v in verts) for i in range(3)]
+    hi = [max(v[i] for v in verts) for i in range(3)]
+    centre = Vector(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]))
+
+    def part(idx):
+        used = sorted({v for i in idx for v in k.faces[i]})
+        remap = {v: j for j, v in enumerate(used)}
+        return ([verts[v] - centre for v in used], [[remap[v] for v in k.faces[i]] for i in idx], [k.cols[i] for i in idx])
+
+    body = [i for i in range(len(k.faces)) if i not in k.no_shadow]
+    tiles = sorted(k.no_shadow)
+    return [place(name, build_mesh(name, *part(body))), place(name + "_tiles", build_mesh(name + "_tiles", *part(tiles)))]
 
 
 def place(name, me):
@@ -358,8 +379,7 @@ def main():
 
     kb = ck.Kit(sum(map(ord, "barracks")) * 10 + 1, ck.BODY)
     houses.barracks(kb, 1)
-    barracks = place("iso_barracks", kit_mesh("iso_barracks", kb, PX))
-    export("iso_barracks", [barracks])
+    export("iso_barracks", split_kit("iso_barracks", kb, PX))
 
     kc = ck.Kit(5, ck.BODY)
     kc.crate((0, 0, 0), (30, 28, 25), 0)

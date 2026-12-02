@@ -104,7 +104,7 @@ def leanto(k, d, y0, y1, front, back, torn=True):
 
 def hang(k, d, y0, y1, top, low):
     """A curtain of canvas."""
-    k.canvas([(d, y0, low), (d, y1, low), (d, y1, top), (d, y0, top)], sag=0, n=16)
+    k.canvas([(d, y0, low), (d, y1, low), (d, y1, top), (d, y0, top)], sag=0)
 
 
 def lookout(k, at, w, h, roof="canvas"):
