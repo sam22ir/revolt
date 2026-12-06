@@ -1,0 +1,456 @@
+{
+ "_note": "Hand-written layout for the isometric scene (scenes/dev/iso_test), camp-sized stress set: 10 barracks on a 4 x 3 grid at 15 m, an open plaza in the middle, props in the free band, pines along the back rows. Checked: no footprint overlaps, no loop crosses a building. Not generated. Positions are metres on the ground as [x, z]; rot is degrees about Y. The first barracks is the camera's start frame.",
+ "objects": [
+  {
+   "id": "ground",
+   "model": "iso_ground",
+   "pos": [
+    0,
+    0
+   ],
+   "rot": 0
+  },
+  {
+   "id": "barracks",
+   "model": "iso_barracks",
+   "pos": [
+    -22.5,
+    -15
+   ],
+   "rot": 90
+  },
+  {
+   "id": "barracks_1",
+   "model": "iso_barracks",
+   "pos": [
+    -22.5,
+    0
+   ],
+   "rot": 90
+  },
+  {
+   "id": "barracks_2",
+   "model": "iso_barracks",
+   "pos": [
+    -22.5,
+    15
+   ],
+   "rot": 90
+  },
+  {
+   "id": "barracks_3",
+   "model": "iso_barracks",
+   "pos": [
+    -7.5,
+    -15
+   ],
+   "rot": 90
+  },
+  {
+   "id": "barracks_4",
+   "model": "iso_barracks",
+   "pos": [
+    -7.5,
+    15
+   ],
+   "rot": 90
+  },
+  {
+   "id": "barracks_5",
+   "model": "iso_barracks",
+   "pos": [
+    7.5,
+    -15
+   ],
+   "rot": 270
+  },
+  {
+   "id": "barracks_6",
+   "model": "iso_barracks",
+   "pos": [
+    7.5,
+    15
+   ],
+   "rot": 270
+  },
+  {
+   "id": "barracks_7",
+   "model": "iso_barracks",
+   "pos": [
+    22.5,
+    -15
+   ],
+   "rot": 270
+  },
+  {
+   "id": "barracks_8",
+   "model": "iso_barracks",
+   "pos": [
+    22.5,
+    0
+   ],
+   "rot": 270
+  },
+  {
+   "id": "barracks_9",
+   "model": "iso_barracks",
+   "pos": [
+    22.5,
+    15
+   ],
+   "rot": 270
+  },
+  {
+   "id": "crate_0",
+   "model": "iso_crate",
+   "pos": [
+    12,
+    -3
+   ],
+   "rot": 0
+  },
+  {
+   "id": "crate_1",
+   "model": "iso_crate",
+   "pos": [
+    12,
+    4
+   ],
+   "rot": 17
+  },
+  {
+   "id": "crate_2",
+   "model": "iso_crate",
+   "pos": [
+    -12,
+    -3
+   ],
+   "rot": 34
+  },
+  {
+   "id": "crate_3",
+   "model": "iso_crate",
+   "pos": [
+    -12,
+    4
+   ],
+   "rot": 51
+  },
+  {
+   "id": "crate_4",
+   "model": "iso_crate",
+   "pos": [
+    14,
+    -7
+   ],
+   "rot": 68
+  },
+  {
+   "id": "crate_5",
+   "model": "iso_crate",
+   "pos": [
+    -14,
+    -7
+   ],
+   "rot": 85
+  },
+  {
+   "id": "crate_6",
+   "model": "iso_crate",
+   "pos": [
+    0,
+    -12
+   ],
+   "rot": 102
+  },
+  {
+   "id": "crate_7",
+   "model": "iso_crate",
+   "pos": [
+    0,
+    12
+   ],
+   "rot": 119
+  },
+  {
+   "id": "crate_8",
+   "model": "iso_crate",
+   "pos": [
+    13,
+    0
+   ],
+   "rot": 136
+  },
+  {
+   "id": "crate_9",
+   "model": "iso_crate",
+   "pos": [
+    -13,
+    0
+   ],
+   "rot": 153
+  },
+  {
+   "id": "sandbags_0",
+   "model": "iso_sandbags",
+   "pos": [
+    10,
+    -8
+   ],
+   "rot": 0
+  },
+  {
+   "id": "sandbags_1",
+   "model": "iso_sandbags",
+   "pos": [
+    -10,
+    -8
+   ],
+   "rot": 22
+  },
+  {
+   "id": "sandbags_2",
+   "model": "iso_sandbags",
+   "pos": [
+    10,
+    8
+   ],
+   "rot": 44
+  },
+  {
+   "id": "sandbags_3",
+   "model": "iso_sandbags",
+   "pos": [
+    -10,
+    8
+   ],
+   "rot": 66
+  },
+  {
+   "id": "pine_0",
+   "model": "iso_pine",
+   "pos": [
+    -27,
+    26
+   ],
+   "rot": 0
+  },
+  {
+   "id": "pine_1",
+   "model": "iso_pine",
+   "pos": [
+    -21,
+    26
+   ],
+   "rot": 40
+  },
+  {
+   "id": "pine_2",
+   "model": "iso_pine",
+   "pos": [
+    -15,
+    26
+   ],
+   "rot": 80
+  },
+  {
+   "id": "pine_3",
+   "model": "iso_pine",
+   "pos": [
+    -9,
+    26
+   ],
+   "rot": 120
+  },
+  {
+   "id": "pine_4",
+   "model": "iso_pine",
+   "pos": [
+    -3,
+    26
+   ],
+   "rot": 160
+  },
+  {
+   "id": "pine_5",
+   "model": "iso_pine",
+   "pos": [
+    3,
+    26
+   ],
+   "rot": 200
+  },
+  {
+   "id": "pine_6",
+   "model": "iso_pine",
+   "pos": [
+    9,
+    26
+   ],
+   "rot": 240
+  },
+  {
+   "id": "pine_7",
+   "model": "iso_pine",
+   "pos": [
+    15,
+    26
+   ],
+   "rot": 280
+  },
+  {
+   "id": "pine_8",
+   "model": "iso_pine",
+   "pos": [
+    21,
+    26
+   ],
+   "rot": 320
+  },
+  {
+   "id": "pine_9",
+   "model": "iso_pine",
+   "pos": [
+    27,
+    26
+   ],
+   "rot": 0
+  },
+  {
+   "id": "pine_10",
+   "model": "iso_pine",
+   "pos": [
+    -27,
+    -26
+   ],
+   "rot": 40
+  },
+  {
+   "id": "pine_11",
+   "model": "iso_pine",
+   "pos": [
+    -21,
+    -26
+   ],
+   "rot": 80
+  },
+  {
+   "id": "pine_12",
+   "model": "iso_pine",
+   "pos": [
+    -15,
+    -26
+   ],
+   "rot": 120
+  },
+  {
+   "id": "pine_13",
+   "model": "iso_pine",
+   "pos": [
+    -9,
+    -26
+   ],
+   "rot": 160
+  },
+  {
+   "id": "pine_14",
+   "model": "iso_pine",
+   "pos": [
+    -3,
+    -26
+   ],
+   "rot": 200
+  },
+  {
+   "id": "pine_15",
+   "model": "iso_pine",
+   "pos": [
+    3,
+    -26
+   ],
+   "rot": 240
+  },
+  {
+   "id": "pine_16",
+   "model": "iso_pine",
+   "pos": [
+    9,
+    -26
+   ],
+   "rot": 280
+  },
+  {
+   "id": "pine_17",
+   "model": "iso_pine",
+   "pos": [
+    15,
+    -26
+   ],
+   "rot": 320
+  },
+  {
+   "id": "pine_18",
+   "model": "iso_pine",
+   "pos": [
+    21,
+    -26
+   ],
+   "rot": 0
+  },
+  {
+   "id": "pine_19",
+   "model": "iso_pine",
+   "pos": [
+    27,
+    -26
+   ],
+   "rot": 40
+  }
+ ],
+ "loops": [
+  {
+   "id": "plaza",
+   "centre": [
+    0,
+    0
+   ],
+   "radius": 5.5,
+   "speed": 1.3,
+   "clockwise": false,
+   "soldiers": 16
+  },
+  {
+   "id": "road",
+   "centre": [
+    0,
+    0
+   ],
+   "radius": 8.5,
+   "speed": 1.6,
+   "clockwise": true,
+   "soldiers": 8
+  },
+  {
+   "id": "yard_a",
+   "centre": [
+    -22.5,
+    -7.5
+   ],
+   "radius": 1.2,
+   "speed": 1.1,
+   "clockwise": true,
+   "soldiers": 4
+  },
+  {
+   "id": "yard_b",
+   "centre": [
+    22.5,
+    -7.5
+   ],
+   "radius": 1.2,
+   "speed": 1.1,
+   "clockwise": false,
+   "soldiers": 4
+  }
+ ]
+}

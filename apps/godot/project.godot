@@ -5,6 +5,10 @@ config_version=5
 config/name="revolt"
 config/version="0.1.1"
 run/main_scene="res://scenes/main.tscn"
+boot_splash/bg_color=Color(0.07, 0.04, 0.02, 1)
+boot_splash/image="res://art/boot/splash.png"
+boot_splash/stretch_mode=4
+boot_splash/use_filter=true
 config/features=PackedStringArray("4.7", "Mobile")
 
 [autoload]
@@ -32,6 +36,15 @@ locale/fallback="en"
 
 [revolt]
 
+; Dev only: open the isometric 3D test scene on start (a phone cannot pass --iso-test). Off: the phone opens the real game.
+dev/iso_test_on_start=false
+
+; The camp is drawn as live 3D (scripts/base/camp_live_view.gd, docs/camp-3d-plan.md phase 2b) when true; false keeps the painted 2D camp. Off since 2026-12-06: the painted camp is the look.
+camp/live_3d=false
+
+; Dev corner numbers (fps, triangles, draw calls, objects) in the live camp. Shown only in a debug build (CampLiveView._build_stats).
+dev/show_stats=true
+
 ; The Google *web* client ID (public, same as the server's GOOGLE_CLIENT_IDS); empty keeps Google sign-in off. docs/google-oauth-setup.md.
 google/web_client_id="254207355743-i8htv25144bqa2ftf1m2g1jif8e5bka8.apps.googleusercontent.com"
 crash/sentry_dsn="https://e7efae5cd739c5ad7de3d754253300e1@o4511096219238400.ingest.de.sentry.io/4511096226119760"
@@ -40,6 +53,10 @@ crash/sentry_dsn="https://e7efae5cd739c5ad7de3d754253300e1@o4511096219238400.ing
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+lights_and_shadows/directional_shadow/size=4096
+lights_and_shadows/directional_shadow/size.mobile=4096
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality.mobile=3
 
 [sentry]
 

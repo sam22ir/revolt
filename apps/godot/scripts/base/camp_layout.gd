@@ -28,11 +28,11 @@ static func world() -> Vector2:
 
 static func max_zoom() -> float:
 	return MAX_ZOOM_MODERN if CampArt.modern else MAX_ZOOM
-## The empty plot of a building at level 0 (art/buildings/plot_unbuilt.webp, 996 x 786 px): its ground is PLOT_WIDTH_OF_FOOT foot
-## spans wide, its height is PLOT_ASPECT of its width, and its ground centre sits at PLOT_CENTRE_AT of the picture.
-const PLOT_WIDTH_OF_FOOT := 1.55
-const PLOT_ASPECT := 786.0 / 996.0
-const PLOT_CENTRE_AT := Vector2(0.5, 0.53)
+## The empty plot of a building at level 0 (art/camp/still/plot.webp, 534 x 354 px, the "plot" still of camp_still.py): the picture is
+## PLOT_WIDTH_OF_FOOT foot spans wide, its height is PLOT_ASPECT of its width, and its ground centre sits at PLOT_CENTRE_AT of it.
+const PLOT_WIDTH_OF_FOOT := 1.6
+const PLOT_ASPECT := 236.0 / 356.0
+const PLOT_CENTRE_AT := Vector2(0.5, 0.57)
 ## The HQ at level 0 is the plain house (art/guide/hq_house.webp): its footprint sits this far from the building's point.
 const HOUSE_NUDGE := Vector2(70, 40)
 ## A name goes this far below the building's front corner.
@@ -146,6 +146,28 @@ static func fit(view: Vector2, top: float, nav: float, zoom_by: float = 1.0) -> 
 	var low := Vector2(view.x - size.x, view.y - nav - size.y)
 	var high := Vector2(0.0, top)
 	return {"zoom": zoom, "low": low, "high": high, "start": Vector2((low.x + high.x) * 0.5, high.y)}
+
+## The layer offset that puts the middle of `points` (world units) in the middle of the part of the view that stays clear: `top` px of
+## HUD above it and `covered` px (the nav bar, a card) below it. `fit` is a fit() result; the offset stays inside its limits.
+static func offset_to_centre(points: PackedVector2Array, fit_: Dictionary, view: Vector2, top: float, covered: float) -> Vector2:
+	if points.is_empty():
+		return Vector2.INF
+	var low := points[0]
+	var high := points[0]
+	for p in points:
+		low = low.min(p)
+		high = high.max(p)
+	var want := Vector2(view.x * 0.5, top + (view.y - top - covered) * 0.5)
+	return (want - (low + high) * 0.5 * float(fit_["zoom"])).clamp(fit_["low"], fit_["high"])
+
+## Whether every one of `points` (world units) shows inside the clear part of the view (see offset_to_centre), `margin` px in from its edges,
+## with the layer at `offset`.
+static func all_in_view(points: PackedVector2Array, offset: Vector2, zoom: float, view: Vector2, top: float, covered: float, margin: float) -> bool:
+	var clear := Rect2(Vector2(margin, top + margin), Vector2(view.x - margin * 2.0, view.y - top - covered - margin * 2.0))
+	for p in points:
+		if not clear.has_point(offset + p * zoom):
+			return false
+	return true
 
 ## The layer offset that keeps the point under `about` in place when the scale goes from `from` to `to`.
 static func zoomed(offset: Vector2, from: float, to: float, about: Vector2) -> Vector2:

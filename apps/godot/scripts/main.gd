@@ -32,8 +32,13 @@ var _billing := Billing.new()
 var _google := GoogleSignIn.new()
 var _google_ready := false
 var _onboarding := OnboardingScreen.new()
+var _launch_layer: CanvasLayer
+## The opening movie (CinematicScene), over the launch screen, while a new player's camp loads under it. Null when not playing.
+var _movie_layer: CanvasLayer
+var _movie: CinematicScene
 ## What the onboarding screen waits for: ("guest", ""), ("token", id_token) or ("failed", code or "cancelled").
 signal _onboard_event(kind: String, value: String)
+signal _movie_done
 var _offline_badge := OfflineBadge.new()
 ## The liberation countdown over the tab bar (day 11 to 14) and its story card.
 var _era_banner := EraBanner.new()
@@ -113,6 +118,12 @@ static func _static_init() -> void:
 	CampArt.use_era(drawn)
 
 func _ready() -> void:
+	# The isometric test scene (dev only): `?scene=iso_test` on the web, `--iso-test`, or the revolt/dev/iso_test_on_start setting
+	# (for a phone build, which cannot pass arguments). Normal play is untouched while the setting is off.
+	if UrlParam.value("scene") == "iso_test" or OS.get_cmdline_args().has("--iso-test") \
+			or bool(ProjectSettings.get_setting("revolt/dev/iso_test_on_start", false)):
+		get_tree().change_scene_to_file.call_deferred("res://scenes/dev/camp_live.tscn")
+		return
 	# The player's saved language first, so the HUD, the name picker and the story are built in it (Arabic mirrors from the start).
 	TranslationServer.set_locale(LanguageSetting.load_locale())
 	_drawn_era = EraSeen.load_seen("drawn")
@@ -167,20 +178,29 @@ func _prompt_name_if_needed() -> void:
 func _start() -> void:
 	var started_ms := Time.get_ticks_msec()
 	_refresh_status()
-	if not _api.has_saved_token() and not await _onboard():
+	if _api.has_saved_token():
+		_open_launch().open_loading()
+	elif not await _onboard():
 		return
 	var session := await _retry_start(_api.ensure_session)
 	if not session["ok"]:
+		_end_movie()
+		_close_launch()
 		_show_error()
 		return
 	_session.apply(session["data"])
 	_show_account()
 	# The base needs only the state, so it is ready (and the default screen) before the heavy map build.
 	_base.build()
-	_play_era_reveal()
 	_debug_time("base ready", started_ms)
 	_refit()
 	_refresh_status()
+	# The title screen holds until the camp stands (and the opening movie, for a new player, has ended), then dissolves into it while
+	# the map builds on.
+	if _movie_layer != null:
+		await _movie_done
+	_dissolve_launch()
+	_play_era_reveal()
 	_session.load_reports()
 	# The alliance (and the help buttons that depend on it) does not wait for the map build.
 	_session.refresh_alliance()
@@ -604,6 +624,8 @@ func _show_error() -> void:
 
 ## The card in the middle: the failure, or "Loading" while the base or the map waits for its first build; nothing otherwise.
 func _refresh_status() -> void:
+	if _launch_layer != null and _onboarding.loading_shown():
+		_onboarding.show_note(Loc.t("reason.unreachable") if _failed else "")
 	if _failed:
 		# The failure's codes under the message, so a report from a phone says what went wrong.
 		_status.show_status("offline", Loc.t("reason.unreachable"), Loc.t("reason.unreachableDetail", _api.last_failure))
@@ -928,6 +950,7 @@ func _build_hud() -> void:
 	_settings.theme = theme
 	_settings.back_pressed.connect(func() -> void: _show_screen(_home))
 	_settings.language_selected.connect(_on_language_chosen)
+	_settings.opening_requested.connect(_replay_movie)
 	_settings.set_crash_reports(Privacy.crash_reports_on())
 	_settings.crash_reports_toggled.connect(func(on: bool) -> void:
 		Privacy.set_crash_reports(on)
@@ -1107,11 +1130,15 @@ func _on_language_chosen(lang: String) -> void:
 
 func _apply_language(lang: String) -> void:
 	TranslationServer.set_locale(lang)
+	# The launch screen is freed once the base is up.
+	if _launch_layer != null:
+		_onboarding.refresh()
 	_name_dialog.refresh()
 	_offline_badge.refresh()
 	_era_notice.close()
 	_era_jump.close()
 	_bottom.refresh_language()
+	_guide.refresh_language()
 	_bottom.set_screen(_screen)
 	_settings.set_language(lang)
 	_top.marches.refresh()
@@ -1317,12 +1344,7 @@ func _setup_push() -> void:
 ## exists and is this device's), false when the scene is restarting on another account.
 func _onboard() -> bool:
 	_prepare_google()
-	var layer := CanvasLayer.new()
-	layer.layer = 100
-	add_child(layer)
-	_onboarding.theme = HudTheme.build()
-	layer.add_child(_onboarding)
-	_onboarding.open(_google.available())
+	_open_launch().open(_google.available())
 	_onboarding.guest_pressed.connect(func() -> void: _onboard_event.emit("guest", ""))
 	for b: Signal in [_onboarding.sign_in_pressed, _onboarding.sign_up_pressed]:
 		b.connect(func() -> void:
@@ -1357,10 +1379,70 @@ func _onboard() -> bool:
 		break
 	_google.id_token_received.disconnect(on_token)
 	_google.failed.disconnect(on_failed)
-	layer.queue_free()
 	if not proceed:
 		get_tree().reload_current_scene.call_deferred()
-	return proceed
+		return false
+	# The choice is made: the screen stays (now with its loading line) until the base is ready.
+	_onboarding.show_loading()
+	_play_movie_once()
+	return true
+
+## A new player's first start: the opening movie plays over the launch screen while the account and the camp load under it. Once per
+## device (EraSeen "cinematic"), skippable. `_start` waits for it before dissolving the launch screen.
+func _play_movie_once() -> void:
+	if EraSeen.load_seen("cinematic") != "" or _movie_layer != null:
+		return
+	EraSeen.save_seen("1", "cinematic")
+	_start_movie()
+
+## Settings "Watch the opening again": the same movie over whatever is on screen, whenever the player asks. It leaves the once-per-device
+## flag alone and nothing waits for it.
+func _replay_movie() -> void:
+	if _movie_layer == null:
+		_start_movie()
+
+func _start_movie() -> void:
+	_movie_layer = CanvasLayer.new()
+	_movie_layer.layer = 110
+	add_child(_movie_layer)
+	_movie = CinematicScene.new()
+	_movie.theme = HudTheme.build()
+	_movie_layer.add_child(_movie)
+	_movie.finished.connect(_end_movie)
+	_movie.open()
+
+func _end_movie() -> void:
+	if _movie_layer == null:
+		return
+	_movie_layer.queue_free()
+	_movie_layer = null
+	_movie = null
+	_movie_done.emit()
+
+## The launch screen's layer, made once, above everything. Returns the screen.
+func _open_launch() -> OnboardingScreen:
+	if _launch_layer == null:
+		_launch_layer = CanvasLayer.new()
+		_launch_layer.layer = 100
+		add_child(_launch_layer)
+		_onboarding.theme = HudTheme.build()
+		_launch_layer.add_child(_onboarding)
+	return _onboarding
+
+## Takes the launch screen away at once (a failure has to show its card).
+func _close_launch() -> void:
+	if _launch_layer == null:
+		return
+	_onboarding.close()
+	_launch_layer.queue_free()
+	_launch_layer = null
+
+## Fades the launch screen into the base under it, then frees it.
+func _dissolve_launch() -> void:
+	if _launch_layer == null:
+		return
+	await _onboarding.dissolve()
+	_close_launch()
 
 ## The Google plugin is added and set up once, whether the onboarding screen or Settings needs it first.
 func _prepare_google() -> void:

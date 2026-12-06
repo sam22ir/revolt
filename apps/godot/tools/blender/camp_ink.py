@@ -100,9 +100,10 @@ def warp(a, amount, size, seed, at):
     return a[y, x]
 
 
-def paint(path, scale, at=(0, 0), seed=3, weight=1.0):
+def paint(path, scale, at=(0, 0), seed=3, weight=1.0, grade=None, gap=14.0):
     """The finished picture as sRGB + alpha in 0..1; `scale` is render px per painting px and `at` the
-    render's corner (y, x) on the whole picture. Also gives the ink ids."""
+    render's corner (y, x) on the whole picture. Also gives the ink ids. `grade(passes, img, tone)` may replace the colour before the
+    ink is drawn (the cinematics light their scenes themselves); `gap` is how far in depth two things must be apart for a heavy line."""
     p = read(path)
     z = np.minimum(p["Depth.Z"], 1e5)
     ids = np.rint(p["ink.X"] * 60000).astype(np.int32)
@@ -136,12 +137,13 @@ def paint(path, scale, at=(0, 0), seed=3, weight=1.0):
     srgb = np.where(albedo <= 0.0031308, albedo * 12.92, 1.055 * np.maximum(albedo, 1e-6) ** (1 / 2.4) - 0.055)
     wash = 1 + noise2(shape, 60 * k, seed + 4, at) * 0.035 + noise2(shape, 7 * k, seed + 5, at) * 0.02
     img = srgb * tone * wash[..., None]
+    if grade is not None:
+        img = grade(p, img, tone)
 
     # Ink: heavy where something stands in front, light between touching parts, lighter still on sharp corners.
     def diff(a):
         return lambda dy, dx: np.roll(a, (-dy, -dx), (0, 1))
     zn, idn, nn = diff(z), diff(ids), diff(normal)
-    gap = 14.0
     solid = ids > 0
     heavy = edges(lambda y, x: (np.abs(zn(y, x) - z) > gap) & (idn(y, x) != ids) | (np.abs(zn(y, x) - z) > 4 * gap)) & ~thin_near
     light_ = edges(lambda y, x: idn(y, x) != ids) & ~thin_near

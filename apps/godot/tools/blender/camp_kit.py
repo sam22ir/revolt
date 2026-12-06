@@ -44,6 +44,8 @@ class Kit:
         self.rng = random.Random(seed)
         self.verts, self.faces, self.cols, self.inks, self.texs = [], [], [], [], []
         self.smooth = set()
+        # Faces that do not cast a shadow (the eave tiles): their stepped edges would show as a saw-tooth on the walls.
+        self.no_shadow = set()
         self.frame = Matrix.Identity(4)
         # Ink ids: each kind of thing has its own range, so the renderer can tell a building from the ground (GROUND, BODY, SCAFFOLD).
         self.inks_from, self.inks_to = inks
@@ -428,17 +430,25 @@ class Kit:
         width = (b - a).length / cols
         rows = max(3, int(run / 24.0))
         step = run / rows
-        deck = [t - normal * 3, t + along * (b - a).length - normal * 3, t + along * (b - a).length + slope * run - normal * 3, t + slope * run - normal * 3]
-        self.mesh(deck, [[0, 1, 2, 3]], SHADE, None, 0.3)
+        # Only the two rows at the eave are modelled as tiles; the rest of the slope is a flat deck in the tile colour (the roof
+        # swatch in the atlas carries the tile pattern there). Halves the roof's triangles with no change to the eave edge.
+        # The deck is a closed slab, not one open quad: an open quad has no inside, so the exporter's normal pass could turn it
+        # face down, and the roof then read as a dark slab in the sun.
+        plane = [t, t + along * (b - a).length, t + along * (b - a).length + slope * run, t + slope * run]
+        top = [p + normal * 0.5 for p in plane]
+        bottom = [p - normal * 0.5 for p in plane]
+        self.mesh(top + bottom, [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]], self.shade(TILE, 0.2), None, 0.3)
         for c in range(cols):
-            for r in range(rows):
+            for r in range(max(0, rows - 2), rows):
                 col = self.shade(TILE, 0.2)
                 if self.rng.random() < 0.07:
                     col = self.shade(rgb("8c4632"), 0.1)
                 x = (c + 0.5) * width + self.rng.uniform(-0.7, 0.7)
                 head = t + along * x + slope * (r * step - 1.0)
                 foot = t + along * x + slope * ((r + 1) * step + 3.0 + self.rng.uniform(-1.5, 1.5)) + normal * 2.2
+                start = len(self.faces)
                 self._barrel_tile(head, foot, along, normal, width * 0.44, width * 0.54, col)
+                self.no_shadow.update(range(start, len(self.faces)))
 
     def _barrel_tile(self, head, foot, along, normal, r0, r1, col):
         pts, n = [], 6
@@ -492,7 +502,7 @@ class Kit:
                         (r * .97, h * .72, c), (r * .99, h * .72, hoop), (r * .93, h * .82, hoop), (r * .82, h, c), (r * .72, h, hoop),
                         (r * .7, h - 3, c), (0.1, h - 3, rgb("5c4230"))], c)
 
-    def canvas(self, corners, sag=14.0, col=CANVAS, n=26, peak=0.0, folds=1.0):
+    def canvas(self, corners, sag=14.0, col=CANVAS, n=10, peak=0.0, folds=0.0):
         """Cloth hung from four world points (post, post, wall, wall): scalloped edges, and folds that run from the corners."""
         a, b, c, d = [Vector(p) for p in corners]
         mid = (a + b + c + d) / 4
@@ -517,7 +527,8 @@ class Kit:
                     ray = max(0.0, math.sin(math.atan2(dv, du) * 13.0 + phase + cu * 3 + cv)) ** 4
                     dark = max(dark, ray * w * max(0.0, 1.0 - r * 1.9) * min(1.0, r * 6))
                 hem = 0.12 if min(u, v, 1 - u, 1 - v) < 0.04 else 0.0
-                f = 1.0 - folds * 0.34 * dark - hem + 0.05 * math.sin(u * 5 + v * 3 + phase)
+                # Per-quad shading makes squares on a coarse grid, so the folds (opt-in) and the ripple are the only per-quad tones.
+                f = 1.0 - folds * 0.34 * dark - hem + (0.05 * math.sin(u * 5 + v * 3 + phase) if folds else 0.0)
                 q = i * (n + 1) + j
                 self.mesh([pts[q], pts[q + 1], pts[q + n + 2], pts[q + n + 1]], [[0, 1, 2, 3]], tuple(x * f for x in col), ink, 0.6)
 

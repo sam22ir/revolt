@@ -2122,38 +2122,47 @@ msgstr "شظايا الأبطال"
 msgid "bag.shards.desc"
 msgstr "محفوظة عند أبطالك. أنفقها في صفحة الأبطال لرفع مستوى بطل."
 
-msgid "onboarding.title"
-msgstr "أهلًا بك"
+msgid "cinematic.skip"
+msgstr "تخطَّ"
 
-msgid "onboarding.subtitle"
-msgstr "كيف تريد أن تلعب؟"
+msgid "cinematic.line.night"
+msgstr "الجبل يحفظ أسراره."
 
-msgid "onboarding.signIn"
-msgstr "تسجيل الدخول بحساب Google"
+msgid "cinematic.line.fire"
+msgstr "نارٌ لن يراها أحدٌ من الخارج أبدًا."
 
-msgid "onboarding.signInNote"
-msgstr "هل تلعب بالفعل؟ استعد قاعدتك على هذا الهاتف أو على هاتف جديد."
+msgid "cinematic.line.map"
+msgstr "كل خطة تبدأ بخطوط قليلة على ورقة."
 
-msgid "onboarding.signUp"
+msgid "cinematic.line.column"
+msgstr "قبل الفجر يتحرك الرتل، لا يحمل إلا ما لا غنى عنه."
+
+msgid "cinematic.line.house"
+msgstr "سقف، وراية، ومكان نقف فيه."
+
+msgid "cinematic.line.camp"
+msgstr "والآن، بناء الحركة بين يديك."
+
+msgid "launch.tagline"
+msgstr "الطريق إلى الاستقلال"
+
+msgid "launch.play"
+msgstr "العب"
+
+msgid "launch.signIn"
+msgstr "هل تلعب بالفعل؟ سجّل الدخول"
+
+msgid "launch.signUp"
 msgstr "إنشاء حساب بواسطة Google"
 
-msgid "onboarding.signUpNote"
-msgstr "ابدأ قاعدة جديدة واحفظها بأمان في حسابك على Google."
-
-msgid "onboarding.guest"
-msgstr "المتابعة كضيف"
-
-msgid "onboarding.guestNote"
-msgstr "العب فورًا. يمكنك تسجيل الدخول بحساب Google لاحقًا من الإعدادات."
+msgid "launch.loading"
+msgstr "جارٍ تجهيز المعسكر…"
 
 msgid "onboarding.working"
 msgstr "جارٍ تسجيل الدخول…"
 
 msgid "onboarding.failed"
-msgstr "لم ينجح تسجيل الدخول. يمكنك المحاولة مرة أخرى أو المتابعة كضيف. ({detail})"
-
-msgid "onboarding.unavailable"
-msgstr "تسجيل الدخول عبر Google غير متاح في هذا الإصدار."
+msgstr "لم ينجح تسجيل الدخول. يمكنك المحاولة مرة أخرى أو الضغط على «العب» للبدء كضيف. ({detail})"
 
 msgid "intro.title"
 msgstr "أهلاً بك أيها القائد"
@@ -2553,6 +2562,9 @@ msgstr "المساعدة"
 
 msgid "settings.privacy"
 msgstr "الخصوصية"
+
+msgid "settings.opening"
+msgstr "شاهد الافتتاحية مرة أخرى"
 
 msgid "settings.version"
 msgstr "الإصدار {version}"

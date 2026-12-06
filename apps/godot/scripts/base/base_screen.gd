@@ -23,6 +23,8 @@ var _backdrop := ColorRect.new()
 var _band_top := 0.0
 var _band_bottom := 0.0
 var layer := CanvasLayer.new()
+## The live 3D camp (docs/camp-3d-plan.md, phase 2b), when the setting is on and the liberation camp is shown; null is the 2D camp.
+var live: CampLiveView
 
 var _session: Session
 var _built := false
@@ -61,6 +63,12 @@ func _ready() -> void:
 func build() -> void:
 	if _built:
 		return
+	if CampLiveView.enabled() and not CampArt.modern:
+		live = CampLiveView.new()
+		live.name = "CampLive"
+		add_child(live)
+		live.build()
+		view.attach_live(live)
 	view.build()
 	_built = true
 
@@ -70,6 +78,8 @@ func is_built() -> bool:
 ## Shows or hides the screen. A hidden base takes no input and closes its sheet.
 func set_active(active: bool) -> void:
 	layer.visible = active
+	if live != null:
+		live.show_camp(active)
 	view.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 	if not active:
 		deselect()

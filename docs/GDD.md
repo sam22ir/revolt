@@ -179,6 +179,15 @@ The well is a modern-era building and is not part of the opening. Infirmary, aca
 
 Balance: 0→1 builds cost a little and take seconds (instead of free and instant); these numbers live in `packages/rules/src/data/` like all others. Level 0 is a real state in the rules: it produces nothing and only allows building to level 1.
 
+### 4.12 Opening movie and title picture
+
+- **Decided 6 Dec 2026:** a new player sees a ~40 second movie once, right after choosing Play (or signing up), while the account and the camp load under it. It is skippable from the first second (Skip, top corner). A returning player never sees it. The sign-in / guest screen shows its last shot (the camp at dawn) as its picture, so the movie dissolves straight into it.
+- **Story: a fictional hidden camp at dawn.** Six shots, one line each: the mountain at night; a fire in the hidden camp; a plan drawn on a map under a lamp; a column of fighters with packs and a mule walking a ridge before dawn; the hut with its flag; the camp at first light, "Now the movement is yours to build." **Nameless fighters, no faces, no real event, place or person** (§6). The player is the organizer of a movement, not a warlord (§1).
+- **How it is made:** our own Blender camp model with perspective cameras and a painted-light pass (`tools/blender/cine_render.py`, `cine_shots.py` -> `art/cinematic/*.webp` and `data/cinematic-art.json`), then moved in Godot like a motion comic: slow camera, flickering light, embers, smoke and dust (`CinematicModel`, `CinematicScene`). The sound bed is synthesised (`tools/cinematic_bed.py`), so nothing to license. **Narration (decided 6 Dec 2026):** each shot's line is spoken in English or Arabic by an old, deep storyteller voice (ElevenLabs, one clip per shot and language in `audio/vo/`), starting with its subtitle while the bed steps back; French stays subtitles only. The voices are library voices, so the plan's commercial licence and the store's AI-content disclosure must be checked before release.
+- **Still to do:** the historian review gate (§6) applies to the lines before release; the Arabic and French lines want a native read. Settings has a "Watch the opening again" button.
+
+---
+
 ---
 
 ## 5. Server model (decision: mix)
@@ -208,10 +217,10 @@ These are hard rules for all content:
 
 - **Style (decided 3 Nov 2026):** a sunlit hidden mountain camp in hand-inked linework with warm painted color: sandstone, packed earth, whitewash and terracotta, dense and lived in. UI is painted dark metal with bronze edges and no baked-in text. Full spec, tokens and the single reference image: docs/design/design-system.md. (Replaces "night and lamp" of 28 Oct.)
 - **No faces:** people appear small and without readable faces in art; heroes follow §6.
-- **Sources:** art is generated (Nano Banana 2.1 in Google Flow). The base is one painting of the whole camp, so everything in it matches, shown in 3D: the buildings are blocks with the painting projected onto them, and people walk among them (design-system §5). Check Flow's commercial-use terms and Google Play's AI-content disclosure before release.
+- **Sources (decided 2 Dec 2026):** the camp, then soldiers, then the world map move to live 3D in Godot (fixed orthographic camera, 30 degrees down, 45 round). Models are Blender-scripted (tools/blender); materials are hand-painted swatches made with gpt-image-2 and packed into one shared atlas (tools/iso); one toon and ink shader. Check the image model's commercial-use terms and Google Play's AI-content disclosure before release. Plan: docs/camp-3d-plan.md.
 - **Budget:** under $500 in year one. Use generated art, free asset packs (Kenney.nl) and code-drawn placeholders. Hire artists only if the budget grows; the first hires would be a building/unit artist, then a hero portrait artist.
 - Each background gets its own camp painting and palette, with its own traced tap areas and 3D building blocks.
-- **Audio:** free/CC music and SFX packs. ElevenLabs voice narration is **deferred** until there is budget.
+- **Audio:** free/CC music and SFX packs. The opening movie's bed is synthesised in-repo and its narration (en, ar) is ElevenLabs text to speech, an old deep storyteller voice (§4.12, `audio/vo/README.md`); the game has no other sound yet. Story-mission narration stays deferred until there is budget.
 
 ---
 

@@ -100,6 +100,8 @@ func test_a_plot_makes_nothing_and_its_first_build_costs_the_rules_cost() -> voi
 
 func test_the_house_footprint_is_the_guide_house_on_the_hq() -> void:
 	var r := GuideArt.piece_rect("hq_house", CampLayout.house_point("hq"))
-	var size: Vector2 = Vector2(271, 188) / 1.5
-	assert_almost_eq(r.size, size, Vector2.ONE * 0.01, "the house's size in world units")
+	var art: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/guide-art.json"))
+	var px: Array = art["hq_house"]["size"]
+	var size: Vector2 = Vector2(float(px[0]), float(px[1])) / float(art["px_per_painting_px"])
+	assert_almost_eq(r.size, size, Vector2.ONE * 0.01, "the house's size in world units, from the rendered picture's size")
 	assert_true(r.has_point(CampLayout.house_point("hq")), "the house stands on its point")

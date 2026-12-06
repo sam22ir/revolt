@@ -6,9 +6,13 @@ extends Node2D
 ## `apply_fit` and the gestures move, so the map camera is left alone.
 
 signal building_tapped(id: String)
+## A loot pile of the guided opening tapped in the live camp (its 3D pick), by item.
+signal loot_tapped(item: String)
 signal ground_tapped
 
 ## Depths: painting, then outlines and bars, then names.
+## How far in from the edges of the clear part of the view a framed point must be to count as in view (px).
+const FRAME_MARGIN := 40.0
 const D_OVERLAY := 100
 const D_LABEL := 200
 const INK := Color8(0x2b, 0x2a, 0x24)
@@ -23,6 +27,8 @@ const LABEL_SCALE_MODERN := 0.34
 ## How close a name plate may come to the painting's sides, in world units.
 const LABEL_MARGIN := 6.0
 const BAR_WIDTH := 120.0
+## The live camp's names sit this many screen px above the roof anchor.
+const LABEL_GAP := 6.0
 ## A speech bubble shows this long, this far above the feet (world units).
 const TALK_MS := 4000
 const TALK_ABOVE := 46.0
@@ -40,6 +46,8 @@ var background := ""
 var _picture := CampPicture.new()
 var _life := CampLife.new()
 var _labels := {}
+## Off for the first screen, which shows the camp as a picture without its name plates.
+var _labels_shown := true
 var _overlay := Node2D.new()
 var _levels: Dictionary = {}
 var _summary: Dictionary = {}
@@ -59,6 +67,10 @@ var _zoom_by := 1.0
 var _view := Vector2.ZERO
 var _top := 0.0
 var _nav := 0.0
+## The live 3D camp when the setting is on (CampLiveView): the picture is then the 3D camp, and this view keeps the labels, the
+## outline of the selected building and the progress bars over it, in screen space (`layer` has no offset and the scale of the view).
+var live: CampLiveView
+var _cover_zoom := 1.0
 var _bar_back := StyleBoxFlat.new()
 var _bar_fill := StyleBoxFlat.new()
 
@@ -77,6 +89,9 @@ func build() -> void:
 	add_child(_picture)
 	_life.build()
 	add_child(_life)
+	# In the live camp the 2D picture and figures are not drawn (they stay built, so the era reveal still runs).
+	_picture.visible = live == null
+	_life.visible = live == null
 	for id in CampLayout.buildings():
 		_labels[id] = _make_label()
 		add_child(_labels[id])
@@ -92,6 +107,20 @@ func build() -> void:
 	_talk.z_index = D_LABEL + 1
 	_talk.visible = false
 	add_child(_talk)
+
+## Uses the live 3D camp for the picture (before `build`). A null camp is the 2D camp.
+func attach_live(camp: CampLiveView) -> void:
+	live = camp
+
+## Shows or hides a loot pile's 3D model in the live camp (a 2D camp has no 3D piles: this does nothing there).
+func set_loot_shown(item: String, on: bool) -> void:
+	if live != null:
+		live.set_loot_shown(item, on)
+
+## The guided opening's sandbag wall (live 3D camp only; the 2D camp's wall is its painted row).
+func set_wall_shown(on: bool) -> void:
+	if live != null:
+		live.set_wall_shown(on)
 
 func _make_label() -> Label:
 	var label := Label.new()
@@ -112,8 +141,12 @@ func set_state(levels: Dictionary, queue: Variant, now_ms: int, summary: Diction
 	_summary = summary
 	_queue = queue
 	_now_ms = now_ms
-	_picture.set_state(levels, "" if queue == null else String(queue["building"]), now_ms, summary)
-	_life.tick(now_ms, CampArt.chimney(look("farm")), not summary.get("food_low", false))
+	if live != null:
+		live.apply(levels, "" if queue == null else String(queue["building"]))
+		_sync_live()
+	else:
+		_picture.set_state(levels, "" if queue == null else String(queue["building"]), now_ms, summary)
+		_life.tick(now_ms, CampArt.chimney(look("farm")), not summary.get("food_low", false))
 	_refresh_labels()
 	_place_talk()
 	_overlay.queue_redraw()
@@ -129,6 +162,40 @@ func play_build_in(seconds: float) -> void:
 func look(id: String) -> int:
 	return CampArt.look_for(int(_levels.get(id, 1)))
 
+## The screen point of a point in the 2D camp's world (its layer-local position): the camp's own point in 2D, the 3D camp's
+## projection of the same ground in live mode. Children of `layer` are placed in these coordinates.
+func stage_point(world: Vector2) -> Vector2:
+	if live == null:
+		return world
+	return _local(live.screen_of(live.ground_of_painting(world)))
+
+## Where a point of the 2D camp shows on the screen (viewport px).
+func screen_point(world: Vector2) -> Vector2:
+	return layer.offset + stage_point(world) * layer.scale
+
+## A building's plot centre in layer-local coordinates (the pointer's place).
+func plot_point(id: String) -> Vector2:
+	if live == null:
+		return CampLayout.plot_centre(id)
+	return _local(live.ground_screen(id))
+
+## Converts a viewport point to layer-local coordinates.
+func _local(screen: Vector2) -> Vector2:
+	return (screen - layer.offset) / layer.scale
+
+## Keeps the layer in step with the 3D camera: its scale is the overlay's pixels per world unit, with no offset.
+func _sync_live() -> void:
+	if live == null or layer == null:
+		return
+	layer.scale = Vector2.ONE * live.overlay_scale()
+	layer.offset = Vector2.ZERO
+
+## Where a building's name is anchored, in layer-local coordinates: the 2D camp's name point, or the 3D roof anchor.
+func _label_at(id: String) -> Vector2:
+	if live == null:
+		return CampLayout.label_at(id, look(id))
+	return _local(live.anchor_screen(id))
+
 func set_selected(id: String) -> void:
 	selected = id
 	_overlay.queue_redraw()
@@ -136,8 +203,11 @@ func set_selected(id: String) -> void:
 ## The names change only with a level, the language, the background or the zoom; they are re-laid out only then. They keep their
 ## size on screen when the camp is zoomed in.
 func _refresh_labels() -> void:
+	if not _labels_shown:
+		return
 	var key := "%s|%s|%s|%.3f" % [_levels, TranslationServer.get_locale(), background, _zoom_by]
-	if key == _label_key:
+	# In the live camp the anchors move with the 3D view every frame, so the names are placed every time.
+	if live == null and key == _label_key:
 		return
 	_label_key = key
 	var lang := Fmt.lang()
@@ -148,15 +218,24 @@ func _refresh_labels() -> void:
 		label.text = "%s · %s" % [Fmt.amount(lang, int(_levels.get(id, 0))), title] if CampLayout.built(_levels, id) else title
 		label.reset_size()
 		label.scale = Vector2.ONE * _label_scale()
-		var at := CampLayout.label_at(id, look(id))
+		var at := _label_at(id)
 		var width := label.size.x * _label_scale()
-		label.position = Vector2(clampf(at.x - width * 0.5, LABEL_MARGIN, CampLayout.world().x - width - LABEL_MARGIN), at.y)
+		if live != null:
+			# Above the roof anchor, centred on it, and kept the same size on the screen at any zoom.
+			label.position = Vector2(at.x - width * 0.5, at.y - label.size.y * _label_scale() - LABEL_GAP / layer.scale.x)
+		else:
+			label.position = Vector2(clampf(at.x - width * 0.5, LABEL_MARGIN, CampLayout.world().x - width - LABEL_MARGIN), at.y)
 
 func _label_scale() -> float:
-	return (LABEL_SCALE_MODERN if CampArt.modern else LABEL_SCALE) / _zoom_by
+	var base := LABEL_SCALE_MODERN if CampArt.modern else LABEL_SCALE
+	if live != null:
+		return base * _cover_zoom / layer.scale.x
+	return base / _zoom_by
 
 ## Shows what the person at `world` says, if someone who talks is there. True when someone was tapped.
 func talk_at(world: Vector2) -> bool:
+	if live != null:
+		return false
 	var who := CampLife.talker_at(CampLife.figures(_now_ms, _summary), world)
 	if who.is_empty():
 		return false
@@ -195,6 +274,8 @@ func _place_talk() -> void:
 ## The id of the building at `world` (this node's coordinates), or "" for empty ground. A name plate counts as its building, and a
 ## building at level 0 is tapped on its plot.
 func hit_building(world: Vector2) -> String:
+	if live != null:
+		return live.pick(screen_point(world))
 	for id: String in _labels:
 		var label: Label = _labels[id]
 		if Rect2(label.position, label.size * _label_scale()).has_point(world):
@@ -206,6 +287,8 @@ func hit_building(world: Vector2) -> String:
 
 ## A point on the building's walls (for tests and tooling).
 func building_point(id: String) -> Vector2:
+	if live != null:
+		return _local(live.anchor_screen(id))
 	return CampLayout.point_of(id, look(id))
 
 ## Whether the building is shown as upgrading (with scaffolding and a bar).
@@ -220,12 +303,51 @@ func apply_fit(view: Vector2, top: float, nav: float) -> void:
 	_view = view
 	_top = top
 	_nav = nav
+	_cover_zoom = CampLayout.fit(view, top, nav, 1.0)["zoom"]
+	if live != null:
+		# The 3D camera fills the screen itself; only the overlay's scale follows the view's height.
+		_fit = {"live": true}
+		_sync_live()
+		_refresh_labels()
+		return
 	_fit = CampLayout.fit(view, top, nav, _zoom_by)
 	_move_to(_fit["start"] if _offset == Vector2.INF else _offset)
+
+## Pans the 2D camp so `points` (world units) are all in view, centred in what a card of `card_px` px at the bottom leaves clear, unless
+## they already are. Returns false when nothing could be done yet (no fit, or the live 3D camp, which frames itself).
+func frame_points(points: PackedVector2Array, card_px: float) -> bool:
+	if layer == null or live != null or _fit.is_empty() or points.is_empty():
+		return false
+	var covered := _nav + card_px
+	var zoom := float(_fit["zoom"])
+	if not CampLayout.all_in_view(points, layer.offset, zoom, _view, _top, covered, FRAME_MARGIN):
+		_move_to(CampLayout.offset_to_centre(points, _fit, _view, _top, covered))
+		_refresh_labels()
+		_overlay.queue_redraw()
+	return true
+
+## The zoom the camp starts at, as a multiple of the covering fit (before the first `apply_fit`). The first screen shows it zoomed in.
+func start_zoom_by(factor: float) -> void:
+	_zoom_by = clampf(factor, 1.0, CampLayout.max_zoom())
+
+## Shows or hides the building name plates.
+func set_labels_shown(on: bool) -> void:
+	_labels_shown = on
+	for id: String in _labels:
+		(_labels[id] as Label).visible = on
+	if on:
+		_label_key = ""
+		_refresh_labels()
 
 ## Zooms by `factor` about a viewport point, between the covering fit and MAX_ZOOM times it.
 func zoom_about(factor: float, about: Vector2) -> void:
 	if _fit.is_empty():
+		return
+	if live != null:
+		live.zoom_about(factor, about)
+		_sync_live()
+		_refresh_labels()
+		_overlay.queue_redraw()
 		return
 	var before := float(_fit["zoom"])
 	_zoom_by = clampf(_zoom_by * factor, 1.0, CampLayout.max_zoom())
@@ -237,6 +359,9 @@ func zoom_about(factor: float, about: Vector2) -> void:
 ## Where the action ring goes for building `id`, in viewport px: [the middle of its top edge, the middle of its bottom edge
 ## below its name plate].
 func ring_anchors(id: String) -> Array:
+	if live != null:
+		var r := live.screen_rect(id)
+		return [Vector2(r.get_center().x, r.position.y), Vector2(r.get_center().x, r.end.y)]
 	var outline := CampArt.outline(id, look(id))
 	var low := outline[0]
 	var high := outline[0]
@@ -283,6 +408,15 @@ func _on_move(index: int, pos: Vector2) -> void:
 	var step := _gestures.move(index, pos)
 	if _fit.is_empty():
 		return
+	if live != null:
+		if step["zoom"] != 1.0:
+			zoom_about(step["zoom"], step["about"])
+		if step["pan"] != Vector2.ZERO:
+			live.pan_px(step["pan"])
+			_sync_live()
+			_refresh_labels()
+			_overlay.queue_redraw()
+		return
 	if step["zoom"] != 1.0:
 		zoom_about(step["zoom"], step["about"])
 	if step["pan"] != Vector2.ZERO:
@@ -293,6 +427,15 @@ func _on_press(index: int, pos: Vector2, pressed: bool) -> void:
 		_gestures.press(index, pos)
 		return
 	if not _gestures.release(index, pos):
+		return
+	if live != null:
+		var picked := live.pick(pos)
+		if picked == "":
+			ground_tapped.emit()
+		elif picked.begins_with(CampLiveMath.LOOT_PREFIX):
+			loot_tapped.emit(picked.substr(CampLiveMath.LOOT_PREFIX.length()))
+		else:
+			building_tapped.emit(picked)
 		return
 	var world := get_global_transform_with_canvas().affine_inverse() * pos
 	if talk_at(world):
@@ -306,8 +449,18 @@ func _on_press(index: int, pos: Vector2, pressed: bool) -> void:
 func _draw_overlay() -> void:
 	for id in CampLayout.buildings():
 		if is_shaded(id):
-			_draw_progress(CampLayout.label_at(id, look(id)))
+			_draw_progress(_label_at(id))
 		if selected == id:
+			if live != null:
+				var traced := live.footprint_outline(id)
+				if traced.is_empty():
+					continue
+				var local := PackedVector2Array()
+				for p in traced:
+					local.append(_local(p))
+				local.append(local[0])
+				_overlay.draw_polyline(local, OUTLINE, 3.0 / layer.scale.x, true)
+				continue
 			var closed := CampArt.outline(id, look(id)) if CampLayout.built(_levels, id) else CampLayout.unbuilt_outline(id)
 			closed.append(closed[0])
 			_overlay.draw_polyline(closed, OUTLINE, 3.0 / _zoom_by, true)
@@ -317,6 +470,8 @@ func _draw_progress(label_at: Vector2) -> void:
 	var job: Dictionary = _queue
 	var total := maxf(1.0, float(int(job["endsAt"]) - int(job["startedAt"])))
 	var frac := clampf((_now_ms - int(job["startedAt"])) / total, 0.0, 1.0)
-	var y := label_at.y - 16.0
-	_overlay.draw_style_box(_bar_back, Rect2(label_at.x - BAR_WIDTH / 2.0 - 2.0, y - 2.0, BAR_WIDTH + 4.0, 14.0))
-	_overlay.draw_style_box(_bar_fill, Rect2(label_at.x - BAR_WIDTH / 2.0, y, maxf(2.0, BAR_WIDTH * frac), 10.0))
+	# The live camp's bar keeps its size on the screen, as its names do.
+	var bar := BAR_WIDTH * (_cover_zoom / layer.scale.x if live != null else 1.0)
+	var y := label_at.y - 16.0 * (_cover_zoom / layer.scale.x if live != null else 1.0)
+	_overlay.draw_style_box(_bar_back, Rect2(label_at.x - bar / 2.0 - 2.0, y - 2.0, bar + 4.0, 14.0))
+	_overlay.draw_style_box(_bar_fill, Rect2(label_at.x - bar / 2.0, y, maxf(2.0, bar * frac), 10.0))

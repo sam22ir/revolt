@@ -83,8 +83,9 @@ static func shade(id: String, look: int) -> Texture2D:
 static func shade_rect(id: String, look: int) -> Rect2:
 	return _rect(_look(id, look)["shade"])
 
-## The empty plot a building at level 0 stands on (art/buildings, the same for every era).
-const PLOT := "res://art/buildings/plot_unbuilt.webp"
+## The empty plot a building at level 0 stands on (art/camp/still/plot.webp, rendered with the camp's other pictures by
+## tools/blender/camp_still.py; the same for every era).
+const PLOT := "res://art/camp/still/plot.webp"
 
 static func plot() -> Texture2D:
 	return load(PLOT)
