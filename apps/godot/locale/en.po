@@ -2122,38 +2122,26 @@ msgstr "Hero shards"
 msgid "bag.shards.desc"
 msgstr "Banked on your heroes. Spend them on the Heroes page to level a hero up."
 
-msgid "onboarding.title"
-msgstr "Welcome"
+msgid "launch.tagline"
+msgstr "The road to independence"
 
-msgid "onboarding.subtitle"
-msgstr "How would you like to play?"
+msgid "launch.play"
+msgstr "Play"
 
-msgid "onboarding.signIn"
-msgstr "Sign in with Google"
+msgid "launch.signIn"
+msgstr "Already playing? Sign in"
 
-msgid "onboarding.signInNote"
-msgstr "Already playing? Get your base back, on this phone or a new one."
-
-msgid "onboarding.signUp"
+msgid "launch.signUp"
 msgstr "Sign up with Google"
 
-msgid "onboarding.signUpNote"
-msgstr "Start a new base and keep it safe on your Google account."
-
-msgid "onboarding.guest"
-msgstr "Continue as guest"
-
-msgid "onboarding.guestNote"
-msgstr "Play right away. You can sign in with Google later in Settings."
+msgid "launch.loading"
+msgstr "Preparing the camp…"
 
 msgid "onboarding.working"
 msgstr "Signing in…"
 
 msgid "onboarding.failed"
-msgstr "Sign-in did not work. You can try again or continue as a guest. ({detail})"
-
-msgid "onboarding.unavailable"
-msgstr "Google sign-in is not available in this version."
+msgstr "Sign-in did not work. You can try again, or tap Play to start as a guest. ({detail})"
 
 msgid "intro.title"
 msgstr "Welcome, commander"

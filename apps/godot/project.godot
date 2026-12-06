@@ -5,6 +5,10 @@ config_version=5
 config/name="revolt"
 config/version="0.1.1"
 run/main_scene="res://scenes/main.tscn"
+boot_splash/bg_color=Color(0.07, 0.04, 0.02, 1)
+boot_splash/image="res://art/boot/splash.png"
+boot_splash/stretch_mode=4
+boot_splash/use_filter=true
 config/features=PackedStringArray("4.7", "Mobile")
 
 [autoload]

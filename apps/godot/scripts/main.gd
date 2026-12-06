@@ -32,6 +32,7 @@ var _billing := Billing.new()
 var _google := GoogleSignIn.new()
 var _google_ready := false
 var _onboarding := OnboardingScreen.new()
+var _launch_layer: CanvasLayer
 ## What the onboarding screen waits for: ("guest", ""), ("token", id_token) or ("failed", code or "cancelled").
 signal _onboard_event(kind: String, value: String)
 var _offline_badge := OfflineBadge.new()
@@ -173,20 +174,25 @@ func _prompt_name_if_needed() -> void:
 func _start() -> void:
 	var started_ms := Time.get_ticks_msec()
 	_refresh_status()
-	if not _api.has_saved_token() and not await _onboard():
+	if _api.has_saved_token():
+		_open_launch().open_loading()
+	elif not await _onboard():
 		return
 	var session := await _retry_start(_api.ensure_session)
 	if not session["ok"]:
+		_close_launch()
 		_show_error()
 		return
 	_session.apply(session["data"])
 	_show_account()
 	# The base needs only the state, so it is ready (and the default screen) before the heavy map build.
 	_base.build()
-	_play_era_reveal()
 	_debug_time("base ready", started_ms)
 	_refit()
 	_refresh_status()
+	# The title screen holds until the camp stands, then dissolves into it while the map builds on.
+	_dissolve_launch()
+	_play_era_reveal()
 	_session.load_reports()
 	# The alliance (and the help buttons that depend on it) does not wait for the map build.
 	_session.refresh_alliance()
@@ -610,6 +616,8 @@ func _show_error() -> void:
 
 ## The card in the middle: the failure, or "Loading" while the base or the map waits for its first build; nothing otherwise.
 func _refresh_status() -> void:
+	if _launch_layer != null and _onboarding.loading_shown():
+		_onboarding.show_note(Loc.t("reason.unreachable") if _failed else "")
 	if _failed:
 		# The failure's codes under the message, so a report from a phone says what went wrong.
 		_status.show_status("offline", Loc.t("reason.unreachable"), Loc.t("reason.unreachableDetail", _api.last_failure))
@@ -1113,6 +1121,9 @@ func _on_language_chosen(lang: String) -> void:
 
 func _apply_language(lang: String) -> void:
 	TranslationServer.set_locale(lang)
+	# The launch screen is freed once the base is up.
+	if _launch_layer != null:
+		_onboarding.refresh()
 	_name_dialog.refresh()
 	_offline_badge.refresh()
 	_era_notice.close()
@@ -1324,12 +1335,7 @@ func _setup_push() -> void:
 ## exists and is this device's), false when the scene is restarting on another account.
 func _onboard() -> bool:
 	_prepare_google()
-	var layer := CanvasLayer.new()
-	layer.layer = 100
-	add_child(layer)
-	_onboarding.theme = HudTheme.build()
-	layer.add_child(_onboarding)
-	_onboarding.open(_google.available())
+	_open_launch().open(_google.available())
 	_onboarding.guest_pressed.connect(func() -> void: _onboard_event.emit("guest", ""))
 	for b: Signal in [_onboarding.sign_in_pressed, _onboarding.sign_up_pressed]:
 		b.connect(func() -> void:
@@ -1364,10 +1370,37 @@ func _onboard() -> bool:
 		break
 	_google.id_token_received.disconnect(on_token)
 	_google.failed.disconnect(on_failed)
-	layer.queue_free()
 	if not proceed:
 		get_tree().reload_current_scene.call_deferred()
-	return proceed
+		return false
+	# The choice is made: the screen stays (now with its loading line) until the base is ready.
+	_onboarding.show_loading()
+	return true
+
+## The launch screen's layer, made once, above everything. Returns the screen.
+func _open_launch() -> OnboardingScreen:
+	if _launch_layer == null:
+		_launch_layer = CanvasLayer.new()
+		_launch_layer.layer = 100
+		add_child(_launch_layer)
+		_onboarding.theme = HudTheme.build()
+		_launch_layer.add_child(_onboarding)
+	return _onboarding
+
+## Takes the launch screen away at once (a failure has to show its card).
+func _close_launch() -> void:
+	if _launch_layer == null:
+		return
+	_onboarding.close()
+	_launch_layer.queue_free()
+	_launch_layer = null
+
+## Fades the launch screen into the base under it, then frees it.
+func _dissolve_launch() -> void:
+	if _launch_layer == null:
+		return
+	await _onboarding.dissolve()
+	_close_launch()
 
 ## The Google plugin is added and set up once, whether the onboarding screen or Settings needs it first.
 func _prepare_google() -> void:

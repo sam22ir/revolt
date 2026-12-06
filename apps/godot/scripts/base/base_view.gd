@@ -46,6 +46,8 @@ var background := ""
 var _picture := CampPicture.new()
 var _life := CampLife.new()
 var _labels := {}
+## Off for the first screen, which shows the camp as a picture without its name plates.
+var _labels_shown := true
 var _overlay := Node2D.new()
 var _levels: Dictionary = {}
 var _summary: Dictionary = {}
@@ -201,6 +203,8 @@ func set_selected(id: String) -> void:
 ## The names change only with a level, the language, the background or the zoom; they are re-laid out only then. They keep their
 ## size on screen when the camp is zoomed in.
 func _refresh_labels() -> void:
+	if not _labels_shown:
+		return
 	var key := "%s|%s|%s|%.3f" % [_levels, TranslationServer.get_locale(), background, _zoom_by]
 	# In the live camp the anchors move with the 3D view every frame, so the names are placed every time.
 	if live == null and key == _label_key:
@@ -321,6 +325,19 @@ func frame_points(points: PackedVector2Array, card_px: float) -> bool:
 		_refresh_labels()
 		_overlay.queue_redraw()
 	return true
+
+## The zoom the camp starts at, as a multiple of the covering fit (before the first `apply_fit`). The first screen shows it zoomed in.
+func start_zoom_by(factor: float) -> void:
+	_zoom_by = clampf(factor, 1.0, CampLayout.max_zoom())
+
+## Shows or hides the building name plates.
+func set_labels_shown(on: bool) -> void:
+	_labels_shown = on
+	for id: String in _labels:
+		(_labels[id] as Label).visible = on
+	if on:
+		_label_key = ""
+		_refresh_labels()
 
 ## Zooms by `factor` about a viewport point, between the covering fit and MAX_ZOOM times it.
 func zoom_about(factor: float, about: Vector2) -> void:

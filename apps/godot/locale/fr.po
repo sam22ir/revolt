@@ -2122,38 +2122,26 @@ msgstr "Éclats de héros"
 msgid "bag.shards.desc"
 msgstr "Gardés sur vos héros. Dépensez-les dans la page Héros pour monter un héros de niveau."
 
-msgid "onboarding.title"
-msgstr "Bienvenue"
+msgid "launch.tagline"
+msgstr "Le chemin de l'indépendance"
 
-msgid "onboarding.subtitle"
-msgstr "Comment voulez-vous jouer ?"
+msgid "launch.play"
+msgstr "Jouer"
 
-msgid "onboarding.signIn"
-msgstr "Se connecter avec Google"
+msgid "launch.signIn"
+msgstr "Déjà en jeu ? Se connecter"
 
-msgid "onboarding.signInNote"
-msgstr "Vous jouez déjà ? Retrouvez votre base, sur ce téléphone ou un nouveau."
-
-msgid "onboarding.signUp"
+msgid "launch.signUp"
 msgstr "S'inscrire avec Google"
 
-msgid "onboarding.signUpNote"
-msgstr "Commencez une nouvelle base et gardez-la en sécurité sur votre compte Google."
-
-msgid "onboarding.guest"
-msgstr "Continuer en invité"
-
-msgid "onboarding.guestNote"
-msgstr "Jouez tout de suite. Vous pourrez vous connecter avec Google plus tard dans les réglages."
+msgid "launch.loading"
+msgstr "Préparation du camp…"
 
 msgid "onboarding.working"
 msgstr "Connexion…"
 
 msgid "onboarding.failed"
-msgstr "La connexion n'a pas fonctionné. Vous pouvez réessayer ou continuer en invité. ({detail})"
-
-msgid "onboarding.unavailable"
-msgstr "La connexion Google n'est pas disponible dans cette version."
+msgstr "La connexion n'a pas fonctionné. Vous pouvez réessayer ou appuyer sur « Jouer » pour commencer en invité. ({detail})"
 
 msgid "intro.title"
 msgstr "Bienvenue, commandant"

@@ -674,18 +674,16 @@ export const en = {
     speedup: { name: "Speed-up tokens", desc: "Take time off a running upgrade or training from its sheet." },
     shards: { name: "Hero shards", desc: "Banked on your heroes. Spend them on the Heroes page to level a hero up." },
   },
-  onboarding: {
-    title: "Welcome",
-    subtitle: "How would you like to play?",
-    signIn: "Sign in with Google",
-    signInNote: "Already playing? Get your base back, on this phone or a new one.",
+  launch: {
+    tagline: "The road to independence",
+    play: "Play",
+    signIn: "Already playing? Sign in",
     signUp: "Sign up with Google",
-    signUpNote: "Start a new base and keep it safe on your Google account.",
-    guest: "Continue as guest",
-    guestNote: "Play right away. You can sign in with Google later in Settings.",
+    loading: "Preparing the camp…",
+  },
+  onboarding: {
     working: "Signing in…",
-    failed: "Sign-in did not work. You can try again or continue as a guest. ({{detail}})",
-    unavailable: "Google sign-in is not available in this version.",
+    failed: "Sign-in did not work. You can try again, or tap Play to start as a guest. ({{detail}})",
   },
   intro: {
     title: "Welcome, commander",

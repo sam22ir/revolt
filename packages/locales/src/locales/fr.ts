@@ -679,18 +679,16 @@ export const fr: LocaleShape = {
     speedup: { name: "Jetons d’accélération", desc: "Retirent du temps à une amélioration ou une formation en cours, depuis sa fenêtre." },
     shards: { name: "Éclats de héros", desc: "Gardés sur vos héros. Dépensez-les dans la page Héros pour monter un héros de niveau." },
   },
-  onboarding: {
-    title: "Bienvenue",
-    subtitle: "Comment voulez-vous jouer ?",
-    signIn: "Se connecter avec Google",
-    signInNote: "Vous jouez déjà ? Retrouvez votre base, sur ce téléphone ou un nouveau.",
+  launch: {
+    tagline: "Le chemin de l'indépendance",
+    play: "Jouer",
+    signIn: "Déjà en jeu ? Se connecter",
     signUp: "S'inscrire avec Google",
-    signUpNote: "Commencez une nouvelle base et gardez-la en sécurité sur votre compte Google.",
-    guest: "Continuer en invité",
-    guestNote: "Jouez tout de suite. Vous pourrez vous connecter avec Google plus tard dans les réglages.",
+    loading: "Préparation du camp…",
+  },
+  onboarding: {
     working: "Connexion…",
-    failed: "La connexion n'a pas fonctionné. Vous pouvez réessayer ou continuer en invité. ({{detail}})",
-    unavailable: "La connexion Google n'est pas disponible dans cette version.",
+    failed: "La connexion n'a pas fonctionné. Vous pouvez réessayer ou appuyer sur « Jouer » pour commencer en invité. ({{detail}})",
   },
   intro: {
     title: "Bienvenue, commandant",
