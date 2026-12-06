@@ -13,7 +13,7 @@ signal raid_finished
 ## World points on the open sand of the camp's plaza (phase 2c: the old points sat on the rock face, where the 2D piles floated).
 ## Where the piles stand, in the painted camp's world units: on open ground between the barracks, armory and academy plots, a pile-width apart,
 ## so one view shows all three above the instruction card (the camp pans to them: _frame_step).
-const LOOT_AT := {"crates": Vector2(304, 421), "sacks": Vector2(469, 416), "strongbox": Vector2(320, 555)}
+const LOOT_AT := {"crates": Vector2(326, 410), "sacks": Vector2(469, 416), "strongbox": Vector2(320, 555)}
 ## The same piles in the live 3D camp's painting space (its models stand where the 3D layout put them, tools/blender/camp_live_export.py).
 const LOOT_AT_LIVE := {"crates": Vector2(470, 900), "sacks": Vector2(820, 1050), "strongbox": Vector2(560, 1110)}
 const CONFETTI := [Color("eac9a0"), Color("b5532d"), Color("74704f"), Color("e8dcc0"), Color("5f7a3a")]

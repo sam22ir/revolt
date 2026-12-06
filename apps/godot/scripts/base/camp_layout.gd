@@ -28,11 +28,11 @@ static func world() -> Vector2:
 
 static func max_zoom() -> float:
 	return MAX_ZOOM_MODERN if CampArt.modern else MAX_ZOOM
-## The empty plot of a building at level 0 (art/buildings/plot_unbuilt.webp, 996 x 786 px): its ground is PLOT_WIDTH_OF_FOOT foot
-## spans wide, its height is PLOT_ASPECT of its width, and its ground centre sits at PLOT_CENTRE_AT of the picture.
-const PLOT_WIDTH_OF_FOOT := 1.55
-const PLOT_ASPECT := 786.0 / 996.0
-const PLOT_CENTRE_AT := Vector2(0.5, 0.53)
+## The empty plot of a building at level 0 (art/camp/still/plot.webp, 534 x 354 px, the "plot" still of camp_still.py): the picture is
+## PLOT_WIDTH_OF_FOOT foot spans wide, its height is PLOT_ASPECT of its width, and its ground centre sits at PLOT_CENTRE_AT of it.
+const PLOT_WIDTH_OF_FOOT := 1.6
+const PLOT_ASPECT := 236.0 / 356.0
+const PLOT_CENTRE_AT := Vector2(0.5, 0.57)
 ## The HQ at level 0 is the plain house (art/guide/hq_house.webp): its footprint sits this far from the building's point.
 const HOUSE_NUDGE := Vector2(70, 40)
 ## A name goes this far below the building's front corner.

@@ -425,7 +425,7 @@ def make_stills(args):
     s, mat = setup(), material()
     for name in args or cs.STILLS:
         w, h = cs.SIZE[name]
-        rect = (ck.CENTRE[0] - w / 2, ck.CENTRE[1] - h * cs.FOOT, w, h)
+        rect = (ck.CENTRE[0] - w / 2, ck.CENTRE[1] - h * cs.foot_of(name), w, h)
         img = sprite(s, mat, cs.build(name), rect, FINE, SHRINK)
         webp(os.path.join(ART, "still", name + ".webp"), img, 92)
         print("STILL", name, flush=True)
