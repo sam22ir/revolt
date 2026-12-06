@@ -178,6 +178,16 @@ The phone build opens the real game (`revolt/dev/iso_test_on_start` is off).
 - **Also uses this shader:** the dev scene `scripts/dev/iso_test.gd` (its look shifts too).
 - **Not done:** the stair-stepped shadow edges (shadow-map resolution, still there at a lower blur), the Arabic screens, and a look on a phone GPU: these renders are a software renderer (xvfb, llvmpipe), so the real device may differ.
 
+## Phase 4d (6 Dec 2026): texture patch (shader only, no new art)
+
+Samir: the textures look off. At 1:1 the faults were: the awning cloth showed a grid of blocks, the back wall behind the command post and the stair treads were white-grey and streaked, and the ground, cliffs and boulders were one flat orange-brown. Fixed in `iso_toon.gdshader`, with no change to any model or texture file:
+
+- **Awning blocks:** the cloth is a thin double-sided sheet and shadowed itself in blocks of the shadow map's texel size. It is found by its atlas cell (`canvas_mark`, UV2 of the top-right cell) and takes the sun's shadow from nothing.
+- **White wall and stairs:** the earth material multiplied the texture by the vertex colour over the earth's own colour (`COLOR / tint_ref`); a pale vertex colour (the plaster and quoin colours of the back wall and the stair treads) took that ratio to 2 or 3 and the surface to white. The ratio is held between 0.55 and 1.5. The ground's warm cast shifts a little (its blue ratio was above 1.5 in places).
+- **Ground, cliffs, boulders:** large patches of lighter and darker ground (the earth tile again at 1/6 size, coarsest mip, `macro_amount`), and a cliff face (steep slope) is a little darker with faint bands up the wall (`cliff_dark`, `strata_*`). First settings (2.5 and 0.16) read as drips and gravel and were toned down.
+- **Still wrong, needs the camp re-export:** the exporter gives each kit colour the nearest material by colour, so log piles (`camp_terrain.logs`) take the olive burlap cell (cloth), and the watchtower's brown beams and the table may land on cloth too. Fix: add anchor colours to `iso_export.KIND_OF` and re-export everything.
+- **Not done:** one consistent hand-painted set of swatches (roof and wood are photographic, stone and cloth are blobs; the 'stone' cell has no stones in it) and a cliff-rock tile. Blocked: the image model's relay key returns 401 (invalid, expired or used up).
+
 ## Superseded: the 25 Nov 2026 plan (2D layers from Blender renders)
 
 Kept for history. The decision above replaces it.
