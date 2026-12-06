@@ -151,6 +151,23 @@ The phone build opens the real game (`revolt/dev/iso_test_on_start` is off).
 - **Not done:** staged build states (the building does not rise with the progress bar; only the scaffold stands round it), the
   Arabic screens (the scaffold is a 3D model: no text), the phone check, and a look at the scaffolds in the other looks (3 and 4).
 
+## Phase 4b (6 Dec 2026): loot piles, the look and the tap
+
+- **Look:** the three piles (`props/loot_{crates,sacks,strongbox}`) were rendered in the real `CampLiveView` on a new base
+  (`tools/camp_live_shot.gd <out.png> loot:<item> 0 0 14 0`); they read in the camp's toon and ink style. The old `camp_still`
+  builders are no longer used by the live camp.
+- **Tap bug found and fixed:** the crates (the guided opening's first loot step) stand beside the barracks, whose box includes the
+  eaves, and that box is met first along the ray through the pile. 119 of 121 sample points over the crates picked the barracks.
+  `CampLiveMath.pick` now tests the shown loot piles first and the buildings only when no pile is hit (GUT: a pile wins over a
+  building in front of it, a miss still picks the building, the nearer of two piles wins). After the fix 75 of 121 points over the
+  crates' screen box pick the pile (the rest of that box is empty ground or barracks beside it); sacks (73) and strongbox (77) are
+  unchanged, and a hidden pile picks nothing.
+- **Tool:** `camp_live_shot.gd` has the `loot:<item>` mode, an argument for the level of the other buildings (0 is a new base) and
+  prints `PICK` and `PICKGRID` lines for the tap check.
+- **Checks:** GUT 1062 passing, Vitest 757 passing, typecheck clean. Desktop render under xvfb, English only: there is no text in
+  the 3D view, and the HUD is untouched.
+- **Not done:** the tap on a phone (touch size of a pile), the modern (era 2) camp, and the Arabic screen with the loot guide.
+
 ## Superseded: the 25 Nov 2026 plan (2D layers from Blender renders)
 
 Kept for history. The decision above replaces it.
