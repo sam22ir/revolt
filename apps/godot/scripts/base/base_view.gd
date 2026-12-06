@@ -11,6 +11,8 @@ signal loot_tapped(item: String)
 signal ground_tapped
 
 ## Depths: painting, then outlines and bars, then names.
+## How far in from the edges of the clear part of the view a framed point must be to count as in view (px).
+const FRAME_MARGIN := 40.0
 const D_OVERLAY := 100
 const D_LABEL := 200
 const INK := Color8(0x2b, 0x2a, 0x24)
@@ -306,6 +308,19 @@ func apply_fit(view: Vector2, top: float, nav: float) -> void:
 		return
 	_fit = CampLayout.fit(view, top, nav, _zoom_by)
 	_move_to(_fit["start"] if _offset == Vector2.INF else _offset)
+
+## Pans the 2D camp so `points` (world units) are all in view, centred in what a card of `card_px` px at the bottom leaves clear, unless
+## they already are. Returns false when nothing could be done yet (no fit, or the live 3D camp, which frames itself).
+func frame_points(points: PackedVector2Array, card_px: float) -> bool:
+	if layer == null or live != null or _fit.is_empty() or points.is_empty():
+		return false
+	var covered := _nav + card_px
+	var zoom := float(_fit["zoom"])
+	if not CampLayout.all_in_view(points, layer.offset, zoom, _view, _top, covered, FRAME_MARGIN):
+		_move_to(CampLayout.offset_to_centre(points, _fit, _view, _top, covered))
+		_refresh_labels()
+		_overlay.queue_redraw()
+	return true
 
 ## Zooms by `factor` about a viewport point, between the covering fit and MAX_ZOOM times it.
 func zoom_about(factor: float, about: Vector2) -> void:

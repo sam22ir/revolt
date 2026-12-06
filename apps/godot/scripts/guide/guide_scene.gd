@@ -11,7 +11,11 @@ signal raid_finished
 ## World points (the camp's painting px) where the opening's pieces stand.
 ## Free ground round the camp, clear of the building labels (checked on the web build at 375x812).
 ## World points on the open sand of the camp's plaza (phase 2c: the old points sat on the rock face, where the 2D piles floated).
-const LOOT_AT := {"crates": Vector2(470, 900), "sacks": Vector2(820, 1050), "strongbox": Vector2(560, 1110)}
+## Where the piles stand, in the painted camp's world units: on open ground between the barracks, armory and academy plots, a pile-width apart,
+## so one view shows all three above the instruction card (the camp pans to them: _frame_step).
+const LOOT_AT := {"crates": Vector2(304, 421), "sacks": Vector2(469, 416), "strongbox": Vector2(320, 555)}
+## The same piles in the live 3D camp's painting space (its models stand where the 3D layout put them, tools/blender/camp_live_export.py).
+const LOOT_AT_LIVE := {"crates": Vector2(470, 900), "sacks": Vector2(820, 1050), "strongbox": Vector2(560, 1110)}
 const CONFETTI := [Color("eac9a0"), Color("b5532d"), Color("74704f"), Color("e8dcc0"), Color("5f7a3a")]
 const CHEER_S := 0.28
 const RAIDER_TINT := Color(1.0, 0.55, 0.5)
@@ -31,6 +35,8 @@ const FRAMES := 6
 const POINT_LIFT := 150.0
 const BOB := 12.0
 const BOB_S := 0.45
+## The height the instruction card takes at the bottom of the screen (px): a framed step keeps its points clear of it.
+const CARD_PX := 270.0
 
 var _guide: Dictionary = {}
 var _levels: Dictionary = {}
@@ -54,6 +60,9 @@ var _pointer_of := ""
 ## Pictures that stand at a world point of the camp (`world` meta) with a lift on top (`lift` meta): `_place` keeps them there as
 ## the camp moves (the live 3D camp moves its ground under them). Freed ones are dropped.
 var _pinned: Array[Node2D] = []
+## What the camp was last panned to show (the loot, or a building to build), so a step is framed once and the player's own panning is
+## left alone after it.
+var _framed_for := ""
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -77,6 +86,10 @@ func _on_loot_tapped(item: String) -> void:
 	if GuideModel.can_tap_loot(_guide, item):
 		loot_pressed.emit(item)
 
+## Where a pile stands, in the world units of the camp being shown (painted or live 3D).
+func loot_at(item: String) -> Vector2:
+	return (LOOT_AT_LIVE if _in_live() else LOOT_AT)[item]
+
 ## Whether the pictures stand in the live 3D camp (its piles are 3D models).
 func _in_live() -> bool:
 	return _world != null and _world.live != null
@@ -92,7 +105,7 @@ func _ensure_pictures() -> void:
 		var shape := _arrow_shape()
 		shape.position = Vector2(0, -66)
 		arrow.add_child(shape)
-		_pin(arrow, LOOT_AT[item])
+		_pin(arrow, loot_at(item))
 		_world.layer.add_child(arrow)
 		_arrows[item] = arrow
 		var tw := shape.create_tween().set_loops()
@@ -101,11 +114,11 @@ func _ensure_pictures() -> void:
 		# The live camp draws the pile as a 3D model (CampLiveView), so no flat picture is made there.
 		if _in_live():
 			continue
-		var p := GuideArt.still(LOOT_STILL[item], LOOT_AT[item])
+		var p := GuideArt.still(LOOT_STILL[item], loot_at(item))
 		# Drawn larger than the camp's stock so the pile reads at phone size.
 		p.scale *= LOOT_SCALE
 		_grade(p)
-		_pin(p, LOOT_AT[item])
+		_pin(p, loot_at(item))
 		_world.layer.add_child(p)
 		_piles[item] = p
 	_pointer = Node2D.new()
@@ -126,6 +139,27 @@ func _ensure_pictures() -> void:
 		_world.layer.add_child(d)
 		_defenders.append(d)
 
+## Pans the 2D camp to what the step points at, once per step: the loot piles still to take, or the plot of the building to build. The
+## 3D camp frames itself.
+func _frame_step(guide: Dictionary, levels: Dictionary) -> void:
+	if _world == null or not GuideModel.is_active(guide):
+		return
+	var key := ""
+	var points := PackedVector2Array()
+	if GuideModel.stage(guide) == "loot":
+		key = "loot"
+		for item: String in GuideModel.LOOT:
+			if not GuideModel.loot_collected(guide, item):
+				points.append(loot_at(item))
+	else:
+		key = GuideModel.target(guide, levels)
+		if key != "":
+			points.append(CampLayout.plot_centre(key))
+	if key == "" or key == _framed_for or points.is_empty():
+		return
+	if _world.frame_points(points, CARD_PX):
+		_framed_for = key
+
 ## Shows the guide's stage: the loot piles still to take, the pointer over the plot the step points at, and the home soldiers once
 ## the wall's step is passed (`infantry` of them at home, drawn up to GuideRaidModel.MAX_HOME). Keeps a raid that is playing.
 ## `levels` are the building levels (the plot is the target's).
@@ -134,6 +168,7 @@ func show_guide(guide: Dictionary, levels: Dictionary = {}, infantry: int = Guid
 	_levels = levels
 	_home = infantry
 	_ensure_pictures()
+	_frame_step(guide, levels)
 	for item: String in GuideModel.LOOT:
 		var b: Button = _loot[item]
 		b.text = ""
@@ -423,4 +458,4 @@ func _place() -> void:
 	for item: String in GuideModel.LOOT:
 		var b: Button = _loot[item]
 		b.size = Vector2(120, 56)
-		b.position = _screen_of(LOOT_AT[item]) - Vector2(b.size.x * 0.5, b.size.y * 0.5)
+		b.position = _screen_of(loot_at(item)) - Vector2(b.size.x * 0.5, b.size.y * 0.5)

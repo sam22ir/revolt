@@ -147,6 +147,28 @@ static func fit(view: Vector2, top: float, nav: float, zoom_by: float = 1.0) -> 
 	var high := Vector2(0.0, top)
 	return {"zoom": zoom, "low": low, "high": high, "start": Vector2((low.x + high.x) * 0.5, high.y)}
 
+## The layer offset that puts the middle of `points` (world units) in the middle of the part of the view that stays clear: `top` px of
+## HUD above it and `covered` px (the nav bar, a card) below it. `fit` is a fit() result; the offset stays inside its limits.
+static func offset_to_centre(points: PackedVector2Array, fit_: Dictionary, view: Vector2, top: float, covered: float) -> Vector2:
+	if points.is_empty():
+		return Vector2.INF
+	var low := points[0]
+	var high := points[0]
+	for p in points:
+		low = low.min(p)
+		high = high.max(p)
+	var want := Vector2(view.x * 0.5, top + (view.y - top - covered) * 0.5)
+	return (want - (low + high) * 0.5 * float(fit_["zoom"])).clamp(fit_["low"], fit_["high"])
+
+## Whether every one of `points` (world units) shows inside the clear part of the view (see offset_to_centre), `margin` px in from its edges,
+## with the layer at `offset`.
+static func all_in_view(points: PackedVector2Array, offset: Vector2, zoom: float, view: Vector2, top: float, covered: float, margin: float) -> bool:
+	var clear := Rect2(Vector2(margin, top + margin), Vector2(view.x - margin * 2.0, view.y - top - covered - margin * 2.0))
+	for p in points:
+		if not clear.has_point(offset + p * zoom):
+			return false
+	return true
+
 ## The layer offset that keeps the point under `about` in place when the scale goes from `from` to `to`.
 static func zoomed(offset: Vector2, from: float, to: float, about: Vector2) -> Vector2:
 	return about - (about - offset) * (to / from)

@@ -70,3 +70,14 @@ func test_a_raid_with_no_battle_plays_nothing() -> void:
 	_scene.play_raid({}, 10)
 	await wait_seconds(0.2, "nothing plays")
 	assert_signal_not_emitted(_scene, "raid_finished")
+
+func test_the_piles_stand_inside_the_painted_camp_apart_from_each_other_and_from_the_plots() -> void:
+	var world := Rect2(Vector2.ZERO, CampLayout.world())
+	var items: Array = GuideModel.LOOT
+	for i in items.size():
+		var at: Vector2 = GuideScene.LOOT_AT[items[i]]
+		assert_true(world.has_point(at), "%s is on the painted camp" % items[i])
+		for j in range(i + 1, items.size()):
+			assert_gt(at.distance_to(GuideScene.LOOT_AT[items[j]]), 120.0, "%s and %s do not overlap" % [items[i], items[j]])
+		for id: String in CampLayout.buildings():
+			assert_gt(at.distance_to(CampLayout.plot_centre(id)), 90.0, "%s is clear of the %s plot" % [items[i], id])
