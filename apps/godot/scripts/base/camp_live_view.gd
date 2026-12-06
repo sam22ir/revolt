@@ -450,13 +450,13 @@ func _build_environment() -> void:
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color("e6d7bb")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("f4e4c6")
+	env.ambient_light_color = Color("e9e3d6")
 	env.ambient_light_energy = 0.4
 	var world := WorldEnvironment.new()
 	world.environment = env
 	add_child(world)
 	var sun := DirectionalLight3D.new()
-	sun.light_color = Color("fff1d6")
+	sun.light_color = Color("fff6e8")
 	sun.light_energy = 1.0
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = SHADOW_RANGE

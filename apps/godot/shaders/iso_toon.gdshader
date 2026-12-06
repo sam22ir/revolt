@@ -42,6 +42,8 @@ uniform float strata_freq = 2.4;
 // as shadows, not as a smudge of ambient light alone.
 uniform vec3 shadow_tint : source_color = vec3(0.25, 0.24, 0.245);
 uniform float sun_strength = 0.9;
+// 1.0 keeps the paint's colours, lower drains them toward grey.
+uniform float saturation = 0.8;
 // Where the sun's shadow edge starts and ends (the shadow map's own value runs 0 in shadow to 1 in sun across a soft edge).
 uniform vec2 cast_edge = vec2(0.3, 0.7);
 
@@ -91,7 +93,8 @@ void fragment() {
 		paint = mix(vec3(dot(paint, vec3(0.299, 0.587, 0.114))), paint, 1.0 - paint_desat) * paint_gain;
 		base = paint * mix(vec3(1.0), COLOR.rgb * 1.3, paint_tint);
 	}
-	ALBEDO = base;
+	// The grade: the whole camp pulled toward the painted camp's saturation (the painting's mean saturation is 0.48, the 3D's was 0.61).
+	ALBEDO = mix(vec3(dot(base, vec3(0.299, 0.587, 0.114))), base, saturation);
 }
 
 void light() {

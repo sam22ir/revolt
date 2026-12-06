@@ -302,3 +302,7 @@ Not done (open): the shared skeleton (idle, walk, run, attack, fall, cheer, carr
 - **Sandbag wall:** `props/sandbag_wall.glb` (the kit's sandbags, three courses, 192 px long, on the wall point). Layout `guide.wall`. Shown from the watchtower step on (`GuideScene.show_guide` to `BaseView.set_wall_shown`).
 - **Checks:** GUT 1056 passing; browser (debug web, 375 x 812, en and ar): the raid's wall, the fallen figures heaped then gone, the yard clear by the wall.
 - **Not done:** the loot piles' look (still the old `camp_still` builders), the loot tap check, the Arabic start from the saved language, the 2D opening with `live_3d` off.
+
+### 4e. Colour grade against the painted camp
+
+Rendered the 2D painted camp (`tools/camp2d_shot.gd`) and the 3D camp at the same framing and compared colour statistics on the ground area. Painted: mean saturation 0.48, luminance p5/p50/p95 0.13/0.44/0.70. 3D before: saturation 0.61, p5/p50/p95 0.18/0.40/0.70 (more orange, flatter darks). `iso_toon` got a `saturation` uniform (0.8) and the sun and ambient colours were cooled slightly (sun fff6e8, ambient e9e3d6): saturation now 0.48, mean colour much closer. Still different from the painting and not a grade problem: the painting has ink outlines and strata on every rock face, outlined boulders, a mountain and sky backdrop, pines, and deeper darks.
