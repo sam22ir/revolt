@@ -124,12 +124,25 @@ func apply(levels: Dictionary, upgrading: String) -> void:
 		var scaffold := _scaffolds.get(id) as Node3D
 		if id == upgrading and _buildings.has(id):
 			if scaffold == null:
-				scaffold = CampLiveScaffold.build(_buildings[id]["box"])
-				add_child(scaffold)
+				scaffold = _make_scaffold(id, level)
 				_scaffolds[id] = scaffold
 			scaffold.visible = true
 		elif scaffold != null:
 			scaffold.visible = false
+
+## The scaffold round building `id` at `level`, already in the tree: the exported model for its look (phase 4), standing on the
+## building's own anchor; the box-built one when that file is missing, so a half-exported art folder still shows a scaffold.
+func _make_scaffold(id: String, level: int) -> Node3D:
+	var node := _instance(CampLiveModel.scaffold_model(id, level))
+	if node == null:
+		var fallback := CampLiveScaffold.build(_buildings[id]["box"])
+		add_child(fallback)
+		return fallback
+	node.position = _buildings[id]["ground"]
+	node.name = "scaffold"
+	add_child(node)
+	_merge([node], node)
+	return node
 
 ## Shows the camp (and takes the 3D view's camera) or hides it. A hidden camp draws nothing and runs no soldiers.
 func show_camp(on: bool) -> void:

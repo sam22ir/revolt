@@ -129,6 +129,28 @@ The phone build opens the real game (`revolt/dev/iso_test_on_start` is off).
   rechecked; the modern (era 2) camp stays 2D.
 
 
+## Phase 4a (6 Dec 2026): scaffold models
+
+- **What:** the scaffold round a building being upgraded is a model now, not boxes: five-sided poles (a pole on every span over 170 px),
+  plank decks every 4 m with rails, a diagonal brace on each face, a ladder to the first deck, a hanging canvas sheet on the front face
+  (from the second deck's rail down to the first's, or, with one deck only, down to the ground), and a stack of planks and a crate at
+  the foot. It uses the atlas's wood and canvas cells, so it takes the toon and ink like the buildings.
+- **Files:** `art/camp_live/scaffolds/<id>_<look>.glb`, one per building look (36, 346 to 718 triangles each, budget 900), each centred
+  on the same anchor as that building's own models, so the game places it on the building's anchor. Each look in
+  `data/camp_live_layout.json` has a `scaffold` entry (`model`, `tris`).
+- **Export:** `blender -b --factory-startup --python apps/godot/tools/blender/camp_scaffold_export.py` (a few seconds; geometry in
+  `camp_scaffold.py`). It writes only the scaffolds and their layout entries, so it does not redo the camp export or touch its art.
+- **Which scaffold:** the look being upgraded (`CampLiveModel.scaffold_model`); a plot, and the HQ's house, get the first look's, since
+  the first build raises that look. `CampLiveView._make_scaffold` places it; when the file is missing it falls back to the box-built
+  `CampLiveScaffold`, so a half-exported art folder still shows a scaffold.
+- **Blender version:** the exporters need **Blender 4.0.x** (the Ubuntu package is 4.0.2). Blender 4.2 and later dropped the glTF
+  exporter's `export_colors` option, so `iso_export.export` fails there with "keyword export_colors unrecognized".
+- **Checks:** GUT (`test_camp_live_model.gd`: the look mapping, every scaffold exported and in the layout, and each scaffold's
+  footprint holds the building's and its poles top it). Looked at in the real `CampLiveView` with `tools/camp_live_shot.gd` (a desktop
+  render under xvfb, 720 x 1290, English only): the barracks and the armory at look 2 and the treasury's empty plot (look 1).
+- **Not done:** staged build states (the building does not rise with the progress bar; only the scaffold stands round it), the
+  Arabic screens (the scaffold is a 3D model: no text), the phone check, and a look at the scaffolds in the other looks (3 and 4).
+
 ## Superseded: the 25 Nov 2026 plan (2D layers from Blender renders)
 
 Kept for history. The decision above replaces it.
