@@ -26,6 +26,17 @@ FOOTS = {"plot": 0.57}
 STILLS = tuple(SIZE)
 
 
+TOWARDS = Vector((0.612, -0.612, 0.5))  # from the scene to the camera
+
+
+def face(k, pts, col, ink=None, tex=0.5, toward=TOWARDS):
+    """One flat face, wound so it faces `toward`: a face drawn both ways flickers between its two shadings, and one with the
+    thin ink id comes out part see-through, so cloth and boards take their own ink."""
+    a, b, c = (Vector(p) for p in pts[:3])
+    flip = (b - a).cross(c - a).dot(toward) < 0
+    k.mesh(pts, [list(range(len(pts)))[::-1] if flip else list(range(len(pts)))], col, ink, tex)
+
+
 def foot_of(name):
     return FOOTS.get(name, FOOT)
 
@@ -218,74 +229,84 @@ def _round_square(k, half, n=36, wobble=4.5, power=5.0):
 
 
 def plot(k):
-    """The empty plot of a building: a cleared and trodden pad ringed with rubble, the building's footprint pegged out in dark
-    soil, corner posts with rope and a rag each, a stack of boards, a heap of stone, a shovel in the ground."""
-    h = PLOT_HALF
+    """The empty plot of a building: the building site, at full size."""
+    site(k, PLOT_HALF)
+
+
+def site(k, half, detail=1.0, pegs=True, spread=0.5, ropes=(0, 1, 2, 3)):
+    """A building site: a cleared and trodden pad ringed with rubble, the footprint pegged out in dark soil (`pegs`), corner posts
+    with rope and a rag each, a stack of boards, a heap of stone, a shovel in the ground, a barrel. `half` is the pad's half
+    width, `detail` scales the things on it (a smaller site has smaller stones, posts and boards), `spread` is how far from the middle,
+    as a share of `half`, the stack, heap and barrel stand, `ropes` which of the four sides hang a rope (a building on the pad hides the near ones).
+    The ground it shows on is the same for every site."""
+    h, d = half, detail
     # The pad: low, packed, a little darker than the ground round it, its edge hand-dug.
-    k.prism(_round_square(k, h - 8), 0, 3.0, k.shade(EARTH, 0.03), None, 0.9, top=k.shade(EARTH, 0.05))
+    k.prism(_round_square(k, h - 8 * d), 0, 3.0, k.shade(EARTH, 0.03), None, 0.9, top=k.shade(EARTH, 0.05))
     # Rubble along the edge, with gaps, bigger at the corners.
-    for i in range(34):
-        t = math.tau * i / 34 + k.rng.uniform(-0.04, 0.04)
+    count = max(18, round(34 * d))
+    for i in range(count):
+        t = math.tau * i / count + k.rng.uniform(-0.04, 0.04)
         c, s = math.cos(t), math.sin(t)
-        r = (h - 4) / (abs(c) ** 5 + abs(s) ** 5) ** 0.2
+        r = (h - 4 * d) / (abs(c) ** 5 + abs(s) ** 5) ** 0.2
         if k.rng.random() < 0.18:
             continue
-        big = k.rng.uniform(9, 17)
+        big = k.rng.uniform(9, 17) * d
         k.stone(Vector((c * r, s * r, big * 0.3)), (big * 1.2, big, big * 0.75), math.degrees(t) + k.rng.uniform(-25, 25),
                 ck.STONE if k.rng.random() < 0.7 else ck.ROCK, jitter=0.14, round_=0.5, tex=0.8)
     # The footprint pegged out: dashes of dark soil with a peg at each corner.
-    f = h * 0.6
-    for a, b in (((-f, -f), (f, -f)), ((f, -f), (f, f)), ((f, f), (-f, f)), ((-f, f), (-f, -f))):
-        length = math.hypot(b[0] - a[0], b[1] - a[1])
-        turn = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
-        d = 0.0
-        while d < length - 4:
-            mid = d + 7.0
-            at = (a[0] + (b[0] - a[0]) * mid / length, a[1] + (b[1] - a[1]) * mid / length, 3.0)
-            k.obox(at, (14, 3.4, 0.8), turn, k.shade(DUG, 0.05), ck.THIN, 0.8)
-            d += 21.0
-    for x, y in ((-f, -f), (f, -f), (f, f), (-f, f)):
-        k.rod((x, y, 3), (x, y, 11), 1.5, 1.2, k.shade(PLANK, 0.1), None, 5, 0.6)
+    if pegs:
+        f = h * 0.6
+        for a, b in (((-f, -f), (f, -f)), ((f, -f), (f, f)), ((f, f), (-f, f)), ((-f, f), (-f, -f))):
+            length = math.hypot(b[0] - a[0], b[1] - a[1])
+            turn = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+            dist = 0.0
+            while dist < length - 4:
+                mid = dist + 7.0
+                at = (a[0] + (b[0] - a[0]) * mid / length, a[1] + (b[1] - a[1]) * mid / length, 3.0)
+                k.obox(at, (14, 3.4, 0.8), turn, k.shade(DUG, 0.05), ck.THIN, 0.8)
+                dist += 21.0
+        for x, y in ((-f, -f), (f, -f), (f, f), (-f, f)):
+            k.rod((x, y, 3), (x, y, 11), 1.5, 1.2, k.shade(PLANK, 0.1), None, 5, 0.6)
     # Posts at the pad's corners, rope between them, a red rag on each.
     post = h * 0.9
     tops = []
     for x, y in ((-post, -post), (post, -post), (post, post), (-post, post)):
-        k.rod((x, y, 0), (x, y, 40), 3.8, 3.2, k.shade(ck.WOOD, 0.08), None, 7, 0.7)
-        k.rod((x, y, 40), (x, y, 42.5), 3.0, 2.4, k.shade(PLANK, 0.1), None, 7, 0.5)
-        tops.append(Vector((x, y, 34)))
-        k.mesh([(x + 3.2, y, 38), (x + 3.2, y, 31), (x + 13, y + 3, 30)], [[0, 1, 2], [2, 1, 0]], RAG, ck.THIN, 0.3)
-    for i in range(4):
+        k.rod((x, y, 0), (x, y, 40 * d), 3.8 * d, 3.2 * d, k.shade(ck.WOOD, 0.08), None, 7, 0.7)
+        k.rod((x, y, 40 * d), (x, y, 42.5 * d), 3.0 * d, 2.4 * d, k.shade(PLANK, 0.1), None, 7, 0.5)
+        tops.append(Vector((x, y, 34 * d)))
+        face(k, [(x + 3.2 * d, y, 38 * d), (x + 3.2 * d, y, 31 * d), (x + 13 * d, y + 3 * d, 30 * d), (x + 13 * d, y + 3 * d, 37 * d)], RAG, None, 0.3)
+    for i in ropes:
         a, b = tops[i], tops[(i + 1) % 4]
         n = 10
         prev = a
         for j in range(1, n + 1):
             t = j / n
             p = a.lerp(b, t)
-            p.z -= 9.0 * 4 * t * (1 - t)
-            k.rod(prev, p, 1.5, 1.5, ROPE, ck.THIN, 4, 0.5)
+            p.z -= 9.0 * d * 4 * t * (1 - t)
+            k.rod(prev, p, 1.5 * d, 1.5 * d, ROPE, ck.THIN, 4, 0.5)
             prev = p
     # A stack of boards at one corner, laid crosswise.
-    stack = Vector((-h * 0.5, h * 0.52, 3.0))
+    stack = Vector((-h * spread, h * (spread + 0.02), 3.0))
     for layer in range(4):
         for i in range(4 - layer // 2):
             across = layer % 2
-            off = (i - (3 - layer // 2) / 2) * 13.0
-            at = stack + Vector((off if not across else 0, 0 if not across else off, layer * 3.4))
-            k.obox(at, (13.5 if not across else 60, 60 if not across else 13.5, 3.2), k.rng.uniform(-3, 3), k.shade(PLANK, 0.1), None, 0.8)
+            off = (i - (3 - layer // 2) / 2) * 13.0 * d
+            at = stack + Vector((off if not across else 0, 0 if not across else off, layer * 3.4 * d))
+            k.obox(at, ((13.5 if not across else 60) * d, (60 if not across else 13.5) * d, 3.2 * d), k.rng.uniform(-3, 3), k.shade(PLANK, 0.1), None, 0.8)
     # A heap of stone and two squared blocks at the other corner.
-    heap = Vector((h * 0.5, -h * 0.5, 3.0))
+    heap = Vector((h * spread, -h * spread, 3.0))
     for dx, dy, dz, sz in ((0, 0, 7, 20), (-15, 8, 5, 15), (13, 6, 5, 16), (4, -14, 5, 15), (-4, 2, 17, 14), (16, -10, 3, 9)):
-        k.stone(heap + Vector((dx, dy, dz)), (sz * 1.2, sz, sz * 0.8), k.rng.uniform(0, 180), ck.STONE if dz < 15 else ck.QUOIN,
+        k.stone(heap + Vector((dx, dy, dz)) * d, (sz * 1.2 * d, sz * d, sz * 0.8 * d), k.rng.uniform(0, 180), ck.STONE if dz < 15 else ck.QUOIN,
                 jitter=0.16, round_=0.45, tex=0.8)
     for dx, dy, turn in ((-34, -20, 20), (-26, -34, 5)):
-        k.obox(heap + Vector((dx, dy, 0)), (22, 14, 12), turn, k.shade(ck.QUOIN, 0.05), None, 0.8)
+        k.obox(heap + Vector((dx, dy, 0)) * d, (22 * d, 14 * d, 12 * d), turn, k.shade(ck.QUOIN, 0.05), None, 0.8)
     # A shovel stuck in the ground, and a barrel of water.
-    sh = Vector((-h * 0.12, -h * 0.62, 3.0))
-    top = sh + Vector((-5, 3, 38))
-    k.rod(sh + Vector((0, 0, 9)), top, 1.4, 1.4, k.shade(PLANK, 0.05), None, 5, 0.6)
-    k.rod(top + Vector((-4, 0, 0)), top + Vector((4, 0, 0)), 1.2, 1.2, k.shade(PLANK, 0.05), None, 5, 0.6)
-    k.obox(sh + Vector((0, 0, 0)), (11, 1.8, 14), 30, ck.IRON, None, 0.3)
-    k.barrel(Vector((h * 0.15, h * 0.62, 3.0)), r=9.0, h=24.0)
+    sh = Vector((-h * 0.12, -h * (spread + 0.12), 3.0))
+    top = sh + Vector((-5, 3, 38)) * d
+    k.rod(sh + Vector((0, 0, 9 * d)), top, 1.4 * d, 1.4 * d, k.shade(PLANK, 0.05), None, 5, 0.6)
+    k.rod(top + Vector((-4 * d, 0, 0)), top + Vector((4 * d, 0, 0)), 1.2 * d, 1.2 * d, k.shade(PLANK, 0.05), None, 5, 0.6)
+    k.obox(sh, (11 * d, 1.8 * d, 14 * d), 30, ck.IRON, None, 0.3)
+    k.barrel(Vector((h * 0.15, h * (spread + 0.12), 3.0)), r=9.0 * d, h=24.0 * d)
 
 
 def build(name):
