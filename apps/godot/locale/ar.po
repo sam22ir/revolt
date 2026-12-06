@@ -2563,6 +2563,9 @@ msgstr "المساعدة"
 msgid "settings.privacy"
 msgstr "الخصوصية"
 
+msgid "settings.opening"
+msgstr "شاهد الافتتاحية مرة أخرى"
+
 msgid "settings.version"
 msgstr "الإصدار {version}"
 

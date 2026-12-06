@@ -855,6 +855,7 @@ export const ar: LocaleShape = {
     about: "حول اللعبة",
     help: "المساعدة",
     privacy: "الخصوصية",
+    opening: "شاهد الافتتاحية مرة أخرى",
     version: "الإصدار {{version}}",
     back: "رجوع",
   },

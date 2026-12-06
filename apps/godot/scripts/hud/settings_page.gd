@@ -1,7 +1,7 @@
 class_name SettingsPage
 extends PageFrame
 ## The Settings page: who is playing (avatar, name, level and power, Change name, "Link Google" marked as later), the language as three buttons,
-## the sound switches, then help, privacy and the version. It opens from the player chip and the tab bar. Sound has no audio behind it
+## the sound switches, then help, privacy, a button to watch the opening movie again and the version. It opens from the player chip and the tab bar. Sound has no audio behind it
 ## yet, so the switches only keep their own state; help and privacy are only named until they have somewhere to go.
 
 signal language_selected(lang: String)
@@ -12,6 +12,8 @@ signal crash_reports_toggled(on: bool)
 signal rename_pressed
 ## Link Google was pressed (only possible when this build can sign in, see set_google_available).
 signal link_pressed
+## The player asked to watch the opening movie again (main.gd plays it over the page).
+signal opening_requested
 ## Sign out was confirmed in the account sheet (main.gd ends the session and starts over as a new guest).
 signal sign_out_confirmed
 
@@ -36,6 +38,7 @@ var _sound_labels := {}
 var _sound_switches := {}
 var _sound_on := {"music": true, "effects": true}
 var _about_labels := {}
+var _opening := Button.new()
 var _crash_switch := GameSwitch.new()
 var _crash_on := false
 ## Asked before crash reports turn on: what is sent, and On or Off. A tap outside keeps them off.
@@ -151,6 +154,15 @@ func _about_section() -> Control:
 		_about_labels[key] = _line(half, ABOUT[key], _crash_switch if privacy else null)
 		row.add_child(half)
 	inner.add_child(row)
+	_opening.focus_mode = Control.FOCUS_NONE
+	_opening.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY))
+	_opening.icon = HudIcon.load_texture("music")
+	_opening.expand_icon = true
+	_opening.add_theme_constant_override("icon_max_width", roundi(HudTheme.px(24)))
+	_opening.add_theme_constant_override("h_separation", roundi(HudTheme.px(8)))
+	HudTheme.dress(_opening, "wood")
+	_opening.pressed.connect(func() -> void: opening_requested.emit())
+	inner.add_child(_opening)
 	_crash_switch.pressed.connect(_on_crash_pressed)
 	_version = UiKit.section_value(inner.get_parent(), "")
 	return inner.get_parent()
@@ -245,6 +257,7 @@ func refresh() -> void:
 		_style_toggle(kind)
 	for key: String in _about_labels:
 		(_about_labels[key] as Label).text = Loc.t(key)
+	_opening.text = Loc.t("settings.opening")
 	_style_crash()
 	var version := String(ProjectSettings.get_setting("application/config/version", ""))
 	_version.text = Loc.t("settings.version", {"version": version if version != "" else "0.1"})
@@ -289,6 +302,9 @@ func _refresh_link() -> void:
 		if _google_note != "":
 			_link.text += " [%s]" % _google_note
 		_link.disabled = true
+
+func opening_button() -> Button:
+	return _opening
 
 func link_button() -> Button:
 	return _link

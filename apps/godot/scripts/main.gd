@@ -950,6 +950,7 @@ func _build_hud() -> void:
 	_settings.theme = theme
 	_settings.back_pressed.connect(func() -> void: _show_screen(_home))
 	_settings.language_selected.connect(_on_language_chosen)
+	_settings.opening_requested.connect(_replay_movie)
 	_settings.set_crash_reports(Privacy.crash_reports_on())
 	_settings.crash_reports_toggled.connect(func(on: bool) -> void:
 		Privacy.set_crash_reports(on)
@@ -1392,6 +1393,15 @@ func _play_movie_once() -> void:
 	if EraSeen.load_seen("cinematic") != "" or _movie_layer != null:
 		return
 	EraSeen.save_seen("1", "cinematic")
+	_start_movie()
+
+## Settings "Watch the opening again": the same movie over whatever is on screen, whenever the player asks. It leaves the once-per-device
+## flag alone and nothing waits for it.
+func _replay_movie() -> void:
+	if _movie_layer == null:
+		_start_movie()
+
+func _start_movie() -> void:
 	_movie_layer = CanvasLayer.new()
 	_movie_layer.layer = 110
 	add_child(_movie_layer)

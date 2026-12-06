@@ -853,6 +853,7 @@ export const en = {
     about: "About",
     help: "Help",
     privacy: "Privacy",
+    opening: "Watch the opening again",
     version: "Version {{version}}",
     back: "Back",
   },

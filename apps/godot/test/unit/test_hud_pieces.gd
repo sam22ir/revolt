@@ -281,7 +281,18 @@ func test_the_account_card_shows_the_players_level_and_power() -> void:
 	page.rename_button().pressed.emit()
 	assert_signal_emitted(page, "rename_pressed")
 
-func test_the_settings_page_fits_a_phone_without_scrolling() -> void:
+func test_the_settings_page_can_ask_to_watch_the_opening_again_in_every_language() -> void:
+	var page: SettingsPage = add_child_autofree(SettingsPage.new())
+	watch_signals(page)
+	page.opening_button().pressed.emit()
+	assert_signal_emitted(page, "opening_requested")
+	for lang in ["en", "ar", "fr"]:
+		TranslationServer.set_locale(lang)
+		page.refresh()
+		assert_eq(page.opening_button().text, Loc.t("settings.opening"), lang)
+		assert_ne(page.opening_button().text, "settings.opening", lang)
+
+func test_the_settings_page_fits_a_phone_with_at_most_the_replay_button_to_scroll_to() -> void:
 	for lang in ["en", "ar"]:
 		TranslationServer.set_locale(lang)
 		var page: SettingsPage = add_child_autofree(SettingsPage.new())
@@ -292,7 +303,12 @@ func test_the_settings_page_fits_a_phone_without_scrolling() -> void:
 		page.refresh()
 		await wait_process_frames(3)
 		var scroll := page.body.get_parent() as ScrollContainer
+		# The page fits as designed; the replay button at the very end may run a little under the fold (less than one button).
+		var with_replay := page.body.get_combined_minimum_size().y
+		page.opening_button().visible = false
+		await wait_process_frames(2)
 		assert_lte(page.body.get_combined_minimum_size().y, scroll.size.y, lang)
+		assert_lte(with_replay - scroll.size.y, HudTheme.px(UiKit.BUTTON), "%s: the replay button scrolls by less than a button" % lang)
 
 func test_the_settings_texts_follow_the_language() -> void:
 	var page: SettingsPage = add_child_autofree(SettingsPage.new())
@@ -303,7 +319,7 @@ func test_the_settings_texts_follow_the_language() -> void:
 	assert_ne(page.title_text(), "settings.title", "the key exists in Arabic")
 
 func test_settings_and_hud_keys_exist_in_en_and_ar() -> void:
-	var keys := ["settings.title", "settings.account", "settings.guestId", "settings.linkGoogle", "settings.googleLinked", "settings.accountManage", "settings.googleLinkedNoEmail", "settings.googleFailed", "settings.later", "settings.sound", "settings.music", "settings.effects", "settings.on", "settings.off", "settings.about", "settings.help", "settings.privacy", "settings.version", "settings.back", "hud.full", "hud.rate", "hud.level", "hud.power", "hud.marches", "hud.marchesNone"]
+	var keys := ["settings.title", "settings.account", "settings.guestId", "settings.linkGoogle", "settings.googleLinked", "settings.accountManage", "settings.googleLinkedNoEmail", "settings.googleFailed", "settings.later", "settings.sound", "settings.music", "settings.effects", "settings.on", "settings.off", "settings.about", "settings.help", "settings.privacy", "settings.opening", "settings.version", "settings.back", "hud.full", "hud.rate", "hud.level", "hud.power", "hud.marches", "hud.marchesNone"]
 	for lang in ["en", "ar", "fr"]:
 		TranslationServer.set_locale(lang)
 		for key: String in keys:

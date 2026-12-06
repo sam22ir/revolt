@@ -2563,6 +2563,9 @@ msgstr "Help"
 msgid "settings.privacy"
 msgstr "Privacy"
 
+msgid "settings.opening"
+msgstr "Watch the opening again"
+
 msgid "settings.version"
 msgstr "Version {version}"
 

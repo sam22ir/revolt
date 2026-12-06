@@ -858,6 +858,7 @@ export const fr: LocaleShape = {
     about: "À propos",
     help: "Aide",
     privacy: "Confidentialité",
+    opening: "Revoir l'ouverture",
     version: "Version {{version}}",
     back: "Retour",
   },
