@@ -20,6 +20,11 @@ const LINE_DELAY := 0.6
 const LINE_IN := 0.7
 const LINE_OUT := 0.6
 
+## The narration (ElevenLabs, see audio/vo/README.md): one clip per shot in each of these languages, `audio/vo/<lang>/<shot id>.ogg`. It starts
+## with the line's subtitle (LINE_DELAY) and has to end before the shot does. Other languages (French) have subtitles only.
+const VOICE_DIR := "res://audio/vo/"
+const VOICE_LANGUAGES := ["en", "ar"]
+
 const WARM := Color(1.0, 0.62, 0.28)
 const LAMP := Color(1.0, 0.78, 0.42)
 const GOLD := Color(1.0, 0.82, 0.55)
@@ -28,25 +33,25 @@ const GOLD := Color(1.0, 0.82, 0.55)
 ## covers the screen, `at` the centre as a fraction of the plate). `fx` are lights and particles: {kind: glow | embers | smoke | motes,
 ## anchor: a point of cinematic-art.json, radius in plate pixels, color, strength, flicker}.
 const SHOTS := [
-	{"id": "night", "secs": 6.5, "line": "cinematic.line.night",
+	{"id": "night", "secs": 6.2, "line": "cinematic.line.night",
 		"from": {"zoom": 1.0, "at": Vector2(0.5, 0.5)}, "to": {"zoom": 1.3, "at": Vector2(0.48, 0.53)},
 		"fx": [{"kind": "glow", "anchor": "fire", "radius": 90.0, "color": WARM, "strength": 0.6, "flicker": 0.45},
 			{"kind": "glow", "anchor": "lamp", "radius": 70.0, "color": LAMP, "strength": 0.5, "flicker": 0.2}]},
-	{"id": "fire", "secs": 7.0, "line": "cinematic.line.fire",
+	{"id": "fire", "secs": 6.4, "line": "cinematic.line.fire",
 		"from": {"zoom": 1.0, "at": Vector2(0.5, 0.5)}, "to": {"zoom": 1.38, "at": Vector2(0.5, 0.63)},
 		"fx": [{"kind": "glow", "anchor": "fire", "radius": 520.0, "color": WARM, "strength": 0.42, "flicker": 0.5},
 			{"kind": "embers", "anchor": "fire", "radius": 40.0}]},
-	{"id": "map", "secs": 6.0, "line": "cinematic.line.map",
+	{"id": "map", "secs": 6.6, "line": "cinematic.line.map",
 		"from": {"zoom": 1.45, "at": Vector2(0.36, 0.34)}, "to": {"zoom": 1.1, "at": Vector2(0.5, 0.56)},
 		"fx": [{"kind": "glow", "anchor": "lamp", "radius": 380.0, "color": LAMP, "strength": 0.4, "flicker": 0.15}]},
 	{"id": "column", "secs": 7.0, "line": "cinematic.line.column",
 		"from": {"zoom": 1.45, "at": Vector2(0.66, 0.5)}, "to": {"zoom": 1.45, "at": Vector2(0.34, 0.5)},
 		"fx": [{"kind": "glow", "anchor": "sun", "radius": 900.0, "color": GOLD, "strength": 0.3, "flicker": 0.1},
 			{"kind": "motes"}]},
-	{"id": "house", "secs": 6.0, "line": "cinematic.line.house",
+	{"id": "house", "secs": 6.9, "line": "cinematic.line.house",
 		"from": {"zoom": 1.0, "at": Vector2(0.5, 0.55)}, "to": {"zoom": 1.3, "at": Vector2(0.55, 0.38)},
 		"fx": [{"kind": "smoke", "anchor": "smoke", "radius": 14.0}, {"kind": "motes"}]},
-	{"id": "camp", "secs": 7.5, "line": "cinematic.line.camp",
+	{"id": "camp", "secs": 6.9, "line": "cinematic.line.camp",
 		"from": {"zoom": 1.35, "at": Vector2(0.45, 0.38)}, "to": {"zoom": 1.0, "at": Vector2(0.5, 0.5)},
 		"fx": [{"kind": "smoke", "anchor": "smoke_hq", "radius": 12.0}, {"kind": "motes"}]},
 ]
@@ -80,6 +85,12 @@ static func shot_index(id: String) -> int:
 
 static func plate_path(id: String) -> String:
 	return PLATE_DIR + id + ".webp"
+
+## The narration clip of shot `i` in language `lang` ("en", "ar"), or "" when that language has no narration.
+static func voice_path(i: int, lang: String) -> String:
+	if not VOICE_LANGUAGES.has(lang):
+		return ""
+	return "%s%s/%s.ogg" % [VOICE_DIR, lang, shot_id(i)]
 
 static func line_key(i: int) -> String:
 	return String(SHOTS[i]["line"])

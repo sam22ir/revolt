@@ -7,6 +7,10 @@ extends Control
 signal finished
 
 const BED := "res://audio/cinematic_bed.ogg"
+## Volumes in dB: the bed alone, the bed under the narration, the narration.
+const BED_DB := -3.0
+const BED_UNDER_VOICE_DB := -9.0
+const VOICE_DB := 0.0
 const SKIP_IN := 1.0
 const SKIP_OUT_S := 0.35
 const CREAM := Color("f6e8c8")
@@ -22,6 +26,9 @@ var _black := ColorRect.new()
 var _line := UiKit.label("", UiKit.BIG, CREAM, true, true)
 var _skip := Button.new()
 var _audio := AudioStreamPlayer.new()
+var _voice := AudioStreamPlayer.new()
+## The shot whose narration has started (-1: none yet).
+var _voiced := -1
 var _line_key := ""
 var _requested := {}
 
@@ -42,6 +49,7 @@ func _init() -> void:
 	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_black)
 	add_child(_audio)
+	add_child(_voice)
 	set_process(false)
 
 ## A dark band along the bottom, so the line reads on any picture.
@@ -115,6 +123,7 @@ func open() -> void:
 	_ended = false
 	_playing = true
 	_line_key = ""
+	_voiced = -1
 	_skip.text = Loc.t("cinematic.skip")
 	visible = true
 	modulate.a = 1.0
@@ -174,6 +183,8 @@ func _apply(t: float) -> void:
 		_line_key = key
 		_line.text = Loc.t(key)
 	_line.modulate.a = float(s["line_alpha"])
+	if _voiced != i and float(s["local"]) >= CinematicModel.LINE_DELAY:
+		_say(i)
 	_black.color.a = float(s["black"])
 	_skip.modulate.a = clampf((t - SKIP_IN) / 0.6, 0.0, 1.0) * 0.85
 	if not _ended:
@@ -222,17 +233,36 @@ func _end(fade_s: float) -> void:
 	visible = false
 	finished.emit()
 
+## The player's language, as the two letters the narration folders use.
+func _language() -> String:
+	return TranslationServer.get_locale().substr(0, 2)
+
+## Starts shot `i`'s narration with its line (nothing when the language has none, or the file is missing).
+func _say(i: int) -> void:
+	_voiced = i
+	var path := CinematicModel.voice_path(i, _language())
+	if path == "" or not ResourceLoader.exists(path):
+		return
+	_voice.stream = load(path)
+	_voice.volume_db = VOICE_DB
+	_voice.play()
+
+func has_voice() -> bool:
+	return _voice.playing
+
 func _start_sound() -> void:
 	if not ResourceLoader.exists(BED):
 		return
 	_audio.stream = load(BED)
 	_audio.volume_db = -60.0
 	_audio.play()
-	create_tween().tween_property(_audio, "volume_db", -3.0, 2.0)
+	# Under the narration the bed steps back.
+	var narrated := CinematicModel.voice_path(0, _language()) != ""
+	create_tween().tween_property(_audio, "volume_db", BED_UNDER_VOICE_DB if narrated else BED_DB, 2.0)
 
 func _stop_sound(fade_s: float) -> void:
-	if not _audio.playing:
-		return
-	var tw := create_tween()
-	tw.tween_property(_audio, "volume_db", -60.0, fade_s)
-	tw.tween_callback(_audio.stop)
+	for p: AudioStreamPlayer in [_audio, _voice]:
+		if p.playing:
+			var tw := create_tween()
+			tw.tween_property(p, "volume_db", -60.0, fade_s)
+			tw.tween_callback(p.stop)

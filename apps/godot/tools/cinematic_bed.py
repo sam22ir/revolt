@@ -1,6 +1,6 @@
 """Makes the opening movie's sound bed (audio/cinematic_bed.ogg), all synthesised, so there is nothing to license: night wind and crickets,
 a fire's crackle, footsteps on gravel, a low pad that opens at dawn and a few birds. The times follow CinematicModel.SHOTS
-(night 0-6.5, fire 6.5-13.5, map 13.5-19.5, column 19.5-26.5, house 26.5-32.5, camp 32.5-40). Needs numpy and ffmpeg.
+(night 0-6.2, fire 6.2-12.6, map 12.6-19.2, column 19.2-26.2, house 26.2-33.1, camp 33.1-40; the cues below are within 0.3 s of that and fade over a second or more). Needs numpy and ffmpeg.
 Run from apps/godot:  python3 tools/cinematic_bed.py
 """
 import subprocess

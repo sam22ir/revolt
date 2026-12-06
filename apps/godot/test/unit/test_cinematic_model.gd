@@ -121,3 +121,19 @@ func test_a_flame_flickers_inside_zero_and_one_and_differs_by_seed() -> void:
 func test_the_same_time_always_gives_the_same_state() -> void:
 	assert_eq(CinematicModel.state(17.3), CinematicModel.state(17.3))
 	assert_eq(CinematicModel.flicker(3.3, 1.7), CinematicModel.flicker(3.3, 1.7))
+
+func test_every_shot_is_narrated_in_english_and_arabic_and_the_clip_fits_its_shot() -> void:
+	for lang: String in CinematicModel.VOICE_LANGUAGES:
+		for i in CinematicModel.count():
+			var path := CinematicModel.voice_path(i, lang)
+			assert_true(ResourceLoader.exists(path), path)
+			var clip := load(path) as AudioStream
+			assert_not_null(clip, path)
+			if clip != null:
+				var room := float(CinematicModel.SHOTS[i]["secs"]) - CinematicModel.LINE_DELAY - CinematicModel.LINE_OUT
+				assert_lt(clip.get_length(), room, "%s runs %.2f s into a %.2f s window" % [path, clip.get_length(), room])
+				assert_gt(clip.get_length(), 1.5, path)
+
+func test_french_has_subtitles_only() -> void:
+	assert_eq(CinematicModel.voice_path(0, "fr"), "")
+	assert_eq(CinematicModel.voice_path(0, ""), "")
