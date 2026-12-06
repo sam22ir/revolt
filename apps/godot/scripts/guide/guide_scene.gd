@@ -13,14 +13,14 @@ signal raid_finished
 ## World points on the open sand of the camp's plaza (phase 2c: the old points sat on the rock face, where the 2D piles floated).
 ## Where the piles stand, in the painted camp's world units: on open ground between the barracks, armory and academy plots, a pile-width apart,
 ## so one view shows all three above the instruction card (the camp pans to them: _frame_step).
-const LOOT_AT := {"crates": Vector2(326, 410), "sacks": Vector2(469, 416), "strongbox": Vector2(320, 555)}
+const LOOT_AT := {"crates": Vector2(312, 408), "sacks": Vector2(446, 428), "strongbox": Vector2(362, 556)}
 ## The same piles in the live 3D camp's painting space (its models stand where the 3D layout put them, tools/blender/camp_live_export.py).
 const LOOT_AT_LIVE := {"crates": Vector2(470, 900), "sacks": Vector2(820, 1050), "strongbox": Vector2(560, 1110)}
 const CONFETTI := [Color("eac9a0"), Color("b5532d"), Color("74704f"), Color("e8dcc0"), Color("5f7a3a")]
 const CHEER_S := 0.28
 const RAIDER_TINT := Color(1.0, 0.55, 0.5)
 ## The camp's own painted stills stand for the piles: the same pipeline and scale as the camp's stock.
-const LOOT_SCALE := 1.8
+const LOOT_SCALE := 1.3
 const LOOT_STILL := {"crates": "crates_big", "sacks": "sacks_big", "strongbox": "chest_small"}
 ## The wall stands on the plaza (phase 2c: it was on the rock face). The painted sandbag row by the armory is at about 650, 1235 in
 ## current camp painting): the home soldiers stand behind it and the raiders come up in front of it.
@@ -103,19 +103,19 @@ func _ensure_pictures() -> void:
 		# A small arrow over the pile bobs while it can be tapped: the arrow stands at the pile, its shape bobs above it.
 		var arrow := Node2D.new()
 		var shape := _arrow_shape()
-		shape.position = Vector2(0, -66)
+		shape.position = Vector2(0, -52)
 		arrow.add_child(shape)
 		_pin(arrow, loot_at(item))
 		_world.layer.add_child(arrow)
 		_arrows[item] = arrow
 		var tw := shape.create_tween().set_loops()
-		tw.tween_property(shape, "position:y", -58.0, 0.45).set_trans(Tween.TRANS_SINE)
-		tw.tween_property(shape, "position:y", -66.0, 0.45).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(shape, "position:y", -44.0, 0.45).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(shape, "position:y", -52.0, 0.45).set_trans(Tween.TRANS_SINE)
 		# The live camp draws the pile as a 3D model (CampLiveView), so no flat picture is made there.
 		if _in_live():
 			continue
 		var p := GuideArt.still(LOOT_STILL[item], loot_at(item))
-		# Drawn larger than the camp's stock so the pile reads at phone size.
+		# A little larger than the camp's stock so the pile reads at phone size (not so large it dwarfs the soldiers).
 		p.scale *= LOOT_SCALE
 		_grade(p)
 		_pin(p, loot_at(item))
