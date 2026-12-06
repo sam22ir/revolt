@@ -11,6 +11,11 @@ const EARTH := "res://art/iso_test/ground_earth.webp"
 const TOON := preload("res://shaders/iso_toon.gdshader")
 const INK := preload("res://shaders/camp_3d_outline.gdshader")
 const BLOB := preload("res://shaders/iso_blob.gdshader")
+## The backdrop (tools/iso/make_backdrop.py): sky and mountains on a canvas layer drawn behind the 3D scene (Environment.BG_CANVAS draws
+## every canvas layer up to BACKDROP_LAYER first), locked to the screen. The camera stays inside the terrain, so it only shows where the
+## terrain ends: past the command post's rim and at the east edge.
+const BACKDROP := "res://art/camp_live/backdrop.webp"
+const BACKDROP_LAYER := -10
 const ELEVATION_DEG := 30.0
 const YAW_DEG := 45.0
 ## The view's height in metres at the default zoom, and its limits: the default shows the camp's middle at about the 2D camp's
@@ -76,6 +81,7 @@ var _wall := Vector2.ZERO
 ## The yard the raid clears (metres, x and z): the camp's people and soldiers inside it stand aside while the raid plays.
 var _raid_area := Rect2()
 var _stats_layer: CanvasLayer
+var _backdrop_layer: CanvasLayer
 var _stats: Label
 var _stats_clock := 0.0
 
@@ -150,6 +156,8 @@ func show_camp(on: bool) -> void:
 	set_process(on)
 	if _stats_layer != null:
 		_stats_layer.visible = on
+	if _backdrop_layer != null:
+		_backdrop_layer.visible = on
 	_camera.current = on
 	if on:
 		_place_camera()
@@ -443,11 +451,26 @@ func _update_stats(delta: float) -> void:
 		int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)),
 	]
 
+## The sky and mountains behind the camp: one picture, scaled to cover the screen, never taking a tap.
+func _build_backdrop() -> void:
+	_backdrop_layer = CanvasLayer.new()
+	_backdrop_layer.layer = BACKDROP_LAYER
+	add_child(_backdrop_layer)
+	var picture := TextureRect.new()
+	picture.texture = load(BACKDROP)
+	picture.set_anchors_preset(Control.PRESET_FULL_RECT)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_backdrop_layer.add_child(picture)
+
 func _build_environment() -> void:
+	_build_backdrop()
 	RenderingServer.directional_shadow_atlas_set_size(SHADOW_MAP, false)
 	RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
 	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
+	env.background_mode = Environment.BG_CANVAS
+	env.background_canvas_max_layer = BACKDROP_LAYER
 	env.background_color = Color("e6d7bb")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("e9e3d6")

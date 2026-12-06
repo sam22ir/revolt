@@ -306,3 +306,9 @@ Not done (open): the shared skeleton (idle, walk, run, attack, fall, cheer, carr
 ### 4e. Colour grade against the painted camp
 
 Rendered the 2D painted camp (`tools/camp2d_shot.gd`) and the 3D camp at the same framing and compared colour statistics on the ground area. Painted: mean saturation 0.48, luminance p5/p50/p95 0.13/0.44/0.70. 3D before: saturation 0.61, p5/p50/p95 0.18/0.40/0.70 (more orange, flatter darks). `iso_toon` got a `saturation` uniform (0.8) and the sun and ambient colours were cooled slightly (sun fff6e8, ambient e9e3d6): saturation now 0.48, mean colour much closer. Still different from the painting and not a grade problem: the painting has ink outlines and strata on every rock face, outlined boulders, a mountain and sky backdrop, pines, and deeper darks.
+
+### 4f. Backdrop
+
+`tools/iso/make_backdrop.py` paints a sky with four hazy ridges of blue mountains (`art/camp_live/backdrop.webp`, 1024 x 1536, seeded). `CampLiveView` draws it on a canvas layer behind the 3D scene (`Environment.BG_CANVAS`, layer -10; works in gl_compatibility), locked to the screen, so it shows where the terrain ends: past the command post's rim (the painted camp's top-left corner has the same mountains) and at the east edge. The 12 pines were already in the camp (props.pine) and look right up close, so none were added.
+
+Found while doing it: the camera clamp (`CampLiveMath.clamp_target`) works on the world's axis-aligned bounding box, but the terrain is a rectangle turned 45 degrees, so the view can still reach empty corners (the east edge shows the terrain cut off dead straight against the backdrop). The fix is to clamp in the terrain's own turned frame. Not done yet.
