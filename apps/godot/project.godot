@@ -35,8 +35,8 @@ locale/fallback="en"
 ; Dev only: open the isometric 3D test scene on start (a phone cannot pass --iso-test). Off: the phone opens the real game.
 dev/iso_test_on_start=false
 
-; The camp is drawn as live 3D (scripts/base/camp_live_view.gd, docs/camp-3d-plan.md phase 2b) when true; false keeps the 2D camp.
-camp/live_3d=true
+; The camp is drawn as live 3D (scripts/base/camp_live_view.gd, docs/camp-3d-plan.md phase 2b) when true; false keeps the painted 2D camp. Off since 2026-12-06: the painted camp is the look.
+camp/live_3d=false
 
 ; Dev corner numbers (fps, triangles, draw calls, objects) in the live camp. Shown only in a debug build (CampLiveView._build_stats).
 dev/show_stats=true
