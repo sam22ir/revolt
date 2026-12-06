@@ -268,7 +268,7 @@ def shot_fire():
     f = at(*FIRE_AT, YARD)
     d = Vector((0.85, -0.45, 0.0)).normalized()
     pos, tgt = f + d * 430 + Vector((0, 0, 100)), f + Vector((0, 0, 92))
-    lk = look(cine.NIGHT, sun=(-34, 24), rim=0.0, lights=[
+    lk = look(cine.NIGHT, sun=(-34, 24), rim=0.0, emit=np.array([1.0, 0.74, 0.42], np.float32), lights=[
         dict(at=f + Vector((0, 0, 40)), col=np.array([1.0, 0.55, 0.22], np.float32), power=135.0, glow=70.0, strength=0.8, core=22.0, k=0.95)])
     return dict(build=camp({"barracks": 1, "armory": 1, "watchtower": 1}, (_fire,)), look=lk, pos=pos, target=tgt, fov=40, focus=None,
                 anchors={"fire": f + Vector((0, 0, 40))})

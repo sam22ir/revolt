@@ -155,7 +155,7 @@ def lit_grade(view, look, sun, cap):
         glow_amount = np.zeros(z.shape, np.float32)
         for code in EMISSIVE:
             glow_amount = np.maximum(glow_amount, smooth(0.09, 0.03, np.abs(albedo - code).max(-1)))
-        out = mix(out, np.minimum(albedo * 1.35 + 0.12, 1.0), glow_amount[..., None])
+        out = mix(out, np.minimum((albedo * 1.35 + 0.12) * look.get("emit", np.ones(3, np.float32)), 1.0), glow_amount[..., None])
         # Mist: far things are paler and take the horizon's colour.
         dist = np.linalg.norm(pos - np.array(view.pos, np.float32), axis=-1)
         fog = (1 - np.exp(-dist / look["fog_far"] * 2.2)) * look["haze"]
