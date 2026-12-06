@@ -2122,6 +2122,27 @@ msgstr "Éclats de héros"
 msgid "bag.shards.desc"
 msgstr "Gardés sur vos héros. Dépensez-les dans la page Héros pour monter un héros de niveau."
 
+msgid "cinematic.skip"
+msgstr "Passer"
+
+msgid "cinematic.line.night"
+msgstr "La montagne garde ses secrets."
+
+msgid "cinematic.line.fire"
+msgstr "Un feu que personne, au dehors, ne verra jamais."
+
+msgid "cinematic.line.map"
+msgstr "Chaque plan commence par quelques traits sur un papier."
+
+msgid "cinematic.line.column"
+msgstr "Avant l'aube, la colonne se met en marche, sans rien d'autre que le nécessaire."
+
+msgid "cinematic.line.house"
+msgstr "Un toit, un drapeau, un endroit où tenir."
+
+msgid "cinematic.line.camp"
+msgstr "À présent, le mouvement est à vous de le bâtir."
+
 msgid "launch.tagline"
 msgstr "Le chemin de l'indépendance"
 

@@ -2122,6 +2122,27 @@ msgstr "Hero shards"
 msgid "bag.shards.desc"
 msgstr "Banked on your heroes. Spend them on the Heroes page to level a hero up."
 
+msgid "cinematic.skip"
+msgstr "Skip"
+
+msgid "cinematic.line.night"
+msgstr "The mountain keeps its secrets."
+
+msgid "cinematic.line.fire"
+msgstr "A fire no one outside will ever see."
+
+msgid "cinematic.line.map"
+msgstr "Every plan begins as a few lines on paper."
+
+msgid "cinematic.line.column"
+msgstr "Before dawn the column moves, carrying only what it must."
+
+msgid "cinematic.line.house"
+msgstr "A roof. A flag. A place to stand."
+
+msgid "cinematic.line.camp"
+msgstr "Now the movement is yours to build."
+
 msgid "launch.tagline"
 msgstr "The road to independence"
 

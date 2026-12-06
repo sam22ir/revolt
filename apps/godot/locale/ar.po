@@ -2122,6 +2122,27 @@ msgstr "شظايا الأبطال"
 msgid "bag.shards.desc"
 msgstr "محفوظة عند أبطالك. أنفقها في صفحة الأبطال لرفع مستوى بطل."
 
+msgid "cinematic.skip"
+msgstr "تخطَّ"
+
+msgid "cinematic.line.night"
+msgstr "الجبل يحفظ أسراره."
+
+msgid "cinematic.line.fire"
+msgstr "نارٌ لن يراها أحدٌ من الخارج أبدًا."
+
+msgid "cinematic.line.map"
+msgstr "كل خطة تبدأ بخطوط قليلة على ورقة."
+
+msgid "cinematic.line.column"
+msgstr "قبل الفجر يتحرك الرتل، لا يحمل إلا ما لا غنى عنه."
+
+msgid "cinematic.line.house"
+msgstr "سقف، وراية، ومكان نقف فيه."
+
+msgid "cinematic.line.camp"
+msgstr "والآن، بناء الحركة بين يديك."
+
 msgid "launch.tagline"
 msgstr "الطريق إلى الاستقلال"
 

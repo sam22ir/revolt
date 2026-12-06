@@ -17,7 +17,7 @@ DARK = ck.rgb("2e2118")
 CLOTH = ck.rgb("cdbd98")
 
 
-def hut(k, hw, hl, h, rise):
+def hut(k, hw, hl, h, rise, flag=True):
     """A squat stone house with a plank roof: a core of rammed earth faced with rough blocks, a dark door and a shuttered window,
     timber lintels, a ladder against the wall and a tarp tied over the back slope. Centred on the origin, the ridge along y."""
     e = 7.0  # eaves
@@ -75,6 +75,8 @@ def hut(k, hw, hl, h, rise):
     # A pole with a red rag at the ridge's far end: the command post's mark.
     px, py = 0, hl + e - 3
     k.rod((px, py, h + rise), (px, py, h + rise + 30), 1.7, 1.2, k.shade(ck.WOOD, 0.08), None, 6, 0.7)
+    if not flag:
+        return
     cs.face(k, [(px + 1.2, py, h + rise + 28), (px + 1.2, py, h + rise + 17), (px + 21, py + 4, h + rise + 20), (px + 21, py + 4, h + rise + 30)],
          cs.RAG, None, 0.3)
 

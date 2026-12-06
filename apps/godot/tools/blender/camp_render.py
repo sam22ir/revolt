@@ -589,4 +589,5 @@ def main():
     print("DONE %.0fs" % (time.time() - t))
 
 
-main()
+if __name__ == "__main__":
+    main()

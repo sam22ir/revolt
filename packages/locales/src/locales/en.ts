@@ -674,6 +674,17 @@ export const en = {
     speedup: { name: "Speed-up tokens", desc: "Take time off a running upgrade or training from its sheet." },
     shards: { name: "Hero shards", desc: "Banked on your heroes. Spend them on the Heroes page to level a hero up." },
   },
+  cinematic: {
+    skip: "Skip",
+    line: {
+      night: "The mountain keeps its secrets.",
+      fire: "A fire no one outside will ever see.",
+      map: "Every plan begins as a few lines on paper.",
+      column: "Before dawn the column moves, carrying only what it must.",
+      house: "A roof. A flag. A place to stand.",
+      camp: "Now the movement is yours to build.",
+    },
+  },
   launch: {
     tagline: "The road to independence",
     play: "Play",

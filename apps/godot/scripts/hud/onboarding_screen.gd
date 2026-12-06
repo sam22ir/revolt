@@ -1,6 +1,6 @@
 class_name OnboardingScreen
 extends Control
-## The launch screen, the first thing after the boot image on every start: the painted camp alive behind the game's title. A new
+## The launch screen, the first thing after the boot image on every start: the cinematic camp at dawn (TitleBackdrop) behind the game's title. A new
 ## install (or a start after signing out) gets the choice: Play (a guest account, started silently), or the two Google links, under it
 ## ("Already playing? Sign in", "Sign up with Google"; both are left out when this build cannot sign in with Google). A returning player gets a loading line instead of the choice. Either way the
 ## screen stays until the base is ready, then dissolves into it (`dissolve`). It only shows and forwards taps; main.gd talks to Google
@@ -10,8 +10,6 @@ signal sign_in_pressed
 signal sign_up_pressed
 signal guest_pressed
 
-## The camp's canvas layer: under this screen's own (main.gd puts that at 100).
-const CAMP_LAYER := 90
 const TITLE := 38.0
 const PLAY_W := 250.0
 const PLAY_H := 58.0
@@ -24,7 +22,7 @@ const DISSOLVE_S := 0.5
 const CREAM := Color("f6e8c8")
 const INK := Color("2a190d")
 
-var _camp := TitleCamp.new()
+var _camp := TitleBackdrop.new()
 var _head := VBoxContainer.new()
 var _title := UiKit.label("", TITLE, CREAM, true)
 var _rule := ColorRect.new()
@@ -57,8 +55,8 @@ func _init() -> void:
 ## A soft dark band over the camp, so the title (top) and the buttons (bottom) read on any part of it.
 func _scrim(top: bool) -> TextureRect:
 	var gradient := Gradient.new()
-	gradient.set_color(0, Color(0.06, 0.03, 0.01, 0.86 if top else 0.0))
-	gradient.set_color(1, Color(0.06, 0.03, 0.01, 0.0 if top else 0.94))
+	gradient.set_color(0, Color(0.06, 0.03, 0.01, 0.55 if top else 0.0))
+	gradient.set_color(1, Color(0.06, 0.03, 0.01, 0.0 if top else 0.82))
 	var tex := GradientTexture2D.new()
 	tex.gradient = gradient
 	tex.fill_from = Vector2(0, 0)
@@ -193,24 +191,18 @@ func dissolve() -> void:
 	if not visible:
 		return
 	var t := create_tween()
-	t.tween_method(_set_alpha, 1.0, 0.0, DISSOLVE_S)
+	t.tween_property(self, "modulate:a", 0.0, DISSOLVE_S)
 	await t.finished
 	close()
 
-func _set_alpha(a: float) -> void:
-	modulate.a = a
-	_camp.set_alpha(a)
-
 func _start_camp() -> void:
-	if not _camp.is_started():
-		_camp.start(CAMP_LAYER)
+	_camp.start()
 	_camp.set_shown(true)
 
-## The screen comes in: the camp is there from the first frame (the boot image is this very picture, without the words, see
+## The screen comes in: the picture is there from the first frame (the boot image is this very screen, without the words, see
 ## tools/title_splash.gd), then the title fades in, then the buttons (or the loading line).
 func _play_in() -> void:
 	modulate.a = 1.0
-	_camp.set_alpha(1.0)
 	_head.modulate.a = 0.0
 	_foot.modulate.a = 0.0
 	var t := create_tween().set_parallel(true)

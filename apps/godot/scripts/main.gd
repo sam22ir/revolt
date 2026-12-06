@@ -33,8 +33,12 @@ var _google := GoogleSignIn.new()
 var _google_ready := false
 var _onboarding := OnboardingScreen.new()
 var _launch_layer: CanvasLayer
+## The opening movie (CinematicScene), over the launch screen, while a new player's camp loads under it. Null when not playing.
+var _movie_layer: CanvasLayer
+var _movie: CinematicScene
 ## What the onboarding screen waits for: ("guest", ""), ("token", id_token) or ("failed", code or "cancelled").
 signal _onboard_event(kind: String, value: String)
+signal _movie_done
 var _offline_badge := OfflineBadge.new()
 ## The liberation countdown over the tab bar (day 11 to 14) and its story card.
 var _era_banner := EraBanner.new()
@@ -180,6 +184,7 @@ func _start() -> void:
 		return
 	var session := await _retry_start(_api.ensure_session)
 	if not session["ok"]:
+		_end_movie()
 		_close_launch()
 		_show_error()
 		return
@@ -190,7 +195,10 @@ func _start() -> void:
 	_debug_time("base ready", started_ms)
 	_refit()
 	_refresh_status()
-	# The title screen holds until the camp stands, then dissolves into it while the map builds on.
+	# The title screen holds until the camp stands (and the opening movie, for a new player, has ended), then dissolves into it while
+	# the map builds on.
+	if _movie_layer != null:
+		await _movie_done
 	_dissolve_launch()
 	_play_era_reveal()
 	_session.load_reports()
@@ -1375,7 +1383,31 @@ func _onboard() -> bool:
 		return false
 	# The choice is made: the screen stays (now with its loading line) until the base is ready.
 	_onboarding.show_loading()
+	_play_movie_once()
 	return true
+
+## A new player's first start: the opening movie plays over the launch screen while the account and the camp load under it. Once per
+## device (EraSeen "cinematic"), skippable. `_start` waits for it before dissolving the launch screen.
+func _play_movie_once() -> void:
+	if EraSeen.load_seen("cinematic") != "" or _movie_layer != null:
+		return
+	EraSeen.save_seen("1", "cinematic")
+	_movie_layer = CanvasLayer.new()
+	_movie_layer.layer = 110
+	add_child(_movie_layer)
+	_movie = CinematicScene.new()
+	_movie.theme = HudTheme.build()
+	_movie_layer.add_child(_movie)
+	_movie.finished.connect(_end_movie)
+	_movie.open()
+
+func _end_movie() -> void:
+	if _movie_layer == null:
+		return
+	_movie_layer.queue_free()
+	_movie_layer = null
+	_movie = null
+	_movie_done.emit()
 
 ## The launch screen's layer, made once, above everything. Returns the screen.
 func _open_launch() -> OnboardingScreen:

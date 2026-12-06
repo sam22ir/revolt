@@ -679,6 +679,17 @@ export const fr: LocaleShape = {
     speedup: { name: "Jetons d’accélération", desc: "Retirent du temps à une amélioration ou une formation en cours, depuis sa fenêtre." },
     shards: { name: "Éclats de héros", desc: "Gardés sur vos héros. Dépensez-les dans la page Héros pour monter un héros de niveau." },
   },
+  cinematic: {
+    skip: "Passer",
+    line: {
+      night: "La montagne garde ses secrets.",
+      fire: "Un feu que personne, au dehors, ne verra jamais.",
+      map: "Chaque plan commence par quelques traits sur un papier.",
+      column: "Avant l'aube, la colonne se met en marche, sans rien d'autre que le nécessaire.",
+      house: "Un toit, un drapeau, un endroit où tenir.",
+      camp: "À présent, le mouvement est à vous de le bâtir.",
+    },
+  },
   launch: {
     tagline: "Le chemin de l'indépendance",
     play: "Jouer",
