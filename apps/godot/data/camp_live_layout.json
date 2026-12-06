@@ -11,19 +11,35 @@
    "looks": {
     "1": {
      "model": "camp_live/buildings/hq_1",
-     "tris": 4000
+     "tris": 4000,
+     "scaffold": {
+      "model": "camp_live/scaffolds/hq_1",
+      "tris": 566
+     }
     },
     "2": {
      "model": "camp_live/buildings/hq_2",
-     "tris": 3999
+     "tris": 3999,
+     "scaffold": {
+      "model": "camp_live/scaffolds/hq_2",
+      "tris": 566
+     }
     },
     "3": {
      "model": "camp_live/buildings/hq_3",
-     "tris": 3999
+     "tris": 3999,
+     "scaffold": {
+      "model": "camp_live/scaffolds/hq_3",
+      "tris": 686
+     }
     },
     "4": {
      "model": "camp_live/buildings/hq_4",
-     "tris": 4000
+     "tris": 4000,
+     "scaffold": {
+      "model": "camp_live/scaffolds/hq_4",
+      "tris": 686
+     }
     }
    }
   },
@@ -37,19 +53,35 @@
    "looks": {
     "1": {
      "model": "camp_live/buildings/barracks_1",
-     "tris": 3956
+     "tris": 3956,
+     "scaffold": {
+      "model": "camp_live/scaffolds/barracks_1",
+      "tris": 534
+     }
     },
     "2": {
      "model": "camp_live/buildings/barracks_2",
-     "tris": 4000
+     "tris": 4000,
+     "scaffold": {
+      "model": "camp_live/scaffolds/barracks_2",
+      "tris": 566
+     }
     },
     "3": {
      "model": "camp_live/buildings/barracks_3",
-     "tris": 4000
+     "tris": 4000,
+     "scaffold": {
+      "model": "camp_live/scaffolds/barracks_3",
+      "tris": 654
+     }
     },
     "4": {
      "model": "camp_live/buildings/barracks_4",
-     "tris": 4000
+     "tris": 4000,
+     "scaffold": {
+      "model": "camp_live/scaffolds/barracks_4",
+      "tris": 686
+     }
     }
    }
   },
@@ -63,19 +95,35 @@
    "looks": {
     "1": {
      "model": "camp_live/buildings/armory_1",
-     "tris": 2248
+     "tris": 2248,
+     "scaffold": {
+      "model": "camp_live/scaffolds/armory_1",
+      "tris": 502
+     }
     },
     "2": {
      "model": "camp_live/buildings/armory_2",
-     "tris": 2844
+     "tris": 2844,
+     "scaffold": {
+      "model": "camp_live/scaffolds/armory_2",
+      "tris": 502
+     }
     },
     "3": {
      "model": "camp_live/buildings/armory_3",
-     "tris": 3954
+     "tris": 3954,
+     "scaffold": {
+      "model": "camp_live/scaffolds/armory_3",
+      "tris": 534
+     }
     },
     "4": {
      "model": "camp_live/buildings/armory_4",
-     "tris": 4000
+     "tris": 4000,
+     "scaffold": {
+      "model": "camp_live/scaffolds/armory_4",
+      "tris": 622
+     }
     }
    }
   },
@@ -89,19 +137,35 @@
    "looks": {
     "1": {
      "model": "camp_live/buildings/hero_hall_1",
-     "tris": 3162
+     "tris": 3162,
+     "scaffold": {
+      "model": "camp_live/scaffolds/hero_hall_1",
+      "tris": 534
+     }
     },
     "2": {
      "model": "camp_live/buildings/hero_hall_2",
-     "tris": 3999
+     "tris": 3999,
+     "scaffold": {
+      "model": "camp_live/scaffolds/hero_hall_2",
+      "tris": 566
+     }
     },
     "3": {
      "model": "camp_live/buildings/hero_hall_3",
-     "tris": 3999
+     "tris": 3999,
+     "scaffold": {
+      "model": "camp_live/scaffolds/hero_hall_3",
+      "tris": 654
+     }
     },
     "4": {
      "model": "camp_live/buildings/hero_hall_4",
-     "tris": 4000
+     "tris": 4000,
+     "scaffold": {
+      "model": "camp_live/scaffolds/hero_hall_4",
+      "tris": 686
+     }
     }
    }
   },
@@ -115,19 +179,35 @@
    "looks": {
     "1": {
      "model": "camp_live/buildings/treasury_1",
-     "tris": 910
+     "tris": 910,
+     "scaffold": {
+      "model": "camp_live/scaffolds/treasury_1",
+      "tris": 502
+     }
     },
     "2": {
      "model": "camp_live/buildings/treasury_2",
-     "tris": 1310
+     "tris": 1310,
+     "scaffold": {
+      "model": "camp_live/scaffolds/treasury_2",
+      "tris": 502
+     }
     },
     "3": {
      "model": "camp_live/buildings/treasury_3",
-     "tris": 2658
+     "tris": 2658,
+     "scaffold": {
+      "model": "camp_live/scaffolds/treasury_3",
+      "tris": 534
+     }
     },
     "4": {
      "model": "camp_live/buildings/treasury_4",
-     "tris": 4000
+     "tris": 4000,
+     "scaffold": {
+      "model": "camp_live/scaffolds/treasury_4",
+      "tris": 534
+     }
     }
    }
   },
@@ -141,19 +221,35 @@
    "looks": {
     "1": {
      "model": "camp_live/buildings/farm_1",
-     "tris": 4000
+     "tris": 4000,
+     "scaffold": {
+      "model": "camp_live/scaffolds/farm_1",
+      "tris": 654
+     }
     },
     "2": {
      "model": "camp_live/buildings/farm_2",
-     "tris": 4000
+     "tris": 4000,
+     "scaffold": {
+      "model": "camp_live/scaffolds/farm_2",
+      "tris": 654
+     }
     },
     "3": {
      "model": "camp_live/buildings/farm_3",
-     "tris": 4000
+     "tris": 4000,
+     "scaffold": {
+      "model": "camp_live/scaffolds/farm_3",
+      "tris": 654
+     }
     },
     "4": {
      "model": "camp_live/buildings/farm_4",
-     "tris": 4000
+     "tris": 4000,
+     "scaffold": {
+      "model": "camp_live/scaffolds/farm_4",
+      "tris": 718
+     }
     }
    }
   },
@@ -167,19 +263,35 @@
    "looks": {
     "1": {
      "model": "camp_live/buildings/watchtower_1",
-     "tris": 2080
+     "tris": 2080,
+     "scaffold": {
+      "model": "camp_live/scaffolds/watchtower_1",
+      "tris": 558
+     }
     },
     "2": {
      "model": "camp_live/buildings/watchtower_2",
-     "tris": 3352
+     "tris": 3352,
+     "scaffold": {
+      "model": "camp_live/scaffolds/watchtower_2",
+      "tris": 678
+     }
     },
     "3": {
      "model": "camp_live/buildings/watchtower_3",
-     "tris": 3999
+     "tris": 3999,
+     "scaffold": {
+      "model": "camp_live/scaffolds/watchtower_3",
+      "tris": 678
+     }
     },
     "4": {
      "model": "camp_live/buildings/watchtower_4",
-     "tris": 3012
+     "tris": 3012,
+     "scaffold": {
+      "model": "camp_live/scaffolds/watchtower_4",
+      "tris": 590
+     }
     }
    }
   },
@@ -193,19 +305,35 @@
    "looks": {
     "1": {
      "model": "camp_live/buildings/infirmary_1",
-     "tris": 2201
+     "tris": 2201,
+     "scaffold": {
+      "model": "camp_live/scaffolds/infirmary_1",
+      "tris": 346
+     }
     },
     "2": {
      "model": "camp_live/buildings/infirmary_2",
-     "tris": 3590
+     "tris": 3590,
+     "scaffold": {
+      "model": "camp_live/scaffolds/infirmary_2",
+      "tris": 358
+     }
     },
     "3": {
      "model": "camp_live/buildings/infirmary_3",
-     "tris": 3562
+     "tris": 3562,
+     "scaffold": {
+      "model": "camp_live/scaffolds/infirmary_3",
+      "tris": 502
+     }
     },
     "4": {
      "model": "camp_live/buildings/infirmary_4",
-     "tris": 3999
+     "tris": 3999,
+     "scaffold": {
+      "model": "camp_live/scaffolds/infirmary_4",
+      "tris": 534
+     }
     }
    }
   },
@@ -219,19 +347,35 @@
    "looks": {
     "1": {
      "model": "camp_live/buildings/academy_1",
-     "tris": 832
+     "tris": 832,
+     "scaffold": {
+      "model": "camp_live/scaffolds/academy_1",
+      "tris": 358
+     }
     },
     "2": {
      "model": "camp_live/buildings/academy_2",
-     "tris": 1446
+     "tris": 1446,
+     "scaffold": {
+      "model": "camp_live/scaffolds/academy_2",
+      "tris": 502
+     }
     },
     "3": {
      "model": "camp_live/buildings/academy_3",
-     "tris": 2196
+     "tris": 2196,
+     "scaffold": {
+      "model": "camp_live/scaffolds/academy_3",
+      "tris": 502
+     }
     },
     "4": {
      "model": "camp_live/buildings/academy_4",
-     "tris": 2896
+     "tris": 2896,
+     "scaffold": {
+      "model": "camp_live/scaffolds/academy_4",
+      "tris": 502
+     }
     }
    }
   }
