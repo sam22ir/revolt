@@ -38,6 +38,7 @@ PX = iso.PX
 LOOKS = (1, 2, 3, 4)
 TERRAIN_CELL_M = 30.0  # the terrain is cut into chunks this big, in metres
 TERRAIN_TRIS = 3500  # a chunk is decimated to about this many triangles at most
+TERRAIN_SMOOTH_DEG = 65.0  # the ground's normals are averaged across edges shallower than this (cliff faces round, the lip stays sharp)
 BUILDING_TRIS = 4000  # one building look, eave tiles included (docs/camp-3d-plan.md, style kit)
 PROP_UNIT = {"pine": (150.0, 44.0), "crate": (30.0, 28.0, 25.0), "barrel": (13.0, 32.0)}
 HOUSE_NUDGE_PX = (140.0, 80.0)  # the 2D game's house sits this far from the command post's point (its world units doubled to px)
@@ -232,6 +233,9 @@ def terrain_chunks(k):
             mod.ratio = TERRAIN_TRIS / tris
             bpy.context.view_layer.objects.active = ob
             bpy.ops.object.modifier_apply(modifier="cut")
+        # Decimating drops the custom normals build_mesh set (the glb then holds one flat normal per triangle, and every facet of the
+        # cliffs shows in the light), so the normals are set again on the cut mesh, with a wide angle: the cliffs are steep and rough.
+        iso.smooth_normals(ob.data, TERRAIN_SMOOTH_DEG)
         iso.export(name, [ob])
         out.append({"model": "camp_live/" + name, "pos": [0.0, 0.0], "y": 0.0, "tris": triangles(ob.data)})
     return out

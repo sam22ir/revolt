@@ -1,7 +1,7 @@
 shader_type spatial;
 // The isometric test's toon look: the vertex colour (the camp's paint, softened, times a height-based contact shade) lit in three
 // flat bands with small steps, so the shapes read without a harsh shadow side. The ground (use_earth) samples the painted packed-earth
-// texture in world space, tinted by its vertex colour so the cell patches and the path still show. Compatibility renderer: one
+// texture in world space (three planes, by slope), tinted by its vertex colour so the cell patches and the path still show. Compatibility renderer: one
 // light, no specular. The ink round the shapes is camp_3d_outline.gdshader, the next pass.
 // Double-sided: the kit's loose sheets (canvas quads, tiles) are not all wound one way, and Godot flips the normal on the back.
 render_mode specular_disabled, cull_disabled;
@@ -38,16 +38,24 @@ uniform float sun_strength = 0.9;
 // Where the sun's shadow edge starts and ends (the shadow map's own value runs 0 in shadow to 1 in sun across a soft edge).
 uniform vec2 cast_edge = vec2(0.3, 0.7);
 
-varying vec2 world_xz;
+varying vec3 world_pos;
+varying vec3 world_n;
 
 void vertex() {
-	world_xz = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_n = normalize(mat3(MODEL_MATRIX) * NORMAL);
 }
 
 void fragment() {
 	vec3 base = COLOR.rgb;
 	if (use_earth) {
-		vec3 earth_rgb = texture(earth, world_xz / earth_tile_m).rgb;
+		// Three planes, blended by the surface's slope: seen from above the earth is one plane, but on a cliff face that plane is
+		// stretched down the wall into streaks, so a steep face takes the texture from the plane it faces.
+		vec3 w = pow(abs(world_n), vec3(4.0));
+		w /= w.x + w.y + w.z;
+		vec3 earth_rgb = w.y * texture(earth, world_pos.xz / earth_tile_m).rgb
+			+ w.x * texture(earth, world_pos.zy / earth_tile_m).rgb
+			+ w.z * texture(earth, world_pos.xy / earth_tile_m).rgb;
 		earth_rgb = mix(vec3(dot(earth_rgb, vec3(0.299, 0.587, 0.114))), earth_rgb, 1.0 - earth_desat);
 		base = earth_gain * earth_rgb * mix(vec3(1.0), COLOR.rgb / tint_ref, tint_strength);
 	} else if (use_atlas) {
