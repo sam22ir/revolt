@@ -451,7 +451,7 @@ func _build_environment() -> void:
 	env.background_color = Color("e6d7bb")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("f4e4c6")
-	env.ambient_light_energy = 0.5
+	env.ambient_light_energy = 0.4
 	var world := WorldEnvironment.new()
 	world.environment = env
 	add_child(world)
@@ -464,7 +464,7 @@ func _build_environment() -> void:
 	sun.directional_shadow_split_1 = 1.0
 	sun.shadow_bias = 0.05
 	sun.shadow_normal_bias = 0.6
-	sun.shadow_blur = 3.5
+	sun.shadow_blur = 1.5
 	sun.rotation_degrees = SUN_ROTATION
 	add_child(sun)
 

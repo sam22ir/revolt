@@ -30,9 +30,13 @@ uniform float tint_strength = 0.6;
 uniform float earth_gain = 0.52;
 // Pulls the earth toward its own grey: the painted ground was too orange against the dusty roofs.
 uniform float earth_desat = 0.3;
-// The shadow band is cooler and only a little darker than the sunlit one, so the jump between bands is small.
-uniform vec3 shadow_tint : source_color = vec3(0.82, 0.78, 0.76);
-uniform float sun_strength = 1.18;
+// How much of the sun the shadow band keeps, for a face turned from the sun and for a cast shadow alike. With the ambient light on top
+// the lit side stays under white (sun_strength 1.18 and 0.5 ambient clipped anything but dark paint to white) and the shadows read
+// as shadows, not as a smudge of ambient light alone.
+uniform vec3 shadow_tint : source_color = vec3(0.25, 0.24, 0.245);
+uniform float sun_strength = 0.9;
+// Where the sun's shadow edge starts and ends (the shadow map's own value runs 0 in shadow to 1 in sun across a soft edge).
+uniform vec2 cast_edge = vec2(0.3, 0.7);
 
 varying vec2 world_xz;
 
@@ -64,8 +68,11 @@ void light() {
 	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
 	// Lit, half-lit and shadow bands, with the steps between them kept small.
 	float lit = ndl > 0.6 ? 1.0 : (ndl > 0.2 ? 0.6 : 0.0);
-	vec3 sun = mix(shadow_tint, vec3(1.0), lit);
+	// A cast shadow joins the shadow band instead of switching the sun off: the ambient light alone made it far darker than a face
+	// turned from the sun. Its soft edge is tightened so it reads as a toon shadow, not a smudge.
+	float cast = smoothstep(cast_edge.x, cast_edge.y, ATTENUATION);
+	vec3 sun = mix(shadow_tint, vec3(1.0), lit * cast);
 	// Sunlit albedo is pulled down a little before the light, so bright whitewash keeps its texture instead of clipping to white.
 	vec3 lit_albedo = ALBEDO * (1.0 - 0.18 * lit * max(max(ALBEDO.r, ALBEDO.g), ALBEDO.b));
-	DIFFUSE_LIGHT += lit_albedo * LIGHT_COLOR * sun * sun_strength * ATTENUATION;
+	DIFFUSE_LIGHT += lit_albedo * LIGHT_COLOR * sun * sun_strength;
 }

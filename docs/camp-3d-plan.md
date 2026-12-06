@@ -168,6 +168,14 @@ The phone build opens the real game (`revolt/dev/iso_test_on_start` is off).
   the 3D view, and the HUD is untouched.
 - **Not done:** the tap on a phone (touch size of a pile), the modern (era 2) camp, and the Arabic screen with the loot guide.
 
+## Phase 4c (6 Dec 2026): light and shadow pass
+
+- **Why it looked off** (measured in desktop renders): the sun (`sun_strength` 1.18) plus the ambient light (0.5) came to about 1.7 times the paint colour, so every sunlit surface that was not dark clipped to white. The toon's `light()` also multiplied the whole sun by the shadow map's value, so a cast shadow lost all direct light and fell to ambient alone, far darker than the toon's own shadow band, which made the shading binary (white or dark smudge). The shadow edge was blurred wide (`shadow_blur` 3.5) and still stair-stepped.
+- **Change:** a cast shadow now joins the toon shadow band (`iso_toon.gdshader`: `cast = smoothstep(cast_edge, ATTENUATION)`, `sun = mix(shadow_tint, 1, lit * cast)`); `sun_strength` 0.9, `shadow_tint` 0.25, ambient 0.4, `shadow_blur` 1.5. Chosen from four renders of the whole camp and the scaffolded barracks.
+- **Trade-off:** the cliffs' low-poly facets now show as light and dark patches (before, the near-equal bands hid them). If that reads too rough, the cliff rock needs smoother normals in `camp_terrain.py`, not another light value.
+- **Also uses this shader:** the dev scene `scripts/dev/iso_test.gd` (its look shifts too).
+- **Not done:** the stair-stepped shadow edges (shadow-map resolution, still there at a lower blur), the cliffs' vertical texture streaks, and a look on a phone GPU: these renders are a software renderer (xvfb, llvmpipe), so the real device may differ.
+
 ## Superseded: the 25 Nov 2026 plan (2D layers from Blender renders)
 
 Kept for history. The decision above replaces it.
