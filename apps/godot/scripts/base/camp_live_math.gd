@@ -4,6 +4,9 @@ extends RefCounted
 ## building's box, the fit from the 2D camp's coordinates to the ground in metres, and the scale that keeps the 2D overlay in step
 ## with the 3D view. No engine state: the camera and the models live in CampLiveView.
 
+## The prefix of a loot pile's id in a pick ("loot:crates"): a building's id has none.
+const LOOT_PREFIX := "loot:"
+
 ## The kit's own projection of a painting point (docs/camp-3d-plan.md, phase 2c): a point (px, py) of the painting at terrace height
 ## `height_px` (kit px) is ground_of(...) metres in Godot (x right, z towards the viewer, y up). `proj` is the layout's "projection"
 ## block: centre (the painting px the world origin shows at), up (cos 30), s45 (sqrt(0.5)) and px (metres per kit px). Mirrors
@@ -84,11 +87,20 @@ static func ray_box_distance(origin: Vector3, dir: Vector3, box: AABB) -> float:
 		return -1.0
 	return maxf(t_near, 0.0)
 
-## The id whose box the ray hits first, or "" when it hits none. `boxes` maps an id to its AABB.
+## The id whose box the ray hits first, or "" when it hits none. `boxes` maps an id to its AABB. A loot pile ("loot:<item>", only
+## given while it can be taken) comes before any building the ray meets: the pile is small, the guide points at it, and it often
+## stands beside a building whose own box would otherwise take the tap.
 static func pick(origin: Vector3, dir: Vector3, boxes: Dictionary) -> String:
+	var loot := _nearest(origin, dir, boxes, true)
+	return loot if loot != "" else _nearest(origin, dir, boxes, false)
+
+## The nearest box the ray hits among the loot piles (`loot` true) or among everything else.
+static func _nearest(origin: Vector3, dir: Vector3, boxes: Dictionary, loot: bool) -> String:
 	var best := ""
 	var best_t := INF
 	for id: String in boxes:
+		if id.begins_with(LOOT_PREFIX) != loot:
+			continue
 		var t := ray_box_distance(origin, dir, boxes[id])
 		if t >= 0.0 and t < best_t:
 			best_t = t

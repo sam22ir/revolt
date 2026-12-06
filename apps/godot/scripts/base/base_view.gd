@@ -400,8 +400,8 @@ func _on_press(index: int, pos: Vector2, pressed: bool) -> void:
 		var picked := live.pick(pos)
 		if picked == "":
 			ground_tapped.emit()
-		elif picked.begins_with("loot:"):
-			loot_tapped.emit(picked.substr(5))
+		elif picked.begins_with(CampLiveMath.LOOT_PREFIX):
+			loot_tapped.emit(picked.substr(CampLiveMath.LOOT_PREFIX.length()))
 		else:
 			building_tapped.emit(picked)
 		return

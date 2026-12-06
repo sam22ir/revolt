@@ -298,7 +298,7 @@ func pick(screen: Vector2) -> String:
 		boxes[id] = _buildings[id]["box"]
 	for item in _loot_nodes:
 		if (_loot_nodes[item]["node"] as Node3D).visible:
-			boxes["loot:" + item] = _loot_nodes[item]["box"]
+			boxes[CampLiveMath.LOOT_PREFIX + item] = _loot_nodes[item]["box"]
 	return CampLiveMath.pick(_camera.project_ray_origin(screen), _camera.project_ray_normal(screen), boxes)
 
 func _box_points(box: AABB) -> PackedVector2Array:

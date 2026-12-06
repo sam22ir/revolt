@@ -39,6 +39,29 @@ func test_the_pick_is_the_nearest_building_the_ray_meets() -> void:
 	assert_eq(CampLiveMath.pick(Vector3(0.0, 1.0, 10.0), Vector3(0.0, 0.0, -1.0), boxes), "near")
 	assert_eq(CampLiveMath.pick(Vector3(0.0, 1.0, 10.0), Vector3(1.0, 0.0, 0.0), boxes), "")
 
+func test_a_loot_pile_wins_over_a_building_in_front_of_it() -> void:
+	# The guided opening's crates stand beside the barracks: the barracks' box is met first along the ray through the pile, and must
+	# not take the tap (found in the real view: 119 of 121 points over the crates picked the barracks).
+	var boxes := {
+		"barracks": AABB(Vector3(-1.0, 0.0, -5.0), Vector3(2.0, 3.0, 2.0)),
+		"loot:crates": AABB(Vector3(-0.5, 0.0, -12.0), Vector3(1.0, 1.0, 1.0)),
+	}
+	assert_eq(CampLiveMath.pick(Vector3(0.0, 0.5, 10.0), Vector3(0.0, 0.0, -1.0), boxes), "loot:crates")
+
+func test_a_ray_that_misses_the_loot_still_picks_the_building() -> void:
+	var boxes := {
+		"barracks": AABB(Vector3(-1.0, 0.0, -5.0), Vector3(2.0, 3.0, 2.0)),
+		"loot:crates": AABB(Vector3(4.0, 0.0, -12.0), Vector3(1.0, 1.0, 1.0)),
+	}
+	assert_eq(CampLiveMath.pick(Vector3(0.0, 0.5, 10.0), Vector3(0.0, 0.0, -1.0), boxes), "barracks")
+
+func test_the_nearer_of_two_loot_piles_is_picked() -> void:
+	var boxes := {
+		"loot:far": AABB(Vector3(-1.0, 0.0, -20.0), Vector3(2.0, 1.0, 2.0)),
+		"loot:near": AABB(Vector3(-1.0, 0.0, -8.0), Vector3(2.0, 1.0, 2.0)),
+	}
+	assert_eq(CampLiveMath.pick(Vector3(0.0, 0.5, 10.0), Vector3(0.0, 0.0, -1.0), boxes), "loot:near")
+
 func test_the_fit_recovers_an_affine_map_exactly() -> void:
 	# dst = M src + t with a rotation and a squash, the way the ground foreshortens.
 	var src := [Vector2(0.0, 0.0), Vector2(100.0, 0.0), Vector2(0.0, 200.0), Vector2(120.0, 180.0)]
