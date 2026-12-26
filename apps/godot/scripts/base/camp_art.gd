@@ -71,6 +71,11 @@ static func ground_tile(col: int, row: int) -> Texture2D:
 		return load(DIR + "ground.webp")
 	return load(DIR + "ground/%d_%d.webp" % [col, row])
 
+## Where the painted ground shows water (visuals/parts/water.gdshader moves it), or null for a camp without any.
+static func water() -> Texture2D:
+	var path := DIR + "water.webp"
+	return load(path) if ResourceLoader.exists(path) else null
+
 static func body(id: String, look: int) -> Texture2D:
 	return load(DIR + "buildings/%s_%d.webp" % [id, look])
 

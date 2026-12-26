@@ -13,6 +13,7 @@ var reveal := 1.0:
 
 ## The layers, back to front: the ground, the shade the buildings throw, whoever is behind a building, the buildings, everyone else.
 var _ground := Node2D.new()
+var _water: ShaderMaterial
 var _shades := Node2D.new()
 var _behind := Node2D.new()
 var _houses := Node2D.new()
@@ -42,6 +43,14 @@ func build() -> void:
 	_front.draw.connect(func() -> void: _draw_figures(_front, _people[1]))
 	for part: Node2D in [_ground, _shades, _behind, _houses, _front]:
 		add_child(part)
+	var mask := CampArt.water()
+	if mask != null:
+		var stream := _picture(mask, Rect2(Vector2.ZERO, CampLayout.world()))
+		stream.name = "Water"
+		_water = ShaderMaterial.new()
+		_water.shader = preload("res://visuals/parts/water.gdshader")
+		stream.material = _water
+		_ground.add_child(stream)
 	# One place per building, farthest first, so a nearer one is always over the one behind it.
 	for id in CampLayout.buildings():
 		var place := Node2D.new()
@@ -61,6 +70,8 @@ func set_state(levels: Dictionary, upgrading: String, now_ms: int, summary: Dict
 		var visual := _standing[id]["node"] as BuildingVisual
 		if visual != null:
 			visual.tick(now_ms, not summary.get("food_low", false))
+	if _water != null:
+		_water.set_shader_parameter("seconds", fposmod(now_ms / 1000.0, 600.0))
 	_behind.queue_redraw()
 	_front.queue_redraw()
 	draw_count += 1

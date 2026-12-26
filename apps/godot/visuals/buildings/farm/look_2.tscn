@@ -9,7 +9,7 @@ script = ExtResource("1")
 sways = Array[Rect2]([Rect2(-3.34, -73.83, 72.7, 50.41), Rect2(50.63, -103.8, 72.7, 50.41), Rect2(23.64, -88.82, 72.7, 50.41), Rect2(32.07, -43.58, 20.07, 56.87), Rect2(95.77, -77.02, 18.47, 43.51)])
 
 [node name="Body" type="Sprite2D" parent="."]
-position = Vector2(-142.5, -173.5)
+position = Vector2(-105.5, -173.5)
 scale = Vector2(0.333333, 0.333333)
 texture = ExtResource("2")
 centered = false
