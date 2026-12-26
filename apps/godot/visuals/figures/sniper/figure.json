@@ -1,0 +1,4 @@
+{
+	"about": "The modern era's sniper on the world map; its sheet is made by tools/blender/modern_march.py.",
+	"clips": {"walk": {"sheet": "res://art/camp_modern/life/sniper.webp", "frames": 6, "fps": 7.14}}
+}

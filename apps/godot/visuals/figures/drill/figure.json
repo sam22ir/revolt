@@ -1,0 +1,7 @@
+{
+	"about": "A recruit marching on the spot with a staff on his shoulder.",
+	"wears": {"coat": "olive", "trousers": "khaki", "scarf": "sand", "head": "cap", "cap": "olive", "hem": "short", "carries": "shoulder_staff"},
+	"clips": {"work": {"motion": "Walking_B", "frames": 16, "fps": 15, "ways": [3]}},
+	"shadow": 17,
+	"talk": "drill"
+}

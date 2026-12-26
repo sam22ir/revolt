@@ -1,0 +1,7 @@
+{
+	"about": "The farmer, hoeing his rows.",
+	"wears": {"coat": "linen", "trousers": "earth", "scarf": "cream", "head": "straw", "hem": "short", "carries": "hoe"},
+	"clips": {"work": {"motion": "2H_Melee_Attack_Chop", "ease": {"arms": 0.05}, "frames": 20, "fps": 9, "ways": [0, 1, 2]}},
+	"shadow": 17,
+	"talk": "fields"
+}

@@ -6,10 +6,6 @@ extends RefCounted
 
 const DATA_PATH := "res://data/guide-art.json"
 const DIR := "res://art/guide/"
-## The life sheets the camp already draws: the defenders and the settlers reuse them.
-const LIFE_DIR := "res://art/camp/life/"
-const LIFE_CELL := Vector2(168.0, 168.0)
-const LIFE_FOOT := Vector2(84.0, 138.0)
 const WAY_TOWARDS := 6
 const WAY_AWAY := 2
 const WAY_RIGHT := 0
@@ -63,24 +59,17 @@ static func still(name: String, world: Vector2) -> Sprite2D:
 	s.position = world
 	return s
 
-## A figure from a sheet: `cell` is the frame's rect in the sheet, its feet stand on the world point.
-static func figure(sheet: Texture2D, cell_rect: Rect2, foot: Vector2, world: Vector2) -> Sprite2D:
+## One of the camp's people (FigureLibrary) standing with its feet on the world point, on the first frame of a clip.
+static func figure(kind: String, clip: String, way: int, world: Vector2) -> Sprite2D:
+	var region := FigureLibrary.region(kind, clip, way, 0)
 	var frame := AtlasTexture.new()
-	frame.atlas = sheet
-	frame.region = cell_rect
+	frame.atlas = FigureLibrary.texture(kind, clip)
+	frame.region = region
 	var s := Sprite2D.new()
 	s.texture = frame
 	s.centered = true
-	s.offset = cell_rect.size * 0.5 - foot
-	# The camp's own walkers' scale (CampLife.FIGURE_SCALE), so the soldiers are the size of the camp's people.
-	s.scale = Vector2.ONE * CampLife.FIGURE_SCALE
+	s.offset = region.size * 0.5 - (FigureLibrary.clip(kind, clip)["foot"] as Vector2)
+	# The camp's own walkers' scale, so the soldiers are the size of the camp's people.
+	s.scale = Vector2.ONE * FigureLibrary.SCALE
 	s.position = world
 	return s
-
-## One cell of a sheet laid out like the camp's life sheets: a row per step, a column per direction.
-static func cell_of(way: int, step: int, cell: Vector2) -> Rect2:
-	return Rect2(Vector2(way, step) * cell, cell)
-
-static func life_sheet(kind: String) -> Texture2D:
-	return load(LIFE_DIR + kind + ".webp")
-

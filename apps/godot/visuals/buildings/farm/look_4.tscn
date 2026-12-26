@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/visuals/building_visual.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/camp/buildings/farm_4.webp" id="2"]
+[ext_resource type="PackedScene" path="res://visuals/parts/smoke/smoke.tscn" id="3"]
+
+[node name="Farm4" type="Node2D"]
+script = ExtResource("1")
+sways = Array[Rect2]([Rect2(-3.12, -70.76, 69.97, 48.53), Rect2(62.12, -106.99, 69.97, 48.53), Rect2(40.38, -94.91, 69.97, 48.53), Rect2(18.63, -82.84, 69.97, 48.53), Rect2(35.04, -42.24, 20.07, 56.87), Rect2(104.76, -79.03, 18.47, 43.51)])
+
+[node name="Body" type="Sprite2D" parent="."]
+position = Vector2(-148.5, -200.5)
+scale = Vector2(0.333333, 0.333333)
+texture = ExtResource("2")
+centered = false
+
+[node name="Smoke" parent="." groups=["hearth"] instance=ExtResource("3")]
+position = Vector2(2.15, -177.3)

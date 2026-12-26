@@ -2,6 +2,8 @@
 
 Decided 27 Nov 2026: the camp shows the player's game state, the way Rockstar's camps do (RDR2): realism you can see, zero extra taps. Step 1 (the camp mirrors what you do) and step 2 (the camp grows with support) first; step 3 (camp talk on tap, generic everyday lines) after; the camp moving is a story feature for later (below).
 
+> **26 Dec 2026:** the figures and the buildings' moving parts now live in `apps/godot/visuals/` (read its README): folders the game finds by itself, posed from ready-made motions. Where this plan says `KINDS`, `life/` sheets or `camp_figures.py`, read that instead (`camp_figures.py` is kept for the opening movie and the mule).
+
 Rules: everything is cosmetic and a pure function of `(summary, now_ms)`, worked out in the client from the state it already has; nothing ticks, nothing goes to the server. No faces (GDD §7), nothing violent in the camp (§6). Figures and props are our own Blender renders (`tools/blender/camp_figures.py`), drafted with `DRAFT=1`.
 
 ## What the client has

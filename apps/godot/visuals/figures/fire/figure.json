@@ -1,0 +1,6 @@
+{
+	"about": "The cooking fire: a pot on a tripod over flames that lick up and back.",
+	"build": "fire",
+	"clips": {"idle": {"frames": 10, "fps": 11, "ways": [0]}},
+	"shadow": 34
+}

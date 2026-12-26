@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/visuals/building_visual.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/camp/buildings/infirmary_2.webp" id="2"]
+
+[node name="Infirmary2" type="Node2D"]
+script = ExtResource("1")
+sways = Array[Rect2]([Rect2(-68.3, -65.01, 73.43, 42.51), Rect2(-39.83, -83.52, 29.83, 67.86), Rect2(-18.69, -83.37, 29.83, 66.1), Rect2(-0.87, -68.01, 27.7, 63.01), Rect2(18.76, -67.87, 27.7, 61.38), Rect2(40.94, -42.04, 4.79, 13.79)])
+
+[node name="Body" type="Sprite2D" parent="."]
+position = Vector2(-65.0, -82.0)
+scale = Vector2(0.333333, 0.333333)
+texture = ExtResource("2")
+centered = false

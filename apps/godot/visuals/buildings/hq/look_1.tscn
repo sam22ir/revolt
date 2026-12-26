@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/visuals/building_visual.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/camp/buildings/hq_1.webp" id="2"]
+[ext_resource type="PackedScene" path="res://visuals/parts/flag/flag.tscn" id="3"]
+
+[node name="Hq1" type="Node2D"]
+script = ExtResource("1")
+sways = Array[Rect2]([Rect2(-105.68, -83.48, 110.01, 60.69), Rect2(31.97, -69.04, 42.96, 33.19)])
+
+[node name="Body" type="Sprite2D" parent="."]
+position = Vector2(-98.5, -124.0)
+scale = Vector2(0.333333, 0.333333)
+texture = ExtResource("2")
+centered = false
+
+[node name="Flag" parent="." instance=ExtResource("3")]
+position = Vector2(-124.5, -174.0)

@@ -1,0 +1,7 @@
+{
+	"about": "A wounded fighter resting by the infirmary, his arm in a sling.",
+	"wears": {"coat": "olive", "trousers": "wool", "scarf": "sand", "head": "bandage", "hem": "short", "carries": "sling"},
+	"clips": {"idle": {"motion": "Sit_Floor_Idle", "ease": {"legs": 0, "shins": 0, "arms": 0.2}, "frames": 12, "fps": 3, "calm": 0.6, "ways": [6, 7]}},
+	"shadow": 24,
+	"talk": "wounded"
+}

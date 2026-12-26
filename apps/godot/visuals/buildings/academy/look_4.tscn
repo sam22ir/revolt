@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/visuals/building_visual.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/camp/buildings/academy_4.webp" id="2"]
+
+[node name="Academy4" type="Node2D"]
+script = ExtResource("1")
+sways = Array[Rect2]([Rect2(11.36, -52.14, 39.97, 30.78), Rect2(-1.26, -45.38, 39.97, 30.78)])
+
+[node name="Body" type="Sprite2D" parent="."]
+position = Vector2(-56.0, -94.0)
+scale = Vector2(0.333333, 0.333333)
+texture = ExtResource("2")
+centered = false

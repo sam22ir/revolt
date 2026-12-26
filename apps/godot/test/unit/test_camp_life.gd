@@ -28,6 +28,19 @@ func test_a_walker_faces_the_way_it_is_going() -> void:
 	assert_eq(CampLife.way(Vector2(2, -1)), 1, "along a wall, away to the right")
 	assert_eq(CampLife.way(Vector2(-2, 1)), 5)
 
+func test_the_feet_follow_the_ground_not_the_screen() -> void:
+	var across := [Vector2(0, 0), Vector2(100, 0)]
+	var away := [Vector2(0, 0), Vector2(0, -100)]
+	assert_almost_eq(CampLife.ground_along(across, 30.0), 30.0, 0.01)
+	assert_almost_eq(CampLife.ground_along(away, 30.0), 60.0, 0.01, "seen from above, a step away counts double")
+	assert_almost_eq(CampLife.ground_along(across, 250.0), 250.0, 0.01, "over the turns")
+	var bent := [Vector2(0, 0), Vector2(100, 0), Vector2(100, 50)]
+	var last := -1.0
+	for d in range(0, 700, 7):
+		var g := CampLife.ground_along(bent, float(d))
+		assert_gt(g, last, "never back, at %d" % d)
+		last = g
+
 func test_a_clock_that_steps_back_or_jumps_far_still_gives_a_place_on_the_route() -> void:
 	var points: Array = CampLayout.ROUTES["road"]
 	for distance: float in [-1.0, -5000.0, 0.0, 1e12]:
@@ -51,14 +64,12 @@ func test_every_route_stays_on_the_painting_and_off_the_buildings() -> void:
 				assert_eq(CampLayout.building_at(at, looks), "", "%s at %s, look %d" % [route, d, look])
 			d += 4.0
 
-func test_every_walker_uses_a_known_route_and_every_figure_loads() -> void:
+func test_every_walker_uses_a_known_route_and_every_figure_is_in_the_library() -> void:
 	for w: Dictionary in CampLayout.WALKERS:
 		assert_true(CampLayout.ROUTES.has(w["route"]), str(w))
-		assert_true(CampLife.KINDS.has(w["kind"]), str(w))
+		assert_has(FigureLibrary.clips_of(w["kind"]), "walk", str(w))
 	for s: Dictionary in CampLayout.STANDING:
-		assert_true(CampLife.KINDS.has(s["kind"]), str(s))
-	for kind in CampLife.KINDS:
-		assert_eq(CampLife.sheet(kind).get_size(), CampLife.CELL * Vector2(CampLife.WAYS, CampLife.STEPS), kind)
+		assert_true(FigureLibrary.has(s["kind"]), str(s))
 
 func test_the_same_time_gives_the_same_scene_and_time_moves_it() -> void:
 	assert_eq(CampLife.figures(NOW), CampLife.figures(NOW))
@@ -70,37 +81,20 @@ func test_figures_are_drawn_farthest_first() -> void:
 	for i in range(1, list.size()):
 		assert_gte(list[i]["at"].y, list[i - 1]["at"].y)
 
-func test_walkers_change_step_and_stand_still_figures_do_not() -> void:
-	var seen := {}
-	for t in range(0, 2000, 70):
+func test_walkers_change_step_and_the_ones_who_stand_move_on_the_spot() -> void:
+	var steps := {}
+	var stood := {}
+	for t in range(0, 6000, 50):
 		for f: Dictionary in CampLife.figures(NOW + t):
 			if f["kind"] == "mule":
-				seen[f["frame"]] = true
-			if f["kind"] == "guard":
-				assert_eq(f["frame"], 0)
-	assert_eq(seen.size(), CampLife.STEPS, "every step of the walk shows")
+				steps[f["frame"]] = true
+			if f["id"] == "stand0":
+				stood[f["frame"]] = true
+				assert_eq(f["at"], CampLayout.STANDING[0]["at"])
+	assert_eq(steps.size(), int(FigureLibrary.clip("mule", "walk")["frames"]), "every step of the walk shows")
+	assert_eq(stood.size(), int(FigureLibrary.clip("guard", "idle")["frames"]), "the guard shifts his weight")
 
-func test_smoke_rises_fades_and_starts_again() -> void:
-	var young := CampLife.puff(0, 0)
-	var old := CampLife.puff(0, int(CampLife.SMOKE_LIFE_S * 1000.0 * 0.9))
-	assert_lt(old["at"].y, -40.0, "it has risen")
-	assert_gt(old["radius"], young["radius"], "it has swelled")
-	assert_lt(old["alpha"], CampLife.SMOKE_COLOR.a * 0.2, "it has faded")
-	assert_almost_eq(float(CampLife.puff(0, int(CampLife.SMOKE_LIFE_S * 1000.0))["alpha"]), 0.0, 0.001, "and starts again")
-
-func test_the_layer_redraws_when_told_the_time_and_not_on_its_own() -> void:
-	var life := CampLife.new()
-	life.build()
-	add_child_autofree(life)
-	await wait_physics_frames(2)
-	var before := life.draw_count
-	await wait_physics_frames(3)
-	assert_eq(life.draw_count, before, "no redraw without a tick")
-	life.tick(NOW, Vector2.ZERO)
-	await wait_physics_frames(2)
-	assert_gt(life.draw_count, before)
-
-func test_the_base_view_passes_the_time_to_the_layer() -> void:
+func test_the_base_view_passes_the_time_to_the_picture() -> void:
 	var layer := CanvasLayer.new()
 	add_child_autofree(layer)
 	var view := BaseView.new()
@@ -108,4 +102,4 @@ func test_the_base_view_passes_the_time_to_the_layer() -> void:
 	layer.add_child(view)
 	view.build()
 	view.set_state({"hq": 1, "farm": 1, "armory": 1, "treasury": 1, "barracks": 1, "hero_hall": 1}, null, NOW)
-	assert_eq(view._life._now_ms, NOW)
+	assert_eq(view._picture._now_ms, NOW)

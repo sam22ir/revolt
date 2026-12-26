@@ -1,0 +1,7 @@
+{
+	"about": "Someone resting on the ground, by a tent or round the fire.",
+	"wears": {"coat": "earth", "trousers": "dark_wool", "scarf": "cream", "head": "cheche", "hem": "short"},
+	"clips": {"idle": {"motion": "Sit_Floor_Idle", "ease": {"legs": 0, "shins": 0, "arms": 0.2}, "frames": 16, "fps": 4}},
+	"shadow": 24,
+	"talk": "rest"
+}

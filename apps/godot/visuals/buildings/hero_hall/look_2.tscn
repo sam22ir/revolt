@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/visuals/building_visual.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/camp/buildings/hero_hall_2.webp" id="2"]
+
+[node name="HeroHall2" type="Node2D"]
+script = ExtResource("1")
+sways = Array[Rect2]([Rect2(43.1, -178.73, 98.01, 71.87), Rect2(-53.25, -130.56, 98.01, 71.87), Rect2(12.52, -161.32, 93.76, 69.74), Rect2(-18.42, -145.85, 93.76, 69.74), Rect2(-100.44, -131.3, 98.0, 26.14), Rect2(-4.1, -179.47, 98.0, 26.14)])
+
+[node name="Body" type="Sprite2D" parent="."]
+position = Vector2(-100.0, -178.0)
+scale = Vector2(0.333333, 0.333333)
+texture = ExtResource("2")
+centered = false

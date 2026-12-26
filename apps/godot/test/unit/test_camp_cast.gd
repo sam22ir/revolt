@@ -108,7 +108,8 @@ func test_the_same_time_gives_the_same_camp_and_a_clock_going_back_is_fine() -> 
 	assert_eq(CampCast.cast(s, NOW + 700), CampCast.cast(s, NOW + 700))
 	assert_eq(CampCast.cast(s, NOW - 86_400_000).size(), CampCast.cast(s, NOW - 86_400_000 - 1).size(), "a day back")
 	for f: Dictionary in CampCast.cast(s, -5):
-		assert_between(int(f["frame"]), 0, CampLife.STEPS - 1)
+		if f.has("clip"):
+			assert_between(int(f["frame"]), 0, int(FigureLibrary.clip(f["kind"], f["clip"])["frames"]) - 1)
 
 func test_summary_ignores_odd_state() -> void:
 	var s := _sum(LEVELS, null, {"wounded": "x", "marches": [null, {"departAt": NOW}], "training": null})

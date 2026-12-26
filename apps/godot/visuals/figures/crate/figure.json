@@ -1,0 +1,7 @@
+{
+	"about": "A porter carrying a crate in front of him.",
+	"wears": {"coat": "linen", "trousers": "wool", "scarf": "rust", "head": "cheche", "hem": "short", "carries": "crate"},
+	"clips": {"walk": {"motion": "Walking_A", "frames": 16}},
+	"shadow": 17,
+	"talk": "carry"
+}

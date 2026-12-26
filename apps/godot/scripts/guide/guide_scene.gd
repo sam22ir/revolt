@@ -30,7 +30,8 @@ const WALL_Y := 1000.0
 const ENTRY := Vector2(WALL_CENTRE.x - 340.0, WALL_Y - 180.0)
 const SETTLERS := 3
 const SPARK := Color(1.0, 0.85, 0.35)
-const FRAMES := 6
+## One cycle of a raider's walk, in seconds.
+const WALK_S := 0.8
 ## The pointer over the plot a build step points at: this far above the plot's centre (world units), bobbing by BOB_S.
 const POINT_LIFT := 150.0
 const BOB := 12.0
@@ -129,10 +130,9 @@ func _ensure_pictures() -> void:
 	var tw := _pointer.create_tween().set_loops()
 	tw.tween_property(shape, "position:y", -BOB, BOB_S).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(shape, "position:y", 0.0, BOB_S).set_trans(Tween.TRANS_SINE)
-	var guard := GuideArt.life_sheet("guard")
 	for i in GuideRaidModel.MAX_HOME:
 		var at := _defender_of(i)
-		var d := GuideArt.figure(guard, GuideArt.cell_of(GuideArt.WAY_AWAY, 0, GuideArt.LIFE_CELL), GuideArt.LIFE_FOOT, at)
+		var d := GuideArt.figure("guard", "idle", GuideArt.WAY_AWAY, at)
 		_grade(d)
 		d.visible = false
 		_pin(d, at)
@@ -260,16 +260,14 @@ func play_raid(raid: Dictionary, home: int) -> void:
 	for i in _defenders.size():
 		_defenders[i].visible = i < GuideRaidModel.home_drawn(home)
 		_defenders[i].modulate = Color.WHITE
-	var cell := GuideArt.LIFE_CELL
-	var sheet := GuideArt.life_sheet("pack")
 	for i in count:
-		var e := GuideArt.figure(sheet, GuideArt.cell_of(GuideArt.WAY_TOWARDS, 0, cell), GuideArt.LIFE_FOOT, _entry_of(i))
+		var e := GuideArt.figure("pack", "walk", GuideArt.WAY_TOWARDS, _entry_of(i))
 		# The camp's porter sheet, recoloured to the ash-red of the Legion's coats.
 		e.modulate = RAIDER_TINT
 		_pin(e, _entry_of(i))
 		_world.layer.add_child(e)
 		_enemies.append(e)
-		e.set_meta("march", _march(e, cell))
+		e.set_meta("march", _march(e))
 	var tw := create_tween()
 	var last := 0.0
 	for beat: Dictionary in GuideRaidModel.beats(raid, home):
@@ -282,10 +280,11 @@ func play_raid(raid: Dictionary, home: int) -> void:
 	tw.tween_callback(_raid_over)
 
 ## A raider's walk cycle, looping while it walks in: the frames step through and the picture is set at each one. Returns the tween.
-func _march(e: Sprite2D, cell: Vector2) -> Tween:
+func _march(e: Sprite2D) -> Tween:
 	var frame := e.texture as AtlasTexture
+	var frames := int(FigureLibrary.clip("pack", "walk")["frames"])
 	var tw := create_tween().set_loops()
-	tw.tween_method(func(f: float) -> void: frame.region = GuideArt.cell_of(GuideArt.WAY_TOWARDS, int(f) % FRAMES, cell), 0.0, float(FRAMES), 0.6)
+	tw.tween_method(func(f: float) -> void: frame.region = FigureLibrary.region("pack", "walk", GuideArt.WAY_TOWARDS, int(f)), 0.0, float(frames), WALK_S)
 	return tw
 
 ## A raider reached its place: the walk stops and it stands, facing the wall.
@@ -293,7 +292,7 @@ func _arrive(e: Sprite2D) -> void:
 	if e.has_meta("march"):
 		(e.get_meta("march") as Tween).kill()
 		e.remove_meta("march")
-	(e.texture as AtlasTexture).region = GuideArt.cell_of(GuideArt.WAY_TOWARDS, 0, GuideArt.LIFE_CELL)
+	(e.texture as AtlasTexture).region = FigureLibrary.region("pack", "walk", GuideArt.WAY_TOWARDS, 0)
 
 func _beat(beat: Dictionary) -> void:
 	var index := int(beat["index"])
@@ -358,8 +357,7 @@ func play_outcome(held: bool) -> void:
 			_cheer(d)
 	var at: Vector2 = _world.building_point("hq")
 	for i in SETTLERS:
-		var s := GuideArt.figure(GuideArt.life_sheet("worker"), GuideArt.cell_of(GuideArt.WAY_TOWARDS, 0, GuideArt.LIFE_CELL),
-				GuideArt.LIFE_FOOT, at + Vector2(-70 + 70 * i, 70))
+		var s := GuideArt.figure("worker", "work", GuideArt.WAY_TOWARDS, at + Vector2(-70 + 70 * i, 70))
 		_world.layer.add_child(s)
 		_cheer(s)
 	_confetti()

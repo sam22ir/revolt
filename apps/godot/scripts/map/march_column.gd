@@ -5,7 +5,7 @@ extends RefCounted
 ## and infantry walk, and a tank and the logistics truck roll (one picture each, row 0 of the sheet). An enemy column in the modern
 ## era is tinted ash-red, as its buildings are (the Ash Legion). The sheets are rendered by tools/blender/modern_march.py.
 
-## The modern column's kinds, and the sheets they read from art/camp_modern/life/.
+## The modern column's kinds (each a folder in visuals/figures, with its sheet in art/camp_modern/life/).
 const MODERN_KINDS: Array[String] = ["infantry", "sniper", "tank", "truck"]
 const VEHICLES: Array[String] = ["tank", "truck"]
 ## How big each kind is drawn against the infantry. Each sheet is framed to fit its kind (tools/blender/modern_march.py), so this sets
@@ -45,10 +45,6 @@ static func walkers(troops: Dictionary, figures: int, modern: bool) -> Array:
 ## How big a kind is drawn, against the infantry's square.
 static func size_of(kind: String) -> float:
 	return float(SIZE.get(kind, 1.0))
-
-## Vehicles have one row of directions; the walking kinds have one per step.
-static func frame_for(kind: String, walk_frame: int) -> int:
-	return 0 if VEHICLES.has(kind) else walk_frame
 
 ## The colour a column is drawn in: an enemy's in the modern era is ash-red, anything else keeps its colours.
 static func tint(mine: bool, modern: bool) -> Color:
