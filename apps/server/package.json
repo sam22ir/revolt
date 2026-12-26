@@ -5,10 +5,12 @@
   "scripts": {
     "dev": "wrangler dev",
     "dev:mock": "wrangler dev --config wrangler.e2e.jsonc",
-    "deploy:prod": "VITE_API_URL=same-origin pnpm --filter @revolt/client build && wrangler d1 migrations apply DB --remote && wrangler deploy --assets ../client/dist",
+    "deploy:prod": "pnpm -w godot:web && pnpm -w godot:web:pack && wrangler d1 migrations apply DB --remote && wrangler deploy --assets ../godot/build/web-deploy",
+    "deploy:legacy": "VITE_API_URL=same-origin pnpm --filter @revolt/client build && wrangler d1 migrations apply DB --remote && wrangler deploy --assets ../client/dist",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "deploy:check": "wrangler deploy --dry-run && wrangler d1 migrations list DB --local",
     "test": "vitest run",
+    "bench:map": "vitest run --config vitest.bench.config.ts",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
   "dependencies": {

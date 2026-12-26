@@ -418,3 +418,28 @@ test("rally: liberating a region", async () => {
     },
   });
 }, LONG);
+
+test("the map pushed to everyone is the map each of them would ask for", async () => {
+  await rows(MANY_GUESTS, {
+    "with a rally, a joined march, a harvest, an HQ and a stranger": async (s, ex) => {
+      const { tm, all, rally } = await started(s);
+      ex((await joinRally(s, tm.members[0]!, rally.rallyId, t(10))).ok).toBe(true);
+      const outsider = await player(s);
+      const snap = await getMap(s, outsider.token);
+      ex((await intent(s, outsider.token, { type: "harvest_start", site: snap.sites![0]!.id, troops: t(2) })).ok).toBe(true);
+      const { service } = s.map().host;
+      const write = service.snapshotWriter(s.now);
+      const written = [...all, outsider].map((p) => ({ got: write(p.id), want: JSON.stringify(service.snapshot(p.id, s.now)) }));
+      // The map is long: say only where the first difference is.
+      const differ = (a: string, b: string): string => {
+        const at = [...a].findIndex((c, i) => c !== b[i]);
+        return a === b ? "" : `${a.slice(Math.max(0, at - 60), at + 60)} <> ${b.slice(Math.max(0, at - 60), at + 60)}`;
+      };
+      for (const { got, want } of written) ex(differ(got, want)).toBe("");
+      // The case is worth testing: everyone sees something of their own.
+      ex(new Set(written.map((w) => w.got)).size).toBe(all.length + 1);
+      ex(written.at(-1)!.got.includes(`"siteId"`)).toBe(true);
+      ex(differ(write("nobody"), JSON.stringify(service.snapshot("nobody", s.now)))).toBe("");
+    },
+  });
+}, LONG);
