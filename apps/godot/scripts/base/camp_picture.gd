@@ -1,27 +1,33 @@
 class_name CampPicture
 extends Node2D
-## The camp, drawn back to front: the ground tiles, the shade the buildings throw, whoever is behind a building, the buildings
-## (with scaffolding on the one being upgraded), then everyone else. The ground draws once; the rest redraws when told the time.
+## The camp, back to front: the ground tiles, the shade the buildings throw, whoever is behind a building, the buildings (each one its
+## own scene with moving parts, BuildingVisual; with scaffolding on the one being upgraded), then everyone else. The ground draws once,
+## a building is made again only when its look changes, and the people and the moving parts follow the time they are told.
 
 var draw_count := 0
 ## How much of the town stands, 0 to 1: the buildings appear one after another as it grows (the era jump's build-up).
 var reveal := 1.0:
 	set(v):
 		reveal = clampf(v, 0.0, 1.0)
-		queue_redraw()
+		_show_reveal()
 
+## The layers, back to front: the ground, the shade the buildings throw, whoever is behind a building, the buildings, everyone else.
 var _ground := Node2D.new()
+var _shades := Node2D.new()
+var _behind := Node2D.new()
+var _houses := Node2D.new()
+var _front := Node2D.new()
 var _levels: Dictionary = {}
 var _upgrading := ""
 var _summary: Dictionary = {}
 var _now_ms := 0
 var _tiles: Array[Texture2D] = []
-var _bodies := {}
-var _scaffold: Texture2D
-var _scaffold_of := ""
+## What stands on each building's place, by id: {key, node, shade, shade_rect}; `key` says what it was made for.
+var _standing := {}
 var _puff: GradientTexture2D
 var _plot: Texture2D
 var _house: Texture2D
+var _people := [[], []]
 
 ## Loads the ground and the figures. Called once.
 func build() -> void:
@@ -30,9 +36,17 @@ func build() -> void:
 		for col in CampArt.cols():
 			_tiles.append(CampArt.ground_tile(col, row))
 	_puff = CampLife.puff_texture()
-	_ground.show_behind_parent = true
 	_ground.draw.connect(_draw_ground)
-	add_child(_ground)
+	_shades.draw.connect(_draw_shades)
+	_behind.draw.connect(func() -> void: _draw_figures(_behind, _people[0]))
+	_front.draw.connect(func() -> void: _draw_figures(_front, _people[1]))
+	for part: Node2D in [_ground, _shades, _behind, _houses, _front]:
+		add_child(part)
+	# One place per building, farthest first, so a nearer one is always over the one behind it.
+	for id in CampLayout.buildings():
+		var place := Node2D.new()
+		place.name = id
+		_houses.add_child(place)
 
 ## What to draw: building levels, the building being upgraded ("" for none), the time, and what the camp shows of the
 ## player's game (CampSummary; empty for none).
@@ -41,7 +55,15 @@ func set_state(levels: Dictionary, upgrading: String, now_ms: int, summary: Dict
 	_upgrading = upgrading
 	_summary = summary
 	_now_ms = now_ms
-	queue_redraw()
+	_people = sorted_figures()
+	for id: String in CampLayout.buildings():
+		_stand(id)
+		var visual := _standing[id]["node"] as BuildingVisual
+		if visual != null:
+			visual.tick(now_ms, not summary.get("food_low", false))
+	_behind.queue_redraw()
+	_front.queue_redraw()
+	draw_count += 1
 
 func look(id: String) -> int:
 	return CampArt.look_for(int(_levels.get(id, 1)))
@@ -81,76 +103,83 @@ func _draw_ground() -> void:
 	for i in _tiles.size():
 		_ground.draw_texture_rect(_tiles[i], Rect2(Vector2(i % CampArt.cols(), i / CampArt.cols()) * size, size), false)
 
-## The pictures of the look a building shows now; another look's are let go.
-func _pictures(id: String) -> Dictionary:
-	var n := look(id)
-	if not _bodies.has(id) or _bodies[id]["look"] != n:
-		_bodies[id] = {
-			"look": n,
-			"body": CampArt.body(id, n),
-			"body_rect": CampArt.body_rect(id, n),
-			"shade": CampArt.shade(id, n),
-			"shade_rect": CampArt.shade_rect(id, n),
-		}
-	return _bodies[id]
+## The scene of a building's look (visuals/buildings/<id>/look_<n>.tscn), standing on its front corner; a building without one (the
+## modern town's) is its plain picture.
+static func _building(id: String, n: int) -> Node2D:
+	var path := "res://visuals/buildings/%s/look_%d.tscn" % [id, n]
+	if not CampArt.modern and ResourceLoader.exists(path):
+		var visual := (load(path) as PackedScene).instantiate() as Node2D
+		visual.position = CampArt.base(id, n)[1]
+		return visual
+	return _picture(CampArt.body(id, n), CampArt.body_rect(id, n))
 
-func _draw() -> void:
-	draw_count += 1
+static func _picture(tex: Texture2D, rect: Rect2) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = tex
+	s.centered = false
+	s.position = rect.position
+	s.scale = rect.size / tex.get_size()
+	return s
+
+## Puts on a building's place what it shows now: its look (or its plot), and scaffolding while it is upgraded. Only when that changed.
+func _stand(id: String) -> void:
+	var up := built(id)
+	var n := look(id)
+	var key := "%s|%d|%s" % [up, n, id == _upgrading]
+	if _standing.has(id) and _standing[id]["key"] == key:
+		return
+	var place := _houses.get_node(id) as Node2D
+	for old in place.get_children():
+		place.remove_child(old)
+		old.queue_free()
+	var node := _building(id, n) if up else _picture(_unbuilt_texture(id), _unbuilt_rect(id))
+	place.add_child(node)
+	if id == _upgrading:
+		# An unbuilt HQ is the plain house: its scaffold covers the house's footprint, not the building body's.
+		place.add_child(_picture(CampArt.scaffold(id), CampArt.scaffold_rect(id) if up else _unbuilt_rect(id)))
+	_standing[id] = {"key": key, "node": node, "shade": CampArt.shade(id, n) if up else null, "shade_rect": CampArt.shade_rect(id, n) if up else Rect2()}
+	_show_reveal()
+
+## How much of each building shows while the town builds up.
+func _show_reveal() -> void:
 	var ids := CampLayout.buildings()
 	for i in ids.size():
-		if not built(ids[i]):
+		var place := _houses.get_node_or_null(ids[i]) as Node2D
+		if place != null:
+			place.modulate.a = EraTransformModel.piece_alpha(reveal, i, ids.size())
+	_shades.queue_redraw()
+
+func _draw_shades() -> void:
+	var ids := CampLayout.buildings()
+	for i in ids.size():
+		if not _standing.has(ids[i]) or _standing[ids[i]]["shade"] == null:
 			continue
-		var p := _pictures(ids[i])
 		var a := EraTransformModel.piece_alpha(reveal, i, ids.size())
 		if a > 0.0:
-			draw_texture_rect(p["shade"], p["shade_rect"], false, Color(1, 1, 1, a))
-	var figures := sorted_figures()
-	_draw_figures(figures[0])
-	for i in ids.size():
-		var id := ids[i]
-		var a := EraTransformModel.piece_alpha(reveal, i, ids.size())
-		if a <= 0.0:
-			continue
-		if built(id):
-			var p := _pictures(id)
-			draw_texture_rect(p["body"], p["body_rect"], false, Color(1, 1, 1, a))
-		else:
-			draw_texture_rect(_unbuilt_texture(id), _unbuilt_rect(id), false, Color(1, 1, 1, a))
-		if id == _upgrading:
-			if _scaffold_of != id:
-				_scaffold_of = id
-				_scaffold = CampArt.scaffold(id)
-			# An unbuilt HQ is the plain house: its scaffold covers the house's footprint, not the building body's.
-			var scaffold_at := CampArt.scaffold_rect(id) if built(id) else _unbuilt_rect(id)
-			draw_texture_rect(_scaffold, scaffold_at, false)
-	_draw_figures(figures[1])
+			_shades.draw_texture_rect(_standing[ids[i]]["shade"], _standing[ids[i]]["shade_rect"], false, Color(1, 1, 1, a))
 
-func _draw_figures(list: Array) -> void:
+func _draw_figures(on: Node2D, list: Array) -> void:
 	for f: Dictionary in list:
 		var kind: String = f["kind"]
 		if f.get("vehicle", false):
-			_draw_vehicle(f)
+			_draw_vehicle(on, f)
 			continue
-		var sheet := CampLife.sheet_kind(kind)
-		var picture: Texture2D = CampLife.still(kind) if sheet == "" else null
-		if sheet == "" and picture == null:
+		if FigureLibrary.has(kind):
+			var width := FigureLibrary.shadow_of(kind)
+			on.draw_texture_rect(_puff, Rect2(f["at"] - Vector2(width, width * 0.5) * 0.5, Vector2(width, width * 0.5)), false, CampLife.GROUND_SHADOW)
+			on.draw_texture_rect_region(FigureLibrary.texture(kind, f["clip"]), FigureLibrary.rect(kind, f["clip"], f["at"]), FigureLibrary.region(kind, f["clip"], f["dir"], f["frame"]))
 			continue
 		# A still thing's picture has its shade in it.
-		var width := CampLife.width_of(kind)
-		if sheet != "":
-			draw_texture_rect(_puff, Rect2(f["at"] - Vector2(width, width * 0.5) * 0.5, Vector2(width, width * 0.5)), false, CampLife.GROUND_SHADOW)
-		if sheet != "":
-			var cell := CampLife.cell(sheet, f["dir"], f["frame"])
-			draw_texture_rect_region(CampLife.sheet(sheet), Rect2(f["at"] - CampLife.FOOT * CampLife.FIGURE_SCALE, CampLife.CELL * CampLife.FIGURE_SCALE), cell)
-		else:
-			var size := picture.get_size() * CampLife.FIGURE_SCALE
-			draw_texture_rect(picture, Rect2(f["at"] - Vector2(size.x * 0.5, size.y * CampLife.STILL_FOOT), size), false)
+		var picture := CampLife.still(kind)
+		if picture != null:
+			var size := picture.get_size() * FigureLibrary.SCALE
+			on.draw_texture_rect(picture, Rect2(f["at"] - Vector2(size.x * 0.5, size.y * CampLife.STILL_FOOT), size), false)
 
 ## A tank or truck on the road: its shade, then its picture (mirrored when it heads down and left), faded at the ends of its route.
-func _draw_vehicle(f: Dictionary) -> void:
+func _draw_vehicle(on: Node2D, f: Dictionary) -> void:
 	var kind: String = f["kind"]
 	var at: Vector2 = f["at"]
 	var tint := Color(1, 1, 1, float(f["alpha"]))
 	var width := ModernTraffic.picture(kind).get_width() * ModernTraffic.SCALE * 0.9
-	draw_texture_rect(_puff, Rect2(at - Vector2(width, width * 0.5) * 0.5, Vector2(width, width * 0.5)), false, Color(CampLife.GROUND_SHADOW, CampLife.GROUND_SHADOW.a * tint.a))
-	draw_texture_rect(ModernTraffic.picture(kind), ModernTraffic.rect(kind, at, f["flip"]), false, tint)
+	on.draw_texture_rect(_puff, Rect2(at - Vector2(width, width * 0.5) * 0.5, Vector2(width, width * 0.5)), false, Color(CampLife.GROUND_SHADOW, CampLife.GROUND_SHADOW.a * tint.a))
+	on.draw_texture_rect(ModernTraffic.picture(kind), ModernTraffic.rect(kind, at, f["flip"]), false, tint)

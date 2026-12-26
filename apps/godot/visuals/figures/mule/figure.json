@@ -1,0 +1,9 @@
+{
+	"about": "The loaded mule.",
+	"build": "mule",
+	"size": 0.86,
+	"clips": {"walk": {"frames": 12, "stride": 58}},
+	"shadow": 34,
+	"tap_width": 2.0,
+	"talk": "carry"
+}

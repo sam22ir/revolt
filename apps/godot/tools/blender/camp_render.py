@@ -3,7 +3,7 @@
   blender -b -P tools/blender/camp_render.py -- preview <out.png> <x,y,w,h> [scale] [id:look,...]   a look at part of the camp
   blender -b -P tools/blender/camp_render.py -- ground                                             art/camp/ground/<col>_<row>.webp
   blender -b -P tools/blender/camp_render.py -- looks [id:look ...]                                art/camp/buildings/, cards/, data/camp-art.json
-  ... -- figures [kind ...] | stills [name ...] | pieces [name ...] | nature [atlas ...] | guide [name ...]   art/camp/life/, art/camp/still/, art/map/, art/terrain/
+  ... -- stills [name ...] | pieces [name ...] | nature [atlas ...] | guide [name ...]   art/camp/still/, art/map/, art/terrain/
 
 The camera is fixed: 30 degrees up, 45 round, 1 unit = 1 painting px, and the world's origin shows at the painting's centre.
 """
@@ -407,18 +407,6 @@ def sprite(s, mat, kit, rect, scale, shrink, weight=1.0, fade=False):
     return camp_ink.shrink(np.dstack([rgb, alpha]).astype(np.float32), shrink)
 
 
-def make_figures(args):
-    import camp_figures as cf
-    s, mat = setup(), material()
-    for kind in args or cf.KINDS:
-        kit = cf.build(kind)
-        obj = add("figures", kit, mat)
-        img, _ = shoot(s, (0, 0, cf.CELL[0] * cf.WAYS, cf.CELL[1] * cf.STEPS), FINE, 0.62)
-        bpy.data.objects.remove(obj)
-        webp(os.path.join(ART, "life", kind + ".webp"), camp_ink.shrink(img, SHRINK), 92)
-        print("FIGURE", kind, flush=True)
-
-
 def make_stills(args):
     """Tents, piles and the fire, each in its own picture at the figures' scale, its foot at the middle, FOOT of the way down."""
     import camp_still as cs
@@ -585,7 +573,7 @@ def make_guide(args):
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
     t = time.time()
-    {"preview": preview, "ground": make_ground, "looks": make_looks, "figures": make_figures, "stills": make_stills, "pieces": make_pieces, "nature": make_nature, "ground_art": make_ground_art, "fence": make_fence, "guide": make_guide}[args[0]](args[1:])
+    {"preview": preview, "ground": make_ground, "looks": make_looks, "stills": make_stills, "pieces": make_pieces, "nature": make_nature, "ground_art": make_ground_art, "fence": make_fence, "guide": make_guide}[args[0]](args[1:])
     print("DONE %.0fs" % (time.time() - t))
 
 

@@ -19,8 +19,9 @@ func test_every_line_exists_in_each_language() -> void:
 			assert_ne(Loc.t(key, {"resource": "x"}), key, "%s in %s" % [key, lang])
 
 func test_each_kind_of_person_talks_and_things_do_not() -> void:
-	for kind: String in CampTalk.POOL:
-		assert_true(String(CampTalk.line(kind, {}, 1)["key"]).begins_with("camp.talk.%s." % CampTalk.POOL[kind]), kind)
+	for kind: String in ["worker", "drill", "wounded", "sitting", "guard", "farmer", "pack", "crate", "mule"]:
+		assert_true(CampTalk.talks(kind), kind)
+		assert_true(String(CampTalk.line(kind, {}, 1)["key"]).begins_with("camp.talk.%s." % FigureLibrary.talk_of(kind)), kind)
 	for kind: String in ["tent", "fire", "sacks_big", "chest_small"]:
 		assert_eq(CampTalk.line(kind, {}, 0), {}, kind)
 

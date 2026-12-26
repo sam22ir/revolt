@@ -13,8 +13,9 @@ var token: String = ""
 ## The last request that failed: {result: HTTPRequest.Result, status: HTTP status}, shown under the "could not reach" message.
 var last_failure := {"result": 0, "status": 0}
 
-## A phone build talks to the deployed server. On web the server address can be given as `?api=http://host:port` (used by
-## the dev previews); otherwise the local dev server.
+## A phone build talks to the deployed server. On web the server address can be given as `?api=http://host:port` (used by the dev
+## previews); otherwise a page on this machine talks to the local dev server, and any other page to the server it came from (the
+## Worker serves the web build and the API from one address).
 static func resolve_base_url() -> String:
 	if OS.has_feature("mobile"):
 		return LIVE_BASE_URL
@@ -22,7 +23,11 @@ static func resolve_base_url() -> String:
 		var q: Variant = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('api')")
 		if q is String and q != "":
 			return q
+		return web_base_url(str(JavaScriptBridge.eval("window.location.origin")), str(JavaScriptBridge.eval("window.location.hostname")))
 	return DEFAULT_BASE_URL
+
+static func web_base_url(origin: String, hostname: String) -> String:
+	return DEFAULT_BASE_URL if hostname in ["localhost", "127.0.0.1", "[::1]"] or not origin.begins_with("http") else origin
 
 func request_json(method: HTTPClient.Method, path: String, body: Variant = null) -> Dictionary:
 	var req := HTTPRequest.new()

@@ -1,4 +1,4 @@
-import type { MapServerMessage, MapSnapshot } from "@revolt/rules";
+import type { MapServerMessage } from "@revolt/rules";
 import type { MapEvent, MapOp, MapService } from "./map-service.ts";
 
 /** One connected client. */
@@ -52,20 +52,24 @@ export class MapHost {
   private deliver(events: readonly MapEvent[], now: number): void {
     if (events.length === 0) return;
     const mapChanged = events.some((e) => e.type === "map_changed");
-    const snapshots = new Map<string, MapSnapshot>();
+    // Made on the first socket: with no one connected there is nothing to write.
+    let writeMap: ((viewerId: string) => string) | null = null;
     for (const socket of this.ports.sockets()) {
       const out: MapServerMessage[] = [];
       for (const e of events) {
         if (e.type === "report" && e.accountId === socket.accountId) out.push({ type: "report", report: e.report });
         if (e.type === "base_changed" && e.accountId === socket.accountId) out.push({ type: "base_changed", now });
       }
-      if (mapChanged) {
-        let snapshot = snapshots.get(socket.accountId);
-        if (snapshot === undefined) {
-          snapshot = this.service.snapshot(socket.accountId, now);
-          snapshots.set(socket.accountId, snapshot);
+      const send = (data: string): void => {
+        try {
+          socket.send(data);
+        } catch {
+          // A socket closing mid-send is dropped; the client reconnects and gets a fresh snapshot.
         }
-        out.unshift({ type: "map", snapshot });
+      };
+      if (mapChanged) {
+        writeMap ??= this.service.snapshotWriter(now);
+        send(`{"type":"map","snapshot":${writeMap(socket.accountId)}}`);
       }
       // De-duplicate base_changed: one re-fetch is enough.
       const seen = new Set<string>();
@@ -73,11 +77,7 @@ export class MapHost {
         const key = msg.type === "report" ? `report:${msg.report.id}` : msg.type;
         if (seen.has(key)) continue;
         seen.add(key);
-        try {
-          socket.send(JSON.stringify(msg));
-        } catch {
-          // A socket closing mid-send is dropped; the client reconnects and gets a fresh snapshot.
-        }
+        send(JSON.stringify(msg));
       }
     }
   }

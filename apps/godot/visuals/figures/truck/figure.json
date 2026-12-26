@@ -1,0 +1,4 @@
+{
+	"about": "The modern era's truck on the world map; its sheet is made by tools/blender/modern_march.py.",
+	"clips": {"walk": {"sheet": "res://art/camp_modern/life/truck.webp", "frames": 1, "fps": 7.14}}
+}

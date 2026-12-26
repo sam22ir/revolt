@@ -16,6 +16,8 @@ const COLUMN := [["mule", -0.32], ["pack", 0.42]]
 ## A bigger column: a guard ahead, the mule and porter, a guard behind.
 const COLUMN_BIG := [["guard", -0.95], ["mule", -0.32], ["pack", 0.42], ["guard", 1.05]]
 const FIGURE_DISCS := 2.1
+## The sheet px that FIGURE_DISCS discs stand for.
+const FIGURE_PX := 168.0
 const BATTLE := Color("d0573a")
 ## The medallion's width on screen, in CSS pixels.
 const MEDALLION_PX := 30.0
@@ -177,13 +179,11 @@ static func column_for(figures: int) -> Array:
 ## The walkers and vehicles (MarchColumn.walkers), farthest first so the nearer one covers the other.
 func _draw_column(at: Vector2, radius: float, dir: Vector2, walkers: Array, tint := Color.WHITE) -> void:
 	var way := MarchColumn.way_for(dir)
-	var frame := posmod(floori(_now / CampLife.STEP_MS), CampLife.STEPS)
 	if dir.y < 0.0:
 		walkers.reverse()
 	walkers.reverse()
 	for w: Array in walkers:
 		var kind := String(w[0])
-		var size := radius * 2.0 * FIGURE_DISCS * MarchColumn.size_of(kind)
-		var foot := CampLife.FOOT / CampLife.CELL * size
+		var scale_ := radius * 2.0 * FIGURE_DISCS * MarchColumn.size_of(kind) / FIGURE_PX
 		var pos := at - dir * float(w[1]) * radius * 2.0
-		draw_texture_rect_region(CampLife.sheet(kind), Rect2(pos - foot, Vector2(size, size)), CampLife.cell(kind, way, MarchColumn.frame_for(kind, frame)), tint)
+		draw_texture_rect_region(FigureLibrary.texture(kind, "walk"), FigureLibrary.rect(kind, "walk", pos, scale_), FigureLibrary.region(kind, "walk", way, FigureLibrary.frame_at(kind, "walk", _now)), tint)

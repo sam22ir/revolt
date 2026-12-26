@@ -1,0 +1,57 @@
+# Visuals: how to add or change something you see in the camp
+
+Two kinds of folder. The game finds them by itself: there is no list to add them to.
+
+## A person, an animal or a thing that moves: `figures/<name>/`
+
+1. Copy a folder that is close (`figures/pack`) and give it your name.
+2. Edit its `figure.json`.
+3. Render it, from the repo root: `pnpm art:figure <name>` (Blender 5 on the PATH; about a minute).
+
+To try things out first, `pnpm art:figure draft /tmp/look.png <name> walk 0,5,6` makes one quick picture: time runs to the right, a row
+per direction.
+
+```json
+{
+	"about": "A porter with a pack on his back.",
+	"wears": {"coat": "olive", "trousers": "dark_wool", "scarf": "sand", "head": "cheche", "hem": "short", "carries": "pack"},
+	"clips": {"walk": {"motion": "Walking_A", "frames": 16}},
+	"shadow": 17,
+	"talk": "carry"
+}
+```
+
+- **wears**: `head` is `cheche`, `cap`, `hood`, `straw` or `bandage`; `hem` is `short`, `long` or `none`; `carries` is `pack`, `crate`,
+  `staff`, `shoulder_staff`, `hammer`, `hoe`, `sling` or nothing. Colours are the words in `CLOTH` (`tools/blender/figure_parts.py`) or a hex code.
+  New clothes and tools are added there. No faces, insignia or weapons (GDD §6 and §7).
+- **clips**: `walk` for moving about, `work` or `idle` for staying put.
+  - `motion`: any clip in `tools/blender/motion/library.json` (76 of them: `Running_A`, `Cheer`, `PickUp`, `Lie_Idle`, `Sit_Chair_Idle`...).
+  - `frames`: more is smoother and takes more memory. `fps`: how fast (a walk needs none: its steps follow the distance walked).
+  - `ways`: the directions to render, 0 right, 2 away, 4 left, 6 towards you. Leave it out for all eight. Someone who never turns needs one or two.
+  - `ease` (0 to 1 for `legs`, `shins`, `arms`): how much calmer than the clip the limbs move. `calm` under 1 quietens the whole clip.
+- **talk**: whose lines it says when tapped (`CampTalk.COUNT`), or leave it out.
+
+`sheets.json` and the `.webp` files are written by the renderer: don't edit them. A test fails when they are out of date, when one figure
+takes more than 11 MB, or when all of them take more than 48 MB.
+
+**Where it stands** is in `scripts/base/camp_layout.gd` (`WALKERS`, `STANDING`), or `camp_cast.gd` when it depends on the player's game.
+
+**More motions:** `python3 tools/blender/motion/import_motion.py <file.glb> [clip ...]` adds the clips of any humanoid file.
+
+## A building: `buildings/<id>/look_<n>.tscn`
+
+Open the scene in Godot. What you see is what the game shows, and the parts move in the editor.
+
+- `Body` is the painted picture. Leave it where it is: the tap outline goes with it.
+- Drop in parts from `parts/`: `flag/flag.tscn`, `smoke/smoke.tscn`. Move, scale and copy them freely. Smoke in the group `hearth` stops when
+  food runs low.
+- **Sways** on the root are boxes where cloth moves in the wind, and **Wind** is how much.
+- For anything else, add sprites and an `AnimationPlayer` set to autoplay.
+
+`pnpm art:buildings` makes the scenes that are missing and leaves the others alone. A new part is a scene in `parts/`; if its root script
+has `show_time(now_ms)`, it is told the time and also moves in the editor when its script starts with `@tool`.
+
+## Where the motions come from
+
+`tools/blender/motion/library.json` holds joint positions from the KayKit Adventurers pack by Kay Lousberg (www.kaylousberg.com),
+[CC0](https://creativecommons.org/publicdomain/zero/1.0/): free to use, no credit required. No KayKit model is used.

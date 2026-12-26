@@ -24,7 +24,8 @@ packages/reference/ pure TS reference logic the Godot ports copy; writes the gol
 apps/godot/       the game client (Godot 4, GDScript, GUT tests in test/unit/)
 apps/server/      Cloudflare Worker + Durable Objects
 apps/client/      LEGACY Phaser client. No new features. Nothing Godot needs comes from it any more;
-                  deleting it waits for phone acceptance and the user's yes (deploy:prod still builds it).
+                  deleting it waits for phone acceptance and the user's yes. deploy:prod ships the Godot web build;
+                  deploy:legacy still ships this one.
 docs/             GDD and design notes
 ```
 
@@ -45,6 +46,12 @@ docs/             GDD and design notes
 - Run it after any change to `packages/rules` data, the locales or the art manifests. Vitest freshness tests fail when the committed files are stale.
 - `apps/godot/data/captured-*.json` are real mock-server replies saved by hand, not generated.
 
+## Visuals (people, animals, buildings in the camp)
+
+- **Read `apps/godot/visuals/README.md` before adding or animating anything in the camp.** A figure is a folder with a `figure.json`, rendered with `pnpm art:figure <name>`; a building's look is a scene to open in Godot. The game finds both by itself: never add a list of names to a script.
+- Look at a `draft` picture before the final render, and at the game after it. Motions come from `tools/blender/motion/library.json` (CC0): use one of its 76 clips before writing poses in code.
+- Sheets have a memory budget, held by `test_visuals.gd`. Render only the directions a figure needs.
+
 ## Conventions
 
 - TypeScript strict mode. No `any` without a comment saying why. Named exports. Files in `kebab-case.ts`.
@@ -58,7 +65,7 @@ docs/             GDD and design notes
 - **Test only `en` and `ar`.** French stays supported in the app (keep `fr` strings complete), but don't add `fr` to UI tests or CI.
 - Every rules change comes with Vitest tests, including the timestamp edge cases (cap reached, time going backwards, very long offline gaps).
 - Godot logic ported from TypeScript is checked against golden fixtures from `pnpm godot:export`, so both sides agree tile for tile.
-- Run `pnpm test` (~22 s), `pnpm typecheck` and `pnpm godot:test` before committing. CI runs only the first two ("Typecheck and unit tests", required on `main`); GUT does not run in CI yet.
+- Run `pnpm test` (~22 s), `pnpm typecheck` and `pnpm godot:test` before committing. CI runs all three: "Typecheck and unit tests" (required on `main`) and "Godot tests".
 - UI changes: `pnpm godot:web`, then open it with `preview_start` (`godot-web`, port 4173, plus `server-mock` on 8787) at phone size in `en` and `ar`, and look at the affected screens before calling it done. **Always take screenshots of the world map with the built-in browser** (`mcp__Claude_Browser__*`, not Claude in Chrome) whenever a change could affect the map.
 - The acceptance device is a real Android phone (`pnpm godot:android`, then `adb install -r` and `adb reverse tcp:8787 tcp:8787`; details in `docs/godot-migration.md`).
 - Server tests run on in-process `node:sqlite` (`apps/server/test/sqlite-db.ts`); only `miniflare-smoke.test.ts` uses Miniflare's D1. Keep it that way: Miniflare costs ~1 s per start and ~40 ms per query.

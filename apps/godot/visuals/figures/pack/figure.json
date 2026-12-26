@@ -1,0 +1,7 @@
+{
+	"about": "A porter with a pack on his back.",
+	"wears": {"coat": "olive", "trousers": "dark_wool", "scarf": "sand", "head": "cheche", "hem": "short", "carries": "pack"},
+	"clips": {"walk": {"motion": "Walking_A", "frames": 16}},
+	"shadow": 17,
+	"talk": "carry"
+}

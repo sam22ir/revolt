@@ -1,0 +1,10 @@
+{
+	"about": "A guard with a shepherd's staff (not a weapon). Stands watch in the camp and walks with the bigger columns on the map.",
+	"wears": {"coat": "wool", "trousers": "dark_wool", "scarf": "cream", "head": "hood", "hem": "long", "carries": "staff"},
+	"clips": {
+		"walk": {"motion": "Walking_A", "frames": 16},
+		"idle": {"motion": "Idle", "ease": {"legs": 0.7, "shins": 0.7, "arms": 0.7}, "frames": 12, "fps": 6, "ways": [2, 5, 6]}
+	},
+	"shadow": 17,
+	"talk": "watch"
+}

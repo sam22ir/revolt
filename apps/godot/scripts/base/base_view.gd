@@ -1,6 +1,6 @@
 class_name BaseView
 extends Node2D
-## The base screen's picture: the camp (CampPicture), the chimney smoke (CampLife), and over it each building's name and level, a
+## The base screen's picture: the camp (CampPicture), and over it each building's name and level, a
 ## progress bar while it is upgrading, and an outline on the selected one. A tap lands on a building's outline; a tap on empty
 ## ground deselects. One finger pans, two pinch, the wheel zooms (CampGestures). It lives in its own CanvasLayer (`layer`), which
 ## `apply_fit` and the gestures move, so the map camera is left alone.
@@ -44,7 +44,6 @@ var selected := ""
 var background := ""
 
 var _picture := CampPicture.new()
-var _life := CampLife.new()
 var _labels := {}
 ## Off for the first screen, which shows the camp as a picture without its name plates.
 var _labels_shown := true
@@ -87,11 +86,8 @@ func _ready() -> void:
 func build() -> void:
 	_picture.build()
 	add_child(_picture)
-	_life.build()
-	add_child(_life)
 	# In the live camp the 2D picture and figures are not drawn (they stay built, so the era reveal still runs).
 	_picture.visible = live == null
-	_life.visible = live == null
 	for id in CampLayout.buildings():
 		_labels[id] = _make_label()
 		add_child(_labels[id])
@@ -146,7 +142,6 @@ func set_state(levels: Dictionary, queue: Variant, now_ms: int, summary: Diction
 		_sync_live()
 	else:
 		_picture.set_state(levels, "" if queue == null else String(queue["building"]), now_ms, summary)
-		_life.tick(now_ms, CampArt.chimney(look("farm")), not summary.get("food_low", false))
 	_refresh_labels()
 	_place_talk()
 	_overlay.queue_redraw()

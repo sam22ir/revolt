@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/visuals/building_visual.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/camp/buildings/barracks_4.webp" id="2"]
+
+[node name="Barracks4" type="Node2D"]
+script = ExtResource("1")
+sways = Array[Rect2]([Rect2(43.49, -90.06, 72.83, 47.81), Rect2(-2.79, -62.49, 72.83, 47.81), Rect2(20.35, -76.28, 72.83, 47.81), Rect2(-99.3, -106.14, 61.9, 39.72), Rect2(37.18, -30.27, 12.34, 42.69)])
+
+[node name="Body" type="Sprite2D" parent="."]
+position = Vector2(-91.0, -163.0)
+scale = Vector2(0.333333, 0.333333)
+texture = ExtResource("2")
+centered = false

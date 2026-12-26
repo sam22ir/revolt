@@ -229,6 +229,30 @@ const parseTroops = (raw: string): Troops => {
   return isTroops(parsed) ? parsed : ZERO_TROOPS;
 };
 
+
+/** A list as JSON where each viewer's own entries say `"mine":true`: written once, with only the owned entries swapped in. */
+const ownable = <T extends { readonly mine: boolean }>(views: readonly T[], owners: readonly string[]): ((viewerId: string) => string) => {
+  const mine = new Map<string, { at: number; length: number; json: string }[]>();
+  let all = "[";
+  views.forEach((v, i) => {
+    const json = JSON.stringify(v);
+    const owner = owners[i] ?? "";
+    if (i > 0) all += ",";
+    if (owner !== "") mine.set(owner, [...(mine.get(owner) ?? []), { at: all.length, length: json.length, json: JSON.stringify({ ...v, mine: true }) }]);
+    all += json;
+  });
+  all += "]";
+  return (viewerId) => {
+    let out = "";
+    let from = 0;
+    for (const o of mine.get(viewerId) ?? []) {
+      out += all.slice(from, o.at) + o.json;
+      from = o.at + o.length;
+    }
+    return out + all.slice(from);
+  };
+};
+
 /**
  * The world map of one server: base positions, NPC targets, alliance HQs, marches and rallies in flight.
  * Runs inside the map's Durable Object (one writer), which serialises calls (see MapHost).
@@ -405,6 +429,37 @@ export class MapService {
       rallies: mine === null ? [] : this.rallyViews(mine, viewerId),
       liberations: this.liberationViews(),
       now,
+    };
+  }
+
+  /**
+   * The same map as `snapshot`, as JSON for many viewers at once. Nearly all of it is the same for everyone, so it is read and
+   * written out once; for each viewer only what is theirs (their base, marches, sites, HQ and rallies) is put in its place.
+   * The result is exactly `JSON.stringify(this.snapshot(viewerId, now))`.
+   */
+  snapshotWriter(now: number): (viewerId: string) => string {
+    const shared = this.snapshot("", now);
+    const owners = (query: string): string[] => this.rows<{ owner: string }>(query).map((r) => r.owner);
+    const holders = new Map(this.rows<{ site_id: string; account_id: string }>("SELECT site_id, account_id FROM marches WHERE site_id IS NOT NULL").map((h) => [h.site_id, h.account_id]));
+    const own = {
+      bases: ownable(shared.bases, owners("SELECT account_id AS owner FROM map_bases ORDER BY created_at, account_id")),
+      marches: ownable(shared.marches, owners("SELECT account_id AS owner FROM marches WHERE phase != 'pending' ORDER BY depart_at, id")),
+      sites: ownable(shared.sites ?? [], (shared.sites ?? []).map((s) => holders.get(s.id) ?? "")),
+      hqs: ownable(shared.hqs, owners("SELECT alliance_id AS owner FROM alliance_hqs ORDER BY alliance_id")),
+    };
+    const alliances = new Map(this.rows<{ account_id: string; alliance_id: string | null }>("SELECT account_id, alliance_id FROM map_players").map((p) => [p.account_id, p.alliance_id]));
+    const fixed = new Map(Object.entries(shared).map(([key, value]) => [key, JSON.stringify(value)]));
+    return (viewerId) => {
+      const alliance = alliances.get(viewerId) ?? null;
+      const parts: string[] = [];
+      for (const [key, json] of fixed) {
+        let value = json;
+        if (key === "bases" || key === "marches" || key === "sites") value = own[key](viewerId);
+        else if (key === "hqs" && alliance !== null) value = own.hqs(alliance);
+        else if (key === "rallies" && alliance !== null) value = JSON.stringify(this.rallyViews(alliance, viewerId));
+        parts.push(`"${key}":${value}`);
+      }
+      return `{${parts.join(",")}}`;
     };
   }
 

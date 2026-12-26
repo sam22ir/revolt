@@ -28,3 +28,39 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
+
+  godot:
+    name: Godot tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GODOT_VERSION: "4.7.2"
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/cache@v4
+        id: godot
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}
+      - name: Get Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip && rm godot.zip
+          mkdir -p ~/godot && mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" ~/godot/godot
+      # The imported art: made again only when a picture or its settings change.
+      - uses: actions/cache@v4
+        with:
+          path: apps/godot/.godot
+          key: godot-import-${{ env.GODOT_VERSION }}-${{ hashFiles('apps/godot/**/*.import', 'apps/godot/**/*.webp', 'apps/godot/project.godot') }}
+          restore-keys: godot-import-${{ env.GODOT_VERSION }}-
+      - name: Import and run the GUT suite
+        working-directory: apps/godot
+        run: |
+          export PATH="$HOME/godot:$PATH"
+          godot --headless --import || true
+          godot --headless -s addons/gut/gut_cmdln.gd 2>&1 | tee gut.log
+          # Godot can leave with 0 after a script error, so the summary has the last word.
+          grep -q "All tests passed" gut.log
+          # A test file that does not parse is left out without failing the run.
+          ! grep -E "SCRIPT ERROR: Parse Error|Failed to load script" gut.log

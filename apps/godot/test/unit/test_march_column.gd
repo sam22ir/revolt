@@ -30,9 +30,6 @@ func test_a_modern_column_walks_no_more_than_four() -> void:
 func test_vehicles_are_bigger_and_have_one_row() -> void:
 	assert_gt(MarchColumn.size_of("tank"), MarchColumn.size_of("infantry"))
 	assert_gt(MarchColumn.size_of("truck"), MarchColumn.size_of("tank"), "the truck is the longest")
-	assert_eq(MarchColumn.frame_for("tank", 4), 0, "a vehicle does not step")
-	assert_eq(MarchColumn.frame_for("truck", 5), 0)
-	assert_eq(MarchColumn.frame_for("infantry", 4), 4, "walkers keep their step")
 
 func test_an_enemy_column_is_ash_red_in_the_modern_era_only() -> void:
 	assert_eq(MarchColumn.tint(false, true), MarchColumn.ASH_RED, "enemy, modern")
@@ -46,13 +43,9 @@ func test_a_heading_picks_the_sheet_row_it_faces() -> void:
 	assert_eq(MarchColumn.way_for(Vector2(-1, 0)), 4, "left")
 	assert_eq(MarchColumn.way_for(Vector2(0, 1)), 6, "towards the viewer")
 
-func test_every_modern_sheet_loads_with_eight_directions() -> void:
-	for kind: String in MarchColumn.MODERN_KINDS:
-		var tex := CampLife.sheet(kind)
-		assert_not_null(tex, "%s has a sheet" % kind)
-		if tex == null:
-			continue
-		assert_eq(int(tex.get_width()), int(CampLife.CELL.x) * CampLife.WAYS, "%s: eight columns" % kind)
-		var rows := int(tex.get_height()) / int(CampLife.CELL.y)
-		var want := 1 if MarchColumn.VEHICLES.has(kind) else CampLife.STEPS
-		assert_eq(rows, want, "%s: rows" % kind)
+func test_every_kind_a_column_can_hold_has_a_walk_in_eight_directions() -> void:
+	for kind: String in MarchColumn.MODERN_KINDS + ["mule", "pack", "guard"]:
+		assert_true(FigureLibrary.has(kind), "%s is in the library" % kind)
+		var clip := FigureLibrary.clip(kind, "walk")
+		assert_eq((clip["ways"] as Array).size(), FigureLibrary.WAYS, "%s: eight directions" % kind)
+		assert_eq(int(clip["frames"]) == 1, MarchColumn.VEHICLES.has(kind), "%s: a vehicle does not step" % kind)

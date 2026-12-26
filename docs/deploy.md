@@ -8,7 +8,7 @@ Live URL: **https://revolt-server.nafaa-store.workers.dev** (one Worker serves t
 - D1 database `revolt-db` (id in `apps/server/wrangler.jsonc`). Migrations `0001`–`0005` were applied remotely at the first deploy (2026-10-20). **Still pending remotely:** `0006_live.sql` through `0010_liberations.sql` (see "Deploy the server" below). Nothing in the repo shows any of them applied, so treat them as pending.
 - Durable Objects `WorldMap` and `AllianceRoom`, SQLite-backed (migrations v1, v2), Free-plan compatible.
 - Cron trigger `0 3 * * *` (daily cleanup).
-- Static assets: `apps/client/dist`, uploaded with the Worker via `--assets`.
+- Static assets: `apps/godot/build/web-deploy`, uploaded with the Worker via `--assets`. (The version live today was deployed before this and still serves the old Phaser client.)
 
 Google sign-in is off (`GOOGLE_CLIENT_IDS` empty, client built without `VITE_GOOGLE_CLIENT_ID`): the app is guest-only and shows no Google button. To enable it, follow `google-oauth-setup.md`, add the web client ID to `wrangler.jsonc` and build with `VITE_GOOGLE_CLIENT_ID`.
 
@@ -22,10 +22,10 @@ Production has not been changed by the Godot work. Do these in order, and only w
 4. **Secrets and vars:**
    - `REVENUECAT_SECRET`: `cd apps/server && npx wrangler secret put REVENUECAT_SECRET` (RevenueCat secret API key). Unset means the store is browse-only and `POST /v1/store/redeem` answers 503 `billing_not_configured`. Never set `BILLING_ALLOW_SANDBOX` on production.
    - `GOOGLE_CLIENT_IDS`: a plain var in `apps/server/wrangler.jsonc`, not a secret (it is the public web client ID, read as `env.GOOGLE_CLIENT_IDS` in `src/handlers/google.ts`). Empty keeps Google sign-in off. Setting it with `wrangler secret put` would clash with the var of the same name, so put the ID in `wrangler.jsonc` (see `docs/google-oauth-setup.md`).
-5. **Deploy the Worker:** `pnpm --filter @revolt/server deploy:prod`. It builds the **legacy Phaser client** (`apps/client`) with `VITE_API_URL=same-origin`, applies pending migrations again (a no-op after step 3), and uploads the Worker with `apps/client/dist` as static assets. The Godot client is not in this deploy yet; its Android build is a separate APK.
+5. **Deploy the Worker:** `pnpm --filter @revolt/server deploy:prod`. It exports the Godot web build (`pnpm godot:web`), packs it for Cloudflare (`pnpm godot:web:pack`: a file there may be 25 MiB at most, so the engine and the game data are gzipped and cut into parts that the page joins), applies pending migrations again (a no-op after step 3), and uploads the Worker with `apps/godot/build/web-deploy` as static assets. The Android build is a separate APK. Needs Godot and its web export templates on this machine.
 6. **Smoke test** the live URL in a browser (guest sign-in, base screen) and check `GET /v1/map` answers 200.
 
-**Legacy client:** `deploy:prod` ships `apps/client`, which the Godot client replaces. Do not delete `apps/client` or change `deploy:prod` until the Godot build is accepted on a phone and the user says yes. Until then, `deploy:prod` stays as it is.
+**Legacy client:** `pnpm --filter @revolt/server deploy:legacy` still ships the old Phaser client (`apps/client`), in case the Godot web build has to be taken back. Do not delete `apps/client` until the Godot build is accepted on a phone and the user says yes.
 
 **Migration numbering:** the files must be numbered `0001`–`0010` with no repeats or gaps. `apps/server/test/migrations.test.ts` checks this in `pnpm test`. `0006_live.sql` is the number that `docs/deploy.md` and `docs/godot-migration.md` refer to, so it keeps its name. `0006_liberations.sql` was renamed to `0010_liberations.sql` before any remote apply: wrangler records applied migrations by filename, and a file that was never applied remotely can be renamed safely. If `0006_liberations` was in fact applied remotely, the rename would make wrangler try to create `liberations` again and fail; check with step 2 first.
 
@@ -35,7 +35,7 @@ Production has not been changed by the Godot work. Do these in order, and only w
 pnpm --filter @revolt/server deploy:prod
 ```
 
-It builds the client with `VITE_API_URL=same-origin`, applies pending D1 migrations to the remote database and deploys. Needs `wrangler login` (OAuth) on this machine. The deployed config lives on branch `main`; `art-direction` does not have it until merged.
+It builds and packs the Godot web client, applies pending D1 migrations to the remote database and deploys. Needs `wrangler login` (OAuth) on this machine. The deployed config lives on branch `main`; `art-direction` does not have it until merged.
 
 ## Roll back
 
