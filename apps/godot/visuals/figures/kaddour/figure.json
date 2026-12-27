@@ -1,0 +1,35 @@
+{
+	"about": "Ammi Kaddour, the old guide: a white burnous and a staff. He brings the story.",
+	"wears": {
+		"coat": "sand",
+		"cloak": "white",
+		"trousers": "earth",
+		"scarf": "cream",
+		"head": "cheche",
+		"hem": "long",
+		"carries": "staff"
+	},
+	"clips": {
+		"walk": {
+			"motion": "Walking_A",
+			"frames": 12
+		},
+		"idle": {
+			"motion": "Idle",
+			"ease": {
+				"legs": 0.8,
+				"shins": 0.8,
+				"arms": 0.8
+			},
+			"frames": 10,
+			"fps": 4,
+			"ways": [
+				5,
+				6,
+				7
+			]
+		}
+	},
+	"shadow": 20,
+	"talk": "watch"
+}

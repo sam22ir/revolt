@@ -654,6 +654,80 @@ export const fr: LocaleShape = {
       },
     },
   },
+  /** The five who live in the camp (scripts/people in the Godot client). In Arabic they speak Darija, as in the recordings. */
+  people: {
+    todo: "Voici ce que nous devons faire :",
+    onIt: "Compte sur nous",
+    yamina: {
+      name: "Khalti Yamina",
+      role: "La cuisinière",
+      say: {
+        hello1: "Viens manger, la galette est encore chaude.",
+        hello2: "Qui ne mange pas ne marche pas dans la montagne.",
+        night: "Assieds-toi près du feu, le froid est dur ce soir.",
+        low: "La semoule s’épuise, mon petit. Il faut trouver une solution.",
+        full: "La réserve est pleine, Dieu merci.",
+        feast: "Ils sont revenus ! Sortez le grand plat, ce soir on les fête !",
+      },
+    },
+    kaddour: {
+      name: "Ammi Kaddour",
+      role: "Le vieux guide",
+      say: {
+        hello1: "Cette montagne, je la connais pierre par pierre.",
+        hello2: "Qui marche avec prudence arrive tôt.",
+        night: "Regarde les étoiles. C’est notre carte.",
+        story: "Viens, mon petit, j’ai des nouvelles pour toi.",
+        ready: "Vous avez fait votre part. Viens, continuons l’histoire.",
+        lost: "Que Dieu ait leur âme. Nous ne les oublierons pas.",
+      },
+    },
+    zohra: {
+      name: "Zohra",
+      role: "L’infirmière",
+      say: {
+        hello1: "Lave-toi les mains avant d’approcher les blessés.",
+        hello2: "Dieu merci, pas un seul blessé aujourd’hui.",
+        night: "Dors un peu, demain la journée est longue.",
+        hurt: "Je suis avec les blessés, laissez-les se reposer.",
+        bring: "Amenez-les ici, doucement !",
+      },
+    },
+    rabah: {
+      name: "Rabah",
+      role: "Le messager",
+      say: {
+        hello1: "J’ai couru depuis le village, laisse-moi souffler !",
+        hello2: "J’ai une lettre pour toi... non, pas pour toi, pardon.",
+        night: "La nuit je marche mieux, personne ne me voit.",
+        leaving: "Ils partent ! Que Dieu soit avec eux !",
+        back: "Ils sont revenus ! Ils sont revenus !",
+        beaten: "Ils sont rentrés épuisés... ça n’a pas été facile.",
+      },
+    },
+    salah: {
+      name: "Ammi Salah",
+      role: "Le charpentier",
+      say: {
+        hello1: "Donne-moi une planche et un clou, je te bâtis un palais.",
+        hello2: "Mon marteau a ton âge !",
+        night: "On finira le travail demain matin.",
+        building: "Tiens bien de ton côté, ne bouge pas !",
+        built: "Fini ! Regarde comme c’est beau.",
+        idle: "Les bâtisseurs sont assis... il n’y a pas de travail ?",
+      },
+    },
+  },
+  battle: {
+    watch: "Voir la bataille",
+    won: "Le terrain est à nous.",
+    lost: "Cette fois, ils ont tenu le terrain.",
+    fallen: "{{count}} ne sont pas revenus.",
+    wounded: "{{count}} blessés sont en route vers Zohra.",
+    unhurt: "Tout le monde rentre.",
+    home: "Retour",
+    report: "Le rapport complet",
+  },
   camp: {
     talk: {
       worker: { one: "Tiens bon, on a presque fini.", two: "Encore une poutre et ça tient.", three: "Attention à tes doigts !" },
@@ -663,6 +737,8 @@ export const fr: LocaleShape = {
       watch: { one: "Rien à signaler de ce côté.", two: "Rien ne bouge là-bas." },
       fields: { one: "La récolte s’annonce bien.", two: "Un peu de pluie ferait du bien." },
       carry: { one: "Lourde charge aujourd’hui.", two: "Cette mule a son caractère.", three: "Celui-là, je le pose où ?" },
+      water: { one: "La source est froide et claire aujourd’hui.", two: "Encore deux voyages et les jarres sont pleines." },
+      child: { one: "Grand-mère envoie du pain chaud !", two: "Je sais compter toutes les chèvres de la colline." },
       hint: {
         full: "Les réserves sont pleines : {{resource}}.",
         low: "Les vivres commencent à manquer.",
@@ -853,6 +929,7 @@ export const fr: LocaleShape = {
     sound: "Son",
     music: "Musique",
     effects: "Effets",
+    voices: "Voix",
     on: "Activé",
     off: "Désactivé",
     about: "À propos",

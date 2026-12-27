@@ -9,6 +9,8 @@ signal building_tapped(id: String)
 ## A loot pile of the guided opening tapped in the live camp (its 3D pick), by item.
 signal loot_tapped(item: String)
 signal ground_tapped
+## One of the camp's people was tapped while they had news of the story (CampPeople, the summary's `story`).
+signal story_tapped
 
 ## Depths: painting, then outlines and bars, then names.
 ## How far in from the edges of the clear part of the view a framed point must be to count as in view (px).
@@ -33,6 +35,13 @@ const LABEL_GAP := 6.0
 const TALK_MS := 4000
 const TALK_ABOVE := 46.0
 const TALK_FILL := Color("efe2c2")
+## A line is broken in two past this many letters, so a bubble stays on the camp.
+const TALK_LINE := 24
+## Between two people speaking up by themselves, and before someone says something with nothing going on.
+const EVENT_GAP_MS := 4600
+const CHAT_EVERY_MS := 38000
+## The mark over someone with news bobs this far above their head.
+const MARK_ABOVE := 62.0
 ## One notch of the mouse wheel.
 const WHEEL_ZOOM := 1.1
 const MOUSE := -1
@@ -57,6 +66,14 @@ var _talk_id := ""
 var _talk_until := 0
 var _taps := 0
 var _now_ms := 0
+## What the camp's people still have to say about what just happened (CampEvents), when the last one spoke, and the column that came in last.
+var _events: Array[Dictionary] = []
+var _spoke_ms := 0
+var _home: Variant = null
+## Greetings said aloud once each; later only the bubble shows.
+var _greeted := {}
+## Nobody speaks up by themselves (the guided opening has the player's ear).
+var quiet := false
 var _label_key := ""
 var _gestures := CampGestures.new()
 var _fit: Dictionary = {}
@@ -133,6 +150,10 @@ func _make_label() -> Label:
 ## Takes what the screen shows: building levels, the running upgrade (or null), server time and what the camp shows of the
 ## player's game (CampSummary; empty for none).
 func set_state(levels: Dictionary, queue: Variant, now_ms: int, summary: Dictionary = {}) -> void:
+	if summary.get("people", false):
+		_listen(_summary, summary, _now_ms, now_ms)
+		if _home != null:
+			summary["home"] = _home
 	_levels = levels
 	_summary = summary
 	_queue = queue
@@ -145,6 +166,76 @@ func set_state(levels: Dictionary, queue: Variant, now_ms: int, summary: Diction
 	_refresh_labels()
 	_place_talk()
 	_overlay.queue_redraw()
+
+## What happened since the last look: heard at once, and told by whoever it concerns, one after the other.
+func _listen(before: Dictionary, after: Dictionary, was_ms: int, now_ms: int) -> void:
+	for e in CampEvents.between(before, after, was_ms, now_ms):
+		if e["sound"] != "":
+			GameSound.play(e["sound"])
+		if e.has("home"):
+			_home = e["home"]
+		_events.append(e)
+	if quiet:
+		_events.clear()
+		return
+	if _spoke_ms == 0 or now_ms < _spoke_ms:
+		# The first words come a few seconds after the camp opens.
+		_spoke_ms = now_ms - CHAT_EVERY_MS + 7000
+	if now_ms - _spoke_ms < EVENT_GAP_MS:
+		return
+	if not _events.is_empty():
+		var e: Dictionary = _events.pop_front()
+		if CampPeople.lives_here(e["who"], after):
+			_say(e["who"], e["line"], now_ms)
+	elif now_ms - _spoke_ms > CHAT_EVERY_MS:
+		# Nothing going on: someone on the screen says something anyway.
+		var here := CampPeople.figures(after, now_ms).filter(func(f: Dictionary) -> bool: return String(f["id"]).begins_with("who:") and _in_view(f["at"])).map(func(f: Dictionary) -> String: return String(f["id"]).trim_prefix("who:"))
+		if not here.is_empty():
+			_taps += 1
+			var who: String = here[_taps % here.size()]
+			_say(who, CampPeople.line(who, after, now_ms, _taps), now_ms, -5.0)
+
+## One of the five says a line: a bubble with their name, and their voice.
+func _say(who: String, line: String, now_ms: int, db := 0.0) -> void:
+	_bubble("who:" + who, "%s\n%s" % [Loc.t("people.%s.name" % who), broken(Loc.t("people.%s.say.%s" % [who, line]))], now_ms)
+	if db < 0.0 and _greeted.has(who + line):
+		return
+	_greeted[who + line] = true
+	GameSound.say(who, line, db)
+
+func _bubble(id: String, text: String, now_ms: int) -> void:
+	_talk.text = text
+	_talk.reset_size()
+	_talk_id = id
+	_talk_until = now_ms + TALK_MS
+	_spoke_ms = now_ms
+
+## Whether a point of the camp shows between the HUD and the tab bar, with room for a bubble over it.
+func _in_view(at: Vector2) -> bool:
+	if _fit.is_empty() or layer == null:
+		return false
+	var screen := layer.offset + at * layer.scale
+	return Rect2(0.0, _top + 160.0, _view.x, _view.y - _top - _nav - 170.0).has_point(screen)
+
+## A long line in two, at the space nearest its middle.
+static func broken(text: String) -> String:
+	if text.length() <= TALK_LINE:
+		return text
+	var best := -1
+	for i in text.length():
+		if text[i] == " " and (best < 0 or absi(i - text.length() / 2) < absi(best - text.length() / 2)):
+			best = i
+	return text if best < 0 else text.substr(0, best) + "\n" + text.substr(best + 1)
+
+## The people of a march on the road now.
+func column_figures() -> Array:
+	return CampCast.cast(_summary, _now_ms).filter(func(f: Dictionary) -> bool: return f["kind"] == "mule" or f["kind"] == "leader")
+
+## What the screen shows of the camp, for the sound (SoundModel.beds): {centre, zoom}, or {} before the first fit.
+func hearing() -> Dictionary:
+	if _fit.is_empty() or live != null or layer == null:
+		return {}
+	return {"centre": (_view * 0.5 - layer.offset) / layer.scale, "zoom": _zoom_by}
 
 ## The town builds up piece by piece over `seconds` (the era jump). Returns when it stands.
 func play_build_in(seconds: float) -> void:
@@ -234,13 +325,23 @@ func talk_at(world: Vector2) -> bool:
 	var who := CampLife.talker_at(CampLife.figures(_now_ms, _summary), world)
 	if who.is_empty():
 		return false
+	if String(who["id"]).begins_with("who:"):
+		var person := String(who["id"]).trim_prefix("who:")
+		if person == "kaddour" and String(_summary.get("story", "")) != "":
+			GameSound.play("story")
+			story_tapped.emit()
+			return true
+		_events.clear()
+		_say(person, CampPeople.line(person, _summary, _now_ms, _taps), _now_ms)
+		_taps += 1
+		_place_talk()
+		return true
+	if who["kind"] == "mule":
+		GameSound.play("mule")
 	var said := CampTalk.line(who["kind"], _summary, _taps + String(who["id"]).hash())
 	_taps += 1
 	var resource := String(said["resource"])
-	_talk.text = Loc.t(said["key"], {"resource": Loc.t("resource." + resource, {}, background)} if resource != "" else {}, background)
-	_talk.reset_size()
-	_talk_id = who["id"]
-	_talk_until = _now_ms + TALK_MS
+	_bubble(who["id"], broken(Loc.t(said["key"], {"resource": Loc.t("resource." + resource, {}, background)} if resource != "" else {}, background)), _now_ms)
 	_place_talk()
 	return true
 
@@ -264,7 +365,13 @@ func _place_talk() -> void:
 	_talk.scale = Vector2.ONE * _label_scale()
 	var width := _talk.size.x * _label_scale()
 	var top: Vector2 = who["at"] - Vector2(0.0, TALK_ABOVE + _talk.size.y * _label_scale())
-	_talk.position = Vector2(clampf(top.x - width * 0.5, LABEL_MARGIN, CampLayout.world().x - width - LABEL_MARGIN), maxf(top.y, LABEL_MARGIN))
+	var place := Vector2(clampf(top.x - width * 0.5, LABEL_MARGIN, CampLayout.world().x - width - LABEL_MARGIN), maxf(top.y, LABEL_MARGIN))
+	if not _fit.is_empty() and layer != null:
+		# Whoever speaks from off the screen is still read, at its edge.
+		var low := (Vector2(0.0, _top) - layer.offset) / layer.scale + Vector2.ONE * LABEL_MARGIN
+		var high := (Vector2(_view.x, _view.y - _nav) - layer.offset) / layer.scale - _talk.size * _label_scale() - Vector2.ONE * LABEL_MARGIN
+		place = place.clamp(low, high.max(low))
+	_talk.position = place
 
 ## The id of the building at `world` (this node's coordinates), or "" for empty ground. A name plate counts as its building, and a
 ## building at level 0 is tapped on its plot.
@@ -442,6 +549,7 @@ func _on_press(index: int, pos: Vector2, pressed: bool) -> void:
 		building_tapped.emit(id)
 
 func _draw_overlay() -> void:
+	_draw_mark()
 	for id in CampLayout.buildings():
 		if is_shaded(id):
 			_draw_progress(_label_at(id))
@@ -459,6 +567,19 @@ func _draw_overlay() -> void:
 			var closed := CampArt.outline(id, look(id)) if CampLayout.built(_levels, id) else CampLayout.unbuilt_outline(id)
 			closed.append(closed[0])
 			_overlay.draw_polyline(closed, OUTLINE, 3.0 / _zoom_by, true)
+
+## A gold mark over Kaddour while he has news, bobbing so it is seen from across the camp.
+func _draw_mark() -> void:
+	if live != null or String(_summary.get("story", "")) == "" or not CampPeople.lives_here("kaddour", _summary) or _talk_id == "who:kaddour":
+		return
+	for f: Dictionary in CampPeople.figures(_summary, _now_ms):
+		if f["id"] == "who:kaddour":
+			var at: Vector2 = f["at"] - Vector2(0.0, MARK_ABOVE + 3.0 * sin(_now_ms / 260.0))
+			var s := 1.5 / maxf(1.0, _zoom_by * 0.8)
+			_overlay.draw_circle(at, 13.0 * s, INK, true, -1.0, true)
+			_overlay.draw_circle(at, 11.0 * s, GOLD, true, -1.0, true)
+			_overlay.draw_line(at - Vector2(0, 6.5 * s), at + Vector2(0, 1.5 * s), INK, 3.4 * s, true)
+			_overlay.draw_circle(at + Vector2(0, 6.0 * s), 2.0 * s, INK, true, -1.0, true)
 
 ## The bar sits just above the building's name.
 func _draw_progress(label_at: Vector2) -> void:

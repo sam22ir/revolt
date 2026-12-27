@@ -1,0 +1,25 @@
+{
+	"about": "The hero at the head of a column: a rust burnous over olive.",
+	"wears": {
+		"coat": "olive",
+		"cloak": "rust",
+		"trousers": "khaki",
+		"scarf": "cream",
+		"head": "cheche",
+		"hem": "short"
+	},
+	"clips": {
+		"walk": {
+			"motion": "Walking_A",
+			"frames": 12,
+			"ways": [
+				1,
+				3,
+				5,
+				7
+			]
+		}
+	},
+	"shadow": 20,
+	"talk": "drill"
+}

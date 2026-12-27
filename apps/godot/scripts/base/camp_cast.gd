@@ -30,7 +30,8 @@ static func cast(summary: Dictionary, now_ms: int) -> Array:
 			out.append({"kind": "tent", "at": t["at"], "dir": 0, "frame": 0})
 			out.append(CampLife.still_figure("sitting", t["at"] + CampLayout.BY_TENT, 5, now_ms, int(t["hq"]) * 3))
 	var by_fire := clampi(roundi(float(summary.get("support_fill", 0.0)) * CampLayout.FIRE_PEOPLE), 0, CampLayout.FIRE_PEOPLE)
-	if by_fire > 0:
+	# The people who live here keep the fire going, whoever sits at it.
+	if by_fire > 0 or (summary.get("people", false) and (summary.get("built", []) as Array).has("farm")):
 		out.append(CampLife.still_figure("fire", CampLayout.FIRE, 0, now_ms))
 	for i in by_fire:
 		var turn := TAU * (0.15 + float(i) / CampLayout.FIRE_PEOPLE)
@@ -76,7 +77,10 @@ static func _column(m: Dictionary, now_ms: int) -> Array:
 	var left_to_go := float(int(m["back"]) - now_ms) / 1000.0 * CampLayout.COLUMN_SPEED
 	var outbound := gone >= 0.0 and gone - CampLayout.COLUMN_GAP * (CampLayout.COLUMN_OUT.size() - 1) <= length
 	var inbound := not outbound and left_to_go >= 0.0 and left_to_go - CampLayout.COLUMN_GAP * (CampLayout.COLUMN_IN.size() - 1) <= length
-	var kinds: Array[String] = CampLayout.COLUMN_OUT if outbound else CampLayout.COLUMN_IN
+	var kinds: Array[String] = (CampLayout.COLUMN_OUT if outbound else CampLayout.COLUMN_IN).duplicate()
+	# The hero walks in front, out and home.
+	if String(m.get("lead", "")) != "":
+		kinds[0] = "leader"
 	if not (outbound or inbound):
 		return out
 	for i in kinds.size():

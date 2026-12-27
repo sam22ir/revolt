@@ -181,6 +181,7 @@ func _send(intent: Dictionary) -> Dictionary:
 	return verdict
 
 func _on_loot(item: String) -> void:
+	GameSound.play("crates")
 	if GuideModel.can_tap_loot(_session.guide, item):
 		_send(GuideModel.loot_intent(item))
 	# The pile's name shows in the card for a moment, so the ground stays clean.

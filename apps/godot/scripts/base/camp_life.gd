@@ -92,7 +92,7 @@ static func ground_along(points: Array, distance: float) -> float:
 	return walked
 
 ## Everyone at `now_ms`, farthest first: {id, kind, clip, at, dir, frame}; `id` names who it is, so a speech bubble can follow them. `summary` (CampSummary) adds what shows the player's game
-## (CampCast); with food low the farmer is gone.
+## (CampCast) and the people who live here (CampPeople); with food low, or at night, the farmer is gone.
 static func figures(now_ms: int, summary: Dictionary = {}) -> Array:
 	var out := []
 	if CampArt.modern:
@@ -106,12 +106,13 @@ static func figures(now_ms: int, summary: Dictionary = {}) -> Array:
 		out.append({"id": "walk%d" % i, "kind": w["kind"], "clip": "walk", "at": pose["at"], "dir": pose["way"], "frame": FigureLibrary.frame_walked(w["kind"], ground_along(CampLayout.ROUTES[w["route"]], walked))})
 	for i in CampLayout.STANDING.size():
 		var s: Dictionary = CampLayout.STANDING[i]
-		if s["kind"] == "farmer" and summary.get("food_low", false):
+		if s["kind"] == "farmer" and (summary.get("food_low", false) or (summary.get("people", false) and CampDay.part(now_ms) == "night")):
 			continue
 		var stood := still_figure(s["kind"], s["at"], s["dir"], now_ms, i * 5)
 		stood["id"] = "stand%d" % i
 		out.append(stood)
 	out.append_array(CampCast.cast(summary, now_ms))
+	out.append_array(CampPeople.figures(summary, now_ms))
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["at"].y < b["at"].y)
 	return out
 

@@ -8,8 +8,9 @@ const ROOT := "res://visuals/figures/"
 const WAYS := 8
 ## World units per sheet px (the sheets have 1.5 px per painting px, the world half).
 const SCALE := 1.0 / 3.0
-## What the figures of one screen may take in the phone's memory, in MB (mipmaps not counted), and one figure alone. A test holds them.
-const BUDGET_MB := 48.0
+## What all the figures may take in the phone's memory, in MB (mipmaps not counted), and one figure alone. A test holds them. Raised from 48 when
+## the camp got its own people (27 Dec 2026); those marked `lazy` (the battle's, a homecoming's) load only when they are first drawn.
+const BUDGET_MB := 72.0
 const BUDGET_ONE_MB := 11.0
 
 static var _figures: Dictionary = {}
@@ -58,7 +59,7 @@ static func _read(id: String) -> Dictionary:
 		return {}
 	return {
 		"clips": clips, "first": clips.keys()[0], "shadow": float(figure.get("shadow", 17.0)),
-		"talk": String(figure.get("talk", "")), "tap_width": float(figure.get("tap_width", 1.0)),
+		"talk": String(figure.get("talk", "")), "tap_width": float(figure.get("tap_width", 1.0)), "lazy": bool(figure.get("lazy", false)),
 	}
 
 static func ids() -> Array:
@@ -144,6 +145,8 @@ static func megabytes(id: String) -> float:
 static func sheet_paths() -> Array[String]:
 	var out: Array[String] = []
 	for id: String in _all():
+		if _all()[id]["lazy"]:
+			continue
 		for name: String in clips_of(id):
 			var path := String(clip(id, name)["path"])
 			if path.begins_with(ROOT):

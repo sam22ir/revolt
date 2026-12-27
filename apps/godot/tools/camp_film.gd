@@ -27,6 +27,7 @@ func _initialize() -> void:
 	for id: String in preset[3]:
 		amounts[id] = float(caps[id]) * float(preset[3][id])
 	var summary := CampSummary.build(levels, preset[1], preset[2], amounts)
+	summary["people"] = true
 	base.build()
 	base.apply_fit(Vector2(size), 0.0, 0.0)
 	base.set_labels_shown(false)

@@ -14,6 +14,12 @@ const TOAST_GAP := 8
 ## The building card's gap to the screen's sides, in viewport px.
 const CARD_SIDE := 24
 
+## Everything that is heard (GameSound): made first, so every button that joins after it knocks.
+var _sound := GameSound.new()
+var _talk := TalkCard.new()
+var _battle := BattleScene.new()
+## How many chapters Kaddour has told on this device ("" for none yet), and what he has to say now.
+var _chapters_told := 0
 var _api := Api.new()
 var _clock := Clock.new()
 var _session := Session.new(_api, _clock)
@@ -126,6 +132,8 @@ func _ready() -> void:
 		return
 	# The player's saved language first, so the HUD, the name picker and the story are built in it (Arabic mirrors from the start).
 	TranslationServer.set_locale(LanguageSetting.load_locale())
+	add_child(_sound)
+	_chapters_told = int(EraSeen.load_seen("told"))
 	_drawn_era = EraSeen.load_seen("drawn")
 	RenderingServer.set_default_clear_color(GroundFrame.BACKGROUND)
 	# Under everything until the map is built, so loading is not an empty screen.
@@ -693,6 +701,52 @@ func _open_report(id: String) -> void:
 	_show_screen("reports")
 	_reports_screen.open_report(id)
 
+## A tapped notice shows the fight itself first; the report is one tap further.
+func _watch_or_open(id: String) -> void:
+	if not _watch(id):
+		_open_report(id)
+
+func _watch(id: String) -> bool:
+	for r: Dictionary in _session.reports:
+		if String(r["id"]) == id:
+			return _battle.open(r)
+	return false
+
+## Kaddour tells the chapter, or calls the player to its reward.
+func _tell_story() -> void:
+	var bg := _session.background
+	var ready := StoryModel.status(_session.state, bg) == "ready"
+	var pages := StoryTalk.pages(_session.state, bg)
+	if pages.is_empty():
+		return
+	_talk.finished.connect(_story_told.bind(ready), CONNECT_ONE_SHOT)
+	_talk.open(pages)
+
+func _story_told(ready: bool) -> void:
+	if ready:
+		var chapter := StoryModel.current(_session.state, _session.background)
+		if not chapter.is_empty():
+			_offer_story_reward(_story_screen.chapter_heading(StoryModel.claimed(_session.state), chapter), "", StoryModel.reward_items(chapter))
+		return
+	_chapters_told = StoryModel.claimed(_session.state) + 1
+	EraSeen.save_seen(str(_chapters_told), "told")
+
+## What the player hears: the battle, the camp from where they look at it, or the wind over the map.
+func _update_sound(now: int) -> void:
+	if _movie_layer != null or _launch_layer != null:
+		GameSound.scene({}, "")
+		return
+	if _battle.is_open():
+		GameSound.scene({"wind": 0.5}, "" if _battle.is_over() else "battle")
+		return
+	var scene := _base.sound_scene(now)
+	var on_base := _screen == "base"
+	var beds := SoundModel.beds(_base.view.hearing() if on_base else {}, scene)
+	if not on_base:
+		# The camp is still there behind a page; the map has its own height and wind.
+		beds = {"wind": 0.7 if _screen == "map" else 0.3, "birds": (0.35 if _screen == "map" else 0.2) * (1.0 - float(scene["night"])), "night": 0.3 * float(scene["night"])}
+	GameSound.scene(beds, SoundModel.track(_screen, float(scene["night"]), CampArt.modern))
+
 ## Fits the base, and the Reports screen, between the HUD and the nav bar; called when either changes size.
 func _refit() -> void:
 	if _top_box == null:
@@ -929,7 +983,8 @@ func _build_hud() -> void:
 	_toast.offset_left = 24
 	_toast.offset_right = -24
 	_toast.grow_vertical = Control.GROW_DIRECTION_END
-	_toast.opened.connect(_open_report)
+	_toast.opened.connect(_watch_or_open)
+	_reports_screen.watch_requested.connect(_watch)
 	# The marches make room under it while it shows.
 	_toast.visibility_changed.connect(_place_marches_list)
 	_session.report_received.connect(_on_new_report)
@@ -951,6 +1006,7 @@ func _build_hud() -> void:
 	_settings.back_pressed.connect(func() -> void: _show_screen(_home))
 	_settings.language_selected.connect(_on_language_chosen)
 	_settings.opening_requested.connect(_replay_movie)
+	_settings.sound_toggled.connect(GameSound.set_on)
 	_settings.set_crash_reports(Privacy.crash_reports_on())
 	_settings.crash_reports_toggled.connect(func(on: bool) -> void:
 		Privacy.set_crash_reports(on)
@@ -987,6 +1043,14 @@ func _build_hud() -> void:
 		if item["kind"] == "resource" and _top.cells.has(item["id"]):
 			_top.cells[item["id"]].pulse()
 	_missions_screen.claim_requested.connect(_offer_mission_reward)
+	# A person talking, and a fight being watched, are over the whole screen but under the rewards they lead to.
+	_talk.theme = theme
+	_battle.theme = theme
+	_hud_root.add_child(_talk)
+	_hud_root.add_child(_battle)
+	_hud_root.move_child(_reward_popup, -1)
+	_battle.report_requested.connect(_open_report)
+	_base.story_requested.connect(_tell_story)
 	# Above the reward popup too: it holds the keyboard while it is open.
 	_name_dialog.theme = theme
 	_hud_root.add_child(_name_dialog)
@@ -1139,6 +1203,7 @@ func _apply_language(lang: String) -> void:
 	_era_jump.close()
 	_bottom.refresh_language()
 	_guide.refresh_language()
+	_talk.close()
 	_bottom.set_screen(_screen)
 	_settings.set_language(lang)
 	_top.marches.refresh()
@@ -1255,6 +1320,9 @@ func _process(_delta: float) -> void:
 		return
 	_session.tick()
 	var now := _clock.now_ms(Time.get_ticks_msec())
+	_base.opening = GuideModel.is_active(_session.guide)
+	_base.story = "" if _talk.is_open() else StoryTalk.state_of(_session.state, _session.background, _chapters_told)
+	_update_sound(now)
 	var amounts := ResourceDisplay.amounts(_session.resources, _session.levels, _session.last_updated, now, _session.liberations)
 	_top.set_resources(HudModel.chips(amounts, int(_session.levels["hq"])))
 	_top.chip.set_values(int(_session.levels["hq"]), HudModel.power(_session.state.get("troops", {})))

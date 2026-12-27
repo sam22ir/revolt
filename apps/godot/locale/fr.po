@@ -2014,6 +2014,153 @@ msgstr "Camion de ravitaillement"
 msgid "background.vietnam.troop.truck.desc"
 msgstr "Transporte le butin en marche. Il ne combat pas et encaisse les coups avec la colonne."
 
+msgid "people.todo"
+msgstr "Voici ce que nous devons faire :"
+
+msgid "people.onIt"
+msgstr "Compte sur nous"
+
+msgid "people.yamina.name"
+msgstr "Khalti Yamina"
+
+msgid "people.yamina.role"
+msgstr "La cuisinière"
+
+msgid "people.yamina.say.hello1"
+msgstr "Viens manger, la galette est encore chaude."
+
+msgid "people.yamina.say.hello2"
+msgstr "Qui ne mange pas ne marche pas dans la montagne."
+
+msgid "people.yamina.say.night"
+msgstr "Assieds-toi près du feu, le froid est dur ce soir."
+
+msgid "people.yamina.say.low"
+msgstr "La semoule s’épuise, mon petit. Il faut trouver une solution."
+
+msgid "people.yamina.say.full"
+msgstr "La réserve est pleine, Dieu merci."
+
+msgid "people.yamina.say.feast"
+msgstr "Ils sont revenus ! Sortez le grand plat, ce soir on les fête !"
+
+msgid "people.kaddour.name"
+msgstr "Ammi Kaddour"
+
+msgid "people.kaddour.role"
+msgstr "Le vieux guide"
+
+msgid "people.kaddour.say.hello1"
+msgstr "Cette montagne, je la connais pierre par pierre."
+
+msgid "people.kaddour.say.hello2"
+msgstr "Qui marche avec prudence arrive tôt."
+
+msgid "people.kaddour.say.night"
+msgstr "Regarde les étoiles. C’est notre carte."
+
+msgid "people.kaddour.say.story"
+msgstr "Viens, mon petit, j’ai des nouvelles pour toi."
+
+msgid "people.kaddour.say.ready"
+msgstr "Vous avez fait votre part. Viens, continuons l’histoire."
+
+msgid "people.kaddour.say.lost"
+msgstr "Que Dieu ait leur âme. Nous ne les oublierons pas."
+
+msgid "people.zohra.name"
+msgstr "Zohra"
+
+msgid "people.zohra.role"
+msgstr "L’infirmière"
+
+msgid "people.zohra.say.hello1"
+msgstr "Lave-toi les mains avant d’approcher les blessés."
+
+msgid "people.zohra.say.hello2"
+msgstr "Dieu merci, pas un seul blessé aujourd’hui."
+
+msgid "people.zohra.say.night"
+msgstr "Dors un peu, demain la journée est longue."
+
+msgid "people.zohra.say.hurt"
+msgstr "Je suis avec les blessés, laissez-les se reposer."
+
+msgid "people.zohra.say.bring"
+msgstr "Amenez-les ici, doucement !"
+
+msgid "people.rabah.name"
+msgstr "Rabah"
+
+msgid "people.rabah.role"
+msgstr "Le messager"
+
+msgid "people.rabah.say.hello1"
+msgstr "J’ai couru depuis le village, laisse-moi souffler !"
+
+msgid "people.rabah.say.hello2"
+msgstr "J’ai une lettre pour toi... non, pas pour toi, pardon."
+
+msgid "people.rabah.say.night"
+msgstr "La nuit je marche mieux, personne ne me voit."
+
+msgid "people.rabah.say.leaving"
+msgstr "Ils partent ! Que Dieu soit avec eux !"
+
+msgid "people.rabah.say.back"
+msgstr "Ils sont revenus ! Ils sont revenus !"
+
+msgid "people.rabah.say.beaten"
+msgstr "Ils sont rentrés épuisés... ça n’a pas été facile."
+
+msgid "people.salah.name"
+msgstr "Ammi Salah"
+
+msgid "people.salah.role"
+msgstr "Le charpentier"
+
+msgid "people.salah.say.hello1"
+msgstr "Donne-moi une planche et un clou, je te bâtis un palais."
+
+msgid "people.salah.say.hello2"
+msgstr "Mon marteau a ton âge !"
+
+msgid "people.salah.say.night"
+msgstr "On finira le travail demain matin."
+
+msgid "people.salah.say.building"
+msgstr "Tiens bien de ton côté, ne bouge pas !"
+
+msgid "people.salah.say.built"
+msgstr "Fini ! Regarde comme c’est beau."
+
+msgid "people.salah.say.idle"
+msgstr "Les bâtisseurs sont assis... il n’y a pas de travail ?"
+
+msgid "battle.watch"
+msgstr "Voir la bataille"
+
+msgid "battle.won"
+msgstr "Le terrain est à nous."
+
+msgid "battle.lost"
+msgstr "Cette fois, ils ont tenu le terrain."
+
+msgid "battle.fallen"
+msgstr "{count} ne sont pas revenus."
+
+msgid "battle.wounded"
+msgstr "{count} blessés sont en route vers Zohra."
+
+msgid "battle.unhurt"
+msgstr "Tout le monde rentre."
+
+msgid "battle.home"
+msgstr "Retour"
+
+msgid "battle.report"
+msgstr "Le rapport complet"
+
 msgid "camp.talk.worker.one"
 msgstr "Tiens bon, on a presque fini."
 
@@ -2070,6 +2217,18 @@ msgstr "Cette mule a son caractère."
 
 msgid "camp.talk.carry.three"
 msgstr "Celui-là, je le pose où ?"
+
+msgid "camp.talk.water.one"
+msgstr "La source est froide et claire aujourd’hui."
+
+msgid "camp.talk.water.two"
+msgstr "Encore deux voyages et les jarres sont pleines."
+
+msgid "camp.talk.child.one"
+msgstr "Grand-mère envoie du pain chaud !"
+
+msgid "camp.talk.child.two"
+msgstr "Je sais compter toutes les chèvres de la colline."
 
 msgid "camp.talk.hint.full"
 msgstr "Les réserves sont pleines : {resource}."
@@ -2547,6 +2706,9 @@ msgstr "Musique"
 
 msgid "settings.effects"
 msgstr "Effets"
+
+msgid "settings.voices"
+msgstr "Voix"
 
 msgid "settings.on"
 msgstr "Activé"

@@ -6,6 +6,8 @@ extends PageFrame
 
 signal home_requested
 signal map_requested
+## "Watch the battle" on a report that has a fight to show (BattleModel).
+signal watch_requested(id: String)
 
 const RESULT_COLOURS := {
 	"victory": Color("4f6c24"),
@@ -75,6 +77,18 @@ func _render() -> void:
 		_render_list()
 	else:
 		_render_detail(ReportsModel.detail(found))
+		if BattleModel.can_show(found):
+			_add_watch(String(found["id"]))
+
+## The button to the fight itself, right under the banner.
+func _add_watch(id: String) -> void:
+	var button := UiKit.primary_button(Loc.t("battle.watch"))
+	button.name = "Watch"
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_filter = Control.MOUSE_FILTER_PASS
+	button.pressed.connect(func() -> void: watch_requested.emit(id))
+	body.add_child(button)
+	body.move_child(button, 1)
 
 func _find(id: String) -> Dictionary:
 	if id == "":

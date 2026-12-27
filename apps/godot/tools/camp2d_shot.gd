@@ -53,6 +53,8 @@ func _initialize() -> void:
 	for id: String in preset[3]:
 		amounts[id] = float(caps[id]) * float(preset[3][id])
 	var summary := CampSummary.build(levels, preset[1], preset[2], amounts)
+	# The camp's own people, and the hour: the `seconds` argument moves the clock (CampDay: a day is 1440 s).
+	summary["people"] = not modern
 	base.build()
 	base.apply_fit(Vector2(size), 0.0, 0.0)
 	var shift := int(args[9]) * 1000 if args.size() > 9 else 0

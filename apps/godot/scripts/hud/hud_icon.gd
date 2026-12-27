@@ -8,7 +8,8 @@ const NAMES: Array[String] = ["food", "materiel", "funds", "support", "heroes", 
 	"troop_infantry", "music", "effects", "language", "help",
 	"link", "trophy", "victory", "defeat", "gone", "npc_patrol", "npc_convoy", "npc_outpost", "npc_fortified_line",
 	"chat", "hourglass", "offline", "search", "hero_mountain_guide", "hero_dock_foreman", "hero_iron_quartermaster", "hero_hill_commander", "hero_trail_scout",
-	"hero_field_medic", "hero_porter_chief", "hero_column_commander"]
+	"hero_field_medic", "hero_porter_chief", "hero_column_commander",
+	"person_yamina", "person_kaddour", "person_zohra", "person_rabah", "person_salah"]
 
 ## The modern era's painted icons (art/icons_modern/*.webp, cut by tools/icons/cut_modern_icons.py), by the camp icon they replace.
 ## `bag`, `water` and `fuel` have no camp icon: they are only asked for in the modern era (the Bag page, the modern resources).

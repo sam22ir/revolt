@@ -2014,6 +2014,153 @@ msgstr "شاحنة المؤن"
 msgid "background.vietnam.troop.truck.desc"
 msgstr "تحمل الغنائم في الزحف. لا تقاتل وتتلقى الضربات مع الرتل."
 
+msgid "people.todo"
+msgstr "هذا ما علينا فعله:"
+
+msgid "people.onIt"
+msgstr "نحن لها"
+
+msgid "people.yamina.name"
+msgstr "خالتي يمينة"
+
+msgid "people.yamina.role"
+msgstr "الطبّاخة"
+
+msgid "people.yamina.say.hello1"
+msgstr "أرواح تاكل، الكسرة مازالت سخونة."
+
+msgid "people.yamina.say.hello2"
+msgstr "اللي ما ياكلش، ما يمشيش في الجبل."
+
+msgid "people.yamina.say.night"
+msgstr "اقعد شوية حدا النار، البرد قاصح الليلة."
+
+msgid "people.yamina.say.low"
+msgstr "السميد راهو يكمل يا وليدي، لازم نشوفو حل."
+
+msgid "people.yamina.say.full"
+msgstr "المخزن راه معمّر، الحمد لله."
+
+msgid "people.yamina.say.feast"
+msgstr "رجعو! حطّو القصعة، اليوم نفرحو بيهم!"
+
+msgid "people.kaddour.name"
+msgstr "عمّي قدّور"
+
+msgid "people.kaddour.role"
+msgstr "الدليل العجوز"
+
+msgid "people.kaddour.say.hello1"
+msgstr "هاد الجبل نعرفو حجرة بحجرة."
+
+msgid "people.kaddour.say.hello2"
+msgstr "اللي يمشي بالعقل يوصل بكري."
+
+msgid "people.kaddour.say.night"
+msgstr "شوف النجوم... هادو هوما الخريطة تاعنا."
+
+msgid "people.kaddour.say.story"
+msgstr "أرواح يا وليدي، عندي ليك خبر."
+
+msgid "people.kaddour.say.ready"
+msgstr "درتو اللي عليكم. أرواح نكمّلو الحكاية."
+
+msgid "people.kaddour.say.lost"
+msgstr "الله يرحمهم. ما ننساوهمش."
+
+msgid "people.zohra.name"
+msgstr "الزهرة"
+
+msgid "people.zohra.role"
+msgstr "الممرّضة"
+
+msgid "people.zohra.say.hello1"
+msgstr "اغسل يديك قبل ما تقرب للمجروحين."
+
+msgid "people.zohra.say.hello2"
+msgstr "الحمد لله، اليوم ما كاين حتى مجروح."
+
+msgid "people.zohra.say.night"
+msgstr "ارقد شوية، غدوة النهار طويل."
+
+msgid "people.zohra.say.hurt"
+msgstr "راني مع المجروحين، خلّيهم يرتاحو."
+
+msgid "people.zohra.say.bring"
+msgstr "جيبوهم لهنا، بالعقل عليهم!"
+
+msgid "people.rabah.name"
+msgstr "رابح"
+
+msgid "people.rabah.role"
+msgstr "الرسول"
+
+msgid "people.rabah.say.hello1"
+msgstr "جيت نجري من الدوار، خليني نتنفّس!"
+
+msgid "people.rabah.say.hello2"
+msgstr "عندي برية ليك... لا، ماشي ليك، سمحلي."
+
+msgid "people.rabah.say.night"
+msgstr "في الليل نمشي خير، حتى واحد ما يشوفني."
+
+msgid "people.rabah.say.leaving"
+msgstr "راهم خارجين! ربي معاهم!"
+
+msgid "people.rabah.say.back"
+msgstr "راهم رجعو! راهم رجعو!"
+
+msgid "people.rabah.say.beaten"
+msgstr "رجعو عيّانين... ما سهلتش عليهم."
+
+msgid "people.salah.name"
+msgstr "عمّي صالح"
+
+msgid "people.salah.role"
+msgstr "النجّار"
+
+msgid "people.salah.say.hello1"
+msgstr "اعطيني لوحة ومسمار، ونبنيلك قصر."
+
+msgid "people.salah.say.hello2"
+msgstr "المطرقة تاعي قد عمرك!"
+
+msgid "people.salah.say.night"
+msgstr "غدوة الصباح نكمّلو الخدمة."
+
+msgid "people.salah.say.building"
+msgstr "شدّ مليح من لهيه، ما تتحركش!"
+
+msgid "people.salah.say.built"
+msgstr "كملنا! شوف كيفاش جات زينة."
+
+msgid "people.salah.say.idle"
+msgstr "البنّايين قاعدين... ما كانش خدمة؟"
+
+msgid "battle.watch"
+msgstr "شاهد المعركة"
+
+msgid "battle.won"
+msgstr "الأرض لنا."
+
+msgid "battle.lost"
+msgstr "صمدوا في أرضهم هذه المرة."
+
+msgid "battle.fallen"
+msgstr "لم يعد منّا: {count}."
+
+msgid "battle.wounded"
+msgstr "الجرحى في طريقهم إلى الزهرة: {count}."
+
+msgid "battle.unhurt"
+msgstr "الجميع عائدون."
+
+msgid "battle.home"
+msgstr "رجوع"
+
+msgid "battle.report"
+msgstr "التقرير الكامل"
+
 msgid "camp.talk.worker.one"
 msgstr "ثبّتها جيدًا، أوشكنا على الانتهاء."
 
@@ -2070,6 +2217,18 @@ msgstr "لهذا البغل رأيه الخاص."
 
 msgid "camp.talk.carry.three"
 msgstr "أين أضع هذا؟"
+
+msgid "camp.talk.water.one"
+msgstr "ماء العين بارد وصافٍ اليوم."
+
+msgid "camp.talk.water.two"
+msgstr "رحلتان أخريان وتمتلئ الجرار."
+
+msgid "camp.talk.child.one"
+msgstr "جدّتي أرسلت خبزًا ساخنًا!"
+
+msgid "camp.talk.child.two"
+msgstr "أستطيع أن أعدّ كل ماعز على التلّة."
 
 msgid "camp.talk.hint.full"
 msgstr "المخازن ممتلئة: {resource}."
@@ -2547,6 +2706,9 @@ msgstr "الموسيقى"
 
 msgid "settings.effects"
 msgstr "المؤثرات"
+
+msgid "settings.voices"
+msgstr "الأصوات"
 
 msgid "settings.on"
 msgstr "تشغيل"

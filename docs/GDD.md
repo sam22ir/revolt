@@ -132,6 +132,7 @@ collect resources → spend on buildings / troops / research
 
 - A march is sent to a target, travels, resolves a battle on arrival, then returns.
 - Battles are resolved by a **deterministic** simulation in the shared rules package (seeded random), so the server and client agree and replays are possible.
+- A report can be watched as a short fight (about ten seconds, `scripts/battle`): the same numbers, no weapon, wound or face shown, and what it cost in plain words.
 - Every battle produces a battle report: forces, losses, hero performance, loot.
 
 ### 4.7 Alliances
@@ -145,6 +146,7 @@ collect resources → spend on buildings / troops / research
 
 - **Story missions:** a chapter-based campaign per background, told with short illustrated scenes (text first; voice narration deferred).
 - **Daily/weekly missions:** routine goals for rewards.
+- **How it is told (27 Dec 2026):** a chapter begins when Ammi Kaddour walks out to the player with news, and ends when he calls them back. The Story page keeps every chapter for reading.
 - Every story chapter is reviewed against the sensitivity rules (§6).
 - **Planned: the camp moves.** Real camps moved often to stay hidden; a story chapter moves the player's camp to a new site (new ground rendered in Blender, a short scene of the column leaving). Needs its own chapter text and historian review. See `docs/camp-life-plan.md`.
 
@@ -152,7 +154,12 @@ collect resources → spend on buildings / troops / research
 
 - The camp shows the player's game state with zero extra taps: workers at an upgrading building, fighters drilling while troops train, wounded resting, piles at full producers, columns leaving and coming back, cold chimneys when food runs low.
 - The camp grows: tents with the HQ level, more people round the fire with support.
-- Later, tapping a figure gives one short everyday line. All cosmetic, worked out from `(state, now)`. Plan: `docs/camp-life-plan.md`.
+- **The camp's own people (27 Dec 2026):** five invented people live in it, each with a name, a trade and a voice in Darija: Khalti Yamina the cook, Ammi Kaddour
+  the old guide, Zohra the nurse, Rabah the messenger and Ammi Salah the carpenter. They come as the camp is built, follow the time of day, and speak up about what
+  happens: a building started or done, a column leaving, the wounded, food running low. A column that comes home is cheered; when some did not come back, the camp
+  stands in silence. The village (women carrying water, children) comes by day; children have no part in anything military.
+- **The day:** a camp day lasts 24 minutes, the same for everyone, mostly in the sun; evening, then a night with lanterns, windows and the fire.
+- Tapping any other figure gives one short everyday line. All cosmetic, worked out from `(state, now)`. Plan: `docs/camp-life-plan.md`.
 
 ### 4.9 Events and leaderboards
 
@@ -220,7 +227,7 @@ These are hard rules for all content:
 - **Sources (decided 2 Dec 2026):** the camp, then soldiers, then the world map move to live 3D in Godot (fixed orthographic camera, 30 degrees down, 45 round). Models are Blender-scripted (tools/blender); materials are hand-painted swatches made with gpt-image-2 and packed into one shared atlas (tools/iso); one toon and ink shader. Check the image model's commercial-use terms and Google Play's AI-content disclosure before release. Plan: docs/camp-3d-plan.md.
 - **Budget:** under $500 in year one. Use generated art, free asset packs (Kenney.nl) and code-drawn placeholders. Hire artists only if the budget grows; the first hires would be a building/unit artist, then a hero portrait artist.
 - Each background gets its own camp painting and palette, with its own traced tap areas and 3D building blocks.
-- **Audio:** free/CC music and SFX packs. The opening movie's bed is synthesised in-repo and its narration (en, ar) is ElevenLabs text to speech, an old deep storyteller voice (§4.12, `audio/vo/README.md`); the game has no other sound yet. Story-mission narration stays deferred until there is budget.
+- **Audio:** free/CC music and SFX packs. The opening movie's bed is synthesised in-repo and its narration (en, ar) is ElevenLabs text to speech, an old deep storyteller voice (§4.12, `audio/vo/README.md`). Music (a gasba-like flute and a bendir) and interface sounds are composed in code; the camp's sounds and its people's Darija lines are ElevenLabs (`apps/godot/audio/README.md`). Story-mission narration stays deferred until there is budget.
 
 ---
 

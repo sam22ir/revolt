@@ -93,6 +93,7 @@ func _init() -> void:
 ## of "" with ok false means nothing was sent). `overflow_building` names the building to upgrade when some resources will not fit
 ## ("" hides the warning).
 func open(title_text: String, subtitle_text: String, items: Array, collect: Callable, overflow_building := "") -> void:
+	GameSound.play("reward")
 	_items = items
 	_collect = collect
 	state = "open"
@@ -260,6 +261,7 @@ func _fly_and_close() -> void:
 			t.tween_property(flyer, "global_position", flyer.global_position + Vector2(0, -HudTheme.px(80)), FLY).set_delay(delay).set_ease(Tween.EASE_OUT)
 			t.parallel().tween_property(flyer, "modulate:a", 0.0, FLY).set_delay(delay)
 		t.tween_callback(func() -> void:
+			GameSound.play("coins", -4.0)
 			if on_arrive.is_valid():
 				on_arrive.call(item)
 			flyer.queue_free())

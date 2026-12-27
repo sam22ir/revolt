@@ -1,0 +1,25 @@
+{
+	"about": "Someone of the camp welcoming a column home, or standing a minute in silence.",
+	"wears": {
+		"coat": "linen",
+		"trousers": "earth",
+		"scarf": "sand",
+		"head": "cheche",
+		"hem": "short"
+	},
+	"clips": {
+		"cheer": {
+			"motion": "Cheer",
+			"frames": 12,
+			"fps": 11,
+			"ways": [
+				1,
+				5,
+				7
+			]
+		}
+	},
+	"shadow": 17,
+	"talk": "rest",
+	"lazy": true
+}

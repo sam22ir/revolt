@@ -649,6 +649,80 @@ export const en = {
       },
     },
   },
+  /** The five who live in the camp (scripts/people in the Godot client). In Arabic they speak Darija, as in the recordings. */
+  people: {
+    todo: "Here is what we must do:",
+    onIt: "Leave it to us",
+    yamina: {
+      name: "Khalti Yamina",
+      role: "The cook",
+      say: {
+        hello1: "Come and eat, the bread is still warm.",
+        hello2: "Who does not eat does not climb the mountain.",
+        night: "Sit by the fire a while, the cold is hard tonight.",
+        low: "The flour is running out, my child. We must find a way.",
+        full: "The store is full, thank God.",
+        feast: "They are back! Bring the big dish, tonight we celebrate them!",
+      },
+    },
+    kaddour: {
+      name: "Ammi Kaddour",
+      role: "The old guide",
+      say: {
+        hello1: "I know this mountain stone by stone.",
+        hello2: "Who walks with care arrives early.",
+        night: "Look at the stars. They are our map.",
+        story: "Come, my child, I have news for you.",
+        ready: "You did your part. Come, let us go on with the story.",
+        lost: "May God have mercy on them. We will not forget them.",
+      },
+    },
+    zohra: {
+      name: "Zohra",
+      role: "The nurse",
+      say: {
+        hello1: "Wash your hands before you go near the wounded.",
+        hello2: "Thank God, no one is hurt today.",
+        night: "Sleep a little, tomorrow is a long day.",
+        hurt: "I am with the wounded, let them rest.",
+        bring: "Bring them here, gently!",
+      },
+    },
+    rabah: {
+      name: "Rabah",
+      role: "The messenger",
+      say: {
+        hello1: "I ran all the way from the village, let me breathe!",
+        hello2: "I have a letter for you... no, not for you, sorry.",
+        night: "I walk better at night, no one sees me.",
+        leaving: "They are leaving! God be with them!",
+        back: "They are back! They are back!",
+        beaten: "They came back exhausted... it was not easy for them.",
+      },
+    },
+    salah: {
+      name: "Ammi Salah",
+      role: "The carpenter",
+      say: {
+        hello1: "Give me a plank and a nail and I will build you a palace.",
+        hello2: "My hammer is as old as you are!",
+        night: "We will finish the work in the morning.",
+        building: "Hold it tight on your side, do not move!",
+        built: "Done! See how fine it turned out.",
+        idle: "The builders are sitting idle... is there no work?",
+      },
+    },
+  },
+  battle: {
+    watch: "Watch the battle",
+    won: "The ground is ours.",
+    lost: "They held the ground this time.",
+    fallen: "{{count}} did not come back.",
+    wounded: "{{count}} are wounded and on their way to Zohra.",
+    unhurt: "Everyone is coming home.",
+    home: "Back",
+    report: "The full report",
+  },
   camp: {
     talk: {
       worker: { one: "Hold it steady, nearly done.", two: "One more beam and it stands.", three: "Mind your fingers!" },
@@ -658,6 +732,8 @@ export const en = {
       watch: { one: "All clear on this side.", two: "Nothing moves out there." },
       fields: { one: "The crop is coming up well.", two: "A little rain would help." },
       carry: { one: "Heavy load today.", two: "This mule has opinions.", three: "Where does this one go?" },
+      water: { one: "The spring is cold and clear today.", two: "Two more trips and the jars are full." },
+      child: { one: "Grandmother sent warm bread!", two: "I can count every goat on the hill." },
       hint: {
         full: "The stores are full: {{resource}}.",
         low: "Supplies are running low.",
@@ -848,6 +924,7 @@ export const en = {
     sound: "Sound",
     music: "Music",
     effects: "Effects",
+    voices: "Voices",
     on: "On",
     off: "Off",
     about: "About",

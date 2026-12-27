@@ -1,0 +1,43 @@
+{
+	"about": "One of ours in the battle picture, seen from the side. No weapon is drawn (GDD section 6).",
+	"wears": {
+		"coat": "olive",
+		"trousers": "khaki",
+		"scarf": "sand",
+		"head": "cheche",
+		"hem": "short",
+		"carries": "pack"
+	},
+	"clips": {
+		"walk": {
+			"motion": "Running_A",
+			"ease": {
+				"legs": 0.25,
+				"shins": 0.35
+			},
+			"frames": 8,
+			"ways": [
+				0,
+				4
+			]
+		},
+		"push": {
+			"motion": "Block_Attack",
+			"frames": 8,
+			"fps": 11,
+			"ways": [
+				0
+			]
+		},
+		"fall": {
+			"motion": "Lie_Down",
+			"frames": 8,
+			"fps": 10,
+			"ways": [
+				0
+			]
+		}
+	},
+	"shadow": 17,
+	"lazy": true
+}

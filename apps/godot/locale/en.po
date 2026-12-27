@@ -2014,6 +2014,153 @@ msgstr "Supply truck"
 msgid "background.vietnam.troop.truck.desc"
 msgstr "Carries loot on marches. It does not fight and takes hits with the column."
 
+msgid "people.todo"
+msgstr "Here is what we must do:"
+
+msgid "people.onIt"
+msgstr "Leave it to us"
+
+msgid "people.yamina.name"
+msgstr "Khalti Yamina"
+
+msgid "people.yamina.role"
+msgstr "The cook"
+
+msgid "people.yamina.say.hello1"
+msgstr "Come and eat, the bread is still warm."
+
+msgid "people.yamina.say.hello2"
+msgstr "Who does not eat does not climb the mountain."
+
+msgid "people.yamina.say.night"
+msgstr "Sit by the fire a while, the cold is hard tonight."
+
+msgid "people.yamina.say.low"
+msgstr "The flour is running out, my child. We must find a way."
+
+msgid "people.yamina.say.full"
+msgstr "The store is full, thank God."
+
+msgid "people.yamina.say.feast"
+msgstr "They are back! Bring the big dish, tonight we celebrate them!"
+
+msgid "people.kaddour.name"
+msgstr "Ammi Kaddour"
+
+msgid "people.kaddour.role"
+msgstr "The old guide"
+
+msgid "people.kaddour.say.hello1"
+msgstr "I know this mountain stone by stone."
+
+msgid "people.kaddour.say.hello2"
+msgstr "Who walks with care arrives early."
+
+msgid "people.kaddour.say.night"
+msgstr "Look at the stars. They are our map."
+
+msgid "people.kaddour.say.story"
+msgstr "Come, my child, I have news for you."
+
+msgid "people.kaddour.say.ready"
+msgstr "You did your part. Come, let us go on with the story."
+
+msgid "people.kaddour.say.lost"
+msgstr "May God have mercy on them. We will not forget them."
+
+msgid "people.zohra.name"
+msgstr "Zohra"
+
+msgid "people.zohra.role"
+msgstr "The nurse"
+
+msgid "people.zohra.say.hello1"
+msgstr "Wash your hands before you go near the wounded."
+
+msgid "people.zohra.say.hello2"
+msgstr "Thank God, no one is hurt today."
+
+msgid "people.zohra.say.night"
+msgstr "Sleep a little, tomorrow is a long day."
+
+msgid "people.zohra.say.hurt"
+msgstr "I am with the wounded, let them rest."
+
+msgid "people.zohra.say.bring"
+msgstr "Bring them here, gently!"
+
+msgid "people.rabah.name"
+msgstr "Rabah"
+
+msgid "people.rabah.role"
+msgstr "The messenger"
+
+msgid "people.rabah.say.hello1"
+msgstr "I ran all the way from the village, let me breathe!"
+
+msgid "people.rabah.say.hello2"
+msgstr "I have a letter for you... no, not for you, sorry."
+
+msgid "people.rabah.say.night"
+msgstr "I walk better at night, no one sees me."
+
+msgid "people.rabah.say.leaving"
+msgstr "They are leaving! God be with them!"
+
+msgid "people.rabah.say.back"
+msgstr "They are back! They are back!"
+
+msgid "people.rabah.say.beaten"
+msgstr "They came back exhausted... it was not easy for them."
+
+msgid "people.salah.name"
+msgstr "Ammi Salah"
+
+msgid "people.salah.role"
+msgstr "The carpenter"
+
+msgid "people.salah.say.hello1"
+msgstr "Give me a plank and a nail and I will build you a palace."
+
+msgid "people.salah.say.hello2"
+msgstr "My hammer is as old as you are!"
+
+msgid "people.salah.say.night"
+msgstr "We will finish the work in the morning."
+
+msgid "people.salah.say.building"
+msgstr "Hold it tight on your side, do not move!"
+
+msgid "people.salah.say.built"
+msgstr "Done! See how fine it turned out."
+
+msgid "people.salah.say.idle"
+msgstr "The builders are sitting idle... is there no work?"
+
+msgid "battle.watch"
+msgstr "Watch the battle"
+
+msgid "battle.won"
+msgstr "The ground is ours."
+
+msgid "battle.lost"
+msgstr "They held the ground this time."
+
+msgid "battle.fallen"
+msgstr "{count} did not come back."
+
+msgid "battle.wounded"
+msgstr "{count} are wounded and on their way to Zohra."
+
+msgid "battle.unhurt"
+msgstr "Everyone is coming home."
+
+msgid "battle.home"
+msgstr "Back"
+
+msgid "battle.report"
+msgstr "The full report"
+
 msgid "camp.talk.worker.one"
 msgstr "Hold it steady, nearly done."
 
@@ -2070,6 +2217,18 @@ msgstr "This mule has opinions."
 
 msgid "camp.talk.carry.three"
 msgstr "Where does this one go?"
+
+msgid "camp.talk.water.one"
+msgstr "The spring is cold and clear today."
+
+msgid "camp.talk.water.two"
+msgstr "Two more trips and the jars are full."
+
+msgid "camp.talk.child.one"
+msgstr "Grandmother sent warm bread!"
+
+msgid "camp.talk.child.two"
+msgstr "I can count every goat on the hill."
 
 msgid "camp.talk.hint.full"
 msgstr "The stores are full: {resource}."
@@ -2547,6 +2706,9 @@ msgstr "Music"
 
 msgid "settings.effects"
 msgstr "Effects"
+
+msgid "settings.voices"
+msgstr "Voices"
 
 msgid "settings.on"
 msgstr "On"

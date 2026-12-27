@@ -2100,6 +2100,136 @@ def hero_column_commander():
     hero_save(ic)
 
 
+# ------------------------------------------------------------------ the camp's people
+# The five who live in the camp (scripts/people/camp_people.gd), drawn like the heroes: known by their clothes, hair and tools.
+
+RED = ["#ee8a62", "#c44a2c", "#8c2c1a", "#56160d"]
+SLATE = ["#aebfc4", "#728a92", "#4a5f67", "#2a3a41"]
+NIGHT = ["#1f2b45", "#3d4a66", "#8a6a5c"]
+
+
+def person_yamina():
+    """The cook: red dress, white scarf with an ochre band, the pot over the fire."""
+    ic = Icon("person_yamina")
+    sky(ic, ["#f7cf86", "#dc8c4c", "#6b3a24"])
+    ridge(ic, [(0, 116), (54, 78), (110, 124), (176, 70), (256, 128)], ["#a06a4a", "#5e3422"])
+    ic.layer(BUST)
+    c = bust(ic, RED, "#56160d", "#ffc9a4")
+    ic.shape("M84 206H172L184 262H72z", ic.lin(WHITE, 80, 200, 180, 260), LINE, 2.2, False)
+    for x in (100, 128, 156):
+        ic.line(f"M{x} 212V258", "#b8a47c", 1.8, .6, "", c)
+    neck_scarf(ic, WHITE)
+    hood(ic, WHITE, "#8f7855")
+    ic.shape("M50 66C64 14 92 -2 128 -2C164 -2 192 14 206 66C196 58 190 46 182 38C150 14 106 14 74 38C66 46 60 58 50 66z", ic.lin(OCHRE, 50, 0, 206, 66), LINE, 2.4, False)
+    for a in range(5):
+        ic.fill(circ(76 + a * 26, 22 - (1 - abs(a - 2) / 2) * 12, 4), "#8c2c1a")
+    ic.layer()
+    for x, h in ((178, 28), (200, 40), (222, 30)):
+        ic.shape(f"M{x - 13} 256C{x - 18} {244 - h * .3:.0f} {x - 4} {250 - h * .6:.0f} {x} {250 - h}C{x + 6} {250 - h * .5:.0f} {x + 18} {246 - h * .3:.0f} {x + 13} 256z", ic.lin(["#fff0a0", "#f8b03c", "#d9562a"], x, 250 - h, x, 256), LINE, 2)
+    ic.shape("M158 186H242C246 220 228 236 200 236C172 236 154 220 158 186z", ic.lin(IRON, 158, 186, 242, 236), LINE, 2.6)
+    ic.shape(ell(200, 186, 43, 10), ic.lin(IRON, 157, 176, 243, 196), LINE, 2.4)
+    ic.fill(ell(200, 186, 35, 6.5), "#c9713a")
+    ic.line("M170 200Q172 220 186 228", "#ffffff", 3, .4)
+    for x in (184, 202, 220):
+        ic.line(f"M{x} 170C{x - 10} 158 {x + 10} 148 {x} 134", "#fff6dc", 5, .55)
+    hero_save(ic)
+
+
+def person_kaddour():
+    """The old guide: white burnous, white beard, his staff, the stars he walks by."""
+    ic = Icon("person_kaddour")
+    sky(ic, NIGHT)
+    for x, y, r in ((30, 30, 2.6), (84, 18, 1.8), (118, 40, 1.6), (214, 26, 3), (236, 70, 1.8), (182, 14, 1.8), (16, 82, 1.8)):
+        ic.fill(circ(x, y, r * 2.6), "#fff3c4", .18)
+        ic.fill(circ(x, y, r), "#fff8dc")
+    ridge(ic, [(0, 140), (46, 92), (92, 136), (150, 84), (204, 130), (256, 96)], ["#4d4a5c", "#2c2a38"])
+    ic.layer()
+    ic.line("M226 256L206 40", "#4a2812", 13, 1, "", None, True)
+    ic.line("M226 256L206 40", "#a5713f", 9)
+    ic.line("M223 250L204 44", "#e6bd86", 2.4, .8)
+    ic.layer(BUST)
+    bust(ic, WHITE, "#a08a64", "#ffffff")
+    ic.shape("M84 116C80 160 100 200 128 206C156 200 176 160 172 116C160 134 146 138 128 134C110 138 96 134 84 116z", ic.lin(["#ffffff", "#ece6da", "#c9c0ae", "#9a907c"], 90, 110, 170, 200), LINE, 2.4)
+    for x in (100, 114, 128, 142, 156):
+        ic.line(f"M{x} 142Q{(x + 128) / 2:.0f} 170 {(x + 256) / 3:.0f} 194", "#9a907c", 1.8, .7)
+    hood(ic, WHITE, "#8f7855")
+    ic.shape("M112 208L128 198L144 208L128 224z", ic.lin(BRASS, 112, 200, 144, 224), LINE, 2, False)
+    hero_save(ic)
+
+
+def person_zohra():
+    """The nurse: white scarf, slate coat, bandages and a flask."""
+    ic = Icon("person_zohra")
+    sky(ic, ["#dfe8e2", "#b9c8bb", "#75866f"])
+    ic.shape("M0 104L128 18L256 104V256H0z", ic.lin(["#f6ecd0", "#d9c596", "#a98f5c"], 40, 20, 220, 256), LINE, 2, False)
+    for x in (32, 78, 178, 224):
+        ic.line(f"M128 20L{x} 250", "#8f7855", 2.2, .45)
+    ic.layer(BUST)
+    bust(ic, SLATE, "#2a3a41", "#dbe7ea")
+    jacket_front(ic, SLATE, "#2a3a41", "#dbe7ea")
+    neck_scarf(ic, WHITE)
+    hood(ic, WHITE, "#9fb0ae")
+    ic.layer()
+    ic.shape(rect(20, 186, 52, 46, 9), ic.lin(WHITE, 20, 0, 72, 0), LINE, 2.4)
+    ic.shape(ell(46, 186, 26, 10), ic.lin(WHITE, 0, 176, 0, 196), LINE, 2, False)
+    ic.line("M34 186a13 5 0 1 1 13 5a7 3 0 1 1 0 -6", "#8f7855", 2.2)
+    ic.line("M22 204h48M22 216h48", "#b8a47c", 1.8, .8)
+    ic.shape("M196 178h20v16c14 6 16 16 16 26v28h-52v-28c0 -10 2 -20 16 -26z", ic.lin(["#b9dcc4", "#6fa285", "#3f6b52", "#23432f"], 180, 180, 232, 250), LINE, 2.4)
+    ic.shape(rect(193, 166, 26, 14, 4), ic.lin(WOOD, 193, 166, 219, 180), LINE, 2, False)
+    ic.shape(rect(186, 214, 40, 22, 2), ic.lin(PAPER, 186, 214, 226, 236), LINE, 1.8, False)
+    ic.line("M192 222h28M192 229h20", "#7c4822", 2, .7)
+    ic.line("M187 206v36", "#ffffff", 3, .5)
+    hero_save(ic)
+
+
+def person_rabah():
+    """The messenger: a rust cap, a blue jacket, a letter in his hand and the road behind."""
+    ic = Icon("person_rabah")
+    sky(ic, ["#bfe0ee", "#e7e6c6", "#c4b078"])
+    ridge(ic, [(0, 130), (60, 84), (120, 128), (190, 76), (256, 124)], ["#a7a06c", "#6e6a3e"])
+    ic.fill("M150 256C190 214 120 196 158 168C176 152 150 142 166 128L174 128C166 142 200 152 184 172C160 200 246 210 236 256z", "#e6cf9a")
+    ic.layer(BUST)
+    bust(ic, DENIM, "#1f3344", "#cfe0ea")
+    jacket_front(ic, DENIM, "#1f3344", "#cfe0ea")
+    neck_scarf(ic, OCHRE)
+    flat_cap(ic, TERRA, "#642713")
+    ic.line("M58 172L200 262", "#2b1508", 15)
+    ic.line("M58 172L200 262", "#8a5730", 10)
+    ic.line("M56 169L198 258", "#dca66c", 2, .9)
+    ic.layer()
+    tf = "rotate(-12 54 200)"
+    ic.shape(rect(12, 170, 88, 60, 3), ic.lin(PAPER, 12, 170, 100, 230), LINE, 2.4, True, tf)
+    ic.line("M14 172L56 206L98 172M14 228L44 198M98 228L68 198", "#a07c48", 2.4, .9, tf)
+    ic.shape(circ(56, 206, 10), ic.rad(WAX, 53, 203, 13), LINE, 2, False, tf)
+    hero_save(ic)
+
+
+def person_salah():
+    """The carpenter: a red cheche, a grey moustache, his hammer on his shoulder and planks behind."""
+    ic = Icon("person_salah")
+    sky(ic, ["#f0dcae", "#caa06a", "#7c5630"])
+    for k in range(5):
+        x = 4 + k * 52
+        ic.shape(rect(x, 14 + (k % 2) * 18, 44, 250), ic.lin(WOOD, x, 0, x + 44, 250), LINE, 2.2, False)
+        ic.grain(x + 4, 40, x + 40, 250, 10, "#4a2812", .4, None, "", 3, False)
+        ic.line(f"M{x + 4} {20 + (k % 2) * 18}V250", "#ffe2b4", 2, .5)
+    ic.layer()
+    ic.line("M214 250L226 92", "#4a2812", 14, 1, "", None, True)
+    ic.line("M214 250L226 92", "#a5713f", 10)
+    ic.line("M211 246L223 96", "#e6bd86", 2.4, .8)
+    ic.shape("M192 66H246L250 74V98L246 104H192L180 96V74z", ic.lin(STEEL, 180, 66, 250, 104), LINE, 2.6)
+    ic.line("M190 72H244", "#ffffff", 3, .7)
+    ic.layer(BUST)
+    c = bust(ic, OCHRE, "#5e3c13", "#fff0c8")
+    ic.shape("M78 204H178L188 262H68z", ic.lin(DARKWOOD, 78, 200, 180, 262), LINE, 2.4, False)
+    ic.line("M84 210H172", "#ecb987", 2, .6)
+    ic.shape("M108 226H148V262H108z", ic.lin(WOOD, 108, 226, 148, 262), LINE, 2, False)
+    neck_scarf(ic, RED)
+    wrap(ic, RED, "#56160d")
+    ic.shape("M90 122C104 112 118 114 128 120C138 114 152 112 166 122C160 136 142 138 128 130C114 138 96 136 90 122z", ic.lin(GREY, 90, 112, 166, 138), LINE, 2.2, False)
+    hero_save(ic)
+
+
 def search_icon():
     """A brass magnifying glass over a scrap of map: the Find sheet's button."""
     ic = Icon("search")
@@ -2125,6 +2255,7 @@ def search_icon():
 if __name__ == "__main__":
     for draw in (food, materiel, funds, support, heroes, alliance, map_icon, base, reports, settings, upgrade, info, train, hammer, builders, power, marches, wounded, avatar, back, chevron, clock, lock, storage, troop_infantry, troop_scouts, troop_heavy, troop_porters, music, effects, language, help_icon, link, search_icon,
                  victory, defeat, gone, npc_patrol, npc_convoy, npc_outpost, npc_fortified_line, chat, hourglass, offline,
-               hero_mountain_guide, hero_dock_foreman, hero_iron_quartermaster, hero_hill_commander, hero_trail_scout, hero_field_medic, hero_porter_chief, hero_column_commander):
+               hero_mountain_guide, hero_dock_foreman, hero_iron_quartermaster, hero_hill_commander, hero_trail_scout, hero_field_medic, hero_porter_chief, hero_column_commander,
+               person_yamina, person_kaddour, person_zohra, person_rabah, person_salah):
         draw()
     print(f"wrote {len(list(OUT.glob('*.svg')))} icons, {sum(f.stat().st_size for f in OUT.glob('*.svg')) // 1024} KB")

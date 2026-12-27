@@ -88,7 +88,7 @@ func refresh() -> void:
 	var result := String(row["result"])
 	var colour: Color = ReportsScreen.RESULT_COLOURS.get(result, HudTheme.DISABLED)
 	_icon.set_icon(ReportsScreen.RESULT_ICONS.get(result, "reports"))
-	_news.text = Loc.t("report.newReport")
+	_news.text = Loc.t("battle.watch" if BattleModel.can_show(_report) else "report.newReport")
 	var kind := String(row["target_kind"])
 	var target := ReportsScreen.target_name(kind)
 	_target.text = target if kind == "" else Loc.t("march.entry", {"name": target, "level": Fmt.amount(Fmt.lang(), row["level"])})

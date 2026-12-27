@@ -18,6 +18,8 @@ var _shades := Node2D.new()
 var _behind := Node2D.new()
 var _houses := Node2D.new()
 var _front := Node2D.new()
+## The evening, the night and the lamps, over all of it.
+var _light := CampLight.new()
 var _levels: Dictionary = {}
 var _upgrading := ""
 var _summary: Dictionary = {}
@@ -41,7 +43,7 @@ func build() -> void:
 	_shades.draw.connect(_draw_shades)
 	_behind.draw.connect(func() -> void: _draw_figures(_behind, _people[0]))
 	_front.draw.connect(func() -> void: _draw_figures(_front, _people[1]))
-	for part: Node2D in [_ground, _shades, _behind, _houses, _front]:
+	for part: Node2D in [_ground, _shades, _behind, _houses, _front, _light]:
 		add_child(part)
 	var mask := CampArt.water()
 	if mask != null:
@@ -72,6 +74,7 @@ func set_state(levels: Dictionary, upgrading: String, now_ms: int, summary: Dict
 			visual.tick(now_ms, not summary.get("food_low", false))
 	if _water != null:
 		_water.set_shader_parameter("seconds", fposmod(now_ms / 1000.0, 600.0))
+	_light.show_time(now_ms if summary.get("people", false) else -1, levels, summary)
 	_behind.queue_redraw()
 	_front.queue_redraw()
 	draw_count += 1
@@ -176,9 +179,10 @@ func _draw_figures(on: Node2D, list: Array) -> void:
 			_draw_vehicle(on, f)
 			continue
 		if FigureLibrary.has(kind):
+			var shown := Color(1, 1, 1, float(f.get("alpha", 1.0)))
 			var width := FigureLibrary.shadow_of(kind)
-			on.draw_texture_rect(_puff, Rect2(f["at"] - Vector2(width, width * 0.5) * 0.5, Vector2(width, width * 0.5)), false, CampLife.GROUND_SHADOW)
-			on.draw_texture_rect_region(FigureLibrary.texture(kind, f["clip"]), FigureLibrary.rect(kind, f["clip"], f["at"]), FigureLibrary.region(kind, f["clip"], f["dir"], f["frame"]))
+			on.draw_texture_rect(_puff, Rect2(f["at"] - Vector2(width, width * 0.5) * 0.5, Vector2(width, width * 0.5)), false, CampLife.GROUND_SHADOW * shown)
+			on.draw_texture_rect_region(FigureLibrary.texture(kind, f["clip"]), FigureLibrary.rect(kind, f["clip"], f["at"]), FigureLibrary.region(kind, f["clip"], f["dir"], f["frame"]), shown)
 			continue
 		# A still thing's picture has its shade in it.
 		var picture := CampLife.still(kind)

@@ -355,7 +355,7 @@ def grow(land, k):
         k.rock(cv.world(land.u[j], land.b[i], float(land.z[i, j]) + s * 0.2), (s * 1.5, s, s), upright=0.3, col=ck.rgb("c4a57f"), cuts=5)
     # Stones along the stream.
     ii, jj = np.where((land.water > 1) & (land.water < 9) & (land.bare < 0.5))
-    for q in rng.choice(len(ii), 150, replace=False):
+    for q in rng.choice(len(ii), 150, replace=False) if len(ii) else ():
         i, j = ii[q], jj[q]
         s = float(rng.uniform(7, 17))
         k.rock(cv.world(land.u[j], land.b[i], float(land.z[i, j]) + s * 0.25), (s * 1.4, s * 1.1, s * 0.9), upright=0.3, col=ck.rgb("a99c8a"), cuts=7)
