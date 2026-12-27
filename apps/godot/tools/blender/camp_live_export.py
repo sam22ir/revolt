@@ -31,6 +31,9 @@ import camp_terrain as land  # noqa: E402
 import guide_pieces  # noqa: E402
 import iso_export as iso  # noqa: E402
 
+ck.Kit.all_tiles = False
+houses.FARM_PAD = True
+
 ROOT = os.path.normpath(os.path.join(HERE, "..", "..", "art", "camp_live"))
 LAYOUT = os.path.normpath(os.path.join(HERE, "..", "..", "data", "camp_live_layout.json"))
 CAMP_ART = os.path.normpath(os.path.join(HERE, "..", "..", "data", "camp-art.json"))

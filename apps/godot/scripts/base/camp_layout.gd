@@ -40,11 +40,11 @@ const LABEL_DROP := 14.0
 
 ## Where the people walk, along the painted road and yards and clear of every building's outline.
 const ROUTES := {
-	# It stops at the foot of the slope: the farm terrace beyond is the infirmary's.
-	"road": [Vector2(768, 520), Vector2(700, 552), Vector2(600, 606), Vector2(500, 660), Vector2(400, 712), Vector2(305, 762), Vector2(230, 810), Vector2(190, 880), Vector2(225, 950), Vector2(290, 1005)],
-	"yard": [Vector2(395, 440), Vector2(400, 520), Vector2(300, 585), Vector2(215, 560)],
-	# Bends west of the academy, which stands in the yard's middle.
-	"cave": [Vector2(360, 436), Vector2(395, 455), Vector2(405, 505), Vector2(385, 565)],
+	# Over the timber bridge, round the bend by the hero hall and down the causeway to the farm.
+	"road": [Vector2(768, 544), Vector2(700, 577), Vector2(600, 629), Vector2(540, 655), Vector2(500, 680), Vector2(400, 726), Vector2(305, 772), Vector2(235, 813), Vector2(200, 862), Vector2(231, 914), Vector2(280, 955), Vector2(335, 986), Vector2(362, 1000)],
+	"yard": [Vector2(396, 470), Vector2(400, 520), Vector2(325, 578), Vector2(215, 545)],
+	# Out of the gallery, bending west of the academy, which stands in the yard's middle.
+	"cave": [Vector2(380, 438), Vector2(396, 462), Vector2(405, 505), Vector2(385, 565)],
 }
 
 ## The people and animals on the ground. A walker goes back and forth along its route, starting `start` world units along it, at
@@ -72,12 +72,12 @@ const DRILL_DIR := 3
 const WOUNDED := [Vector2(322, 1106), Vector2(346, 1116), Vector2(300, 1096)]
 const WOUNDED_PER_FIGURE := 10
 ## Where a full or nearly full producer piles its stock, by resource, clear of the name plates.
-const PILES := {"food": Vector2(470, 1012), "materiel": Vector2(692, 478), "funds": Vector2(618, 772)}
+const PILES := {"food": Vector2(505, 1070), "materiel": Vector2(686, 497), "funds": Vector2(700, 905)}
 ## Food below this share of its cap: the farm's chimney goes cold and the farmer leaves.
 const FOOD_LOW := 0.15
 ## The way out of the camp, from the bend below the hero hall to the top of the road; a march walks it out after it leaves
 ## and in again before it is back, at COLUMN_SPEED world units a second, its people COLUMN_GAP apart.
-const WAY_OUT := [Vector2(190, 880), Vector2(230, 810), Vector2(305, 762), Vector2(400, 712), Vector2(500, 660), Vector2(600, 606), Vector2(700, 552), Vector2(768, 520)]
+const WAY_OUT := [Vector2(200, 862), Vector2(235, 813), Vector2(305, 772), Vector2(400, 726), Vector2(500, 680), Vector2(540, 655), Vector2(600, 629), Vector2(700, 577), Vector2(768, 544)]
 const COLUMN_SPEED := 18.0
 const COLUMN_GAP := 22.0
 const COLUMN_OUT: Array[String] = ["pack", "pack", "mule"]

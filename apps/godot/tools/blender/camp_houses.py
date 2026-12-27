@@ -28,6 +28,9 @@ PLACES = {
 SCAFFOLD = {"hq": (190, 240, 150), "barracks": (185, 245, 140), "armory": (190, 195, 140), "hero_hall": (240, 355, 190), "treasury": (115, 190, 160),
             "farm": (240, 285, 165), "watchtower": (110, 110, 250), "infirmary": (160, 140, 120), "academy": (110, 90, 115)}
 
+# The live 3D export stands the farm on a pad of its own; on the painted ground its yard is part of the land.
+FARM_PAD = False
+
 
 def frame(name):
     (x, y), z, turn = PLACES[name]
@@ -433,7 +436,8 @@ def chimney(look):
 def farm(k, look):
     w, l, h, ridge = FARM[look - 1]
     slab = [(-w - 60, -110), (100, -110), (100, l + 20), (-w - 60, l + 20)]
-    k.prism(slab, -14, 3, ck.rgb("8f8377"), None, 0.8, top=ck.rgb("c39a68"))
+    if FARM_PAD:
+        k.prism(slab, -14, 3, ck.rgb("8f8377"), None, 0.8, top=ck.rgb("c39a68"))
     if look >= 3:
         k.lathe((-w - 22, l * .55, 0), [(52, 0, None), (54, 60, ck.rgb("bcae98")), (52, 128, ck.rgb("bcae98")), (64, 126, ck.SHADE), (30, 168, ck.rgb("b08a4e")), (0.1, 186, ck.rgb("b08a4e"))],
                 ck.rgb("bcae98"), sides=28, tex=0.9)

@@ -160,10 +160,9 @@ def add(name, kit, mat):
 
 
 def ground(mat):
-    import camp_terrain
-    k = ck.Kit(7)
-    camp_terrain.build(k)
-    return add("ground", k, mat)
+    """The camp's ground (camp_valley.py), as the list of its objects."""
+    import camp_valley
+    return camp_valley.build(mat)
 
 
 def sky(rect, scale):
@@ -249,10 +248,36 @@ def make_ground(args):
             if os.path.exists(tile_path(c, r)) and "again" not in args:
                 continue
             rect = (c * TILE[0], r * TILE[1], TILE[0], TILE[1])
-            img, _ = shoot(s, rect, FINE)
+            img, ids = shoot(s, rect, FINE)
             img = camp_ink.shrink(over(img, sky(rect, FINE)), SHRINK)
             webp(tile_path(c, r), img[..., :3], 94)
+            np.save(os.path.join(tempfile.gettempdir(), "camp_water_%d_%d.npy" % (c, r)), np.stack([np.abs(ids - i) < 0.0006 for i in (0.031, 0.034)], -1))
             print("TILE", c, r, flush=True)
+
+
+def make_water(args):
+    """Where the painted ground shows water, for the game to move it (visuals/parts/water.gdshader): red for the stream, green for the
+    falls, one px per world unit. Run it after `ground again`, which leaves the parts."""
+    rows = []
+    for r in range(ROWS):
+        rows.append(np.concatenate([np.load(os.path.join(tempfile.gettempdir(), "camp_water_%d_%d.npy" % (c, r))) for c in range(COLS)], 1))
+    full = np.concatenate(rows).astype(np.float32)
+    n = int(FINE * 2)
+    h, w = full.shape[0] // n, full.shape[1] // n
+    small = full[:h * n, :w * n].reshape(h, n, w, n, 2).mean((1, 3))
+    # Other things may share the water's ink id by chance: only pieces near the stream itself are kept.
+    import camp_valley as cv
+    keep = np.zeros((h, w), bool)
+    for reach in [r[0] for r in cv.STREAM] + [(a, b) for a, b, _ in __import__("camp_dress").FALLS]:
+        for (x0, y0, *_), (x1, y1, *_) in zip(reach, reach[1:]):
+            for t in np.linspace(0, 1, 40):
+                x, y = (x0 + (x1 - x0) * t) / 2, (y0 + (y1 - y0) * t) / 2
+                keep[max(0, int(y) - 34):int(y) + 34, max(0, int(x) - 44):int(x) + 44] = True
+    # The spring is hidden in the trees behind the rope bridge: specks of it between the branches would only flicker.
+    keep[:205] = False
+    small = small * keep[..., None]
+    webp(os.path.join(ART, "water.webp"), np.dstack([small, np.zeros((h, w))]).astype(np.float32), 90)
+    print("WATER", w, h, flush=True)
 
 
 def ground_crop(rect):
@@ -369,7 +394,8 @@ def make_looks(args):
         print("LOOK", name, n, body_rect, flush=True)
     if named and not scaffolds:
         return
-    land.hide_render = True
+    for part in land:
+        part.hide_render = True
     for name in scaffolds if named else camp_houses.PLACES:
         kit = camp_houses.scaffold(name)
         obj = add("scaffold", kit, mat)
@@ -573,7 +599,7 @@ def make_guide(args):
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
     t = time.time()
-    {"preview": preview, "ground": make_ground, "looks": make_looks, "stills": make_stills, "pieces": make_pieces, "nature": make_nature, "ground_art": make_ground_art, "fence": make_fence, "guide": make_guide}[args[0]](args[1:])
+    {"preview": preview, "ground": make_ground, "water": make_water, "looks": make_looks, "stills": make_stills, "pieces": make_pieces, "nature": make_nature, "ground_art": make_ground_art, "fence": make_fence, "guide": make_guide}[args[0]](args[1:])
     print("DONE %.0fs" % (time.time() - t))
 
 

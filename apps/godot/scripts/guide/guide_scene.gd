@@ -8,12 +8,9 @@ extends Control
 signal loot_pressed(item: String)
 signal raid_finished
 
-## World points (the camp's painting px) where the opening's pieces stand.
-## Free ground round the camp, clear of the building labels (checked on the web build at 375x812).
-## World points on the open sand of the camp's plaza (phase 2c: the old points sat on the rock face, where the 2D piles floated).
 ## Where the piles stand, in the painted camp's world units: on open ground between the barracks, armory and academy plots, a pile-width apart,
 ## so one view shows all three above the instruction card (the camp pans to them: _frame_step).
-const LOOT_AT := {"crates": Vector2(312, 408), "sacks": Vector2(446, 428), "strongbox": Vector2(362, 556)}
+const LOOT_AT := {"crates": Vector2(314, 444), "sacks": Vector2(440, 470), "strongbox": Vector2(362, 566)}
 ## The same piles in the live 3D camp's painting space (its models stand where the 3D layout put them, tools/blender/camp_live_export.py).
 const LOOT_AT_LIVE := {"crates": Vector2(470, 900), "sacks": Vector2(820, 1050), "strongbox": Vector2(560, 1110)}
 const CONFETTI := [Color("eac9a0"), Color("b5532d"), Color("74704f"), Color("e8dcc0"), Color("5f7a3a")]
@@ -22,12 +19,11 @@ const RAIDER_TINT := Color(1.0, 0.55, 0.5)
 ## The camp's own painted stills stand for the piles: the same pipeline and scale as the camp's stock.
 const LOOT_SCALE := 1.3
 const LOOT_STILL := {"crates": "crates_big", "sacks": "sacks_big", "strongbox": "chest_small"}
-## The wall stands on the plaza (phase 2c: it was on the rock face). The painted sandbag row by the armory is at about 650, 1235 in
-## current camp painting): the home soldiers stand behind it and the raiders come up in front of it.
+## The painted stone wall east of the farm (world units): the home soldiers stand at it and the raiders come up in front of it.
 const WALL_CENTRE := Vector2(720, 1000)
 const WALL_Y := 1000.0
-## Where the raiders come in: the upper-left of the camp, off the road they walk; each pair steps back along it.
-const ENTRY := Vector2(WALL_CENTRE.x - 340.0, WALL_Y - 180.0)
+## Where the raiders come in: over the footbridge from the causeway; each pair steps back along the path.
+const ENTRY := Vector2(500.0, 1040.0)
 const SETTLERS := 3
 const SPARK := Color(1.0, 0.85, 0.35)
 ## One cycle of a raider's walk, in seconds.

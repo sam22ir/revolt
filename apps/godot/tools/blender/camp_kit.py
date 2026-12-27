@@ -39,6 +39,9 @@ GROUND, BODY, SCAFFOLD = (0.02, 0.49), (0.51, 0.79), (0.81, 0.99)
 
 
 class Kit:
+    # Every tile of a roof is modelled; the live 3D export turns this off and keeps the two rows at the eave, to save triangles.
+    all_tiles = True
+
     def __init__(self, seed=1, inks=None):
         inks = inks or GROUND
         self.rng = random.Random(seed)
@@ -430,7 +433,7 @@ class Kit:
         width = (b - a).length / cols
         rows = max(3, int(run / 24.0))
         step = run / rows
-        # Only the two rows at the eave are modelled as tiles; the rest of the slope is a flat deck in the tile colour (the roof
+        # Without `all_tiles`, only the two rows at the eave are modelled as tiles; the rest of the slope is a flat deck in the tile colour (the roof
         # swatch in the atlas carries the tile pattern there). Halves the roof's triangles with no change to the eave edge.
         # The deck is a closed slab, not one open quad: an open quad has no inside, so the exporter's normal pass could turn it
         # face down, and the roof then read as a dark slab in the sun.
@@ -439,7 +442,7 @@ class Kit:
         bottom = [p - normal * 0.5 for p in plane]
         self.mesh(top + bottom, [[0, 1, 2, 3], [7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]], self.shade(TILE, 0.2), None, 0.3)
         for c in range(cols):
-            for r in range(max(0, rows - 2), rows):
+            for r in range(0 if self.all_tiles else max(0, rows - 2), rows):
                 col = self.shade(TILE, 0.2)
                 if self.rng.random() < 0.07:
                     col = self.shade(rgb("8c4632"), 0.1)
