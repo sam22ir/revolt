@@ -5,7 +5,6 @@ import {
   canPerform,
   claimChapter,
   ERA_BUILDINGS,
-  eraTimeline,
   eraTrainsTroop,
   HERO_IDS,
   isHelpKind,
@@ -36,7 +35,7 @@ import {
 import type { Account } from "../db/accounts.ts";
 import { loadBase, saveBase } from "../db/bases.ts";
 import { loadWorld } from "../db/liberations.ts";
-import { serverOpenedAt } from "../db/servers.ts";
+import { serverTimeline } from "../era.ts";
 import { writeTicks } from "../db/missions.ts";
 import { speedUpIntent } from "./speedup.ts";
 import { guideIntent } from "./guide.ts";
@@ -168,7 +167,7 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
   switch (intent.type) {
     case "upgrade": {
       // A building of the modern era (the well, the oil depot) is refused until the server has made the jump.
-      const era = eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now).era;
+      const era = (await serverTimeline(ctx.env, account.server, ctx.now)).era;
       return changeBase(
         ctx,
         account,
@@ -181,7 +180,7 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
     }
     case "train": {
       // The era is the server's, not the base's: a modern type is refused until the server has made the jump.
-      const era = eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now).era;
+      const era = (await serverTimeline(ctx.env, account.server, ctx.now)).era;
       return changeBase(
         ctx,
         account,
@@ -208,7 +207,7 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
       return changeBase(ctx, account, (s) => levelUpHero(s, intent.hero));
     case "story_claim": {
       // Modern chapters wait for the server's jump.
-      const era = eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now).era;
+      const era = (await serverTimeline(ctx.env, account.server, ctx.now)).era;
       return changeBase(ctx, account, (s, w) => claimChapter(s, ctx.now, w, backgroundOfServer(account.server), era));
     }
     case "speedup":

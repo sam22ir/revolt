@@ -1,14 +1,14 @@
 import type { GuideState } from "@revolt/rules";
-import { advance, applyEraJump, settleRaids, upcomingRaid, type RaidPlan, backgroundOfServer, eraTimeline, foldBaseToEra, TROOP_IDS, nextNameChangeAt, type BackgroundId, type BaseState, type World } from "@revolt/rules";
+import { advance, applyEraJump, settleRaids, upcomingRaid, type RaidPlan, backgroundOfServer, foldBaseToEra, TROOP_IDS, nextNameChangeAt, type BackgroundId, type BaseState, type World } from "@revolt/rules";
 import { bearerToken } from "../auth/tokens.ts";
 import type { Account } from "../db/accounts.ts";
 import { accountCreatedAt, findAccountById } from "../db/accounts.ts";
 import { loadBase, saveBase } from "../db/bases.ts";
 import { insertReport } from "../db/reports.ts";
 import { loadWorld } from "../db/liberations.ts";
-import { serverOpenedAt } from "../db/servers.ts";
 import { findSession, touchSession, type Session } from "../db/sessions.ts";
 import type { Deps, Env } from "../env.ts";
+import { modernEraOpen, serverTimeline } from "../era.ts";
 import { HttpError } from "../http.ts";
 
 export interface Ctx {
@@ -70,7 +70,8 @@ export const currentBase = async (ctx: Ctx, account: Account): Promise<{ state: 
   // Ash Legion raids (modern era, once the base has jumped): settled lazily from the base as it stood when each raid arrived.
   // This is the one read that can write: the ledger moves on and the reports are stored, once.
   let raid: RaidPlan | null = null;
-  if (stored.state.eraJump !== undefined) {
+  // A base that jumped before the modern era was hidden is left in peace until it opens again.
+  if (stored.state.eraJump !== undefined && modernEraOpen(ctx.env, account.server)) {
     const raidCtx = { now: ctx.now, world, accountId: account.id, protectedFrom: Math.max(stored.state.eraJump.at, (await accountCreatedAt(ctx.env.DB, account.id)) ?? 0) };
     const settled = settleRaids(stored.state, raidCtx);
     state = settled.state;
@@ -86,11 +87,11 @@ export const currentBase = async (ctx: Ctx, account: Account): Promise<{ state: 
   // First-era bases are infantry only: any snipers, tanks or trucks they hold (or queue) become infantry. Only asks the era when there is something to fold.
   const odd = (t: Record<string, number>): boolean => TROOP_IDS.some((id) => id !== "infantry" && (t[id] ?? 0) > 0);
   if (odd(state.troops) || odd(state.wounded) || (state.training !== null && state.training.troop !== "infantry") || (state.healing !== null && odd(state.healing.troops))) {
-    state = foldBaseToEra(state, eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now).era);
+    state = foldBaseToEra(state, (await serverTimeline(ctx.env, account.server, ctx.now)).era);
   }
   // The jump to the modern era happens once per base (veterans, starter pack, catch-up bundle) and is written here, so the pack is paid once.
   if (state.eraJump === undefined) {
-    const timeline = eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now);
+    const timeline = await serverTimeline(ctx.env, account.server, ctx.now);
     if (timeline.era === "modern" && timeline.transitionAt !== null) {
       const jumped = applyEraJump(state, timeline.transitionAt, (await accountCreatedAt(ctx.env.DB, account.id)) ?? timeline.transitionAt);
       // Another writer got there first: read the base again, which then has the jump or is newer.

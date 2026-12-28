@@ -8,7 +8,7 @@ import { get, post } from "./live-helpers.ts";
 const ADMIN = "admin-token-0123456789";
 let server: Server;
 beforeEach(async () => {
-  server = await startServer({ ADMIN_TOKEN: ADMIN });
+  server = await startServer({ ADMIN_TOKEN: ADMIN, MODERN_ERA: "1" });
 });
 afterEach(() => server.dispose());
 
@@ -89,16 +89,16 @@ test("each era announcement is pushed once, in each device's language, and dead 
   await post(server, b.token, "/v1/push/register", { token: "tok-ar", locale: "ar" });
   const sender = new FakeSender();
   const db = server.env.DB;
-  expect(await sendEraPushes(db, T0 + 3 * 86_400_000, sender)).toBe(0);
+  expect(await sendEraPushes(server.env, T0 + 3 * 86_400_000, sender)).toBe(0);
   const finalAt = T0 + ERA_TRANSITION_MS - ERA_FINAL_PUSH_MS + 60_000;
-  expect(await sendEraPushes(db, finalAt, sender)).toBe(2);
-  expect(await sendEraPushes(db, finalAt + 300_000, sender)).toBe(0);
+  expect(await sendEraPushes(server.env, finalAt, sender)).toBe(2);
+  expect(await sendEraPushes(server.env, finalAt + 300_000, sender)).toBe(0);
   expect(sender.sent.map((s) => s.tokens)).toEqual([["tok-en"], ["tok-ar"]]);
   expect(sender.sent[0]!.message.title).toBe("The final push begins");
   expect(sender.sent[1]!.message.title).not.toBe(sender.sent[0]!.message.title);
   sender.dead = ["tok-ar"];
   const jumpAt = T0 + ERA_TRANSITION_MS + 60_000;
-  expect(await sendEraPushes(db, jumpAt, sender)).toBe(2);
+  expect(await sendEraPushes(server.env, jumpAt, sender)).toBe(2);
   expect(sender.sent.map((s) => s.message.title)).toContain("A new era has begun");
   const left = await db.prepare("SELECT token FROM push_tokens").all<{ token: string }>();
   expect(left.results.map((r) => r.token)).toEqual(["tok-en"]);
@@ -109,8 +109,8 @@ test("a server found long after its jump gets no stale announcement, and no send
   const a = await developedGuest(server);
   await post(server, a.token, "/v1/push/register", { token: "tok", locale: "en" });
   const sender = new FakeSender();
-  expect(await sendEraPushes(server.env.DB, T0 + ERA_TRANSITION_MS + 2 * 86_400_000, sender)).toBe(0);
-  expect(await sendEraPushes(server.env.DB, T0 + ERA_TRANSITION_MS + 60_000, null)).toBe(0);
+  expect(await sendEraPushes(server.env, T0 + ERA_TRANSITION_MS + 2 * 86_400_000, sender)).toBe(0);
+  expect(await sendEraPushes(server.env, T0 + ERA_TRANSITION_MS + 60_000, null)).toBe(0);
 });
 
 test("registering a push token needs a session and a token", async () => {

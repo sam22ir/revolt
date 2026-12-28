@@ -12,6 +12,14 @@ const ALLIANCE_BOARDS: Array[String] = ["alliance", "territory"]
 ## The Hall's boards, in the order they are listed.
 const HALL_BOARDS: Array[String] = ["power", "regions", "alliance", "territory"]
 
+## The tabs shown for the server's era `timeline`. The Hall opens at the jump to the modern era, so a server with no jump date
+## (the modern era is hidden, see apps/server/src/era.ts) shows no Hall.
+static func tabs_of(timeline: Dictionary) -> Array[String]:
+	var out := TABS.duplicate()
+	if timeline.get("transitionAt") == null:
+		out.erase(TAB_HALL)
+	return out
+
 static func boards_of(tab: String) -> Array[String]:
 	return ALLIANCE_BOARDS if tab == TAB_ALLIANCES else PLAYER_BOARDS
 

@@ -1,7 +1,8 @@
 import { eraTimeline } from "@revolt/rules";
 import { ar, en, fr, flattenLocale } from "@revolt/locales";
 import { claimAnnouncement, dropTokens, tokensOfServer } from "../db/push.ts";
-import type { Db } from "../db/db.ts";
+import type { Env } from "../env.ts";
+import { modernEraOpen } from "../era.ts";
 import type { PushSender } from "./sender.ts";
 
 /** An announcement older than this when the cron first sees it is not sent: a server found already modern is not news. */
@@ -26,13 +27,16 @@ export const dueAnnouncement = (openedAt: number | null, now: number): "final" |
 
 /**
  * Cron body (every few minutes): sends each server's era announcement once, to every registered device in its own language.
- * `claimAnnouncement` makes the send once-only even if two crons overlap. Does nothing without a sender.
+ * `claimAnnouncement` makes the send once-only even if two crons overlap. Does nothing without a sender,
+ * and skips servers whose modern era is hidden (`modernEraOpen`).
  */
-export const sendEraPushes = async (db: Db, now: number, sender: PushSender | null): Promise<number> => {
+export const sendEraPushes = async (env: Pick<Env, "DB" | "MODERN_ERA">, now: number, sender: PushSender | null): Promise<number> => {
+  const db = env.DB;
   if (sender === null) return 0;
   const servers = await db.prepare("SELECT id, opened_at FROM servers").all<{ id: string; opened_at: number }>();
   let sent = 0;
   for (const s of servers.results) {
+    if (!modernEraOpen(env, s.id)) continue;
     const kind = dueAnnouncement(s.opened_at, now);
     if (kind === null || !(await claimAnnouncement(db, s.id, kind, now))) continue;
     const tokens = await tokensOfServer(db, s.id);

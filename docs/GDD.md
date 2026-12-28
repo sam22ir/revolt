@@ -104,12 +104,17 @@ collect resources → spend on buildings / troops / research
 
 - **Liberation era: infantry only** (decided 2026-11-28, for historical accuracy). Infantry fight and carry the loot home;
   there is no counter triangle and no porters. Saved scouts, heavy troops and porters were folded into infantry one for one.
-- **Modern era (planned, see the era plan):** combat units infantry, snipers and tanks (snipers > infantry, tanks > snipers,
+- **The modern era is hidden until the colonial era is finished** (decided 2026-12-28). Every server stays in the liberation era
+  with no countdown, jump, raids, modern troops, buildings, missions or chapters, and no Hall of Heroes tab. The code and art stay.
+  One switch opens it: the `MODERN_ERA` var of the server (`apps/server/wrangler.jsonc`, read by `apps/server/src/era.ts`).
+  Before setting it to `"1"`: servers older than 14 days would jump at once with no countdown, so give them a new date first.
+  To work on it meanwhile: `pnpm dev:mock --var MODERN_ERA:1`, or the admin's private preview server, which always has it.
+- **Modern era (built, hidden; see the era plan):** combat units infantry, snipers and tanks (snipers > infantry, tanks > snipers,
   infantry > tanks); internal and external transport trucks are logistics and take over carrying. Air defense, aircraft and
   helicopters come later. Troop tables stay keyed by mechanical id so each era adds its own types.
-- **Server eras (foundation in place):** each server records when it opened (`servers` table). `eraTimeline` in
+- **Server eras (when the modern era is open):** each server records when it opened (`servers` table). `eraTimeline` in
   `packages/rules` gives the era from that date: liberation until day 14, a notice from day 11, then modern.
-  `GET /v1/state` returns it as `era`; the client reads it (`EraModel`) but nothing visible changes yet.
+  `GET /v1/state` returns it as `era`; the client reads it (`EraModel`) and changes its look at the jump.
 - Tiers 1–5 unlocked by barracks level and research.
 - Training costs resources and time; troops have food upkeep.
 - Losses in battle are mostly **wounded** (go to the infirmary), with a small share lost.
