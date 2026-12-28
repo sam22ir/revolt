@@ -15,7 +15,7 @@ export const worker = withSentry(sentryOptions, {
   fetch: (req: Request, env: Env): Promise<Response> => handle(req, env, deps),
   scheduled: async (controller: { readonly scheduledTime: number; readonly cron?: string }, env: Env): Promise<void> => {
     // The every-5-minutes trigger only announces the era jump; the daily one does the cleanup.
-    if (controller.cron === ERA_PUSH_CRON) await sendEraPushes(env.DB, controller.scheduledTime, fcmSender(env));
+    if (controller.cron === ERA_PUSH_CRON) await sendEraPushes(env, controller.scheduledTime, fcmSender(env));
     else await scheduled(controller.scheduledTime, env, deps);
   },
 });

@@ -6,7 +6,7 @@ import { body, startServer, T0, type Server, developedGuest } from "./harness.ts
 
 let server: Server;
 beforeEach(async () => {
-  server = await startServer();
+  server = await startServer({ MODERN_ERA: "1" });
 });
 afterEach(() => server.dispose());
 

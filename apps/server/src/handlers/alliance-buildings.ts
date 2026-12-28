@@ -5,7 +5,6 @@ import {
   claimedTiles,
   donate,
   donationMet,
-  eraTimeline,
   marchFuelCost,
   startBuild,
   tileKey,
@@ -34,7 +33,7 @@ import {
 } from "../db/alliance-buildings.ts";
 import { isUniqueViolation } from "../db/db.ts";
 import { findMembership, type Membership } from "../db/alliances.ts";
-import { serverOpenedAt } from "../db/servers.ts";
+import { serverTimeline } from "../era.ts";
 import { loadWorld } from "../db/liberations.ts";
 import type { Account } from "../db/accounts.ts";
 import { HttpError, json, readJson } from "../http.ts";
@@ -90,7 +89,7 @@ export const postBuildStart = async (ctx: Ctx): Promise<Response> => {
   if (!canPerform(m.rank, "start_build")) return refuse(ctx, "no_permission");
   const db = ctx.env.DB;
   const world = await loadWorld(db, account.server);
-  const era = eraTimeline(await serverOpenedAt(db, account.server), ctx.now).era;
+  const era = (await serverTimeline(ctx.env, account.server, ctx.now)).era;
   const { viewer } = await viewerFor(ctx, account);
   const snap = await ctx.deps.map(ctx.env, account.server).view(viewer, ctx.now);
   if (occupiedTiles(snap).has(tileKey(x, y))) return refuse(ctx, "tile_taken");
@@ -188,7 +187,7 @@ export const postBuildWorkers = async (ctx: Ctx): Promise<Response> => {
   const { account, m, hq } = s;
   const db = ctx.env.DB;
   const world = await loadWorld(db, account.server);
-  const era = eraTimeline(await serverOpenedAt(db, account.server), ctx.now).era;
+  const era = (await serverTimeline(ctx.env, account.server, ctx.now)).era;
   const troop: TroopId = ALLIANCE_WORKER_TROOP[era];
   await settleBuildings(db, world, m.allianceId, hq, ctx.now);
   const origin = await originOf(ctx, account, hq);

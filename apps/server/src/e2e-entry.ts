@@ -107,6 +107,7 @@ const award = async (req: Request, env: Env): Promise<Response> => {
 /**
  * POST /__test/era `{ server, openedAt }` — moves a server's opening date (era plan), so the countdown and the jump to the
  * modern era can be seen without waiting 14 days. `openedAt` null forgets the opening (the server stays in the first era).
+ * Needs the modern era open: `pnpm dev:mock --var MODERN_ERA:1`.
  */
 const setEra = async (req: Request, env: Env): Promise<Response> => {
   const b: unknown = await req.json();

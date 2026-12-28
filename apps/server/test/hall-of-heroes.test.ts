@@ -6,7 +6,7 @@ import { fighter, get, sql } from "./live-helpers.ts";
 
 let server: Server;
 beforeEach(async () => {
-  server = await startServer({ GUEST_LIMIT_PER_HOUR: "100000" });
+  server = await startServer({ GUEST_LIMIT_PER_HOUR: "100000", MODERN_ERA: "1" });
 });
 afterEach(() => server.dispose());
 

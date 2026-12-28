@@ -11,7 +11,6 @@ import {
   missionDayStart,
   passKey,
   passSeasonAt,
-  eraTimeline,
   QUEST_IDS,
   questChain,
   questClaimKey,
@@ -27,7 +26,7 @@ import { findMembership } from "../db/alliances.ts";
 import { loadBase } from "../db/bases.ts";
 import { runGrant } from "../db/grants.ts";
 import { loadWorld } from "../db/liberations.ts";
-import { serverOpenedAt } from "../db/servers.ts";
+import { serverTimeline } from "../era.ts";
 import { claimedDaily, claimedQuests, daySums } from "../db/missions.ts";
 import { HttpError, json, readJson } from "../http.ts";
 import { authenticate, type Ctx } from "./context.ts";
@@ -42,12 +41,12 @@ const questInputs = async (ctx: Ctx, account: Account): Promise<{ state: BaseSta
   const state = advance(stored.state, ctx.now, await loadWorld(ctx.env.DB, account.server));
   // The beginner quest chain starts once the guided opening is done.
   const qctx = { inAlliance: (await findMembership(ctx.env.DB, account.id)) !== null, guideDone: stored.guide.stage === "done" };
-  const era = eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now).era;
+  const era = (await serverTimeline(ctx.env, account.server, ctx.now)).era;
   return { state, qctx, era };
 };
 
 /** Whether the account's server is in the last day before its era jump: the "final push" missions are open. */
-const finalPushOn = async (ctx: Ctx, account: Account): Promise<boolean> => eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now).finalPushActive;
+const finalPushOn = async (ctx: Ctx, account: Account): Promise<boolean> => (await serverTimeline(ctx.env, account.server, ctx.now)).finalPushActive;
 
 /** GET /v1/missions — today's daily missions with their progress, and the current step of the beginner quest chain. */
 export const getMissions = async (ctx: Ctx): Promise<Response> => {
