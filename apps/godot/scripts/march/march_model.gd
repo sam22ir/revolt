@@ -85,8 +85,8 @@ static func check(state: Dictionary, troops: Dictionary, loadout: Variant) -> St
 ## What the sheet shows for the troops picked: {"travel_ms" (-1 for none), "carry", "reason" ("" when it can go)}.
 ## The heroes' speed and carry count.
 static func preview(state: Dictionary, from: Vector2i, to: Vector2i, troops: Dictionary, loadout: Variant) -> Dictionary:
-	var faster := HeroesModel.loadout_stat(state, loadout, "speed")
-	var more := HeroesModel.loadout_stat(state, loadout, "carry")
+	var faster := HeroesModel.loadout_stat(state, loadout, "speed") + Balance.lesson_bonus("march_speed")
+	var more := HeroesModel.loadout_stat(state, loadout, "carry") + Balance.lesson_bonus("carry")
 	return {"travel_ms": travel_ms(from.x, from.y, to.x, to.y, troops, faster), "carry": roundi(carry(troops) * (1.0 + more)), "reason": check(state, troops, loadout)}
 
 ## Heroes that can lead or join a march now: owned and not out, in the background's table order.

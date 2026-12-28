@@ -1,0 +1,321 @@
+{
+  "postures": [
+    {
+      "id": "npc:0",
+      "kind": "patrol",
+      "posture": "moving"
+    },
+    {
+      "id": "npc:0",
+      "kind": "convoy",
+      "posture": "moving"
+    },
+    {
+      "id": "npc:0",
+      "kind": "outpost",
+      "posture": "camped"
+    },
+    {
+      "id": "npc:0",
+      "kind": "fortified_line",
+      "posture": "camped"
+    },
+    {
+      "id": "npc:1",
+      "kind": "patrol",
+      "posture": "camped"
+    },
+    {
+      "id": "npc:1",
+      "kind": "convoy",
+      "posture": "moving"
+    },
+    {
+      "id": "npc:1",
+      "kind": "outpost",
+      "posture": "dug_in"
+    },
+    {
+      "id": "npc:1",
+      "kind": "fortified_line",
+      "posture": "dug_in"
+    },
+    {
+      "id": "npc:12",
+      "kind": "patrol",
+      "posture": "moving"
+    },
+    {
+      "id": "npc:12",
+      "kind": "convoy",
+      "posture": "moving"
+    },
+    {
+      "id": "npc:12",
+      "kind": "outpost",
+      "posture": "camped"
+    },
+    {
+      "id": "npc:12",
+      "kind": "fortified_line",
+      "posture": "dug_in"
+    },
+    {
+      "id": "npc:407",
+      "kind": "patrol",
+      "posture": "camped"
+    },
+    {
+      "id": "npc:407",
+      "kind": "convoy",
+      "posture": "camped"
+    },
+    {
+      "id": "npc:407",
+      "kind": "outpost",
+      "posture": "dug_in"
+    },
+    {
+      "id": "npc:407",
+      "kind": "fortified_line",
+      "posture": "dug_in"
+    },
+    {
+      "id": "a",
+      "kind": "patrol",
+      "posture": "moving"
+    },
+    {
+      "id": "a",
+      "kind": "convoy",
+      "posture": "moving"
+    },
+    {
+      "id": "a",
+      "kind": "outpost",
+      "posture": "camped"
+    },
+    {
+      "id": "a",
+      "kind": "fortified_line",
+      "posture": "dug_in"
+    },
+    {
+      "id": "8f1c2d3e-77aa-4b1f-9c0d-1234567890ab",
+      "kind": "patrol",
+      "posture": "moving"
+    },
+    {
+      "id": "8f1c2d3e-77aa-4b1f-9c0d-1234567890ab",
+      "kind": "convoy",
+      "posture": "moving"
+    },
+    {
+      "id": "8f1c2d3e-77aa-4b1f-9c0d-1234567890ab",
+      "kind": "outpost",
+      "posture": "camped"
+    },
+    {
+      "id": "8f1c2d3e-77aa-4b1f-9c0d-1234567890ab",
+      "kind": "fortified_line",
+      "posture": "dug_in"
+    },
+    {
+      "id": "patrol-19-3",
+      "kind": "patrol",
+      "posture": "moving"
+    },
+    {
+      "id": "patrol-19-3",
+      "kind": "convoy",
+      "posture": "moving"
+    },
+    {
+      "id": "patrol-19-3",
+      "kind": "outpost",
+      "posture": "camped"
+    },
+    {
+      "id": "patrol-19-3",
+      "kind": "fortified_line",
+      "posture": "dug_in"
+    },
+    {
+      "id": "z9",
+      "kind": "patrol",
+      "posture": "moving"
+    },
+    {
+      "id": "z9",
+      "kind": "convoy",
+      "posture": "moving"
+    },
+    {
+      "id": "z9",
+      "kind": "outpost",
+      "posture": "camped"
+    },
+    {
+      "id": "z9",
+      "kind": "fortified_line",
+      "posture": "camped"
+    }
+  ],
+  "matches": [
+    {
+      "tactic": "assault",
+      "posture": "moving",
+      "match": "even"
+    },
+    {
+      "tactic": "assault",
+      "posture": "camped",
+      "match": "weak"
+    },
+    {
+      "tactic": "assault",
+      "posture": "dug_in",
+      "match": "strong"
+    },
+    {
+      "tactic": "ambush",
+      "posture": "moving",
+      "match": "strong"
+    },
+    {
+      "tactic": "ambush",
+      "posture": "camped",
+      "match": "even"
+    },
+    {
+      "tactic": "ambush",
+      "posture": "dug_in",
+      "match": "weak"
+    },
+    {
+      "tactic": "night",
+      "posture": "moving",
+      "match": "weak"
+    },
+    {
+      "tactic": "night",
+      "posture": "camped",
+      "match": "strong"
+    },
+    {
+      "tactic": "night",
+      "posture": "dug_in",
+      "match": "even"
+    }
+  ],
+  "stats": [
+    {
+      "loadout": {
+        "lead": "city_messenger",
+        "deputies": []
+      },
+      "owned": {
+        "city_messenger": {
+          "level": 1,
+          "shards": 0
+        }
+      },
+      "stats": {
+        "attack": 0,
+        "defense": 0,
+        "speed": 0.4,
+        "carry": 0,
+        "care": 0,
+        "assault": 0,
+        "ambush": 0,
+        "night": 0.08
+      }
+    },
+    {
+      "loadout": {
+        "lead": "border_smuggler",
+        "deputies": ["city_messenger","shepherd_lookout"]
+      },
+      "owned": {
+        "border_smuggler": {
+          "level": 4,
+          "shards": 0
+        },
+        "city_messenger": {
+          "level": 7,
+          "shards": 0
+        },
+        "shepherd_lookout": {
+          "level": 2,
+          "shards": 0
+        }
+      },
+      "stats": {
+        "attack": 0,
+        "defense": 0,
+        "speed": 0.3106,
+        "carry": 0.7085,
+        "care": 0,
+        "assault": 0,
+        "ambush": 0.0824,
+        "night": 0.0944
+      }
+    },
+    {
+      "loadout": {
+        "lead": "mountain_nurse",
+        "deputies": ["radio_operator"]
+      },
+      "owned": {
+        "mountain_nurse": {
+          "level": 10,
+          "shards": 0
+        },
+        "radio_operator": {
+          "level": 3,
+          "shards": 0
+        }
+      },
+      "stats": {
+        "attack": 0,
+        "defense": 0.1144,
+        "speed": 0,
+        "carry": 0,
+        "care": 0.6985,
+        "assault": 0,
+        "ambush": 0,
+        "night": 0.10600000000000001
+      }
+    },
+    {
+      "loadout": {
+        "lead": "line_breaker",
+        "deputies": ["hill_commander","mountain_nurse"]
+      },
+      "owned": {
+        "line_breaker": {
+          "level": 5,
+          "shards": 0
+        },
+        "hill_commander": {
+          "level": 5,
+          "shards": 0
+        },
+        "mountain_nurse": {
+          "level": 5,
+          "shards": 0
+        }
+      },
+      "stats": {
+        "attack": 0.11200000000000002,
+        "defense": 0.24640000000000004,
+        "speed": 0,
+        "carry": 0,
+        "care": 0.168,
+        "assault": 0.7280000000000001,
+        "ambush": 0,
+        "night": 0
+      }
+    }
+  ]
+}

@@ -3176,7 +3176,7 @@ msgid "live.draftNotice"
 msgstr "نص مؤقت، يحتاج إلى مراجعة مؤرخ."
 
 msgid "live.tab.events"
-msgstr "الأحداث"
+msgstr "الفعاليات"
 
 msgid "live.tab.board"
 msgstr "الترتيب"

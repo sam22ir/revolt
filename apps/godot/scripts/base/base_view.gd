@@ -357,8 +357,18 @@ func talk_at(world: Vector2) -> bool:
 func talk_text() -> String:
 	return _talk.text if _talk.visible else ""
 
+## A building's name that would stand half behind a round button is not shown there; the building is still tapped as ever.
+func _clear_plates() -> void:
+	if layer == null or keep_clear.is_empty():
+		return
+	for id: String in _labels:
+		var label: Label = _labels[id]
+		var plate := Rect2(layer.offset + label.position * layer.scale, label.size * label.scale * layer.scale)
+		label.self_modulate.a = 0.0 if keep_clear.any(func(b: Rect2) -> bool: return b.intersects(plate)) else 1.0
+
 ## Keeps the bubble over the head of whoever is talking, and lets it go after TALK_MS or when they are gone.
 func _place_talk() -> void:
+	_clear_plates()
 	if _talk == null:
 		return
 	var who := {}

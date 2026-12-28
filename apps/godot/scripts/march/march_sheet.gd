@@ -542,7 +542,8 @@ func _refresh() -> void:
 	var why_vars := {"count": Fmt.amount(lang, int(Balance.data()["villages"]["laborTroops"])), "level": Fmt.amount(lang, int(Balance.data()["villages"]["careInfirmaryLevel"]))}
 	UiKit.set_warning(_reason, Loc.t("reason." + why, why_vars) if why != "" else "")
 	# Its room is kept, so the rows do not move under the finger that makes the march possible.
-	_reason.modulate.a = 1.0 if why != "" else 0.0
+	# A sheet nobody has touched yet does not scold.
+	_reason.modulate.a = 1.0 if why != "" and why != "no_troops" else 0.0
 	_submit.text = Loc.t("march.sending" if _sending else {"march": "march.send", "rally_start": "rally.start", "rally_join": "rally.join", "harvest": "harvest.send", "aid": "aid.send"}[_mode])
 	_submit.disabled = _sending or p["reason"] != ""
 

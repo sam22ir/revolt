@@ -71,7 +71,7 @@ var _chat_panel := VBoxContainer.new()
 var _help_scroll := ScrollContainer.new()
 var _rallies_scroll := ScrollContainer.new()
 var _rallies_rows := VBoxContainer.new()
-var _rallies_empty := EmptyState.new("marches")
+var _rallies_empty := EmptyState.new("marches", "", "", "scenes/fort")
 var _buildings_panel := AllianceBuildingsPanel.new()
 ## The sheet for one building action (start, donate, send workers); it covers the page.
 var _sheet := AllianceBuildingSheet.new()
@@ -196,6 +196,7 @@ func _field(input: LineEdit, most := 0) -> void:
 
 func _build_browse() -> void:
 	var box := _scroll_list(_browse_scroll)
+	box.add_child(Picture.banner("story/algeria/ch3", 150.0, "", ""))
 	var find := UiKit.section("alliance")
 	UiKit.card_body(find).get_child(0).visible = false
 	UiKit.card_body(find).get_child(1).visible = false

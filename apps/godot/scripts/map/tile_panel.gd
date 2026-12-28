@@ -58,6 +58,9 @@ func tile() -> Vector2i:
 ## Call every frame while a tile is selected: the snapshot, the terrain under the tile, the player's own alliance name (or ""), their rank in
 ## it ("" for none), the synced server time in ms (a rally stops being joinable when its gathering ends) and the player's marches (a
 ## harvest's Recall shows only while it is at its site).
+## About the free region the tile is in ({text, danger}, MapLifeModel.region_line), or {}; set before update_view.
+var region_line := {}
+
 func update_view(snapshot: Dictionary, terrain: String, own_alliance_name: String, rank := "", now_ms := 0.0, marches: Array = [], state: Dictionary = {}) -> void:
 	if not visible:
 		return
@@ -98,7 +101,13 @@ func _signature(info: Dictionary, alliance_name: String) -> String:
 		what.append(str(RallyModel.can_start(_rank)))
 		for r: Dictionary in RallyModel.open_at(_rallies, String(info["npc"]["id"]), _now):
 			what.append(RallyModel.row_key(r, _now))
+	what.append(str(region_line))
 	return "%s|%s|%s|%s|%s" % [TranslationServer.get_locale(), Loc.background_id, str(_tile), alliance_name, "|".join(what.map(func(v: Variant) -> String: return str(v)))]
+
+## What the lookouts see of a target, and the plan that suits it.
+func _lookouts(npc: Dictionary) -> Control:
+	var stands := TacticModel.posture(String(npc["id"]), String(npc["kind"]))
+	return UiKit.chips([UiKit.stat_chip("search", Loc.t("posture." + stands)), UiKit.stat_chip("power", Loc.t("tactic.%s.name" % TacticModel.best(stands)))])
 
 func _render(info: Dictionary, own_alliance_name: String) -> void:
 	for child in _body.get_children():
@@ -106,6 +115,8 @@ func _render(info: Dictionary, own_alliance_name: String) -> void:
 		child.queue_free()
 	var v := TileModel.view(info, _tile.x, _tile.y, own_alliance_name, _marches, _now, _state)
 	_body.add_child(_head(info, v))
+	if not region_line.is_empty():
+		_body.add_child(UiKit.label("⚑ " + String(region_line["text"]), UiKit.BODY, HudTheme.LACKING if region_line["danger"] else Color("9cc25a"), true, true))
 	for line: String in _about(v):
 		_body.add_child(UiKit.label(line, UiKit.BODY, HudTheme.TEXT, false, true))
 	if info["kind"] == "site":
@@ -116,6 +127,8 @@ func _render(info: Dictionary, own_alliance_name: String) -> void:
 	if v["defenders"] is Dictionary:
 		_body.add_child(UiKit.label(Loc.t("map.defenders"), UiKit.SMALL, HudTheme.RING, true))
 		_body.add_child(troop_chips(v["defenders"]))
+		if not v["rally_only"] and info["kind"] == "npc" and not Loc.era_id == "modern":
+			_body.add_child(_lookouts(info["npc"]))
 	if v["rally_only"]:
 		_body.add_child(UiKit.warning(Loc.t("rally.needed")))
 	if _notice != "":

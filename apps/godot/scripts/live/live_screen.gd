@@ -19,7 +19,7 @@ var _times: Array = []
 var _road: Control
 
 func _init() -> void:
-	super("trophy")
+	super("banner")
 
 func _ready() -> void:
 	back_pressed.connect(func() -> void: closed.emit())
@@ -58,7 +58,8 @@ func refresh() -> void:
 
 func show_tab(id: String) -> void:
 	_tab = id
-	(_tabs[id] as Button).set_pressed_no_signal(true)
+	for other: String in _tabs:
+		(_tabs[other] as Button).set_pressed_no_signal(other == id)
 	scroll.scroll_vertical = 0
 	_key = ""
 	_render()
@@ -98,7 +99,7 @@ func _render_events() -> void:
 		return
 	var list := LiveModel.events(_live.events)
 	if list.is_empty():
-		body.add_child(EmptyState.new("trophy", Loc.t("live.events.none")))
+		body.add_child(EmptyState.new("trophy", Loc.t("live.events.none"), "", "scenes/convoy_hunt"))
 		return
 	for e: Dictionary in list:
 		body.add_child(_event_card(e))
@@ -283,11 +284,11 @@ func _gift(reward: Dictionary, track: String, tier: int, state: String) -> Contr
 		inside.modulate.a = 0.4
 	tap.add_child(inside)
 	if state != "ready":
-		var corner := UiKit.label("✓", UiKit.TITLE, Color("9cc25a"), true) if state == "claimed" else HudIcon.new("lock", 18.0) as Control
-		corner.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+		var corner := UiKit.label("✓", UiKit.TITLE, Color("9cc25a"), true) if state == "claimed" else HudIcon.new("lock", 16.0) as Control
+		corner.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 		corner.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		corner.grow_vertical = Control.GROW_DIRECTION_BOTH
-		corner.offset_right = -HudTheme.px(6)
+		corner.offset_right = -HudTheme.px(4)
+		corner.offset_top = HudTheme.px(3)
 		tap.add_child(corner)
 	return tap
 

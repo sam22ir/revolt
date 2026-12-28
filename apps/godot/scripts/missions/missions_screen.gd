@@ -15,7 +15,7 @@ var _key := ""
 var _now := 0
 
 func _init() -> void:
-	super("victory")
+	super("goals")
 
 func _ready() -> void:
 	back_pressed.connect(func() -> void: closed.emit())
@@ -63,7 +63,9 @@ func _render() -> void:
 		body.add_child(EmptyState.new("victory", Loc.t("missions.loading" if _session.online else "missions.offline")))
 		return
 	var quest := MissionsModel.quest_row(view)
-	body.add_child(_quest_card(quest, view) if not quest.is_empty() else _done_card())
+	# The first steps, once done, make room.
+	if not quest.is_empty():
+		body.add_child(_quest_card(quest, view))
 	body.add_child(_goals_card("clock", Loc.t("missions.daily"), "missions.resets", MissionsModel.reset_in(view, _now), view["daily"], MissionsModel.daily_rows(view)))
 	var weekly := MissionsModel.weekly_rows(view)
 	if not weekly.is_empty():
@@ -91,11 +93,6 @@ func _quest_card(r: Dictionary, view: Dictionary) -> Control:
 	_add_progress(v, r)
 	v.add_child(_rewards(view["quest"].get("reward"), 0))
 	_add_claim(v, r, "quest", MissionsModel.reward_items(view["quest"].get("reward"), 0))
-	return card
-
-func _done_card() -> Control:
-	var card := UiKit.section("upgrade", Loc.t("missions.quests"))
-	UiKit.card_body(card).add_child(_line(Loc.t("missions.allDone"), UiKit.BODY, HudTheme.TEXT_SECOND))
 	return card
 
 ## What each kind of goal is about, by the word in its id.

@@ -20,7 +20,7 @@ var _scene_chapter := -1
 var _replay := -1
 
 func _init() -> void:
-	super("info")
+	super("book")
 
 func _ready() -> void:
 	back_pressed.connect(_on_back)
@@ -136,7 +136,7 @@ static func objective_sentence(o: Dictionary) -> String:
 	return Loc.t(t["key"], vars) if t["key"] != "" else ""
 
 func _chapter_card(index: int, chapter: Dictionary, state: Dictionary, current: bool) -> Control:
-	var card := UiKit.section("info", chapter_heading(index, chapter))
+	var card := UiKit.section("book", chapter_heading(index, chapter))
 	var v := UiKit.card_body(card)
 	var picture := StoryModel.picture(_bg(), chapter)
 	if picture != "":

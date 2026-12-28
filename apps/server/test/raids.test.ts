@@ -1,4 +1,4 @@
-import { ERA_TRANSITION_MS, RAID_NEWBIE_SHIELD_MS, RAID_WINDOW_MS, raidPlanFor, stringSeed, type BattleReport } from "@revolt/rules";
+import { ERA_TRANSITION_MS, RAID_LOSS_SHIELD_MS, RAID_NEWBIE_SHIELD_MS, RAID_WINDOW_MS, raidPlanFor, stringSeed, type BattleReport } from "@revolt/rules";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { body, startServer, T0, type Server, developedGuest } from "./harness.ts";
 
@@ -37,8 +37,9 @@ test("after the shield the Legion raids: one report per raid, written once, and 
   let w = Math.ceil((JUMP + RAID_NEWBIE_SHIELD_MS) / RAID_WINDOW_MS);
   while (planAt(w) === null || planAt(w)!.arriveAt < JUMP + RAID_NEWBIE_SHIELD_MS) w++;
   const first_ = planAt(w)!;
+  // A lost raid is followed by a few quiet hours: the next one to be warned of comes after them.
   let w2 = w + 1;
-  while (planAt(w2) === null) w2++;
+  while (planAt(w2) === null || planAt(w2)!.arriveAt < first_.arriveAt + RAID_LOSS_SHIELD_MS) w2++;
   const next = planAt(w2)!;
 
   server.now = first_.arriveAt + 1;

@@ -1337,9 +1337,11 @@ func _on_camera_moved() -> void:
 
 ## Tells the map what the camera shows, so it dresses the chunks round it.
 func _update_map_view() -> void:
+	_map.set_view(_map_view_rect(), _camera.view_zoom)
+
+func _map_view_rect() -> Rect2:
 	var top_left := _camera.world_at(Vector2.ZERO)
-	var bottom_right := _camera.world_at(get_viewport().get_visible_rect().size)
-	_map.set_view(Rect2(top_left, bottom_right - top_left), _camera.view_zoom)
+	return Rect2(top_left, _camera.world_at(get_viewport().get_visible_rect().size) - top_left)
 
 ## Opens the Find sheet over the map, searching outward from the tile the camera looks at.
 func _open_find() -> void:
@@ -1463,6 +1465,7 @@ func _process(_delta: float) -> void:
 		_resource_sheet.show_model(ResourceSheetModel.build(_resource_sheet.resource_id, amounts, _session.levels, _session.liberations, now))
 	if _tile_panel.visible and not _map.snapshot.is_empty():
 		var tile := _tile_panel.tile()
+		_tile_panel.region_line = MapLifeModel.region_line(_map.snapshot["liberations"], _map.region_at_tile(tile.x, tile.y), now)
 		_tile_panel.update_view(_map.snapshot, _map.terrain_at_tile(tile.x, tile.y), String(_session.alliance["name"]) if _session.alliance is Dictionary else "", String(_session.alliance["myRank"]) if _session.alliance is Dictionary else "", now, _session.state.get("marches", []), _session.state)
 	if _find_sheet.visible:
 		_lift_find_sheet()
@@ -1470,6 +1473,9 @@ func _process(_delta: float) -> void:
 		_map.set_helped_villages(VillageModel.helped_ids(_map.snapshot, _session.state))
 		_map.markers().set_own(_session.state.get("marches", []))
 		_map.markers().tick(now, _camera.view_zoom)
+		_map.life().tick(now, _map_view_rect(), _camera.view_zoom)
+		# The same evening falls over the map as over the camp, a little lighter so the roads are still read.
+		_map.modulate = Color.WHITE.lerp(CampDay.light(now)["tint"], 0.7)
 		# The minimap takes the snapshot once a second: its dots follow the map, its regions rebake only on a liberation.
 		if Time.get_ticks_msec() - _minimap_ms > 1000:
 			_minimap_ms = Time.get_ticks_msec()

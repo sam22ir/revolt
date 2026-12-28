@@ -59,7 +59,7 @@ func test_every_hero_of_the_background_has_a_card_and_the_owned_ones_come_first(
 	var pair := _screen(_state(2, {"hill_commander": {"level": 1, "shards": 0}}))
 	var screen: HeroesScreen = pair[0]
 	var tiles := _tiles(screen)
-	assert_eq(tiles.size(), 4)
+	assert_eq(tiles.size(), 10)
 	assert_eq((tiles[0] as HeroTile).hero, "hill_commander", "the recruited hero is first")
 	assert_has(_labels(tiles[0]), Loc.t("hero.hill_commander.name"))
 	assert_has(_labels(tiles[1]), Loc.t("heroes.notRecruited"))
@@ -128,7 +128,7 @@ func test_the_page_opens_on_the_grid_again() -> void:
 	screen.visible = false
 	screen.visible = true
 	assert_false(screen.is_hero_open())
-	assert_eq(_tiles(screen).size(), 4)
+	assert_eq(_tiles(screen).size(), 10)
 
 func test_a_tap_on_a_tile_opens_that_hero() -> void:
 	var screen: HeroesScreen = _screen(_state(2, {"hill_commander": {"level": 1, "shards": 2}}))[0]
@@ -205,7 +205,7 @@ func test_every_view_fits_the_width_of_a_phone() -> void:
 
 func test_every_hero_of_every_background_has_a_portrait_and_its_rarity_reads_on_its_badge() -> void:
 	for id: String in Balance.data()["heroes"]:
-		assert_has(HudIcon.NAMES, "hero_" + id)
+		assert_true(Picture.has("heroes/" + id), id)
 		assert_not_null(HudIcon.load_texture("hero_" + id), id)
 		assert_true(HeroPortrait.FRAMES.has(Balance.data()["heroes"][id]["rarity"]))
 	for rarity: String in HeroPortrait.BADGES:

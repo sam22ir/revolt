@@ -153,13 +153,14 @@ func test_a_vietnam_player_reads_their_own_building_name_and_arabic_works() -> v
 	assert_has(_texts(screen), Loc.t("missions.quests"))
 	assert_ne(Loc.t("missions.quests"), "missions.quests", "the Arabic key exists")
 
-func test_a_finished_chain_says_so() -> void:
+func test_a_finished_chain_makes_room_for_the_missions() -> void:
 	var s := Session.new(FakeApi.new(), Clock.new())
 	var screen: MissionsScreen = add_child_autofree(MissionsScreen.new())
 	screen.setup(s)
 	s.missions = _view(null, [_mission("daily_build", 0, 2)])
 	s.missions_changed.emit()
-	assert_has(_texts(screen), Loc.t("missions.allDone"))
+	assert_does_not_have(_texts(screen), Loc.t("missions.quests"))
+	assert_has(_texts(screen), Loc.t("missions.daily"))
 	watch_signals(screen)
 	screen.back_button().pressed.emit()
 	assert_signal_emitted(screen, "closed")

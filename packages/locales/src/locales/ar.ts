@@ -1104,7 +1104,7 @@ export const ar: LocaleShape = {
     offlineEmpty: "تعذّر الوصول إلى الخادم. حاول بعد قليل.",
     loading: "جارٍ التحميل…",
     draftNotice: "نص مؤقت، يحتاج إلى مراجعة مؤرخ.",
-    tab: { events: "الأحداث", board: "الترتيب", pass: "التذكرة", store: "المتجر" },
+    tab: { events: "الفعاليات", board: "الترتيب", pass: "التذكرة", store: "المتجر" },
     note: {
       billing_unavailable: "الشراء غير متاح بعد في هذه النسخة.",
       cancelled: "أُلغيت عملية الشراء.",

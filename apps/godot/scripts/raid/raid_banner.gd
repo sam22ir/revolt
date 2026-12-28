@@ -29,6 +29,7 @@ func _init() -> void:
 	_label.add_theme_constant_override("outline_size", roundi(HudTheme.px(2.6)))
 	row.add_child(_label)
 	add_child(row)
+	row.position = Vector2(HudTheme.px(10), HudTheme.px(3))
 	row.resized.connect(func() -> void: custom_minimum_size = row.get_combined_minimum_size() + Vector2(HudTheme.px(24), HudTheme.px(7)))
 
 ## Shows the countdown for the `raid` warning at `now_ms`, or hides the banner.

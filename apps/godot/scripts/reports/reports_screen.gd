@@ -100,7 +100,7 @@ func _find(id: String) -> Dictionary:
 
 func _render_list() -> void:
 	if _reports.is_empty():
-		var empty := EmptyState.new("reports", Loc.t("report.empty"), Loc.t("nav.map"))
+		var empty := EmptyState.new("reports", Loc.t("report.empty"), Loc.t("nav.map"), "scenes/ambush")
 		empty.pressed.connect(func() -> void: map_requested.emit())
 		body.add_child(empty)
 		return

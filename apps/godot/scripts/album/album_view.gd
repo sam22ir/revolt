@@ -18,7 +18,7 @@ func render(state: Dictionary, background: String) -> void:
 	visible = not pages.is_empty()
 	if not visible:
 		return
-	var card := UiKit.section("trophy", Loc.t("album.title"))
+	var card := UiKit.section("book", Loc.t("album.title"))
 	var v := UiKit.card_body(card)
 	v.add_child(UiKit.label(Loc.t("album.intro"), UiKit.BODY, HudTheme.TEXT_SECOND, false, true))
 	v.add_child(_numbers(state))

@@ -97,7 +97,7 @@ func test_every_line_has_its_words_and_its_voice() -> void:
 				assert_ne(Loc.t(key), key, lang)
 	for who in CampPeople.IDS:
 		assert_true(FigureLibrary.has(who))
-		assert_has(HudIcon.NAMES, "person_" + who)
+		assert_true(Picture.has("people/" + who), who)
 		for line: String in CampPeople.LINES[who]:
 			assert_true(ResourceLoader.exists(GameSound.VOICE % [who, line]), "%s %s" % [who, line])
 
