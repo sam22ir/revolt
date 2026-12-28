@@ -86,7 +86,7 @@ static func plan(report: Dictionary) -> Dictionary:
 		flashes.append({"at": t, "pos": Vector2(rng.randf_range(OURS_X.x, OURS_X.y) if ours else rng.randf_range(THEIRS_X.x, THEIRS_X.y), rng.randf_range(FIELD_Y.x, FIELD_Y.y) - 30.0)})
 		t += rng.randf_range(0.12, 0.34)
 	return {
-		"win": String(report["result"]) == "victory", "raid": report.get("raid") is Dictionary, "fight_at": COME_S, "end_at": end_at, "seconds": end_at + END_S,
+		"win": String(report["result"]) == "victory", "raid": report.get("raid") is Dictionary, "sweep": ReportsModel.sweep_of(report), "tactic": String(ReportsModel.plan_of(report).get("tactic", "")), "fight_at": COME_S, "end_at": end_at, "seconds": end_at + END_S,
 		"fighters": fighters, "flashes": flashes, "lost": lost, "wounded": wounded, "defeated": defeated,
 	}
 

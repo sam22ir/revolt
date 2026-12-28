@@ -1739,495 +1739,55 @@ BROWN = ["#cfa676", "#976c42", "#674526", "#3a2413"]
 JUNGLE = ["#9fb86a", "#5f7f3c", "#3a5628", "#1e3317"]
 
 
-def sky(ic, colours):
-    ic.fill("M0 0H256V256H0z", ic.lin(colours, 0, 0, 0, 220))
+def book():
+    """An open notebook with a ribbon: the story and its album."""
+    ic = Icon("book")
+    ic.shape("M14 62Q72 40 128 66Q184 40 242 62V206Q184 186 128 212Q72 186 14 206z", "#2a160a", INK, 4)
+    ic.shape("M20 54Q74 34 128 60Q182 34 236 54V196Q182 176 128 202Q74 176 20 196z", ic.lin([WOOD[1], WOOD[0], WOOD[3]], 20, 40, 236, 200), LINE, 3.2)
+    ic.shape("M32 48Q82 32 128 58V190Q82 166 32 182z", ic.lin(PAPER, 128, 60, 32, 180), LINE, 2.4)
+    ic.shape("M224 48Q174 32 128 58V190Q174 166 224 182z", ic.lin(PAPER, 128, 60, 224, 180), LINE, 2.4)
+    ic.line("M128 60V188", "#7c4822", 3.4, .8)
+    for n, y in enumerate((74, 94, 114, 134)):
+        ic.line(f"M46 {y}Q82 {y - 12} 114 {y + 4}", "#6b4c22", 5, .7)
+    ic.shape("M146 78Q178 62 210 72V126Q178 118 146 134z", ic.lin(["#9fc6c0", "#5f8f7c", "#3d5f3a"], 146, 70, 210, 130), LINE, 2.4)
+    ic.shape("M146 118L168 92L182 108L196 90L210 106V126Q178 118 146 134z", ic.lin(["#8a7a4a", "#4f4a26"], 146, 90, 210, 130), LINE, 1.6)
+    ic.shape(circ(194, 82, 7), "#f6e08a", LINE, 1.4)
+    ic.line("M146 152Q178 136 210 146M146 168Q178 152 202 158", "#6b4c22", 5, .7)
+    ic.shape("M96 52L112 57V126L104 114L96 122z", ic.lin(["#d9553a", "#a02f1c", "#6a1a0e"], 96, 50, 112, 126), LINE, 2.4)
+    ic.save()
 
 
-def ridge(ic, pts, colours, light="#ffffff"):
-    d = "M0 256L" + "L".join(f"{x} {y}" for x, y in pts) + "L256 256z"
-    ic.fill(d, ic.lin(colours, 0, min(y for _, y in pts), 0, 256))
-    for (x, y), (x2, y2) in zip(pts, pts[1:]):
-        ic.line(f"M{x} {y}L{x2} {y2}", light, 2.4, .35 if y2 > y else .7)
-        if y2 > y:
-            for k in range(1, 4):
-                ic.line(f"M{x + (x2 - x) * k / 4:.0f} {y + (y2 - y) * k / 4:.0f}l{-6 - k * 2} {16 + k * 7}", "#000000", 2, .18)
+def goals():
+    """A list on a board with two things done: the missions."""
+    ic = Icon("goals")
+    ic.shape(rect(42, 26, 172, 214, 14), "#2a160a", INK, 4)
+    ic.shape(rect(38, 20, 172, 214, 14), ic.lin([WOOD[1], WOOD[0], WOOD[3]], 38, 20, 210, 234), LINE, 3.2)
+    ic.shape(rect(54, 42, 140, 178, 5), ic.lin(PAPER, 54, 42, 194, 220), LINE, 2.4)
+    ic.shape(rect(92, 8, 64, 34, 9), ic.lin(BRASS, 92, 8, 156, 42), LINE, 3)
+    ic.shape(circ(124, 20, 6), "#3a2410", LINE, 1.6)
+    for n, y in enumerate((76, 122, 168)):
+        done = n < 2
+        ic.shape(rect(66, y - 14, 28, 28, 5), ic.lin(["#fffaf0", "#e6d2a4"], 66, y - 14, 94, y + 14), LINE, 2.4)
+        ic.line(f"M106 {y - 5}H178M106 {y + 9}H{160 if done else 172}", "#6b4c22", 6, .75)
+        if done:
+            ic.line(f"M70 {y}L79 {y + 10}L98 {y - 16}", "#24340f", 11)
+            ic.line(f"M70 {y}L79 {y + 10}L98 {y - 16}", "#8fb03e", 6.5)
+    ic.save()
 
 
-def leaves(ic, spots, colours, size=1.0):
-    for x, y, a in spots:
-        tf = f"translate({x} {y}) rotate({a}) scale({size})"
-        ic.shape("M0 0C14 -18 40 -20 62 0C40 18 14 16 0 0z", ic.lin(colours, 0, -16, 0, 16), colours[3], 2, False, tf)
-        ic.line("M4 0H56M18 0l8 -9M18 0l8 9M32 0l8 -8M32 0l8 8", "#eef5c8", 1.6, .5, tf)
-
-
-def bust(ic, cloth, dark, light):
-    """The jacket with its folds, pockets and buttons, and the neck and head, all in shade."""
-    body = "M14 262C14 190 50 166 96 156H160C206 166 242 190 242 262z"
-    ic.shape(body, ic.lin(cloth, 40, 150, 220, 256), LINE, 3)
-    c = ic.clip(body)
-    for x, q in ((46, 30), (72, 62), (186, 196), (214, 228)):
-        ic.line(f"M{x} 190Q{q} 220 {q} 258", dark, 4, .6, "", c)
-        ic.line(f"M{x - 5} 190Q{q - 6} 220 {q - 6} 258", light, 2, .6, "", c)
-    for _ in range(70):
-        x, y = ic.rng.uniform(20, 236), ic.rng.uniform(168, 254)
-        ic.line(f"M{x:.1f} {y:.1f}l3 -3", dark if ic.rng.random() < .6 else light, 1.1, .35, "", c)
-    ic.line("M60 178C76 166 92 162 104 160", light, 3.4, .6)
-    ic.shape("M98 128H158V170Q128 190 98 170z", ic.lin([SKIN[2], SKIN[3]], 0, 128, 0, 176), LINE, 2, False)
-    head(ic)
-    return c
-
-
-def head(ic):
-    for x in (72, 184):
-        ic.shape(ell(x, 104, 9, 15), ic.lin(SKIN, x - 9, 92, x + 9, 120), LINE, 2)
-    ic.shape("M74 70C70 124 94 158 128 158C162 158 186 124 182 70z", ic.lin([SKIN[0], SKIN[1], SKIN[2], SKIN[3]], 80, 80, 180, 150), LINE, 2.5)
-    ic.fill("M74 70H182C183 92 180 108 174 118C160 100 96 100 82 118C76 106 73 90 74 70z", "#1f0f06", .6)
-    ic.fill("M128 158C162 158 186 124 182 70H160C164 118 150 146 128 158z", "#2a160b", .35)
-    ic.line("M84 120C90 140 104 152 122 154", "#f2c59a", 2.4, .5)
-
-
-def jacket_front(ic, cloth, dark, light):
-    ic.line("M128 196V258", dark, 4, .9)
-    ic.line("M124 196V258", light, 1.6, .7)
-    for y in (212, 240):
-        ic.rivet(136, y, 5)
-    for x in (58, 164):
-        ic.shape(f"M{x} 220H{x + 36}V258H{x}z", ic.lin(cloth[:3], x, 218, x + 36, 256), dark, 2, False)
-        ic.shape(f"M{x - 2} 216H{x + 38}V228L{x + 18} 238L{x - 2} 228z", ic.lin(cloth[:3], x, 214, x, 236), dark, 2, False)
-        ic.rivet(x + 18, 229, 3.6)
-
-
-def neck_scarf(ic, colours):
-    ic.shape("M66 146C92 172 164 172 190 146C204 166 200 192 172 200C144 208 112 208 84 200C56 192 52 166 66 146z", ic.lin(colours, 70, 146, 180, 204), LINE, 2.6)
-    for k in range(4):
-        ic.line(f"M{68 - k} {160 + k * 9}C96 {180 + k * 8} 160 {180 + k * 8} {188 + k} {158 + k * 9}", colours[3], 2.2, .75)
-        ic.line(f"M{72 - k} {157 + k * 9}C92 {172 + k * 8} 110 {176 + k * 8} 128 {176 + k * 8}", "#fff", 1.8, .6)
-
-
-def cap(ic, colours, dark):
-    ic.shape("M66 74C58 30 92 8 128 8C164 8 198 30 190 74C164 60 92 60 66 74z", ic.lin(colours, 72, 10, 190, 76), LINE, 2.6)
-    ic.line("M128 10C122 28 122 46 126 62M92 20C84 36 82 52 84 64M164 20C172 36 174 52 172 64", dark, 2.2, .7)
-    ic.line("M98 18C112 12 128 12 142 15", "#ffffff", 4, .5)
-    ic.shape("M62 78C92 58 164 58 194 78V62C164 44 92 44 62 62z", ic.lin(colours[1:], 0, 46, 0, 78), LINE, 2.2, False)
-    ic.line("M68 68C96 52 160 52 188 68", "#ffffff", 1.6, .5)
-    ic.shape("M54 88C80 62 176 62 202 88C176 78 80 78 54 88z", ic.lin(colours[1:], 0, 66, 0, 90), LINE, 2.4)
-
-
-def flat_cap(ic, colours, dark):
-    ic.shape("M48 62C44 26 88 6 132 8C176 8 214 30 208 62C186 72 70 72 48 62z", ic.lin(colours, 60, 8, 200, 70), LINE, 2.6)
-    for x in range(64, 204, 14):
-        ic.line(f"M{x} 64Q{(x + 128) / 2 + 4:.0f} 34 {(x + 384) / 4:.0f} 14", dark, 1.6, .45)
-    for y in (30, 44, 56):
-        ic.line(f"M58 {y + 4}Q128 {y - 10} 200 {y + 4}", dark, 1.4, .4)
-    ic.line("M84 22C104 12 130 12 152 15", "#ffffff", 4, .45)
-    ic.rivet(130, 11, 5, colours)
-    ic.shape("M50 60C86 74 170 74 206 60C216 76 204 92 188 94C150 82 106 82 68 94C50 90 42 74 50 60z", ic.lin(colours[1:], 0, 60, 0, 94), LINE, 2.4)
-    ic.line("M60 78C100 66 156 66 196 78", "#ffffff", 2, .4)
-
-
-def wrap(ic, colours, dark):
-    """A cloth wound round the head."""
-    d = "M60 84C44 44 74 4 130 4C184 4 214 44 196 84C170 68 88 68 60 84z"
-    ic.shape(d, ic.lin(colours, 60, 4, 200, 84), LINE, 2.6)
-    c = ic.clip(d)
-    for k in range(5):
-        fold = f"M40 {78 - k * 15}C{90} {66 - k * 14} {160} {44 - k * 10} 220 {6 + k * 2}"
-        ic.line(fold, dark, 3, .6, "", c)
-        ic.line(fold, "#ffffff", 2, .5, "translate(0 -4)", c)
-    ic.line("M60 60C110 68 160 70 204 62", dark, 3, .5, "", c)
-    ic.shape("M176 66C196 58 208 66 206 78C200 92 184 90 176 80z", ic.lin(colours, 176, 60, 206, 90), LINE, 2.2, False)
-    ic.line("M92 16C108 9 128 7 146 10", "#ffffff", 4, .6)
-
-
-def hood(ic, colours, dark):
-    """A wool hood open round the face, its edge rolled back."""
-    inner = "M128 30C170 30 192 62 188 104C186 134 176 150 168 160L88 160C80 150 70 134 68 104C64 62 86 30 128 30z"
-    ic.fill("M66 104C62 60 86 26 128 26C170 26 194 60 190 104C188 92 178 78 128 78C78 78 68 92 66 104z", "#1f0f06", .85)
-    ic.shape("M128 -14C70 -8 40 48 46 112C48 146 60 168 78 190L90 168C80 150 70 134 68 104C64 62 86 30 128 30C170 30 192 62 188 104C186 134 176 150 166 168L178 190C196 168 208 146 210 112C216 48 186 -8 128 -14z", ic.lin(colours, 50, -10, 206, 200), LINE, 3)
-    ic.line(inner.split("L")[0], dark, 6, .8)
-    ic.line("M118 24C88 30 66 60 62 98C62 124 68 146 80 164", "#ffffff", 2.6, .5)
-    for k in range(4):
-        ic.line(f"M{108 - k * 11} {-6 + k * 9}C{76 - k * 6} {20 + k * 12} {60 - k * 3} {70 + k * 8} {58 - k} {124 + k * 8}", dark if k % 2 else "#fff3dc", 2.2, .45)
-        ic.line(f"M{148 + k * 11} {-6 + k * 9}C{180 + k * 6} {20 + k * 12} {196 + k * 3} {70 + k * 8} {198 + k} {124 + k * 8}", dark, 2.4, .45)
-
-
-def brim_hat(ic, colours, dark):
-    """A soft broad-brimmed hat."""
-    ic.shape("M20 84C40 58 92 62 128 62C164 62 216 58 236 84C216 100 170 92 128 92C86 92 40 100 20 84z", ic.lin(colours, 20, 60, 220, 100), LINE, 2.8)
-    ic.line("M34 84C70 72 186 72 222 84", dark, 2, .5)
-    ic.line("M44 74C70 66 100 66 120 66", "#ffffff", 2.6, .5)
-    ic.shape("M70 72C62 22 88 2 128 2C168 2 194 22 186 72C160 82 96 82 70 72z", ic.lin(colours, 70, 0, 190, 80), LINE, 2.6)
-    ic.line("M96 14C108 8 126 6 142 9", "#ffffff", 4, .5)
-    ic.line("M106 6C100 24 100 40 102 56M152 6C158 24 158 40 156 56", dark, 2, .5)
-    ic.shape("M69 58C96 72 160 72 187 58V74C160 86 96 86 69 74z", ic.lin(colours[2:], 0, 58, 0, 84), LINE, 2, False)
-
-
-def binoculars(ic):
-    """Hanging on the chest, strap and all."""
-    ic.line("M84 168Q92 210 104 214M172 168Q164 210 152 214", "#2b1508", 7)
-    ic.line("M84 168Q92 210 104 214M172 168Q164 210 152 214", "#8a5730", 3.4)
-    for x in (88, 132):
-        ic.shape(f"M{x + 6} 204H{x + 30}L{x + 38} 250H{x - 2}z", ic.lin(IRON, x, 204, x + 36, 250), LINE, 2.4)
-        ic.shape(rect(x + 4, 198, 28, 10, 4), ic.lin(BRASS, x, 198, x + 30, 198), LINE, 2, False)
-        ic.shape(ell(x + 18, 250, 20, 9), ic.lin(STEEL, x, 242, x, 260), LINE, 2, False)
-        ic.fill(ell(x + 18, 250, 14, 6), TEAL[1])
-        ic.line(f"M{x + 10} 210L{x + 6} 238", "#ffffff", 2.4, .5)
-    ic.shape(rect(118, 214, 20, 14, 4), ic.lin(IRON, 0, 214, 0, 228), LINE, 2, False)
-
-
-def crate(ic, x, y, w, h):
-    ic.shape(rect(x, y, w, h, 3), ic.lin(WOOD, x, y, x + w, y + h), LINE, 2.4, False)
-    for k in (1, 2):
-        ic.line(f"M{x + 3} {y + h * k / 3:.0f}H{x + w - 3}", "#331a0b", 2, .6)
-    ic.grain(x + 4, y + 4, x + w - 4, y + h - 4, 12, "#4a2812", .4)
-    ic.line(f"M{x + 4} {y + 4}H{x + w - 4}", "#ffe2b4", 2, .6)
-    for px in (x + 7, x + w - 7):
-        ic.line(f"M{px} {y + 2}V{y + h - 2}", "#5e3c13", 6, .7)
-        for py in (y + 8, y + h - 8):
-            ic.rivet(px, py, 2.6, IRON)
-
-
-def hero_save(ic):
-    ic.save(cut_to=rect(2, 2, 252, 252, 30))
-
-
-def hero_mountain_guide():
-    ic = Icon("hero_mountain_guide")
-    sky(ic, ["#f4c27a", "#e39a5c", "#8b6a58"])
-    ic.fill(circ(196, 62, 26), ic.rad(["#fffbe0", "#ffe29a", "#f3b765"], 196, 62, 30), .95)
-    ridge(ic, [(0, 120), (40, 74), (74, 112), (120, 56), (170, 118), (214, 90), (256, 130)], ["#9b7a68", "#6a5148"])
-    ridge(ic, [(0, 170), (50, 128), (96, 172), (170, 140), (220, 164), (256, 138)], ["#6d5634", "#3f3320"], "#e8d29a")
-    ic.layer()
-    ic.line("M30 256L64 26", "#4a2812", 13, 1, "", None, True)
-    ic.line("M30 256L64 26", "#a5713f", 9)
-    ic.line("M28 250L62 30", "#e6bd86", 2.4, .8)
-    ic.line("M60 40L70 18", "#a5713f", 10, 1, "", None, True)
-    ic.layer(BUST)
-    c = bust(ic, BROWN, "#3a2413", "#ecd0a2")
-    for x in (60, 96, 160, 196):
-        ic.line(f"M{x} 150L{x + (x - 128) * .35:.0f} 260", "#f3e2bf", 9, .75, "", c)
-        ic.line(f"M{x + 8} 150L{x + 8 + (x - 120) * .35:.0f} 260", "#3a2413", 3, .6, "", c)
-    neck_scarf(ic, WHITE)
-    hood(ic, BROWN, "#3a2413")
-    hero_save(ic)
-
-
-def hero_dock_foreman():
-    ic = Icon("hero_dock_foreman")
-    sky(ic, ["#bcd3d8", "#e6dcc0", "#8fa4a4"])
-    ic.fill("M0 150H256V256H0z", ic.lin(["#5f8a94", "#2f5560"], 0, 150, 0, 256))
-    for y in range(158, 250, 11):
-        ic.line(f"M{(y * 7) % 60} {y}h46M{(y * 5) % 90 + 120} {y + 4}h52", "#d7eef0", 2, .4)
-    ic.shape("M150 150V128H244L232 156H162z", ic.lin(TERRA, 0, 128, 0, 156), LINE, 2, False)
-    ic.shape("M180 128V106H216V128z", ic.lin(WHITE, 180, 0, 216, 0), LINE, 2, False)
-    ic.shape("M190 106V84H204V106z", ic.lin(IRON, 190, 0, 204, 0), LINE, 2, False)
-    ic.fill("M0 206H256V256H0z", ic.lin(GREY, 0, 206, 0, 256))
-    ic.line("M0 207H256", "#fffdf5", 3, .7)
-    crate(ic, -6, 164, 48, 46)
-    crate(ic, 4, 122, 40, 42)
-    crate(ic, 214, 176, 48, 40)
-    ic.layer(BUST)
-    bust(ic, DENIM, "#1f3344", "#cfe0ea")
-    jacket_front(ic, DENIM, "#1f3344", "#cfe0ea")
-    neck_scarf(ic, TERRA)
-    flat_cap(ic, GREY, "#544a3a")
-    ic.layer()
-    ic.line("M212 256L188 196", "#4a2812", 16, 1, "", None, True)
-    ic.line("M212 256L188 196", "#a5713f", 11)
-    ic.line("M188 196c-6 -26 14 -46 34 -38c16 8 12 30 -4 28", "#22262b", 13, 1, "", None, True, 6)
-    ic.line("M188 196c-6 -26 14 -46 34 -38c16 8 12 30 -4 28", "#b9babb", 8)
-    ic.line("M188 186c-2 -18 12 -30 26 -26", "#ffffff", 2.4, .8)
-    hero_save(ic)
-
-
-def hero_iron_quartermaster():
-    ic = Icon("hero_iron_quartermaster")
-    sky(ic, ["#4a3524", "#6b4c30", "#3a2818"])
-    for y in (66, 138):
-        ic.shape(rect(0, y, 256, 12), ic.lin(WOOD, 0, y, 0, y + 12), LINE, 2, False)
-    for x in (6, 52):
-        crate(ic, x, 28, 42, 38)
-    crate(ic, 200, 22, 48, 44)
-    crate(ic, 0, 100, 48, 38)
-    for x in (206, 234):
-        ic.shape(rect(x - 12, 98, 26, 40, 8), ic.lin([TEAL[2], TEAL[0], TEAL[2], TEAL[3]], x - 12, 0, x + 14, 0), LINE, 2, False)
-        ic.line(f"M{x - 12} 110h26M{x - 12} 128h26", "#c98f58", 3)
-    ic.fill("M0 0H256V256H0z", ic.rad(["#ffd78a", "#8a5c30", "#1a0f07"], 128, 60, 170), .32)
-    ic.layer(BUST)
-    c = bust(ic, GREY, "#544a3a", "#fffdf5")
-    apron = "M78 186H178C188 208 192 236 194 262H62C64 236 68 208 78 186z"
-    ic.shape(apron, ic.lin(DARKWOOD, 70, 186, 190, 260), LINE, 2.6, False)
-    ic.line("M82 192H174M70 256C72 232 76 208 82 194M186 256C184 232 180 208 174 194", "#e0a56e", 2.2, .7, "", c)
-    ic.line("M84 188L104 160M172 188L152 160", "#2b1508", 11)
-    ic.line("M84 188L104 160M172 188L152 160", "#8a5730", 7)
-    for x in (84, 172):
-        ic.rivet(x, 190, 6)
-    ic.shape("M98 222H158V262H98z", ic.lin(DARKWOOD[:3], 98, 222, 158, 260), "#2b1508", 2.2, False)
-    neck_scarf(ic, OCHRE)
-    cap(ic, DENIM, "#1f3344")
-    ic.layer()
-    ic.line(circ(206, 206, 24), "#3a2412", 11)
-    ic.line(circ(206, 206, 24), "#d8962a", 6)
-    for a in (40, 90, 135):
-        x, y = pol(206, 206, 24, a)
-        tf = f"translate({x:.0f} {y:.0f}) rotate({a * .4 - 36:.0f})"
-        ic.shape("M-5 0H5V26H16V34H10V40H16V46H-5z", ic.lin(STEEL, -5, 0, 14, 40), LINE, 2, True, tf, 8)
-        ic.shape(circ(0, -2, 10), ic.lin(STEEL, -8, -10, 8, 8), LINE, 2, True, tf, 8)
-        ic.fill(circ(0, -2, 4), "#3a2412", 1, tf)
-    hero_save(ic)
-
-
-def hero_hill_commander():
-    ic = Icon("hero_hill_commander")
-    sky(ic, ["#8fb0c4", "#e9d7a6", "#c79a5c"])
-    for x, y, w in ((40, 40, 60), (186, 28, 74)):
-        ic.fill(ell(x, y, w * .6, 9), "#fffaf0", .7)
-        ic.fill(ell(x + 14, y - 8, w * .34, 9), "#fffaf0", .7)
-    ridge(ic, [(0, 116), (54, 78), (110, 128), (190, 72), (256, 112)], ["#b0844a", "#7a5a30"], "#fff0c4")
-    ridge(ic, [(0, 168), (70, 140), (140, 178), (206, 138), (256, 160)], ["#7c8a44", "#42502a"], "#e9f0b4")
-    for x, y in ((8, 178), (40, 182), (-10, 200), (24, 204), (206, 176), (238, 180), (222, 200), (254, 204)):
-        ic.shape(f"M{x - 20} {y}C{x - 22} {y - 18} {x + 22} {y - 18} {x + 20} {y}C{x + 20} {y + 10} {x - 20} {y + 10} {x - 20} {y}z", ic.lin(GREY, 0, y - 16, 0, y + 10), LINE, 2.2, False)
-        ic.line(f"M{x - 13} {y - 5}Q{x} {y - 13} {x + 12} {y - 6}", "#ffffff", 2, .6)
-        ic.line(f"M{x + 15} {y - 10}v14", "#544a3a", 2, .7)
-    ic.layer(BUST)
-    bust(ic, OLIVE, "#33391a", "#d3d795")
-    jacket_front(ic, OLIVE, "#33391a", "#d3d795")
-    neck_scarf(ic, GREY)
-    wrap(ic, WHITE, "#8f7855")
-    binoculars(ic)
-    hero_save(ic)
-
-
-def hero_trail_scout():
-    ic = Icon("hero_trail_scout")
-    sky(ic, ["#dfe9a8", "#8fae5c", "#33502a"])
-    for x, w in ((22, 18), (70, 10), (198, 14), (236, 22)):
-        ic.shape(f"M{x - w / 2} 256L{x - w * .35} 0H{x + w * .35}L{x + w / 2} 256z", ic.lin(DARKWOOD, x - w / 2, 0, x + w / 2, 0), "#1e3317", 2, False)
-        ic.line(f"M{x - w * .2} 10V250", "#e0b684", 1.8, .4)
-    ic.fill("M96 256C104 200 130 170 128 120C140 170 168 210 176 256z", "#e6d09a", .7)
-    leaves(ic, [(-8, 30, 20), (20, 4, 50), (60, -4, 70), (262, 24, 158), (230, 2, 120), (200, -8, 100), (-6, 90, -10), (264, 100, 186)], JUNGLE)
-    ic.layer(BUST)
-    bust(ic, JUNGLE, "#1e3317", "#d9e8a8")
-    jacket_front(ic, JUNGLE, "#1e3317", "#d9e8a8")
-    neck_scarf(ic, BROWN)
-    brim_hat(ic, OLIVE, "#33391a")
-    leaves(ic, [(78, 62, -50), (104, 54, -75), (150, 56, -105), (172, 64, -135)], JUNGLE, .62)
-    ic.layer()
-    leaves(ic, [(-10, 226, -28), (8, 256, -50), (262, 230, 205), (246, 258, 232), (-12, 250, 0)], JUNGLE, 1.05)
-    hero_save(ic)
-
-
-def hero_field_medic():
-    ic = Icon("hero_field_medic")
-    sky(ic, ["#e9dcb4", "#cdb684", "#8f7a50"])
-    ic.shape("M0 92L128 10L256 92V256H0z", ic.lin(["#f6ecd0", "#d9c596", "#a98f5c"], 40, 20, 220, 256), LINE, 2, False)
-    for x in (32, 78, 178, 224):
-        ic.line(f"M128 12L{x} 250", "#8f7855", 2.4, .5)
-        ic.line(f"M128 12L{x + 5} 250", "#fffdf5", 2, .5)
-    ic.fill("M0 92L128 10L256 92L256 108L128 28L0 108z", ic.lin(OLIVE, 0, 20, 0, 108))
-    ic.line("M0 106L128 27L256 106", "#33391a", 3, .7)
-    ic.layer(BUST)
-    bust(ic, WHITE, "#8f7855", "#ffffff")
-    jacket_front(ic, WHITE, "#8f7855", "#ffffff")
-    neck_scarf(ic, TEAL)
-    wrap(ic, TEAL, "#153539")
-    ic.line("M60 170L206 262", "#2b1508", 18)
-    ic.line("M60 170L206 262", "#8a5730", 13)
-    ic.line("M58 166L204 257", "#dca66c", 2, .9)
-    ic.layer()
-    ic.shape(rect(152, 188, 88, 74, 10), ic.lin(WOOD, 152, 188, 240, 260), LINE, 2.6)
-    ic.shape("M150 190H242V212Q196 238 150 212z", ic.lin(DARKWOOD[:3], 150, 190, 150, 236), LINE, 2.4, False)
-    ic.line("M156 208Q196 232 236 208", "#ecb987", 2, .7)
-    ic.rivet(196, 224, 6)
-    for x, y in ((170, 178), (206, 174)):
-        ic.shape(rect(x - 14, y - 20, 34, 30, 8), ic.lin(WHITE, x - 14, 0, x + 20, 0), LINE, 2.4)
-        ic.shape(ell(x + 3, y - 20, 17, 7), ic.lin(WHITE, 0, y - 28, 0, y - 12), LINE, 2, False)
-        ic.line(f"M{x - 6} {y - 20}a9 4 0 1 1 9 4a5 2.4 0 1 1 0 -5", "#8f7855", 2)
-        ic.line(f"M{x - 12} {y - 6}h30M{x - 12} {y}h30", "#b8a47c", 1.6, .8)
-    hero_save(ic)
-
-
-def hero_porter_chief():
-    ic = Icon("hero_porter_chief")
-    sky(ic, ["#f3dca4", "#dba86a", "#7d7a5c"])
-    ridge(ic, [(0, 112), (36, 70), (66, 108), (106, 64), (150, 112), (200, 76), (256, 116)], ["#7f9468", "#4f6a48"], "#eef5c8")
-    ic.fill("M0 140C80 130 180 150 256 136V256H0z", ic.lin(["#a9c7b8", "#5f8f88", "#335c5a"], 0, 136, 0, 256))
-    for y in range(150, 250, 12):
-        ic.line(f"M{(y * 3) % 50} {y}q20 -5 40 0M{(y * 5) % 80 + 110} {y + 5}q24 -6 48 0", "#f2fbe8", 2.2, .5)
-    ic.layer()
-    ic.line("M8 182Q128 168 248 182", "#4a2812", 14, 1, "", None, True)
-    ic.line("M8 182Q128 168 248 182", "#c98f4a", 9)
-    ic.line("M12 178Q128 164 244 178", "#f3d093", 2.4, .9)
-    for x in (26, 230):
-        ic.line(f"M{x} 178L{x - 22} 210M{x} 178L{x + 22} 210", "#4a2812", 4.5)
-        ic.line(f"M{x} 178L{x - 22} 210M{x} 178L{x + 22} 210", "#d9b27a", 2)
-        ic.shape(f"M{x - 34} 206H{x + 34}L{x + 24} 262H{x - 24}z", ic.lin(OCHRE, x - 34, 198, x + 34, 252), LINE, 2.6)
-        for k in range(4):
-            ic.line(f"M{x - 31 + k * 2} {218 + k * 11}H{x + 31 - k * 2}", "#5e3c13", 2, .7)
-        for k in range(-3, 4):
-            ic.line(f"M{x + k * 9} 210L{x + k * 7} 260", "#5e3c13", 1.8, .6)
-        ic.fill(f"M{x - 30} 208C{x - 20} 188 {x + 20} 188 {x + 30} 208z", ic.lin(WHITE, 0, 180, 0, 200))
-        ic.line(f"M{x - 30} 208C{x - 20} 188 {x + 20} 188 {x + 30} 208", LINE, 2.4)
-        ic.shape(rect(x - 36, 203, 72, 10, 5), ic.lin(OCHRE, 0, 195, 0, 205), LINE, 2, False)
-    ic.layer(BUST)
-    bust(ic, DARKWOOD, "#331a0b", "#e6b88a")
-    jacket_front(ic, DARKWOOD, "#331a0b", "#e6b88a")
-    neck_scarf(ic, OLIVE)
-    wrap(ic, OCHRE, "#5e3c13")
-    hero_save(ic)
-
-
-def hero_column_commander():
-    ic = Icon("hero_column_commander")
-    sky(ic, ["#a9bcae", "#e3d49a", "#8f8a58"])
-    ridge(ic, [(0, 100), (46, 60), (92, 104), (150, 50), (204, 100), (256, 72)], ["#6f8a5c", "#43603c"], "#eef5c8")
-    ridge(ic, [(0, 150), (80, 126), (150, 152), (256, 122)], ["#57713a", "#2f4722"], "#dcecaa")
-    ic.fill("M178 124C214 148 250 150 256 190V214C232 176 196 168 168 130z", "#d9bd84", .85)
-    for x, y in ((190, 132), (206, 141), (222, 149), (238, 160), (250, 174)):
-        ic.fill(f"M{x - 4} {y + 10}L{x - 3} {y}H{x + 3}L{x + 4} {y + 10}z", "#2f2415")
-        ic.fill(ell(x, y - 2, 6, 3), "#5e4a24")
-    ic.layer(BUST)
-    bust(ic, OLIVE, "#33391a", "#d3d795")
-    jacket_front(ic, OLIVE, "#33391a", "#d3d795")
-    neck_scarf(ic, JUNGLE)
-    cap(ic, OLIVE, "#33391a")
-    binoculars(ic)
-    ic.layer()
-    ic.shape("M14 206L62 188L84 250L36 268z", ic.lin(PAPER, 14, 190, 84, 260), LINE, 2.4)
-    ic.line("M30 214Q46 220 50 206T70 214M40 244Q52 232 62 240", "#7c4822", 2.6, .8)
-    ic.line("M24 220L66 204M30 238L74 222", "#8f7855", 1.4, .6)
-    ic.line("M18 206L61 190", "#ffffff", 2.4, .8)
-    hero_save(ic)
-
-
-# ------------------------------------------------------------------ the camp's people
-# The five who live in the camp (scripts/people/camp_people.gd), drawn like the heroes: known by their clothes, hair and tools.
-
-RED = ["#ee8a62", "#c44a2c", "#8c2c1a", "#56160d"]
-SLATE = ["#aebfc4", "#728a92", "#4a5f67", "#2a3a41"]
-NIGHT = ["#1f2b45", "#3d4a66", "#8a6a5c"]
-
-
-def person_yamina():
-    """The cook: red dress, white scarf with an ochre band, the pot over the fire."""
-    ic = Icon("person_yamina")
-    sky(ic, ["#f7cf86", "#dc8c4c", "#6b3a24"])
-    ridge(ic, [(0, 116), (54, 78), (110, 124), (176, 70), (256, 128)], ["#a06a4a", "#5e3422"])
-    ic.layer(BUST)
-    c = bust(ic, RED, "#56160d", "#ffc9a4")
-    ic.shape("M84 206H172L184 262H72z", ic.lin(WHITE, 80, 200, 180, 260), LINE, 2.2, False)
-    for x in (100, 128, 156):
-        ic.line(f"M{x} 212V258", "#b8a47c", 1.8, .6, "", c)
-    neck_scarf(ic, WHITE)
-    hood(ic, WHITE, "#8f7855")
-    ic.shape("M50 66C64 14 92 -2 128 -2C164 -2 192 14 206 66C196 58 190 46 182 38C150 14 106 14 74 38C66 46 60 58 50 66z", ic.lin(OCHRE, 50, 0, 206, 66), LINE, 2.4, False)
-    for a in range(5):
-        ic.fill(circ(76 + a * 26, 22 - (1 - abs(a - 2) / 2) * 12, 4), "#8c2c1a")
-    ic.layer()
-    for x, h in ((178, 28), (200, 40), (222, 30)):
-        ic.shape(f"M{x - 13} 256C{x - 18} {244 - h * .3:.0f} {x - 4} {250 - h * .6:.0f} {x} {250 - h}C{x + 6} {250 - h * .5:.0f} {x + 18} {246 - h * .3:.0f} {x + 13} 256z", ic.lin(["#fff0a0", "#f8b03c", "#d9562a"], x, 250 - h, x, 256), LINE, 2)
-    ic.shape("M158 186H242C246 220 228 236 200 236C172 236 154 220 158 186z", ic.lin(IRON, 158, 186, 242, 236), LINE, 2.6)
-    ic.shape(ell(200, 186, 43, 10), ic.lin(IRON, 157, 176, 243, 196), LINE, 2.4)
-    ic.fill(ell(200, 186, 35, 6.5), "#c9713a")
-    ic.line("M170 200Q172 220 186 228", "#ffffff", 3, .4)
-    for x in (184, 202, 220):
-        ic.line(f"M{x} 170C{x - 10} 158 {x + 10} 148 {x} 134", "#fff6dc", 5, .55)
-    hero_save(ic)
-
-
-def person_kaddour():
-    """The old guide: white burnous, white beard, his staff, the stars he walks by."""
-    ic = Icon("person_kaddour")
-    sky(ic, NIGHT)
-    for x, y, r in ((30, 30, 2.6), (84, 18, 1.8), (118, 40, 1.6), (214, 26, 3), (236, 70, 1.8), (182, 14, 1.8), (16, 82, 1.8)):
-        ic.fill(circ(x, y, r * 2.6), "#fff3c4", .18)
-        ic.fill(circ(x, y, r), "#fff8dc")
-    ridge(ic, [(0, 140), (46, 92), (92, 136), (150, 84), (204, 130), (256, 96)], ["#4d4a5c", "#2c2a38"])
-    ic.layer()
-    ic.line("M226 256L206 40", "#4a2812", 13, 1, "", None, True)
-    ic.line("M226 256L206 40", "#a5713f", 9)
-    ic.line("M223 250L204 44", "#e6bd86", 2.4, .8)
-    ic.layer(BUST)
-    bust(ic, WHITE, "#a08a64", "#ffffff")
-    ic.shape("M84 116C80 160 100 200 128 206C156 200 176 160 172 116C160 134 146 138 128 134C110 138 96 134 84 116z", ic.lin(["#ffffff", "#ece6da", "#c9c0ae", "#9a907c"], 90, 110, 170, 200), LINE, 2.4)
-    for x in (100, 114, 128, 142, 156):
-        ic.line(f"M{x} 142Q{(x + 128) / 2:.0f} 170 {(x + 256) / 3:.0f} 194", "#9a907c", 1.8, .7)
-    hood(ic, WHITE, "#8f7855")
-    ic.shape("M112 208L128 198L144 208L128 224z", ic.lin(BRASS, 112, 200, 144, 224), LINE, 2, False)
-    hero_save(ic)
-
-
-def person_zohra():
-    """The nurse: white scarf, slate coat, bandages and a flask."""
-    ic = Icon("person_zohra")
-    sky(ic, ["#dfe8e2", "#b9c8bb", "#75866f"])
-    ic.shape("M0 104L128 18L256 104V256H0z", ic.lin(["#f6ecd0", "#d9c596", "#a98f5c"], 40, 20, 220, 256), LINE, 2, False)
-    for x in (32, 78, 178, 224):
-        ic.line(f"M128 20L{x} 250", "#8f7855", 2.2, .45)
-    ic.layer(BUST)
-    bust(ic, SLATE, "#2a3a41", "#dbe7ea")
-    jacket_front(ic, SLATE, "#2a3a41", "#dbe7ea")
-    neck_scarf(ic, WHITE)
-    hood(ic, WHITE, "#9fb0ae")
-    ic.layer()
-    ic.shape(rect(20, 186, 52, 46, 9), ic.lin(WHITE, 20, 0, 72, 0), LINE, 2.4)
-    ic.shape(ell(46, 186, 26, 10), ic.lin(WHITE, 0, 176, 0, 196), LINE, 2, False)
-    ic.line("M34 186a13 5 0 1 1 13 5a7 3 0 1 1 0 -6", "#8f7855", 2.2)
-    ic.line("M22 204h48M22 216h48", "#b8a47c", 1.8, .8)
-    ic.shape("M196 178h20v16c14 6 16 16 16 26v28h-52v-28c0 -10 2 -20 16 -26z", ic.lin(["#b9dcc4", "#6fa285", "#3f6b52", "#23432f"], 180, 180, 232, 250), LINE, 2.4)
-    ic.shape(rect(193, 166, 26, 14, 4), ic.lin(WOOD, 193, 166, 219, 180), LINE, 2, False)
-    ic.shape(rect(186, 214, 40, 22, 2), ic.lin(PAPER, 186, 214, 226, 236), LINE, 1.8, False)
-    ic.line("M192 222h28M192 229h20", "#7c4822", 2, .7)
-    ic.line("M187 206v36", "#ffffff", 3, .5)
-    hero_save(ic)
-
-
-def person_rabah():
-    """The messenger: a rust cap, a blue jacket, a letter in his hand and the road behind."""
-    ic = Icon("person_rabah")
-    sky(ic, ["#bfe0ee", "#e7e6c6", "#c4b078"])
-    ridge(ic, [(0, 130), (60, 84), (120, 128), (190, 76), (256, 124)], ["#a7a06c", "#6e6a3e"])
-    ic.fill("M150 256C190 214 120 196 158 168C176 152 150 142 166 128L174 128C166 142 200 152 184 172C160 200 246 210 236 256z", "#e6cf9a")
-    ic.layer(BUST)
-    bust(ic, DENIM, "#1f3344", "#cfe0ea")
-    jacket_front(ic, DENIM, "#1f3344", "#cfe0ea")
-    neck_scarf(ic, OCHRE)
-    flat_cap(ic, TERRA, "#642713")
-    ic.line("M58 172L200 262", "#2b1508", 15)
-    ic.line("M58 172L200 262", "#8a5730", 10)
-    ic.line("M56 169L198 258", "#dca66c", 2, .9)
-    ic.layer()
-    tf = "rotate(-12 54 200)"
-    ic.shape(rect(12, 170, 88, 60, 3), ic.lin(PAPER, 12, 170, 100, 230), LINE, 2.4, True, tf)
-    ic.line("M14 172L56 206L98 172M14 228L44 198M98 228L68 198", "#a07c48", 2.4, .9, tf)
-    ic.shape(circ(56, 206, 10), ic.rad(WAX, 53, 203, 13), LINE, 2, False, tf)
-    hero_save(ic)
-
-
-def person_salah():
-    """The carpenter: a red cheche, a grey moustache, his hammer on his shoulder and planks behind."""
-    ic = Icon("person_salah")
-    sky(ic, ["#f0dcae", "#caa06a", "#7c5630"])
-    for k in range(5):
-        x = 4 + k * 52
-        ic.shape(rect(x, 14 + (k % 2) * 18, 44, 250), ic.lin(WOOD, x, 0, x + 44, 250), LINE, 2.2, False)
-        ic.grain(x + 4, 40, x + 40, 250, 10, "#4a2812", .4, None, "", 3, False)
-        ic.line(f"M{x + 4} {20 + (k % 2) * 18}V250", "#ffe2b4", 2, .5)
-    ic.layer()
-    ic.line("M214 250L226 92", "#4a2812", 14, 1, "", None, True)
-    ic.line("M214 250L226 92", "#a5713f", 10)
-    ic.line("M211 246L223 96", "#e6bd86", 2.4, .8)
-    ic.shape("M192 66H246L250 74V98L246 104H192L180 96V74z", ic.lin(STEEL, 180, 66, 250, 104), LINE, 2.6)
-    ic.line("M190 72H244", "#ffffff", 3, .7)
-    ic.layer(BUST)
-    c = bust(ic, OCHRE, "#5e3c13", "#fff0c8")
-    ic.shape("M78 204H178L188 262H68z", ic.lin(DARKWOOD, 78, 200, 180, 262), LINE, 2.4, False)
-    ic.line("M84 210H172", "#ecb987", 2, .6)
-    ic.shape("M108 226H148V262H108z", ic.lin(WOOD, 108, 226, 148, 262), LINE, 2, False)
-    neck_scarf(ic, RED)
-    wrap(ic, RED, "#56160d")
-    ic.shape("M90 122C104 112 118 114 128 120C138 114 152 112 166 122C160 136 142 138 128 130C114 138 96 136 90 122z", ic.lin(GREY, 90, 112, 166, 138), LINE, 2.2, False)
-    hero_save(ic)
+def banner():
+    """A flag on a pole in the wind: the events."""
+    ic = Icon("banner")
+    ic.shape("M44 14H58V246H44z", "#2a160a", INK, 4)
+    ic.shape("M42 14H56V244H42z", ic.lin([WOOD[1], WOOD[0], WOOD[3]], 42, 0, 56, 0), LINE, 3)
+    ic.shape(circ(49, 14, 11), ic.rad(["#fff0b0", "#e0a93a", "#7d4a12"], 45, 10, 16), LINE, 2.6)
+    wave = "M58 34Q100 14 142 34T234 34L212 88L234 142Q190 162 146 142T58 142z"
+    ic.shape(wave, "#0c0704", "#0c0704", 8, False)
+    ic.shape(wave, ic.lin(["#7fae4a", "#4f7d2c", "#2e5218", "#1c350e"], 58, 20, 234, 160), LINE, 3.2)
+    ic.shape("M58 72Q100 54 142 72T220 70L212 88L222 108Q184 122 146 106T58 106z", ic.lin(["#f7efdc", "#dcc79a", "#b0935c"], 58, 60, 220, 120), LINE, 2)
+    ic.line("M64 42Q102 24 142 42T224 42", "#d6f0a0", 4, .7)
+    faceted_star(ic, 140, 89, 27, 11, ["#fff9d8", "#ffe08a"], ["#f4c650", "#d8992f"], ["#b37420", "#7a4510"], 1.6)
+    ic.save()
 
 
 def search_icon():
@@ -2254,8 +1814,6 @@ def search_icon():
 
 if __name__ == "__main__":
     for draw in (food, materiel, funds, support, heroes, alliance, map_icon, base, reports, settings, upgrade, info, train, hammer, builders, power, marches, wounded, avatar, back, chevron, clock, lock, storage, troop_infantry, troop_scouts, troop_heavy, troop_porters, music, effects, language, help_icon, link, search_icon,
-                 victory, defeat, gone, npc_patrol, npc_convoy, npc_outpost, npc_fortified_line, chat, hourglass, offline,
-               hero_mountain_guide, hero_dock_foreman, hero_iron_quartermaster, hero_hill_commander, hero_trail_scout, hero_field_medic, hero_porter_chief, hero_column_commander,
-               person_yamina, person_kaddour, person_zohra, person_rabah, person_salah):
+                 victory, defeat, gone, npc_patrol, npc_convoy, npc_outpost, npc_fortified_line, chat, hourglass, offline, book, goals, banner):
         draw()
     print(f"wrote {len(list(OUT.glob('*.svg')))} icons, {sum(f.stat().st_size for f in OUT.glob('*.svg')) // 1024} KB")

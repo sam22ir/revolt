@@ -67,10 +67,22 @@ var _alliance_screen := AllianceScreen.new()
 var _heroes_screen := HeroesScreen.new()
 var _missions_screen := MissionsScreen.new()
 ## The base's corner button that opens Missions; its dot says a reward waits.
-var _missions_button := RoundButton.new("trophy", 44.0)
+var _missions_button := RoundButton.new("goals", 44.0)
 var _story_screen := StoryScreen.new()
 ## The base's Story button, above Missions; its dot says a chapter reward waits.
-var _story_button := RoundButton.new("info", 44.0)
+var _story_button := RoundButton.new("book", 44.0)
+## Events and the season's pass, above Store; its dot says a reward waits.
+var _live := LiveService.new(_session)
+var _live_screen := LiveScreen.new()
+var _live_button := RoundButton.new("banner", 44.0)
+## The army sweep: its warning over the tab bar and the page with the three orders.
+var _sweep_banner := RaidBanner.new()
+var _sweep_sheet := SweepSheet.new()
+## The camp story that waits: the line under the top bar.
+var _call := CallPill.new()
+## The last day (chapter ten), played once per device and again from the album.
+var _finale := FinaleScene.new()
+var _finale_seen := ""
 var _store_screen := StoreScreen.new()
 var _bag_screen := BagScreen.new()
 var _store_button := RoundButton.new("funds", 44.0)
@@ -135,6 +147,7 @@ func _ready() -> void:
 	add_child(_sound)
 	_chapters_told = int(EraSeen.load_seen("told"))
 	_drawn_era = EraSeen.load_seen("drawn")
+	_finale_seen = EraSeen.load_seen("finale")
 	RenderingServer.set_default_clear_color(GroundFrame.BACKGROUND)
 	# Under everything until the map is built, so loading is not an empty screen.
 	_loading_layer.layer = -10
@@ -214,6 +227,8 @@ func _start() -> void:
 	_session.refresh_alliance()
 	_session.load_wallet()
 	_session.load_missions()
+	_live.load_events()
+	_live.load_pass()
 	_setup_push()
 	# Play purchases need a session: bought-but-unredeemed ones are sent again once billing connects (Billing.reconcile).
 	_setup_billing()
@@ -614,6 +629,8 @@ func _notification(what: int) -> void:
 		_session.refresh_alliance()
 		_session.load_wallet()
 		_session.load_missions()
+		_live.load_events()
+		_live.load_pass()
 		_map_socket.ensure_open(now)
 		_alliance_socket.ensure_open(now)
 
@@ -667,6 +684,9 @@ func _show_screen(requested: String) -> void:
 	_store_button.visible = screen == "base"
 	_ranks_screen.visible = screen == "ranks"
 	_ranks_button.visible = screen == "base"
+	_live_screen.visible = screen == "live"
+	_live_button.visible = screen == "base"
+	_sweep_sheet.close()
 	if requested == "hall":
 		_ranks_screen.show_hall()
 	_bag_screen.visible = screen == "bag"
@@ -731,6 +751,28 @@ func _story_told(ready: bool) -> void:
 	_chapters_told = StoryModel.claimed(_session.state) + 1
 	EraSeen.save_seen(str(_chapters_told), "told")
 
+## Someone has come with today's camp story: they ask, the player chooses, and what came of it is told.
+func _tell_tale() -> void:
+	if _session.tale.is_empty() or _talk.is_open():
+		return
+	_talk.open([TaleModel.ask_page(_session.tale, _amounts_now())])
+
+func _on_tale_chosen(option: String) -> void:
+	var verdict: Dictionary = await _session.answer_tale(option)
+	if not verdict["ok"] or not _session.state.get("tale") is Dictionary:
+		_talk.close()
+		_session.refresh()
+		return
+	_session.tale = {}
+	GameSound.play("reward")
+	_talk.open([TaleModel.result_page(_session.state["tale"])])
+
+func _amounts_now() -> Dictionary:
+	return ResourceDisplay.amounts(_session.resources, _session.levels, _session.last_updated, _clock.now_ms(Time.get_ticks_msec()), _session.liberations)
+
+func _open_sweep() -> void:
+	_sweep_sheet.open(_clock.now_ms(Time.get_ticks_msec()), _amounts_now())
+
 ## What the player hears: the battle, the camp from where they look at it, or the wind over the map.
 func _update_sound(now: int) -> void:
 	if _movie_layer != null or _launch_layer != null:
@@ -768,6 +810,10 @@ func _refit() -> void:
 	_ranks_screen.offset_bottom = -NAV_HEIGHT
 	_bag_screen.offset_top = top
 	_bag_screen.offset_bottom = -NAV_HEIGHT
+	for page: Control in [_live_screen, _sweep_sheet]:
+		page.offset_top = top
+		page.offset_bottom = -NAV_HEIGHT
+	_call.offset_top = top + TOAST_GAP
 	_place_missions_button()
 	_march_sheet.offset_top = top
 	_march_sheet.offset_bottom = -NAV_HEIGHT
@@ -835,6 +881,7 @@ func _build_hud() -> void:
 	_hud_root.add_child(_story_button)
 	_hud_root.add_child(_store_button)
 	_hud_root.add_child(_ranks_button)
+	_hud_root.add_child(_live_button)
 	_hud_root.add_child(_base.ring)
 	_base.card_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_base.card_layer.offset_bottom = -NAV_HEIGHT
@@ -917,6 +964,21 @@ func _build_hud() -> void:
 	_bag_screen.setup(_session)
 	_bag_screen.closed.connect(func() -> void: _show_screen(_home))
 	_hud_root.add_child(_bag_screen)
+	_live_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_live_screen.visible = false
+	_live_screen.setup(_live)
+	_live_screen.closed.connect(func() -> void: _show_screen(_home))
+	_live_screen.claim_requested.connect(_offer_reward)
+	_live_screen.store_requested.connect(func() -> void: _show_screen("store"))
+	_hud_root.add_child(_live_screen)
+	_live_button.pressed.connect(func() -> void: _show_screen("live"))
+	_live.changed.connect(_update_dots)
+	_alliance_screen.setup_live(_live)
+	_alliance_screen.fort.claim_requested.connect(_offer_reward)
+	_story_screen.finale_requested.connect(func() -> void: _finale.open(_session.state))
+	_sweep_sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_sweep_sheet.setup(_session)
+	_hud_root.add_child(_sweep_sheet)
 	_session.missions_changed.connect(_update_dots)
 	# Progress moves with play (an upgrade, a battle, a help): fetch again when the base changes, at most every 20 s.
 	_session.state_changed.connect(func() -> void:
@@ -977,6 +1039,10 @@ func _build_hud() -> void:
 	_marches_list.offset_right = -24
 	_hud_root.add_child(_marches_list)
 	_build_offline_badge()
+	_call.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_call.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_call.pressed.connect(_tell_tale)
+	_hud_root.add_child(_call)
 
 	# Just under the top box, as the Phaser client does (`refit` moves it with the box).
 	_toast.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -1051,6 +1117,10 @@ func _build_hud() -> void:
 	_hud_root.move_child(_reward_popup, -1)
 	_battle.report_requested.connect(_open_report)
 	_base.story_requested.connect(_tell_story)
+	_base.tale_requested.connect(_tell_tale)
+	_talk.chosen.connect(_on_tale_chosen)
+	_finale.theme = theme
+	_hud_root.add_child(_finale)
 	# Above the reward popup too: it holds the keyboard while it is open.
 	_name_dialog.theme = theme
 	_hud_root.add_child(_name_dialog)
@@ -1092,6 +1162,15 @@ func _offer_story_reward(title: String, subtitle: String, items: Array) -> void:
 			overflow = ResourceSheetModel.STORAGE_BUILDING
 	_reward_popup.open(title, subtitle, items, _session.claim_story, overflow)
 
+## The reward popup for anything else that pays (an event, the pass, the great fort): `collect` is awaited on Collect.
+func _offer_reward(title: String, items: Array, collect: Callable) -> void:
+	var overflow := ""
+	if not _session.resources.is_empty() and _clock.is_synced():
+		var amounts := ResourceDisplay.amounts(_session.resources, _session.levels, _session.last_updated, _clock.now_ms(Time.get_ticks_msec()), _session.liberations)
+		if RewardPopup.overflows(items, amounts, Balance.storage_cap(int(_session.levels["hq"]))):
+			overflow = ResourceSheetModel.STORAGE_BUILDING
+	_reward_popup.open(title, "", items, collect, overflow)
+
 func _resource_model(id: String) -> Dictionary:
 	var now := _clock.now_ms(Time.get_ticks_msec())
 	var amounts := ResourceDisplay.amounts(_session.resources, _session.levels, _session.last_updated, now, _session.liberations)
@@ -1113,6 +1192,7 @@ func _update_dots() -> void:
 	var now := _clock.now_ms(Time.get_ticks_msec())
 	_bottom.buttons["alliance"].set_dot(HudModel.alliance_dot(_session.unread(), HelpModel.open_requests(_session.help, now).size()))
 	_bottom.buttons["reports"].set_dot(_reports_unseen)
+	_live_button.set_dot(LiveModel.waiting(_live.events, _live.season) > 0)
 	_missions_button.set_dot(MissionsModel.claimable(_session.missions) > 0)
 	_story_button.set_dot(StoryModel.claimable(_session.state, _session.background))
 
@@ -1137,6 +1217,12 @@ func _place_missions_button() -> void:
 	_ranks_button.size = ranks_want
 	var ranks_x := _store_button.position.x + store_want.x + side if rtl else _store_button.position.x - side - ranks_want.x
 	_ranks_button.position = Vector2(ranks_x, _store_button.position.y + store_want.y - ranks_want.y)
+	# Events stands above Store.
+	_live_button.size = _live_button.get_combined_minimum_size()
+	_live_button.position = Vector2(_store_button.position.x + (store_want.x - _live_button.size.x) * 0.5, _store_button.position.y - side - _live_button.size.y)
+	_base.view.keep_clear = []
+	for b: RoundButton in [_missions_button, _story_button, _store_button, _ranks_button, _live_button]:
+		_base.view.keep_clear.append(Rect2(b.position, b.size))
 
 ## "Offline — reconnecting…", centred over the tab bar, above the map's coordinates. It is outside the top box, so it never moves the base.
 func _build_offline_badge() -> void:
@@ -1163,6 +1249,12 @@ func _build_offline_badge() -> void:
 	_raid_banner.offset_bottom = -NAV_HEIGHT - HudTheme.px(132.0)
 	_raid_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud_root.add_child(_raid_banner)
+	_sweep_banner.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_sweep_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_sweep_banner.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_sweep_banner.offset_bottom = -NAV_HEIGHT - HudTheme.px(158.0)
+	_sweep_banner.pressed.connect(_open_sweep)
+	_hud_root.add_child(_sweep_banner)
 	_era_seen = EraSeen.load_seen()
 	_era_welcomed = EraSeen.load_seen("welcomed")
 
@@ -1217,6 +1309,11 @@ func _apply_language(lang: String) -> void:
 	_story_button.set_label(Loc.t("nav.story"))
 	_story_button.place_dot(lang)
 	_store_screen.refresh()
+	_live_screen.refresh()
+	_live_button.set_label(Loc.t("livePage.open"))
+	_live_button.place_dot(lang)
+	_sweep_sheet.refresh()
+	_call.refresh()
 	_ranks_screen.refresh()
 	_ranks_button.set_label(Loc.t("ranks.title"))
 	_bag_screen.refresh()
@@ -1331,6 +1428,17 @@ func _process(_delta: float) -> void:
 	_era_banner.show_for(_session.era, now)
 	_era_sky.show_for(_session.era, now)
 	_raid_banner.show_for(_session.raid, now)
+	var busy := _talk.is_open() or _battle.is_open() or _finale.is_open() or _reward_popup.is_open()
+	_sweep_banner.show_line("" if busy or not _screen in ["base", "map"] or _sweep_sheet.is_open() else SweepModel.banner_text(_session.sweep, now), SweepModel.order(_session.sweep) != "")
+	_sweep_sheet.tick(now, amounts)
+	_base.tale = TaleModel.who(_session.tale)
+	_call.show_for("" if busy or _screen != "base" or _base.opening or _base.card_layer.visible or _sweep_sheet.is_open() or _toast.visible else _base.tale)
+	if _finale_seen == "" and not busy and AlbumModel.finished(_session.state, _session.background):
+		_finale_seen = "1"
+		EraSeen.save_seen("1", "finale")
+		_finale.open(_session.state)
+	if _live_screen.is_visible_in_tree():
+		_live_screen.tick(now)
 	if EraNoticeModel.should_auto_open(_session.era, now, _era_seen) and not _era_notice.visible:
 		_era_seen = EraNoticeModel.seen_key(_session.era)
 		EraSeen.save_seen(_era_seen)

@@ -111,6 +111,18 @@ static func progress(state: Dictionary, o: Dictionary) -> Dictionary:
 					if v is Dictionary and int(v.get("helpedDay", -1)) >= 0:
 						have += 1
 			need = int(o.get("count", 1))
+		"heroes_owned":
+			var roster: Variant = state.get("heroes")
+			var all: Variant = roster.get("owned") if roster is Dictionary else null
+			have = (all as Dictionary).size() if all is Dictionary else 0
+			need = int(o.get("count", 1))
+		"lessons_studied":
+			have = (state["lessons"] as Array).size() if state.get("lessons") is Array else 0
+			need = int(o.get("count", 1))
+		"sweeps_survived":
+			var ledger: Variant = state.get("sweep")
+			have = int(ledger.get("survived", 0)) if ledger is Dictionary else 0
+			need = int(o.get("count", 1))
 		_:
 			return {"done": false, "have": 0, "need": 1}
 	return {"done": have >= need, "have": mini(have, need), "need": need}
@@ -152,6 +164,8 @@ static func objective_text(o: Dictionary) -> Dictionary:
 			return {"key": "story.objective.era_victories", "count": int(o.get("count", 1))}
 		"villages_helped":
 			return {"key": "story.objective.villages_helped", "count": int(o.get("count", 1))}
+		"heroes_owned", "lessons_studied", "sweeps_survived":
+			return {"key": "story.objective." + kind, "count": int(o.get("count", 1))}
 	return {"key": ""}
 
 ## The i18n key of a chapter's title, or of its scene `n` (1-based).
@@ -160,6 +174,11 @@ static func title_key(background: String, chapter: Dictionary) -> String:
 
 static func scene_key(background: String, chapter: Dictionary, n: int) -> String:
 	return "story.%s.%s.scene%d" % [_bg(background), chapter.get("id", ""), n]
+
+## The chapter's painting (see Picture), or "" when it has none.
+static func picture(background: String, chapter: Dictionary) -> String:
+	var name := "story/%s/%s" % [_bg(background), chapter.get("id", "")]
+	return name if Picture.has(name) else ""
 
 static func _bg(background: String) -> String:
 	var data := Balance.data()

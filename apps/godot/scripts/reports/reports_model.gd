@@ -28,11 +28,25 @@ static func row(report: Dictionary) -> Dictionary:
 		"level": int(target["level"]),
 		"at": int(report["at"]),
 		"raid": report.get("raid") is Dictionary,
+		"sweep": sweep_of(report),
 	}
+
+## The order an army sweep was met with ("defend" or "hide"), or "" for any other report.
+static func sweep_of(report: Dictionary) -> String:
+	return String(report["sweep"].get("choice", "hide")) if report.get("sweep") is Dictionary else ""
+
+## The battle plan a march fought with, how the target stood and how the two met: {tactic, posture, match}, or {} when none was chosen.
+static func plan_of(report: Dictionary) -> Dictionary:
+	if not (report.get("tactic") is String and report.get("posture") is String):
+		return {}
+	if not TacticModel.ids().has(report["tactic"]):
+		return {}
+	return {"tactic": report["tactic"], "posture": report["posture"], "match": TacticModel.match_of(report["tactic"], report["posture"])}
 
 ## One report's sections. `gone` (the result is target_gone) leaves out the tables, heroes, loot and rounds, as the panel does.
 ## A raid report (`raid` true) is the player's own base attacked: `mine` is the garrison, `theirs` the Ash Legion, `loot` the supplies
-## captured from a beaten raid and `stolen` what a successful raid took.
+## captured from a beaten raid and `stolen` what a successful raid took. A sweep (`sweep` is the order it was met with) reads the same way;
+## one the camp hid from is `gone` with only `stolen`. `plan` is the march's battle plan (plan_of).
 ## `mine` lists the troops sent (sent, survivors, wounded, lost); `theirs` the defenders (defenders, defeated); only troops with a
 ## non-zero count appear. `heroes` is empty unless the march had heroes. `loot` lists only the resources above zero.
 static func detail(report: Dictionary) -> Dictionary:
@@ -47,6 +61,8 @@ static func detail(report: Dictionary) -> Dictionary:
 		"y": int(target["y"]),
 		"gone": String(report["result"]) == "target_gone",
 		"raid": report.get("raid") is Dictionary,
+		"sweep": sweep_of(report),
+		"plan": plan_of(report),
 		"stolen": [],
 		"rounds": int(report["rounds"]),
 		"mine": [],
@@ -54,6 +70,12 @@ static func detail(report: Dictionary) -> Dictionary:
 		"heroes": [],
 		"loot": [],
 	}
+	var taken: Variant = report.get("sweep") if out["sweep"] != "" else report.get("raid")
+	if taken is Dictionary:
+		var stolen: Dictionary = taken.get("stolen", {})
+		for id: String in Balance.data()["resourceIds"]:
+			if int(stolen.get(id, 0)) > 0:
+				out["stolen"].append({"id": id, "amount": int(stolen[id])})
 	if out["gone"]:
 		return out
 	var sent: Dictionary = report["sent"]
@@ -73,11 +95,6 @@ static func detail(report: Dictionary) -> Dictionary:
 				"defenders": int(defenders[id]),
 				"defeated": int(report["defendersKilled"].get(id, 0)),
 			})
-	if out["raid"]:
-		var stolen: Dictionary = report["raid"].get("stolen", {})
-		for id: String in Balance.data()["resourceIds"]:
-			if int(stolen.get(id, 0)) > 0:
-				out["stolen"].append({"id": id, "amount": int(stolen[id])})
 	var heroes: Variant = report.get("heroes")
 	if heroes is Array:
 		for h: Variant in heroes:

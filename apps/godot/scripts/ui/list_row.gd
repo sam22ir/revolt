@@ -11,6 +11,7 @@ var title := UiKit.label("", UiKit.BODY + 1.0, HudTheme.BUTTON_TEXT, true)
 var subtitle := UiKit.label("", UiKit.SMALL, HudTheme.TEXT_SECOND)
 var extra := HFlowContainer.new()
 var trailing := VBoxContainer.new()
+var _row: HBoxContainer
 var _up := HudTheme.card(9.0, 8.0)
 var _down := HudTheme.card(9.0, 8.0)
 
@@ -26,6 +27,7 @@ func _init(icon_name := "", tappable := true) -> void:
 		var icon := HudIcon.new(icon_name, ICON)
 		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(icon)
+	_row = row
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -56,6 +58,12 @@ func _init(icon_name := "", tappable := true) -> void:
 	tap.button_down.connect(func() -> void: add_theme_stylebox_override("panel", _down))
 	tap.button_up.connect(func() -> void: add_theme_stylebox_override("panel", _up))
 	add_child(tap)
+
+## Puts a picture of any kind at the row's start, where the icon goes.
+func set_face(face: Control) -> void:
+	face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_row.add_child(face)
+	_row.move_child(face, 0)
 
 ## Colours the card's rim (a result, a rarity).
 func set_rim(tint: Color) -> void:

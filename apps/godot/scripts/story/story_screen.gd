@@ -8,6 +8,7 @@ extends PageFrame
 
 signal closed
 ## The current chapter's Claim was pressed: the popup's title and subtitle, and the reward's items (StoryModel.reward_items).
+signal finale_requested
 signal claim_requested(title: String, subtitle: String, items: Array)
 
 var _session: Session
@@ -100,7 +101,13 @@ func _render() -> void:
 		body.add_child(done)
 	else:
 		body.add_child(_chapter_card(claimed, chapter, state, true))
-	if claimed > 0:
+	var album := AlbumView.new()
+	album.page_opened.connect(open_replay)
+	album.finale_requested.connect(func() -> void: finale_requested.emit())
+	album.render(state, bg)
+	if album.visible:
+		body.add_child(album)
+	elif claimed > 0:
 		body.add_child(_completed_card(all, mini(claimed, all.size())))
 
 func _line(text: String, size: float, colour: Color) -> Label:
@@ -131,6 +138,13 @@ static func objective_sentence(o: Dictionary) -> String:
 func _chapter_card(index: int, chapter: Dictionary, state: Dictionary, current: bool) -> Control:
 	var card := UiKit.section("info", chapter_heading(index, chapter))
 	var v := UiKit.card_body(card)
+	var picture := StoryModel.picture(_bg(), chapter)
+	if picture != "":
+		# The painting carries the chapter's name; the plain heading goes.
+		UiKit.section_head(card).visible = false
+		v.get_child(1).visible = false
+		var top := Picture.banner(picture, 210.0, Loc.t(StoryModel.title_key(_bg(), chapter)), Loc.t("story.chapter", {"n": Fmt.amount(Fmt.lang(), index + 1)}))
+		v.add_child(top)
 	_add_scenes(v, index, chapter)
 	if not current:
 		return card
@@ -146,7 +160,17 @@ func _chapter_card(index: int, chapter: Dictionary, state: Dictionary, current: 
 		row.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
 		var colour := HudTheme.TEXT_SECOND if p["done"] else HudTheme.TEXT
 		row.add_child(UiKit.label("✓" if p["done"] else "○", UiKit.BODY, colour, true))
-		row.add_child(_line(objective_sentence(o), UiKit.BODY, colour))
+		var words := VBoxContainer.new()
+		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.add_child(_line(objective_sentence(o), UiKit.BODY, colour))
+		if not p["done"] and int(p["need"]) > 1:
+			var bar := UiKit.progress_bar()
+			bar.max_value = float(p["need"])
+			bar.value = float(p["have"])
+			bar.custom_minimum_size.y = HudTheme.px(8)
+			words.add_child(bar)
+		row.add_child(words)
 		row.add_child(UiKit.label(Loc.t("story.progress", {"have": Fmt.amount(lang, p["have"]), "need": Fmt.amount(lang, p["need"])}), UiKit.SMALL, HudTheme.TEXT_SECOND))
 		v.add_child(row)
 	v.add_child(UiKit.divider())

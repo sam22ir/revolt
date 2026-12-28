@@ -9,6 +9,8 @@ extends Node
 signal heroes_requested
 ## Kaddour was tapped while he had news of the story.
 signal story_requested
+## Someone who waits with a camp story was tapped.
+signal tale_requested
 ## The building card (sheet) opened or closed: the guide's card steps aside while a sheet is up.
 signal sheet_changed(open: bool)
 
@@ -33,6 +35,8 @@ var _built := false
 ## What the story has for the player now ("", "news" or "ready", set by the shell) and since when, on the server's clock.
 var story := ""
 var _story_since := 0
+## Who waits with today's camp story ("" for nobody), set by the shell.
+var tale := ""
 ## Set by the shell while the guided opening runs: the camp keeps its painted day and nobody speaks up.
 var opening := false
 
@@ -48,6 +52,7 @@ func _ready() -> void:
 	view.building_tapped.connect(select)
 	view.ground_tapped.connect(deselect)
 	view.story_tapped.connect(func() -> void: story_requested.emit())
+	view.tale_tapped.connect(func() -> void: tale_requested.emit())
 	panel.upgrade_pressed.connect(_on_upgrade_pressed)
 	panel.train_pressed.connect(_on_train_pressed)
 	panel.training.help_pressed.connect(_on_training_help_pressed)
@@ -249,6 +254,7 @@ func _summary(queue: Variant, now_ms: int, resources: Dictionary) -> Dictionary:
 	else:
 		summary["story"] = story
 		summary["story_since"] = _story_since
+	summary["tale"] = tale
 	return summary
 
 ## What the camp sounds like now (SoundModel.beds' `scene`).

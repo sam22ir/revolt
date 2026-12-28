@@ -5,7 +5,7 @@ extends PanelContainer
 
 signal pressed
 
-const PORTRAIT := 124.0
+const PORTRAIT := 142.0
 
 var hero := ""
 var _up := HudTheme.card(8.0, 9.0)
@@ -33,9 +33,12 @@ func _init(card: Dictionary) -> void:
 		_add_ready(portrait)
 	column.add_child(portrait)
 	column.add_child(name_label)
-	var rarity := HeroPortrait.rarity_badge(card["def"]["rarity"])
-	rarity.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	column.add_child(rarity)
+	# What they are for; the frame's colour says how rare they are.
+	var job := UiKit.label(HeroesModel.job_text(hero, int(owned["level"]) if owned is Dictionary else 1), UiKit.SMALL, HudTheme.GOLD if owned is Dictionary else HudTheme.TEXT_SECOND, true)
+	job.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	job.clip_text = true
+	job.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	column.add_child(job)
 	column.add_child(_foot(card))
 	_add_tap()
 

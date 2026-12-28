@@ -8,7 +8,6 @@ extends PageFrame
 signal closed
 
 const COLUMNS := 2
-const MEDALLION := 40.0
 
 var _session: Session
 var _body := body
@@ -21,6 +20,7 @@ var _scroll_target := 0
 var _scroll_frames := 0
 ## A refusal per hero, shown on their page until it is redrawn from fresh state.
 var _notes := {}
+var _reveal := HeroReveal.new()
 ## The resources accrued to now (fed every frame by the shell while the screen shows), for the draw's affordability.
 var _amounts := {}
 ## What the last draw gave ({"kind": "drawn", ...draw}) or why it was refused ({"kind": "refused", "reason"}), until the next draw.
@@ -38,6 +38,7 @@ func _ready() -> void:
 			_open = ""
 			_key = ""
 			_render())
+	add_child(_reveal)
 	_render()
 
 ## Connects the screen to the session it shows.
@@ -200,6 +201,7 @@ func _on_recruit(button: Button) -> void:
 		return
 	if verdict["ok"] and verdict.get("draw") is Dictionary:
 		_recruit_note = {"kind": "drawn", "heroId": verdict["draw"]["heroId"], "duplicate": verdict["draw"]["duplicate"]}
+		_reveal.open(String(verdict["draw"]["heroId"]), bool(verdict["draw"]["duplicate"]))
 	elif verdict["ok"]:
 		_recruit_note = null
 	else:
@@ -213,40 +215,30 @@ func _render_hero(c: Dictionary) -> void:
 		body.add_child(_level_card(c))
 	body.add_child(_skills_card(c))
 
+## The hero's painting across the page, with who they are over its foot, and their story under it.
 func _portrait_card(c: Dictionary) -> Control:
 	var lang := Fmt.lang()
 	var owned: Variant = c["owned"]
 	var card := UiKit.card()
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", roundi(HudTheme.px(14)))
-	row.add_child(HeroPortrait.new(c["id"], c["def"]["rarity"], 132.0, int(owned["level"]) if owned is Dictionary else 0))
-	var facts := VBoxContainer.new()
-	facts.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	facts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	facts.alignment = BoxContainer.ALIGNMENT_CENTER
-	facts.add_theme_constant_override("separation", roundi(HudTheme.px(5)))
+	var picture := Picture.new("heroes/" + String(c["id"]), 300.0)
+	picture.focus = Vector2(0.5, 0.2)
+	picture.shade = 0.85
+	picture.rim = HeroPortrait.FRAMES[c["def"]["rarity"]]
+	if not owned is Dictionary:
+		picture.self_modulate = Color(0.55, 0.52, 0.5)
+	var words := VBoxContainer.new()
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, roundi(HudTheme.px(12)))
+	words.alignment = BoxContainer.ALIGNMENT_END
+	words.add_theme_constant_override("separation", roundi(HudTheme.px(4)))
+	var status := Loc.t("heroes.level", {"level": Fmt.amount(lang, owned["level"])}) if owned is Dictionary else Loc.t("heroes.notRecruited")
+	words.add_child(Picture.outlined(status, UiKit.BIG, true))
 	var badges: Array = [HeroPortrait.rarity_badge(c["def"]["rarity"])]
 	if c["busy"]:
 		badges.append(UiKit.badge(Loc.t("heroes.busy"), Color("305561")))
-	facts.add_child(UiKit.chips(badges))
-	var status := Loc.t("heroes.level", {"level": Fmt.amount(lang, owned["level"])}) if owned is Dictionary else Loc.t("heroes.notRecruited")
-	facts.add_child(UiKit.label(status, UiKit.TITLE, HudTheme.TEXT, true))
-	var special := HBoxContainer.new()
-	special.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	special.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
-	special.add_child(UiKit.troop_medallion(c["def"]["specialty"], MEDALLION))
-	var words := VBoxContainer.new()
-	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	words.add_theme_constant_override("separation", 0)
-	words.add_child(UiKit.label(Loc.t("heroes.specialty"), UiKit.SMALL, HudTheme.TEXT_SECOND))
-	words.add_child(_line(Loc.t("troop.%s.name" % c["def"]["specialty"]), UiKit.BODY, HudTheme.TEXT))
-	special.add_child(words)
-	facts.add_child(special)
-	row.add_child(facts)
-	UiKit.card_body(card).add_child(row)
-	UiKit.card_body(card).add_child(UiKit.divider())
+	words.add_child(UiKit.chips(badges))
+	picture.add_child(words)
+	UiKit.card_body(card).add_child(picture)
 	# The description carries "inspired by" and "not a portrait of anyone real" (GDD section 6): always shown.
 	UiKit.card_body(card).add_child(_line(Loc.t("hero.%s.desc" % c["id"]), UiKit.BODY, HudTheme.TEXT))
 	return card
@@ -271,17 +263,15 @@ func _level_card(c: Dictionary) -> Control:
 
 ## A row per skill: its mark, its name, what it does, and whether it is the command skill.
 func _skills_card(c: Dictionary) -> Control:
-	var lang := Fmt.lang()
 	var card := UiKit.card()
 	var v := UiKit.card_body(card)
 	for line: Dictionary in HeroesModel.skill_lines(c):
 		if v.get_child_count() > 0:
 			v.add_child(UiKit.divider())
-		var attack: bool = line["stat"] == "attack"
 		var row := HBoxContainer.new()
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_theme_constant_override("separation", roundi(HudTheme.px(10)))
-		var icon := HudIcon.new("power" if attack else "alliance", 36.0)
+		var icon := HudIcon.new(HeroesModel.STAT_ICONS[line["stat"]], 36.0)
 		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(icon)
 		var words := VBoxContainer.new()
@@ -290,7 +280,7 @@ func _skills_card(c: Dictionary) -> Control:
 		words.add_theme_constant_override("separation", 0)
 		var slot := UiKit.badge(Loc.t("hero.skill." + String(line["slot"])), Color("7a4a1c") if line["slot"] == "command" else Color("575148"))
 		words.add_child(UiKit.chips([UiKit.label(Loc.t("skill.%s.name" % line["id"]), UiKit.BODY + 1.0, HudTheme.BUTTON_TEXT, true), slot]))
-		words.add_child(_line(Loc.t("hero.skill.attack_pct", {"troop": Loc.t("troop.%s.name" % c["def"]["specialty"]), "pct": Fmt.amount(lang, line["pct"])}) if attack else Loc.t("hero.skill.defense_pct", {"pct": Fmt.amount(lang, line["pct"])}), UiKit.BODY, HudTheme.GOLD))
+		words.add_child(_line(HeroesModel.skill_text(line, c["def"]["specialty"]), UiKit.BODY, HudTheme.GOLD))
 		row.add_child(words)
 		v.add_child(row)
 	return card

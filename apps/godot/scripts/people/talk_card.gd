@@ -6,16 +6,22 @@ extends Control
 
 signal finished
 signal page_turned(index: int)
+## One of the page's `choices` was taken. The card waits, its buttons off, until the caller opens the next page or closes it.
+signal chosen(id: String)
 
 const LETTERS_PER_S := 48.0
-const PORTRAIT := 92.0
+const PORTRAIT := 104.0
 
-## [{who, text, voice (the line's name, or ""), button (the text of the button, or "" for Next)}]
+## [{who, text, voice (the line's name, or ""), button (the text of the button, or "" for Next), title (over the words' count),
+## picture (a Picture's name, shown large over the card), choices ([{id, text, cost, blocked}] in place of the button),
+## gains ([{id, amount}]) and fighters (what the player received)}]
 var _pages: Array = []
 var _index := -1
 var _dim := ColorRect.new()
 var _panel := PanelContainer.new()
-var _face := HudIcon.new("", PORTRAIT)
+var _face := Picture.new()
+var _picture := Picture.new()
+var _more := VBoxContainer.new()
 var _name := UiKit.label("", UiKit.TITLE, HudTheme.RING, true)
 var _count := UiKit.label("", UiKit.SMALL, HudTheme.TEXT_SECOND)
 var _text := UiKit.label("", UiKit.BODY + 1.0, HudTheme.TEXT, false, true)
@@ -38,7 +44,14 @@ func _init() -> void:
 	_panel.offset_right = -20.0
 	_panel.offset_bottom = -28.0
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_picture.visible = false
+	_picture.radius = 14.0
+	add_child(_picture)
 	add_child(_panel)
+	_face.custom_minimum_size = Vector2.ONE * HudTheme.px(PORTRAIT)
+	_face.focus = Vector2(0.5, 0.3)
+	_face.radius = 14.0
+	_face.rim = HudTheme.RING
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", roundi(HudTheme.px(12)))
 	_panel.add_child(column)
@@ -56,6 +69,8 @@ func _init() -> void:
 	_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	column.add_child(_text)
+	_more.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
+	column.add_child(_more)
 	_next.focus_mode = Control.FOCUS_NONE
 	_next.pressed.connect(advance)
 	column.add_child(_next)
@@ -94,6 +109,8 @@ func advance() -> void:
 		_shown = INF
 		_text.visible_ratio = 1.0
 		return
+	if not (_pages[_index].get("choices", []) as Array).is_empty():
+		return
 	_turn()
 
 func _turn() -> void:
@@ -103,10 +120,15 @@ func _turn() -> void:
 		finished.emit()
 		return
 	var p: Dictionary = _pages[_index]
-	_face.set_icon("person_" + String(p["who"]))
+	_face.texture = Picture.texture_of("people/" + String(p["who"]))
+	_face.queue_redraw()
+	_show_picture(String(p.get("picture", "")))
+	_show_more(p)
 	_name.text = Loc.t("people.%s.name" % p["who"])
 	var lang := Fmt.lang()
 	_count.text = "%s / %s" % [Fmt.amount(lang, _index + 1), Fmt.amount(lang, _pages.size())] if _pages.size() > 1 else Loc.t("people.%s.role" % p["who"])
+	if p.has("title"):
+		_count.text = p["title"]
 	_text.text = p["text"]
 	_text.visible_ratio = 0.0
 	_shown = 0.0
@@ -117,6 +139,65 @@ func _turn() -> void:
 	elif _index > 0:
 		GameSound.play("letter", -4.0)
 	page_turned.emit(_index)
+
+## The page's picture fills the screen over the card, and moves in slowly while it is read.
+func _show_picture(picture: String) -> void:
+	_picture.visible = Picture.has(picture)
+	if not _picture.visible:
+		return
+	_picture.texture = Picture.texture_of(picture)
+	_picture.zoom = 1.0
+	_place_picture.call_deferred()
+	if is_inside_tree():
+		create_tween().tween_property(_picture, "zoom", 1.12, 16.0).set_trans(Tween.TRANS_SINE)
+
+func _place_picture() -> void:
+	var top := HudTheme.px(26)
+	_picture.position = Vector2(20.0, top)
+	_picture.size = Vector2(size.x - 40.0, clampf(_panel.position.y - top - HudTheme.px(8), 0.0, (size.x - 40.0) * 1.05))
+	_picture.position.y = maxf(top, _panel.position.y - _picture.size.y - HudTheme.px(8))
+
+func _show_more(p: Dictionary) -> void:
+	for child in _more.get_children():
+		_more.remove_child(child)
+		child.queue_free()
+	var lang := Fmt.lang()
+	var gains: Array = (p.get("gains", []) as Array).map(func(g: Dictionary) -> Control: return UiKit.cost_chip(g["id"], "+" + Fmt.amount(lang, g["amount"]), false))
+	if int(p.get("fighters", 0)) > 0:
+		gains.append(UiKit.stat_chip("troop_infantry", Loc.t("taleUi.fighters", {"count": Fmt.amount(lang, p["fighters"])})))
+	if not gains.is_empty():
+		_more.add_child(UiKit.label(Loc.t("taleUi.gained"), UiKit.SMALL, HudTheme.TEXT_SECOND))
+		_more.add_child(UiKit.chips(gains))
+	var choices: Array = p.get("choices", [])
+	_next.visible = choices.is_empty()
+	for i in choices.size():
+		_more.add_child(_choice(choices[i], "green" if i == 0 else "wood"))
+	_more.visible = _more.get_child_count() > 0
+
+## A choice as a wide button with its price beside it.
+func _choice(c: Dictionary, kind: String) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
+	var b := Button.new()
+	b.text = c["text"]
+	b.name = "Choice_" + String(c["id"])
+	b.focus_mode = Control.FOCUS_NONE
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size.y = HudTheme.px(UiKit.BUTTON)
+	b.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY + 1.0))
+	b.add_theme_font_override("font", load(UiKit.BOLD))
+	HudTheme.dress(b, kind)
+	b.disabled = bool(c.get("blocked", false))
+	b.pressed.connect(func() -> void:
+		for other in _more.find_children("Choice_*", "Button", true, false):
+			(other as Button).disabled = true
+		chosen.emit(String(c["id"])))
+	row.add_child(b)
+	for item: Dictionary in c.get("cost", []):
+		var chip := UiKit.cost_chip(item["id"], Fmt.amount(Fmt.lang(), item["amount"]), item["lacking"])
+		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(chip)
+	return row
 
 func close() -> void:
 	visible = false

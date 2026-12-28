@@ -23,7 +23,7 @@ static func pages(state: Dictionary, background: String) -> Array:
 		return [{"who": "kaddour", "text": Loc.t("people.kaddour.say.ready"), "voice": "ready", "button": Loc.t("story.claim")}]
 	var out := [{"who": "kaddour", "text": Loc.t("people.kaddour.say.story"), "voice": "story"}]
 	for i in maxi(1, int(chapter.get("scenes", 1))):
-		out.append({"who": "kaddour", "text": Loc.t(StoryModel.scene_key(background, chapter, i + 1))})
+		out.append({"who": "kaddour", "text": Loc.t(StoryModel.scene_key(background, chapter, i + 1)), "title": Loc.t(StoryModel.title_key(background, chapter)), "picture": StoryModel.picture(background, chapter)})
 	var todo := PackedStringArray([Loc.t("people.todo")])
 	for o: Variant in chapter.get("objectives", []):
 		if o is Dictionary:

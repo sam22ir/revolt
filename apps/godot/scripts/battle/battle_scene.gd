@@ -116,7 +116,7 @@ static func words(plan: Dictionary) -> String:
 
 func _finish() -> void:
 	_over = true
-	_title.text = Loc.t("march.result.victory" if _plan["win"] else "march.result.defeat")
+	_title.text = ReportsScreen.result_word("victory" if _plan["win"] else "defeat", String(_plan["sweep"]))
 	_title.add_theme_color_override("font_color", HudTheme.GOLD if _plan["win"] else HudTheme.LACKING)
 	_words.text = words(_plan)
 	_home.text = Loc.t("battle.home")
@@ -146,7 +146,7 @@ func _draw_fight() -> void:
 	var offset := _picture.size * Vector2(0.5, LOOK_Y) - LOOK_AT * fit
 	_picture.draw_set_transform(offset.clamp(_picture.size - WORLD * fit, Vector2.ZERO), 0.0, Vector2.ONE * fit)
 	if _field != null:
-		_picture.draw_texture_rect(_field, Rect2(Vector2.ZERO, WORLD), false)
+		_picture.draw_texture_rect(_field, Rect2(Vector2.ZERO, WORLD), false, _light())
 	else:
 		_picture.draw_rect(Rect2(Vector2.ZERO, WORLD), DUST)
 	var t := _seconds
@@ -171,6 +171,10 @@ func _draw_fight() -> void:
 		var grow := since / PUFF_S
 		_draw_puff(pos - Vector2(0, 26.0 * grow), 34.0 + 70.0 * grow, 0.55 * (1.0 - grow))
 
+## A night attack is fought in the dark, by the light of the shots.
+func _light() -> Color:
+	return Color(0.4, 0.48, 0.74) if _plan.get("tactic", "") == "night" else Color.WHITE
+
 func _draw_puff(at: Vector2, size: float, alpha: float) -> void:
 	_picture.draw_texture_rect(_puff, Rect2(at - Vector2(size, size) * 0.5, Vector2(size, size)), false, Color(DUST.lightened(0.25), alpha))
 
@@ -185,4 +189,4 @@ func _draw_figure(p: Dictionary) -> void:
 	var at: Vector2 = p["at"]
 	var shade := FigureLibrary.shadow_of(kind) * 1.6
 	_picture.draw_texture_rect(_puff, Rect2(at - Vector2(shade, shade * 0.5) * 0.5, Vector2(shade, shade * 0.5)), false, CampLife.GROUND_SHADOW * Color(1, 1, 1, p["alpha"]))
-	_picture.draw_texture_rect_region(FigureLibrary.texture(kind, p["clip"]), FigureLibrary.rect(kind, p["clip"], at, FIGURE_SCALE), FigureLibrary.region(kind, p["clip"], p["dir"], frame), Color(1, 1, 1, p["alpha"]))
+	_picture.draw_texture_rect_region(FigureLibrary.texture(kind, p["clip"]), FigureLibrary.rect(kind, p["clip"], at, FIGURE_SCALE), FigureLibrary.region(kind, p["clip"], p["dir"], frame), _light() * Color(1, 1, 1, p["alpha"]))

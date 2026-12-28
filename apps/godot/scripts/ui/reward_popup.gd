@@ -132,9 +132,11 @@ func tile_at(i: int) -> Control:
 	return tiles.get_child(i) as Control
 
 static func item_icon(item: Dictionary) -> String:
-	return String(item["id"])
+	return "trophy" if item["kind"] == "cosmetic" else String(item["id"])
 
 static func item_amount(item: Dictionary) -> String:
+	if item["kind"] == "cosmetic":
+		return "✓"
 	return "+" + Fmt.amount(Fmt.lang(), item["amount"])
 
 static func item_name(item: Dictionary) -> String:
@@ -147,6 +149,8 @@ static func item_name(item: Dictionary) -> String:
 			return Loc.t("reward.itemTokens")
 		"pass_xp":
 			return Loc.t("reward.itemPassXp")
+		"cosmetic":
+			return Loc.t("cosmetic." + String(item["id"]))
 	return ""
 
 ## True when a resource of the reward will not all fit: the server fills each store only up to its cap. `amounts` are the amounts

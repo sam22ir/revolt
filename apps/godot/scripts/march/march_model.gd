@@ -17,8 +17,8 @@ static func speed(troops: Dictionary) -> float:
 
 ## One-way travel in whole milliseconds (at least one second), or -1 when no troops are chosen. The distance is the plain Euclidean one
 ## in 64-bit floats (GDScript floats are doubles; a Vector2 would round to 32 bits), divided before it is scaled and rounded up, in the rules' order.
-static func travel_ms(from_x: float, from_y: float, to_x: float, to_y: float, troops: Dictionary) -> int:
-	var s := speed(troops)
+static func travel_ms(from_x: float, from_y: float, to_x: float, to_y: float, troops: Dictionary, bonus := 0.0) -> int:
+	var s := speed(troops) * (1.0 + maxf(0.0, bonus))
 	if s == 0.0:
 		return -1
 	var dx := from_x - to_x
@@ -83,8 +83,11 @@ static func check(state: Dictionary, troops: Dictionary, loadout: Variant) -> St
 	return ""
 
 ## What the sheet shows for the troops picked: {"travel_ms" (-1 for none), "carry", "reason" ("" when it can go)}.
+## The heroes' speed and carry count.
 static func preview(state: Dictionary, from: Vector2i, to: Vector2i, troops: Dictionary, loadout: Variant) -> Dictionary:
-	return {"travel_ms": travel_ms(from.x, from.y, to.x, to.y, troops), "carry": carry(troops), "reason": check(state, troops, loadout)}
+	var faster := HeroesModel.loadout_stat(state, loadout, "speed")
+	var more := HeroesModel.loadout_stat(state, loadout, "carry")
+	return {"travel_ms": travel_ms(from.x, from.y, to.x, to.y, troops, faster), "carry": roundi(carry(troops) * (1.0 + more)), "reason": check(state, troops, loadout)}
 
 ## Heroes that can lead or join a march now: owned and not out, in the background's table order.
 static func available_heroes(state: Dictionary, background: String) -> Array:
@@ -105,8 +108,9 @@ static func loadout_from_picks(picks: Array) -> Variant:
 	return {"lead": String(chosen[0]), "deputies": chosen.slice(1)}
 
 ## What a loadout brings in whole percent, as `bonusSummary` says: {"attack": best attack bonus over the troops it helps, "defense": share
-## of damage no longer taken}. A hero's level scales each of its skills; only the lead's command skill counts. Zero for no heroes.
-static func hero_bonus(state: Dictionary, loadout: Variant) -> Dictionary:
+## of damage no longer taken}. A hero's level scales each of its skills; only the lead's command skill counts, and a battle
+## plan's skills only with that plan (`tactic`). Zero for no heroes.
+static func hero_bonus(state: Dictionary, loadout: Variant, tactic := "") -> Dictionary:
 	if loadout == null:
 		return {"attack": 0, "defense": 0}
 	var p := HeroesModel.progression()
@@ -124,9 +128,9 @@ static func hero_bonus(state: Dictionary, loadout: Variant) -> Dictionary:
 		skills.append_array(def["passives"])
 		for skill: Dictionary in skills:
 			var value := float(skill["value"]) * (1.0 + float(p["levelEffectStep"]) * float(level - 1))
-			if skill["stat"] == "attack":
+			if skill["stat"] == "attack" or (tactic != "" and skill["stat"] == tactic):
 				attack[def["specialty"]] += value
-			else:
+			elif skill["stat"] == "defense":
 				reduction += value
 	var best := 1.0
 	for id: String in attack:

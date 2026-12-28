@@ -7,9 +7,10 @@ const DIR := "res://art/icons/"
 const NAMES: Array[String] = ["food", "materiel", "funds", "support", "heroes", "alliance", "reports", "map", "base", "builders", "marches", "avatar", "back", "chevron", "upgrade", "info", "train", "settings", "power", "hammer", "wounded", "clock", "lock", "storage",
 	"troop_infantry", "music", "effects", "language", "help",
 	"link", "trophy", "victory", "defeat", "gone", "npc_patrol", "npc_convoy", "npc_outpost", "npc_fortified_line",
-	"chat", "hourglass", "offline", "search", "hero_mountain_guide", "hero_dock_foreman", "hero_iron_quartermaster", "hero_hill_commander", "hero_trail_scout",
-	"hero_field_medic", "hero_porter_chief", "hero_column_commander",
-	"person_yamina", "person_kaddour", "person_zohra", "person_rabah", "person_salah"]
+	"chat", "hourglass", "offline", "search", "book", "goals", "banner"]
+
+## The painted faces (see Picture), asked for as icons in rows and chips: "hero_<id>" and "person_<who>".
+const FACES := {"hero_": "heroes/", "person_": "people/"}
 
 ## The modern era's painted icons (art/icons_modern/*.webp, cut by tools/icons/cut_modern_icons.py), by the camp icon they replace.
 ## `bag`, `water` and `fuel` have no camp icon: they are only asked for in the modern era (the Bag page, the modern resources).
@@ -44,10 +45,20 @@ func set_icon(name_id: String) -> void:
 static func load_texture(name_id: String) -> Texture2D:
 	if name_id == "":
 		return null
+	var face := face_of(name_id)
+	if face != "":
+		return Picture.texture_of(face)
 	var path := path_of(name_id)
 	if not _cache.has(path):
 		_cache[path] = load(path)
 	return _cache[path]
+
+## The picture behind a face's name ("heroes/line_breaker"), or "" for an icon.
+static func face_of(name_id: String) -> String:
+	for prefix: String in FACES:
+		if name_id.begins_with(prefix):
+			return FACES[prefix] + name_id.trim_prefix(prefix)
+	return ""
 
 ## The file an icon is drawn from: the modern one while the HUD wears the modern kit (HudTheme.use_era), else the camp's.
 static func path_of(name_id: String) -> String:

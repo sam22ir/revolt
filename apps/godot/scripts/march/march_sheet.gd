@@ -29,6 +29,8 @@ var _rate_label: Label
 var _load_label: Label
 var _away_label: Label
 var _gather := 0
+## The battle plan of a solo march, and how the target stands.
+var _tactic := "assault"
 ## gathering time (ms) to its button.
 var _gather_buttons: Dictionary = {}
 var _from := Vector2i(-1, -1)
@@ -93,6 +95,7 @@ func open(npc: Dictionary, from: Vector2i, mode := "march", rally := {}) -> void
 	for id: String in Balance.data()["troopIds"]:
 		_counts[id] = 0
 	_picks = ["", "", ""]
+	_tactic = TacticModel.best(_posture())
 	_server_reason = ""
 	_sending = false
 	_picker.close()
@@ -139,12 +142,25 @@ func _build() -> void:
 		UiKit.card_body(troops).add_child(_troop_row(id))
 	body.add_child(troops)
 	if _mode == "march":
+		body.add_child(_plan_card())
 		body.add_child(_heroes_card())
 		body.add_child(_forecast_card())
 	if _mode == "harvest":
 		body.add_child(_harvest_card())
 	_build_footer()
 	_refresh()
+
+func _posture() -> String:
+	return TacticModel.posture(String(_npc.get("id", "")), String(_npc.get("kind", "")))
+
+## How to fight: opens on the plan that suits what the lookouts see.
+func _plan_card() -> Control:
+	var card := TacticCard.new(_posture(), _tactic)
+	card.chosen.connect(func(id: String) -> void:
+		_tactic = id
+		_server_reason = ""
+		_refresh())
+	return card
 
 ## What is marched at: its medallion, name and level, and who defends it.
 func _target_card() -> Control:
@@ -190,7 +206,7 @@ func _queue_forecast(key: String) -> void:
 
 func _ask_forecast() -> void:
 	var asked := _forecast_key
-	var request: Variant = ForecastModel.request(int(_npc.get("level", 0)), _counts, _loadout())
+	var request: Variant = ForecastModel.request(int(_npc.get("level", 0)), _counts, _loadout(), String(_npc.get("id", "")), _tactic)
 	if request == null or _session == null:
 		_show_forecast(ForecastModel.lines({"watchtower": 0, "forecast": null}))
 		return
@@ -510,14 +526,16 @@ func _refresh() -> void:
 			p["reason"] = aid_why
 	if _mode != "march" and _mode != "harvest" and _mode != "aid" and int(p["travel_ms"]) >= 0:
 		p["travel_ms"] = _rally_leg()
-	var bonus := MarchModel.hero_bonus(state, loadout)
+	var bonus := MarchModel.hero_bonus(state, loadout, _tactic)
 	if _mode == "march" and _forecast_box != null:
-		var key := JSON.stringify([_npc.get("level", 0), _counts, loadout])
+		var key := JSON.stringify([_npc.get("level", 0), _counts, loadout, _tactic])
 		if key != _forecast_key:
 			_queue_forecast(key)
 	if _mode == "march":
-		_bonus.visible = loadout != null
-		_bonus.text = Loc.t("march.heroBonus", {"attack": Fmt.amount(lang, bonus["attack"]), "defense": Fmt.amount(lang, bonus["defense"])})
+		_bonus.text = _bonus_text(state, loadout, bonus)
+		_bonus.visible = _bonus.text != ""
+		if int(p["travel_ms"]) >= 0:
+			p["travel_ms"] = int(p["travel_ms"]) + TacticModel.wait_ms(_tactic)
 	_travel.text = Fmt.duration(p["travel_ms"]) if int(p["travel_ms"]) >= 0 else "—"
 	_carry.text = Fmt.amount(lang, p["carry"])
 	var why := _server_reason if _server_reason != "" else String(p["reason"])
@@ -527,6 +545,20 @@ func _refresh() -> void:
 	_reason.modulate.a = 1.0 if why != "" else 0.0
 	_submit.text = Loc.t("march.sending" if _sending else {"march": "march.send", "rally_start": "rally.start", "rally_join": "rally.join", "harvest": "harvest.send", "aid": "aid.send"}[_mode])
 	_submit.disabled = _sending or p["reason"] != ""
+
+## What the heroes chosen bring to this march, one short line per thing that is not nothing.
+func _bonus_text(state: Dictionary, loadout: Variant, bonus: Dictionary) -> String:
+	if loadout == null:
+		return ""
+	var lang := Fmt.lang()
+	var parts := PackedStringArray()
+	if int(bonus["attack"]) > 0 or int(bonus["defense"]) > 0:
+		parts.append(Loc.t("march.heroBonus", {"attack": Fmt.amount(lang, bonus["attack"]), "defense": Fmt.amount(lang, bonus["defense"])}))
+	for stat: String in ["speed", "carry", "care"]:
+		var share := HeroesModel.loadout_stat(state, loadout, stat)
+		if share > 0.0:
+			parts.append(Loc.t("hero.skill.%s_pct" % stat, {"pct": Fmt.amount(lang, roundi(share * 100.0))}))
+	return "\n".join(parts)
 
 ## The one-way leg a rally shows: from your camp at the fixed rally speed when you start it; the rally's own when you join (the server
 ## gives a joiner the rally's times, which were worked out from its leader's camp, not yours).
@@ -576,7 +608,7 @@ func _on_send() -> void:
 		"aid":
 			verdict = await _session.aid(String(_npc["id"]), _counts)
 		_:
-			verdict = await _session.march(String(_npc["id"]), _counts, _loadout())
+			verdict = await _session.march(String(_npc["id"]), _counts, _loadout(), _tactic)
 	_sending = false
 	if verdict["reason"] == "" and not verdict["ok"]:
 		_refresh()

@@ -1,6 +1,6 @@
 class_name HeroPortrait
 extends Control
-## A hero's square portrait (art/icons/hero_<id>.svg) in a frame of their rarity's colour, with their level on a badge at the bottom
+## A hero's square portrait (art/heroes/<id>.webp) in a frame of their rarity's colour, with their level on a badge at the bottom
 ## end; a hero not recruited is dimmed, with a lock there.
 
 ## The frame's colour per rarity. Plain metal and enamel, no gold.
@@ -12,18 +12,20 @@ const INK_RIM := 1.6
 ## The level badge, at most; a small portrait has a smaller one.
 const BADGE := 26.0
 
-var _icon: HudIcon
+var _face: Picture
 
 ## `size` is in mockup px; `level` 0 for a hero not recruited.
 func _init(id: String, rarity: String, size := 120.0, level := 0) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size = Vector2.ONE * HudTheme.px(size)
-	_icon = HudIcon.new("hero_" + id, 1.0)
-	_icon.custom_minimum_size = Vector2.ZERO
-	_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, roundi(HudTheme.px(INK_RIM)))
-	_icon.set_dimmed(level == 0)
-	add_child(_icon)
 	var radius := size * 0.12
+	_face = Picture.new("heroes/" + id)
+	_face.focus = Vector2(0.5, 0.3)
+	_face.radius = radius
+	_face.set_anchors_preset(Control.PRESET_FULL_RECT)
+	if level == 0:
+		_face.self_modulate = Color(0.42, 0.4, 0.38)
+	add_child(_face)
 	_add_rim(HudTheme.BUTTON_INK, RIM + INK_RIM * 2.0, radius, 0.0)
 	_add_rim(FRAMES[rarity] if level > 0 else (FRAMES[rarity] as Color).darkened(0.35), RIM, radius - INK_RIM, INK_RIM)
 	if level > 0:

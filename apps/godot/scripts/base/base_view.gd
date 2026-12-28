@@ -11,6 +11,8 @@ signal loot_tapped(item: String)
 signal ground_tapped
 ## One of the camp's people was tapped while they had news of the story (CampPeople, the summary's `story`).
 signal story_tapped
+## One of them was tapped while they wait with a camp story (the summary's `tale`).
+signal tale_tapped
 
 ## Depths: painting, then outlines and bars, then names.
 ## How far in from the edges of the clear part of the view a framed point must be to count as in view (px).
@@ -60,6 +62,8 @@ var _overlay := Node2D.new()
 var _levels: Dictionary = {}
 var _summary: Dictionary = {}
 var _queue: Variant = null
+## What a speech bubble must not cover or hide behind, in viewport px (the shell's round buttons).
+var keep_clear: Array[Rect2] = []
 ## The speech bubble of whoever was tapped last (CampTalk): who it follows, until when, and how many taps so far.
 var _talk: Label
 var _talk_id := ""
@@ -331,6 +335,10 @@ func talk_at(world: Vector2) -> bool:
 			GameSound.play("story")
 			story_tapped.emit()
 			return true
+		if person == String(_summary.get("tale", "")):
+			GameSound.play("story")
+			tale_tapped.emit()
+			return true
 		_events.clear()
 		_say(person, CampPeople.line(person, _summary, _now_ms, _taps), _now_ms)
 		_taps += 1
@@ -371,6 +379,12 @@ func _place_talk() -> void:
 		var low := (Vector2(0.0, _top) - layer.offset) / layer.scale + Vector2.ONE * LABEL_MARGIN
 		var high := (Vector2(_view.x, _view.y - _nav) - layer.offset) / layer.scale - _talk.size * _label_scale() - Vector2.ONE * LABEL_MARGIN
 		place = place.clamp(low, high.max(low))
+		# Never behind the round buttons in the corners: up over them, when it would touch one.
+		var on_screen := Rect2(layer.offset + place * layer.scale, _talk.size * _label_scale() * layer.scale)
+		for button: Rect2 in keep_clear:
+			if button.intersects(on_screen):
+				on_screen.position.y = button.position.y - on_screen.size.y - LABEL_MARGIN
+		place.y = maxf(low.y, (on_screen.position.y - layer.offset.y) / layer.scale.y)
 	_talk.position = place
 
 ## The id of the building at `world` (this node's coordinates), or "" for empty ground. A name plate counts as its building, and a
@@ -568,12 +582,19 @@ func _draw_overlay() -> void:
 			closed.append(closed[0])
 			_overlay.draw_polyline(closed, OUTLINE, 3.0 / _zoom_by, true)
 
-## A gold mark over Kaddour while he has news, bobbing so it is seen from across the camp.
+## A gold mark over Kaddour while he has news, and over whoever waits with a story, bobbing so it is seen from across the camp.
 func _draw_mark() -> void:
-	if live != null or String(_summary.get("story", "")) == "" or not CampPeople.lives_here("kaddour", _summary) or _talk_id == "who:kaddour":
+	if live != null:
+		return
+	var callers: Array[String] = []
+	if String(_summary.get("story", "")) != "":
+		callers.append("who:kaddour")
+	if String(_summary.get("tale", "")) != "":
+		callers.append("who:" + String(_summary["tale"]))
+	if callers.is_empty():
 		return
 	for f: Dictionary in CampPeople.figures(_summary, _now_ms):
-		if f["id"] == "who:kaddour":
+		if callers.has(String(f["id"])) and _talk_id != String(f["id"]):
 			var at: Vector2 = f["at"] - Vector2(0.0, MARK_ABOVE + 3.0 * sin(_now_ms / 260.0))
 			var s := 1.5 / maxf(1.0, _zoom_by * 0.8)
 			_overlay.draw_circle(at, 13.0 * s, INK, true, -1.0, true)
