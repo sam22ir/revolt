@@ -1,6 +1,12 @@
 extends GutTest
 ## RanksModel: the boards of each tab, the rows and pinned place read from the server's reply, cards, and the Hall.
 
+## A server that never answers: the tabs are drawn from the session's era alone.
+class FakeApi:
+	extends Api
+	func get_json(_path: String) -> Dictionary:
+		return {"ok": false, "error": "offline"}
+
 func _entry(rank: int, name: String, card: Dictionary, badge := 0, mine := false) -> Dictionary:
 	return {"rank": rank, "name": name, "score": 100 - rank, "mine": mine, "badge": badge, "card": card}
 
