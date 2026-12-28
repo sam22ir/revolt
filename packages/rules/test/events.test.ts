@@ -134,6 +134,6 @@ describe("event data", () => {
       expect(d.backgrounds.length).toBeGreaterThan(0);
     }
     expect(EVENTS.vietnam_seasonal_placeholder.needsReview).toBe(true);
-    expect(EVENTS.seasonal_campaign.needsReview).toBe(true);
+    expect(EVENTS.seasonal_campaign.needsReview).toBe(false);
   });
 });

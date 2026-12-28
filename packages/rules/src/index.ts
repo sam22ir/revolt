@@ -219,6 +219,8 @@ export {
   type MapSnapshot,
   type DailyMissionView,
   type MissionsView,
+  type FortView,
+  type WeeklyGoalView,
   type QuestView,
   type EventsResponse,
   type EventView,
