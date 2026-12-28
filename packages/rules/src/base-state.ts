@@ -6,6 +6,9 @@ import type { EraJump } from "./era-jump.ts";
 import type { Resources } from "./resources.ts";
 import type { TroopId } from "./troop-id.ts";
 import { ZERO_TROOPS, type Troops } from "./troops.ts";
+import type { Tactic } from "./data/tactics.ts";
+import type { SweepLedger } from "./sweep-state.ts";
+import type { TaleAnswer } from "./tale-state.ts";
 import type { LessonId, NeedKind } from "./data/villages.ts";
 import type { VillageTrust } from "./villages.ts";
 
@@ -97,6 +100,8 @@ export interface MarchState {
    * departure; brought back if the village was already helped that day). `target.npcId` is the village id, `target.level` 0.
    */
   readonly aid?: { readonly village: string; readonly need: NeedKind; readonly day: number; readonly cost: Resources };
+  /** How the march fights (data/tactics.ts). Absent on rallies, harvests, aid and older marches. */
+  readonly tactic?: Tactic;
   /** Heroes leading the march, if any. Their battle effects use the levels recorded here. */
   readonly heroes?: MarchHeroes;
   /** Set by the map server when the march arrives; the march comes home lazily at `returnAt`. */
@@ -114,6 +119,10 @@ export interface BaseState {
   readonly raid?: RaidLedger;
   /** Set once, when the server's jump to the modern era was applied to this base (`applyEraJump`); absent before. */
   readonly eraJump?: EraJump;
+  /** Army sweeps (src/sweep.ts): what was settled, the player's order for the one coming, and how many the camp lived through. Absent until the HQ is big enough. */
+  readonly sweep?: SweepLedger;
+  /** The last camp story answered (src/tale.ts). Absent until the first. */
+  readonly tale?: TaleAnswer;
   readonly resources: Resources;
   readonly levels: Readonly<Record<BuildingId, number>>;
   /** One build queue. */

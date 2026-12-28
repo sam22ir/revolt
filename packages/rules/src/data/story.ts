@@ -8,9 +8,9 @@ import type { TroopId } from "../troop-id.ts";
 /**
  * Story chapters per background (GDD §4.8). EVERY chapter here is placeholder, pending historian review (GDD §6):
  * `reviewed` stays false until a historian signs the text off (see docs/story-review.md). Chapter text lives in i18n
- * as `story.<background>.<chapterId>.title` and `.scene1` … `.scene<scenes>`, each starting with the draft marker.
- * Objectives use only existing mechanics. Algeria's draft text is set in the Aurès, autumn 1954 to winter 1954–55, and
- * names only events and institutions, never real people; its claims and sources for the reviewer are in
+ * as `story.<background>.<chapterId>.title` and `.scene1` … `.scene<scenes>`; its picture is art/story/<background>/<chapterId>.webp.
+ * Objectives use only existing mechanics. Algeria's ten draft chapters go from autumn 1954 to 5 July 1962 and
+ * name only events, places and institutions, never real people; its claims and sources for the reviewer are in
  * docs/story-review-algeria.md. Vietnam's is still neutral scene-setting.
  */
 
@@ -28,7 +28,12 @@ export type Objective =
   /** Victories won with a hero leading the march since the server's jump to the modern era. */
   | { readonly kind: "era_victories"; readonly count: number }
   /** Villages helped at least once. */
-  | { readonly kind: "villages_helped"; readonly count: number };
+  | { readonly kind: "villages_helped"; readonly count: number }
+  | { readonly kind: "heroes_owned"; readonly count: number }
+  /** Lessons learned from the villages at the academy. */
+  | { readonly kind: "lessons_studied"; readonly count: number }
+  /** Army sweeps the camp has come through, by fighting, hiding or moving (src/sweep.ts). */
+  | { readonly kind: "sweeps_survived"; readonly count: number };
 
 export interface ChapterReward {
   readonly resources: Resources;
@@ -81,10 +86,80 @@ export const STORY: Readonly<Record<BackgroundId, readonly StoryChapter[]>> = {
       reward: { resources: r(400, 400, 400, 40), shards: 10 },
       reviewed: false,
     },
+    {
+      id: "ch4",
+      scenes: 3,
+      objectives: [
+        { kind: "villages_helped", count: 2 },
+        { kind: "troops_owned", count: 60 },
+      ],
+      reward: { resources: r(700, 600, 600, 60), shards: 10 },
+      reviewed: false,
+    },
+    {
+      id: "ch5",
+      scenes: 3,
+      objectives: [
+        { kind: "building_level", building: "hq", level: 4 },
+        { kind: "heroes_owned", count: 2 },
+      ],
+      reward: { resources: r(900, 900, 900, 80), shards: 12 },
+      reviewed: false,
+    },
+    {
+      id: "ch6",
+      scenes: 3,
+      objectives: [
+        { kind: "lessons_studied", count: 2 },
+        { kind: "hero_level", hero: null, level: 3 },
+      ],
+      reward: { resources: r(1200, 1000, 1200, 90), shards: 14 },
+      reviewed: false,
+    },
+    {
+      id: "ch7",
+      scenes: 3,
+      objectives: [
+        { kind: "victories", count: 10 },
+        { kind: "troops_owned", count: 120 },
+      ],
+      reward: { resources: r(1500, 1700, 1300, 100), shards: 16 },
+      reviewed: false,
+    },
+    {
+      id: "ch8",
+      scenes: 3,
+      objectives: [
+        { kind: "sweeps_survived", count: 3 },
+        { kind: "building_level", building: "watchtower", level: 4 },
+      ],
+      reward: { resources: r(2000, 2000, 1800, 120), shards: 18 },
+      reviewed: false,
+    },
+    {
+      id: "ch9",
+      scenes: 3,
+      objectives: [
+        { kind: "villages_helped", count: 5 },
+        { kind: "victories", count: 25 },
+      ],
+      reward: { resources: r(2500, 2200, 2500, 200), shards: 20 },
+      reviewed: false,
+    },
+    {
+      id: "ch10",
+      scenes: 3,
+      objectives: [
+        { kind: "building_level", building: "hq", level: 6 },
+        { kind: "victories", count: 40 },
+      ],
+      reward: { resources: r(4000, 4000, 4000, 400), shards: 30 },
+      reviewed: false,
+    },
     // The modern era (era plan): the region is free and the Iron Crown sends the Ash Legion. Fictional enemies only, no place or
     // real people named. Rewards pay in water and fuel, the modern producers, next to the usual stores.
     {
-      id: "ch4",
+      id: "after1",
       era: "modern",
       scenes: 3,
       objectives: [
@@ -95,7 +170,7 @@ export const STORY: Readonly<Record<BackgroundId, readonly StoryChapter[]>> = {
       reviewed: false,
     },
     {
-      id: "ch5",
+      id: "after2",
       era: "modern",
       scenes: 3,
       objectives: [
@@ -106,7 +181,7 @@ export const STORY: Readonly<Record<BackgroundId, readonly StoryChapter[]>> = {
       reviewed: false,
     },
     {
-      id: "ch6",
+      id: "after3",
       era: "modern",
       scenes: 3,
       objectives: [

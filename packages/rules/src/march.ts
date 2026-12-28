@@ -44,10 +44,10 @@ export interface MarchTiming {
   readonly returnAt: number;
 }
 
-/** Leaves at `now`, fights on arrival, comes back the same way at the same speed. */
-export const planMarch = (from: MapPoint, to: MapPoint, troops: Troops, now: number, speedBonus = 0): MarchTiming => {
+/** Leaves at `now`, fights on arrival, comes back the same way at the same speed. A night attack waits `waitMs` for the dark first. */
+export const planMarch = (from: MapPoint, to: MapPoint, troops: Troops, now: number, speedBonus = 0, waitMs = 0): MarchTiming => {
   const leg = travelMs(from, to, troops, speedBonus);
-  return { departAt: now, arriveAt: now + leg, returnAt: now + 2 * leg };
+  return { departAt: now, arriveAt: now + waitMs + leg, returnAt: now + waitMs + 2 * leg };
 };
 
 /** The fuel a march burns on leaving: the vehicles in it, at their rate each. Zero for troops on foot. */

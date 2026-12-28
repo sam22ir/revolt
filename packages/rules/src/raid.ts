@@ -25,11 +25,11 @@ import { storageCapFor } from "./production.ts";
 import { RESOURCE_IDS } from "./resource-id.ts";
 import { mapResources, ZERO_RESOURCES, type Resources } from "./resources.ts";
 import { hash32 } from "./rng.ts";
+import { stringSeed } from "./tactics.ts";
 import { addTroops, mapTroops, subtractTroops, ZERO_TROOPS, type Troops } from "./troops.ts";
 import type { BattleReport } from "./wire.ts";
 
-/** Stable 32-bit seed of a string (an account id). */
-export const stringSeed = (s: string): number => hash32(...Array.from(s, (ch) => ch.charCodeAt(0)));
+export { stringSeed } from "./tactics.ts";
 
 /** One Ash Legion raid: when it is announced, when it hits, who comes. */
 export interface RaidPlan {

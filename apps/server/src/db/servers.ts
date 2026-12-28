@@ -11,8 +11,8 @@ export const serverOpenedAt = async (db: Db, server: string): Promise<number | n
   return row === null ? null : row.opened_at;
 };
 
-/** The server a new account of `background` joins at `now` (rules `serverToJoin`): the newest, or a new one 14 days after it opened. */
-export const serverForNewAccount = async (db: Db, background: BackgroundId, now: number): Promise<string> => {
+/** The server a new account of `background` joins at `now` (rules `serverToJoin`): the newest, or a new one once that is old; with `stayTogether`, always the newest. */
+export const serverForNewAccount = async (db: Db, background: BackgroundId, now: number, stayTogether = false): Promise<string> => {
   const rows = await db.prepare("SELECT id, opened_at FROM servers WHERE id LIKE ?").bind(`${background}-%`).all<{ id: string; opened_at: number }>();
-  return serverToJoin(background, rows.results.map((r) => ({ id: r.id, openedAt: r.opened_at })), now);
+  return serverToJoin(background, rows.results.map((r) => ({ id: r.id, openedAt: r.opened_at })), now, stayTogether);
 };

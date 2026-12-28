@@ -139,6 +139,21 @@ msgstr "Fewer"
 msgid "panel.max"
 msgstr "Max"
 
+msgid "reason.no_sweep"
+msgstr "There is no sweep in sight"
+
+msgid "reason.no_tale"
+msgstr "Nobody is waiting for you today"
+
+msgid "reason.unknown_option"
+msgstr "That choice is not possible"
+
+msgid "reason.not_fallen"
+msgstr "This part has not fallen yet"
+
+msgid "reason.no_part_in_it"
+msgstr "Win a battle this week to share in this reward"
+
 msgid "reason.not_done"
 msgstr "Not finished yet"
 
@@ -1615,6 +1630,60 @@ msgstr "Holds the line when others would break"
 msgid "hero.hill_commander.desc"
 msgstr "A veteran who holds the line when others would break. Inspired by veterans who led small units in the field."
 
+msgid "hero.mountain_nurse.name"
+msgstr "Mountain nurse"
+
+msgid "hero.mountain_nurse.role"
+msgstr "Brings back those others would leave behind"
+
+msgid "hero.mountain_nurse.desc"
+msgstr "Treats the wounded with what the mountain gives. Inspired by the nurses who joined the fighters in the mountains."
+
+msgid "hero.city_messenger.name"
+msgstr "City messenger"
+
+msgid "hero.city_messenger.role"
+msgstr "Crosses the city before the news does"
+
+msgid "hero.city_messenger.desc"
+msgstr "Carries letters under a white haik, past every checkpoint. Inspired by the women who linked the city to the mountains."
+
+msgid "hero.shepherd_lookout.name"
+msgstr "Shepherd lookout"
+
+msgid "hero.shepherd_lookout.role"
+msgstr "Sees the dust before the trucks"
+
+msgid "hero.shepherd_lookout.desc"
+msgstr "Watches his flock and every road below. Inspired by the shepherds who warned the camps."
+
+msgid "hero.border_smuggler.name"
+msgstr "Border smuggler"
+
+msgid "hero.border_smuggler.role"
+msgstr "No load is too heavy, no border too closed"
+
+msgid "hero.border_smuggler.desc"
+msgstr "Knows which dune hides a path and which guard sleeps. Inspired by those who carried supplies over the borders."
+
+msgid "hero.radio_operator.name"
+msgstr "Radio operator"
+
+msgid "hero.radio_operator.role"
+msgstr "Hears the enemy think"
+
+msgid "hero.radio_operator.desc"
+msgstr "Turns a broken set into the ears of the mountain. Inspired by the young operators of the revolution’s radio."
+
+msgid "hero.line_breaker.name"
+msgstr "Line breaker"
+
+msgid "hero.line_breaker.role"
+msgstr "Where the wire ends, the road begins"
+
+msgid "hero.line_breaker.desc"
+msgstr "Opens a way through the electrified line, one wire at a time. Inspired by those who crossed the border barriers."
+
 msgid "hero.trail_scout.name"
 msgstr "Trail scout"
 
@@ -1665,6 +1734,24 @@ msgstr "{troop} attack +{pct}%"
 
 msgid "hero.skill.defense_pct"
 msgstr "Damage taken −{pct}%"
+
+msgid "hero.skill.speed_pct"
+msgstr "March speed +{pct}%"
+
+msgid "hero.skill.carry_pct"
+msgstr "Loot carried +{pct}%"
+
+msgid "hero.skill.care_pct"
+msgstr "Fallen saved {pct}%"
+
+msgid "hero.skill.assault_pct"
+msgstr "Attack in assaults +{pct}%"
+
+msgid "hero.skill.ambush_pct"
+msgstr "Attack in ambushes +{pct}%"
+
+msgid "hero.skill.night_pct"
+msgstr "Attack at night +{pct}%"
 
 msgid "heroes.title"
 msgstr "Heroes"
@@ -1798,6 +1885,15 @@ msgstr "Win {count} battles against the Ash Legion with a hero leading the march
 msgid "story.objective.villages_helped"
 msgstr "Help {count} villages"
 
+msgid "story.objective.heroes_owned"
+msgstr "Have {count} heroes"
+
+msgid "story.objective.lessons_studied"
+msgstr "Study {count} village lessons at the academy"
+
+msgid "story.objective.sweeps_survived"
+msgstr "Come through {count} army sweeps"
+
 msgid "story.algeria.ch1.title"
 msgstr "Preparations"
 
@@ -1832,39 +1928,123 @@ msgid "story.algeria.ch3.scene3"
 msgstr "Back at camp, the leader takes stock. The villages that feed and hide the fighters pay a heavy price in searches and reprisals; protecting them is part of the struggle."
 
 msgid "story.algeria.ch4.title"
-msgstr "Wells and Fuel"
+msgstr "The Word Spreads"
 
 msgid "story.algeria.ch4.scene1"
-msgstr "The war is won and the land is free. But a free land must be fed, watered and powered, and the old camp cannot carry all of that alone."
+msgstr "Spring 1955. In April a state of emergency is declared. Soldiers search the villages, and families are moved away from the mountains to cut the fighters off."
 
 msgid "story.algeria.ch4.scene2"
-msgstr "Engineers and farmers sink deep wells into the dry ground, and the first fuel flows from the depot. Every drop is a promise: no village in this land will go thirsty again."
+msgstr "It does the opposite. News travels in hay carts, under bread, inside a song. Every village that is searched sends one more pair of eyes to the mountain."
 
 msgid "story.algeria.ch4.scene3"
-msgstr "Raise your well and your oil depot. Water and fuel will keep your people, and your columns, on the move."
+msgstr "Go to the villages. Ask what they need before you ask for anything. A movement that does not listen will not last a winter."
 
 msgid "story.algeria.ch5.title"
-msgstr "Eyes and Steel"
+msgstr "The Valley Meeting"
 
 msgid "story.algeria.ch5.scene1"
-msgstr "From the ridges, sharpshooters watch every road. Behind them rolls armour built in free workshops, shielding the villages the revolution fought to protect."
+msgstr "20 August 1956, in the Soummam valley, in Kabylia. Under the nose of the army, delegates from the regions meet to give the revolution one shape."
 
 msgid "story.algeria.ch5.scene2"
-msgstr "The Iron Crown remembers what it lost. Its hired men, the Ash Legion, creep along the borders by night, burning crops and cutting roads."
+msgstr "The land is divided into wilayas. There are ranks now, rules, and people who answer for food, for letters, for the wounded. What was many small fires becomes one."
 
 msgid "story.algeria.ch5.scene3"
-msgstr "Train snipers to see them coming and tanks to meet them. A free land is safe only while it is watched."
+msgstr "Your camp must change too. A larger command post, and more than one person able to lead: no movement should hang on a single thread."
 
 msgid "story.algeria.ch6.title"
-msgstr "Hold the Line"
+msgstr "The Silent City"
 
 msgid "story.algeria.ch6.scene1"
-msgstr "Now the Ash Legion shows itself: camps in the hills, convoys on the back roads, hired rifles paid by a crown that cannot accept defeat."
+msgstr "Algiers, 28 January 1957. For eight days the shops stay shut. Soldiers break open the shutters, but they cannot make anyone buy, sell or speak."
 
 msgid "story.algeria.ch6.scene2"
-msgstr "The villages look to you. Bring them water, medicine and bread, and they will tell you which valleys the militia hides in."
+msgstr "In the Casbah, women in white haiks carry what must be carried. The city is searched house by house, and many who are taken do not return. The city keeps its silence."
 
 msgid "story.algeria.ch6.scene3"
+msgstr "The mountain learns from the city: patience, trust, and how to pass a message through a closed door. Teach your people what the villages have taught you."
+
+msgid "story.algeria.ch7.title"
+msgstr "The Line"
+
+msgid "story.algeria.ch7.scene1"
+msgstr "By the end of 1957 a barrier runs along the Tunisian border: electrified wire, mines, lights, patrols. They call it the Morice Line."
+
+msgid "story.algeria.ch7.scene2"
+msgstr "Weapons and medicine wait on the other side. Those who go to fetch them walk for nights and crawl for hours. Many do not come back from the wire."
+
+msgid "story.algeria.ch7.scene3"
+msgstr "Less will reach you now, so every fight must count. Choose your ground, choose your hour, and bring your people home."
+
+msgid "story.algeria.ch8.title"
+msgstr "The Great Sweep"
+
+msgid "story.algeria.ch8.scene1"
+msgstr "1959. The army changes its way. Instead of holding posts it gathers thousands of soldiers on one mountain, stays for weeks, and then moves to the next."
+
+msgid "story.algeria.ch8.scene2"
+msgstr "Helicopters land on ridges that took a day to climb. Whole villages are emptied into camps. The fighters split into small groups, sleep in caves, and speak in whispers."
+
+msgid "story.algeria.ch8.scene3"
+msgstr "To last is to win. Watch the roads, know when to fight, when to hide and when to carry the camp away in the night."
+
+msgid "story.algeria.ch9.title"
+msgstr "The Streets"
+
+msgid "story.algeria.ch9.scene1"
+msgstr "11 December 1960. In Algiers and other cities, people who were told to be afraid walk out of their houses. Women, children, old men, carrying flags sewn in secret."
+
+msgid "story.algeria.ch9.scene2"
+msgstr "Soldiers open fire and there are dead. The crowds come back the next day. Now the whole world has seen, and nobody can say again that the people are silent."
+
+msgid "story.algeria.ch9.scene3"
+msgstr "The mountain has held for six years so that this day could come. Stand with the villages, and let every valley know it is not alone."
+
+msgid "story.algeria.ch10.title"
+msgstr "Independence"
+
+msgid "story.algeria.ch10.scene1"
+msgstr "18 March 1962: the agreements are signed at Evian. The next day at noon, a ceasefire. In the camp nobody knows at first what to do with the silence."
+
+msgid "story.algeria.ch10.scene2"
+msgstr "1 July: the people vote, and almost every ballot says yes. On 5 July, one hundred and thirty-two years to the day after Algiers fell, the streets fill and nobody sleeps."
+
+msgid "story.algeria.ch10.scene3"
+msgstr "Yamina bakes for everyone who comes and for everyone who will not. Kaddour says one thing only: tell the children. All of it. That is your last order."
+
+msgid "story.algeria.after1.title"
+msgstr "Wells and Fuel"
+
+msgid "story.algeria.after1.scene1"
+msgstr "The war is won and the land is free. But a free land must be fed, watered and powered, and the old camp cannot carry all of that alone."
+
+msgid "story.algeria.after1.scene2"
+msgstr "Engineers and farmers sink deep wells into the dry ground, and the first fuel flows from the depot. Every drop is a promise: no village in this land will go thirsty again."
+
+msgid "story.algeria.after1.scene3"
+msgstr "Raise your well and your oil depot. Water and fuel will keep your people, and your columns, on the move."
+
+msgid "story.algeria.after2.title"
+msgstr "Eyes and Steel"
+
+msgid "story.algeria.after2.scene1"
+msgstr "From the ridges, sharpshooters watch every road. Behind them rolls armour built in free workshops, shielding the villages the revolution fought to protect."
+
+msgid "story.algeria.after2.scene2"
+msgstr "The Iron Crown remembers what it lost. Its hired men, the Ash Legion, creep along the borders by night, burning crops and cutting roads."
+
+msgid "story.algeria.after2.scene3"
+msgstr "Train snipers to see them coming and tanks to meet them. A free land is safe only while it is watched."
+
+msgid "story.algeria.after3.title"
+msgstr "Hold the Line"
+
+msgid "story.algeria.after3.scene1"
+msgstr "Now the Ash Legion shows itself: camps in the hills, convoys on the back roads, hired rifles paid by a crown that cannot accept defeat."
+
+msgid "story.algeria.after3.scene2"
+msgstr "The villages look to you. Bring them water, medicine and bread, and they will tell you which valleys the militia hides in."
+
+msgid "story.algeria.after3.scene3"
 msgstr "Strike their camps, stand with the villages, and show every doorway that the revolution did not end with victory. It only changed its work."
 
 msgid "story.vietnam.ch1.title"
@@ -3178,6 +3358,12 @@ msgstr "You do not own any looks yet."
 msgid "live.store.worn"
 msgstr "worn"
 
+msgid "missions.weekly"
+msgstr "This week’s goals"
+
+msgid "missions.weekResets"
+msgstr "New goals in {time}"
+
 msgid "missions.title"
 msgstr "Missions"
 
@@ -3225,6 +3411,27 @@ msgstr "Beat {count} colonial patrols, convoys or outposts"
 
 msgid "mission.daily_help"
 msgstr "Help alliance members {count} times"
+
+msgid "mission.daily_tactic"
+msgstr "Win {count} battles with the right battle plan"
+
+msgid "mission.daily_harvest"
+msgstr "Send {count} harvests to farmland or quarries"
+
+msgid "mission.daily_village"
+msgstr "Answer a village’s call"
+
+msgid "mission.daily_hero"
+msgstr "Level up a hero"
+
+msgid "mission.weekly_fight"
+msgstr "Beat {count} colonial patrols, convoys or outposts"
+
+msgid "mission.weekly_build"
+msgstr "Start {count} upgrades"
+
+msgid "mission.weekly_village"
+msgstr "Answer the villages’ call {count} times"
 
 msgid "mission.push_build"
 msgstr "Final push: start {count} upgrades"
@@ -3341,10 +3548,10 @@ msgid "event.convoy_hunt.desc"
 msgstr "For two days, every colonial target you beat earns extra points."
 
 msgid "event.seasonal_campaign.name"
-msgstr "[Draft] Seasonal campaign"
+msgstr "The long winter"
 
 msgid "event.seasonal_campaign.desc"
-msgstr "[Draft, needs historian review] A placeholder for a seasonal campaign. Its real name and story come after historian review."
+msgstr "Three weeks when every road is watched. Beat colonial targets to earn points for the season’s rewards."
 
 msgid "event.vietnam_seasonal_placeholder.name"
 msgstr "[Draft] Vietnam seasonal event"
@@ -3433,6 +3640,564 @@ msgstr "Scarf"
 msgid "cosmetic.outfit_coat"
 msgstr "Long coat"
 
+msgid "tactic.title"
+msgstr "Battle plan"
+
+msgid "tactic.assault.name"
+msgstr "Assault"
+
+msgid "tactic.assault.desc"
+msgstr "Head on, with everything. Breaks walls, but a camp hears you coming."
+
+msgid "tactic.ambush.name"
+msgstr "Ambush"
+
+msgid "tactic.ambush.desc"
+msgstr "Wait by the road. Deadly on the move, useless against walls."
+
+msgid "tactic.night.name"
+msgstr "Night attack"
+
+msgid "tactic.night.desc"
+msgstr "Wait for the dark (+1 min). They sleep; but moving men are awake."
+
+msgid "tactic.match.strong"
+msgstr "Their weak spot"
+
+msgid "tactic.match.even"
+msgstr "Even fight"
+
+msgid "tactic.match.weak"
+msgstr "They are ready for this"
+
+msgid "tactic.strongEffect"
+msgstr "Attack +{attack}%, damage taken −{defense}%"
+
+msgid "tactic.weakEffect"
+msgstr "Attack −{attack}%, damage taken +{defense}%"
+
+msgid "tactic.foughtAs"
+msgstr "{tactic} · {match}"
+
+msgid "posture.seen"
+msgstr "What the lookouts see"
+
+msgid "posture.moving"
+msgstr "On the road"
+
+msgid "posture.camped"
+msgstr "Resting in camp"
+
+msgid "posture.dug_in"
+msgstr "Dug in behind walls"
+
+msgid "sweep.banner"
+msgstr "Army sweep in {time}"
+
+msgid "sweep.bannerOrder"
+msgstr "{order} · {time}"
+
+msgid "sweep.title"
+msgstr "The army is coming"
+
+msgid "sweep.intro"
+msgstr "The lookouts have seen a column on the valley road. It will reach the camp in {time}."
+
+msgid "sweep.force"
+msgstr "Soldiers coming"
+
+msgid "sweep.home"
+msgstr "Your fighters at home"
+
+msgid "sweep.defend.name"
+msgstr "Defend the camp"
+
+msgid "sweep.defend.desc"
+msgstr "Fight among your own rocks. Win and you take their supplies; lose and they search your stores."
+
+msgid "sweep.defend.done"
+msgstr "We stand and fight"
+
+msgid "sweep.hide.name"
+msgstr "Hide in the caves"
+
+msgid "sweep.hide.desc"
+msgstr "Nobody is hurt. What cannot be carried in time is lost."
+
+msgid "sweep.hide.done"
+msgstr "We hide in the caves"
+
+msgid "sweep.move.name"
+msgstr "Move the camp"
+
+msgid "sweep.move.desc"
+msgstr "Pack everything and go tonight. The camp changes place on the map, and they search the wrong mountain for {days} days."
+
+msgid "sweep.move.done"
+msgstr "The camp has moved"
+
+msgid "sweep.loses"
+msgstr "You would lose"
+
+msgid "sweep.ifLost"
+msgstr "If you lose"
+
+msgid "sweep.costs"
+msgstr "Costs"
+
+msgid "sweep.nothing"
+msgstr "Nothing"
+
+msgid "sweep.noOrder"
+msgstr "Give no order and the camp hides."
+
+msgid "sweep.chosen"
+msgstr "Your order"
+
+msgid "sweep.choose"
+msgstr "Choose"
+
+msgid "sweep.odds.good"
+msgstr "Your fighters can hold them"
+
+msgid "sweep.odds.even"
+msgstr "It would be close"
+
+msgid "sweep.odds.bad"
+msgstr "Too many for you"
+
+msgid "sweep.later"
+msgstr "Decide later"
+
+msgid "sweep.movedTitle"
+msgstr "The camp has moved"
+
+msgid "sweep.movedBody"
+msgstr "By dawn there is nothing on the old mountain but cold ashes. They will search it for days."
+
+msgid "sweep.report.held"
+msgstr "The camp held"
+
+msgid "sweep.report.lost"
+msgstr "They broke into the camp"
+
+msgid "sweep.report.hid"
+msgstr "They found nobody"
+
+msgid "sweep.report.title"
+msgstr "Army sweep"
+
+msgid "sweep.report.force"
+msgstr "The army"
+
+msgid "sweep.report.garrison"
+msgstr "Your camp"
+
+msgid "sweep.report.left"
+msgstr "Lost"
+
+msgid "sweep.report.won"
+msgstr "Taken from them"
+
+msgid "sweep.report.hidBody"
+msgstr "They searched the mountain all day and left with empty hands. You lost only what you could not carry."
+
+msgid "fort.tab"
+msgstr "Fort"
+
+msgid "fort.title"
+msgstr "The great fort"
+
+msgid "fort.intro"
+msgstr "One fort, one week, the whole alliance. Every battle any of you wins wears it down; the right battle plan hits harder."
+
+msgid "fort.ends"
+msgstr "The army repairs it in {time}"
+
+msgid "fort.damage"
+msgstr "Worn down: {have} / {need}"
+
+msgid "fort.mine"
+msgstr "Your part: {count}"
+
+msgid "fort.part.wire"
+msgstr "The wire is cut"
+
+msgid "fort.part.gate"
+msgstr "The gate falls"
+
+msgid "fort.part.tower"
+msgstr "The tower falls"
+
+msgid "fort.at"
+msgstr "At {count}"
+
+msgid "fort.claim"
+msgstr "Claim"
+
+msgid "fort.claimed"
+msgstr "Claimed"
+
+msgid "fort.top"
+msgstr "Who hits hardest"
+
+msgid "fort.nobody"
+msgstr "Nobody has struck yet this week. Be the first."
+
+msgid "fort.failed"
+msgstr "Could not load the fort. Try again in a moment."
+
+msgid "fort.down"
+msgstr "The fort has fallen!"
+
+msgid "region.free"
+msgstr "Free region"
+
+msgid "region.heldFor"
+msgstr "The army returns in {time}. Every victory here holds it longer."
+
+msgid "region.danger"
+msgstr "About to be lost: {time}"
+
+msgid "album.title"
+msgstr "Album"
+
+msgid "album.open"
+msgstr "Open the album"
+
+msgid "album.intro"
+msgstr "What your camp has lived through."
+
+msgid "album.locked"
+msgstr "Not lived yet"
+
+msgid "album.fought"
+msgstr "Battles won"
+
+msgid "album.sweeps"
+msgstr "Sweeps survived"
+
+msgid "album.tales"
+msgstr "Camp stories"
+
+msgid "album.heroes"
+msgstr "Heroes"
+
+msgid "album.villages"
+msgstr "Villages helped"
+
+msgid "album.hint"
+msgstr "Tap a picture to read it again."
+
+msgid "finale.date"
+msgstr "5 July 1962"
+
+msgid "finale.line1"
+msgstr "The first morning."
+
+msgid "finale.line2"
+msgstr "Your camp won {victories} battles and came through {sweeps} sweeps."
+
+msgid "finale.line3"
+msgstr "To those who did not see it."
+
+msgid "finale.close"
+msgstr "Long live the free"
+
+msgid "tale.last_flour.title"
+msgstr "The last flour"
+
+msgid "tale.last_flour.text"
+msgstr "A widow walked two days to reach us, with three little ones. She asks for flour. We have some, not much."
+
+msgid "tale.last_flour.share.choice"
+msgstr "Fill her sack"
+
+msgid "tale.last_flour.share.thanks"
+msgstr "She kissed the bread before she took it. The whole valley will hear of this."
+
+msgid "tale.last_flour.share.join"
+msgstr "Her brothers came this morning. “Whoever feeds our sister, we stand with them.”"
+
+msgid "tale.last_flour.keep.choice"
+msgstr "We must keep it"
+
+msgid "tale.last_flour.keep.quiet"
+msgstr "She understood. She even left us some dried figs. I did not sleep well."
+
+msgid "tale.lost_mule.title"
+msgstr "The lost mule"
+
+msgid "tale.lost_mule.text"
+msgstr "The grey mule broke her rope in the night, with the load still on her back! I can go and look, but I need bread for the road."
+
+msgid "tale.lost_mule.search.choice"
+msgstr "Go, take some bread"
+
+msgid "tale.lost_mule.search.found"
+msgstr "Found her! Eating somebody’s barley, as calm as a judge. The load is all here."
+
+msgid "tale.lost_mule.search.cave"
+msgstr "She led me to a cave. Somebody hid crates there long ago, and coins in a jar!"
+
+msgid "tale.lost_mule.leave.choice"
+msgstr "Let her go"
+
+msgid "tale.lost_mule.leave.back"
+msgstr "She came back alone at noon. Half the load, and no shame at all."
+
+msgid "tale.lost_mule.leave.gone"
+msgstr "Gone. Some farmer has a new friend today."
+
+msgid "tale.two_brothers.title"
+msgstr "Two brothers"
+
+msgid "tale.two_brothers.text"
+msgstr "Two brothers want to join. Their mother has only these two. She stands at the bend of the road and says nothing."
+
+msgid "tale.two_brothers.both.choice"
+msgstr "Take them both"
+
+msgid "tale.two_brothers.both.brave"
+msgstr "They came with eight cousins. Their mother went home alone. We will bring her bread every week."
+
+msgid "tale.two_brothers.one.choice"
+msgstr "One stays with her"
+
+msgid "tale.two_brothers.one.mother"
+msgstr "The young one cried with anger. The mother took my hand and could not speak. Three neighbours came in his place."
+
+msgid "tale.school_wall.title"
+msgstr "Four walls"
+
+msgid "tale.school_wall.text"
+msgstr "The children are writing with charcoal on a stone. Give me some wood and I will make them four walls and a door."
+
+msgid "tale.school_wall.build.choice"
+msgstr "Build it"
+
+msgid "tale.school_wall.build.lesson"
+msgstr "Listen… hear that? They are reading all together. Nobody in the camp speaks loud now, in the mornings."
+
+msgid "tale.school_wall.build.teacher"
+msgstr "A teacher heard of it in town. He arrived with a box of books and his savings."
+
+msgid "tale.school_wall.later.choice"
+msgstr "The wood is for the camp"
+
+msgid "tale.school_wall.later.shade"
+msgstr "I hung an old tent cloth between two trees. They have shade, at least."
+
+msgid "tale.spring_dry.title"
+msgstr "The dry spring"
+
+msgid "tale.spring_dry.text"
+msgstr "The spring gives only drops now. Kaddour says there is water under the fig tree. We would have to dig."
+
+msgid "tale.spring_dry.dig.choice"
+msgstr "Dig"
+
+msgid "tale.spring_dry.dig.water"
+msgstr "Water! Cold and sweet! The garden is already drinking."
+
+msgid "tale.spring_dry.dig.stone"
+msgstr "Only stone. But everybody dug, side by side, and laughed at Kaddour until night."
+
+msgid "tale.spring_dry.carry.choice"
+msgstr "Carry it from the river"
+
+msgid "tale.spring_dry.carry.tired"
+msgstr "Forty trips. My back knows every stone of that path. But the pot is full."
+
+msgid "tale.old_rifle.title"
+msgstr "Grandfather’s rifle"
+
+msgid "tale.old_rifle.text"
+msgstr "An old man offers the rifle his grandfather carried against the first soldiers. It is older than me, imagine."
+
+msgid "tale.old_rifle.accept.choice"
+msgstr "Take the rifle"
+
+msgid "tale.old_rifle.accept.works"
+msgstr "Oiled and cleaned, she sings like the first day. Salah took the pattern of every piece."
+
+msgid "tale.old_rifle.accept.rust"
+msgstr "Rust, all rust. We hung it over the door. Everyone who enters touches it."
+
+msgid "tale.old_rifle.honour.choice"
+msgstr "Keep it, and eat with us"
+
+msgid "tale.old_rifle.honour.tells"
+msgstr "He stayed until the fire died, telling how it was. The young ones did not move. Neither did I."
+
+msgid "tale.wedding.title"
+msgstr "A wedding in the mountain"
+
+msgid "tale.wedding.text"
+msgstr "The nurse’s helper and a boy from the second group want to marry. Here, now. They say: who knows about spring?"
+
+msgid "tale.wedding.feast.choice"
+msgstr "A real feast!"
+
+msgid "tale.wedding.feast.dance"
+msgstr "Couscous for everyone, and the women sang so well the sentries forgot the cold."
+
+msgid "tale.wedding.feast.guests"
+msgstr "Three villages came, by night, by different paths. Some of the guests did not go home."
+
+msgid "tale.wedding.small.choice"
+msgstr "Tea and dates"
+
+msgid "tale.wedding.small.tea"
+msgstr "Tea, dates, one candle. She said it was the most beautiful wedding in Algeria. Perhaps it was."
+
+msgid "tale.deserter.title"
+msgstr "The one who ran"
+
+msgid "tale.deserter.text"
+msgstr "A soldier from the other side is at the lower path. A conscript, twenty years old. No weapon. He says he will not do it any more."
+
+msgid "tale.deserter.listen.choice"
+msgstr "Feed him, hear him"
+
+msgid "tale.deserter.listen.map"
+msgstr "He drew us the whole post on the back of a letter. Doors, hours, everything. His hand was shaking."
+
+msgid "tale.deserter.listen.letter"
+msgstr "He wrote to his mother and then to a newspaper. We found him a path to the sea."
+
+msgid "tale.deserter.send.choice"
+msgstr "Show him the road north"
+
+msgid "tale.deserter.send.dawn"
+msgstr "He walked away at dawn. He turned round once and put his hand on his heart."
+
+msgid "tale.letter_home.title"
+msgstr "A letter home"
+
+msgid "tale.letter_home.text"
+msgstr "The fighters wrote to their families. Twenty letters! I can carry them, but the bus and the watchmen cost money."
+
+msgid "tale.letter_home.carry.choice"
+msgstr "Take the money, go"
+
+msgid "tale.letter_home.carry.answer"
+msgstr "Twenty letters went, twenty-three came back. One is for a man who cannot read. I read it to him. We both cried."
+
+msgid "tale.letter_home.carry.parcel"
+msgstr "They gave me so much food I looked like a mule! Honey, dates, and socks. So many socks."
+
+msgid "tale.letter_home.wait.choice"
+msgstr "Too dangerous now"
+
+msgid "tale.letter_home.wait.sigh"
+msgstr "I keep them in my bag, dry and safe. I know them all by weight."
+
+msgid "tale.night_singer.title"
+msgstr "The night singer"
+
+msgid "tale.night_singer.text"
+msgstr "One of the young ones sings at night, by the fire. Beautiful, my child. But a voice travels far in these mountains."
+
+msgid "tale.night_singer.sing.choice"
+msgstr "Let him sing"
+
+msgid "tale.night_singer.sing.warm"
+msgstr "Nobody was cold last night. Nobody."
+
+msgid "tale.night_singer.sing.heard"
+msgstr "Someone did hear. Five men from the next valley, following the song."
+
+msgid "tale.night_singer.hush.choice"
+msgstr "Softly, for tonight"
+
+msgid "tale.night_singer.hush.safe"
+msgstr "He whispers it now. We lean in close to hear. It is even better."
+
+msgid "tale.snow_road.title"
+msgstr "Snow on the pass"
+
+msgid "tale.snow_road.text"
+msgstr "The pass is closed by snow. Give the men a good meal and we will open it with our shovels before noon."
+
+msgid "tale.snow_road.clear.choice"
+msgstr "Eat, then dig"
+
+msgid "tale.snow_road.clear.traders"
+msgstr "First through were the traders of the south. They paid well, and in good mood!"
+
+msgid "tale.snow_road.clear.doctor"
+msgstr "A doctor was waiting on the other side since yesterday, with his bag on his knees."
+
+msgid "tale.snow_road.wait.choice"
+msgstr "The sun will do it"
+
+msgid "tale.snow_road.wait.melt"
+msgstr "It did, in four days. We made skis for the children out of old crates."
+
+msgid "tale.stolen_sheep.title"
+msgstr "Whose sheep?"
+
+msgid "tale.stolen_sheep.text"
+msgstr "Two shepherds, one sheep, and both swear it is theirs. They want you to judge. The sheep has no opinion."
+
+msgid "tale.stolen_sheep.judge.choice"
+msgstr "Let the sheep choose"
+
+msgid "tale.stolen_sheep.judge.fair"
+msgstr "It walked straight to the old one and sat on his feet. Even the other laughed."
+
+msgid "tale.stolen_sheep.judge.grumble"
+msgstr "It ran away from both. They left arguing, but together."
+
+msgid "tale.stolen_sheep.replace.choice"
+msgstr "Buy a second sheep"
+
+msgid "tale.stolen_sheep.replace.both_glad"
+msgstr "Two shepherds, two sheep, one lunch for everybody. That is how a mountain stays one mountain."
+
+msgid "taleUi.waiting"
+msgstr "{name} wants to talk to you"
+
+msgid "taleUi.free"
+msgstr "Costs nothing"
+
+msgid "taleUi.result"
+msgstr "What came of it"
+
+msgid "taleUi.gained"
+msgstr "You receive"
+
+msgid "taleUi.fighters"
+msgstr "{count} fighters join you"
+
+msgid "taleUi.nothing"
+msgstr "Nothing more"
+
+msgid "taleUi.close"
+msgstr "Good"
+
+msgid "livePage.title"
+msgstr "Events & Pass"
+
+msgid "livePage.open"
+msgstr "Events"
+
+msgid "livePage.running"
+msgstr "Running now"
+
+msgid "livePage.ended"
+msgstr "Ended: your reward is waiting"
+
+msgid "livePage.points"
+msgstr "{count} points"
+
+msgid "livePage.claimAll"
+msgstr "Claim everything ({count})"
+
+msgid "livePage.seasonOf"
+msgstr "Season {n}"
+
 msgid "language.en"
 msgstr "English"
 
@@ -3441,6 +4206,114 @@ msgstr "Français"
 
 msgid "language.ar"
 msgstr "العربية"
+
+msgid "skill.steady_care.name"
+msgstr "Steady care"
+
+msgid "skill.steady_care.desc"
+msgstr "Many who would have been lost come home wounded instead."
+
+msgid "skill.clean_bandages.name"
+msgstr "Clean bandages"
+
+msgid "skill.clean_bandages.desc"
+msgstr "More of the fallen are saved."
+
+msgid "skill.kind_word.name"
+msgstr "Kind word"
+
+msgid "skill.kind_word.desc"
+msgstr "Less damage taken by the whole force."
+
+msgid "skill.swift_steps.name"
+msgstr "Swift steps"
+
+msgid "skill.swift_steps.desc"
+msgstr "The march travels much faster while this hero leads."
+
+msgid "skill.hidden_letter.name"
+msgstr "Hidden letter"
+
+msgid "skill.hidden_letter.desc"
+msgstr "Stronger in night attacks."
+
+msgid "skill.city_eyes.name"
+msgstr "City eyes"
+
+msgid "skill.city_eyes.desc"
+msgstr "The march travels faster."
+
+msgid "skill.high_watch.name"
+msgstr "High watch"
+
+msgid "skill.high_watch.desc"
+msgstr "Ambushes strike much harder while this hero leads."
+
+msgid "skill.whistle_code.name"
+msgstr "Whistle code"
+
+msgid "skill.whistle_code.desc"
+msgstr "Stronger in ambushes."
+
+msgid "skill.goat_paths.name"
+msgstr "Goat paths"
+
+msgid "skill.goat_paths.desc"
+msgstr "The march travels faster."
+
+msgid "skill.loaded_mules.name"
+msgstr "Loaded mules"
+
+msgid "skill.loaded_mules.desc"
+msgstr "The march brings home far more loot while this hero leads."
+
+msgid "skill.secret_trails.name"
+msgstr "Secret trails"
+
+msgid "skill.secret_trails.desc"
+msgstr "The march travels faster."
+
+msgid "skill.good_price.name"
+msgstr "Good price"
+
+msgid "skill.good_price.desc"
+msgstr "The march brings home more loot."
+
+msgid "skill.listening_post.name"
+msgstr "Listening post"
+
+msgid "skill.listening_post.desc"
+msgstr "Night attacks strike much harder while this hero leads."
+
+msgid "skill.false_orders.name"
+msgstr "False orders"
+
+msgid "skill.false_orders.desc"
+msgstr "Less damage taken by the whole force."
+
+msgid "skill.quiet_signal.name"
+msgstr "Quiet signal"
+
+msgid "skill.quiet_signal.desc"
+msgstr "Stronger in night attacks."
+
+msgid "skill.cut_the_wire.name"
+msgstr "Cut the wire"
+
+msgid "skill.cut_the_wire.desc"
+msgstr "Direct assaults strike far harder while this hero leads."
+
+msgid "skill.steel_nerves.name"
+msgstr "Steel nerves"
+
+msgid "skill.steel_nerves.desc"
+msgstr "Less damage taken by the whole force."
+
+msgid "skill.open_the_way.name"
+msgstr "Open the way"
+
+msgid "skill.open_the_way.desc"
+msgstr "Stronger in direct assaults."
 
 msgid "skill.ridge_signal.name"
 msgstr "Ridge signal"

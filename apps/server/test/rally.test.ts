@@ -5,7 +5,7 @@ import {
   MAX_MARCHES,
   resolveRally,
   NPC_LEVELS,
-  NPC_RESPAWN_MS,
+  NPC_RESPAWN_MS, LIBERATION_HOLD_MS,
   RALLY_GATHER_OPTIONS_MS,
   RALLY_MAX_PARTICIPANTS,
   rallyTiming,
@@ -377,7 +377,7 @@ test("rally: liberating a region", async () => {
       const { tm, npc, rally } = await clear(s);
       ex(npc.region).not.toBeNull();
       const snap = await getMap(s, tm.leader.token);
-      ex(snap.liberations).toEqual([{ region: npc.region, from: rally.arriveAt, until: null, alliance: `A${teams}` }]);
+      ex(snap.liberations).toEqual([{ region: npc.region, from: rally.arriveAt, until: null, heldUntil: rally.arriveAt + LIBERATION_HOLD_MS, alliance: `A${teams}` }]);
       ex(snap.npcs.some((n) => n.id === npc.id)).toBe(false);
       const d1 = await s.env.DB.prepare("SELECT server, region, from_at, until_at FROM liberations").all<Json>();
       ex(d1.results).toEqual([{ server: "algeria-1", region: npc.region, from_at: rally.arriveAt, until_at: null }]);
@@ -402,8 +402,8 @@ test("rally: liberating a region", async () => {
       const snap = await getMap(s, tm.leader.token);
       ex(snap.npcs.some((n) => n.id === npc.id || n.region === npc.region)).toBe(false);
       ex(snap.liberations).toHaveLength(1);
-      // Nothing left to resolve: the alarm must not be set to the stronghold's never-reached sentinel.
-      ex(s.map().alarmAt).toBeNull();
+      // Only the army's return is left to resolve: the alarm must not be set to the stronghold's never-reached sentinel.
+      ex(s.map().alarmAt).toBe(snap.liberations[0]!.heldUntil! - s.now);
     },
     "the bonus reaches every base from the recorded time on, not before": async (s, ex) => {
       const { bystander, npc, rally } = await clear(s);

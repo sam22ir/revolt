@@ -11,6 +11,12 @@ export const HERO_IDS = [
   "dock_foreman",
   "iron_quartermaster",
   "hill_commander",
+  "mountain_nurse",
+  "city_messenger",
+  "shepherd_lookout",
+  "border_smuggler",
+  "radio_operator",
+  "line_breaker",
   "trail_scout",
   "field_medic",
   "porter_chief",
@@ -44,6 +50,24 @@ export const SKILL_IDS = [
   "forward_command",
   "dug_in",
   "campaign_drill",
+  "steady_care",
+  "clean_bandages",
+  "kind_word",
+  "swift_steps",
+  "hidden_letter",
+  "city_eyes",
+  "high_watch",
+  "whistle_code",
+  "goat_paths",
+  "loaded_mules",
+  "secret_trails",
+  "good_price",
+  "listening_post",
+  "false_orders",
+  "quiet_signal",
+  "cut_the_wire",
+  "steel_nerves",
+  "open_the_way",
 ] as const;
 export type SkillId = (typeof SKILL_IDS)[number];
 
@@ -54,7 +78,18 @@ export const isHeroId = (v: unknown): v is HeroId => HERO_IDS.some((id) => id ==
 
 /** The heroes a player of each background can recruit. The two rosters never overlap; the draw pools by background. */
 export const HEROES_BY_BACKGROUND: Readonly<Record<BackgroundId, readonly HeroId[]>> = {
-  algeria: ["mountain_guide", "dock_foreman", "iron_quartermaster", "hill_commander"],
+  algeria: [
+    "mountain_guide",
+    "dock_foreman",
+    "mountain_nurse",
+    "city_messenger",
+    "shepherd_lookout",
+    "iron_quartermaster",
+    "border_smuggler",
+    "radio_operator",
+    "hill_commander",
+    "line_breaker",
+  ],
   vietnam: ["trail_scout", "field_medic", "porter_chief", "column_commander"],
 };
 

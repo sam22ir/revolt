@@ -1,4 +1,4 @@
-import type { HeroLoadout, MapPoint, MapSnapshot, Troops } from "@revolt/rules";
+import type { HeroLoadout, MapPoint, MapSnapshot, Tactic, Troops } from "@revolt/rules";
 import type { Env } from "../env.ts";
 import type { HqResult, MapViewer, RecallHarvestResult, SendMarchResult } from "./map-service.ts";
 
@@ -10,12 +10,13 @@ export type { MapViewer } from "./map-service.ts";
  */
 export interface MapStub {
   view(map: string, viewer: MapViewer, now: number, withGeography?: boolean): Promise<MapSnapshot>;
-  sendMarch(map: string, viewer: MapViewer, npcId: string, troops: Troops, heroes: HeroLoadout | null, now: number): Promise<SendMarchResult>;
+  sendMarch(map: string, viewer: MapViewer, npcId: string, troops: Troops, heroes: HeroLoadout | null, now: number, tactic?: Tactic | null): Promise<SendMarchResult>;
   startRally(map: string, viewer: MapViewer, npcId: string, troops: Troops, gatherMs: number, now: number): Promise<SendMarchResult>;
   joinRally(map: string, viewer: MapViewer, rallyId: string, troops: Troops, now: number): Promise<SendMarchResult>;
   startHarvest(map: string, viewer: MapViewer, siteId: string, troops: Troops, now: number): Promise<SendMarchResult>;
   sendAid(map: string, viewer: MapViewer, villageId: string, troops: Troops, now: number): Promise<SendMarchResult>;
   recallHarvest(map: string, viewer: MapViewer, marchId: string, now: number): Promise<RecallHarvestResult>;
+  moveBase(map: string, viewer: MapViewer, now: number): Promise<MapPoint>;
   setHq(map: string, viewer: MapViewer, x: number, y: number, now: number): Promise<HqResult>;
   hqOf(map: string, allianceId: string): Promise<MapPoint | null>;
   hqAllianceIds(map: string): Promise<string[]>;
@@ -36,12 +37,14 @@ export interface MapNamespace {
 /** What the Worker asks of a server's map. */
 export interface MapApi {
   view(viewer: MapViewer, now: number, withGeography?: boolean): Promise<MapSnapshot>;
-  sendMarch(viewer: MapViewer, npcId: string, troops: Troops, heroes: HeroLoadout | null, now: number): Promise<SendMarchResult>;
+  sendMarch(viewer: MapViewer, npcId: string, troops: Troops, heroes: HeroLoadout | null, now: number, tactic?: Tactic | null): Promise<SendMarchResult>;
   startRally(viewer: MapViewer, npcId: string, troops: Troops, gatherMs: number, now: number): Promise<SendMarchResult>;
   joinRally(viewer: MapViewer, rallyId: string, troops: Troops, now: number): Promise<SendMarchResult>;
   startHarvest(viewer: MapViewer, siteId: string, troops: Troops, now: number): Promise<SendMarchResult>;
   sendAid(viewer: MapViewer, villageId: string, troops: Troops, now: number): Promise<SendMarchResult>;
   recallHarvest(viewer: MapViewer, marchId: string, now: number): Promise<RecallHarvestResult>;
+  /** Carries the viewer's camp to a free place nearby. */
+  moveBase(viewer: MapViewer, now: number): Promise<MapPoint>;
   setHq(viewer: MapViewer, x: number, y: number, now: number): Promise<HqResult>;
   hqOf(allianceId: string): Promise<MapPoint | null>;
   hqAllianceIds(): Promise<string[]>;
@@ -62,7 +65,8 @@ export const durableMap = (env: Env, server: string): MapApi => {
   const stub = env.WORLD_MAP.get(env.WORLD_MAP.idFromName(server) as never);
   return {
     view: (v, now, withGeography) => stub.view(server, v, now, withGeography),
-    sendMarch: (v, npcId, troops, heroes, now) => stub.sendMarch(server, v, npcId, troops, heroes, now),
+    sendMarch: (v, npcId, troops, heroes, now, tactic) => stub.sendMarch(server, v, npcId, troops, heroes, now, tactic),
+    moveBase: (v, now) => stub.moveBase(server, v, now),
     startRally: (v, npcId, troops, gatherMs, now) => stub.startRally(server, v, npcId, troops, gatherMs, now),
     joinRally: (v, rallyId, troops, now) => stub.joinRally(server, v, rallyId, troops, now),
     startHarvest: (v, siteId, troops, now) => stub.startHarvest(server, v, siteId, troops, now),

@@ -5,6 +5,9 @@ import { RESOURCE_IDS } from "./resource-id.ts";
 import { TROOP_IDS } from "./troop-id.ts";
 import { isTroops, type Troops } from "./troops.ts";
 import { HERO_IDS } from "./hero-id.ts";
+import { isTactic } from "./data/tactics.ts";
+import { isTaleId } from "./data/tales.ts";
+import { isSweepChoice } from "./sweep-state.ts";
 import { isHeroEntry } from "./hero-roster.ts";
 import { isLessonId, MAX_TRUST_LEVEL, NEED_KINDS, TRUST_MAX } from "./data/villages.ts";
 
@@ -100,9 +103,22 @@ const isMarch = (m: unknown): boolean =>
   isFiniteNumber(m.returnAt) &&
   (m.rallyId === undefined || typeof m.rallyId === "string") &&
   (m.siteId === undefined || typeof m.siteId === "string") &&
+  (m.tactic === undefined || isTactic(m.tactic)) &&
   isHeroes(m.heroes) &&
   isAid(m.aid) &&
   isOutcome(m.outcome);
+
+const isSweep = (v: unknown): boolean =>
+  v === undefined ||
+  (isRecord(v) &&
+    isFiniteNumber(v.settledWindow) &&
+    isFiniteNumber(v.calmUntil) &&
+    isFiniteNumber(v.survived) &&
+    isFiniteNumber(v.beaten) &&
+    (v.order === null || (isRecord(v.order) && isFiniteNumber(v.order.window) && isSweepChoice(v.order.choice))));
+
+const isTale = (v: unknown): boolean =>
+  v === undefined || (isRecord(v) && isFiniteNumber(v.day) && isTaleId(v.id) && typeof v.option === "string" && typeof v.outcome === "string" && isFiniteNumber(v.told));
 
 /**
  * Shape check for untrusted data (a local save, a stored row), in the current shape: run
@@ -117,6 +133,8 @@ export const isBaseState = (v: unknown): v is BaseState => {
     isStory(v.story) &&
     (v.raid === undefined || (isRecord(v.raid) && isFiniteNumber(v.raid.settledWindow) && isFiniteNumber(v.raid.shieldUntil))) &&
     (v.eraJump === undefined || (isRecord(v.eraJump) && isFiniteNumber(v.eraJump.at) && isFiniteNumber(v.eraJump.veterans) && typeof v.eraJump.catchUp === "boolean" && (v.eraJump.victories === undefined || isFiniteNumber(v.eraJump.victories)))) &&
+    isSweep(v.sweep) &&
+    isTale(v.tale) &&
     isQueue(v.queue) &&
     isTroops(v.troops) &&
     isTroops(v.wounded) &&

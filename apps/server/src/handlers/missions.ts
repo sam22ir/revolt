@@ -4,6 +4,14 @@ import {
   checkQuestClaim,
   currentQuest,
   DAILY_MISSIONS,
+  dailyIdsFor,
+  daysOfWeek,
+  isWeeklyGoalId,
+  missionWeek,
+  WEEKLY_GOALS,
+  weeklyClaimKey,
+  weeklyGoals,
+  type DailyMissionDef,
   dailyClaimKey,
   dailyMissions,
   isDailyMissionId,
@@ -27,7 +35,7 @@ import { loadBase } from "../db/bases.ts";
 import { runGrant } from "../db/grants.ts";
 import { loadWorld } from "../db/liberations.ts";
 import { serverTimeline } from "../era.ts";
-import { claimedDaily, claimedQuests, daySums } from "../db/missions.ts";
+import { claimedDaily, claimedQuests, claimedWeekly, daySums, spanSums } from "../db/missions.ts";
 import { HttpError, json, readJson } from "../http.ts";
 import { authenticate, type Ctx } from "./context.ts";
 import { backgroundOf } from "./live-support.ts";
@@ -54,7 +62,9 @@ export const getMissions = async (ctx: Ctx): Promise<Response> => {
   const db = ctx.env.DB;
   const bg = backgroundOf(account);
   const day = missionDay(ctx.now, bg);
-  const statuses = dailyMissions(await daySums(db, account.id, day), await claimedDaily(db, account.id, day), await finalPushOn(ctx, account));
+  const statuses = dailyMissions(await daySums(db, account.id, day), await claimedDaily(db, account.id, day), await finalPushOn(ctx, account), dailyIdsFor(day));
+  const week = missionWeek(day);
+  const goals = weeklyGoals(await spanSums(db, account.id, daysOfWeek(week)), await claimedWeekly(db, account.id, week));
   const { state, qctx, era } = await questInputs(ctx, account);
   const claimedIds = await claimedQuests(db, account.id);
   const chain = questChain(era);
@@ -63,6 +73,8 @@ export const getMissions = async (ctx: Ctx): Promise<Response> => {
     day,
     resetsAt: missionDayStart(day + 1, bg),
     daily: statuses.map((m) => ({ ...m, reward: DAILY_MISSIONS[m.id].reward, passXp: DAILY_MISSIONS[m.id].passXp })),
+    weekly: goals.map((g) => ({ ...g, reward: WEEKLY_GOALS[g.id].reward, passXp: WEEKLY_GOALS[g.id].passXp })),
+    weekResetsAt: missionDayStart(daysOfWeek(week + 1)[0]!, bg),
     quest: q === null ? null : { ...q, goal: QUESTS[q.id].goal, reward: QUESTS[q.id].reward, step: chain.indexOf(q.id) + 1, steps: chain.length },
     now: ctx.now,
   };
@@ -70,7 +82,7 @@ export const getMissions = async (ctx: Ctx): Promise<Response> => {
 };
 
 /**
- * POST /v1/missions/claim `{ mission }` — pays a daily mission done today, once per day. The reward and the mission's
+ * POST /v1/missions/claim `{ mission }` — pays a daily mission done today, or one of the week's goals, once. The reward and the mission's
  * pass XP land in one grant batch, so a claim cannot pay one without the other.
  */
 export const postMissionClaim = async (ctx: Ctx): Promise<Response> => {
@@ -80,16 +92,25 @@ export const postMissionClaim = async (ctx: Ctx): Promise<Response> => {
   const db = ctx.env.DB;
   const bg = backgroundOf(account);
   const day = missionDay(ctx.now, bg);
-  const why = checkDailyClaim(dailyMissions(await daySums(db, account.id, day), await claimedDaily(db, account.id, day), await finalPushOn(ctx, account)), id);
+  if (isWeeklyGoalId(id)) {
+    const week = missionWeek(day);
+    const no = checkDailyClaim(weeklyGoals(await spanSums(db, account.id, daysOfWeek(week)), await claimedWeekly(db, account.id, week)), id);
+    return no !== null ? refuse(ctx, no) : payMission(ctx, account, id, WEEKLY_GOALS[id], weeklyClaimKey(week, id));
+  }
+  const why = checkDailyClaim(dailyMissions(await daySums(db, account.id, day), await claimedDaily(db, account.id, day), await finalPushOn(ctx, account), dailyIdsFor(day)), id);
   if (why !== null || !isDailyMissionId(id)) return refuse(ctx, why ?? "unknown_mission");
-  const def = DAILY_MISSIONS[id];
-  const claimKey = dailyClaimKey(day, id);
+  return payMission(ctx, account, id, DAILY_MISSIONS[id], dailyClaimKey(day, id));
+};
+
+/** Pays a daily mission or a weekly goal: its reward and its pass XP in one grant. */
+const payMission = async (ctx: Ctx, account: Account, id: string, def: DailyMissionDef, claimKey: string): Promise<Response> => {
+  const db = ctx.env.DB;
   const g = await runGrant(db, {
     accountId: account.id,
     server: account.server,
     claimKey,
     now: ctx.now,
-    background: bg,
+    background: backgroundOf(account),
     reward: def.reward,
     extra: (guard) => [
       db

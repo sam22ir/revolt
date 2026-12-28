@@ -38,15 +38,12 @@ const owned = (entries: Partial<Record<HeroId, { level: number; shards: number }
 const constant = (v: number) => () => v;
 
 describe("hero data", () => {
-  test("each background's placeholder roster has two common, one rare and one legendary hero", () => {
-    for (const bg of BACKGROUND_IDS) {
-      const count = (r: HeroRarity) => heroesFor(bg).filter((id) => HEROES[id].rarity === r).length;
-      expect(heroesFor(bg)).toHaveLength(4);
-      expect(count("common")).toBe(2);
-      expect(count("rare")).toBe(1);
-      expect(count("legendary")).toBe(1);
-    }
-    expect(HERO_IDS).toHaveLength(8);
+  test("each background's roster has heroes of every rarity: ten for Algeria, the first four for Vietnam", () => {
+    const count = (bg: (typeof BACKGROUND_IDS)[number], r: HeroRarity) => heroesFor(bg).filter((id) => HEROES[id].rarity === r).length;
+    expect(["common", "rare", "legendary"].map((r) => count("algeria", r as HeroRarity))).toEqual([5, 3, 2]);
+    expect(["common", "rare", "legendary"].map((r) => count("vietnam", r as HeroRarity))).toEqual([2, 1, 1]);
+    expect(HERO_IDS).toHaveLength(14);
+    expect(BACKGROUND_IDS.flatMap((bg) => heroesFor(bg)).sort()).toEqual([...HERO_IDS].sort());
   });
 
   test("every hero has a combat specialty, one command skill and exactly two passives", () => {

@@ -1,4 +1,4 @@
-import { ERA_FINAL_PUSH_MS, ERA_SHIELD_MS, ERA_TRANSITION_MS } from "@revolt/rules";
+import { dailyIdsFor, missionDay, ERA_FINAL_PUSH_MS, ERA_SHIELD_MS, ERA_TRANSITION_MS } from "@revolt/rules";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { sendEraPushes } from "../src/push/era-push.ts";
 import type { PushMessage, PushSender } from "../src/push/sender.ts";
@@ -29,9 +29,10 @@ test("the state reports the final push and the post-jump shield", async () => {
 test("the final-push missions appear only in the last day before the jump", async () => {
   server.now = T0;
   const g = await developedGuest(server);
-  expect(await dailyIds(g.token)).toEqual(["daily_build", "daily_train", "daily_fight", "daily_help"]);
+  const ordinary = () => [...dailyIdsFor(missionDay(server.now, "algeria"))];
+  expect(await dailyIds(g.token)).toEqual(ordinary());
   server.now = T0 + ERA_TRANSITION_MS - 3_600_000;
-  expect(await dailyIds(g.token)).toEqual(["daily_build", "daily_train", "daily_fight", "daily_help", "push_build", "push_train", "push_fight"]);
+  expect(await dailyIds(g.token)).toEqual([...ordinary(), "push_build", "push_train", "push_fight"]);
   server.now = T0 + ERA_TRANSITION_MS;
   expect(await dailyIds(g.token)).toHaveLength(4);
 });

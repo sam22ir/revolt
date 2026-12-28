@@ -2,6 +2,11 @@ import {
   backgroundOfServer,
   COSMETIC_SLOT,
   EMPTY_PASS,
+  fortDamage,
+  fortKey,
+  missionDay,
+  missionWeek,
+  usedStrongTactic,
   MAX_SPEEDUP_TOKENS_HELD,
   marchAwards,
   missionTick,
@@ -35,6 +40,20 @@ export const awardStatements = (db: Db, accountId: string, server: string, repor
   // Daily missions count victories over colonial NPC forces only (a gone target has no kind).
   const won = report.result === "victory" && report.target.kind !== null ? missionTick(backgroundOfServer(server), report.at, "npc_victories", `report:${report.id}`, 1) : null;
   if (won !== null) stmts.push(tickStatement(db, accountId, won, report.at));
+  if (report.result === "victory" && usedStrongTactic(report)) {
+    const clever = missionTick(backgroundOfServer(server), report.at, "strong_tactics", `tactic:${report.id}`, 1);
+    if (clever !== null) stmts.push(tickStatement(db, accountId, clever, report.at));
+  }
+  // The alliance's great fort: the key names the alliance the player is in as the battle is recorded, so nothing counts without one.
+  const damage = fortDamage(report);
+  if (damage > 0) {
+    const week = missionWeek(missionDay(report.at, backgroundOfServer(server)));
+    stmts.push(
+      db
+        .prepare("INSERT OR IGNORE INTO live_awards (march_id, key, account_id, server, points, at) SELECT ?, ? || alliance_id, account_id, ?, ?, ? FROM alliance_members WHERE account_id = ?")
+        .bind(report.id, fortKey(week, ""), server, damage, report.at, accountId),
+    );
+  }
   return stmts;
 };
 
