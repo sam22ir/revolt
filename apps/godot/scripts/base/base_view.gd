@@ -64,6 +64,7 @@ var _summary: Dictionary = {}
 var _queue: Variant = null
 ## What a speech bubble must not cover or hide behind, in viewport px (the shell's round buttons).
 var keep_clear: Array[Rect2] = []
+const PLATE_GAP := 8.0
 ## The speech bubble of whoever was tapped last (CampTalk): who it follows, until when, and how many taps so far.
 var _talk: Label
 var _talk_id := ""
@@ -315,6 +316,7 @@ func _refresh_labels() -> void:
 			label.position = Vector2(at.x - width * 0.5, at.y - label.size.y * _label_scale() - LABEL_GAP / layer.scale.x)
 		else:
 			label.position = Vector2(clampf(at.x - width * 0.5, LABEL_MARGIN, CampLayout.world().x - width - LABEL_MARGIN), at.y)
+		label.set_meta("home", label.position)
 
 func _label_scale() -> float:
 	var base := LABEL_SCALE_MODERN if CampArt.modern else LABEL_SCALE
@@ -357,14 +359,34 @@ func talk_at(world: Vector2) -> bool:
 func talk_text() -> String:
 	return _talk.text if _talk.visible else ""
 
-## A building's name that would stand half behind a round button is not shown there; the building is still tapped as ever.
+## A building's name that would stand half behind a round button steps aside, by at most half its width; one that would have to go
+## further is not shown there. The building is tapped as ever.
 func _clear_plates() -> void:
 	if layer == null or keep_clear.is_empty():
 		return
 	for id: String in _labels:
 		var label: Label = _labels[id]
-		var plate := Rect2(layer.offset + label.position * layer.scale, label.size * label.scale * layer.scale)
-		label.self_modulate.a = 0.0 if keep_clear.any(func(b: Rect2) -> bool: return b.intersects(plate)) else 1.0
+		var home: Vector2 = label.get_meta("home", label.position)
+		var plate := Rect2(layer.offset + home * layer.scale, label.size * label.scale * layer.scale)
+		var step: Variant = plate_step(plate, keep_clear)
+		label.self_modulate.a = 1.0 if step != null else 0.0
+		label.position = home + (Vector2(float(step), 0.0) / layer.scale if step != null else Vector2.ZERO)
+
+## How far a plate moves sideways to stand clear of every button (0 when it already does), or null when half its width is not enough.
+static func plate_step(plate: Rect2, buttons: Array[Rect2]) -> Variant:
+	var options: Array[float] = [0.0]
+	for b in buttons:
+		if b.intersects(plate):
+			options.append(b.position.x - plate.end.x - PLATE_GAP)
+			options.append(b.end.x - plate.position.x + PLATE_GAP)
+	options.sort_custom(func(x: float, y: float) -> bool: return absf(x) < absf(y))
+	for step in options:
+		if absf(step) > plate.size.x * 0.5:
+			break
+		var moved := Rect2(plate.position + Vector2(step, 0.0), plate.size)
+		if not buttons.any(func(b: Rect2) -> bool: return b.intersects(moved)):
+			return step
+	return null
 
 ## Keeps the bubble over the head of whoever is talking, and lets it go after TALK_MS or when they are gone.
 func _place_talk() -> void:
