@@ -335,6 +335,8 @@ describe("backgrounds", () => {
   test("override and background text is translated, not copied from English", () => {
     for (const k of keys(en).filter((x) => /^background\./.test(x))) {
       expect(at(ar, k), `ar:${k}`).not.toBe(at(en, k));
+      // Many of the country's places are written the same in French and English.
+      if (/\.region\.r\d+$|\.sight\.\w+\.name$/.test(k)) continue;
       expect(at(fr, k), `fr:${k}`).not.toBe(at(en, k));
     }
   });

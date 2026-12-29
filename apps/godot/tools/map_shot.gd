@@ -47,8 +47,8 @@ func _initialize() -> void:
 	})
 	if scene != "":
 		var now: float = {"out": 55000.0, "clash": 101300.0, "smoke": 118000.0}[scene]
-		var troops := {"infantry": 80} if era != "modern" else {"infantry": 30, "sniper": 20, "tank": 2, "truck": 1}
-		map.markers().set_own([{"id": "m1", "troops": troops, "outcome": {"result": "victory"} if scene == "smoke" else null}])
+		var troops := {"infantry": 180} if era != "modern" else {"infantry": 30, "sniper": 20, "tank": 2, "truck": 1}
+		map.markers().set_own([{"id": "m1", "troops": troops, "heroes": {"lead": "mountain_guide"}, "outcome": {"result": "victory"} if scene == "smoke" else null}])
 		map.markers().tick(now, zoom)
 	print("BUILD ", Time.get_ticks_msec() - t, " ms")
 	map.set_view_zoom(maxf(zoom, 0.1))

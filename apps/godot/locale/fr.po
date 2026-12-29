@@ -697,6 +697,18 @@ msgstr "Niveau {level}"
 msgid "search.none"
 msgstr "Aucune cible de niveau {level} pour l’instant."
 
+msgid "map.country"
+msgstr "Voir tout le pays"
+
+msgid "map.nearView"
+msgstr "Revenir au terrain"
+
+msgid "map.regionFree"
+msgstr "{name} est libre"
+
+msgid "map.regionHeld"
+msgstr "{name} : tenue par l'armée"
+
 msgid "map.minimap"
 msgstr "Aperçu de la carte. Touchez pour vous y rendre."
 
@@ -2169,6 +2181,156 @@ msgstr "Algérie"
 
 msgid "background.algeria.desc"
 msgstr "Pays de montagnes rudes dans les Aurès et la Kabylie. De petites communautés s’organisent dans les collines."
+
+msgid "background.algeria.region.r0"
+msgstr "Algérois"
+
+msgid "background.algeria.region.r1"
+msgstr "Kabylie"
+
+msgid "background.algeria.region.r2"
+msgstr "Soummam"
+
+msgid "background.algeria.region.r3"
+msgstr "Jijel"
+
+msgid "background.algeria.region.r4"
+msgstr "Skikda"
+
+msgid "background.algeria.region.r5"
+msgstr "Annaba"
+
+msgid "background.algeria.region.r6"
+msgstr "Mitidja"
+
+msgid "background.algeria.region.r7"
+msgstr "Titteri"
+
+msgid "background.algeria.region.r8"
+msgstr "Djurdjura"
+
+msgid "background.algeria.region.r9"
+msgstr "Sétif"
+
+msgid "background.algeria.region.r10"
+msgstr "Constantine"
+
+msgid "background.algeria.region.r11"
+msgstr "Souk Ahras"
+
+msgid "background.algeria.region.r12"
+msgstr "Dahra"
+
+msgid "background.algeria.region.r13"
+msgstr "Ouarsenis"
+
+msgid "background.algeria.region.r14"
+msgstr "Hodna"
+
+msgid "background.algeria.region.r15"
+msgstr "Batna"
+
+msgid "background.algeria.region.r16"
+msgstr "Aurès"
+
+msgid "background.algeria.region.r17"
+msgstr "Tébessa"
+
+msgid "background.algeria.region.r18"
+msgstr "Mostaganem"
+
+msgid "background.algeria.region.r19"
+msgstr "Relizane"
+
+msgid "background.algeria.region.r20"
+msgstr "Tiaret"
+
+msgid "background.algeria.region.r21"
+msgstr "Djelfa"
+
+msgid "background.algeria.region.r22"
+msgstr "Ziban"
+
+msgid "background.algeria.region.r23"
+msgstr "Souf"
+
+msgid "background.algeria.region.r24"
+msgstr "Oran"
+
+msgid "background.algeria.region.r25"
+msgstr "Mascara"
+
+msgid "background.algeria.region.r26"
+msgstr "Saïda"
+
+msgid "background.algeria.region.r27"
+msgstr "Laghouat"
+
+msgid "background.algeria.region.r28"
+msgstr "M'zab"
+
+msgid "background.algeria.region.r29"
+msgstr "Ouargla"
+
+msgid "background.algeria.region.r30"
+msgstr "Tlemcen"
+
+msgid "background.algeria.region.r31"
+msgstr "Sidi Bel Abbès"
+
+msgid "background.algeria.region.r32"
+msgstr "Aïn Sefra"
+
+msgid "background.algeria.region.r33"
+msgstr "El Bayadh"
+
+msgid "background.algeria.region.r34"
+msgstr "Saoura"
+
+msgid "background.algeria.region.r35"
+msgstr "Hoggar"
+
+msgid "background.algeria.sight.roman_city.name"
+msgstr "Timgad"
+
+msgid "background.algeria.sight.roman_city.desc"
+msgstr "Une ville romaine au plan carré, fondée en l'an 100. Son arc et son théâtre sont toujours debout."
+
+msgid "background.algeria.sight.gorge.name"
+msgstr "Les ponts de Constantine"
+
+msgid "background.algeria.sight.gorge.desc"
+msgstr "La ville sur le rocher, et ses ponts suspendus au-dessus des gorges du Rhumel."
+
+msgid "background.algeria.sight.lighthouse.name"
+msgstr "Cap Carbon"
+
+msgid "background.algeria.sight.lighthouse.desc"
+msgstr "Le phare de Béjaïa, sur son rocher, très haut au-dessus de la mer."
+
+msgid "background.algeria.sight.port.name"
+msgstr "Le port de Collo"
+
+msgid "background.algeria.sight.port.desc"
+msgstr "Des barques de pêche derrière la jetée. La mer nourrit toute cette côte."
+
+msgid "background.algeria.sight.peak.name"
+msgstr "Lalla Khedidja"
+
+msgid "background.algeria.sight.peak.desc"
+msgstr "Le plus haut sommet du Djurdjura, 2 308 mètres, blanc de neige en hiver."
+
+msgid "background.algeria.sight.oasis.name"
+msgstr "L'oasis de Biskra"
+
+msgid "background.algeria.sight.oasis.desc"
+msgstr "La porte du désert : des palmeraies qui donnent la datte deglet nour."
+
+msgid "background.algeria.sight.ksar.name"
+msgstr "Ghardaïa"
+
+msgid "background.algeria.sight.ksar.desc"
+msgstr "Une ville du M'zab bâtie sur une colline, ses maisons montant vers un haut minaret."
 
 msgid "background.vietnam.name"
 msgstr "Viêt Nam"

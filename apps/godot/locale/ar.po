@@ -697,6 +697,18 @@ msgstr "المستوى {level}"
 msgid "search.none"
 msgstr "لا يوجد هدف من المستوى {level} حاليًا."
 
+msgid "map.country"
+msgstr "شاهد كل البلاد"
+
+msgid "map.nearView"
+msgstr "العودة إلى الأرض"
+
+msgid "map.regionFree"
+msgstr "{name} حرة"
+
+msgid "map.regionHeld"
+msgstr "{name}: تحت سيطرة الجيش"
+
 msgid "map.minimap"
 msgstr "نظرة عامة على الخريطة. المس للانتقال."
 
@@ -2169,6 +2181,156 @@ msgstr "الجزائر"
 
 msgid "background.algeria.desc"
 msgstr "بلاد جبال وعرة في الأوراس والقبائل. جماعات صغيرة تنظّم صفوفها في التلال."
+
+msgid "background.algeria.region.r0"
+msgstr "الجزائر"
+
+msgid "background.algeria.region.r1"
+msgstr "بلاد القبائل"
+
+msgid "background.algeria.region.r2"
+msgstr "الصومام"
+
+msgid "background.algeria.region.r3"
+msgstr "جيجل"
+
+msgid "background.algeria.region.r4"
+msgstr "سكيكدة"
+
+msgid "background.algeria.region.r5"
+msgstr "عنابة"
+
+msgid "background.algeria.region.r6"
+msgstr "متيجة"
+
+msgid "background.algeria.region.r7"
+msgstr "التيطري"
+
+msgid "background.algeria.region.r8"
+msgstr "جرجرة"
+
+msgid "background.algeria.region.r9"
+msgstr "سطيف"
+
+msgid "background.algeria.region.r10"
+msgstr "قسنطينة"
+
+msgid "background.algeria.region.r11"
+msgstr "سوق أهراس"
+
+msgid "background.algeria.region.r12"
+msgstr "الظهرة"
+
+msgid "background.algeria.region.r13"
+msgstr "الونشريس"
+
+msgid "background.algeria.region.r14"
+msgstr "الحضنة"
+
+msgid "background.algeria.region.r15"
+msgstr "باتنة"
+
+msgid "background.algeria.region.r16"
+msgstr "الأوراس"
+
+msgid "background.algeria.region.r17"
+msgstr "تبسة"
+
+msgid "background.algeria.region.r18"
+msgstr "مستغانم"
+
+msgid "background.algeria.region.r19"
+msgstr "غليزان"
+
+msgid "background.algeria.region.r20"
+msgstr "تيارت"
+
+msgid "background.algeria.region.r21"
+msgstr "الجلفة"
+
+msgid "background.algeria.region.r22"
+msgstr "الزيبان"
+
+msgid "background.algeria.region.r23"
+msgstr "وادي سوف"
+
+msgid "background.algeria.region.r24"
+msgstr "وهران"
+
+msgid "background.algeria.region.r25"
+msgstr "معسكر"
+
+msgid "background.algeria.region.r26"
+msgstr "سعيدة"
+
+msgid "background.algeria.region.r27"
+msgstr "الأغواط"
+
+msgid "background.algeria.region.r28"
+msgstr "وادي ميزاب"
+
+msgid "background.algeria.region.r29"
+msgstr "ورقلة"
+
+msgid "background.algeria.region.r30"
+msgstr "تلمسان"
+
+msgid "background.algeria.region.r31"
+msgstr "سيدي بلعباس"
+
+msgid "background.algeria.region.r32"
+msgstr "عين الصفراء"
+
+msgid "background.algeria.region.r33"
+msgstr "البيض"
+
+msgid "background.algeria.region.r34"
+msgstr "الساورة"
+
+msgid "background.algeria.region.r35"
+msgstr "الهقار"
+
+msgid "background.algeria.sight.roman_city.name"
+msgstr "تيمقاد"
+
+msgid "background.algeria.sight.roman_city.desc"
+msgstr "مدينة رومانية مخططة على شكل مربعات، أُسست سنة 100. قوسها ومسرحها لا يزالان قائمين."
+
+msgid "background.algeria.sight.gorge.name"
+msgstr "جسور قسنطينة"
+
+msgid "background.algeria.sight.gorge.desc"
+msgstr "المدينة فوق الصخر، وجسورها المعلقة فوق أخاديد وادي الرمال."
+
+msgid "background.algeria.sight.lighthouse.name"
+msgstr "رأس كاربون"
+
+msgid "background.algeria.sight.lighthouse.desc"
+msgstr "منارة بجاية فوق صخرتها، عالية فوق البحر."
+
+msgid "background.algeria.sight.port.name"
+msgstr "ميناء القل"
+
+msgid "background.algeria.sight.port.desc"
+msgstr "قوارب الصيد خلف الرصيف. البحر يطعم هذا الساحل كله."
+
+msgid "background.algeria.sight.peak.name"
+msgstr "لالة خديجة"
+
+msgid "background.algeria.sight.peak.desc"
+msgstr "أعلى قمة في جرجرة، 2308 أمتار، تكسوها الثلوج في الشتاء."
+
+msgid "background.algeria.sight.oasis.name"
+msgstr "واحة بسكرة"
+
+msgid "background.algeria.sight.oasis.desc"
+msgstr "بوابة الصحراء: نخيلها يعطي تمر دقلة نور."
+
+msgid "background.algeria.sight.ksar.name"
+msgstr "غرداية"
+
+msgid "background.algeria.sight.ksar.desc"
+msgstr "مدينة من وادي ميزاب فوق تلة، تصعد بيوتها نحو مئذنة عالية."
 
 msgid "background.vietnam.name"
 msgstr "فيتنام"

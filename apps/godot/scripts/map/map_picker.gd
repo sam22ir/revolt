@@ -6,7 +6,7 @@ extends RefCounted
 ## than its tile and its badge sits up and to the right of the centre. Within a layer the last one drawn is tested first too; the map's
 ## placement spacing (2 tiles) keeps two diamonds from overlapping at all, so that is a guard, not a case that happens.
 
-const BADGE_RADIUS := 11.0
+const BADGE_RADIUS := 15.0
 
 ## The target's tile (x, y) for the world point `world`, or (-1, -1) off the map.
 static func pick(snapshot: Dictionary, size: int, world: Vector2) -> Vector2i:
@@ -34,9 +34,11 @@ static func pick(snapshot: Dictionary, size: int, world: Vector2) -> Vector2i:
 
 static func _in_npc(n: Dictionary, world: Vector2) -> bool:
 	var c := Iso.tile_center(int(n["x"]), int(n["y"]))
-	var half_w := Iso.TILE_W * 0.5 * MapOverlay.NPC_SIZE
-	var half_h := Iso.TILE_H * 0.5 * MapOverlay.NPC_SIZE
+	# As wide as its picture, for the great forts.
+	var wide := maxf(MapOverlay.NPC_SIZE, MapArt.rect(MapArt.npc_piece(String(n["kind"]), int(n["level"])), Vector2.ZERO).size.x / Iso.TILE_W * 0.86) if MapArt.has(MapArt.npc_piece(String(n["kind"]), int(n["level"]))) else MapOverlay.NPC_SIZE
+	var half_w := Iso.TILE_W * 0.5 * wide
+	var half_h := Iso.TILE_H * 0.5 * wide
 	var d := world - c
 	if absf(d.x) / half_w + absf(d.y) / half_h <= 1.0:
 		return true
-	return world.distance_to(c + Vector2(half_w * 0.62, -half_h * 0.7)) <= BADGE_RADIUS
+	return world.distance_to(c + MapOverlay.badge_offset(n)) <= BADGE_RADIUS

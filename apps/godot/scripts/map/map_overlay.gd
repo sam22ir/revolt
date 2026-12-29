@@ -10,11 +10,12 @@ const BASE_OTHER := Color("9fb0d0")
 const NPC_HOSTILE := Color("c2412d")
 const OUTLINE := Color(1.0, 0.95, 0.72)
 const NPC_SIZE := 1.45
+const NPC_BADGE_RADIUS := 13.0
 const BADGE_FILL := Color("2b2219")
 const BADGE_RING := Color("c8964a")
 const BADGE_RING_FORTIFIED := Color("d0573a")
 const SITE_SIZE := 0.9
-const SITE_BADGE_RADIUS := 9.0
+const SITE_BADGE_RADIUS := 9.5
 const SITE_BADGE_FONT := 14
 const SITE_POLE := Color("6f6c64")
 const SITE_TAKEN_TINT := Color(0.62, 0.58, 0.55)
@@ -107,11 +108,20 @@ func places_in_order(snap: Dictionary) -> Array:
 		[snap["bases"], _draw_base, _badge_base, float(BASE_SPAN)],
 		[snap["npcs"], _draw_npc, _badge_npc, 1.0],
 		[snap["hqs"], _draw_hq, _badge_hq, 1.0],
+		[map.sights(), _draw_sight, _badge_none, 1.6],
 	]:
 		for t: Dictionary in kind[0]:
 			out.append([float(t["x"]) + float(t["y"]) + float(kind[3]), kind[1], t, kind[2]])
 	out.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	return out
+
+func _draw_sight(s: Dictionary) -> void:
+	var piece := "sight_" + String(s["id"])
+	if MapArt.has(piece):
+		_draw_piece(piece, Iso.tile_to_world(s["x"], s["y"]))
+
+func _badge_none(_place: Dictionary) -> void:
+	pass
 
 func _draw_base(b: Dictionary) -> void:
 	var corners := Iso.footprint(int(b["x"]), int(b["y"]), BASE_SPAN, BASE_SPAN)
@@ -120,7 +130,7 @@ func _draw_base(b: Dictionary) -> void:
 	var tint := _relation_color(_relation(b))
 	for step in 4:
 		draw_colored_polygon(_oval(centre, Vector2(112.0, 60.0) * (1.0 - 0.07 * step)), Color(tint, 0.13))
-	_draw_piece(MapArt.npc_piece("base"), centre)
+	_draw_piece(MapArt.camp_piece(map.look_of(b)), centre)
 
 func _badge_base(b: Dictionary) -> void:
 	var corners := Iso.footprint(int(b["x"]), int(b["y"]), BASE_SPAN, BASE_SPAN)
@@ -191,10 +201,11 @@ static func _scaled(points: PackedVector2Array, about: Vector2, k: float) -> Pac
 
 func _draw_npc(n: Dictionary) -> void:
 	var c := Iso.tile_center(int(n["x"]), int(n["y"]))
-	var piece := MapArt.npc_piece(String(n["kind"]))
-	var strong := String(n["kind"]) in ["fortified_line", "garrison"]
+	var piece := MapArt.npc_piece(String(n["kind"]), int(n["level"]))
+	# The red ground of a post is as wide as what stands on it.
+	var half := MapArt.rect(piece, Vector2.ZERO).size.x * 0.56
 	for step in 3:
-		draw_colored_polygon(_oval(c, (Vector2(80.0, 42.0) if strong else Vector2(62.0, 33.0)) * (1.0 - 0.08 * step)), Color(NPC_HOSTILE, 0.10))
+		draw_colored_polygon(_oval(c, Vector2(half, half * 0.53) * (1.0 - 0.08 * step)), Color(NPC_HOSTILE, 0.10))
 	if MapArt.has(piece):
 		_draw_piece(piece, c)
 
@@ -204,7 +215,12 @@ func _badge_npc(n: Dictionary) -> void:
 	# A region's stronghold is known by its walls: no number.
 	if LadderModel.is_fort(int(n["level"])):
 		return
-	_draw_level_badge(c + (Vector2(50.0, -34.0) if strong else Vector2(40.0, -26.0)), 13.0, str(int(n["level"])), BADGE_RING_FORTIFIED if strong else NPC_HOSTILE, 18)
+	_draw_level_badge(c + badge_offset(n), NPC_BADGE_RADIUS + (2.0 if strong else 0.0), str(int(n["level"])), BADGE_RING_FORTIFIED if strong else NPC_HOSTILE, 20 if strong else 18)
+
+## Where a target's level stands, from the middle of its tile: up at the right shoulder of its picture.
+static func badge_offset(n: Dictionary) -> Vector2:
+	var box := MapArt.rect(MapArt.npc_piece(String(n["kind"]), int(n["level"])), Vector2.ZERO)
+	return Vector2(minf(box.size.x * 0.36, 92.0), -minf(box.size.x * 0.26, 62.0))
 
 ## A piece's picture with its footprint's centre at `centre`.
 func _draw_piece(name: String, centre: Vector2, tint := Color.WHITE) -> void:
@@ -213,7 +229,7 @@ func _draw_piece(name: String, centre: Vector2, tint := Color.WHITE) -> void:
 ## A dark disc with a coloured ring and a level number: the NPC and resource site badge.
 func _draw_level_badge(at: Vector2, radius: float, text: String, ring: Color, font_size: int) -> void:
 	draw_circle(at, radius, BADGE_FILL)
-	draw_arc(at, radius, 0.0, TAU, 20, ring, 2.0)
+	draw_arc(at, radius, 0.0, TAU, 28, ring, 2.6, true)
 	_draw_text(text, at + Vector2(0, font_size * 0.375), font_size, Color("fff8e6"))
 
 const VILLAGE_BADGE_RADIUS := 15.0
@@ -360,9 +376,14 @@ func _draw_selection(snap: Dictionary) -> void:
 		if int(b["x"]) == selected.x and int(b["y"]) == selected.y:
 			span = BASE_SPAN
 	var corners := Iso.footprint(selected.x, selected.y, span, span)
+	# Round the whole picture of a great fort, not one tile under it.
+	for n: Dictionary in snap["npcs"]:
+		if int(n["x"]) == selected.x and int(n["y"]) == selected.y:
+			corners = _scaled(corners, Iso.tile_center(selected.x, selected.y), maxf(1.0, MapArt.rect(MapArt.npc_piece(String(n["kind"]), int(n["level"])), Vector2.ZERO).size.x / Iso.TILE_W * 0.98))
 	var closed := corners.duplicate()
 	closed.append(corners[0])
-	draw_polyline(closed, SELECTION_COLOR, 4.0)
+	draw_polyline(closed, Color(BADGE_FILL, 0.7), 7.0, true)
+	draw_polyline(closed, SELECTION_COLOR, 4.0, true)
 
 ## Selects a tile (or clears with (-1, -1)) and redraws.
 func set_selected(tile: Vector2i) -> void:

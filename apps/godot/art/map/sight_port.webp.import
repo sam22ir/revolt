@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://brydwhsdspusm"
-path="res://.godot/imported/outpost.webp-6dedf80b41ae0faa544d9c3475336a50.ctex"
+uid="uid://duglwpix5vl8k"
+path="res://.godot/imported/sight_port.webp-a99e18bf47979b5e0bb920ead4ade0e2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/map/outpost.webp"
-dest_files=["res://.godot/imported/outpost.webp-6dedf80b41ae0faa544d9c3475336a50.ctex"]
+source_file="res://art/map/sight_port.webp"
+dest_files=["res://.godot/imported/sight_port.webp-a99e18bf47979b5e0bb920ead4ade0e2.ctex"]
 
 [params]
 

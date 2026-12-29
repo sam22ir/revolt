@@ -35,6 +35,26 @@ func setup(size: int, land: Image, features: Image) -> void:
 	_mat.set_shader_parameter("feature", _features)
 	queue_redraw()
 
+## What the coast and the far view need: the map's seed and the points its regions grew from (Country.sites).
+func set_country(seed: int, sites: PackedVector2Array, cell: int) -> void:
+	var p := Coast.phases(seed)
+	_mat.set_shader_parameter("coast_x", Vector3(p[0], p[1], p[2]))
+	_mat.set_shader_parameter("coast_y", Vector3(p[3], p[4], p[5]))
+	var n := roundi(sqrt(sites.size()))
+	var px := PackedFloat32Array()
+	for s: Vector2 in sites:
+		px.append_array([s.x, s.y])
+	_mat.set_shader_parameter("region_sites", ImageTexture.create_from_image(Image.create_from_data(n, n, false, Image.FORMAT_RGF, px.to_byte_array())))
+	_mat.set_shader_parameter("region_n", float(n))
+	_mat.set_shader_parameter("region_cell", float(cell))
+
+## How much the map is the chart of the whole country (0 to 1), and how much mist lies.
+func set_far(share: float) -> void:
+	_mat.set_shader_parameter("far", share)
+
+func set_mist(amount: float) -> void:
+	_mat.set_shader_parameter("mist", amount)
+
 ## The regions (id per tile) and which are liberated.
 func set_regions(size: int, regions: PackedInt32Array, liberated: Dictionary) -> void:
 	var bytes := PackedByteArray()

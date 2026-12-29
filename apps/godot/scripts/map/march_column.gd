@@ -1,7 +1,7 @@
 class_name MarchColumn
 extends RefCounted
 ## Who walks in a march column on the world map, and how each one is drawn. Pure: no nodes, no time.
-## The colonial era keeps its porters and mules (MarchMarkers.column_for). The modern era shows the troops a march carries: snipers
+## The colonial era has its own band (MarchMarkers.COLUMN_SLOTS). The modern era shows the troops a march carries: snipers
 ## and infantry walk, and a tank and the logistics truck roll (one picture each, row 0 of the sheet). An enemy column in the modern
 ## era is tinted ash-red, as its buildings are (the Ash Legion). The sheets are rendered by tools/blender/modern_march.py.
 
@@ -22,9 +22,7 @@ const TRUCK_OFFSET := 2.0
 
 ## The walkers and vehicles of a column, as [kind, offset] pairs, in the order they are drawn. `troops` is the march's troops by
 ## id (empty when the client does not know them: then the column is infantry). `figures` is the colonial count (MarchMarkers).
-static func walkers(troops: Dictionary, figures: int, modern: bool) -> Array:
-	if not modern:
-		return MarchMarkers.column_for(figures)
+static func walkers(troops: Dictionary, figures: int) -> Array:
 	var snipers := int(troops.get("sniper", 0))
 	var infantry := int(troops.get("infantry", 0))
 	var n := clampi(figures, 2, MAX_WALKERS)

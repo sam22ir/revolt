@@ -19,11 +19,18 @@ QUICK = bool(os.environ.get("DRAFT"))
 SHEET = 2048
 
 
+def places():
+    """Every place that is a picture of its own: the country's, the army's posts by size, the camps by level, the sights."""
+    import world_places
+    import world_posts
+    import world_sights
+    return {**world_places.PLACES, **world_posts.POSTS, **world_sights.SIGHTS}
+
+
 def everything():
     out = dict(world_props.PROPS)
     try:
-        import world_places
-        out.update(world_places.PLACES)
+        out.update(places())
     except ImportError:
         pass
     return out
@@ -33,7 +40,7 @@ def render(s, mat, name, build):
     """One thing on its own, trimmed: the picture and the px of it where the thing's middle stands on the ground."""
     kit = ck.Kit(sum(ord(c) * (i + 3) for i, c in enumerate(name)), ck.BODY)
     build(kit)
-    rect = cr.bounds(kit, 26)
+    rect = cr.bounds(kit, 26 if name in world_props.PROPS else 120)
     scale, shrink = (PX / wl.WORLD, 1) if QUICK else (2 * PX / wl.WORLD, 2)
     img = cr.sprite(s, mat, kit, rect, scale, shrink, 0.95 * world_props.INK.get(name.rsplit("_", 1)[0], 1.0))
     full = np.argwhere(img[..., 3] > 0.03)
@@ -118,10 +125,9 @@ def pack(args):
         json.dump({"px": PX, "w": SHEET, "h": int(sheet.shape[0]), "frames": frames}, open(path, "w"), indent=1, sort_keys=True)
         print("ATLAS", sheet.shape[1], sheet.shape[0], len(names), flush=True)
     # The places, each in a file, beside the later era's (which other tools draw, at 3 px).
-    import world_places
     path = os.path.join(os.getcwd(), "data", "map-art.json")
     data = json.load(open(path))
-    for n in world_places.PLACES:
+    for n in places():
         if os.path.exists(os.path.join(WORK, n + ".npz")):
             img, foot = load(n)
             cr.webp(os.path.join(os.getcwd(), "art", "map", n + ".webp"), img.astype(np.float32) / 255, 92)

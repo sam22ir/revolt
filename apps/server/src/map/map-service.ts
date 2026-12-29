@@ -114,6 +114,8 @@ export interface MapViewer {
   readonly handle: string;
   readonly allianceId: string | null;
   readonly allianceTag: string | null;
+  /** How far their camp has come (campLook), when the caller has read it; left out, the map keeps what it knew. */
+  readonly look?: number;
 }
 
 export type SendMarchReason = MarchBlockReason | "target_gone" | AllianceBlockReason | HarvestBlockReason | AidBlockReason;
@@ -303,6 +305,9 @@ export class MapService {
     if (!this.rows<{ name: string }>("SELECT name FROM pragma_table_info('npcs')").some((c) => c.name === "region_id")) {
       deps.sql.exec("ALTER TABLE npcs ADD COLUMN region_id INTEGER");
     }
+    if (!this.rows<{ name: string }>("SELECT name FROM pragma_table_info('map_players')").some((c) => c.name === "look")) {
+      deps.sql.exec("ALTER TABLE map_players ADD COLUMN look INTEGER");
+    }
     deps.sql.exec("DELETE FROM npcs WHERE level = ? AND region_id IS NULL", STRONGHOLD_LEVEL);
     // Strongholds were level 4 before the ladder of fifteen levels.
     deps.sql.exec("UPDATE npcs SET level = ? WHERE region_id IS NOT NULL AND level <> ?", STRONGHOLD_LEVEL, STRONGHOLD_LEVEL);
@@ -416,10 +421,10 @@ export class MapService {
       map: String(this.meta("name") ?? ""),
       terrainSeed: Number(this.meta("terrain_seed")),
       size: MAP_SIZE,
-      bases: this.rows<{ account_id: string; tag: string; x: number; y: number; alliance_tag: string | null }>(
-        `SELECT b.account_id, COALESCE(p.handle, b.tag) AS tag, b.x, b.y, p.alliance_tag FROM map_bases b
+      bases: this.rows<{ account_id: string; tag: string; x: number; y: number; alliance_tag: string | null; look: number | null }>(
+        `SELECT b.account_id, COALESCE(p.handle, b.tag) AS tag, b.x, b.y, p.alliance_tag, p.look FROM map_bases b
          LEFT JOIN map_players p ON p.account_id = b.account_id ORDER BY b.created_at, b.account_id`,
-      ).map((b) => ({ tag: b.tag, x: b.x, y: b.y, mine: b.account_id === viewerId, alliance: b.alliance_tag })),
+      ).map((b) => ({ tag: b.tag, x: b.x, y: b.y, mine: b.account_id === viewerId, alliance: b.alliance_tag, ...(b.look === null ? {} : { look: b.look }) })),
       npcs: this.rows<NpcRow>("SELECT id, level, x, y, region_id FROM npcs WHERE respawn_at IS NULL ORDER BY id").map((n) => ({
         id: n.id,
         kind: npcLevel(n.level)?.kind ?? "patrol",
@@ -732,12 +737,13 @@ export class MapService {
 
   /** Stores who the viewer is if that changed; true if it did. One read per call, a write only on change. */
   private touchPlayer(v: MapViewer): boolean {
-    const r = this.rows<{ handle: string; alliance_id: string | null; alliance_tag: string | null }>("SELECT handle, alliance_id, alliance_tag FROM map_players WHERE account_id = ?", v.accountId)[0];
-    if (r !== undefined && r.handle === v.handle && r.alliance_id === v.allianceId && r.alliance_tag === v.allianceTag) return false;
+    const r = this.rows<{ handle: string; alliance_id: string | null; alliance_tag: string | null; look: number | null }>("SELECT handle, alliance_id, alliance_tag, look FROM map_players WHERE account_id = ?", v.accountId)[0];
+    const look = v.look ?? r?.look ?? null;
+    if (r !== undefined && r.handle === v.handle && r.alliance_id === v.allianceId && r.alliance_tag === v.allianceTag && r.look === look) return false;
     this.deps.sql.exec(
-      `INSERT INTO map_players (account_id, handle, alliance_id, alliance_tag) VALUES (?, ?, ?, ?)
-       ON CONFLICT (account_id) DO UPDATE SET handle = excluded.handle, alliance_id = excluded.alliance_id, alliance_tag = excluded.alliance_tag`,
-      v.accountId, v.handle, v.allianceId, v.allianceTag,
+      `INSERT INTO map_players (account_id, handle, alliance_id, alliance_tag, look) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT (account_id) DO UPDATE SET handle = excluded.handle, alliance_id = excluded.alliance_id, alliance_tag = excluded.alliance_tag, look = excluded.look`,
+      v.accountId, v.handle, v.allianceId, v.allianceTag, look,
     );
     return true;
   }

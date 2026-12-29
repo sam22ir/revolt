@@ -452,3 +452,4 @@ export { hasBeaten, isFirstWin, nextRung, topBeaten } from "./ladder.ts";
 export { builderCount, freeBuilder, isUpgrading, upgradeJobs } from "./builders.ts";
 export { SECOND_BUILDER_HQ } from "./data/builders.ts";
 export { BEST_MARGIN, BEST_WIN_RATE, bestHeroes, bestMarch, bestTactic, neededFighters, type BestMarch } from "./best-march.ts";
+export { CAMP_LOOK_FROM, campLook } from "./camp-look.ts";

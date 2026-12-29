@@ -1,4 +1,4 @@
-import { geographyOf, MAP_SIZE, ZONE_CLEARANCE, ZONE_SITES, zoneAt, zonesOf, STRONGHOLD_LEVEL, NPC_COUNT_BY_LEVEL, NPC_LEVELS, regionAt, regionsOf } from "@revolt/rules";
+import { campLook, geographyOf, MAP_SIZE, ZONE_CLEARANCE, ZONE_SITES, zoneAt, zonesOf, STRONGHOLD_LEVEL, NPC_COUNT_BY_LEVEL, NPC_LEVELS, regionAt, regionsOf } from "@revolt/rules";
 import { test } from "vitest";
 import { type Server, developedGuest } from "./harness.ts";
 import { getMap, march, player } from "./map-helpers.ts";
@@ -15,6 +15,13 @@ test("map snapshot: placement, visibility, NPCs, strongholds, regions, no leaks"
       ex(mine[0]!.x).toBeLessThan(MAP_SIZE);
       ex((await getMap(s, a.token)).bases, "same place on the next read").toEqual(first.bases);
       ex(first).toMatchObject({ map: "algeria-1", size: MAP_SIZE, now: s.now });
+    },
+    "a camp's look on the map follows its command post, and others see it": async (s, ex) => {
+      const a = await developedGuest(s);
+      const b = await developedGuest(s);
+      const own = (await getMap(s, a.token)).bases.find((x) => x.mine)!;
+      ex(own.look).toBe(campLook(a.res.state.levels.hq));
+      ex((await getMap(s, b.token)).bases.find((x) => x.tag === own.tag)!.look).toBe(own.look);
     },
     "two accounts on one server see each other's bases, never each other's account ids": async (s, ex) => {
       const a = await developedGuest(s);

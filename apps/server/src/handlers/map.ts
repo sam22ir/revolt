@@ -1,4 +1,6 @@
+import { campLook } from "@revolt/rules";
 import { protocolToken } from "../auth/tokens.ts";
+import { loadBase } from "../db/bases.ts";
 import { latestReports } from "../db/reports.ts";
 import { csv } from "../env.ts";
 import { HttpError, json } from "../http.ts";
@@ -9,8 +11,10 @@ import { viewerFor } from "./viewer.ts";
 export const getMap = async (ctx: Ctx): Promise<Response> => {
   const { account } = await authenticate(ctx);
   const { viewer } = await viewerFor(ctx, account);
+  const stored = await loadBase(ctx.env.DB, account.id);
+  const seen = stored === null ? viewer : { ...viewer, look: campLook(stored.state.levels.hq) };
   // The first load carries the landmarks; the socket's snapshots never do.
-  return json(await ctx.deps.map(ctx.env, account.server).view(viewer, ctx.now, true));
+  return json(await ctx.deps.map(ctx.env, account.server).view(seen, ctx.now, true));
 };
 
 /** GET /v1/reports — the latest battle reports, newest first. */

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://iuobfi0eaa3x"
-path="res://.godot/imported/patrol.webp-cf27940469949dedc6f191c50626356e.ctex"
+uid="uid://dxvufsoc3fie3"
+path="res://.godot/imported/sight_ksar.webp-000ca17342e9dab483aa55da27148913.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/map/patrol.webp"
-dest_files=["res://.godot/imported/patrol.webp-cf27940469949dedc6f191c50626356e.ctex"]
+source_file="res://art/map/sight_ksar.webp"
+dest_files=["res://.godot/imported/sight_ksar.webp-000ca17342e9dab483aa55da27148913.ctex"]
 
 [params]
 

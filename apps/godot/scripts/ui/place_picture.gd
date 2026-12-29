@@ -30,19 +30,23 @@ func _init(name_id: String, size := 76.0, ground := GRASS) -> void:
 static func of_tile(info: Dictionary, size := 76.0) -> PlacePicture:
 	match info["kind"]:
 		"own", "camp":
-			return PlacePicture.new(MapArt.npc_piece("base"), size)
+			return PlacePicture.new(MapArt.camp_piece(int((info["base"] as Dictionary).get("look", 1))), size)
 		"hq":
 			return PlacePicture.new(MapArt.era_piece("alliance_hq"), size)
 		"npc":
-			return of_npc(String(info["npc"]["kind"]), size)
+			return of_npc(String(info["npc"]["kind"]), size, int(info["npc"]["level"]))
 		"site":
 			return of_site(info["site"], size)
 		"village":
 			return PlacePicture.new(MapArt.era_piece("village_" + String(info["village"]["kind"])), size)
+		"empty":
+			# A sight of the country, when one stands here (TilePanel adds it).
+			if info.has("sight") and MapArt.has("sight_" + String(info["sight"])):
+				return PlacePicture.new("sight_" + String(info["sight"]), size, SAND)
 	return null
 
-static func of_npc(kind: String, size := 76.0) -> PlacePicture:
-	return PlacePicture.new(MapArt.npc_piece(kind), size, ASH)
+static func of_npc(kind: String, size := 76.0, level := 1) -> PlacePicture:
+	return PlacePicture.new(MapArt.npc_piece(kind, level), size, ASH)
 
 static func of_site(site: Dictionary, size := 76.0) -> PlacePicture:
 	return PlacePicture.new(MapArt.site(String(site["kind"]), int(site["level"])), size, SAND)

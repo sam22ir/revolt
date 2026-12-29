@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dlv2sm5uoa7fg"
-path="res://.godot/imported/base.webp-e2e3b8471ad05aa93e241e4e64dad2e5.ctex"
+uid="uid://cl027cb20v2t0"
+path="res://.godot/imported/sight_roman_city.webp-67a0b238018dc22b04dafb69445321dd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/map/base.webp"
-dest_files=["res://.godot/imported/base.webp-e2e3b8471ad05aa93e241e4e64dad2e5.ctex"]
+source_file="res://art/map/sight_roman_city.webp"
+dest_files=["res://.godot/imported/sight_roman_city.webp-67a0b238018dc22b04dafb69445321dd.ctex"]
 
 [params]
 

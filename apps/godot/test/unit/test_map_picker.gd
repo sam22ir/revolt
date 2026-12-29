@@ -37,9 +37,7 @@ func test_a_targets_diamond_is_wider_than_its_tile() -> void:
 func test_the_level_badge_taps_its_target() -> void:
 	var snap := _snap([], [_npc(10, 10)])
 	var c := Iso.tile_center(10, 10)
-	var half_w := Iso.TILE_W * 0.5 * MapOverlay.NPC_SIZE
-	var half_h := Iso.TILE_H * 0.5 * MapOverlay.NPC_SIZE
-	var badge := c + Vector2(half_w * 0.62, -half_h * 0.7)
+	var badge := c + MapOverlay.badge_offset(_npc(10, 10))
 	assert_eq(MapPicker.pick(snap, SIZE, badge + Vector2(5, -5)), Vector2i(10, 10), "on the badge, above the diamond's edge")
 
 func test_an_hq_ring_wins_over_a_target_and_a_target_over_a_camp() -> void:

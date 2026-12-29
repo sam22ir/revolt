@@ -18,8 +18,14 @@ func update_features(features: Image) -> void:
 func set_regions(size: int, regions: PackedInt32Array, liberated: Dictionary) -> void:
 	_surface.set_regions(size, regions, liberated)
 
-func set_view_zoom(_view_zoom: float) -> void:
-	pass
+func set_country(seed: int, sites: PackedVector2Array, cell: int) -> void:
+	_surface.set_country(seed, sites, cell)
+
+func set_mist(amount: float) -> void:
+	_surface.set_mist(amount)
+
+func set_view_zoom(view_zoom: float) -> void:
+	_surface.set_far(WarMap.share(view_zoom))
 
 func set_part_visible(_part: String, _visible_now: bool) -> void:
 	pass
