@@ -139,6 +139,21 @@ msgstr "إنقاص"
 msgid "panel.max"
 msgstr "الأقصى"
 
+msgid "effect.batch"
+msgstr "الجنود في كل دفعة"
+
+msgid "effect.nurse"
+msgstr "الجرحى في كل دفعة"
+
+msgid "effect.heroCap"
+msgstr "حد مستوى الأبطال"
+
+msgid "effect.warning"
+msgstr "الإنذار قبل التمشيط"
+
+msgid "effect.lessons"
+msgstr "الدروس حتى الدرجة"
+
 msgid "reason.no_sweep"
 msgstr "لا توجد حملة تمشيط قريبة"
 
@@ -1802,10 +1817,10 @@ msgid "heroes.hallNote"
 msgstr "جنّد الأبطال ودرّبهم هنا."
 
 msgid "heroes.odds"
-msgstr "احتمالات كل سحبة: عادي {common}٪، نادر {rare}٪، أسطوري {legendary}٪."
+msgstr "عادي {common}٪ · نادر {rare}٪ · أسطوري {legendary}٪"
 
 msgid "heroes.pity"
-msgstr "يُضمن الحصول على بطل نادر أو أفضل خلال {count} عمليات سحب. عدد السحبات المتبقية، بما فيها السحبة المضمونة: {left}."
+msgstr "بطل نادر أو أفضل خلال {count} سحبات على الأكثر · بقي {left}"
 
 msgid "story.title"
 msgstr "القصة"
@@ -3076,6 +3091,9 @@ msgstr "جارٍ الاتصال بالخادم…"
 msgid "sync.retrying"
 msgstr "تعذّر الوصول إلى الخادم. جارٍ إعادة المحاولة…"
 
+msgid "sync.retry"
+msgstr "أعد المحاولة"
+
 msgid "sync.offline"
 msgstr "غير متصل — جارٍ إعادة الاتصال…"
 
@@ -3390,6 +3408,9 @@ msgstr "تم الاستلام"
 
 msgid "missions.passXp"
 msgstr "+{count} نقطة خبرة في تذكرة الموسم"
+
+msgid "missions.xpShort"
+msgstr "+{count} خبرة"
 
 msgid "missions.allDone"
 msgstr "أنهيت كل الخطوات الأولى. تعود المهام اليومية كل يوم."

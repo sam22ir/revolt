@@ -44,6 +44,13 @@ export const fr: LocaleShape = {
     less: "Moins",
     max: "Max",
   },
+  effect: {
+    batch: "Troupes par lot",
+    nurse: "Blessés soignés par lot",
+    heroCap: "Niveau max. des héros",
+    warning: "Alerte de ratissage",
+    lessons: "Leçons jusqu’au rang",
+  },
   reason: {
     no_sweep: "Aucun ratissage en vue",
     no_tale: "Personne ne vous attend aujourd’hui",
@@ -551,8 +558,8 @@ export const fr: LocaleShape = {
     maxed: "Niveau maximal",
     open: "Ouvrir les héros",
     hallNote: "Recrutez et formez les héros ici.",
-    odds: "Probabilités par tirage : commun {{common}} %, rare {{rare}} %, légendaire {{legendary}} %.",
-    pity: "Un héros rare ou mieux est garanti en {{count}} tirages au plus. Tirages restants, y compris le tirage garanti : {{left}}.",
+    odds: "Commun {{common}} % · rare {{rare}} % · légendaire {{legendary}} %",
+    pity: "Un héros rare ou mieux en {{count}} tirages au plus · {{left}} restants",
   },
   story: {
     title: "Histoire",
@@ -1070,6 +1077,7 @@ export const fr: LocaleShape = {
   sync: {
     connecting: "Connexion au serveur…",
     retrying: "Serveur injoignable. Nouvelle tentative…",
+    retry: "Réessayer",
     offline: "Hors ligne — reconnexion…",
   },
   ranks: {
@@ -1184,6 +1192,7 @@ export const fr: LocaleShape = {
     claim: "Récupérer",
     claimed: "Récupéré",
     passXp: "+{{count}} XP de passe",
+    xpShort: "+{{count}} XP",
     allDone: "Vous avez terminé tous les premiers pas. Les missions du jour reviennent chaque jour.",
     loading: "Chargement des missions…",
     offline: "Impossible de charger les missions. Réessayez dans un instant.",

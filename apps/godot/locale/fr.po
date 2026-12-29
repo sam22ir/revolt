@@ -139,6 +139,21 @@ msgstr "Moins"
 msgid "panel.max"
 msgstr "Max"
 
+msgid "effect.batch"
+msgstr "Troupes par lot"
+
+msgid "effect.nurse"
+msgstr "Blessés soignés par lot"
+
+msgid "effect.heroCap"
+msgstr "Niveau max. des héros"
+
+msgid "effect.warning"
+msgstr "Alerte de ratissage"
+
+msgid "effect.lessons"
+msgstr "Leçons jusqu’au rang"
+
 msgid "reason.no_sweep"
 msgstr "Aucun ratissage en vue"
 
@@ -1802,10 +1817,10 @@ msgid "heroes.hallNote"
 msgstr "Recrutez et formez les héros ici."
 
 msgid "heroes.odds"
-msgstr "Probabilités par tirage : commun {common} %, rare {rare} %, légendaire {legendary} %."
+msgstr "Commun {common} % · rare {rare} % · légendaire {legendary} %"
 
 msgid "heroes.pity"
-msgstr "Un héros rare ou mieux est garanti en {count} tirages au plus. Tirages restants, y compris le tirage garanti : {left}."
+msgstr "Un héros rare ou mieux en {count} tirages au plus · {left} restants"
 
 msgid "story.title"
 msgstr "Histoire"
@@ -3076,6 +3091,9 @@ msgstr "Connexion au serveur…"
 msgid "sync.retrying"
 msgstr "Serveur injoignable. Nouvelle tentative…"
 
+msgid "sync.retry"
+msgstr "Réessayer"
+
 msgid "sync.offline"
 msgstr "Hors ligne — reconnexion…"
 
@@ -3390,6 +3408,9 @@ msgstr "Récupéré"
 
 msgid "missions.passXp"
 msgstr "+{count} XP de passe"
+
+msgid "missions.xpShort"
+msgstr "+{count} XP"
 
 msgid "missions.allDone"
 msgstr "Vous avez terminé tous les premiers pas. Les missions du jour reviennent chaque jour."

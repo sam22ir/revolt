@@ -139,6 +139,21 @@ msgstr "Fewer"
 msgid "panel.max"
 msgstr "Max"
 
+msgid "effect.batch"
+msgstr "Troops per batch"
+
+msgid "effect.nurse"
+msgstr "Nursed per batch"
+
+msgid "effect.heroCap"
+msgstr "Hero level limit"
+
+msgid "effect.warning"
+msgstr "Sweep warning"
+
+msgid "effect.lessons"
+msgstr "Lessons up to tier"
+
 msgid "reason.no_sweep"
 msgstr "There is no sweep in sight"
 
@@ -1802,10 +1817,10 @@ msgid "heroes.hallNote"
 msgstr "Recruit and train heroes here."
 
 msgid "heroes.odds"
-msgstr "Odds per draw: common {common}%, rare {rare}%, legendary {legendary}%."
+msgstr "Common {common}% · rare {rare}% · legendary {legendary}%"
 
 msgid "heroes.pity"
-msgstr "A rare or better hero is guaranteed within {count} draws. Draws left, the guaranteed one included: {left}."
+msgstr "A rare or better hero within {count} draws at most · {left} left"
 
 msgid "story.title"
 msgstr "Story"
@@ -3076,6 +3091,9 @@ msgstr "Connecting to the server…"
 msgid "sync.retrying"
 msgstr "Can't reach the server. Retrying…"
 
+msgid "sync.retry"
+msgstr "Try again"
+
 msgid "sync.offline"
 msgstr "Offline — reconnecting…"
 
@@ -3390,6 +3408,9 @@ msgstr "Claimed"
 
 msgid "missions.passXp"
 msgstr "+{count} pass XP"
+
+msgid "missions.xpShort"
+msgstr "+{count} XP"
 
 msgid "missions.allDone"
 msgstr "You have finished every first step. Daily missions come back each day."

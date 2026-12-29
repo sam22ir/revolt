@@ -39,6 +39,13 @@ export const en = {
     less: "Fewer",
     max: "Max",
   },
+  effect: {
+    batch: "Troops per batch",
+    nurse: "Nursed per batch",
+    heroCap: "Hero level limit",
+    warning: "Sweep warning",
+    lessons: "Lessons up to tier",
+  },
   reason: {
     no_sweep: "There is no sweep in sight",
     no_tale: "Nobody is waiting for you today",
@@ -546,8 +553,8 @@ export const en = {
     maxed: "Top level",
     open: "Open heroes",
     hallNote: "Recruit and train heroes here.",
-    odds: "Odds per draw: common {{common}}%, rare {{rare}}%, legendary {{legendary}}%.",
-    pity: "A rare or better hero is guaranteed within {{count}} draws. Draws left, the guaranteed one included: {{left}}.",
+    odds: "Common {{common}}% · rare {{rare}}% · legendary {{legendary}}%",
+    pity: "A rare or better hero within {{count}} draws at most · {{left}} left",
   },
   story: {
     title: "Story",
@@ -1065,6 +1072,7 @@ export const en = {
   sync: {
     connecting: "Connecting to the server…",
     retrying: "Can't reach the server. Retrying…",
+    retry: "Try again",
     offline: "Offline — reconnecting…",
   },
   ranks: {
@@ -1179,6 +1187,7 @@ export const en = {
     claim: "Claim",
     claimed: "Claimed",
     passXp: "+{{count}} pass XP",
+    xpShort: "+{{count}} XP",
     allDone: "You have finished every first step. Daily missions come back each day.",
     loading: "Loading missions…",
     offline: "Could not load missions. Try again in a moment.",
