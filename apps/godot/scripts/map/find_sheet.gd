@@ -35,8 +35,8 @@ func open(snapshot: Dictionary, from: Vector2i) -> void:
 	_snapshot = snapshot
 	_from = from
 	_next = 0
-	_coords_note.text = ""
-	_target_note.text = ""
+	_say(_coords_note, "")
+	_say(_target_note, "")
 	visible = true
 	_show_camps()
 
@@ -66,19 +66,11 @@ func _build() -> void:
 	var title := UiKit.label(Loc.t("map.findTitle"), UiKit.TITLE, HudTheme.TEXT, true)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
-	var close_button := Button.new()
-	close_button.text = "×"
-	close_button.tooltip_text = Loc.t("panel.close")
-	close_button.focus_mode = Control.FOCUS_NONE
-	close_button.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BIG + 2.0))
-	close_button.custom_minimum_size = Vector2.ONE * HudTheme.px(UiKit.TAP)
-	HudTheme.make_round(close_button, "round_red")
-	close_button.pressed.connect(func() -> void: closed.emit())
-	head.add_child(close_button)
+	head.add_child(UiKit.close_button(func() -> void: closed.emit()))
 	_body.add_child(head)
 
 	# The nearest target of a level.
-	_body.add_child(UiKit.label(Loc.t("search.title"), UiKit.SMALL, HudTheme.TEXT_SECOND, true))
+	_body.add_child(UiKit.label(Loc.t("search.title"), UiKit.SMALL + 1.0, HudTheme.RING, true))
 	var levels := HBoxContainer.new()
 	levels.add_theme_constant_override("separation", roundi(HudTheme.px(6)))
 	for level in range(1, LEVELS + 1):
@@ -87,10 +79,11 @@ func _build() -> void:
 		levels.add_child(b)
 	_body.add_child(levels)
 	_target_note = UiKit.label("", UiKit.SMALL, HudTheme.LACKING, false, true)
+	_target_note.visible = false
 	_body.add_child(_target_note)
 
 	# A tile by its coordinates.
-	_body.add_child(UiKit.label(Loc.t("map.coordsTitle"), UiKit.SMALL, HudTheme.TEXT_SECOND, true))
+	_body.add_child(UiKit.label(Loc.t("map.coordsTitle"), UiKit.SMALL + 1.0, HudTheme.RING, true))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", roundi(HudTheme.px(6)))
 	for pair: Array in [[Loc.t("map.x"), _x], [Loc.t("map.y"), _y]]:
@@ -105,10 +98,11 @@ func _build() -> void:
 	row.add_child(go_button)
 	_body.add_child(row)
 	_coords_note = UiKit.label("", UiKit.SMALL, HudTheme.LACKING, false, true)
+	_coords_note.visible = false
 	_body.add_child(_coords_note)
 
 	# Camps by tag.
-	_body.add_child(UiKit.label(Loc.t("map.campTitle"), UiKit.SMALL, HudTheme.TEXT_SECOND, true))
+	_body.add_child(UiKit.label(Loc.t("map.campTitle"), UiKit.SMALL + 1.0, HudTheme.RING, true))
 	_field(_tag, 12)
 	_tag.placeholder_text = Loc.t("map.campHint")
 	# Direction from the text itself: the Arabic hint reads right to left, a typed tag (Latin letters and digits) left to right.
@@ -117,6 +111,11 @@ func _build() -> void:
 	_body.add_child(_tag)
 	_camps.add_theme_constant_override("separation", roundi(HudTheme.px(4)))
 	_body.add_child(_camps)
+
+## A note takes room only while it says something.
+static func _say(note: Label, text: String) -> void:
+	note.text = text
+	note.visible = text != ""
 
 func _field(f: LineEdit, max_length: int) -> void:
 	f.max_length = max_length
@@ -146,9 +145,9 @@ func _go_coords() -> void:
 	var x := FindModel.parse_coord(_x.text, _size())
 	var y := FindModel.parse_coord(_y.text, _size())
 	if x < 0 or y < 0:
-		_coords_note.text = Loc.t("map.badCoords", {"max": Fmt.amount(Fmt.lang(), maxi(_size() - 1, 0))})
+		_say(_coords_note, Loc.t("map.badCoords", {"max": Fmt.amount(Fmt.lang(), maxi(_size() - 1, 0))}))
 		return
-	_coords_note.text = ""
+	_say(_coords_note, "")
 	go.emit(Vector2i(x, y))
 
 func _find_target(level: int) -> void:
@@ -157,9 +156,9 @@ func _find_target(level: int) -> void:
 		_next = 0
 	var found := FindModel.targets_of_level(_snapshot.get("npcs", []), level, _from)
 	if found.is_empty():
-		_target_note.text = Loc.t("search.none", {"level": Fmt.amount(Fmt.lang(), level)})
+		_say(_target_note, Loc.t("search.none", {"level": Fmt.amount(Fmt.lang(), level)}))
 		return
-	_target_note.text = ""
+	_say(_target_note, "")
 	var n: Dictionary = found[_next % found.size()]
 	_next += 1
 	go.emit(Vector2i(int(n["x"]), int(n["y"])))

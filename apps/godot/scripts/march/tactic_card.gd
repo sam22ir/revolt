@@ -7,7 +7,7 @@ signal chosen(tactic: String)
 
 const COLOURS := {"strong": Color("5d7d2a"), "even": Color("9a7430"), "weak": Color("8a3426")}
 const MARKS := {"strong": "▲", "even": "●", "weak": "▼"}
-const HEIGHT := 104.0
+const HEIGHT := 92.0
 
 var _stands: String
 var _chosen := ""

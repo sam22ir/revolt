@@ -56,8 +56,35 @@ static func build(id: String, levels: Dictionary, resources: Dictionary, queue: 
 			"ok": bool(check["ok"]),
 			"reason": String(check.get("reason", "")),
 		}
+	model["effect"] = effect(id, level, int(model["next"]["toLevel"]) if model["next"] != null else level)
 	model["key"] = _key(model)
 	return model
+
+## What a level of a building that makes nothing gives: {"icon", "key" (effect.*), "kind" "count" or "time", "now", "next"}, or null for the
+## ones whose production says it. A level that changes nothing (a lesson tier not yet reached) reads the same twice.
+static func effect(id: String, level: int, to_level: int) -> Variant:
+	var data := Balance.data()
+	match id:
+		"barracks":
+			var per := int(data["trainingBatchPerLevel"])
+			return {"icon": "train", "key": "effect.batch", "kind": "count", "now": per * level, "next": per * to_level}
+		"infirmary":
+			var per := int(data["healing"]["batchPerLevel"])
+			return {"icon": "wounded", "key": "effect.nurse", "kind": "count", "now": per * level, "next": per * to_level}
+		"hero_hall":
+			return {"icon": "heroes", "key": "effect.heroCap", "kind": "count", "now": HeroesModel.level_cap(level), "next": HeroesModel.level_cap(to_level)}
+		"watchtower":
+			var warn := func(l: int) -> int: return int(data["sweeps"]["warnMs"]) + int(data["sweeps"]["warnPerTowerMs"]) * maxi(0, l - 1)
+			return {"icon": "search", "key": "effect.warning", "kind": "time", "now": warn.call(level), "next": warn.call(to_level)}
+		"academy":
+			var tier := func(l: int) -> int:
+				var best := 0
+				for t: String in data["study"]["academyLevel"]:
+					if l >= int(data["study"]["academyLevel"][t]):
+						best = maxi(best, int(t))
+				return best
+			return {"icon": "book", "key": "effect.lessons", "kind": "count", "now": tier.call(level), "next": tier.call(to_level)}
+	return null
 
 ## Output per hour at `level`: none at level 0 (not built), as productionPerHour in the rules.
 static func rate_at(id: String, level: int) -> float:

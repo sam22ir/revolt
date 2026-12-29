@@ -97,6 +97,8 @@ var _resource_sheet := ResourceSheet.new()
 var _missions_fetched_ms := -100000
 const MISSIONS_REFETCH_MS := 20000
 var _tile_panel := TilePanel.new()
+## Frames until the newly opened tile sheet has its height (see _uncover_tile); 0 for nothing to do.
+var _uncover := 0
 ## The panel shown while the leader places an alliance building's ghost on the map, and the building being placed ("" for none).
 var _spot_bar := SpotPickBar.new()
 var _spot_building := ""
@@ -511,6 +513,7 @@ func _select_tile(tile: Vector2i) -> void:
 		_find_sheet.close()
 	_map.overlay().set_selected(tile)
 	_tile_panel.show_tile(tile)
+	_uncover = 3 if tile.x >= 0 else 0
 	_update_coords()
 
 ## The leader's Place or Move HQ on the shown tile: the server decides; a refusal's reason shows under the button, and on success the map
@@ -821,6 +824,9 @@ func _refit() -> void:
 	_place_marches_list()
 	_map_tools.place(float(NAV_HEIGHT) + HudTheme.px(NavTab.RISE), TranslationServer.get_locale().begins_with("ar"))
 	_update_map_tools()
+	# Behind a page the bar is slim and the camp keeps its place: it is fitted again when it shows.
+	if _top.is_slim():
+		return
 	_base.card_layer.offset_top = top
 	if not _base.is_built():
 		return
@@ -1136,6 +1142,8 @@ func _build_hud() -> void:
 	_session.account_changed.connect(_show_account)
 
 	_top.resized.connect(_refit)
+	# The troop sheet is a page too: the player's row makes room for it.
+	_march_sheet.visibility_changed.connect(func() -> void: _top.set_slim(_march_sheet.visible or (_screen != "map" and _screen != "base")))
 	get_viewport().size_changed.connect(_refit)
 
 ## A bottom button for a page opens it; tapping the open page's button again goes back to Base or Map.
@@ -1208,24 +1216,26 @@ func _place_missions_button() -> void:
 	var story_want := _story_button.get_combined_minimum_size()
 	_story_button.size = story_want
 	_story_button.position = Vector2(vp.x - side - story_want.x if rtl else side, _missions_button.position.y - side - story_want.y)
-	# Store sits in the other bottom corner, level with Missions (a third button above Story would cover the camp's labels).
-	var store_want := _store_button.get_combined_minimum_size()
-	_store_button.size = store_want
-	_store_button.position = Vector2(side if rtl else vp.x - side - store_want.x, _missions_button.position.y + want.y - store_want.y)
-	# Rankings sits beside Store, towards the middle of the screen, level with it.
-	var ranks_want := _ranks_button.get_combined_minimum_size()
-	_ranks_button.size = ranks_want
-	var ranks_x := _store_button.position.x + store_want.x + side if rtl else _store_button.position.x - side - ranks_want.x
-	_ranks_button.position = Vector2(ranks_x, _store_button.position.y + store_want.y - ranks_want.y)
-	# Events stands above Store.
-	_live_button.size = _live_button.get_combined_minimum_size()
-	_live_button.position = Vector2(_store_button.position.x + (store_want.x - _live_button.size.x) * 0.5, _store_button.position.y - side - _live_button.size.y)
+	# The other corner stacks Events, Rankings and Store, one over the other, each centred on the column.
+	var column: Array[RoundButton] = [_store_button, _ranks_button, _live_button]
+	var wide := 0.0
+	for b in column:
+		wide = maxf(wide, b.get_combined_minimum_size().x)
+	var foot := _missions_button.position.y + want.y
+	for b in column:
+		b.size = b.get_combined_minimum_size()
+		var mid := side + wide * 0.5 if rtl else vp.x - side - wide * 0.5
+		b.position = Vector2(mid - b.size.x * 0.5, foot - b.size.y)
+		foot = b.position.y - side
 	_base.view.keep_clear = []
 	for b: RoundButton in [_missions_button, _story_button, _store_button, _ranks_button, _live_button]:
 		_base.view.keep_clear.append(Rect2(b.position, b.size))
 
 ## "Offline — reconnecting…", centred over the tab bar, above the map's coordinates. It is outside the top box, so it never moves the base.
 func _build_offline_badge() -> void:
+	# Names over the busy painting stand on dark plates (design system §3).
+	for b: RoundButton in [_missions_button, _story_button, _store_button, _ranks_button, _live_button]:
+		b.use_plate()
 	_offline_badge.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_offline_badge.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_offline_badge.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -1378,6 +1388,21 @@ func _look_at_tile(tile: Vector2i, select: bool) -> void:
 	_update_map_tools()
 	_update_coords()
 
+## The sheet that just opened may lie over the very tile it is about: once it has its height, the map slides until the tile shows in the
+## middle of what is left of it.
+func _uncover_tile() -> void:
+	_uncover -= 1
+	if _uncover > 0 or not _tile_panel.visible:
+		return
+	var tile := _tile_panel.tile()
+	var on_screen := _map.get_global_transform_with_canvas() * Iso.tile_to_world(tile.x + 0.5, tile.y + 0.5)
+	var top := _top_box.get_global_rect().end.y
+	var bottom := _tile_panel.get_global_rect().position.y
+	if on_screen.y > top + HudTheme.px(50) and on_screen.y < bottom - HudTheme.px(34):
+		return
+	var step := _camera.world_at(on_screen) - _camera.world_at(Vector2(on_screen.x, (top + bottom) * 0.5))
+	create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT).tween_method(_camera.focus_world, _camera.position, _camera.position + step, 0.25)
+
 func _go_home() -> void:
 	var own := _map.own_base_tile()
 	if own.x >= 0:
@@ -1467,6 +1492,8 @@ func _process(_delta: float) -> void:
 		var tile := _tile_panel.tile()
 		_tile_panel.region_line = MapLifeModel.region_line(_map.snapshot["liberations"], _map.region_at_tile(tile.x, tile.y), now)
 		_tile_panel.update_view(_map.snapshot, _map.terrain_at_tile(tile.x, tile.y), String(_session.alliance["name"]) if _session.alliance is Dictionary else "", String(_session.alliance["myRank"]) if _session.alliance is Dictionary else "", now, _session.state.get("marches", []), _session.state)
+	if _uncover > 0:
+		_uncover_tile()
 	if _find_sheet.visible:
 		_lift_find_sheet()
 	if _screen == "map" and _loaded:
