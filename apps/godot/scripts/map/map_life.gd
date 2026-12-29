@@ -111,7 +111,7 @@ func _draw_posts(seen: Rect2) -> void:
 		var kind := String(n["kind"])
 		if kind != "convoy":
 			Puffs.draw(self, at + Vector2(9.0, -10.0), _now / 1000.0, 0.5, seed, 4, SMOKE, 0.8, 90.0, 20.0, 1.1)
-		for i in (2 if kind == "fortified_line" else 1):
+		for i in (2 if kind in ["fortified_line", "garrison"] else 1):
 			var s := MapLifeModel.sentry(seed + i * 0.5, _now)
 			_figure("legion", at + (s["offset"] as Vector2), s["heading"], 0.92)
 

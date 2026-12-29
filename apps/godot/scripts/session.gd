@@ -68,6 +68,8 @@ var era: Dictionary = {}
 var raid: Dictionary = {}
 ## The army sweep on its way ({warnAt, arriveAt, force, choice, moveCost, hideLoss, defeatLoss}), or {} (SweepModel).
 var sweep: Dictionary = {}
+## When the lookouts will see the next army they do not see yet (server ms), 0 for none in sight: only for the phone's notifications.
+var sweep_notice := 0
 ## The camp story that waits for an answer today ({id, day}), or {} (TaleModel).
 var tale: Dictionary = {}
 var _sweep_asked := 0
@@ -164,6 +166,7 @@ func apply(reply: Dictionary) -> void:
 		# As with the guide, only a reply that speaks of them changes them; an intent's answer is followed by a fetch (see send_intent).
 		if reply.has("sweep"):
 			sweep = SweepModel.parse(reply.get("sweep"))
+			sweep_notice = int(reply["sweepNotice"]) if WireCheck.is_num(reply.get("sweepNotice")) else 0
 		if reply.has("tale"):
 			tale = TaleModel.parse(reply.get("tale"))
 		# Only a reply that carries the guide sets it: a build or a march answers with the base alone, and must not end the opening.
@@ -178,9 +181,13 @@ func apply(reply: Dictionary) -> void:
 	if changed:
 		state_changed.emit()
 
-## The running upgrade ({building, toLevel, startedAt, endsAt}) or null.
+## The first team's upgrade ({building, toLevel, startedAt, endsAt}) or null.
 func queue() -> Variant:
 	return state.get("queue")
+
+## Every upgrade under way, each with the `kind` its team is known by (Builders).
+func upgrades() -> Array:
+	return Builders.of_state(state)
 
 ## Call every frame. When a running job (upgrade, training or healing) is over (server time), asks the server for the base once, so
 ## the new level or the new troops come from the server and not from the client. If the answer still holds the job (the
@@ -189,6 +196,7 @@ func tick() -> void:
 	_retry_when_offline()
 	_poll_era()
 	_watch_job("upgrade", queue())
+	_watch_job("upgrade2", state.get("queue2"))
 	_watch_job("training", state.get("training"))
 	_watch_job("healing", state.get("healing"))
 	_watch_job("study", state.get("study"))
@@ -401,6 +409,13 @@ func scout(body: Dictionary) -> Dictionary:
 	var result: Dictionary = await api.post_json("/v1/scout", body)
 	_take(result)
 	return result["data"] if result["ok"] and ForecastModel.is_view(result["data"]) else {}
+
+## The march the lookouts advise against a target (`POST /v1/scout/best`): {tactic, heroes, troops, needed, forecast, watchtower}, or {} when the
+## server cannot say (an older one has no such answer).
+func scout_best(level: int, target: String) -> Dictionary:
+	var result: Dictionary = await api.post_json("/v1/scout/best", {"level": level, "target": target})
+	_take(result)
+	return result["data"] if result["ok"] and MarchModel.is_best(result["data"]) else {}
 
 ## Fetches `GET /v1/store`: the wallet is taken through `apply`, like every reply, and the whole view is kept for the Store page.
 func load_wallet() -> void:

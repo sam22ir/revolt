@@ -673,6 +673,9 @@ msgstr "Chercher"
 msgid "search.next"
 msgstr "Suivant"
 
+msgid "search.noFort"
+msgstr "Aucun fort debout par ici pour l’instant."
+
 msgid "search.fort"
 msgstr "Fort de région"
 

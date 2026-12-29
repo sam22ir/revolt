@@ -6,6 +6,8 @@ extends Node
 ## intent, the server's answer replaces the state, and a refusal's reason is shown under the button.
 
 ## The hero hall sheet asked for the Heroes screen.
+## The player wants what is missing: the map, with its search open.
+signal map_requested
 signal heroes_requested
 ## Kaddour was tapped while he had news of the story.
 signal story_requested
@@ -42,6 +44,8 @@ var opening := false
 ## The building the opening points at now ("" for none), and how its card opens. A tap on it goes straight to the card; the others wait.
 var opening_target := ""
 var opening_mode := "upgrade"
+## Which team works on the building whose card is open ("upgrade" or "upgrade2"), for its speed-up.
+var _job_kind := "upgrade"
 
 func setup(session: Session) -> void:
 	_session = session
@@ -61,7 +65,10 @@ func _ready() -> void:
 	panel.training.help_pressed.connect(_on_training_help_pressed)
 	panel.healing.heal_pressed.connect(_on_heal_pressed)
 	panel.studies.study_pressed.connect(_on_study_pressed)
-	panel.upgrade_speedup.pressed.connect(_on_speedup_pressed.bind("upgrade", panel.upgrade_speedup))
+	panel.upgrade_speedup.pressed.connect(func() -> void: _on_speedup_pressed(_job_kind, panel.upgrade_speedup))
+	panel.map_requested.connect(func() -> void:
+		deselect()
+		map_requested.emit())
 	panel.training.speedup.pressed.connect(_on_speedup_pressed.bind("training", panel.training.speedup))
 	panel.closed.connect(deselect)
 	ring.action.connect(_on_ring_action)
@@ -153,7 +160,7 @@ func refit(viewport: Vector2, top: float, nav: float) -> void:
 func update(now_ms: int, resources: Dictionary) -> void:
 	if not _built or _session.levels.is_empty():
 		return
-	var queue: Variant = _session.queue()
+	var queue := _session.upgrades()
 	view.background = _session.background
 	view.quiet = opening
 	view.set_state(_session.levels, queue, now_ms, _summary(queue, now_ms, resources))
@@ -161,7 +168,7 @@ func update(now_ms: int, resources: Dictionary) -> void:
 		var anchors := view.ring_anchors(ring.shown_id)
 		ring.place(anchors[0], anchors[1], _band_top, _band_bottom)
 	if panel.is_open():
-		panel.update_model(BuildingPanelModel.build(panel.shown_id(), _session.levels, resources, queue, now_ms), _session.background)
+		panel.update_model(BuildingPanelModel.build(panel.shown_id(), _session.levels, resources, queue, now_ms, HudModel.rates(_session.levels, _session.liberations, now_ms)), _session.background)
 		panel.update_training({
 			"barracks": int(_session.levels["barracks"]),
 			"troops": _session.state.get("troops", {}),
@@ -190,7 +197,9 @@ func update(now_ms: int, resources: Dictionary) -> void:
 			"now_ms": now_ms,
 			"lang": Fmt.lang(),
 		})
-		panel.update_speedup(SpeedupModel.view("upgrade", queue, _session.wallet, now_ms))
+		var here: Variant = Builders.at(queue, panel.shown_id())
+		_job_kind = String(here.get("kind", "upgrade")) if here is Dictionary else "upgrade"
+		panel.update_speedup(SpeedupModel.view(_job_kind, here, _session.wallet, now_ms))
 
 func _on_upgrade_pressed(id: String) -> void:
 	# A second press before the sheet is rebuilt (one frame) must not send a second intent.
@@ -273,9 +282,9 @@ func sound_scene(now_ms: int) -> Dictionary:
 	var out := {"night": 0.0, "people": 1.0, "fire": CampLayout.built(_session.levels, "farm") and not CampArt.modern}
 	if not CampArt.modern and not opening:
 		out["night"] = CampDay.light(now_ms)["night"]
-	var queue: Variant = _session.queue()
-	if queue != null:
-		out["hammer_at"] = CampLayout.plot_centre(String(queue["building"]))
+	var sites := Builders.sites(_session.upgrades())
+	if not sites.is_empty():
+		out["hammer_at"] = CampLayout.plot_centre(sites[0])
 	for f: Dictionary in view.column_figures():
 		out["column_at"] = f["at"]
 	return out

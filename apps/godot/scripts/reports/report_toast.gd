@@ -94,7 +94,7 @@ func refresh() -> void:
 	var swept := String(row["sweep"])
 	if swept != "":
 		target = Loc.t("sweep.report.title")
-	_target.text = target if kind == "" else Loc.t("march.entry", {"name": target, "level": Fmt.amount(Fmt.lang(), row["level"])})
+	_target.text = target if kind == "" else LadderModel.titled(target, kind, int(row["level"]))
 	for child in _badge_place.get_children():
 		_badge_place.remove_child(child)
 		child.queue_free()

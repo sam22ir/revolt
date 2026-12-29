@@ -45,7 +45,7 @@ func test_everyone_is_drawn_once() -> void:
 	add_child_autofree(picture)
 	picture.build()
 	for level in [1, 10]:
-		picture.set_state(_levels(level), "farm", NOW)
+		picture.set_state(_levels(level), ["farm"], NOW)
 		var parts := picture.sorted_figures()
 		assert_eq(parts[0].size() + parts[1].size(), CampLife.figures(NOW).size())
 
@@ -53,7 +53,7 @@ func test_the_picture_draws_when_told_the_time_and_not_on_its_own() -> void:
 	var picture := CampPicture.new()
 	add_child_autofree(picture)
 	picture.build()
-	picture.set_state(_levels(1), "farm", NOW)
+	picture.set_state(_levels(1), ["farm"], NOW)
 	await wait_physics_frames(2)
 	var before := picture.draw_count
 	assert_gt(before, 0)

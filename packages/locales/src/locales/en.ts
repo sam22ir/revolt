@@ -205,6 +205,7 @@ export const en = {
     title: "Find a target",
     go: "Search",
     next: "Next",
+    noFort: "No fort is standing near here right now.",
     fort: "Region fort",
     firstWin: "First victory here",
     progress: "Highest level beaten: {{level}} of {{max}}",

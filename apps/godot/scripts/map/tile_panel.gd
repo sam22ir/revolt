@@ -99,6 +99,7 @@ func _signature(info: Dictionary, alliance_name: String) -> String:
 		what.append("%s|%d" % [JSON.stringify(VillageModel.record(_state, vid)), VillageModel.level_of(VillageModel.trust(_state, vid, _now))])
 	if info["kind"] == "npc":
 		what.append(str(RallyModel.can_start(_rank)))
+		what.append(str(LadderModel.beaten(_state).has(int(info["npc"]["level"]))))
 		for r: Dictionary in RallyModel.open_at(_rallies, String(info["npc"]["id"]), _now):
 			what.append(RallyModel.row_key(r, _now))
 	what.append(str(region_line))
@@ -135,6 +136,11 @@ func _render(info: Dictionary, own_alliance_name: String) -> void:
 		_body.add_child(defence)
 		if not v["rally_only"] and info["kind"] == "npc" and not Loc.era_id == "modern":
 			_body.add_child(_lookouts(info["npc"]))
+	if info["kind"] == "npc" and not LadderModel.beaten(_state).has(int(info["npc"]["level"])):
+		var prize := LadderModel.first_win(int(info["npc"]["level"]))
+		if not prize.is_empty():
+			_body.add_child(UiKit.label(Loc.t("search.firstWin"), UiKit.SMALL + 1.0, HudTheme.GOLD, true))
+			_body.add_child(RewardChips.build(prize))
 	if v["rally_only"]:
 		_body.add_child(UiKit.warning(Loc.t("rally.needed")))
 	if _notice != "":

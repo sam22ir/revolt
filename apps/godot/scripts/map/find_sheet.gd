@@ -7,7 +7,8 @@ signal closed
 ## Look at this tile (and select it).
 signal go(tile: Vector2i)
 
-const LEVELS := 4
+## Levels in a row of the grid.
+const COLUMNS := 5
 
 var _snapshot: Dictionary = {}
 var _from := Vector2i.ZERO
@@ -19,6 +20,8 @@ var _tag := LineEdit.new()
 var _coords_note: Label
 var _target_note: Label
 var _camps := VBoxContainer.new()
+## The player's base state, for how far they have climbed (LadderModel).
+var _state: Dictionary = {}
 var _body := VBoxContainer.new()
 
 func _init() -> void:
@@ -30,8 +33,11 @@ func _init() -> void:
 	add_child(_body)
 	_build()
 
-## Opens on the current map, searching outward from `from` (the camera's tile).
-func open(snapshot: Dictionary, from: Vector2i) -> void:
+## Opens on the current map, searching outward from `from` (the camera's tile), with the levels marked as the player's `state` says.
+func open(snapshot: Dictionary, from: Vector2i, state: Dictionary = {}) -> void:
+	if LadderModel.beaten(state) != LadderModel.beaten(_state):
+		_state = state
+		refresh()
 	_snapshot = snapshot
 	_from = from
 	_next = 0
@@ -71,13 +77,17 @@ func _build() -> void:
 
 	# The nearest target of a level.
 	_body.add_child(UiKit.label(Loc.t("search.title"), UiKit.SMALL + 1.0, HudTheme.RING, true))
-	var levels := HBoxContainer.new()
-	levels.add_theme_constant_override("separation", roundi(HudTheme.px(6)))
-	for level in range(1, LEVELS + 1):
-		var b := _button(Loc.t("search.level", {"level": Fmt.amount(Fmt.lang(), level)}), "wood")
-		b.pressed.connect(func() -> void: _find_target(level))
-		levels.add_child(b)
+	_body.add_child(UiKit.label(LadderModel.progress_line(_state), UiKit.SMALL + 1.0, HudTheme.TEXT_SECOND, false, true))
+	var levels := GridContainer.new()
+	levels.columns = COLUMNS
+	levels.add_theme_constant_override("h_separation", roundi(HudTheme.px(6)))
+	levels.add_theme_constant_override("v_separation", roundi(HudTheme.px(6)))
+	for level in range(1, LadderModel.top_level() + 1):
+		levels.add_child(_level_button(level))
 	_body.add_child(levels)
+	var fort := _button(Loc.t("search.fort"), "wood")
+	fort.pressed.connect(func() -> void: _find_target(LadderModel.fort_level()))
+	_body.add_child(fort)
 	_target_note = UiKit.label("", UiKit.SMALL, HudTheme.LACKING, false, true)
 	_target_note.visible = false
 	_body.add_child(_target_note)
@@ -111,6 +121,23 @@ func _build() -> void:
 	_body.add_child(_tag)
 	_camps.add_theme_constant_override("separation", roundi(HudTheme.px(4)))
 	_body.add_child(_camps)
+
+## One level: green for the one to try next, amber for those beaten, plain wood for what is still ahead; a garrison shows its fort.
+func _level_button(level: int) -> Button:
+	var kind := "green" if level == LadderModel.next(_state) else ("amber" if LadderModel.beaten(_state).has(level) else "wood")
+	var b := _button(Fmt.amount(Fmt.lang(), level), kind)
+	b.tooltip_text = Loc.t("search.level", {"level": Fmt.amount(Fmt.lang(), level)})
+	b.pressed.connect(func() -> void: _find_target(level))
+	if LadderModel.is_garrison(level):
+		var mark := HudIcon.new("npc_garrison", 24.0)
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mark.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
+		mark.offset_left -= HudTheme.px(-3.0)
+		mark.offset_right -= HudTheme.px(-3.0)
+		mark.offset_top -= HudTheme.px(5.0)
+		mark.offset_bottom -= HudTheme.px(5.0)
+		b.add_child(mark)
+	return b
 
 ## A note takes room only while it says something.
 static func _say(note: Label, text: String) -> void:
@@ -156,7 +183,7 @@ func _find_target(level: int) -> void:
 		_next = 0
 	var found := FindModel.targets_of_level(_snapshot.get("npcs", []), level, _from)
 	if found.is_empty():
-		_say(_target_note, Loc.t("search.none", {"level": Fmt.amount(Fmt.lang(), level)}))
+		_say(_target_note, Loc.t("search.none", {"level": Fmt.amount(Fmt.lang(), level)}) if not LadderModel.is_fort(level) else Loc.t("search.noFort"))
 		return
 	_say(_target_note, "")
 	var n: Dictionary = found[_next % found.size()]

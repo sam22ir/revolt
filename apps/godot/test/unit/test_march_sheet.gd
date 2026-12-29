@@ -7,10 +7,15 @@ class FakeApi:
 	var token := "t"
 	var posted: Array = []
 	var replies: Array = []
+	## The lookouts' advice; null for a server that has none. Asked by itself whenever the sheet opens, so it is not among `posted`.
+	var best: Variant = null
 	func get_json(_path: String) -> Dictionary:
 		await (Engine.get_main_loop() as SceneTree).process_frame
 		return {"ok": false, "status": 0, "data": null}
-	func post_json(_path: String, body: Variant = {}) -> Dictionary:
+	func post_json(path: String, body: Variant = {}) -> Dictionary:
+		if path == "/v1/scout/best":
+			await (Engine.get_main_loop() as SceneTree).process_frame
+			return {"ok": best != null, "status": 200 if best != null else 404, "data": best}
 		posted.append(body)
 		await (Engine.get_main_loop() as SceneTree).process_frame
 		return replies.pop_front() if not replies.is_empty() else {"ok": false, "status": 0, "data": null}
@@ -326,3 +331,44 @@ func test_join_rally_sends_the_rally_and_the_troops_and_a_refusal_names_its_reas
 	var body: Dictionary = api.posted[0]
 	assert_eq([body["type"], body["rally"], int(body["troops"]["infantry"])], ["rally_join", "r1", 2])
 	assert_true(sheet.is_open())
+
+func _advice(needed := 8) -> Dictionary:
+	return {"tactic": "ambush", "heroes": {"lead": "hill_commander", "deputies": ["dock_foreman"]}, "troops": {"infantry": 9}, "needed": needed,
+		"forecast": {"verdict": "likely_victory", "lost": null, "wounded": null, "chance": null, "nextLevel": 3}, "watchtower": 1, "now": 6}
+
+func test_the_lookouts_fill_the_sheet_when_it_opens_and_send_is_ready() -> void:
+	var api := FakeApi.new()
+	api.best = _advice()
+	var sheet: MarchSheet = _sheet(_state(), api)[0]
+	await wait_until(func() -> bool: return int(sheet._counts["infantry"]) == 9, 5.0)
+	assert_eq(sheet._picks, ["hill_commander", "dock_foreman", ""])
+	assert_eq(sheet._tactic, "ambush")
+	assert_false(sheet._submit.disabled)
+	assert_has(_texts(sheet), Loc.t("march.bestNote"))
+	assert_has(_texts(sheet), Loc.t("forecast.likely_victory"))
+	await wait_seconds(MarchSheet.FORECAST_WAIT_S + 0.2)
+	assert_eq(api.posted.size(), 0, "their answer brought the forecast: nothing more is asked")
+
+func test_what_the_player_changed_first_is_kept_and_best_brings_the_advice_back() -> void:
+	var api := FakeApi.new()
+	api.best = _advice()
+	var sheet: MarchSheet = _sheet(_state(), api)[0]
+	sheet._set_count("infantry", 3)
+	await wait_until(func() -> bool: return not sheet._best.is_empty(), 5.0)
+	assert_eq(int(sheet._counts["infantry"]), 3)
+	assert_eq(sheet._picks, ["", "", ""])
+	_button(sheet, Loc.t("march.best")).pressed.emit()
+	assert_eq(int(sheet._counts["infantry"]), 9)
+	assert_eq(sheet._picks[0], "hill_commander")
+
+func test_a_target_that_is_too_strong_says_how_many_fighters_it_takes() -> void:
+	var api := FakeApi.new()
+	api.best = _advice(300)
+	var sheet: MarchSheet = _sheet(_state(), api)[0]
+	await wait_until(func() -> bool: return not sheet._best.is_empty(), 5.0)
+	assert_has(_texts(sheet), Loc.t("march.tooStrong", {"count": Fmt.amount("en", 300), "home": Fmt.amount("en", 10)}))
+
+func test_advice_that_is_not_advice_is_left_alone() -> void:
+	for bad: Variant in [null, {}, {"tactic": "dance", "heroes": null, "troops": {}, "needed": 1}, {"tactic": "night", "heroes": {"lead": 3}, "troops": {}, "needed": 1}]:
+		assert_false(MarchModel.is_best(bad), str(bad))
+	assert_true(MarchModel.is_best({"tactic": "night", "heroes": null, "troops": {}, "needed": 1}))

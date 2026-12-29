@@ -21,7 +21,7 @@ var _front := Node2D.new()
 ## The evening, the night and the lamps, over all of it.
 var _light := CampLight.new()
 var _levels: Dictionary = {}
-var _upgrading := ""
+var _sites: Array = []
 var _summary: Dictionary = {}
 var _now_ms := 0
 var _tiles: Array[Texture2D] = []
@@ -57,11 +57,11 @@ func build() -> void:
 		place.name = id
 		_houses.add_child(place)
 
-## What to draw: building levels, the building being upgraded ("" for none), the time, and what the camp shows of the
+## What to draw: building levels, the buildings being upgraded, the time, and what the camp shows of the
 ## player's game (CampSummary; empty for none).
-func set_state(levels: Dictionary, upgrading: String, now_ms: int, summary: Dictionary = {}) -> void:
+func set_state(levels: Dictionary, sites: Array, now_ms: int, summary: Dictionary = {}) -> void:
 	_levels = levels
-	_upgrading = upgrading
+	_sites = sites
 	_summary = summary
 	_now_ms = now_ms
 	_people = sorted_figures()
@@ -122,7 +122,7 @@ static func _picture(tex: Texture2D, rect: Rect2) -> Sprite2D:
 func _stand(id: String) -> void:
 	var up := built(id)
 	var n := look(id)
-	var key := "%s|%d|%s" % [up, n, id == _upgrading]
+	var key := "%s|%d|%s" % [up, n, _sites.has(id)]
 	if _standing.has(id) and _standing[id]["key"] == key:
 		return
 	var place := _houses.get_node(id) as Node2D
@@ -131,7 +131,7 @@ func _stand(id: String) -> void:
 		old.queue_free()
 	var node := _building(id, n) if up else _picture(CampArt.place(id), CampLayout.plot_rect(id))
 	place.add_child(node)
-	if id == _upgrading:
+	if _sites.has(id):
 		place.add_child(_picture(CampArt.scaffold(id), CampArt.scaffold_rect(id)))
 	_standing[id] = {"key": key, "node": node, "shade": CampArt.shade(id, n) if up else null, "shade_rect": CampArt.shade_rect(id, n) if up else Rect2()}
 	_show_reveal()

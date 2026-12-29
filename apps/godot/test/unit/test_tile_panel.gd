@@ -78,7 +78,7 @@ func test_a_target_has_a_send_march_button_that_asks_for_the_sheet() -> void:
 func test_a_rally_only_target_and_other_tiles_have_no_send_march_button() -> void:
 	var panel: TilePanel = add_child_autofree(TilePanel.new())
 	var snap := _snap()
-	snap["npcs"].append({"id": "n4", "kind": "fortified_line", "level": 4, "x": 11, "y": 8, "region": 1})
+	snap["npcs"].append({"id": "n4", "kind": "fortified_line", "level": LadderModel.fort_level(), "x": 11, "y": 8, "region": 1})
 	panel.show_tile(Vector2i(11, 8))
 	panel.update_view(snap, "plain", "")
 	assert_false(_buttons(panel).has(Loc.t("map.sendMarch")))
@@ -89,7 +89,7 @@ func test_a_rally_only_target_and_other_tiles_have_no_send_march_button() -> voi
 func _snap_with_rallies(rallies: Array) -> Dictionary:
 	var snap := _snap()
 	snap["rallies"] = rallies
-	snap["npcs"].append({"id": "n4", "kind": "fortified_line", "level": 4, "x": 11, "y": 8, "region": 1})
+	snap["npcs"].append({"id": "n4", "kind": "fortified_line", "level": LadderModel.fort_level(), "x": 11, "y": 8, "region": 1})
 	return snap
 
 func _rally(id: String, npc: String, extra := {}) -> Dictionary:

@@ -1,4 +1,4 @@
-import { liberatedRegions, MAX_NPC_LEVEL, type MapSnapshot } from "@revolt/rules";
+import { liberatedRegions, STRONGHOLD_LEVEL, type MapSnapshot } from "@revolt/rules";
 import { regionEdges } from "../scene/region-edges.ts";
 import { regionGridFor } from "../scene/region-grid.ts";
 import { hex, theme } from "../theme/theme.ts";
@@ -153,7 +153,7 @@ export const createMinimap = (deps: MinimapDeps): Minimap => {
       g.fill();
     };
     for (const n of s.npcs) {
-      const strong = n.level >= MAX_NPC_LEVEL || n.kind === "fortified_line";
+      const strong = n.level >= STRONGHOLD_LEVEL || n.kind === "fortified_line";
       dot(at(n.x, n.y), strong ? 2.4 : 1.5, strong ? NPC_STRONG_COLOUR : NPC_COLOUR);
     }
     const isAlly = (b: { alliance: string | null }): boolean => b.alliance !== null && b.alliance === mine?.alliance;

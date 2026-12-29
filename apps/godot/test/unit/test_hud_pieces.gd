@@ -63,7 +63,7 @@ func test_the_top_bar_keeps_its_height_whatever_it_shows() -> void:
 	await wait_process_frames(2)
 	assert_eq(top.get_combined_minimum_size().y, HudTop.HEIGHT)
 	top.show_context("map")
-	top.pill.update_model(HudModel.pill({"building": "farm", "toLevel": 2, "startedAt": 0, "endsAt": 100_000}, 10_000, "map", true), "")
+	top.pill.update_model(HudModel.pill({"building": "farm", "toLevel": 2, "startedAt": 0, "endsAt": 100_000}, 10_000, "map", ["upgrade"]), "")
 	await wait_process_frames(2)
 	assert_eq(top.get_combined_minimum_size().y, HudTop.HEIGHT)
 	assert_lt(top.marches.size.x, top.pill.size.x, "the marches make room for the running upgrade")
@@ -88,7 +88,7 @@ func test_the_running_upgrade_reads_in_full_beside_the_marches_and_with_the_help
 			top.size.x = 1080.0
 			top.show_context(screen)
 			for i in 2:
-				top.pill.update_model(HudModel.pill({"building": "hq", "toLevel": 2, "startedAt": 0, "endsAt": 100_000}, 10_000, screen, true), "algeria")
+				top.pill.update_model(HudModel.pill({"building": "hq", "toLevel": 2, "startedAt": 0, "endsAt": 100_000}, 10_000, screen, ["upgrade"]), "algeria")
 				await wait_process_frames(2)
 			for label: Label in [top.pill.title, top.pill.detail]:
 				var width := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x

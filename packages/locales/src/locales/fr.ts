@@ -210,6 +210,7 @@ export const fr: LocaleShape = {
     title: "Trouver une cible",
     go: "Chercher",
     next: "Suivant",
+    noFort: "Aucun fort debout par ici pour l’instant.",
     fort: "Fort de région",
     firstWin: "Première victoire ici",
     progress: "Plus haut niveau vaincu : {{level}} sur {{max}}",

@@ -8,7 +8,7 @@ extends PageFrame
 const MUTED := HudTheme.TEXT_SECOND
 const GOLD := HudTheme.GOLD
 const TAB_ICONS := {"members": "support", "chat": "chat", "help": "hourglass", "rallies": "marches", "fort": "npc_fortified_line", "buildings": "base"}
-const HELP_ICONS := {"upgrade": "upgrade", "training": "train"}
+const HELP_ICONS := {"upgrade": "upgrade", "upgrade2": "upgrade", "training": "train"}
 const FILLED := Color("7d9a3a")
 ## A rank's badge.
 const RANK_COLOURS := {"leader": Color("8f5f1c"), "officer": Color("305561"), "member": Color("575148")}
@@ -396,7 +396,7 @@ func _rebuild_rallies(rallies: Array, now_ms: float) -> void:
 	_rallies_empty.text = Loc.t("rally.empty")
 	for r: Dictionary in rallies:
 		var row := ListRow.new("npc_" + String(r["target"]["kind"]), false)
-		row.title.text = Loc.t("march.entry", {"name": Loc.t("npc.%s.name" % r["target"]["kind"]), "level": Fmt.amount(lang, int(r["target"]["level"]))})
+		row.title.text = LadderModel.titled(Loc.t("npc.%s.name" % r["target"]["kind"]), String(r["target"]["kind"]), int(r["target"]["level"]))
 		# The leader's handle is player text: it goes after the translated label, never through a template.
 		row.subtitle.text = "%s %s" % [Loc.t("rally.led"), String(r["leader"])]
 		var time := UiKit.label("", UiKit.SMALL, HudTheme.RING, true)

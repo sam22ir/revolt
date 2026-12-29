@@ -17,7 +17,7 @@ func test_there_are_fixtures_for_every_reason() -> void:
 
 func test_the_check_matches_the_rules() -> void:
 	for c: Dictionary in _cases():
-		var got := UpgradeView.check(c["levels"], c["resources"], c["queue"], c["building"])
+		var got := UpgradeView.check(c["levels"], c["resources"], Builders.of_state(c), c["building"])
 		var want: Dictionary = c["expected"]
 		var label: String = c["name"]
 		assert_eq(got["ok"], want["ok"], label + " ok")

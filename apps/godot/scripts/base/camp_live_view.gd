@@ -118,8 +118,8 @@ func build() -> void:
 ## Emitted when the raid's beats have played out (the picture holds on the last one); the outcome follows with raid_outcome.
 signal raid_played
 
-## The shown picture of the camp: each building's look, the plot of one at level 0 and the HQ's house. `upgrading` gets a scaffold.
-func apply(levels: Dictionary, upgrading: String) -> void:
+## The shown picture of the camp: each building's look, the plot of one at level 0 and the HQ's house. Each of the `sites` being upgraded gets a scaffold.
+func apply(levels: Dictionary, sites: Array) -> void:
 	if not _camp.is_empty():
 		_build_people(levels)
 	for id in CampLayout.BUILDINGS:
@@ -128,7 +128,7 @@ func apply(levels: Dictionary, upgrading: String) -> void:
 		if _buildings.get(id, {}).get("model", "") != model:
 			_swap(id, model, level)
 		var scaffold := _scaffolds.get(id) as Node3D
-		if id == upgrading and _buildings.has(id):
+		if sites.has(id) and _buildings.has(id):
 			if scaffold == null:
 				scaffold = _make_scaffold(id, level)
 				_scaffolds[id] = scaffold

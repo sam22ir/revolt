@@ -16,6 +16,12 @@ static func is_view(v: Variant) -> bool:
 static func can_buy(view: Dictionary, billing_available: bool) -> bool:
 	return billing_available and is_view(view) and bool(view["canRedeem"])
 
+## Whether the Store has anything for this player: something to buy, or looks they own to wear.
+static func has_use(view: Dictionary, billing_available: bool) -> bool:
+	if not is_view(view):
+		return false
+	return can_buy(view, billing_available) or (view["cosmetics"].get("owned") is Array and not (view["cosmetics"]["owned"] as Array).is_empty())
+
 ## One row per offer, in the server's order: {sku, cents, owned, enabled, tokens}. `tokens` fills the description's {count}.
 static func rows(view: Dictionary, billing_available: bool) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

@@ -2,6 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
+uid="uid://bpymtb7xmdu23"
+path="res://.godot/imported/garrison.webp-98444f71b45eb56ed234f4783463c4e4.ctex"
 metadata={
 "vram_texture": false
 }
@@ -9,6 +11,7 @@ metadata={
 [deps]
 
 source_file="res://art/map/garrison.webp"
+dest_files=["res://.godot/imported/garrison.webp-98444f71b45eb56ed234f4783463c4e4.ctex"]
 
 [params]
 

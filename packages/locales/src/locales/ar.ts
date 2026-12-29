@@ -207,6 +207,7 @@ export const ar: LocaleShape = {
     title: "البحث عن هدف",
     go: "بحث",
     next: "التالي",
+    noFort: "لا يوجد حصن قائم قريب الآن.",
     fort: "حصن المنطقة",
     firstWin: "أول نصر هنا",
     progress: "أعلى مستوى هزمته: {{level}} من {{max}}",

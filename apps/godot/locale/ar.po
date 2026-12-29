@@ -673,6 +673,9 @@ msgstr "بحث"
 msgid "search.next"
 msgstr "التالي"
 
+msgid "search.noFort"
+msgstr "لا يوجد حصن قائم قريب الآن."
+
 msgid "search.fort"
 msgstr "حصن المنطقة"
 

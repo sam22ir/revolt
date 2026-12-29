@@ -2700,6 +2700,8 @@
       "firstWin": null
     }
   ],
+  "maxTargetLevel": 15,
+  "secondBuilderHq": 4,
   "npcRespawnMs": 600000,
   "map": {
     "size": 192,

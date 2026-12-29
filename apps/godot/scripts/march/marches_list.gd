@@ -111,7 +111,7 @@ func _title(r: Dictionary, lang: String) -> String:
 	if r["harvest"]:
 		return Loc.t("site.%s.name" % r["kind"])
 	var name := Loc.t("npc.%s.name" % r["kind"]) if r["kind"] != "" else Loc.t("march.listTitle")
-	return Loc.t("march.entry", {"name": name, "level": Fmt.amount(lang, r["level"])})
+	return LadderModel.titled(name, String(r["kind"]), int(r["level"]))
 
 func _fill(refs: Dictionary, r: Dictionary) -> void:
 	var status: Label = refs["status"]

@@ -673,6 +673,9 @@ msgstr "Search"
 msgid "search.next"
 msgstr "Next"
 
+msgid "search.noFort"
+msgstr "No fort is standing near here right now."
+
 msgid "search.fort"
 msgstr "Region fort"
 

@@ -15,9 +15,9 @@ dest_files=["res://.godot/imported/barracks_1_shade.webp-94bfa2f000ea93cfa753413
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

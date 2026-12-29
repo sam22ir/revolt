@@ -14,6 +14,9 @@ class FakeApi:
 		await (Engine.get_main_loop() as SceneTree).process_frame
 		return {"ok": false, "status": 0, "data": null}
 	func post_json(path: String, body: Variant = {}) -> Dictionary:
+		# The march sheet asks for the lookouts' advice by itself; this server has none.
+		if path == "/v1/scout/best":
+			return {"ok": false, "status": 404, "data": null}
 		paths.append(path)
 		posted.append(body)
 		await (Engine.get_main_loop() as SceneTree).process_frame

@@ -1,4 +1,4 @@
-import { MAX_NPC_LEVEL, NPC_LEVELS, type MapNpcView, type MapSnapshot, type NpcKind } from "@revolt/rules";
+import { MAX_TARGET_LEVEL, NPC_LEVELS, type MapNpcView, type MapSnapshot, type NpcKind } from "@revolt/rules";
 import { artUrl } from "../art/art.ts";
 import { artPack } from "../art/pack.ts";
 import { t } from "../i18n/i18n.ts";
@@ -38,7 +38,7 @@ export const createTargetSearch = (deps: TargetSearchDeps): TargetSearch => {
   const levels = el("div", "target-levels");
   levels.setAttribute("role", "group");
   const buttons: HTMLButtonElement[] = [];
-  for (let level = 1; level <= MAX_NPC_LEVEL; level++) {
+  for (let level = 1; level <= MAX_TARGET_LEVEL; level++) {
     const b = el("button", "target-level");
     b.type = "button";
     b.dataset.level = String(level);
@@ -77,7 +77,7 @@ export const createTargetSearch = (deps: TargetSearchDeps): TargetSearch => {
 
   /** Level 4 can only be taken by an alliance rally: say so before the player walks there. */
   const showNote = (empty = false): void => {
-    note.textContent = empty ? t("search.none", { level }) : level === MAX_NPC_LEVEL ? t("rally.needed") : "";
+    note.textContent = empty ? t("search.none", { level }) : level === MAX_TARGET_LEVEL ? t("rally.needed") : "";
     note.hidden = note.textContent === "";
   };
 

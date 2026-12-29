@@ -160,7 +160,7 @@ func _make_label() -> Label:
 	label.add_theme_stylebox_override("normal", plate)
 	return label
 
-## Takes what the screen shows: building levels, the running upgrade (or null), server time and what the camp shows of the
+## Takes what the screen shows: building levels, the upgrades under way (Builders), server time and what the camp shows of the
 ## player's game (CampSummary; empty for none).
 func set_state(levels: Dictionary, queue: Variant, now_ms: int, summary: Dictionary = {}) -> void:
 	if summary.get("people", false):
@@ -172,10 +172,10 @@ func set_state(levels: Dictionary, queue: Variant, now_ms: int, summary: Diction
 	_queue = queue
 	_now_ms = now_ms
 	if live != null:
-		live.apply(levels, "" if queue == null else String(queue["building"]))
+		live.apply(levels, Builders.sites(queue))
 		_sync_live()
 	else:
-		_picture.set_state(levels, "" if queue == null else String(queue["building"]), now_ms, summary)
+		_picture.set_state(levels, Builders.sites(queue), now_ms, summary)
 	_refresh_labels()
 	_place_talk()
 	_overlay.queue_redraw()
@@ -455,7 +455,7 @@ func building_point(id: String) -> Vector2:
 
 ## Whether the building is shown as upgrading (with scaffolding and a bar).
 func is_shaded(id: String) -> bool:
-	return _queue != null and _queue["building"] == id
+	return Builders.at(_queue, id) != null
 
 ## Fits the layer to a viewport of `view` px, leaving `top` px of HUD above and `nav` px of nav bar below. A later fit keeps
 ## where the player panned and zoomed to, as far as the new size allows.
@@ -615,7 +615,7 @@ func _draw_overlay() -> void:
 	_draw_mark()
 	for id in CampLayout.buildings():
 		if is_shaded(id):
-			_draw_progress(_label_at(id))
+			_draw_progress(Builders.at(_queue, id), _label_at(id))
 		if selected == id:
 			if live != null:
 				var traced := live.footprint_outline(id)
@@ -652,8 +652,7 @@ func _draw_mark() -> void:
 			_overlay.draw_circle(at + Vector2(0, 6.0 * s), 2.0 * s, INK, true, -1.0, true)
 
 ## The bar sits just above the building's name.
-func _draw_progress(label_at: Vector2) -> void:
-	var job: Dictionary = _queue
+func _draw_progress(job: Dictionary, label_at: Vector2) -> void:
 	var total := maxf(1.0, float(int(job["endsAt"]) - int(job["startedAt"])))
 	var frac := clampf((_now_ms - int(job["startedAt"])) / total, 0.0, 1.0)
 	# The live camp's bar keeps its size on the screen, as its names do.

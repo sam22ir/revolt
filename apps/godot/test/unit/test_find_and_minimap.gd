@@ -80,7 +80,7 @@ func test_the_find_sheet_walks_targets_outward_and_finds_camps() -> void:
 	var asked: Array = []
 	sheet.go.connect(func(t: Vector2i) -> void: asked.append(t))
 	sheet.open(_snap(), Vector2i(10, 10))
-	var level1 := Loc.t("search.level", {"level": Fmt.amount(Fmt.lang(), 1)})
+	var level1 := Fmt.amount(Fmt.lang(), 1)
 	for i in 3:
 		for b: Button in _buttons(sheet):
 			if b.text == level1:

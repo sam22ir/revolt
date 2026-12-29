@@ -119,6 +119,8 @@ var _marches_list := MarchesList.new()
 var _toast := ReportToast.new()
 var _map_tools := MapTools.new()
 var _find_sheet := FindSheet.new()
+## The phone's notifications while the game is closed.
+var _notices := Notices.new()
 ## When the minimap last took the snapshot (it rebakes only when the liberated regions change).
 var _minimap_ms := -100000
 var _top_box: Control
@@ -182,7 +184,7 @@ func _ready() -> void:
 	_session.alliance_refreshed.connect(_update_dots)
 	_session.alliance_refreshed.connect(_update_alliance_zone)
 	_session.help_changed.connect(_update_dots)
-	_top.pill.help_pressed.connect(_ask_help.bind("upgrade"))
+	_top.pill.help_pressed.connect(_ask_help)
 	add_child(_base)
 	add_child(_era_sky)
 	_build_hud()
@@ -214,6 +216,8 @@ func _show_home_buttons() -> void:
 	var shown := _screen == "base" and not _base.opening
 	for b: RoundButton in [_missions_button, _story_button, _store_button, _ranks_button, _live_button]:
 		b.visible = shown
+	# No shop window while nothing is sold, unless there are looks to put on.
+	_store_button.visible = shown and StoreModel.has_use(_session.store, _billing.available())
 	_bottom.visible = not (_screen == "base" and _base.opening)
 
 func _start() -> void:
@@ -635,7 +639,24 @@ func _on_alliance_message(msg: Dictionary) -> void:
 	elif _session.apply_alliance_message(msg):
 		_alliance_socket.stop()
 
+func _show_notices_setting() -> void:
+	_settings.set_notices(_notices.available(), _notices.is_on(), _notices.available() and not _notices.is_allowed())
+
+## What the phone is to tell while the game is away: everything that runs now.
+func _planned_notices() -> Array:
+	if not _clock.is_synced() or _session.state.is_empty():
+		return []
+	var now := _clock.now_ms(Time.get_ticks_msec())
+	var amounts := ResourceDisplay.amounts(_session.resources, _session.levels, _session.last_updated, now, _session.liberations)
+	var here := Time.get_time_dict_from_system()
+	return NoticeModel.plan(_session.state, now, _session.sweep_notice, amounts, HudModel.rates(_session.levels, _session.liberations, now), int(here["hour"]) * 60 + int(here["minute"]))
+
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED and _loaded:
+		_notices.leave(_planned_notices(), _session.background)
+	if what == NOTIFICATION_APPLICATION_RESUMED:
+		_notices.back()
+		_show_notices_setting()
 	if what == NOTIFICATION_APPLICATION_RESUMED and _loaded:
 		# Back from the background: the state may have moved, and a socket the OS dropped is reconnected.
 		var now := Time.get_ticks_msec()
@@ -981,7 +1002,9 @@ func _build_hud() -> void:
 	_hud_root.add_child(_bag_screen)
 	_live_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_live_screen.visible = false
+	_live_screen.selling = func() -> bool: return StoreModel.can_buy(_session.store, _billing.available())
 	_live_screen.setup(_live)
+	_session.store_changed.connect(_show_home_buttons)
 	_live_screen.closed.connect(func() -> void: _show_screen(_home))
 	_live_screen.claim_requested.connect(_offer_reward)
 	_live_screen.store_requested.connect(func() -> void: _show_screen("store"))
@@ -1093,6 +1116,11 @@ func _build_hud() -> void:
 	_settings.opening_requested.connect(_replay_movie)
 	_settings.sound_toggled.connect(GameSound.set_on)
 	_settings.set_crash_reports(Privacy.crash_reports_on())
+	_show_notices_setting()
+	_settings.notices_toggled.connect(func(on: bool) -> void:
+		_notices.set_on(on)
+		# Android's question takes the player away for a moment; its answer is read when they are back.
+		_show_notices_setting())
 	_settings.crash_reports_toggled.connect(func(on: bool) -> void:
 		Privacy.set_crash_reports(on)
 		CrashReporting.apply(on)
@@ -1136,6 +1164,10 @@ func _build_hud() -> void:
 	_hud_root.move_child(_reward_popup, -1)
 	_battle.report_requested.connect(_open_report)
 	_base.story_requested.connect(_tell_story)
+	# What a building still lacks is won on the map: its search opens on the levels.
+	_base.map_requested.connect(func() -> void:
+		await _show_screen("map")
+		_open_find())
 	_base.tale_requested.connect(_tell_tale)
 	_talk.chosen.connect(_on_tale_chosen)
 	_finale.theme = theme
@@ -1378,7 +1410,7 @@ func _open_find() -> void:
 		return
 	_select_tile(Vector2i(-1, -1))
 	var t := Iso.world_to_tile(_camera.position)
-	_find_sheet.open(_map.snapshot, Vector2i(int(floor(t.x)), int(floor(t.y))))
+	_find_sheet.open(_map.snapshot, Vector2i(int(floor(t.x)), int(floor(t.y))), _session.state)
 	_update_coords()
 
 ## The phone's keyboard covers the bottom of the screen and Godot does not move the view for it: the Find sheet rises above it.
@@ -1463,6 +1495,8 @@ func _process(_delta: float) -> void:
 		return
 	_session.tick()
 	var now := _clock.now_ms(Time.get_ticks_msec())
+	if _loaded and _screen == "base" and not _base.opening:
+		_notices.ask_when_useful(_session.upgrades(), now)
 	if _base.opening:
 		var levels: Dictionary = _session.levels
 		_base.opening_target = GuideModel.target(_session.guide, levels)
@@ -1540,8 +1574,8 @@ func _process(_delta: float) -> void:
 		_marches_list.update_view(_session.state.get("marches", []), now, _march_sheet.is_open())
 	else:
 		_marches_list.visible = false
-	var can_help := HelpModel.can_ask(_session.alliance, _session.help, "upgrade", now)
-	_top.pill.update_model(HudModel.pill(_session.queue(), now, _screen, can_help), _session.background)
+	var askable := ["upgrade", "upgrade2"].filter(func(kind: String) -> bool: return HelpModel.can_ask(_session.alliance, _session.help, kind, now))
+	_top.pill.update_model(HudModel.pill(_session.upgrades(), now, _screen, askable, Builders.count(_session.levels)), _session.background)
 	if _screen == "base":
 		_base.update(now, amounts)
 

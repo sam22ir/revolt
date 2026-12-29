@@ -69,6 +69,7 @@ static func detail(report: Dictionary) -> Dictionary:
 		"theirs": [],
 		"heroes": [],
 		"loot": [],
+		"first_win": LadderModel.first_win(int(target["level"])) if bool(report.get("firstWin", false)) else [],
 	}
 	var taken: Variant = report.get("sweep") if out["sweep"] != "" else report.get("raid")
 	if taken is Dictionary:

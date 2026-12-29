@@ -9,6 +9,8 @@ extends PanelContainer
 signal upgrade_pressed(id: String)
 signal train_pressed(troop: String, count: int)
 signal closed
+## "Get it on the map", under an upgrade the stores cannot pay for yet.
+signal map_requested
 
 
 const INK := HudTheme.TEXT
@@ -38,6 +40,8 @@ var studies := StudyView.new()
 var upgrade_speedup := SpeedupRow.new()
 var _countdown: Label
 var _bar: ProgressBar
+## "You will have enough in …", counted down in place.
+var _enough: Label
 
 func _ready() -> void:
 	layout_direction = Control.LAYOUT_DIRECTION_LOCALE
@@ -152,6 +156,8 @@ func update_model(model: Dictionary, background: String) -> void:
 	if model["mode"] == "upgrading" and _countdown != null:
 		_countdown.text = Fmt.duration(float(model["job"]["remainingMs"]))
 		_bar.value = float(model["job"]["fraction"]) * 100.0
+	if _enough != null and model["next"] != null:
+		_enough.text = Loc.t("panel.enoughIn", {"time": Fmt.duration(float(model["next"]["enough_ms"]))})
 
 func _rebuild() -> void:
 	for child in _body.get_children():
@@ -160,6 +166,7 @@ func _rebuild() -> void:
 			child.queue_free()
 	_countdown = null
 	_bar = null
+	_enough = null
 	var m := _model
 	var lang := Fmt.lang()
 	var id: String = m["id"]
@@ -265,6 +272,25 @@ func _add_stats(body: VBoxContainer, m: Dictionary, lang: String, next: Variant)
 		var later: String = "" if next == null else shown.call(gives["next"])
 		_add_stat(body, HudIcon.new(gives["icon"], 26.0), Loc.t(gives["key"]), shown.call(gives["now"]), later, built)
 
+## What to do about what is missing: how long it takes to come in by itself, or that it never will, and the way to the map where it is won.
+func _build_missing(body: VBoxContainer, n: Dictionary) -> void:
+	var line := UiKit.label("", UiKit.SMALL + 1.0, HudTheme.TEXT_SECOND, false, true)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if int(n["enough_ms"]) == BuildingPanelModel.NEVER:
+		line.text = Loc.t("panel.tooSmall", {"building": Loc.t("building.hq.name", {}, _background)})
+	else:
+		_enough = line
+		line.text = Loc.t("panel.enoughIn", {"time": Fmt.duration(float(n["enough_ms"]))})
+	body.add_child(line)
+	var out := Button.new()
+	out.text = Loc.t("panel.getMore")
+	out.focus_mode = Control.FOCUS_NONE
+	out.custom_minimum_size.y = HudTheme.px(UiKit.TAP)
+	out.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY))
+	HudTheme.dress(out, "wood")
+	out.pressed.connect(func() -> void: map_requested.emit())
+	body.add_child(out)
+
 func _build_next(m: Dictionary, lang: String, id: String) -> void:
 	var n: Dictionary = m["next"]
 	# How long it takes belongs to the title: the chips under it are what is paid.
@@ -273,6 +299,8 @@ func _build_next(m: Dictionary, lang: String, id: String) -> void:
 	UiKit.section_end(c, UiKit.time_chip(Fmt.duration(float(n["durationMs"]))))
 	var body := UiKit.card_body(c)
 	_add_stats(body, m, lang, n)
+	if n["team"]:
+		body.add_child(UiKit.fact("builders", Loc.t("panel.secondBuilder"), HudTheme.GOLD))
 	var items: Array = []
 	for cost: Dictionary in n["cost"]:
 		items.append(UiKit.cost_chip(cost["id"], Fmt.amount(lang, cost["amount"]), cost["lacking"]))
@@ -287,4 +315,6 @@ func _build_next(m: Dictionary, lang: String, id: String) -> void:
 	button.disabled = not n["ok"] or _pending
 	button.pressed.connect(func() -> void: upgrade_pressed.emit(id))
 	body.add_child(button)
+	if reason == "insufficient":
+		_build_missing(body, n)
 	_body.add_child(c)
