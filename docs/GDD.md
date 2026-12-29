@@ -195,7 +195,7 @@ collect resources → spend on buildings / troops / research
 
 Goal: by minute 10 the player knows the loop they will repeat for months (tap, pay, wait seconds, collect), has built a camp and won a fight. By minute 30 they have used the world map. Every step goes through the real rules; the server owns every number (no free instant level-ups, no client-decided fights).
 
-**Start state (new bases only).** The HQ is at level 0, drawn as a plain house. Every other building is at level 0, drawn as an empty plot. Resources start near zero; no troops. Existing bases are untouched and their opening is marked done, so returning players never see it. The opening can be skipped at any step (the same hand-off follows).
+**Start state (new bases only).** Every building is at level 0, drawn as its own place before the building (`art/camp/README.md`): the HQ is a half-fallen old farmhouse, the academy a blackboard and benches in the open air, and so on. Resources start near zero; no troops. Existing bases are untouched and their opening is marked done, so returning players never see it. The opening can be skipped at any step (the same hand-off follows).
 
 **Who guides (decided 29 Dec 2026).** Ammi Kaddour, the camp's old guide, speaks every step on one card: a title that says what to do, his line under it. No wall of text comes first. While the opening runs the camp has the screen to itself: no tab bar, no round buttons, only the name of the building it is about, which wears a gold arrow and a glow; a tap on it opens its card directly, and other buildings wait. The language is chosen on the launch screen, before the first word.
 
@@ -212,7 +212,7 @@ Goal: by minute 10 the player knows the loop they will repeat for months (tap, p
 
 Played through without stopping to read, launch to Missions takes about three minutes (measured 29 Dec, movie included).
 
-The well is a modern-era building and is not part of the opening. Infirmary, academy, treasury, hero hall and oil depot stay empty plots after the opening; the missions lead the player to build them.
+The well is a modern-era building and is not part of the opening. Infirmary, academy, treasury, hero hall and oil depot stay unbuilt after the opening; the missions lead the player to build them.
 
 Balance: 0→1 builds cost a little and take seconds (instead of free and instant); these numbers live in `packages/rules/src/data/` like all others. Level 0 is a real state in the rules: it produces nothing and only allows building to level 1.
 

@@ -207,3 +207,9 @@ album and the last day (`scripts/album`), painted faces for heroes and the camp'
 
 - Pictures are shown with `Picture` (cropped, never stretched) and are not kept in memory off screen.
 - Pending: a check on a real phone (frame rate of the map with walkers, the size of the pictures in memory), a historian's read, a native read of the Darija.
+
+## The places before the buildings (29 Dec 2026, branch `building-plots`)
+
+Every colonial building at level 0 has its own place painted into the camp's ground instead of one shared stone plot (`tools/blender/camp_plots.py`, `pnpm art:plots`, table in
+`art/camp/README.md`). `CampArt.place(id)` and its outline replace the plot, the HQ's old house and `data/guide-art.json`; the tap, the arrow and the glow follow what is drawn
+(`CampLayout.tap_point`, `unbuilt_outline`). The hidden modern town keeps the plain plot. Checked by playing the whole opening in English and Arabic; pending: a real phone.
