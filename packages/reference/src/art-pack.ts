@@ -61,6 +61,7 @@ export const algeriaPack: ArtPack = {
     patrol: "map/outpost_watch",
     convoy: "map/marker_convoy",
     outpost: "map/outpost_barracks",
+    garrison: "map/outpost_barracks",
     fortified_line: "map/outpost_fort",
   },
   markers: {

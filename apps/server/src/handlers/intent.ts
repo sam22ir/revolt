@@ -8,6 +8,7 @@ import {
   eraTrainsTroop,
   HERO_IDS,
   isHelpKind,
+  upgradeJobs,
   type HelpKind,
   levelUpHero,
   GUIDE_NEXT_STEPS,
@@ -186,8 +187,8 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
         account,
         (s, w) => (ERA_BUILDINGS[era].includes(intent.building) ? startUpgrade(s, intent.building, ctx.now, w) : { ok: false, reason: "not_in_era", state: advance(s, ctx.now, w) }),
         (next) => {
-          const job = next.queue;
-          return [job === null ? null : missionTick(backgroundOfServer(account.server), ctx.now, "upgrades_started", `upgrade:${job.building}:${job.toLevel}:${job.startedAt}`, 1)];
+          const job = upgradeJobs(next).find((j) => j.building === intent.building);
+          return [job === undefined ? null : missionTick(backgroundOfServer(account.server), ctx.now, "upgrades_started", `upgrade:${job.building}:${job.toLevel}:${job.startedAt}`, 1)];
         },
       );
     }

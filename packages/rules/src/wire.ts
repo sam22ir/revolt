@@ -6,6 +6,7 @@ import type { MapPoint, MarchResult } from "./base-state.ts";
 import type { NpcKind } from "./data/npcs.ts";
 import type { AllianceRank } from "./alliance.ts";
 import type { HeroId } from "./hero-id.ts";
+import type { HeroLoadout } from "./hero-loadout.ts";
 import type { HelpKind } from "./help.ts";
 import type { CosmeticId, CosmeticSlot } from "./data/cosmetics.ts";
 import type { EventId } from "./data/events.ts";
@@ -181,6 +182,8 @@ export interface BattleReport {
   /** How the march fought and how the target stood. Absent on rallies, raids and older reports. */
   readonly tactic?: Tactic;
   readonly posture?: Posture;
+  /** The player's first victory at this level of the ladder: its `firstWin` reward comes home with the march. */
+  readonly firstWin?: true;
 }
 
 /** Server → client messages on the map WebSocket. */
@@ -465,6 +468,17 @@ export interface MissionsView {
   readonly resetsAt: number;
   readonly daily: readonly DailyMissionView[];
   readonly quest: QuestView | null;
+  readonly now: number;
+}
+
+/** POST /v1/scout/best: the march the lookouts advise (src/best-march.ts), with the watchtower's forecast for it (null: nobody is home). */
+export interface BestMarchView {
+  readonly tactic: Tactic;
+  readonly heroes: HeroLoadout | null;
+  readonly troops: Troops;
+  readonly needed: number;
+  readonly forecast: Forecast | null;
+  readonly watchtower: number;
   readonly now: number;
 }
 

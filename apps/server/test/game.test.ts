@@ -280,6 +280,7 @@ test("march resolution by the map alarm: arrival, battle, respawn, return, lazy,
         rounds: expected.battle?.rounds.length,
         loot: expected.outcome.loot,
         seed: report.seed,
+        firstWin: true,
       });
       ex((await getState(s, p.token)).marches[0].outcome).toEqual(expected.outcome);
       const types = socket.received.map((x: Json) => x.type);

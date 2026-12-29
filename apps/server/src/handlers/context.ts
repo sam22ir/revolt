@@ -1,5 +1,5 @@
 import type { GuideState } from "@revolt/rules";
-import { FIRST_ERA, SWEEP_MIN_HQ, settleSweeps, sweepView, type SweepView, advance, applyEraJump, settleRaids, upcomingRaid, type RaidPlan, backgroundOfServer, foldBaseToEra, TROOP_IDS, nextNameChangeAt, type BackgroundId, type BaseState, type World } from "@revolt/rules";
+import { FIRST_ERA, SWEEP_MIN_HQ, nextSweepWarning, settleSweeps, sweepView, type SweepView, advance, applyEraJump, settleRaids, upcomingRaid, type RaidPlan, backgroundOfServer, foldBaseToEra, TROOP_IDS, nextNameChangeAt, type BackgroundId, type BaseState, type World } from "@revolt/rules";
 import { bearerToken } from "../auth/tokens.ts";
 import type { Account } from "../db/accounts.ts";
 import { accountCreatedAt, findAccountById } from "../db/accounts.ts";
@@ -61,7 +61,7 @@ export const authenticateToken = async (ctx: Ctx, token: string | null): Promise
 };
 
 /** The account's base brought up to `now`. Reads never write: `advance` is pure. */
-export const currentBase = async (ctx: Ctx, account: Account): Promise<{ state: BaseState; version: number; world: World; raid: RaidPlan | null; sweep: SweepView | null; guide: GuideState }> => {
+export const currentBase = async (ctx: Ctx, account: Account): Promise<{ state: BaseState; version: number; world: World; raid: RaidPlan | null; sweep: SweepView | null; sweepNotice: number | null; guide: GuideState }> => {
   const stored = await loadBase(ctx.env.DB, account.id);
   if (stored === null) throw new HttpError("not_found");
   const world = await loadWorld(ctx.env.DB, account.server);
@@ -86,6 +86,7 @@ export const currentBase = async (ctx: Ctx, account: Account): Promise<{ state: 
   }
   // Army sweeps (the colonial era): settled the same way, once the camp is big enough to be looked for.
   let sweep: SweepView | null = null;
+  let sweepNotice: number | null = null;
   if (state.levels.hq >= SWEEP_MIN_HQ && (await serverTimeline(ctx.env, account.server, ctx.now)).era === FIRST_ERA) {
     const sweepCtx = { now: ctx.now, world, accountId: account.id };
     const settled = settleSweeps(stored.state, sweepCtx);
@@ -96,6 +97,7 @@ export const currentBase = async (ctx: Ctx, account: Account): Promise<{ state: 
     }
     state = settled.state;
     sweep = sweepView(state, sweepCtx);
+    sweepNotice = nextSweepWarning(state, sweepCtx);
   }
   // First-era bases are infantry only: any snipers, tanks or trucks they hold (or queue) become infantry. Only asks the era when there is something to fold.
   const odd = (t: Record<string, number>): boolean => TROOP_IDS.some((id) => id !== "infantry" && (t[id] ?? 0) > 0);
@@ -113,5 +115,5 @@ export const currentBase = async (ctx: Ctx, account: Account): Promise<{ state: 
       version += 1;
     }
   }
-  return { state, version, world, raid, sweep, guide: stored.guide };
+  return { state, version, world, raid, sweep, sweepNotice, guide: stored.guide };
 };

@@ -31,7 +31,7 @@ import { getEvents, postEventClaim } from "./handlers/events.ts";
 import { getLeaderboard } from "./handlers/leaderboard.ts";
 import { getHall } from "./handlers/hall.ts";
 import { getMissions, postMissionClaim, postQuestClaim } from "./handlers/missions.ts";
-import { postScout } from "./handlers/scout.ts";
+import { postScout, postScoutBest } from "./handlers/scout.ts";
 import { getPass, postPassClaim } from "./handlers/pass.ts";
 import { getStore, postEquip, postRedeem } from "./handlers/store.ts";
 
@@ -77,6 +77,7 @@ const ROUTES: Record<string, Handler> = {
   "POST /v1/missions/claim": postMissionClaim,
   "POST /v1/quests/claim": postQuestClaim,
   "POST /v1/scout": postScout,
+  "POST /v1/scout/best": postScoutBest,
   "POST /v1/push/register": postPushRegister,
   "POST /v1/admin/era-preview": postEraPreview,
 };

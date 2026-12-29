@@ -2,6 +2,7 @@ import type { BackgroundId } from "./background.ts";
 import type { MarchResult } from "./base-state.ts";
 import { EVENT_CLAIM_GRACE_MS, EVENT_IDS, EVENTS, isEventId, type EventId } from "./data/events.ts";
 import { PASS_ANCHOR, PASS_SEASON_MS } from "./data/battle-pass.ts";
+import { npcWorth } from "./npc-battle.ts";
 import type { Reward } from "./reward.ts";
 
 export const EVENT_BLOCK_REASONS = ["unknown_event", "not_ended", "claim_expired", "no_reward", "already_claimed"] as const;
@@ -75,11 +76,11 @@ export const eventRewardTier = (id: EventId, score: number): number => {
 
 export const eventReward = (id: EventId, score: number): Reward | null => EVENTS[id].tiers[eventRewardTier(id, score)]?.reward ?? null;
 
-/** Points one march earns an event: victories only, by target level, with a bonus for losing nobody. */
+/** Points one march earns an event: victories only, by what the target is worth, with a bonus for losing nobody. */
 export const eventScoreFor = (id: EventId, result: MarchResult, npcLevel: number, troopsLost: number): number => {
   if (result !== "victory" || !(npcLevel >= 1)) return 0;
   const def = EVENTS[id];
-  return Math.floor(npcLevel) * def.pointsPerLevel + (troopsLost === 0 ? def.cleanBonus : 0);
+  return npcWorth(npcLevel) * def.pointsPerLevel + (troopsLost === 0 ? def.cleanBonus : 0);
 };
 
 // --- Battle pass seasons and the awards a march writes -------------------------------------------------------

@@ -1,6 +1,7 @@
 import type { BaseState } from "./base-state.ts";
 
-export const HELP_KINDS = ["upgrade", "training"] as const;
+/** The jobs that can be shortened: the first and second builders' upgrades, and the barracks' batch. */
+export const HELP_KINDS = ["upgrade", "upgrade2", "training"] as const;
 export type HelpKind = (typeof HELP_KINDS)[number];
 
 export const isHelpKind = (v: unknown): v is HelpKind => HELP_KINDS.some((k) => k === v);
@@ -10,9 +11,14 @@ export interface HelpableJob {
   readonly endsAt: number;
 }
 
+/** Whether a job of this kind is an upgrade, by either team. */
+export const isUpgradeKind = (kind: HelpKind): boolean => kind !== "training";
+
+const FIELD = { upgrade: "queue", upgrade2: "queue2", training: "training" } as const;
+
 /** The running job of this kind on an already-advanced state, or null (nothing running, or already finished by `now`). */
 export const helpableJob = (state: BaseState, kind: HelpKind, now: number): HelpableJob | null => {
-  const job = kind === "upgrade" ? state.queue : state.training;
+  const job = state[FIELD[kind]] ?? null;
   return job === null || job.endsAt <= now ? null : { startedAt: job.startedAt, endsAt: job.endsAt };
 };
 
@@ -26,9 +32,5 @@ export const reduceJob = (state: BaseState, kind: HelpKind, ms: number, now: num
   const floor = Math.max(now, state.lastUpdated, job.startedAt);
   const endsAt = Math.max(job.endsAt - ms, floor);
   if (endsAt >= job.endsAt) return { state, changed: false };
-  return kind === "upgrade" && state.queue !== null
-    ? { state: { ...state, queue: { ...state.queue, endsAt } }, changed: true }
-    : state.training !== null
-      ? { state: { ...state, training: { ...state.training, endsAt } }, changed: true }
-      : { state, changed: false };
+  return { state: { ...state, [FIELD[kind]]: { ...state[FIELD[kind]], endsAt } }, changed: true };
 };

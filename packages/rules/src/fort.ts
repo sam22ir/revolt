@@ -1,5 +1,6 @@
 import type { BattleReport } from "./wire.ts";
 import { FORT_DAMAGE_PER_LEVEL, FORT_PART_IDS, FORT_PARTS, FORT_STRONG_TACTIC_BONUS, type FortPartId } from "./data/fort.ts";
+import { npcWorth } from "./npc-battle.ts";
 import { tacticMatch } from "./tactics.ts";
 
 /** The ledger key an alliance's damage is summed under: `fort:<week>:<alliance>`. */
@@ -13,7 +14,7 @@ export const usedStrongTactic = (r: Pick<BattleReport, "tactic" | "posture">): b
 
 /** What one battle does to the alliance's fort: victories over colonial targets only. */
 export const fortDamage = (r: Pick<BattleReport, "result" | "target" | "tactic" | "posture">): number =>
-  r.result !== "victory" || r.target.kind === null ? 0 : Math.round(FORT_DAMAGE_PER_LEVEL * r.target.level * (usedStrongTactic(r) ? FORT_STRONG_TACTIC_BONUS : 1));
+  r.result !== "victory" || r.target.kind === null ? 0 : Math.round(FORT_DAMAGE_PER_LEVEL * npcWorth(r.target.level) * (usedStrongTactic(r) ? FORT_STRONG_TACTIC_BONUS : 1));
 
 export const fallenParts = (damage: number): readonly FortPartId[] => FORT_PART_IDS.filter((id) => damage >= FORT_PARTS[id].at);
 

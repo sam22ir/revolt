@@ -43,7 +43,8 @@ import {
   isTroops,
   migrateTroops,
   MAP_SIZE,
-  MAX_NPC_LEVEL,
+  STRONGHOLD_LEVEL,
+  isFirstWin,
   NPC_COUNT_BY_LEVEL,
   NPC_RESPAWN_MS,
   npcLevel,
@@ -302,7 +303,10 @@ export class MapService {
     if (!this.rows<{ name: string }>("SELECT name FROM pragma_table_info('npcs')").some((c) => c.name === "region_id")) {
       deps.sql.exec("ALTER TABLE npcs ADD COLUMN region_id INTEGER");
     }
-    deps.sql.exec("DELETE FROM npcs WHERE level = ? AND region_id IS NULL", MAX_NPC_LEVEL);
+    deps.sql.exec("DELETE FROM npcs WHERE level = ? AND region_id IS NULL", STRONGHOLD_LEVEL);
+    // Strongholds were level 4 before the ladder of fifteen levels.
+    deps.sql.exec("UPDATE npcs SET level = ? WHERE region_id IS NOT NULL AND level <> ?", STRONGHOLD_LEVEL, STRONGHOLD_LEVEL);
+    this.thinNpcs();
     // A map made at another size (or before sizes were stored, with a world in it) starts again: a new seed and an empty world.
     const madeAt = this.meta("map_size");
     const hasWorld = this.rows("SELECT 1 FROM map_bases UNION ALL SELECT 1 FROM npcs LIMIT 1").length > 0;
@@ -1032,11 +1036,11 @@ export class MapService {
     if (npc !== undefined && outcome.result === "victory") {
       this.deps.sql.exec("UPDATE npcs SET respawn_at = ? WHERE id = ?", row.arrive_at + NPC_RESPAWN_MS, npc.id);
       this.holdRegion(npc, row.arrive_at);
-      if (delivered) await this.creditProtection(row.account_id, npc, row.arrive_at);
+      if (delivered !== null) await this.creditProtection(row.account_id, npc, row.arrive_at);
     }
     this.deps.sql.exec("UPDATE marches SET phase = 'returning' WHERE id = ?", row.id);
     const events: MapEvent[] = [MAP_CHANGED];
-    if (delivered) events.push({ type: "report", accountId: row.account_id, report }, { type: "base_changed", accountId: row.account_id });
+    if (delivered !== null) events.push({ type: "report", accountId: row.account_id, report: delivered }, { type: "base_changed", accountId: row.account_id });
     return events;
   }
 
@@ -1053,8 +1057,9 @@ export class MapService {
         const troops = parseTroops(row.troops);
         const outcome = fought?.shares.find((s) => s.id === row.id)?.outcome ?? targetGone(troops);
         const report = this.reportFor({ ...row, arrive_at: rally.arrive_at }, troops, outcome, fought?.battle ?? null, rally.seed);
-        if (await this.deliverOutcome(row.account_id, row.id, outcome, report, rally.arrive_at)) {
-          events.push({ type: "report", accountId: row.account_id, report }, { type: "base_changed", accountId: row.account_id });
+        const told = await this.deliverOutcome(row.account_id, row.id, outcome, report, rally.arrive_at);
+        if (told !== null) {
+          events.push({ type: "report", accountId: row.account_id, report: told }, { type: "base_changed", accountId: row.account_id });
         }
       }
       if (npc !== undefined && fought?.outcome.result === "victory") {
@@ -1071,26 +1076,27 @@ export class MapService {
 
   /**
    * Records the outcome on the player's base and stores the report, in one D1 batch.
-   * Idempotent. False if the base or the march is gone (deleted account, or the base's
+   * Idempotent. Returns the report as told to the player (with their first win at this level). Null if the base or the march is gone (deleted account, or the base's
    * rescue rule already brought the troops home); then nothing is written.
    */
-  private async deliverOutcome(accountId: string, marchId: string, outcome: MarchOutcome, report: BattleReport, now: number): Promise<boolean> {
+  private async deliverOutcome(accountId: string, marchId: string, outcome: MarchOutcome, report: BattleReport, now: number): Promise<BattleReport | null> {
     const db = this.deps.db;
     for (let i = 0; i < CAS_ATTEMPTS; i++) {
       const stored = await loadBase(db, accountId);
-      if (stored === null || !stored.state.marches.some((m) => m.id === marchId)) return false;
+      if (stored === null || !stored.state.marches.some((m) => m.id === marchId)) return null;
       const settled = settleMarch(stored.state, marchId, outcome);
+      const told: BattleReport = isFirstWin(stored.state, marchId, outcome) ? { ...report, firstWin: true } : report;
       // Event scores and pass XP are award rows keyed by (march, key), INSERT OR IGNORE: a retry or a lost compare-and-set
       // below can run these statements again and they still count once.
       const awards = awardStatements(db, accountId, String(this.meta("name") ?? ""), report);
       if (!settled.changed) {
-        await db.batch([insertReport(db, accountId, report), ...awards]);
-        return true;
+        await db.batch([insertReport(db, accountId, told), ...awards]);
+        return told;
       }
-      const [save] = (await db.batch([saveBaseStatement(db, accountId, settled.state, stored.version, now), insertReport(db, accountId, report), ...awards])) as {
+      const [save] = (await db.batch([saveBaseStatement(db, accountId, settled.state, stored.version, now), insertReport(db, accountId, told), ...awards])) as {
         meta: { changes: number };
       }[];
-      if (save?.meta.changes === 1) return true;
+      if (save?.meta.changes === 1) return told;
     }
     throw new Error(`march ${marchId}: base kept changing`);
   }
@@ -1197,7 +1203,7 @@ export class MapService {
     return { value: to, events: [MAP_CHANGED] };
   }
 
-  /** One level-4 stronghold per region, at the tile `strongholdTile` picks. Idempotent. */
+  /** One stronghold per region, at the tile `strongholdTile` picks. Idempotent. */
   private ensureStrongholds(): void {
     const seed = Number(this.meta("terrain_seed"));
     for (const { id } of regionsOf(seed)) {
@@ -1211,8 +1217,24 @@ export class MapService {
       const at = strongholdTile(seed, id, taken, PLACEMENT_SPACING);
       if (at === null) continue;
       const held = this.rows("SELECT 1 FROM liberations WHERE region = ? AND until_at IS NULL", id).length > 0;
-      this.deps.sql.exec("INSERT INTO npcs (id, level, x, y, respawn_at, region_id) VALUES (?, ?, ?, ?, ?, ?)", this.deps.newId(), MAX_NPC_LEVEL, at.x, at.y, held ? STRONGHOLD_DOWN : null, id);
+      this.deps.sql.exec("INSERT INTO npcs (id, level, x, y, respawn_at, region_id) VALUES (?, ?, ?, ?, ?, ?)", this.deps.newId(), STRONGHOLD_LEVEL, at.x, at.y, held ? STRONGHOLD_DOWN : null, id);
     }
+  }
+
+  /**
+   * A map filled under older counts holds more targets of the first levels than NPC_COUNT_BY_LEVEL wants: the surplus leaves, so the higher
+   * levels have room. One that somebody is marching on stays; it goes the next time the map loads, or when it is beaten.
+   */
+  private thinNpcs(): void {
+    NPC_COUNT_BY_LEVEL.forEach((target, i) => {
+      const have = this.rows<{ n: number }>("SELECT COUNT(*) AS n FROM npcs WHERE level = ? AND region_id IS NULL", i + 1)[0]?.n ?? 0;
+      if (have <= target) return;
+      this.deps.sql.exec(
+        `DELETE FROM npcs WHERE id IN (SELECT id FROM npcs WHERE level = ? AND region_id IS NULL
+           AND id NOT IN (SELECT npc_id FROM marches) AND id NOT IN (SELECT npc_id FROM rallies) ORDER BY id LIMIT ?)`,
+        i + 1, have - target,
+      );
+    });
   }
 
   /** Tops up live roaming NPCs to the target count per level, on free tiles. */

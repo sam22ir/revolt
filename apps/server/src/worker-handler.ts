@@ -7,7 +7,7 @@ import { sendEraPushes } from "./push/era-push.ts";
 import { scheduled } from "./scheduled.ts";
 import { sentryOptions } from "./sentry.ts";
 
-/** Must match `triggers.crons` in wrangler.jsonc. */
+/** Must match `triggers.crons` in wrangler.jsonc (left out there while the modern era is hidden). */
 export const ERA_PUSH_CRON = "*/5 * * * *";
 
 /** The deployed Worker's handler, wrapped by Sentry. Apart from `index.ts` (which also exports the Durable Objects), so tests can import it. */

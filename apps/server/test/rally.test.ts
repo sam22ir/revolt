@@ -5,6 +5,7 @@ import {
   MAX_MARCHES,
   resolveRally,
   NPC_LEVELS,
+  STRONGHOLD_LEVEL,
   NPC_RESPAWN_MS, LIBERATION_HOLD_MS,
   RALLY_GATHER_OPTIONS_MS,
   RALLY_MAX_PARTICIPANTS,
@@ -41,8 +42,8 @@ const arm = async (s: Server, p: Player, troops: Troops): Promise<void> => {
 };
 
 const fortified = (snap: MapSnapshot): MapNpcView => {
-  const npc = snap.npcs.find((n) => n.level === 4);
-  if (npc === undefined) throw new Error("no level-4 target");
+  const npc = snap.npcs.find((n) => n.level === STRONGHOLD_LEVEL);
+  if (npc === undefined) throw new Error("no stronghold");
   return npc;
 };
 
@@ -64,7 +65,7 @@ const hqNear = async (s: Server, leader: Player, npc: MapNpcView): Promise<void>
   throw new Error("no HQ spot near the stronghold");
 };
 
-/** An alliance of `n` armed members (leader first) and the level-4 target. */
+/** An alliance of `n` armed members (leader first) and the stronghold. */
 let teams = 0;
 const setup = async (s: Server, n: number, troops: Troops = t(550)): Promise<{ tm: Team; all: Player[]; npc: MapNpcView }> => {
   teams++;
@@ -112,7 +113,7 @@ test("rally: starting, permissions, refusals, tampering, secrecy", async () => {
       ex(r.state.marches).toEqual([
         {
           id: expect.any(String),
-          target: { npcId: npc.id, level: 4, x: npc.x, y: npc.y },
+          target: { npcId: npc.id, level: STRONGHOLD_LEVEL, x: npc.x, y: npc.y },
           from: { x: me.x, y: me.y },
           troops: t(60),
           rallyId: expect.any(String),
@@ -125,7 +126,7 @@ test("rally: starting, permissions, refusals, tampering, secrecy", async () => {
         {
           id: r.state.marches[0].rallyId,
           leader: tm.leader.handle,
-          target: { npcId: npc.id, kind: "fortified_line", level: 4, x: npc.x, y: npc.y },
+          target: { npcId: npc.id, kind: "fortified_line", level: STRONGHOLD_LEVEL, x: npc.x, y: npc.y },
           gatherUntil: T0 + GATHER,
           arriveAt: timing.arriveAt,
           returnAt: timing.returnAt,
@@ -182,7 +183,7 @@ test("rally: starting, permissions, refusals, tampering, secrecy", async () => {
       const { tm, npc } = await setup(s, 1);
       ex(await march(s, tm.leader.token, npc.id, t(50))).toMatchObject({ ok: false, reason: "rally_only" });
       ex((await getState(s, tm.leader.token)).troops.infantry).toBe(550);
-      ex(NPC_LEVELS[3]!.rallyOnly).toBe(true);
+      ex(NPC_LEVELS[STRONGHOLD_LEVEL - 1]!.rallyOnly).toBe(true);
     },
     "the seed is never visible while the rally is out, and strangers see no rally": async (s, ex) => {
       const { tm, npc } = await setup(s, 2);
@@ -254,9 +255,9 @@ test("rally: arrival, shared battle, return, retries, determinism", async () => 
       const reports = await Promise.all(all.map(async (p) => (await reportsOf(s, p))[0]!));
       for (const [i, r] of reports.entries()) {
         ex(r.sent, `${i} sent`).toEqual(MIX[i]);
-        ex(r.target, `${i} target`).toEqual({ kind: "fortified_line", level: 4, x: npc.x, y: npc.y });
+        ex(r.target, `${i} target`).toEqual({ kind: "fortified_line", level: STRONGHOLD_LEVEL, x: npc.x, y: npc.y });
         ex(r.at, `${i} at`).toBe(rally.arriveAt);
-        ex(r.defenders, `${i} defenders`).toEqual(NPC_LEVELS[3]!.defenders);
+        ex(r.defenders, `${i} defenders`).toEqual(NPC_LEVELS[STRONGHOLD_LEVEL - 1]!.defenders);
         for (const id of TROOP_IDS) {
           ex(r.survivors[id] + r.wounded[id] + r.lost[id], `${i} ${id}`).toBe(r.sent[id]);
           ex(Math.min(r.survivors[id], r.wounded[id], r.lost[id]), `${i} ${id} non-negative`).toBeGreaterThanOrEqual(0);
@@ -299,7 +300,7 @@ test("rally: arrival, shared battle, return, retries, determinism", async () => 
       ex(reports.map((r) => r.result)).toEqual(["victory", "victory"]);
       const loot = (k: "food" | "materiel" | "funds"): number => reports.reduce((n, r) => n + r.loot[k], 0);
       ex(loot("food")).toBeGreaterThan(0);
-      ex(loot("food")).toBeLessThanOrEqual(NPC_LEVELS[3]!.loot.food);
+      ex(loot("food")).toBeLessThanOrEqual(NPC_LEVELS[STRONGHOLD_LEVEL - 1]!.loot.food);
       ex((await getMap(s, all[0]!.token)).npcs.some((n) => n.id === npc.id)).toBe(false);
     },
     "a rally whose target is gone on arrival comes home untouched": async (s, ex) => {
@@ -363,7 +364,7 @@ test("rally: arrival, shared battle, return, retries, determinism", async () => 
 
 test("rally: liberating a region", async () => {
   const BIG = t(1860);
-  /** An alliance clears the level-4 stronghold with overwhelming force; a bystander's base predates the win. */
+  /** An alliance clears the stronghold with overwhelming force; a bystander's base predates the win. */
   const clear = async (s: Server) => {
     const bystander = await player(s);
     const x = await setup(s, 1, BIG);

@@ -75,7 +75,7 @@ export const postHelpGive = async (ctx: Ctx): Promise<Response> => {
     // The requester's messengers' lesson makes each help count for more.
     const reduced = reduceJob(advanced, req.kind, Math.floor(HELP_REDUCTION_MS * (1 + lessonBonus(advanced, "help_time"))), ctx.now);
     if (!reduced.changed) return refuse(ctx, "request_gone");
-    const endsAt = (req.kind === "upgrade" ? reduced.state.queue : reduced.state.training)?.endsAt ?? req.endsAt;
+    const endsAt = helpableJob(reduced.state, req.kind, 0)?.endsAt ?? req.endsAt;
     try {
       await db.batch([
         // A second help from the same player violates the primary key, which aborts the batch.

@@ -74,6 +74,21 @@ export const upcomingSweep = (s: BaseState, ctx: Pick<SweepContext, "now" | "acc
   return null;
 };
 
+/**
+ * When the lookouts will next see a sweep coming that they do not see yet, or null for none today or tomorrow. The phone uses it to call the
+ * player back in time; the game itself shows nothing before the warning.
+ */
+export const nextSweepWarning = (s: BaseState, ctx: Pick<SweepContext, "now" | "accountId">): number | null => {
+  if (s.sweep === undefined || s.levels.hq < SWEEP_MIN_HQ) return null;
+  const seed = stringSeed(ctx.accountId);
+  const first = Math.floor(ctx.now / SWEEP_WINDOW_MS);
+  for (let w = Math.max(first, s.sweep.settledWindow + 1); w <= first + 1; w++) {
+    const plan = sweepPlanFor(seed, w, s.levels);
+    if (plan !== null && plan.warnAt > ctx.now && plan.arriveAt >= s.sweep.calmUntil) return plan.warnAt;
+  }
+  return null;
+};
+
 export const sweepMoveCost = (hqLevel: number): Resources => mapResources((id) => SWEEP_MOVE_COST[id] * hqLevel);
 
 export const SWEEP_BLOCK_REASONS = ["no_sweep", "insufficient"] as const;

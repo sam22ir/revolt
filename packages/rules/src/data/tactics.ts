@@ -15,6 +15,7 @@ export const POSTURE_WEIGHTS: Readonly<Record<NpcKind, readonly [number, number,
   patrol: [60, 30, 10],
   convoy: [70, 30, 0],
   outpost: [0, 55, 45],
+  garrison: [0, 40, 60],
   fortified_line: [0, 30, 70],
 };
 

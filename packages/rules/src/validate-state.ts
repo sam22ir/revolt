@@ -135,7 +135,9 @@ export const isBaseState = (v: unknown): v is BaseState => {
     (v.eraJump === undefined || (isRecord(v.eraJump) && isFiniteNumber(v.eraJump.at) && isFiniteNumber(v.eraJump.veterans) && typeof v.eraJump.catchUp === "boolean" && (v.eraJump.victories === undefined || isFiniteNumber(v.eraJump.victories)))) &&
     isSweep(v.sweep) &&
     isTale(v.tale) &&
+    (v.beaten === undefined || (Array.isArray(v.beaten) && v.beaten.every(isFiniteNumber))) &&
     isQueue(v.queue) &&
+    (v.queue2 === undefined || isQueue(v.queue2)) &&
     isTroops(v.troops) &&
     isTroops(v.wounded) &&
     isTraining(v.training) &&

@@ -91,7 +91,7 @@ export { NO_BATTLE_MODIFIER, type BattleModifier } from "./battle.ts";
 export { BUILDINGS, MAX_BUILDING_LEVEL, type BuildingDef, type BuildingLevel } from "./data/buildings.ts";
 export { BASE_EDGE_MARGIN, BASE_MOUNTAIN_CLEARANCE, MAP_SIZE, MARCH_RESCUE_GRACE_MS, MAX_MARCHES, NPC_COUNT_BY_LEVEL, PLACEMENT_SPACING, REGION_CELL } from "./data/map.ts";
 export { baseSiteOk } from "./base-site.ts";
-export { MAX_NPC_LEVEL, NPC_KINDS, NPC_LEVELS, NPC_RESPAWN_MS, type NpcKind, type NpcLevelDef } from "./data/npcs.ts";
+export { MAX_TARGET_LEVEL, STRONGHOLD_LEVEL, NPC_KINDS, NPC_LEVELS, NPC_RESPAWN_MS, type NpcKind, type NpcLevelDef } from "./data/npcs.ts";
 export { STORAGE_CAPS } from "./data/storage.ts";
 export { DEVELOPED_LEVELS, DEVELOPED_RESOURCES, DEVELOPED_TROOPS, NEW_BASE_LEVELS, NEW_BASE_RESOURCES, NEW_BASE_TROOPS } from "./data/start.ts";
 export { COUNTER_BONUS, INTERNAL_TRUCK_BONUS, INTERNAL_TRUCK_CAP, LOST_SHARE, MAX_BATTLE_ROUNDS, TRAINING_BATCH_PER_LEVEL, TROOPS, type TroopDef } from "./data/troops.ts";
@@ -144,7 +144,7 @@ export {
 export * from "./data/zones.ts";
 export { zoneAt, zonesOf, type Zone } from "./zones.ts";
 export { migrateBaseState } from "./migrate-state.ts";
-export { fightNpc, npcLevel, targetGone } from "./npc-battle.ts";
+export { fightNpc, npcLevel, npcWorth, targetGone } from "./npc-battle.ts";
 export { RESOURCE_IDS, type ResourceId } from "./resource-id.ts";
 export { canAfford, mapResources, ZERO_RESOURCES, type Resources } from "./resources.ts";
 export { hash32, isSeed, seededRng } from "./rng.ts";
@@ -232,6 +232,7 @@ export {
   type LeaderboardResponse,
   type MarchPhase,
   type PassView,
+  type BestMarchView,
   type ScoutView,
   type MapVillageView,
   type ProductView,
@@ -447,3 +448,7 @@ export * from "./fort.ts";
 export * from "./guide.ts";
 export * from "./guide-raid.ts";
 export { GUIDE_BUILDS, GUIDE_COST, GUIDE_RAID_FORCE, GUIDE_RAID_REWARD, GUIDE_RAID_SEED, GUIDE_RECRUITS } from "./data/guide.ts";
+export { hasBeaten, isFirstWin, nextRung, topBeaten } from "./ladder.ts";
+export { builderCount, freeBuilder, isUpgrading, upgradeJobs } from "./builders.ts";
+export { SECOND_BUILDER_HQ } from "./data/builders.ts";
+export { BEST_MARGIN, BEST_WIN_RATE, bestHeroes, bestMarch, bestTactic, neededFighters, type BestMarch } from "./best-march.ts";
