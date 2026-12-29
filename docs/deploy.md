@@ -5,7 +5,7 @@ Live URL: **https://revolt-server.nafaa-store.workers.dev** (one Worker serves t
 ## What exists (account samirsaadi610@gmail.com, all new, all `revolt-` prefixed)
 
 - Worker `revolt-server` (`apps/server/src/index.ts`; never the e2e entry, so `/__test/*` returns 404).
-- D1 database `revolt-db` (id in `apps/server/wrangler.jsonc`). Migrations `0001`–`0005` were applied remotely at the first deploy (2026-10-20). **Still pending remotely:** `0006_live.sql` through `0010_liberations.sql` (see "Deploy the server" below). Nothing in the repo shows any of them applied, so treat them as pending.
+- D1 database `revolt-db` (id in `apps/server/wrangler.jsonc`). Migrations `0001`–`0005` were applied remotely at the first deploy (2026-10-20). Checked on the live database on 29 Dec 2026: everything through `0015_era_push.sql` is applied (last deploy 29 Nov 2026); only `0016_guide.sql` is pending.
 - Durable Objects `WorldMap` and `AllianceRoom`, SQLite-backed (migrations v1, v2), Free-plan compatible.
 - Cron trigger `0 3 * * *` (daily cleanup).
 - Static assets: `apps/godot/build/web-deploy`, uploaded with the Worker via `--assets`. (The version live today was deployed before this and still serves the old Phaser client.)
@@ -36,6 +36,11 @@ pnpm --filter @revolt/server deploy:prod
 ```
 
 It builds and packs the Godot web client, applies pending D1 migrations to the remote database and deploys. Needs `wrangler login` (OAuth) on this machine. The deployed config lives on branch `main`; `art-direction` does not have it until merged.
+
+### From GitHub (no computer needed)
+
+The workflow "Deploy to production" (`.github/workflows/deploy.yml`) runs the tests and the same command. It is started by hand and only from `main`. It needs the repository
+secret `CLOUDFLARE_API_TOKEN`: a Cloudflare token from the template "Edit Cloudflare Workers", with "Account, D1, Edit" added, for this account only.
 
 ## Roll back
 
