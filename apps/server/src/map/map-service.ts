@@ -1219,9 +1219,15 @@ export class MapService {
       from: l.from_at,
       until: l.until_at,
       heldUntil: l.until_at === null ? l.held_until : null,
+      ...(l.until_at === null ? this.fortressAt(l.region) : {}),
       ...(l.ally === null ? {} : { ally: l.ally }),
       alliance: l.ally !== null ? (NEIGHBOUR_ALLIES[l.ally]?.tag ?? null) : l.alliance_id === null ? null : (this.rows<{ alliance_tag: string }>("SELECT alliance_tag FROM map_players WHERE alliance_id = ? AND alliance_tag IS NOT NULL LIMIT 1", l.alliance_id)[0]?.alliance_tag ?? null),
     }));
+  }
+
+  private fortressAt(region: number): { at?: MapPoint } {
+    const at = this.rows<MapPoint>("SELECT x, y FROM npcs WHERE region_id = ? AND respawn_at IS NOT NULL", region)[0];
+    return at === undefined ? {} : { at: { x: at.x, y: at.y } };
   }
 
   /** The regions held, as the production rules read them. */

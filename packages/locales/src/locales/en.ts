@@ -1,4 +1,5 @@
 import { colonialEn } from "./colonial/en.ts";
+import { livingEn } from "./living/en.ts";
 export const en = {
   app: { title: "revolt" },
   resource: {
@@ -165,6 +166,11 @@ export const en = {
     bad_receipt: "The purchase could not be checked",
     not_owned: "You do not own that item",
     bad_amount: "Choose a valid number of tokens",
+    too_few_items: "You do not have that many",
+    wrong_item: "This speed-up is for something else",
+    gift_taken: "Today's gift is already taken",
+    crate_not_ready: "The crate is not full yet",
+    no_parcel: "This parcel was already opened",
     too_few_tokens: "You do not have enough speed-up tokens",
     no_speedup_job: "There is no upgrade or training running to speed up",
     hq_job: "The command post upgrade cannot be sped up",
@@ -198,7 +204,7 @@ export const en = {
     convoy: { name: "Supply convoy", desc: "Vehicles carrying supplies for the garrison, lightly guarded." },
     outpost: { name: "Colonial outpost", desc: "A fortified post held by the colonial army." },
     garrison: { name: "Colonial garrison", desc: "A walled fort with its barracks and its radio. It rules the roads around it. Bring everyone you have." },
-    fortified_line: { name: "Fortified line", desc: "A chain of fortified posts held by the colonial army. Too strong for one column: it takes an alliance rally." },
+    fortified_line: { name: "Region fortress", desc: "The Iron Crown holds a whole region from here. Too strong for one column: it takes an alliance rally." },
   },
   terrain: { plain: "Plain", hills: "Hills", forest: "Forest", mountain: "Mountain" },
   search: {
@@ -899,8 +905,8 @@ export const en = {
   time: { d: "{{count}} d", h: "{{count}} h", m: "{{count}} min", s: "{{count}} s", done: "Done" },
   bag: {
     title: "Bag",
-    empty: "Your bag is empty. Speed-up tokens and hero shards you earn will be kept here.",
-    speedup: { name: "Speed-up tokens", desc: "Take time off a running upgrade or training from its sheet." },
+    empty: "Your bag is empty. Speed-ups and hero shards you earn are kept here.",
+    speedup: { name: "Bought speed-up tokens", desc: "Take 15 minutes off an upgrade or training, up to the daily limit." },
     shards: { name: "Hero shards", desc: "Banked on your heroes. Spend them on the Heroes page to level a hero up." },
   },
   cinematic: {
@@ -1365,6 +1371,7 @@ export const en = {
     outfit_coat: "Long coat",
   },
   ...colonialEn,
+  ...livingEn,
   language: { en: "English", fr: "Français", ar: "العربية" },
   skill: {
     steady_care: { name: "Steady care", desc: "Many who would have been lost come home wounded instead." },

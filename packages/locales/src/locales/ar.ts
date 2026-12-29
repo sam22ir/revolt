@@ -1,4 +1,5 @@
 import { colonialAr } from "./colonial/ar.ts";
+import { livingAr } from "./living/ar.ts";
 import type { LocaleShape } from "../locale-shape.ts";
 
 export const ar: LocaleShape = {
@@ -167,6 +168,11 @@ export const ar: LocaleShape = {
     bad_receipt: "تعذّر التحقق من عملية الشراء",
     not_owned: "لا تملك هذا العنصر",
     bad_amount: "اختر عددًا صالحًا من الرموز",
+    too_few_items: "ليس لديك هذا العدد",
+    wrong_item: "هذا التسريع لشيء آخر",
+    gift_taken: "أُخذت هدية اليوم",
+    crate_not_ready: "الصندوق لم يمتلئ بعد",
+    no_parcel: "فُتح هذا الطرد من قبل",
     too_few_tokens: "ليس لديك رموز تسريع كافية",
     no_speedup_job: "لا توجد ترقية أو تدريب جارٍ لتسريعه",
     hq_job: "لا يمكن تسريع ترقية مركز القيادة",
@@ -200,7 +206,7 @@ export const ar: LocaleShape = {
     convoy: { name: "قافلة تموين", desc: "مركبات تنقل مؤن الحامية بحراسة خفيفة." },
     outpost: { name: "موقع استعماري", desc: "موقع محصّن يشغله الجيش الاستعماري." },
     garrison: { name: "حامية استعمارية", desc: "حصن مسوّر فيه ثكناته وجهاز اللاسلكي، يتحكم في الطرق من حوله. تعالَ بكل من عندك." },
-    fortified_line: { name: "خط محصّن", desc: "سلسلة مواقع محصّنة يحتفظ بها الجيش الاستعماري. أقوى من أن تواجهها قوة واحدة: يتطلب حشدًا من التحالف." },
+    fortified_line: { name: "حصن المنطقة", desc: "من هنا يمسك التاج الحديدي منطقة كاملة. أقوى من أن تواجهه قوة واحدة: يتطلب حشدًا من التحالف." },
   },
   terrain: { plain: "سهل", hills: "تلال", forest: "غابة", mountain: "جبل" },
   search: {
@@ -901,8 +907,8 @@ export const ar: LocaleShape = {
   time: { d: "{{count}} يوم", h: "{{count}} سا", m: "{{count}} د", s: "{{count}} ثا", done: "اكتمل" },
   bag: {
     title: "الحقيبة",
-    empty: "حقيبتك فارغة. ستُحفظ هنا رموز التسريع وشظايا الأبطال التي تكسبها.",
-    speedup: { name: "رموز التسريع", desc: "تُنقص وقت ترقية أو تدريب جارٍ من نافذته." },
+    empty: "حقيبتك فارغة. تُحفظ هنا التسريعات وشظايا الأبطال التي تكسبها.",
+    speedup: { name: "رموز مشتراة", desc: "تقلّص 15 دقيقة من ترقية أو تدريب، ضمن الحد اليومي." },
     shards: { name: "شظايا الأبطال", desc: "محفوظة عند أبطالك. أنفقها في صفحة الأبطال لرفع مستوى بطل." },
   },
   cinematic: {
@@ -1367,6 +1373,7 @@ export const ar: LocaleShape = {
     outfit_coat: "معطف طويل",
   },
   ...colonialAr,
+  ...livingAr,
   language: { en: "English", fr: "Français", ar: "العربية" },
   skill: {
     steady_care: { name: "رعاية ثابتة", desc: "كثيرون ممن كانوا سيُفقدون يعودون جرحى فقط." },

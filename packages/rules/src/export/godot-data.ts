@@ -37,16 +37,21 @@ import { ALLIANCE_BUILDINGS, ALLIANCE_LEVELS, ALLIANCE_WORKER_TROOP } from "../d
 import { ALLIANCE_BUILDING_IDS } from "../alliance-building-id.ts";
 import { DEFAULT_BACKGROUND } from "../background.ts";
 import { SITE_KINDS, SITE_LEVELS, SITE_MAX_HARVEST_MS, SITE_RATE_PER_HOUR, SITE_RESOURCE } from "../data/sites.ts";
-import { BASE_EDGE_MARGIN, BASE_MOUNTAIN_CLEARANCE, MAP_SIZE, MARCH_RESCUE_GRACE_MS, MAX_MARCHES, NPC_COUNT_BY_LEVEL, PLACEMENT_SPACING, REGION_CELL } from "../data/map.ts";
+import { BASE_EDGE_MARGIN, BASE_MOUNTAIN_CLEARANCE, BASE_SPAN, BASE_WATER_CLEARANCE, MAP_SIZE, STRONGHOLD_SPAN, MARCH_RESCUE_GRACE_MS, MAX_MARCHES, NPC_COUNT_BY_LEVEL, PLACEMENT_SPACING, REGION_CELL } from "../data/map.ts";
 import { hash32 } from "../rng.ts";
 import { regionAt, regionSite } from "../regions.ts";
 import { baseSiteOk } from "../base-site.ts";
 import { ZONE_CARRY_MULTIPLIER, ZONE_CLEARANCE, ZONE_MAX_HARVEST_MS } from "../data/zones.ts";
+import { dryGround } from "../water.ts";
 import { zonesOf } from "../zones.ts";
 import { terrainAt, valueNoise, type TerrainId } from "../terrain.ts";
 import { MAX_TARGET_LEVEL, NPC_LEVELS, NPC_RESPAWN_MS } from "../data/npcs.ts";
 import { SECOND_BUILDER_HQ } from "../data/builders.ts";
 import { CAMP_LOOK_FROM } from "../camp-look.ts";
+import { ITEM_IDS, ITEMS, SPEED_WORKS_ON } from "../data/items.ts";
+import { CRATE_EVERY_MS, CRATES, DAILY_GIFTS, thanksFor, WELCOME_PARCEL } from "../data/gifts.ts";
+import { FRIEND_FROM, NEIGHBOUR_ALLIES, STANDING_FROM } from "../data/neighbours.ts";
+import { bestItems } from "../items.ts";
 import { NIGHT_WAIT_MS, POSTURE_WEIGHTS, POSTURES, TACTIC_EFFECT, TACTIC_MATCH, TACTICS } from "../data/tactics.ts";
 import { TALES } from "../data/tales.ts";
 import { SWEEP_MIN_HQ, SWEEP_MOVED_CALM_MS, SWEEP_WARNING_MS, SWEEP_WARNING_PER_TOWER_MS } from "../data/sweeps.ts";
@@ -123,6 +128,9 @@ export const buildGodotBalance = (): unknown => ({
     placementSpacing: PLACEMENT_SPACING,
     baseEdgeMargin: BASE_EDGE_MARGIN,
     baseMountainClearance: BASE_MOUNTAIN_CLEARANCE,
+    baseWaterClearance: BASE_WATER_CLEARANCE,
+    baseSpan: BASE_SPAN,
+    strongholdSpan: STRONGHOLD_SPAN,
     zoneClearance: ZONE_CLEARANCE,
     campLookFrom: CAMP_LOOK_FROM,
   },
@@ -130,6 +138,9 @@ export const buildGodotBalance = (): unknown => ({
   story: STORY,
   events: EVENTS,
   tactics: { ids: [...TACTICS], postures: [...POSTURES], postureWeights: POSTURE_WEIGHTS, match: TACTIC_MATCH, effect: TACTIC_EFFECT, nightWaitMs: NIGHT_WAIT_MS },
+  items: { ids: [...ITEM_IDS], table: ITEMS, worksOn: SPEED_WORKS_ON },
+  gifts: { daily: DAILY_GIFTS, crates: CRATES, crateEveryMs: CRATE_EVERY_MS, welcome: WELCOME_PARCEL },
+  neighbours: { allies: NEIGHBOUR_ALLIES, standingFrom: [...STANDING_FROM], friendFrom: FRIEND_FROM, thanks: Array.from({ length: MAX_TARGET_LEVEL }, (_, i) => thanksFor(i + 1)) },
   heroStats: [...HERO_STATS],
   tales: TALES,
   sweeps: { minHq: SWEEP_MIN_HQ, choices: [...SWEEP_CHOICES], movedCalmMs: SWEEP_MOVED_CALM_MS, warnMs: SWEEP_WARNING_MS, warnPerTowerMs: SWEEP_WARNING_PER_TOWER_MS },
@@ -225,7 +236,19 @@ const CASES: readonly DisplayCase[] = [
  * The GDScript test must reproduce `expected`, `baseRatePerHour`, `cap` and the multiplier from `balance.json`
  * and the case's `liberations` alone.
  */
+/** Bags and jobs the client's "best choice" must fill as the rules do (bestItems). */
+const BAGS: readonly (readonly [Parameters<typeof bestItems>[0], Parameters<typeof bestItems>[1], number])[] = [
+  [{ any_60: 5, any_15: 5, any_5: 5, any_1: 9 }, "upgrade", 97 * 60_000],
+  [{ any_60: 1 }, "upgrade", 600_000],
+  [{ any_15: 1, build_15: 1 }, "upgrade2", 900_000],
+  [{ any_5: 2, train_5: 4 }, "study", 3_600_000],
+  [{ any_180: 1, heal_60: 2, heal_5: 3, any_1: 4 }, "healing", 7_561_000],
+  [{ train_15: 3, any_480: 1 }, "training", 46 * 60_000],
+  [{}, "study", 3_600_000],
+];
+
 export const buildGodotDisplayFixtures = (): unknown => ({
+  bestItems: BAGS.map(([bag, job, leftMs]) => ({ bag, job, leftMs, out: bestItems(bag, job, leftMs) })),
   cases: CASES.map((c) => {
     const base: BaseState = { ...createBaseState(c.state.lastUpdated), ...c.state };
     const world: World = { liberations: c.liberations ?? [] };
@@ -383,22 +406,26 @@ export const buildGodotMapFixtures = (): unknown => {
       const terrain: string[] = [];
       const regions: string[] = [];
       const baseSites: string[] = [];
+      const wet: string[] = [];
       for (let y = 0; y < size; y++) {
         let t = "";
         let r = "";
         let b = "";
+        let w = "";
         for (let x = 0; x < size; x++) {
           t += TERRAIN_LETTER[terrainAt(seed, x, y)];
           r += regionAt(seed, x, y, size).toString(16);
           b += baseSiteOk(seed, x, y, size) ? "1" : "0";
+          w += dryGround(seed, x, y, 1, 0, size) ? "0" : "1";
         }
         terrain.push(t);
         regions.push(r);
         baseSites.push(b);
+        wet.push(w);
       }
       const sites = Array.from({ length: cells * cells }, (_, id) => regionSite(seed, id, size));
       const zones = zonesOf(seed, size).map((z) => ({ x: z.x, y: z.y, radius: z.radius }));
-      return { seed, terrain, regions, baseSites, sites, zones };
+      return { seed, terrain, regions, baseSites, wet, sites, zones };
     }),
   };
 };

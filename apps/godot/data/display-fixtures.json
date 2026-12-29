@@ -1,4 +1,87 @@
 {
+  "bestItems": [
+    {
+      "bag": {
+        "any_60": 5,
+        "any_15": 5,
+        "any_5": 5,
+        "any_1": 9
+      },
+      "job": "upgrade",
+      "leftMs": 5820000,
+      "out": {
+        "any_60": 1,
+        "any_15": 2,
+        "any_5": 1,
+        "any_1": 2
+      }
+    },
+    {
+      "bag": {
+        "any_60": 1
+      },
+      "job": "upgrade",
+      "leftMs": 600000,
+      "out": {
+        "any_60": 1
+      }
+    },
+    {
+      "bag": {
+        "any_15": 1,
+        "build_15": 1
+      },
+      "job": "upgrade2",
+      "leftMs": 900000,
+      "out": {
+        "build_15": 1
+      }
+    },
+    {
+      "bag": {
+        "any_5": 2,
+        "train_5": 4
+      },
+      "job": "study",
+      "leftMs": 3600000,
+      "out": {
+        "any_5": 2
+      }
+    },
+    {
+      "bag": {
+        "any_180": 1,
+        "heal_60": 2,
+        "heal_5": 3,
+        "any_1": 4
+      },
+      "job": "healing",
+      "leftMs": 7561000,
+      "out": {
+        "heal_60": 2,
+        "heal_5": 1,
+        "any_1": 2
+      }
+    },
+    {
+      "bag": {
+        "train_15": 3,
+        "any_480": 1
+      },
+      "job": "training",
+      "leftMs": 2760000,
+      "out": {
+        "train_15": 3,
+        "any_480": 1
+      }
+    },
+    {
+      "bag": {},
+      "job": "study",
+      "leftMs": 3600000,
+      "out": {}
+    }
+  ],
   "cases": [
     {
       "name": "fresh base, one hour",

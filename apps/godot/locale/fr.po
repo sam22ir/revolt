@@ -508,6 +508,21 @@ msgstr "Vous ne possédez pas cet objet"
 msgid "reason.bad_amount"
 msgstr "Choisissez un nombre de jetons valide"
 
+msgid "reason.too_few_items"
+msgstr "Vous n’en avez pas autant"
+
+msgid "reason.wrong_item"
+msgstr "Cet accélérateur sert à autre chose"
+
+msgid "reason.gift_taken"
+msgstr "Le cadeau du jour est déjà pris"
+
+msgid "reason.crate_not_ready"
+msgstr "La caisse n’est pas encore pleine"
+
+msgid "reason.no_parcel"
+msgstr "Ce colis a déjà été ouvert"
+
 msgid "reason.too_few_tokens"
 msgstr "Vous n’avez pas assez de jetons d’accélération"
 
@@ -647,10 +662,10 @@ msgid "npc.garrison.desc"
 msgstr "Un fort muré, avec ses casernes et sa radio. Il tient toutes les routes alentour. Venez avec tout le monde."
 
 msgid "npc.fortified_line.name"
-msgstr "Ligne fortifiée"
+msgstr "Forteresse de région"
 
 msgid "npc.fortified_line.desc"
-msgstr "Une chaîne de postes fortifiés tenus par l’armée coloniale. Trop forte pour une seule colonne : il faut un ralliement d’alliance."
+msgstr "La Couronne de Fer tient toute une région d’ici. Trop forte pour une seule colonne : il faut un ralliement d’alliance."
 
 msgid "terrain.plain"
 msgstr "Plaine"
@@ -2732,13 +2747,13 @@ msgid "bag.title"
 msgstr "Sac"
 
 msgid "bag.empty"
-msgstr "Votre sac est vide. Les jetons d’accélération et les éclats de héros que vous gagnez seront gardés ici."
+msgstr "Votre sac est vide. Les accélérateurs et les éclats de héros gagnés sont gardés ici."
 
 msgid "bag.speedup.name"
-msgstr "Jetons d’accélération"
+msgstr "Jetons achetés"
 
 msgid "bag.speedup.desc"
-msgstr "Retirent du temps à une amélioration ou une formation en cours, depuis sa fenêtre."
+msgstr "Retirent 15 minutes d’une amélioration ou d’un entraînement, dans la limite du jour."
 
 msgid "bag.shards.name"
 msgstr "Éclats de héros"
@@ -4500,6 +4515,417 @@ msgstr "Tout récupérer ({count})"
 
 msgid "livePage.seasonOf"
 msgstr "Saison {n}"
+
+msgid "neighbour.ally.0"
+msgstr "Les Frères du Cèdre"
+
+msgid "neighbour.ally.1"
+msgstr "Les Gardiens des Lampes"
+
+msgid "neighbour.ally.2"
+msgstr "Les Cavaliers des Dunes"
+
+msgid "neighbour.ally.3"
+msgstr "La Garde de l'Olivier"
+
+msgid "neighbour.camp.0"
+msgstr "Le Nid de l'Aigle"
+
+msgid "neighbour.camp.1"
+msgstr "Le Puits de Pierre"
+
+msgid "neighbour.camp.2"
+msgstr "Les Trois Cèdres"
+
+msgid "neighbour.camp.3"
+msgstr "Les Hiboux de Nuit"
+
+msgid "neighbour.camp.4"
+msgstr "Le Moulin Muet"
+
+msgid "neighbour.camp.5"
+msgstr "Le Saut de la Chèvre"
+
+msgid "neighbour.camp.6"
+msgstr "La Route du Sel"
+
+msgid "neighbour.camp.7"
+msgstr "La Bouilloire Rouge"
+
+msgid "neighbour.camp.8"
+msgstr "La Source du Loup"
+
+msgid "neighbour.camp.9"
+msgstr "L'Arche Brisée"
+
+msgid "neighbour.camp.10"
+msgstr "Première Neige"
+
+msgid "neighbour.camp.11"
+msgstr "La Colline du Figuier"
+
+msgid "neighbour.camp.12"
+msgstr "Le Tambour Perdu"
+
+msgid "neighbour.camp.13"
+msgstr "La Grande Ombre"
+
+msgid "neighbour.camp.14"
+msgstr "Le Rocher au Miel"
+
+msgid "neighbour.camp.15"
+msgstr "Les Sept Lampes"
+
+msgid "neighbour.camp.16"
+msgstr "Le Brise-Vent"
+
+msgid "neighbour.camp.17"
+msgstr "La Vieille Selle"
+
+msgid "neighbour.camp.18"
+msgstr "L'Œil du Faucon"
+
+msgid "neighbour.camp.19"
+msgstr "La Rivière Sèche"
+
+msgid "neighbour.camp.20"
+msgstr "La Cloche de Cuivre"
+
+msgid "neighbour.camp.21"
+msgstr "La Fumée des Pins"
+
+msgid "neighbour.camp.22"
+msgstr "La Dernière Porte"
+
+msgid "neighbour.camp.23"
+msgstr "Fleur d'Amandier"
+
+msgid "neighbour.camp.24"
+msgstr "La Crête Grise"
+
+msgid "neighbour.camp.25"
+msgstr "Le Feu du Berger"
+
+msgid "neighbour.camp.26"
+msgstr "Le Pressoir à Olives"
+
+msgid "neighbour.camp.27"
+msgstr "La Grotte Profonde"
+
+msgid "neighbour.camp.28"
+msgstr "L'Étoile du Matin"
+
+msgid "neighbour.camp.29"
+msgstr "Le Champ d'Orge"
+
+msgid "neighbour.camp.30"
+msgstr "L'Escalier Caché"
+
+msgid "neighbour.camp.31"
+msgstr "Le Métier à Tisser"
+
+msgid "neighbour.camp.32"
+msgstr "Le Foyer Froid"
+
+msgid "neighbour.camp.33"
+msgstr "La Mule Blanche"
+
+msgid "neighbour.camp.34"
+msgstr "La Porte d'Épines"
+
+msgid "neighbour.camp.35"
+msgstr "Le Col de l'Écho"
+
+msgid "neighbour.camp.36"
+msgstr "Les Deux Ponts"
+
+msgid "neighbour.camp.37"
+msgstr "La Pierre Franche"
+
+msgid "neighbour.camp.38"
+msgstr "Le Repos de l'Hirondelle"
+
+msgid "neighbour.camp.39"
+msgstr "Les Gardiens de la Pluie"
+
+msgid "neighbour.standing.0"
+msgstr "Inconnus"
+
+msgid "neighbour.standing.1"
+msgstr "Ils connaissent votre nom"
+
+msgid "neighbour.standing.2"
+msgstr "Amis"
+
+msgid "neighbour.standing.3"
+msgstr "Frères d'armes"
+
+msgid "neighbour.standing.4"
+msgstr "Famille"
+
+msgid "neighbour.title"
+msgstr "Voisins"
+
+msgid "neighbour.about"
+msgstr "Des camps du mouvement, dirigés par le jeu. Ils marchent contre l'armée, prennent des forteresses et vous appellent quand l'armée vient pour eux."
+
+msgid "neighbour.card"
+msgstr "Un camp voisin des {ally}, dirigé par le jeu."
+
+msgid "neighbour.fighters"
+msgstr "{count} combattants"
+
+msgid "neighbour.helped"
+msgstr "Aidés {count} fois"
+
+msgid "neighbour.next"
+msgstr "Encore {count} pour devenir : {standing}"
+
+msgid "neighbour.friendRule"
+msgstr "Les amis envoient leurs camps les plus proches quand vous lancez un ralliement."
+
+msgid "neighbour.hurt"
+msgstr "Des pillards sont entrés. Le camp se reconstruit."
+
+msgid "neighbour.holds"
+msgstr "Région qu'ils tiennent : {region}"
+
+msgid "neighbour.holdsNone"
+msgstr "Ils ne tiennent encore aucune région"
+
+msgid "neighbour.camps"
+msgstr "{count} camps"
+
+msgid "neighbour.calls"
+msgstr "Appels à l'aide"
+
+msgid "neighbour.noCalls"
+msgstr "Personne n'appelle pour l'instant. Gardez la lampe allumée."
+
+msgid "neighbour.call"
+msgstr "{camp} appelle à l'aide !"
+
+msgid "neighbour.callLine"
+msgstr "Pillards de niveau {level} · tient encore {time}"
+
+msgid "neighbour.go"
+msgstr "Y aller"
+
+msgid "neighbour.raiders"
+msgstr "Pillards à la porte"
+
+msgid "neighbour.raidersDesc"
+msgstr "L'armée est venue pour {camp}. Repoussez-la avant que la porte ne cède, et ils ne l'oublieront pas."
+
+msgid "neighbour.holdsOut"
+msgstr "La porte tient encore {time}"
+
+msgid "neighbour.thanks"
+msgstr "Ils vous remercieront avec"
+
+msgid "neighbour.march"
+msgstr "Colonne des {ally}"
+
+msgid "neighbour.rally"
+msgstr "{camps} camps amis marchent avec vous : {fighters} combattants"
+
+msgid "fortress.name"
+msgstr "Forteresse de {region}"
+
+msgid "fortress.plain"
+msgstr "Forteresse de la région"
+
+msgid "fortress.desc"
+msgstr "D'ici, la Couronne de Fer tient toute la région. Tant que son feu brûle, personne n'est libre alentour. Il faut un ralliement d'alliance pour l'abattre."
+
+msgid "fortress.free"
+msgstr "Forteresse libérée"
+
+msgid "fortress.freeDesc"
+msgstr "Les lames de fer sont tombées et les enfants jouent sur les murs. Ce lieu veille désormais sur la région pour tous."
+
+msgid "fortress.heldBy"
+msgstr "Tenue par {who}"
+
+msgid "item.any"
+msgstr "Accélérateur"
+
+msgid "item.build"
+msgstr "Accélérateur de construction"
+
+msgid "item.train"
+msgstr "Accélérateur d'entraînement"
+
+msgid "item.heal"
+msgstr "Accélérateur de soins"
+
+msgid "item.study"
+msgstr "Accélérateur d'étude"
+
+msgid "item.desc.any"
+msgstr "Marche sur tout ce qui prend du temps."
+
+msgid "item.desc.build"
+msgstr "Réduit le temps d'une amélioration."
+
+msgid "item.desc.train"
+msgstr "Réduit le temps d'entraînement."
+
+msgid "item.desc.heal"
+msgstr "Réduit le temps des soins."
+
+msgid "item.desc.study"
+msgstr "Réduit le temps d'une étude."
+
+msgid "speed.title"
+msgstr "Accélérer"
+
+msgid "speed.button"
+msgstr "Accélérer"
+
+msgid "speed.left"
+msgstr "Reste {time}"
+
+msgid "speed.after"
+msgstr "Il restera {time}"
+
+msgid "speed.done"
+msgstr "Terminé tout de suite"
+
+msgid "speed.best"
+msgstr "Meilleur choix"
+
+msgid "speed.clear"
+msgstr "Effacer"
+
+msgid "speed.use"
+msgstr "Utiliser"
+
+msgid "speed.finish"
+msgstr "Terminer maintenant"
+
+msgid "speed.none"
+msgstr "Vous n'avez pas d'accélérateur pour ceci. On en trouve dans les cadeaux, les missions et les remerciements des voisins."
+
+msgid "speed.toGifts"
+msgstr "Voir les cadeaux"
+
+msgid "speed.own"
+msgstr "Vous en avez {count}"
+
+msgid "speed.whichJob"
+msgstr "Qu'est-ce qui doit aller plus vite ?"
+
+msgid "speed.noJob"
+msgstr "Rien en cours que ceci puisse accélérer."
+
+msgid "speed.job.upgrade"
+msgstr "Construction"
+
+msgid "speed.job.upgrade2"
+msgstr "Deuxième équipe"
+
+msgid "speed.job.training"
+msgstr "Entraînement"
+
+msgid "speed.job.healing"
+msgstr "Soins"
+
+msgid "speed.job.study"
+msgstr "Étude"
+
+msgid "gifts.title"
+msgstr "Cadeaux"
+
+msgid "gifts.daily"
+msgstr "Cadeau du jour"
+
+msgid "gifts.dailyAbout"
+msgstr "Un nouveau chaque jour. Un jour manqué n'est pas perdu."
+
+msgid "gifts.day"
+msgstr "Jour {n}"
+
+msgid "gifts.today"
+msgstr "Aujourd'hui"
+
+msgid "gifts.tomorrow"
+msgstr "Prochain dans {time}"
+
+msgid "gifts.crate"
+msgstr "Caisse des villages"
+
+msgid "gifts.crateAbout"
+msgstr "Les villages remplissent une caisse pour le camp toutes les quelques heures."
+
+msgid "gifts.crateIn"
+msgstr "Prête dans {time}"
+
+msgid "gifts.ready"
+msgstr "Prête !"
+
+msgid "gifts.open"
+msgstr "Ouvrir"
+
+msgid "gifts.openAll"
+msgstr "Tout ouvrir ({count})"
+
+msgid "gifts.parcels"
+msgstr "Colis"
+
+msgid "gifts.none"
+msgstr "Aucun colis. Aidez un voisin, ou prenez une forteresse ensemble."
+
+msgid "gifts.from.welcome"
+msgstr "Bienvenue à la montagne"
+
+msgid "gifts.from.neighbour"
+msgstr "Merci de la part de {camp}"
+
+msgid "gifts.from.fortress"
+msgstr "De la forteresse que vous avez prise"
+
+msgid "gifts.opened"
+msgstr "Pour vous"
+
+msgid "fight.ours"
+msgstr "Les nôtres"
+
+msgid "fight.theirs"
+msgstr "L'armée"
+
+msgid "fight.place.pass"
+msgstr "Au col"
+
+msgid "fight.place.road"
+msgstr "Embuscade sur la route"
+
+msgid "fight.place.post"
+msgstr "Devant l'avant-poste"
+
+msgid "fight.place.fort"
+msgstr "Aux portes du fort"
+
+msgid "fight.place.fortress"
+msgstr "Sous la Couronne de Fer"
+
+msgid "fight.place.camp"
+msgstr "À la porte du camp"
+
+msgid "fight.place.forest"
+msgstr "Dans la forêt de cèdres"
+
+msgid "fight.place.desert"
+msgstr "Au bord des dunes"
+
+msgid "fight.charge"
+msgstr "En avant !"
+
+msgid "fight.gate"
+msgstr "La porte est tombée !"
+
+msgid "fight.skip"
+msgstr "Touchez pour passer"
 
 msgid "language.en"
 msgstr "English"

@@ -73,6 +73,8 @@ export interface MapNpcView extends MapPoint {
 export interface LiberationView extends Liberation {
   /** Tag of the credited alliance; null if it is no longer known. */
   readonly alliance: string | null;
+  /** Where its fortress stands, so the map can show the place freed. Absent from older servers, and once it is lost. */
+  readonly at?: MapPoint;
   /** The computer-run alliance that took it, by its number; absent when players did. */
   readonly ally?: number;
   /** When the army takes it back unless the movement keeps fighting there. Null once it is lost; absent from older servers. */

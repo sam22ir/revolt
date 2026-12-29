@@ -1,0 +1,51 @@
+{
+	"about": "The hero at the head of our line in the battle picture: a pale cloak over the coat, no face, no weapon.",
+	"wears": {
+		"coat": "olive",
+		"trousers": "khaki",
+		"scarf": "sand",
+		"head": "cheche",
+		"hem": "long",
+		"cloak": "sand"
+	},
+	"clips": {
+		"walk": {
+			"motion": "Running_A",
+			"ease": {
+				"legs": 0.25,
+				"shins": 0.35
+			},
+			"frames": 8,
+			"ways": [
+				0,
+				4
+			]
+		},
+		"push": {
+			"motion": "Block_Attack",
+			"frames": 8,
+			"fps": 11,
+			"ways": [
+				0
+			]
+		},
+		"fall": {
+			"motion": "Lie_Down",
+			"frames": 8,
+			"fps": 10,
+			"ways": [
+				0
+			]
+		},
+		"cheer": {
+			"motion": "Cheer",
+			"frames": 10,
+			"fps": 11,
+			"ways": [
+				7
+			]
+		}
+	},
+	"shadow": 17,
+	"lazy": true
+}

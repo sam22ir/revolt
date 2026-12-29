@@ -37,6 +37,22 @@
 			"ways": [
 				4
 			]
+		},
+		"throw": {
+			"motion": "Throw",
+			"frames": 10,
+			"fps": 12,
+			"ways": [
+				4
+			]
+		},
+		"cheer": {
+			"motion": "Cheer",
+			"frames": 10,
+			"fps": 11,
+			"ways": [
+				5
+			]
 		}
 	},
 	"shadow": 17,
