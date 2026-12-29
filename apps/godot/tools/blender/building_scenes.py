@@ -19,7 +19,7 @@ import camp_render as cr  # noqa: E402
 
 LOOKS = (1, 2, 3, 4)
 MAX_SWAYS = 6
-# The mast in the command post's yard stands on the painted ground: its top, in painting px (as in cine_shots.pole_flag).
+# The mast in the command post's yard stands on the painted ground: its top, in painting px.
 MAST_TOP = (446.0, 394.0 - 418.0 * ck.UP)
 WORLD = 0.5
 

@@ -9,6 +9,8 @@ extends Control
 signal sign_in_pressed
 signal sign_up_pressed
 signal guest_pressed
+## A language was tapped, before the first word of the game is read or heard.
+signal language_selected(lang: String)
 
 const TITLE := 38.0
 const PLAY_W := 250.0
@@ -26,11 +28,12 @@ var _camp := TitleBackdrop.new()
 var _head := VBoxContainer.new()
 var _title := UiKit.label("", TITLE, CREAM, true)
 var _rule := ColorRect.new()
-var _tagline := UiKit.label("", UiKit.BIG - 3.0, Color("e8c98a"), false, true)
+var _tagline := UiKit.label("", UiKit.BIG - 2.0, CREAM, true, true)
 var _foot := VBoxContainer.new()
 var _play := Button.new()
 var _sign_in := Button.new()
 var _sign_up := Button.new()
+var _languages := HBoxContainer.new()
 var _message := UiKit.label("", UiKit.SMALL, CREAM, false, true)
 var _loading := UiKit.label("", UiKit.BODY, CREAM, false, true)
 var _google_available := false
@@ -81,14 +84,14 @@ func _build_head() -> void:
 	_head.anchor_right = 1.0
 	_head.anchor_top = 0.0
 	_head.anchor_bottom = 0.0
-	_head.offset_top = HudTheme.px(72)
+	_head.offset_top = HudTheme.px(56)
 	_head.offset_left = HudTheme.px(24)
 	_head.offset_right = -HudTheme.px(24)
 	_head.add_theme_constant_override("separation", roundi(HudTheme.px(10)))
 	for l: Label in [_title, _tagline]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.add_theme_color_override("font_outline_color", INK)
-		l.add_theme_constant_override("outline_size", roundi(HudTheme.px(6) if l == _title else HudTheme.px(4)))
+		l.add_theme_constant_override("outline_size", roundi(HudTheme.px(6) if l == _title else HudTheme.px(3)))
 		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.55))
 		l.add_theme_constant_override("shadow_offset_x", 0)
 		l.add_theme_constant_override("shadow_offset_y", roundi(HudTheme.px(2)))
@@ -119,20 +122,50 @@ func _build_foot() -> void:
 	_play.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_play.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BIG))
 	_play.add_theme_font_override("font", load(UiKit.BOLD))
-	HudTheme.dress(_play, "wood")
+	HudTheme.dress(_play, "green")
 	for b: Button in [_sign_in, _sign_up]:
 		_link(b)
 	for l: Label in [_message, _loading]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
 		l.add_theme_constant_override("shadow_offset_y", roundi(HudTheme.px(1)))
+	_build_languages()
 	_foot.add_child(_loading)
+	_foot.add_child(_languages)
+	_foot.add_child(_spacer())
 	_foot.add_child(_play)
 	_foot.add_child(_spacer())
 	_foot.add_child(_sign_in)
 	_foot.add_child(_sign_up)
 	_foot.add_child(_message)
 	add_child(_foot)
+
+## The languages, each in its own words, the current one lit: a phone set to one language may belong to someone who plays in another.
+func _build_languages() -> void:
+	_languages.alignment = BoxContainer.ALIGNMENT_CENTER
+	_languages.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
+	_languages.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var group := ButtonGroup.new()
+	for lang: String in SettingsPage.LANGS:
+		var b := Button.new()
+		b.name = "Lang_" + lang
+		b.toggle_mode = true
+		b.button_group = group
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(HudTheme.px(88), HudTheme.px(38))
+		b.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY))
+		for state in ["normal", "hover", "disabled"]:
+			b.add_theme_stylebox_override(state, HudTheme.flat(Color(0.06, 0.03, 0.01, 0.6), 19.0))
+		for state in ["pressed", "hover_pressed"]:
+			b.add_theme_stylebox_override(state, HudTheme.flat(Color(0.06, 0.03, 0.01, 0.75), 19.0, HudTheme.GOLD, 1.6))
+		b.add_theme_color_override("font_color", CREAM)
+		b.add_theme_color_override("font_pressed_color", HudTheme.GOLD)
+		b.add_theme_color_override("font_hover_pressed_color", HudTheme.GOLD)
+		b.pressed.connect(func() -> void: language_selected.emit(lang))
+		_languages.add_child(b)
+
+func language_button(lang: String) -> Button:
+	return _languages.get_node("Lang_" + lang)
 
 func _spacer() -> Control:
 	var s := Control.new()
@@ -216,9 +249,13 @@ func refresh() -> void:
 	_sign_in.text = Loc.t("launch.signIn")
 	_sign_up.text = Loc.t("launch.signUp")
 	_loading.text = Loc.t("launch.loading")
+	for lang: String in SettingsPage.LANGS:
+		language_button(lang).text = Loc.t("language." + lang)
+		language_button(lang).set_pressed_no_signal(lang == Fmt.lang())
 	_apply_enabled()
 
 func _apply_enabled() -> void:
+	_languages.visible = not _loading_mode
 	_play.visible = not _loading_mode
 	_loading.visible = _loading_mode
 	var google := _google_available and not _loading_mode
