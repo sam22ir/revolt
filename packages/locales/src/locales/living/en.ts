@@ -80,7 +80,7 @@ export const livingEn = {
     rally: "{{camps}} friendly camps march along: {{fighters}} fighters",
   },
   fortress: {
-    name: "Fortress of {{region}}",
+    name: "{{region}} Fortress",
     plain: "Region fortress",
     desc: "The Iron Crown holds the whole region from here. While its fire burns, nobody around is free. It takes an alliance rally to bring it down.",
     free: "Freed fortress",

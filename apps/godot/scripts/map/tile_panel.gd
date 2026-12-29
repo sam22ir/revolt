@@ -226,7 +226,10 @@ func _head(info: Dictionary, v: Dictionary) -> Control:
 	words.add_theme_constant_override("separation", roundi(HudTheme.px(1)))
 	var title := UiKit.label(String(v["title"]), UiKit.TITLE, HudTheme.TEXT, true, true)
 	words.add_child(title)
-	var facts: Array = [UiKit.label((region + "  ·  " if region != "" else "") + String(v["coords"]), UiKit.SMALL, HudTheme.TEXT_SECOND)]
+	# Two pieces, so a long region name gives the coordinates a line of their own.
+	var facts: Array = [UiKit.label(String(v["coords"]), UiKit.SMALL, HudTheme.TEXT_SECOND)]
+	if region != "":
+		facts.push_front(UiKit.label(region + "  ·", UiKit.SMALL, HudTheme.TEXT_SECOND))
 	if int(v["level"]) >= 0:
 		facts.push_front(UiKit.badge(Loc.t("panel.level", {"level": Fmt.amount(Fmt.lang(), v["level"])}), Color("575148")))
 	words.add_child(UiKit.chips(facts))

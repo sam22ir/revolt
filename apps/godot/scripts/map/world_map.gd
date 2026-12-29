@@ -420,6 +420,9 @@ func set_view(view: Rect2, view_zoom: float) -> void:
 	_last_view = view
 	_last_zoom = view_zoom
 	_shores.set_view(view)
+	if windowed:
+		_objects.set_window(view)
+		_badges.set_window(view)
 	if not windowed or _art == null or size == 0 or view_zoom < PROP_ZOOM or _building:
 		return
 	var need := chunks_in(view.grow(NEED_MARGIN))

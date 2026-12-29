@@ -62,12 +62,25 @@ var spot_tiles: Array[Vector2i] = []
 ## The ghost of an alliance building being placed: its tile (AllianceGhostModel.NO_TILE for none) and whether the spot is valid.
 var ghost_tile := AllianceGhostModel.NO_TILE
 var ghost_ok := true
+## The part of the map that is drawn, in world px: what the camera sees and a wide edge round it, so hundreds of places far away cost a
+## phone nothing. Empty draws them all (tests, map shots).
+var window := Rect2()
+const WINDOW_EDGE := 500.0
+## Room for what rises above a place or hangs under it.
+const PLACE_REACH := 260.0
 var _name_re := RegEx.create_from_string(NAME_PATTERN)
 var _tag_re := RegEx.create_from_string(TAG_PATTERN)
 
 func setup(m: WorldMap) -> void:
 	map = m
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	queue_redraw()
+
+## The camera shows `view` now: drawn again only when it nears the edge of what was drawn, or shows far less than that.
+func set_window(view: Rect2) -> void:
+	if window.has_area() and window.encloses(view.grow(WINDOW_EDGE * 0.3)) and window.size.x < view.size.x * 2.5 + WINDOW_EDGE * 4.0:
+		return
+	window = view.grow(WINDOW_EDGE + view.size.x * 0.4)
 	queue_redraw()
 
 func _draw() -> void:
@@ -103,7 +116,8 @@ func places_in_order(snap: Dictionary) -> Array:
 		"village": [_draw_village, _badge_village], "site": [_draw_site, _badge_site], "base": [_draw_base, _badge_base], "neighbour": [_draw_neighbour, _badge_neighbour],
 		"npc": [_draw_npc, _badge_npc], "freed": [_draw_freed, _badge_none], "hq": [_draw_hq, _badge_hq], "sight": [_draw_sight, _badge_none],
 	}
-	return MapPlaces.all(snap, map.sights(), map.own_look).map(func(p: Dictionary) -> Array: return how[p["kind"]] + [p["it"]])
+	var seen := window.grow(PLACE_REACH)
+	return MapPlaces.all(snap, map.sights(), map.own_look).filter(func(p: Dictionary) -> bool: return not window.has_area() or seen.has_point(p["centre"])).map(func(p: Dictionary) -> Array: return how[p["kind"]] + [p["it"]])
 
 func _draw_sight(s: Dictionary) -> void:
 	var piece := "sight_" + String(s["id"])

@@ -123,13 +123,20 @@ func _air(at: Vector2) -> void:
 
 ## A fire of three tongues, one in the other.
 func _flames(foot: Vector2, wide: float, t: float, seed: float) -> void:
+	# Small shapes far from the origin lose their exactness and cannot be filled: they are drawn about their own foot.
+	draw_set_transform(foot)
 	for part: Array in [[1.0, Color(0.93, 0.33, 0.09, 0.95)], [0.68, Color(1.0, 0.63, 0.18, 0.97)], [0.36, Color(1.0, 0.93, 0.66)]]:
 		var k: float = part[0]
 		for j in 3:
 			var x := (j - 1) * wide * 0.52 * k
 			var high := wide * k * ((2.1 if j == 1 else 1.35) + 0.35 * sin(t * 8.0 + j * 2.1 + seed) + 0.2 * sin(t * 13.0 + j + seed))
 			var lean := wide * 0.24 * sin(t * 4.6 + j + seed)
-			draw_colored_polygon(PackedVector2Array([foot + Vector2(x - wide * 0.42 * k, 0.0), foot + Vector2(x - wide * 0.30 * k, -high * 0.42), foot + Vector2(x + lean, -high), foot + Vector2(x + wide * 0.34 * k, -high * 0.40), foot + Vector2(x + wide * 0.42 * k, 0.0)]), part[1])
+			# The body and the tip apart: a hard lean would fold them into a shape that cannot be filled.
+			var left := Vector2(x - wide * 0.34 * k, -high * 0.42)
+			var right := Vector2(x + wide * 0.34 * k, -high * 0.42)
+			draw_colored_polygon(PackedVector2Array([Vector2(x - wide * 0.42 * k, 0.0), left, right, Vector2(x + wide * 0.42 * k, 0.0)]), part[1])
+			draw_colored_polygon(PackedVector2Array([left, Vector2(x + lean, -high), right]), part[1])
+	draw_set_transform(Vector2.ZERO)
 
 ## Ravens wheel round the crown, each on its own ring; the far half of the ring is behind the tower and drawn paler.
 func _raven(crown: Vector2, t: float, i: int) -> void:

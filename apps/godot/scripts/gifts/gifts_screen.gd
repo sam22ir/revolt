@@ -60,9 +60,14 @@ func _build(g: Dictionary, bag: Dictionary, now: float) -> void:
 		var all := UiKit.primary_button(Loc.t("gifts.openAll", {"count": Fmt.amount(Fmt.lang(), ready.size())}))
 		all.pressed.connect(func() -> void: _open(Loc.t("gifts.opened"), ready))
 		body.add_child(all)
+	# What somebody sent comes first; with nothing sent, the word about it waits at the foot.
+	var sent := not (g["parcels"] as Array).is_empty()
+	if sent:
+		_build_parcels(g)
 	_build_daily(g, now)
 	_build_crate(g, now)
-	_build_parcels(g)
+	if not sent:
+		_build_parcels(g)
 	var held := UiKit.section("bag", Loc.t("bag.title"))
 	if bag.is_empty():
 		UiKit.card_body(held).add_child(UiKit.label(Loc.t("bag.empty"), UiKit.BODY, HudTheme.TEXT_SECOND, false, true))

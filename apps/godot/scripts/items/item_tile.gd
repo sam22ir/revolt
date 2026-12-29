@@ -40,18 +40,20 @@ func _init(item := "any_5", count := -1, side := 62.0, live := false) -> void:
 	icon_.offset_top = HudTheme.px(side * 0.09)
 	icon_.offset_bottom = HudTheme.px(side * 0.65)
 	add_child(icon_)
-	var foot := PanelContainer.new()
+	# A plain panel, not a container: the letters' line is taller than the foot, and must not stretch it over the picture.
+	var foot := Panel.new()
 	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	foot.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	foot.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	foot.offset_top = -HudTheme.px(side * 0.31)
-	for edge in ["offset_left", "offset_bottom", "offset_right"]:
-		foot.set(edge, HudTheme.px(2.0) * (1.0 if edge == "offset_left" else -1.0))
-	var dark := HudTheme.flat(Color(0.10, 0.07, 0.04, 0.82), side * 0.12)
-	foot.add_theme_stylebox_override("panel", dark)
+	foot.offset_top = -HudTheme.px(side * 0.33)
+	foot.offset_left = HudTheme.px(2.0)
+	foot.offset_right = -HudTheme.px(2.0)
+	foot.offset_bottom = -HudTheme.px(2.0)
+	foot.add_theme_stylebox_override("panel", HudTheme.flat(Color(0.10, 0.07, 0.04, 0.82), side * 0.12))
 	var time := UiKit.label(ItemModel.time_text(item), side * 0.21, Color("fff3d2"), true)
 	time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	time.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	time.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	time.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	time.grow_vertical = Control.GROW_DIRECTION_BOTH
 	foot.add_child(time)
 	add_child(foot)
 	_count.add_theme_font_size_override("font_size", HudTheme.font(clampf(side * 0.2, 9.0, 13.0)))

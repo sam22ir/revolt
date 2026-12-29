@@ -227,3 +227,11 @@ Every colonial building at level 0 has its own place painted into the camp's gro
 - **Lighter app:** movie, map and modern-town pictures are stored lossy, and the old 3D camp, the test scenes and the tools stay out of exports: game data 94.5 → 54.7 MB. The Store button
   hides while nothing can be bought (it stays for players who own looks), and the pass then shows its free side only.
 - Pending: a real phone (that the notifications arrive, and how late the phone makes them), a native read of the new Arabic and French.
+
+## A living map (29 Dec 2026, branch `living-map`)
+
+- **Map:** `MapPlaces`, `MapPicker`, `MapSelection`, `FortressAura`, `NeighbourModel`, `NeighboursSheet`, `AlarmPill` (`docs/world-map.md`). An older server sends no `neighbours` and no `at`: the map is then as before.
+- **Speed-ups and gifts:** `ItemModel` (golden cases for the best choice in `display-fixtures.json`), `ItemTile`, `SpeedSheet` behind every `SpeedButton` and the builders' tray, `GiftModel`, `GiftsScreen`. The Gifts
+  button shows once the server speaks of gifts. A reward's items are `{"kind": "item"}` entries wherever a reward is drawn.
+- **Battles:** `BattlePlaces` (eight grounds), `BattleModel` (who leads, what is thrown, what gives way), `BattleHud`, `BattleScene`; new figures `champion` and `officer`, and the clips `throw` and `cheer`.
+- Pending: a real phone (frame rate at a fortress and in a battle), a native read of the new Arabic and French.

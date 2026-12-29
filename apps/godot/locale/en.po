@@ -4730,7 +4730,7 @@ msgid "neighbour.rally"
 msgstr "{camps} friendly camps march along: {fighters} fighters"
 
 msgid "fortress.name"
-msgstr "Fortress of {region}"
+msgstr "{region} Fortress"
 
 msgid "fortress.plain"
 msgstr "Region fortress"
