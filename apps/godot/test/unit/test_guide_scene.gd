@@ -68,15 +68,31 @@ func test_the_arrow_stands_over_the_pile_not_in_it() -> void:
 	_scene.show_guide({"stage": "loot", "loot": []})
 	for item: String in GuideModel.LOOT:
 		var shape := (_scene._arrows[item] as Node2D).get_child(0) as Node2D
-		assert_lt(shape.position.y, -GuideArt.still_height(GuideScene.LOOT_STILL[item]) * GuideScene.LOOT_SCALE, item)
+		assert_lt(shape.position.y, -GuideScene.loot_height(item), item)
 
 func test_the_piles_stand_inside_the_painted_camp_apart_from_each_other_and_from_the_plots() -> void:
 	var world := Rect2(Vector2.ZERO, CampLayout.world())
 	var items: Array = GuideModel.LOOT
 	for i in items.size():
-		var at: Vector2 = GuideScene.LOOT_AT[items[i]]
-		assert_true(world.has_point(at), "%s is on the painted camp" % items[i])
+		var box := CampArt.supply_rect(items[i])
+		assert_true(world.encloses(box), "%s is on the painted camp" % items[i])
+		assert_true(box.has_point(CampArt.supply_at(items[i])))
 		for j in range(i + 1, items.size()):
-			assert_gt(at.distance_to(GuideScene.LOOT_AT[items[j]]), 120.0, "%s and %s do not overlap" % [items[i], items[j]])
+			assert_false(box.intersects(CampArt.supply_rect(items[j])), "%s and %s do not overlap" % [items[i], items[j]])
 		for id: String in CampLayout.buildings():
-			assert_gt(at.distance_to(CampLayout.plot_centre(id)), 90.0, "%s is clear of the %s plot" % [items[i], id])
+			assert_false(Geometry2D.is_point_in_polygon(CampArt.supply_at(items[i]), CampArt.place_outline(id)), "%s is clear of the place of the %s" % [items[i], id])
+
+func test_a_pile_is_the_size_of_the_camps_own_things_and_its_tap_is_larger() -> void:
+	for item: String in GuideModel.LOOT:
+		var box := CampArt.supply_rect(item).size
+		assert_lt(box.x, 85.0, "%s: no wider than a mule and its load" % item)
+		assert_lt(box.y, 75.0, item)
+	assert_gte(GuideScene.LOOT_TAP.x, HudTheme.px(UiKit.TAP))
+
+func test_a_picture_lands_where_it_was_painted() -> void:
+	_scene.show_guide({"stage": "loot", "loot": []})
+	for item: String in GuideModel.LOOT:
+		var p := _scene._piles[item] as Sprite2D
+		var drawn := Rect2(CampArt.supply_at(item) + p.offset * p.scale, p.texture.get_size() * p.scale)
+		assert_almost_eq(drawn.position, CampArt.supply_rect(item).position, Vector2(0.01, 0.01))
+		assert_almost_eq(drawn.size, CampArt.supply_rect(item).size, Vector2(0.01, 0.01))

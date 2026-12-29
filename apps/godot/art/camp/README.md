@@ -7,6 +7,7 @@ blender -b -P tools/blender/camp_render.py -- ground again     ground/<col>_<row
 blender -b -P tools/blender/camp_render.py -- water            water.webp, where the ground shows water, right after `ground again` (the game moves it there)
 blender -b -P tools/blender/camp_render.py -- looks [id:look]  buildings/ (body, shade, scaffold), cards/, data/camp-art.json
 blender -b -P tools/blender/camp_render.py -- plots [id]       plots/<id>.webp, each building's place before the building, with its tap outline in data/camp-art.json; after `ground again`
+blender -b -P tools/blender/camp_render.py -- supplies [id]    supplies/<id>.webp, the three stacks the villages sent (the guided opening), set into the ground where they will be used; position and place in data/camp-art.json; after `ground again`
 blender -b -P tools/blender/camp_render.py -- stills [name]    still/: tent, fire, the loot piles (sacks, crates, chest, small and big) and `plot`, the modern town's plain plot
 ```
 

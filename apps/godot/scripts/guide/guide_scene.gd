@@ -10,16 +10,14 @@ signal raid_finished
 ## The building the step points at was tapped: on its walls, its plot, or the arrow over it.
 signal target_pressed(id: String)
 
-## Where the piles stand, in the painted camp's world units: on open ground between the barracks, armory and academy plots, a pile-width apart,
-## so one view shows all three above the instruction card (the camp pans to them: _frame_step).
-const LOOT_AT := {"crates": Vector2(314, 444), "sacks": Vector2(440, 470), "strongbox": Vector2(362, 566)}
-## The same piles in the live 3D camp's painting space (its models stand where the 3D layout put them, tools/blender/camp_live_export.py).
+## The piles in the live 3D camp's painting space (its models stand where the 3D layout put them, tools/blender/camp_live_export.py).
 const LOOT_AT_LIVE := {"crates": Vector2(470, 900), "sacks": Vector2(820, 1050), "strongbox": Vector2(560, 1110)}
 const CONFETTI := [Color("eac9a0"), Color("b5532d"), Color("74704f"), Color("e8dcc0"), Color("5f7a3a")]
 const CHEER_S := 0.28
-## The camp's own painted stills stand for the piles: the same pipeline and scale as the camp's stock.
-const LOOT_SCALE := 1.3
-const LOOT_STILL := {"crates": "crates_big", "sacks": "sacks_big", "strongbox": "chest_small"}
+## A pile is as small as the camp's own things, so its tap is this large whatever the picture (px).
+const LOOT_TAP := Vector2(190, 180)
+## The arrows over the piles are smaller than the one over a building, to suit what they point at.
+const LOOT_ARROW := 0.72
 const SETTLERS := 3
 ## The arrow stands this far over what it points at (world units) and bobs by BOB in BOB_S; it is ARROW_H high.
 const POINT_LIFT := 10.0
@@ -86,7 +84,11 @@ func _on_loot_tapped(item: String) -> void:
 
 ## Where a pile stands, in the world units of the camp being shown (painted or live 3D).
 func loot_at(item: String) -> Vector2:
-	return (LOOT_AT_LIVE if in_live() else LOOT_AT)[item]
+	return LOOT_AT_LIVE[item] if in_live() else CampArt.supply_at(item)
+
+## How high a pile stands over the middle of its foot, in world units.
+static func loot_height(item: String) -> float:
+	return CampArt.supply_at(item).y - CampArt.supply_rect(item).position.y
 
 ## Whether the pictures stand in the live 3D camp (its piles are 3D models).
 func in_live() -> bool:
@@ -97,24 +99,28 @@ func _ensure_pictures() -> void:
 	if _pictures or _world == null or _world.layer == null:
 		return
 	_pictures = true
-	for item: String in LOOT_AT:
+	for item: String in GuideModel.LOOT:
 		# A small arrow over the pile bobs while it can be tapped: the arrow stands at the pile, its shape bobs above it.
 		var arrow := Node2D.new()
 		var shape := _arrow_shape()
+		shape.scale = Vector2.ONE * LOOT_ARROW
 		arrow.add_child(shape)
 		_pin(arrow, loot_at(item))
 		_world.layer.add_child(arrow)
 		_arrows[item] = arrow
 		# Clear over the pile's top, and in front of every pile.
 		arrow.z_index = 2
-		_bob(shape, -(GuideArt.still_height(LOOT_STILL[item]) * LOOT_SCALE + POINT_LIFT) if not in_live() else -52.0)
+		_bob(shape, -(loot_height(item) + POINT_LIFT) if not in_live() else -52.0)
 		# The live camp draws the pile as a 3D model (CampLiveView), so no flat picture is made there.
 		if in_live():
 			continue
-		var p := GuideArt.still(LOOT_STILL[item], loot_at(item))
-		# A little larger than the camp's stock so the pile reads at phone size (not so large it dwarfs the soldiers).
-		p.scale *= LOOT_SCALE
-		_grade(p)
+		# Painted into the camp's ground with its own shade: the picture goes exactly where it was rendered.
+		var p := Sprite2D.new()
+		p.texture = CampArt.supply(item)
+		p.centered = false
+		var box := CampArt.supply_rect(item)
+		p.scale = box.size / p.texture.get_size()
+		p.offset = (box.position - loot_at(item)) / p.scale
 		_pin(p, loot_at(item))
 		_world.layer.add_child(p)
 		_piles[item] = p
@@ -303,33 +309,6 @@ func _cheer(figure: Node2D) -> void:
 	tw.tween_property(figure, "position", base + Vector2(0, -7), CHEER_S).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(figure, "position", base, CHEER_S).set_trans(Tween.TRANS_SINE)
 
-## Puts a picture in the painting's light: a warm grade, a dust skirt on the ground and a soft contact shadow under its foot,
-## both drawn as children so they move with the picture.
-func _grade(pic: Sprite2D) -> void:
-	pic.modulate = Color(0.97, 0.92, 0.82)
-	var px := GuideArt.PX_PER_WORLD
-	var skirt := _soft(56.0 * px, Color(0.62, 0.48, 0.30, 0.45))
-	skirt.scale = Vector2(1.0, 0.36)
-	skirt.z_index = -2
-	pic.add_child(skirt)
-	var shadow := _soft(38.0 * px, Color(0.10, 0.06, 0.03, 0.6))
-	shadow.scale = Vector2(1.0, 0.4)
-	shadow.z_index = -1
-	pic.add_child(shadow)
-
-## A disc whose colour fades to nothing at its rim: a soft shadow or a dust skirt, not a hard ellipse.
-func _soft(radius: float, col: Color) -> Polygon2D:
-	var pts := PackedVector2Array([Vector2.ZERO])
-	var cols := PackedColorArray([col])
-	for i in 24:
-		var a := TAU * float(i) / 24.0
-		pts.append(Vector2(cos(a), sin(a)) * radius)
-		cols.append(Color(col.r, col.g, col.b, 0.0))
-	var d := Polygon2D.new()
-	d.polygon = pts
-	d.vertex_colors = cols
-	return d
-
 func _process(_delta: float) -> void:
 	# The base layer may come after the first guide state: the pictures are made, and their stage shown, once it exists.
 	if not _pictures and _world != null and _world.layer != null:
@@ -370,5 +349,5 @@ func _place() -> void:
 	_target_tap.visible = _ring.visible and not taps_off
 	for item: String in GuideModel.LOOT:
 		var b: Button = _loot[item]
-		b.size = Vector2(220, 200)
-		b.position = _screen_of(loot_at(item)) - Vector2(b.size.x * 0.5, b.size.y * 0.72)
+		b.size = LOOT_TAP
+		b.position = _screen_of(loot_at(item)) - Vector2(b.size.x * 0.5, b.size.y * 0.66)
