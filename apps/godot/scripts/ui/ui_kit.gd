@@ -135,7 +135,7 @@ static func set_chip(chip: PanelContainer, text: String, lacking := false) -> vo
 static func time_chip(text: String) -> PanelContainer:
 	return _chip(HudIcon.new("clock", 22.0), label(text, BODY, HudTheme.TEXT, true))
 
-## A troop's round medallion (art/icons/troop_*.svg).
+## A troop's round medallion (art/icons/troop_*.webp).
 static func troop_medallion(troop: String, size := 46.0) -> HudIcon:
 	return HudIcon.new("troop_" + troop, size)
 

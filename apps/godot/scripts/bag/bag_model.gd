@@ -8,7 +8,7 @@ static func rows(wallet: Dictionary, state: Dictionary) -> Array[Dictionary]:
 	var tokens := int(wallet["speedupTokens"]) if SpeedupModel.is_wallet(wallet) else -1
 	return [
 		{"id": "speedup", "icon": "hourglass", "count": tokens},
-		{"id": "shards", "icon": "heroes", "count": shards(state)},
+		{"id": "shards", "icon": "shards", "count": shards(state)},
 	]
 
 ## Every shard banked on the owned heroes; -1 while the base state is not here yet.

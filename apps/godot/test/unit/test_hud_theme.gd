@@ -126,8 +126,8 @@ func test_the_modern_era_shows_its_painted_icons() -> void:
 		assert_true(ResourceLoader.exists(HudIcon.MODERN_DIR + String(HudIcon.MODERN[camp]) + ".webp"), camp)
 	for later: String in ["water", "fuel", "bag"]:
 		assert_true(ResourceLoader.exists(HudIcon.MODERN_DIR + later + ".webp"), later)
-	assert_eq(HudIcon.path_of("food"), HudIcon.DIR + "food.svg", "the camp keeps its icons")
+	assert_eq(HudIcon.path_of("food"), HudIcon.DIR + "food.webp", "the camp keeps its icons")
 	HudTheme.use_era("modern")
 	assert_eq(HudIcon.path_of("food"), HudIcon.MODERN_DIR + "wheat.webp")
-	assert_eq(HudIcon.path_of("funds"), HudIcon.DIR + "funds.svg", "an icon with no modern picture keeps the camp's")
+	assert_eq(HudIcon.path_of("funds"), HudIcon.DIR + "funds.webp", "an icon with no modern picture keeps the camp's")
 	assert_eq(HudIcon.load_texture("food").resource_path, HudIcon.MODERN_DIR + "wheat.webp")

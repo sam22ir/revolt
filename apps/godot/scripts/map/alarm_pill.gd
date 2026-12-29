@@ -26,7 +26,7 @@ func _init() -> void:
 	_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_row.offset_left = HudTheme.px(10)
 	_row.offset_right = -HudTheme.px(5)
-	var icon_ := HudIcon.new("help", 30.0)
+	var icon_ := HudIcon.new("alarm", 34.0)
 	icon_.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_row.add_child(icon_)
 	var words := VBoxContainer.new()

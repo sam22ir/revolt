@@ -164,13 +164,13 @@ func _rewards(reward: Variant, pass_xp: int) -> Control:
 			"resource":
 				parts.append([String(item["id"]), Fmt.amount(lang, item["amount"])])
 			"shards":
-				parts.append(["heroes", Fmt.amount(lang, item["amount"])])
+				parts.append(["shards", Fmt.amount(lang, item["amount"])])
 			"tokens":
 				parts.append(["hourglass", Fmt.amount(lang, item["amount"])])
 			"item":
 				parts.append([ItemModel.icon(String(item["id"])), "%s ×%s" % [ItemModel.time_text(String(item["id"])), Fmt.amount(lang, item["amount"])]])
 			"pass_xp":
-				parts.append(["banner", Loc.t("missions.xpShort", {"count": Fmt.amount(lang, item["amount"])})])
+				parts.append(["xp", Loc.t("missions.xpShort", {"count": Fmt.amount(lang, item["amount"])})])
 	return UiKit.amounts(parts)
 
 func _add_claim(v: VBoxContainer, r: Dictionary, kind: String, items: Array) -> void:

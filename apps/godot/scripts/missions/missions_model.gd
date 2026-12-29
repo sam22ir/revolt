@@ -84,12 +84,12 @@ static func reward_items(reward: Variant, pass_xp := 0) -> Array:
 				if n > 0:
 					items.append({"kind": "resource", "id": id, "amount": n})
 		if int(reward.get("shards", 0)) > 0:
-			items.append({"kind": "shards", "id": "heroes", "amount": int(reward["shards"])})
+			items.append({"kind": "shards", "id": "shards", "amount": int(reward["shards"])})
 		if int(reward.get("speedupTokens", 0)) > 0:
 			items.append({"kind": "tokens", "id": "clock", "amount": int(reward["speedupTokens"])})
 		items.append_array(ItemModel.entries(reward.get("items")))
 	if pass_xp > 0:
-		items.append({"kind": "pass_xp", "id": "power", "amount": pass_xp})
+		items.append({"kind": "pass_xp", "id": "xp", "amount": pass_xp})
 	return items
 
 ## Milliseconds until the daily reset, never below 0.

@@ -175,7 +175,7 @@ func _render_pass() -> void:
 		return
 	var lang := Fmt.lang()
 	var view := _live.season
-	var top := UiKit.section("power", Loc.t("live.pass.tier", {"tier": Fmt.amount(lang, view["tier"]), "total": Fmt.amount(lang, LiveModel.pass_tiers().size())}))
+	var top := UiKit.section("xp", Loc.t("live.pass.tier", {"tier": Fmt.amount(lang, view["tier"]), "total": Fmt.amount(lang, LiveModel.pass_tiers().size())}))
 	var v := UiKit.card_body(top)
 	var progress := LiveModel.pass_progress(view)
 	if progress.is_empty():
@@ -286,7 +286,7 @@ func _gift(reward: Dictionary, track: String, tier: int, state: String) -> Contr
 		for item: Dictionary in items:
 			inside.add_child(HudIcon.new(String(item["id"]), 22.0))
 	else:
-		inside.add_child(ItemTile.new(String(best["id"]), -1, 40.0) if best["kind"] == "item" else HudIcon.new({"cosmetic": "trophy", "shards": "heroes", "tokens": "clock"}[best["kind"]], 32.0) as Control)
+		inside.add_child(ItemTile.new(String(best["id"]), -1, 40.0) if best["kind"] == "item" else HudIcon.new({"cosmetic": "trophy", "shards": "shards", "tokens": "clock"}[best["kind"]], 32.0) as Control)
 	if best["kind"] != "cosmetic":
 		inside.add_child(UiKit.label(Fmt.amount(Fmt.lang(), best["amount"]), UiKit.BODY, HudTheme.TEXT, true))
 	if state == "claimed":

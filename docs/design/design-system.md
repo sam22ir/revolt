@@ -71,9 +71,9 @@ Art and its limits: `apps/godot/art/camp/README.md`. Tap outlines and name posit
 
 ## 6. HUD art
 
-Icons (24 Nov 2026): full-colour illustrated SVGs on a 256 px grid with a dark outline, lit from the top left, in the camp's materials (brass, steel, wood, parchment, whitewash, terracotta). All are drawn by `apps/godot/tools/icons/build_icons.py` into `apps/godot/art/icons/`; change the script, not the SVGs. They are never tinted. No gold star on red (it reads as a flag).
+Icons (29 Dec 2026): painted pictures with a thick dark outline and one warm light from the top left, one clear object each, readable at 20 px. The sheets they came from are in `apps/godot/tools/icons/source/`; `tools/icons/cut_icons.py` cuts them into `apps/godot/art/icons/*.webp` (256 px) and makes the app's own icon in `art/app_icon/`. Change a sheet and cut again, never edit a cut icon. They are never tinted. No gold star on red (it reads as a flag); the banner icon carries Tamoura's flag, the globe shows invented islands.
 
-Pieces: `apps/godot/art/kit/`, made by our own scripts (`apps/godot/tools/ui/build_fills.py` for the seamless materials, `build_frames.py` for the borders and buttons; `build_frontier.py` for the map's fence and tower in `art/frontier/`); change the scripts, not the files. `HudTheme` hands them out as `FrameBox`es, which tile the material and repeat the frame's edges, so nothing is stretched; full pages stand on a `PageBackdrop`. `test_hud_theme.gd` checks text contrast on every material. The troop medallions and the clock, lock and storage icons are SVGs of the same set; the earlier painted bronze art is gone (in git history before 24 Nov). Frames must look right mirrored for Arabic, so no one-sided detail.
+Pieces: `apps/godot/art/kit/`, made by our own scripts (`apps/godot/tools/ui/build_fills.py` for the seamless materials, `build_frames.py` for the borders and buttons; `build_frontier.py` for the map's fence and tower in `art/frontier/`); change the scripts, not the files. `HudTheme` hands them out as `FrameBox`es, which tile the material and repeat the frame's edges, so nothing is stretched; full pages stand on a `PageBackdrop`. `test_hud_theme.gd` checks text contrast on every material. Frames must look right mirrored for Arabic, so no one-sided detail.
 
 ## 7. Content rules for art
 

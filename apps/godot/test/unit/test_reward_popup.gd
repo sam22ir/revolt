@@ -9,7 +9,7 @@ var _calls := 0
 const ITEMS := [
 	{"kind": "resource", "id": "food", "amount": 200},
 	{"kind": "resource", "id": "funds", "amount": 300},
-	{"kind": "pass_xp", "id": "power", "amount": 30},
+	{"kind": "pass_xp", "id": "xp", "amount": 30},
 ]
 
 func before_each() -> void:
@@ -52,7 +52,7 @@ func test_collect_claims_once_then_flies_home_and_closes() -> void:
 	assert_signal_emitted(popup, "collected")
 	assert_false(popup.is_open())
 	landed.sort()
-	assert_eq(landed, ["food", "funds", "power"], "every item finishes its flight")
+	assert_eq(landed, ["food", "funds", "xp"], "every item finishes its flight")
 
 func test_a_refusal_shows_its_reason_and_the_button_closes() -> void:
 	_verdict = {"ok": false, "reason": "already_claimed"}
@@ -98,7 +98,7 @@ func test_overflow_when_a_resource_will_not_fit() -> void:
 	var caps := {"food": 2000, "materiel": 2000, "funds": 2000, "support": 300}
 	assert_false(RewardPopup.overflows(ITEMS, {"food": 1800, "funds": 100}, caps))
 	assert_true(RewardPopup.overflows(ITEMS, {"food": 1801, "funds": 100}, caps))
-	assert_false(RewardPopup.overflows([{"kind": "pass_xp", "id": "power", "amount": 5000}], {}, caps), "only resources fill stores")
+	assert_false(RewardPopup.overflows([{"kind": "pass_xp", "id": "xp", "amount": 5000}], {}, caps), "only resources fill stores")
 	popup.open("t", "", ITEMS, _collect, "hq")
 	assert_true(popup.overflow_note.visible)
 	assert_has(_texts(), Loc.t("reward.overflow", {"building": Loc.t("building.hq.name")}))

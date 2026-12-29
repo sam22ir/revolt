@@ -181,7 +181,7 @@ func _chapter_card(index: int, chapter: Dictionary, state: Dictionary, current: 
 		if item["kind"] == "resource":
 			chips.append(UiKit.cost_chip(String(item["id"]), Fmt.amount(lang, item["amount"]), false))
 		elif item["kind"] == "shards":
-			chips.append(UiKit.stat_chip("heroes", Fmt.amount(lang, item["amount"])))
+			chips.append(UiKit.stat_chip("shards", Fmt.amount(lang, item["amount"])))
 	v.add_child(UiKit.chips(chips))
 	var button := UiKit.primary_button(Loc.t("story.claim"))
 	button.focus_mode = Control.FOCUS_NONE
