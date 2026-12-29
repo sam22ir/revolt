@@ -5,6 +5,8 @@ extends Control
 
 signal submitted(name: String)
 signal dismissed
+## It closed, with a name or without one.
+signal finished
 
 var title := UiKit.label("", UiKit.TITLE, HudTheme.TEXT, true, true)
 var hint := UiKit.label("", UiKit.SMALL, HudTheme.TEXT_SECOND, false, true)
@@ -54,7 +56,7 @@ func _init() -> void:
 	for b: Button in [later, save]:
 		b.focus_mode = Control.FOCUS_NONE
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		HudTheme.dress(b, "red" if b == save else "wood")
+		HudTheme.dress(b, "green" if b == save else "wood")
 		answers.add_child(b)
 	box.add_child(answers)
 	card.add_child(box)
@@ -75,6 +77,7 @@ func open(current: String) -> void:
 func close() -> void:
 	visible = false
 	input.release_focus()
+	finished.emit()
 
 ## While the name is on its way: the buttons wait, and a second tap sends nothing.
 func set_busy(busy: bool) -> void:

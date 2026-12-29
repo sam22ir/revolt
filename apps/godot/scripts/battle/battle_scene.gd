@@ -121,6 +121,8 @@ func _finish() -> void:
 	_words.text = words(_plan)
 	_home.text = Loc.t("battle.home")
 	_more.text = Loc.t("battle.report")
+	# The first fight has no report to open.
+	_more.visible = _id != ""
 	_card.visible = true
 	_card.modulate.a = 0.0
 	create_tween().tween_property(_card, "modulate:a", 1.0, 0.35)

@@ -1,169 +1,200 @@
 class_name GuideOverlay
 extends Control
+## The guided opening over the base: the pictures (GuideScene) and the card on which Kaddour says what to do next, with Skip. It forwards
+## taps to the Session as intents and moves on when the server confirms the step. Shown only while the opening runs and the base is the
+## page on screen. The server decides every grant and every step; the card's text is the step's locale key.
 
 ## The opening is over (finished or skipped): the name prompt and the other start-up cards wait for this.
 signal finished
-## The guided opening over the base: the pictures (GuideScene) and the instruction card with Skip. It forwards taps to the
-## Session as intents and plays a picture when the server confirms the step. Shown only while the opening runs and the base
-## is the page on screen. The server decides every grant and every step; the card's text is the step's locale key.
+## The server has fought the first raid: the shell plays it (BattleScene) and calls `raid_shown` when it is over.
+signal raid_ready(report: Dictionary)
+## The building the step is about was tapped: the shell opens its card.
+signal building_pressed(id: String)
 
-## How long the outcome lines stay on the card after the picture of the fight, before the card goes (long enough to read).
-const OUTRO_S := 6.0
+const WHO := "kaddour"
+const PORTRAIT := 82.0
+const MARGIN := 14.0
 
 var _session: Session
 var _scene := GuideScene.new()
 var _card := PanelContainer.new()
-var _progress := Label.new()
-var _title := Label.new()
-var _reason := Label.new()
-var _action := Button.new()
+var _name := UiKit.label("", UiKit.SMALL, HudTheme.RING, true)
+var _title := UiKit.label("", UiKit.TITLE, HudTheme.BUTTON_TEXT, true, true)
+var _reason := UiKit.label("", UiKit.BODY, HudTheme.TEXT, false, true)
+var _action := UiKit.primary_button("")
 var _skip := Button.new()
+var _steps: Array[Panel] = []
 var _page_active := true
 var _busy := false
 var _raiding := false
-## A building sheet is up on the base: the card steps aside (its buttons are the sheet's).
+## A building's card is up on the base: this one steps aside.
 var _sheet_open := false
+## Back from the fight: the card says how it ended until the player goes on.
 var _outro := false
-var _last_stage := ""
+var _last_card := ""
 ## The build step `guide_next` was last sent for on its own (see _refresh), so one step is not sent twice.
 var _auto_stage := ""
 var _was_active := false
-var _dots: Array[Panel] = []
-## The first raid as the server answered the raid step: {held, battle} ({} until then). The picture plays it, the card says it.
+## The first raid as the server answered the raid step: {held, battle} ({} until then).
 var battle: Dictionary = {}
 
-## Connects to the session and builds the card above `bottom_inset` (the bottom bar's height).
-func setup(session: Session, bottom_inset: float) -> void:
+func setup(session: Session) -> void:
 	_session = session
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layout_direction = Control.LAYOUT_DIRECTION_LOCALE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# The camp does not mirror, and neither do the things standing in it.
+	_scene.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	add_child(_scene)
-	_build_card(bottom_inset)
+	_build_card()
 	_scene.loot_pressed.connect(_on_loot)
-	_scene.raid_finished.connect(_on_raid_finished)
+	_scene.raid_finished.connect(raid_shown)
+	_scene.target_pressed.connect(func(id: String) -> void: building_pressed.emit(id))
 	_action.pressed.connect(_on_action)
-	_skip.text = Loc.t("guide.skip")
 	_skip.pressed.connect(_on_skip)
 	session.state_changed.connect(_refresh)
-	_refresh()
+	refresh_language()
 
 ## The base view the pictures stand in (its layer pans and zooms with them).
 func attach_world(view: BaseView) -> void:
 	_scene.attach_world(view)
 
-## The base is the page on screen: the opening's pictures and card show only there.
-## The card re-reads its texts when the language changes (the Skip label is set here, the rest in _refresh).
 func refresh_language() -> void:
 	if _session == null:
 		return
 	_skip.text = Loc.t("guide.skip")
+	_name.text = Loc.t("people.%s.name" % WHO)
 	_refresh()
 
+## The base is the page on screen: the opening's pictures and card show only there.
 func set_page_active(active: bool) -> void:
 	_page_active = active
 	_refresh()
 
-## A building sheet opened (true) or closed (false): the card hides while it is up and comes back after.
+## A building's card opened (true) or closed (false): this one hides while it is up and comes back after.
 func set_sheet_open(open: bool) -> void:
 	_sheet_open = open
+	_scene.taps_off = open
 	_refresh()
 
-func _build_card(bottom_inset: float) -> void:
+func _build_card() -> void:
+	_card.add_theme_stylebox_override("panel", HudTheme.sheet(17.0, 13.0))
 	add_child(_card)
-	_card.anchor_left = 0.0
-	_card.anchor_right = 1.0
-	_card.anchor_top = 1.0
-	_card.anchor_bottom = 1.0
-	_card.offset_left = 12
-	_card.offset_right = -12
-	_card.offset_bottom = -bottom_inset - 8
+	_card.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_card.offset_left = HudTheme.px(MARGIN)
+	_card.offset_right = -HudTheme.px(MARGIN)
+	_card.offset_bottom = -HudTheme.px(MARGIN)
 	_card.offset_top = _card.offset_bottom
-	# The card grows upward from its bottom edge, so a long reason never runs under the bottom bar.
+	# It grows upward from its bottom edge, so a long line never runs off the screen.
 	_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6)
+	column.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
 	_card.add_child(column)
-	var head := HBoxContainer.new()
-	column.add_child(head)
-	_progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(_progress)
-	head.add_child(_skip)
-	# One dot per step: the done ones and the current one are lit.
-	var dots := HBoxContainer.new()
-	dots.add_theme_constant_override("separation", 5)
-	column.add_child(dots)
+	# One bar per step: those done and the one under way are lit.
+	var bars := HBoxContainer.new()
+	bars.add_theme_constant_override("separation", roundi(HudTheme.px(4)))
+	column.add_child(bars)
 	for i in GuideModel.total():
-		var dot := Panel.new()
-		dot.custom_minimum_size = Vector2(14, 6)
-		dots.add_child(dot)
-		_dots.append(dot)
-	_title.add_theme_font_size_override("font_size", HudTheme.font(UiKit.TITLE))
-	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(_title)
-	_reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_reason.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY))
-	_progress.add_theme_font_size_override("font_size", HudTheme.font(UiKit.SMALL))
-	column.add_child(_reason)
-	_action.custom_minimum_size = Vector2(0, 44)
+		var bar := Panel.new()
+		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bar.custom_minimum_size.y = HudTheme.px(5)
+		bars.add_child(bar)
+		_steps.append(bar)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", roundi(HudTheme.px(12)))
+	column.add_child(row)
+	var face := Picture.new("people/" + WHO)
+	face.custom_minimum_size = Vector2.ONE * HudTheme.px(PORTRAIT)
+	face.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	face.focus = Vector2(0.5, 0.3)
+	face.radius = 14.0
+	face.rim = HudTheme.RING
+	row.add_child(face)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_theme_constant_override("separation", roundi(HudTheme.px(2)))
+	row.add_child(words)
+	var head := HBoxContainer.new()
+	words.add_child(head)
+	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(_name)
+	# Skip is there for whoever wants it, without calling for attention.
+	_skip.flat = true
+	_skip.focus_mode = Control.FOCUS_NONE
+	_skip.custom_minimum_size = Vector2(HudTheme.px(UiKit.TAP + 12), HudTheme.px(34))
+	_skip.add_theme_font_size_override("font_size", HudTheme.font(UiKit.SMALL + 1.0))
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		_skip.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	_skip.add_theme_color_override("font_color", HudTheme.TEXT_SECOND)
+	_skip.add_theme_color_override("font_pressed_color", HudTheme.GOLD)
+	head.add_child(_skip)
+	words.add_child(_title)
+	words.add_child(_reason)
 	column.add_child(_action)
 
 func _refresh() -> void:
 	var guide: Dictionary = _session.guide
 	var stage := GuideModel.stage(guide)
-	var changed := stage != _last_stage
-	_last_stage = stage
-	# The fight stays on the card until its outcome has shown, even though the server has finished the step.
+	# The fight and its outcome come after the server has already finished the step.
 	var active := GuideModel.is_active(guide) or _raiding
 	if _was_active and not active:
 		visible = false
 		_was_active = false
+		_scene.show_guide(guide, _session.levels, _infantry())
 		finished.emit()
 		return
 	_was_active = active
 	visible = _page_active and active
 	if not visible:
 		return
-	_show_dots(guide)
-	_card.visible = not _sheet_open
-	# A new step fades its card in, so the change of step reads at a glance.
-	if changed:
-		_card.modulate = Color(1, 1, 1, 0)
-		create_tween().tween_property(_card, "modulate", Color.WHITE, 0.3)
 	var levels: Dictionary = _session.levels
-	_scene.show_guide(guide, levels, _infantry())
-	_progress.text = Loc.t("guide.progress", GuideModel.progress_vars(guide) if not _raiding else {"step": GuideModel.total(), "total": GuideModel.total()})
-	_skip.disabled = _busy or _raiding
-	if _outro:
-		_title.text = Loc.t(GuideRaidModel.outcome_key(battle))
-		_reason.text = Loc.t(GuideRaidModel.outcome_reason_key(battle))
-		_action.visible = false
-		return
-	if _raiding:
-		_title.text = Loc.t("guide.raid.raiding")
-		_reason.text = ""
-		_action.visible = false
-		return
-	_title.text = Loc.t(GuideModel.title_key(guide))
-	_reason.text = Loc.t(GuideModel.reason_key(guide))
+	var waiting := _builders_on(GuideModel.target(guide, levels))
+	_scene.show_guide(guide, levels, _infantry(), waiting)
+	_show_steps(guide)
+	# While the fight plays the card is away.
+	_card.visible = not _sheet_open and (not _raiding or _outro or _scene.in_live())
+	_skip.visible = not _raiding
+	_skip.disabled = _busy
 	var action := GuideModel.action_key(guide)
-	_action.visible = action != ""
-	if action != "":
-		_action.text = Loc.t(action)
-		_action.disabled = _busy or _raiding
+	if _outro:
+		_say(GuideRaidModel.outcome_key(battle), GuideRaidModel.outcome_reason_key(battle), "guide.action.next")
+	elif _raiding:
+		_say("guide.raid.raiding", "", "")
+	else:
+		_say(GuideModel.title_key(guide, levels), "guide.building" if waiting else GuideModel.reason_key(guide, levels), action)
+	_action.disabled = _busy
 	# A build step the base already meets is passed without a tap: the server checks the step, the client only asks once.
-	if not _busy and _auto_stage != stage and GuideModel.can_advance(guide, levels, _infantry()):
+	if not _busy and _auto_stage != stage and GuideModel.can_advance(guide, levels, GuideModel.infantry_coming(_session.state)):
 		_auto_stage = stage
 		_send(GuideModel.next_intent(guide))
 
-func _show_dots(guide: Dictionary) -> void:
-	# During the fight every step is done; the opening's last dot is the raid's.
-	var lit := GuideModel.total() - 1 if _raiding else GuideModel.step_number(guide) - 1
-	for i in _dots.size():
-		var box := StyleBoxFlat.new()
-		box.bg_color = Color(0.85, 0.62, 0.28) if i <= lit else Color(0.35, 0.27, 0.2)
-		box.set_corner_radius_all(3)
-		_dots[i].add_theme_stylebox_override("panel", box)
+## Puts the words on the card; a card about something new fades in, so the change reads at a glance.
+func _say(title_key: String, reason_key: String, action_key: String) -> void:
+	_title.text = Loc.t(title_key)
+	_reason.text = Loc.t(reason_key) if reason_key != "" else ""
+	_reason.visible = reason_key != ""
+	_action.visible = action_key != ""
+	if action_key != "":
+		_action.text = Loc.t(action_key)
+	if title_key == _last_card:
+		return
+	_last_card = title_key
+	if is_inside_tree():
+		_card.modulate.a = 0.0
+		create_tween().tween_property(_card, "modulate:a", 1.0, 0.3)
+
+## The builders are at work on `id` now.
+func _builders_on(id: String) -> bool:
+	var queue: Variant = _session.queue()
+	return id != "" and queue is Dictionary and String(queue.get("building", "")) == id
+
+func _show_steps(guide: Dictionary) -> void:
+	# During the fight and after it every step is done.
+	var lit := GuideModel.total() if _raiding else GuideModel.step_number(guide)
+	for i in _steps.size():
+		_steps[i].add_theme_stylebox_override("panel", HudTheme.flat(HudTheme.GOLD if i < lit else Color(1, 1, 1, 0.13), 2.5))
 
 func _infantry() -> int:
 	var troops: Variant = _session.state.get("troops")
@@ -181,17 +212,26 @@ func _send(intent: Dictionary) -> Dictionary:
 	return verdict
 
 func _on_loot(item: String) -> void:
+	if _busy or not GuideModel.can_tap_loot(_session.guide, item):
+		return
 	GameSound.play("crates")
-	if GuideModel.can_tap_loot(_session.guide, item):
-		_send(GuideModel.loot_intent(item))
-	# The pile's name shows in the card for a moment, so the ground stays clean.
-	var reason := _reason.text
-	_reason.text = _scene.loot_name(item)
-	await get_tree().create_timer(1.6).timeout
-	if _reason.text == _scene.loot_name(item):
-		_reason.text = reason
+	var before: Dictionary = _session.resources.duplicate()
+	var verdict := await _send(GuideModel.loot_intent(item))
+	if not verdict.get("ok", false):
+		return
+	for id: String in _session.resources:
+		var gain := roundi(float(_session.resources[id]) - float(before.get(id, 0.0)))
+		if gain > 0:
+			_scene.show_gain(item, id, Fmt.amount(Fmt.lang(), gain))
+			return
 
 func _on_action() -> void:
+	if _outro:
+		_outro = false
+		_raiding = false
+		# The step is done on the server: the card goes, and the opening ends with `finished`.
+		_refresh()
+		return
 	# The server fights the raid when the step is sent; the picture then plays the battle it answers with.
 	if GuideModel.stage(_session.guide) != "raid" or _raiding:
 		return
@@ -199,25 +239,25 @@ func _on_action() -> void:
 	battle = {}
 	# The home soldiers before the fight: the picture draws them, and the battle takes some of them down.
 	var home := _infantry()
-	_refresh()
 	var verdict := await _send(GuideModel.next_intent(_session.guide))
 	var raid: Variant = verdict.get("raid")
 	if raid is Dictionary and GuideRaidModel.raiders(raid) > 0:
 		battle = raid
-		_scene.play_raid(battle, home)
+		if _scene.in_live():
+			_scene.play_live_raid(battle, home)
+		else:
+			raid_ready.emit(GuideRaidModel.report(battle, home, int((_session.state.get("wounded", {}) as Dictionary).get("infantry", 0))))
 	else:
 		# Refused or lost on the way: the raid stays on the card, so the player can try again.
 		_raiding = false
 		_refresh()
 
-func _on_raid_finished() -> void:
+## The fight has been watched: the camp, and how it ended in Kaddour's words.
+func raid_shown() -> void:
+	if not _raiding or _outro:
+		return
 	_outro = true
 	_scene.play_outcome(GuideRaidModel.held(battle))
-	_refresh()
-	await get_tree().create_timer(OUTRO_S).timeout
-	_outro = false
-	_raiding = false
-	# The step is done on the server: the card goes, and the opening ends with `finished`.
 	_refresh()
 
 func _on_skip() -> void:

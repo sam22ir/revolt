@@ -59,6 +59,10 @@ static func still(name: String, world: Vector2) -> Sprite2D:
 	s.position = world
 	return s
 
+## How high a still stands over its foot, in world units (before any scale of its own).
+static func still_height(name: String) -> float:
+	return (load(STILL_DIR + name + ".webp") as Texture2D).get_height() * STILL_FOOT / px_per_world()
+
 ## One of the camp's people (FigureLibrary) standing with its feet on the world point, on the first frame of a clip.
 static func figure(kind: String, clip: String, way: int, world: Vector2) -> Sprite2D:
 	var region := FigureLibrary.region(kind, clip, way, 0)

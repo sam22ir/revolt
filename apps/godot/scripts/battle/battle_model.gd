@@ -65,9 +65,9 @@ static func plan(report: Dictionary) -> Dictionary:
 			order[i] = order[j]
 			order[j] = keep
 		for i in n:
-			# A loose crowd, not a parade: anywhere across their side, spread down the field.
+			# A loose crowd, not a parade: front and back by turns with room between, spread down the field.
 			var span: Vector2 = side[3]
-			var across := (0.3 if i % 2 == 0 else 0.7) + rng.randf_range(-0.3, 0.3)
+			var across := (0.2 if i % 2 == 0 else 0.78) + rng.randf_range(-0.2, 0.2)
 			if side[0] == "theirs":
 				across = 1.0 - across
 			var at := Vector2(lerpf(span.x, span.y, across), lerpf(FIELD_Y.x, FIELD_Y.y, (i + 0.5) / n) + rng.randf_range(-10.0, 10.0))

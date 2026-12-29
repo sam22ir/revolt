@@ -60,8 +60,8 @@ static func layout(count: int, top_anchor: Vector2, bottom_anchor: Vector2, low:
 		out.append(Vector2(x0 + cell.x * (i + 0.5), y + (drop if above else -drop)))
 	return out
 
-## Shows the buttons for building `id` (a new building rebuilds them; the labels follow the language).
-func show_for(id: String) -> void:
+## Shows the buttons for building `id` (a new building rebuilds them; the labels follow the language). An empty plot is built, not upgraded.
+func show_for(id: String, built := true) -> void:
 	shown_id = id
 	for b in _buttons:
 		b.queue_free()
@@ -71,7 +71,7 @@ func show_for(id: String) -> void:
 		_kinds.reverse()
 	for kind: String in _kinds:
 		var b := RoundButton.new(ICONS[kind], DIAMETER)
-		b.set_label(label_for(kind))
+		b.set_label(label_for(kind) if built or kind != "upgrade" else Loc.t("panel.build"))
 		b.use_plate()
 		b.custom_minimum_size.x = CELL.x * HudTheme.SCALE
 		b.pressed.connect(func() -> void: action.emit(kind))

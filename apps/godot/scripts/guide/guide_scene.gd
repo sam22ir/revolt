@@ -1,12 +1,14 @@
 class_name GuideScene
 extends Control
-## The pictures of the guided opening, drawn on the base itself: the loot piles, the pointer over the plot a build step points at,
-## the sandbag wall, the defenders and the raiders stand at world points of the camp (CampLayout's coordinates) in the base's own
-## layer, so they pan and zoom with it. The loot taps are buttons on this screen that follow their world points. Display and input
+## The pictures of the guided opening, drawn on the base itself: the loot piles, the pointer over the building a step points at and
+## the glow round it stand at world points of the camp (CampLayout's coordinates) in the base's own layer, so they pan and zoom
+## with it. The first raid is fought in BattleScene (in the live 3D camp, by its own figures). The loot taps are buttons on this screen that follow their world points. Display and input
 ## only; each decision is the model's or the server's.
 
 signal loot_pressed(item: String)
 signal raid_finished
+## The building the step points at was tapped: on its walls, its plot, or the arrow over it.
+signal target_pressed(id: String)
 
 ## Where the piles stand, in the painted camp's world units: on open ground between the barracks, armory and academy plots, a pile-width apart,
 ## so one view shows all three above the instruction card (the camp pans to them: _frame_step).
@@ -15,25 +17,18 @@ const LOOT_AT := {"crates": Vector2(314, 444), "sacks": Vector2(440, 470), "stro
 const LOOT_AT_LIVE := {"crates": Vector2(470, 900), "sacks": Vector2(820, 1050), "strongbox": Vector2(560, 1110)}
 const CONFETTI := [Color("eac9a0"), Color("b5532d"), Color("74704f"), Color("e8dcc0"), Color("5f7a3a")]
 const CHEER_S := 0.28
-const RAIDER_TINT := Color(1.0, 0.55, 0.5)
 ## The camp's own painted stills stand for the piles: the same pipeline and scale as the camp's stock.
 const LOOT_SCALE := 1.3
 const LOOT_STILL := {"crates": "crates_big", "sacks": "sacks_big", "strongbox": "chest_small"}
-## The painted stone wall east of the farm (world units): the home soldiers stand at it and the raiders come up in front of it.
-const WALL_CENTRE := Vector2(720, 1000)
-const WALL_Y := 1000.0
-## Where the raiders come in: over the footbridge from the causeway; each pair steps back along the path.
-const ENTRY := Vector2(500.0, 1040.0)
 const SETTLERS := 3
-const SPARK := Color(1.0, 0.85, 0.35)
-## One cycle of a raider's walk, in seconds.
-const WALK_S := 0.8
-## The pointer over the plot a build step points at: this far above the plot's centre (world units), bobbing by BOB_S.
-const POINT_LIFT := 150.0
+## The arrow stands this far over what it points at (world units) and bobs by BOB in BOB_S; it is ARROW_H high.
+const POINT_LIFT := 10.0
 const BOB := 12.0
 const BOB_S := 0.45
+const ARROW_H := 34.0
+const GLOW := Color(1.0, 0.86, 0.42)
 ## The height the instruction card takes at the bottom of the screen (px): a framed step keeps its points clear of it.
-const CARD_PX := 270.0
+const CARD_PX := 620.0
 
 var _guide: Dictionary = {}
 var _levels: Dictionary = {}
@@ -41,19 +36,14 @@ var _loot: Dictionary = {}
 var _world: BaseView
 var _pictures := false
 var _piles: Dictionary = {}
-var _defenders: Array[Sprite2D] = []
-var _enemies: Array[Sprite2D] = []
-var _raid_running := false
-## Once the fight has been played, the home soldiers stay as it left them (the fallen stay down).
-var _raid_played := false
-## The home soldiers the picture draws for the raid (see GuideRaidModel.home_drawn).
-var _home_drawn := 0
 ## The infantry at home as the overlay last gave it (the pictures are shown again with it).
 var _home := GuideRaidModel.MAX_HOME
 var _arrows: Dictionary = {}
 ## The pointer over the plot the step points at (its own node, so it bobs and moves as one), and the building it points at.
 var _pointer: Node2D
 var _pointer_of := ""
+## The glow round the building the step points at.
+var _ring := Line2D.new()
 ## Pictures that stand at a world point of the camp (`world` meta) with a lift on top (`lift` meta): `_place` keeps them there as
 ## the camp moves (the live 3D camp moves its ground under them). Freed ones are dropped.
 var _pinned: Array[Node2D] = []
@@ -61,8 +51,19 @@ var _pinned: Array[Node2D] = []
 ## left alone after it.
 var _framed_for := ""
 
+## The tap over the building the step points at. Off while its card is up or the builders work.
+var _target_tap := Button.new()
+## Set by the overlay while a building's card is up.
+var taps_off := false
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for style in ["normal", "hover", "pressed", "focus", "disabled"]:
+		_target_tap.add_theme_stylebox_override(style, StyleBoxEmpty.new())
+	_target_tap.focus_mode = Control.FOCUS_NONE
+	_target_tap.visible = false
+	_target_tap.pressed.connect(func() -> void: target_pressed.emit(_pointer_of))
+	add_child(_target_tap)
 	for item: String in GuideModel.LOOT:
 		# The pile is the picture; the button is the tap, with its name on a small dark chip under the pile.
 		# No label on the ground: the name shows in the card when the pile is pressed.
@@ -85,10 +86,10 @@ func _on_loot_tapped(item: String) -> void:
 
 ## Where a pile stands, in the world units of the camp being shown (painted or live 3D).
 func loot_at(item: String) -> Vector2:
-	return (LOOT_AT_LIVE if _in_live() else LOOT_AT)[item]
+	return (LOOT_AT_LIVE if in_live() else LOOT_AT)[item]
 
 ## Whether the pictures stand in the live 3D camp (its piles are 3D models).
-func _in_live() -> bool:
+func in_live() -> bool:
 	return _world != null and _world.live != null
 
 ## Makes the world pictures once the base layer exists. Does nothing before that, or after.
@@ -100,16 +101,15 @@ func _ensure_pictures() -> void:
 		# A small arrow over the pile bobs while it can be tapped: the arrow stands at the pile, its shape bobs above it.
 		var arrow := Node2D.new()
 		var shape := _arrow_shape()
-		shape.position = Vector2(0, -52)
 		arrow.add_child(shape)
 		_pin(arrow, loot_at(item))
 		_world.layer.add_child(arrow)
 		_arrows[item] = arrow
-		var tw := shape.create_tween().set_loops()
-		tw.tween_property(shape, "position:y", -44.0, 0.45).set_trans(Tween.TRANS_SINE)
-		tw.tween_property(shape, "position:y", -52.0, 0.45).set_trans(Tween.TRANS_SINE)
+		# Clear over the pile's top, and in front of every pile.
+		arrow.z_index = 2
+		_bob(shape, -(GuideArt.still_height(LOOT_STILL[item]) * LOOT_SCALE + POINT_LIFT) if not in_live() else -52.0)
 		# The live camp draws the pile as a 3D model (CampLiveView), so no flat picture is made there.
-		if _in_live():
+		if in_live():
 			continue
 		var p := GuideArt.still(LOOT_STILL[item], loot_at(item))
 		# A little larger than the camp's stock so the pile reads at phone size (not so large it dwarfs the soldiers).
@@ -118,22 +118,28 @@ func _ensure_pictures() -> void:
 		_pin(p, loot_at(item))
 		_world.layer.add_child(p)
 		_piles[item] = p
+	_ring.closed = true
+	_ring.width = 5.0
+	_ring.joint_mode = Line2D.LINE_JOINT_ROUND
+	_ring.default_color = GLOW
+	_ring.visible = false
+	_world.layer.add_child(_ring)
+	var glow := _ring.create_tween().set_loops()
+	glow.tween_property(_ring, "modulate:a", 0.25, 0.6).set_trans(Tween.TRANS_SINE)
+	glow.tween_property(_ring, "modulate:a", 1.0, 0.6).set_trans(Tween.TRANS_SINE)
 	_pointer = Node2D.new()
 	_pointer.visible = false
-	var shape := _arrow_shape()
-	_pointer.add_child(shape)
+	_pointer.z_index = 2
+	var tip := _arrow_shape()
+	_pointer.add_child(tip)
 	_world.layer.add_child(_pointer)
-	var tw := _pointer.create_tween().set_loops()
-	tw.tween_property(shape, "position:y", -BOB, BOB_S).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(shape, "position:y", 0.0, BOB_S).set_trans(Tween.TRANS_SINE)
-	for i in GuideRaidModel.MAX_HOME:
-		var at := _defender_of(i)
-		var d := GuideArt.figure("guard", "idle", GuideArt.WAY_AWAY, at)
-		_grade(d)
-		d.visible = false
-		_pin(d, at)
-		_world.layer.add_child(d)
-		_defenders.append(d)
+	_bob(tip, 0.0)
+
+func _bob(shape: Node2D, top: float) -> void:
+	shape.position.y = top
+	var tw := shape.create_tween().set_loops()
+	tw.tween_property(shape, "position:y", top - BOB, BOB_S).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(shape, "position:y", top, BOB_S).set_trans(Tween.TRANS_SINE)
 
 ## Pans the 2D camp to what the step points at, once per step: the loot piles still to take, or the plot of the building to build. The
 ## 3D camp frames itself.
@@ -150,16 +156,17 @@ func _frame_step(guide: Dictionary, levels: Dictionary) -> void:
 	else:
 		key = GuideModel.target(guide, levels)
 		if key != "":
+			# The building and the arrow over it, both in sight.
 			points.append(CampLayout.plot_centre(key))
+			points.append(_tip_over(key) - Vector2(0, ARROW_H + BOB))
 	if key == "" or key == _framed_for or points.is_empty():
 		return
 	if _world.frame_points(points, CARD_PX):
 		_framed_for = key
 
-## Shows the guide's stage: the loot piles still to take, the pointer over the plot the step points at, and the home soldiers once
-## the wall's step is passed (`infantry` of them at home, drawn up to GuideRaidModel.MAX_HOME). Keeps a raid that is playing.
-## `levels` are the building levels (the plot is the target's).
-func show_guide(guide: Dictionary, levels: Dictionary = {}, infantry: int = GuideRaidModel.MAX_HOME) -> void:
+## Shows the guide's stage: the loot piles still to take and the pointer over the building the step points at. `levels` are the
+## building levels, `infantry` the infantry at home; `waiting` while the builders are at work on the target: nothing to tap then.
+func show_guide(guide: Dictionary, levels: Dictionary = {}, infantry: int = GuideRaidModel.MAX_HOME, waiting := false) -> void:
 	_guide = guide
 	_levels = levels
 	_home = infantry
@@ -170,27 +177,23 @@ func show_guide(guide: Dictionary, levels: Dictionary = {}, infantry: int = Guid
 		b.text = ""
 		var left := GuideModel.is_active(guide) and GuideModel.stage(guide) == "loot" and not GuideModel.loot_collected(guide, item)
 		# The live camp's piles are tapped in 3D (BaseView.loot_tapped), so their Control taps stay hidden there.
-		b.visible = left and not _in_live()
+		b.visible = left and not in_live()
 		b.disabled = not GuideModel.can_tap_loot(guide, item)
 		_hint(b, b.visible and not b.disabled)
 		if _world != null:
 			_world.set_loot_shown(item, left)
 		if _piles.has(item):
 			(_piles[item] as Sprite2D).visible = left
-		(_arrows[item] as Node2D).visible = left
+		if _arrows.has(item):
+			(_arrows[item] as Node2D).visible = left
 	# The sandbag wall stands from the watchtower step on (GDD 4.11: the wall's row and the tower), in the live camp.
 	if _world != null:
 		_world.set_wall_shown((GuideModel.is_active(guide) and GuideModel.stage(guide) == "wall") or GuideModel.passed(guide, "wall"))
 	var target := GuideModel.target(guide, levels)
 	_pointer_of = target
 	if _pointer != null:
-		_pointer.visible = target != ""
-	# The home soldiers stand once the wall's step is passed; after the fight they stay as it left them.
-	if not _raid_played:
-		var walled := GuideModel.passed(guide, "wall")
-		var drawn := GuideRaidModel.home_drawn(infantry)
-		for i in _defenders.size():
-			_defenders[i].visible = walled and i < drawn and not _in_live()
+		_pointer.visible = target != "" and not waiting
+		_ring.visible = _pointer.visible and not in_live()
 	_place()
 
 ## A tap hint: a tappable pile gently pulses, so the player sees what to touch. Stops when the pile is no longer tappable.
@@ -209,148 +212,61 @@ func _hint(b: Button, on: bool) -> void:
 	tw.tween_property(b, "scale", Vector2.ONE, 0.6).set_trans(Tween.TRANS_SINE)
 	b.set_meta("hint", tw)
 
-## The arrow over a pile or a plot: a cream triangle with a dark rim behind it, so it reads on the sand as well as on the rock.
-## The holder moves as one (the arrows bob by their holder's position).
+## The arrow over a pile or a building: gold with a dark rim, so it reads on the sand, the rock and the trees. Its tip is at the
+## holder's place; the holder moves as one (the arrows bob by their shape's position).
 func _arrow_shape() -> Node2D:
 	var holder := Node2D.new()
 	var rim := Polygon2D.new()
-	rim.polygon = PackedVector2Array([Vector2(-18, -4), Vector2(18, -4), Vector2(0, 24)])
-	rim.color = Color(0.22, 0.14, 0.08, 0.9)
+	rim.polygon = PackedVector2Array([Vector2(-13, -ARROW_H - 4), Vector2(13, -ARROW_H - 4), Vector2(13, -21), Vector2(27, -21), Vector2(0, 7), Vector2(-27, -21), Vector2(-13, -21)])
+	rim.color = Color(0.17, 0.10, 0.05)
 	holder.add_child(rim)
 	var shape := Polygon2D.new()
-	shape.polygon = PackedVector2Array([Vector2(-14, 0), Vector2(14, 0), Vector2(0, 18)])
-	shape.color = Color(1.0, 0.92, 0.7, 0.95)
+	shape.polygon = PackedVector2Array([Vector2(-9, -ARROW_H), Vector2(9, -ARROW_H), Vector2(9, -17), Vector2(18, -17), Vector2(0, 1), Vector2(-18, -17), Vector2(-9, -17)])
+	shape.color = GLOW
 	holder.add_child(shape)
 	return holder
 
-## The home troops behind the wall: loose and staggered, not in a row.
-func _defender_of(index: int) -> Vector2:
-	return Vector2(WALL_CENTRE.x - 66.0 + 26.0 * float(index), WALL_Y - 40.0 + 10.0 * float(index % 2))
+## The point just over the building's top, in the painted camp's world units.
+func _tip_over(id: String) -> Vector2:
+	var box := Rect2(CampLayout.plot_centre(id), Vector2.ZERO)
+	for p in _world.outline_of(id) if int(_levels.get(id, 0)) > 0 else CampLayout.unbuilt_outline(id):
+		box = box.expand(p)
+	return Vector2(box.get_center().x, box.position.y - POINT_LIFT)
 
-## Where raider `index` stands in front of the wall: three to a row, each row a little further out and staggered.
-func _stop_of(index: int) -> Vector2:
-	var row := index / 3
-	var col := index % 3
-	return Vector2(WALL_CENTRE.x - 74.0 + 46.0 * float(col) + 16.0 * float(row), WALL_Y + 52.0 + 24.0 * float(row) + 10.0 * float(col % 2))
+## What counts as a tap on the building, on this screen: from the arrow's top to the ground's near edge, a finger wider on each side.
+func _tap_box(id: String) -> Rect2:
+	var world := Rect2(_tip_over(id) - Vector2(0, ARROW_H + BOB), Vector2.ZERO)
+	for p in _world.outline_of(id):
+		world = world.expand(p)
+	var box := Rect2(_screen_of(world.position), Vector2.ZERO).expand(_screen_of(world.end))
+	return box.grow(24.0)
 
-## Where raider `index` comes in from: the edge of the camp, a loose column along the road.
-func _entry_of(index: int) -> Vector2:
-	return ENTRY + Vector2(-44.0 * float(index / 2), 26.0 * float(index % 2))
+## "+330" with its picture, rising from a pile that was just taken.
+func show_gain(item: String, resource: String, amount: String) -> void:
+	var chip := UiKit.cost_chip(resource, "+" + amount, false)
+	add_child(chip)
+	chip.position = _screen_of(loot_at(item)) - Vector2(chip.get_combined_minimum_size().x * 0.5, 90.0)
+	var tw := chip.create_tween()
+	tw.tween_property(chip, "position:y", chip.position.y - 130.0, 1.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(chip, "modulate:a", 0.0, 0.4).set_delay(0.7)
+	tw.tween_callback(chip.queue_free)
 
-## The scripted raid, as the server fought it: the raiders come in from the edge and the fight plays its rounds, then
-## `raid_finished`. `home` is the infantry at home before the fight. Does nothing while it plays, or when the battle has no raiders.
-func play_raid(raid: Dictionary, home: int) -> void:
-	var count := GuideRaidModel.raiders(raid)
-	if _raid_running or count == 0:
-		return
-	_ensure_pictures()
-	_raid_running = true
-	_raid_played = true
-	# In the live camp the figures are 3D (CampRaidView); the beats are the same, and the picture reports the same end.
-	if _in_live():
-		_world.live.raid_played.connect(_raid_over, CONNECT_ONE_SHOT)
-		_world.live.play_raid(raid, home)
-		return
-	_home_drawn = maxi(1, GuideRaidModel.home_drawn(home))
-	_clear_enemies()
-	for i in _defenders.size():
-		_defenders[i].visible = i < GuideRaidModel.home_drawn(home)
-		_defenders[i].modulate = Color.WHITE
-	for i in count:
-		var e := GuideArt.figure("pack", "walk", GuideArt.WAY_TOWARDS, _entry_of(i))
-		# The camp's porter sheet, recoloured to the ash-red of the Legion's coats.
-		e.modulate = RAIDER_TINT
-		_pin(e, _entry_of(i))
-		_world.layer.add_child(e)
-		_enemies.append(e)
-		e.set_meta("march", _march(e))
-	var tw := create_tween()
-	var last := 0.0
-	for beat: Dictionary in GuideRaidModel.beats(raid, home):
-		var at := float(beat["at"])
-		if at > last:
-			tw.tween_interval(at - last)
-		tw.tween_callback(_beat.bind(beat))
-		last = at
-	tw.tween_interval(GuideRaidModel.HOLD_S)
-	tw.tween_callback(_raid_over)
+## The first raid in the live 3D camp, with its own figures; `raid_finished` when it is over. The painted camp fights it in BattleScene.
+func play_live_raid(raid: Dictionary, home: int) -> void:
+	_world.live.raid_played.connect(func() -> void: raid_finished.emit(), CONNECT_ONE_SHOT)
+	_world.live.play_raid(raid, home)
 
-## A raider's walk cycle, looping while it walks in: the frames step through and the picture is set at each one. Returns the tween.
-func _march(e: Sprite2D) -> Tween:
-	var frame := e.texture as AtlasTexture
-	var frames := int(FigureLibrary.clip("pack", "walk")["frames"])
-	var tw := create_tween().set_loops()
-	tw.tween_method(func(f: float) -> void: frame.region = FigureLibrary.region("pack", "walk", GuideArt.WAY_TOWARDS, int(f)), 0.0, float(frames), WALK_S)
-	return tw
-
-## A raider reached its place: the walk stops and it stands, facing the wall.
-func _arrive(e: Sprite2D) -> void:
-	if e.has_meta("march"):
-		(e.get_meta("march") as Tween).kill()
-		e.remove_meta("march")
-	(e.texture as AtlasTexture).region = FigureLibrary.region("pack", "walk", GuideArt.WAY_TOWARDS, 0)
-
-func _beat(beat: Dictionary) -> void:
-	var index := int(beat["index"])
-	match String(beat["kind"]):
-		"enemy_walks":
-			var e := _enemies[index]
-			var tw := create_tween()
-			tw.tween_method(func(p: Vector2) -> void: e.set_meta("world", p), e.get_meta("world") as Vector2, _stop_of(index), GuideRaidModel.WALK_S)
-			tw.tween_callback(_arrive.bind(e))
-		"enemy_falls":
-			var f := _enemies[index]
-			# A hit: a spark at the enemy that fades out at once.
-			var spark := ColorRect.new()
-			spark.color = SPARK
-			spark.size = Vector2(26, 26)
-			spark.position = f.position - Vector2(13, 60)
-			_world.layer.add_child(spark)
-			var sp := create_tween()
-			sp.tween_property(spark, "modulate:a", 0.0, 0.4)
-			sp.tween_callback(spark.queue_free)
-			var tw := create_tween()
-			tw.tween_property(f, "modulate", Color(1, 1, 1, 0), 0.35)
-			tw.tween_callback(f.hide)
-			# The defender who shot it flashes, so the player sees the wall hold.
-			var d := _defenders[index % _home_drawn]
-			var flash := create_tween()
-			flash.tween_property(d, "modulate", SPARK, 0.12)
-			flash.tween_property(d, "modulate", Color.WHITE, 0.25)
-		"home_falls":
-			# A home soldier the raiders brought down: he fades out where he stands.
-			var h := _defenders[index]
-			var fade := create_tween()
-			fade.tween_property(h, "modulate", Color(1, 1, 1, 0), 0.4)
-			fade.tween_callback(h.hide)
-
-func _raid_over() -> void:
-	_raid_running = false
-	raid_finished.emit()
-
-func _clear_enemies() -> void:
-	for e in _enemies:
-		e.queue_free()
-	_enemies.clear()
-
-## The outcome of the fight. A held wall: the survivors fall back, the settlers and defenders cheer, and confetti falls over the
-## command post. A broken wall: nothing cheers; the card says so.
+## Back in the camp after the fight. It held: the people cheer and confetti falls over the command post. It did not: nothing cheers; the
+## card says so.
 func play_outcome(held: bool) -> void:
-	if _in_live():
+	if in_live():
 		_world.live.raid_outcome(held)
 		if held:
 			_confetti()
 		return
 	if not held or _world == null or _world.layer == null:
 		return
-	for e in _enemies:
-		if e.visible:
-			var tw := e.create_tween().set_parallel(true)
-			tw.tween_method(func(v: Vector2) -> void: e.set_meta("lift", v), Vector2.ZERO, Vector2(170, -110), 1.4)
-			tw.tween_property(e, "modulate:a", 0.0, 1.4)
-	for d in _defenders:
-		if d.visible:
-			_cheer(d)
+	_world.frame_points(PackedVector2Array([CampLayout.plot_centre("hq")]), CARD_PX)
 	var at: Vector2 = _world.building_point("hq")
 	for i in SETTLERS:
 		var s := GuideArt.figure("worker", "work", GuideArt.WAY_TOWARDS, at + Vector2(-70 + 70 * i, 70))
@@ -412,10 +328,6 @@ func _soft(radius: float, col: Color) -> Polygon2D:
 	d.vertex_colors = cols
 	return d
 
-## The name of a pile, for the card when it is pressed.
-func loot_name(item: String) -> String:
-	return Loc.t("guide.loot.%s" % item) if GuideModel.LOOT.has(item) else item
-
 func _process(_delta: float) -> void:
 	# The base layer may come after the first guide state: the pictures are made, and their stage shown, once it exists.
 	if not _pictures and _world != null and _world.layer != null:
@@ -448,8 +360,13 @@ func _place() -> void:
 		n.position = _world.stage_point(n.get_meta("world") as Vector2) + (n.get_meta("lift") as Vector2)
 	_pinned = alive
 	if _pointer != null and _pointer_of != "":
-		_pointer.position = _world.plot_point(_pointer_of) + Vector2(0, -POINT_LIFT)
+		_pointer.position = _world.stage_point(_tip_over(_pointer_of)) if not in_live() else _world.plot_point(_pointer_of) + Vector2(0, -150)
+		if _ring.visible:
+			_ring.points = _world.outline_of(_pointer_of)
+			_target_tap.position = _tap_box(_pointer_of).position
+			_target_tap.size = _tap_box(_pointer_of).size
+	_target_tap.visible = _ring.visible and not taps_off
 	for item: String in GuideModel.LOOT:
 		var b: Button = _loot[item]
-		b.size = Vector2(120, 56)
-		b.position = _screen_of(loot_at(item)) - Vector2(b.size.x * 0.5, b.size.y * 0.5)
+		b.size = Vector2(220, 200)
+		b.position = _screen_of(loot_at(item)) - Vector2(b.size.x * 0.5, b.size.y * 0.72)

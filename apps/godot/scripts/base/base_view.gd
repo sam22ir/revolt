@@ -58,6 +58,14 @@ var _picture := CampPicture.new()
 var _labels := {}
 ## Off for the first screen, which shows the camp as a picture without its name plates.
 var _labels_shown := true
+## The buildings whose names show: null for all, else these alone (the guided opening names only what it is about).
+var named: Variant = null:
+	set(v):
+		if v == named:
+			return
+		named = v
+		for id: String in _labels:
+			(_labels[id] as Label).visible = _labels_shown and _is_named(id)
 var _overlay := Node2D.new()
 var _levels: Dictionary = {}
 var _summary: Dictionary = {}
@@ -287,6 +295,18 @@ func _label_at(id: String) -> Vector2:
 		return CampLayout.label_at(id, look(id))
 	return _local(live.anchor_screen(id))
 
+## The line round building `id` as it stands now, or round the ground it will stand on, in world units.
+func outline_of(id: String) -> PackedVector2Array:
+	if CampLayout.built(_levels, id):
+		return CampArt.outline(id, look(id))
+	var ground := CampLayout.foot(id)
+	if CampLayout.unbuilt_picture(id) == "house":
+		# The old house stands a little aside of the command post's ground.
+		var aside := CampLayout.house_point(id) - CampLayout.plot_centre(id)
+		for i in ground.size():
+			ground[i] += aside
+	return ground
+
 func set_selected(id: String) -> void:
 	selected = id
 	_overlay.queue_redraw()
@@ -478,11 +498,14 @@ func frame_points(points: PackedVector2Array, card_px: float) -> bool:
 func start_zoom_by(factor: float) -> void:
 	_zoom_by = clampf(factor, 1.0, CampLayout.max_zoom())
 
+func _is_named(id: String) -> bool:
+	return named == null or (named as Array).has(id)
+
 ## Shows or hides the building name plates.
 func set_labels_shown(on: bool) -> void:
 	_labels_shown = on
 	for id: String in _labels:
-		(_labels[id] as Label).visible = on
+		(_labels[id] as Label).visible = on and _is_named(id)
 	if on:
 		_label_key = ""
 		_refresh_labels()
@@ -610,7 +633,7 @@ func _draw_overlay() -> void:
 				local.append(local[0])
 				_overlay.draw_polyline(local, OUTLINE, 3.0 / layer.scale.x, true)
 				continue
-			var closed := CampArt.outline(id, look(id)) if CampLayout.built(_levels, id) else CampLayout.unbuilt_outline(id)
+			var closed := outline_of(id)
 			closed.append(closed[0])
 			_overlay.draw_polyline(closed, OUTLINE, 3.0 / _zoom_by, true)
 

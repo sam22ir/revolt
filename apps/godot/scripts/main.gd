@@ -191,12 +191,30 @@ func _ready() -> void:
 	_start()
 
 func _prompt_name_if_needed() -> void:
-	# The opening's card is on the base: the name prompt waits for it to finish (or be skipped).
-	if GuideModel.is_active(_session.guide):
-		_guide.finished.connect(_prompt_name_if_needed, CONNECT_ONE_SHOT)
-		return
+	# The opening's card is on the base: the name prompt comes after it (_after_opening).
+	if not GuideModel.is_active(_session.guide) and PlayerNameModel.should_prompt(_session.account):
+		_name_dialog.open("")
+
+## The opening is over, played or skipped: the rest of the game comes back, the player says who they are, and Kaddour points at what is next.
+func _after_opening() -> void:
+	_set_opening(false)
 	if PlayerNameModel.should_prompt(_session.account):
 		_name_dialog.open("")
+		await _name_dialog.finished
+	_talk.finished.connect(func() -> void: _show_screen("missions"), CONNECT_ONE_SHOT)
+	_talk.open([{"who": GuideOverlay.WHO, "text": Loc.t("guide.after.line"), "button": Loc.t("guide.after.button")}])
+
+## While the guided opening runs the camp has the screen to itself: no tab bar, no round buttons, no name but the one it is about.
+func _set_opening(on: bool) -> void:
+	_base.opening = on
+	_show_home_buttons()
+	_refit()
+
+func _show_home_buttons() -> void:
+	var shown := _screen == "base" and not _base.opening
+	for b: RoundButton in [_missions_button, _story_button, _store_button, _ranks_button, _live_button]:
+		b.visible = shown
+	_bottom.visible = not (_screen == "base" and _base.opening)
 
 func _start() -> void:
 	var started_ms := Time.get_ticks_msec()
@@ -213,6 +231,7 @@ func _start() -> void:
 		return
 	_session.apply(session["data"])
 	_show_account()
+	_set_opening(GuideModel.is_active(_session.guide))
 	# The base needs only the state, so it is ready (and the default screen) before the heavy map build.
 	_base.build()
 	_debug_time("base ready", started_ms)
@@ -263,14 +282,7 @@ func _start() -> void:
 	_loaded = true
 	_refresh_status()
 	_update_coords()
-	# The name prompt waits until the player has seen the game, so it is not the first thing on a fresh install.
-	if EraSeen.load_seen("intro") == "":
-		# A new player reads what the camp is for first; the name prompt follows once the card is closed.
-		EraSeen.save_seen("1", "intro")
-		_era_notice.closed.connect(_prompt_name_if_needed, CONNECT_ONE_SHOT)
-		_era_notice.open_intro()
-	else:
-		_prompt_name_if_needed()
+	_prompt_name_if_needed()
 	# The live feeds start once the first build is done, so no snapshot arrives while the map is being built.
 	_map_socket.start(Time.get_ticks_msec())
 
@@ -680,15 +692,10 @@ func _show_screen(requested: String) -> void:
 	_alliance_screen.visible = screen == "alliance"
 	_heroes_screen.visible = screen == "heroes"
 	_missions_screen.visible = screen == "missions"
-	_missions_button.visible = screen == "base"
 	_story_screen.visible = screen == "story"
-	_story_button.visible = screen == "base"
 	_store_screen.visible = screen == "store"
-	_store_button.visible = screen == "base"
 	_ranks_screen.visible = screen == "ranks"
-	_ranks_button.visible = screen == "base"
 	_live_screen.visible = screen == "live"
-	_live_button.visible = screen == "base"
 	_sweep_sheet.close()
 	if requested == "hall":
 		_ranks_screen.show_hall()
@@ -698,6 +705,7 @@ func _show_screen(requested: String) -> void:
 	_top.visible = screen != "settings"
 	_top.show_context(screen)
 	_bottom.set_screen(screen)
+	_show_home_buttons()
 	if screen == "reports":
 		_reports_unseen = false
 		_update_dots()
@@ -828,9 +836,10 @@ func _refit() -> void:
 	if _top.is_slim():
 		return
 	_base.card_layer.offset_top = top
+	_base.card_layer.offset_bottom = 0.0 if _base.opening else -float(NAV_HEIGHT)
 	if not _base.is_built():
 		return
-	_base.refit(get_viewport().get_visible_rect().size, top, float(NAV_HEIGHT))
+	_base.refit(get_viewport().get_visible_rect().size, top, 0.0 if _base.opening else float(NAV_HEIGHT))
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -1047,7 +1056,11 @@ func _build_hud() -> void:
 	_build_offline_badge()
 	_call.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_call.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_call.pressed.connect(_tell_tale)
+	_call.pressed.connect(func() -> void:
+		if _base.tale != "":
+			_tell_tale()
+		else:
+			_tell_story())
 	_hud_root.add_child(_call)
 
 	# Just under the top box, as the Phaser client does (`refit` moves it with the box).
@@ -1132,7 +1145,13 @@ func _build_hud() -> void:
 	_hud_root.add_child(_name_dialog)
 	# Last, so the opening's buttons take taps over every page above (the overlay itself passes taps through).
 	_hud_root.add_child(_guide)
-	_guide.setup(_session, NAV_HEIGHT)
+	_guide.setup(_session)
+	_guide.finished.connect(_after_opening)
+	_guide.building_pressed.connect(_base.select)
+	# The first fight is watched like every other, then the opening goes on.
+	_guide.raid_ready.connect(func(report: Dictionary) -> void:
+		_battle.closed.connect(_guide.raid_shown, CONNECT_ONE_SHOT)
+		_battle.open(report))
 	_guide.attach_world(_base.view)
 	# The guide's card steps aside while a building sheet is up, so the sheet's buttons (Train, Upgrade) stay in reach.
 	_base.sheet_changed.connect(_guide.set_sheet_open)
@@ -1444,7 +1463,15 @@ func _process(_delta: float) -> void:
 		return
 	_session.tick()
 	var now := _clock.now_ms(Time.get_ticks_msec())
-	_base.opening = GuideModel.is_active(_session.guide)
+	if _base.opening:
+		var levels: Dictionary = _session.levels
+		_base.opening_target = GuideModel.target(_session.guide, levels)
+		_base.opening_mode = "train" if GuideModel.stage(_session.guide) == "train" else "upgrade"
+		_base.view.named = [_base.opening_target]
+		_base.panel.training.fixed_count = maxi(1, GuideModel.RECRUITS - GuideModel.infantry_coming(_session.state))
+	else:
+		_base.view.named = null
+		_base.panel.training.fixed_count = 0
 	_base.story = "" if _talk.is_open() else StoryTalk.state_of(_session.state, _session.background, _chapters_told)
 	_update_sound(now)
 	var amounts := ResourceDisplay.amounts(_session.resources, _session.levels, _session.last_updated, now, _session.liberations)
@@ -1459,7 +1486,7 @@ func _process(_delta: float) -> void:
 	_sweep_banner.show_line("" if busy or not _screen in ["base", "map"] or _sweep_sheet.is_open() else SweepModel.banner_text(_session.sweep, now), SweepModel.order(_session.sweep) != "")
 	_sweep_sheet.tick(now, amounts)
 	_base.tale = TaleModel.who(_session.tale)
-	_call.show_for("" if busy or _screen != "base" or _base.opening or _base.card_layer.visible or _sweep_sheet.is_open() or _toast.visible else _base.tale)
+	_call.show_for("" if busy or _screen != "base" or _base.opening or _base.card_layer.visible or _sweep_sheet.is_open() or _toast.visible or _name_dialog.visible else (_base.tale if _base.tale != "" or _base.story == "" else GuideOverlay.WHO))
 	if _finale_seen == "" and not busy and AlbumModel.finished(_session.state, _session.background):
 		_finale_seen = "1"
 		EraSeen.save_seen("1", "finale")
@@ -1557,6 +1584,7 @@ func _onboard() -> bool:
 	_prepare_google()
 	_open_launch().open(_google.available())
 	_onboarding.guest_pressed.connect(func() -> void: _onboard_event.emit("guest", ""))
+	_onboarding.language_selected.connect(_on_language_chosen)
 	for b: Signal in [_onboarding.sign_in_pressed, _onboarding.sign_up_pressed]:
 		b.connect(func() -> void:
 			_onboarding.set_busy()

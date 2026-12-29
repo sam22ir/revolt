@@ -14,6 +14,8 @@ signal help_pressed
 const HELP_NOTE_S := 4.0
 
 var _troop := "infantry"
+## A count the order is held to, with nothing to set (the guided opening's ten recruits); 0 leaves it to the player.
+var fixed_count := 0
 var _pending := false
 var _blocked := false
 var _text_key := ""
@@ -152,8 +154,10 @@ func update_context(ctx: Dictionary) -> void:
 		_job_key = job_key
 		_notice_code = ""
 	var lang := String(ctx["lang"])
+	_stepper.visible = fixed_count == 0
+	_limit.visible = fixed_count == 0
 	var m := TrainingModel.view(int(ctx["barracks"]), ctx["troops"], ctx["wounded"], ctx["training"], ctx["amounts"], int(ctx["now_ms"]),
-		_troop, _stepper.value, bool(ctx.get("can_help", false)))
+		_troop, count(), bool(ctx.get("can_help", false)))
 	_update_job(m["job"], lang)
 	if ctx.has("speedup"):
 		speedup.update_view(ctx["speedup"])
@@ -182,6 +186,11 @@ func update_context(ctx: Dictionary) -> void:
 	if reason != "":
 		UiKit.set_warning(_warning, Loc.t("reason." + reason))
 	_submit.disabled = _blocked or _pending
+	_submit.text = Loc.t("train.start") if fixed_count == 0 else "%s · %s" % [Loc.t("train.start"), Fmt.amount(lang, fixed_count)]
+
+## How many the order is for.
+func count() -> int:
+	return fixed_count if fixed_count > 0 else _stepper.value
 
 ## Chooses a troop (a tap on its tile).
 func choose(troop: String) -> void:
@@ -213,7 +222,7 @@ func _retranslate() -> void:
 func _on_submit() -> void:
 	if _blocked or _pending:
 		return
-	train_pressed.emit(_troop, _stepper.value)
+	train_pressed.emit(_troop, count())
 
 func _update_costs(m: Dictionary, lang: String) -> void:
 	for id: String in _cost_chips:
