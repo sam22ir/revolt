@@ -4,10 +4,10 @@ extends RefCounted
 ## with a letter when a battle report has come, the fighters just trained stand in line, Zohra calls when someone wounded could be treated, and
 ## the old radio by the fire hums when there is news. Each has a small paper tag over it, and a tap on either goes there. Pure.
 
-const RADIO := Vector2(652, 1064)
+const RADIO := Vector2(592, 1122)
 const RADIO_SIZE := 46.0
-## Where Rabah waits with a letter: the middle of the road, below the command post.
-const LETTER := Vector2(500, 684)
+## Where Rabah waits with a letter: on the road, clear of every name plate.
+const LETTER := Vector2(340, 756)
 const LINE: Array[Vector2] = [Vector2(300, 566), Vector2(330, 575), Vector2(362, 583), Vector2(394, 591), Vector2(426, 599)]
 const TAG := 17.0
 const ABOVE := 64.0
