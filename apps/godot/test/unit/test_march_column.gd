@@ -2,13 +2,33 @@ extends GutTest
 ## The marching column on the world map: who walks and rolls in it, how big each is, the ash-red tint of an enemy column in the
 ## modern era, and which sheet row a heading picks.
 
-func test_the_colonial_column_is_unchanged() -> void:
-	var troops := {"infantry": 30}
-	assert_eq(MarchColumn.walkers(troops, 2, false), MarchMarkers.column_for(2), "the porters and mules")
-	assert_eq(MarchColumn.walkers({}, 4, false), MarchMarkers.column_for(4))
+func test_a_band_grows_with_its_troops_and_the_leader_always_walks_ahead() -> void:
+	assert_eq(MarchMarkers.figures_for(5), 3)
+	assert_gt(MarchMarkers.figures_for(100), MarchMarkers.figures_for(30))
+	assert_eq(MarchMarkers.figures_for(5000), MarchMarkers.MAX_FIGURES)
+	assert_eq(MarchMarkers.COLUMN_JOINS.size(), MarchMarkers.MAX_FIGURES, "a place in the column for everyone")
+	assert_eq(MarchMarkers.COLUMN_JOINS[0], "lead")
+	for name: String in MarchMarkers.COLUMN_JOINS:
+		var slot: Array = MarchMarkers.COLUMN_SLOTS[name]
+		assert_true(name == "lead" or float(slot[1]) > 0.0, "%s walks behind the leader" % name)
+		assert_eq((FigureLibrary.clip(slot[0], "walk")["ways"] as Array).size(), FigureLibrary.WAYS, name)
+
+func test_a_march_leaves_by_the_camps_gate_and_goes_round_its_wall() -> void:
+	var camp := Vector2i(10, 10)
+	var wall := Rect2(10.2, 10.2, 1.6, 1.6)
+	for to: Vector2 in [Vector2(30, 12), Vector2(12, 30), Vector2(2, 3), Vector2(3, 2), Vector2(30, 2), Vector2(2, 30)]:
+		var straight := PackedVector2Array()
+		for i in 41:
+			straight.append(Vector2(10.5, 10.5).lerp(to, i / 40.0))
+		var path := MarchMarkers.from_gate(straight, camp)
+		assert_almost_eq(path[0], Vector2(12.12, 12.12), Vector2(0.01, 0.01), "from the gate, to %s" % to)
+		assert_eq(path[path.size() - 1], to)
+		for i in path.size() - 1:
+			for u in 5:
+				assert_false(wall.has_point(path[i].lerp(path[i + 1], u / 4.0)), "outside the wall, to %s" % to)
 
 func test_a_modern_column_carries_its_troops() -> void:
-	var walkers := MarchColumn.walkers({"infantry": 10, "sniper": 10, "tank": 1, "truck": 1}, 4, true)
+	var walkers := MarchColumn.walkers({"infantry": 10, "sniper": 10, "tank": 1, "truck": 1}, 4)
 	var kinds := walkers.map(func(w: Array) -> String: return w[0])
 	assert_eq(kinds.count("tank"), 1, "one tank leads the column")
 	assert_eq(kinds.count("truck"), 1, "the logistics truck trails it")
@@ -18,13 +38,13 @@ func test_a_modern_column_carries_its_troops() -> void:
 	assert_eq(kinds[kinds.size() - 1], "truck", "and the truck last")
 
 func test_a_modern_column_of_only_snipers_or_unknown_troops() -> void:
-	var snipers := MarchColumn.walkers({"sniper": 5}, 2, true)
+	var snipers := MarchColumn.walkers({"sniper": 5}, 2)
 	assert_eq(snipers.map(func(w: Array) -> String: return w[0]), ["sniper", "sniper"])
-	var unknown := MarchColumn.walkers({}, 2, true)
+	var unknown := MarchColumn.walkers({}, 2)
 	assert_eq(unknown.map(func(w: Array) -> String: return w[0]), ["infantry", "infantry"], "no troops known: infantry")
 
 func test_a_modern_column_walks_no_more_than_four() -> void:
-	var walkers := MarchColumn.walkers({"infantry": 500}, 99, true)
+	var walkers := MarchColumn.walkers({"infantry": 500}, 99)
 	assert_eq(walkers.size(), MarchColumn.MAX_WALKERS)
 
 func test_vehicles_are_bigger_and_have_one_row() -> void:

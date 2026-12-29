@@ -8,17 +8,17 @@ This document is the source of truth for design. `docs/original-plan.md` is the 
 
 ## 1. Vision
 
-A free-to-play mobile MMO strategy game in the genre of *Z Day: Hearts of Heroes* — build a base, gather resources, train troops, recruit heroes, march across a shared world map with an alliance — set in **real anti-colonial revolutions**.
+A free-to-play mobile MMO strategy game in the genre of *Z Day: Hearts of Heroes* — build a base, gather resources, train troops, recruit heroes, march across a shared world map with an alliance — about an **anti-colonial revolution in an invented country** (decided 29 Dec 2026; before that the setting was real).
 
 The player is not a warlord conquering neighbors. They are an organizer building a liberation movement against a colonial empire, alongside other players.
 
 ### Pillars
 
 1. **Proven genre loop.** Keep the mechanics players of the genre already know. Innovation is in setting and tone, not in reinventing timers.
-2. **History with respect.** Settings are real; the treatment is serious. Tragedy is context, never a reward.
+2. **Fiction with respect.** Countries, wars, flags and people are invented; the treatment is serious. Tragedy is context, never a reward.
 3. **Cooperation over predation.** The main enemy is the shared NPC empire. Alliances win together.
 4. **Fair to free players.** Money buys time and looks, not unlimited power.
-5. **Local first.** Arabic (RTL), French and English from day one; Algerian and Vietnamese players should feel the game was made for them.
+5. **Local first.** Arabic (RTL), French and English from day one; players in North Africa should feel the game was made for them.
 
 ---
 
@@ -26,25 +26,28 @@ The player is not a warlord conquering neighbors. They are an organizer building
 
 The player picks one background at account creation. It decides their server, story, buildings, units, heroes and art set. **Mechanics are shared** across backgrounds; only names, art, story and balance tables differ.
 
-### 2.1 Algeria (1954–1962) — launch
+**Everything is fictional (decided 29 Dec 2026).** No text or picture names or shows a real country, region, town, date, party, flag or person. The mechanical ids `algeria` and `vietnam` stay in the code, the database and the folders, where players never see them.
 
-- **Start:** hidden mountain camp in the Aurès or Kabylie.
-- **Structure:** the player's movement grows into a wilaya-style regional organization.
+### 2.1 Tamoura (id `algeria`) — launch
+
+- **The country:** a rugged land between a bright sea and a wide desert, ruled by the Iron Crown. 36 regions with invented names (`docs/world-map.md`); the capital is Port of Lanterns.
+- **Its flag:** saffron over clay, with a cream star of eight points near the pole (`FlagCloth`).
+- **The movement:** the Lantern, named after the light left in the window for those who come home at night.
+- **Start:** hidden mountain camp. **Structure:** the player's movement grows into one of the country's commands.
 - **NPC enemies:** colonial outposts, patrols, supply convoys, fortified lines.
-- **Strategic theme:** holding border supply routes with Tunisia and Morocco.
+- **Strategic theme:** holding the supply routes over the border.
 
-### 2.2 Vietnam (1945–1954) — milestone 6
+### 2.2 Lanrei (id `vietnam`) — milestone 6
 
-- **Start:** jungle base area in Việt Bắc.
-- **Structure:** tunnel networks and hidden bases.
+- **Start:** a jungle base area in the highlands. **Structure:** tunnel networks and hidden bases.
 - **Logistics:** supplies carried by bicycle and porter columns.
-- **Major event:** a large siege campaign modeled on Điện Biên Phủ.
+- **Major event:** a large siege campaign.
 
 ### 2.3 Resources
 
 Four mechanical resources, themed per background:
 
-| Mechanic | Role | Algeria | Vietnam |
+| Mechanic | Role | Tamoura | Lanrei |
 |---|---|---|---|
 | `food` | Troop upkeep, training | Provisions | Rice |
 | `materiel` | Weapons, troop training | Arms | Arms |
@@ -55,7 +58,7 @@ A premium currency (`gems`, themed name TBD) exists for speed-ups and cosmetics 
 
 ### 2.4 Future backgrounds
 
-Cuban, Indian independence, Mexican revolution and others. Each needs its own server population, so add one only when there are enough players to fill it.
+Other invented countries. Each needs its own server population, so add one only when there are enough players to fill it.
 
 ---
 
@@ -84,7 +87,7 @@ collect resources → spend on buildings / troops / research
 - **Two teams of builders (29 Dec 2026):** the second comes with command post level 4 (about the second day), earned by playing and never sold. One building
   each, never the same one. Levels 6 to 10 were made longer with it: a careful player keeps building for about five weeks (`packages/rules/tools/progress-sim.ts`).
 - An upgrade the stores cannot pay for says how long until they can, and leads to the map.
-- Building set (mechanical id → Algeria name, both TBD in content):
+- Building set (mechanical id → Tamoura name, both TBD in content):
   - `hq` — Command post. Caps all other levels.
   - `farm`, `armory`, `treasury` — produce `food`, `materiel`, `funds`.
   - `storehouse` — raises storage caps and protects part of the stock from raids.
@@ -126,8 +129,8 @@ collect resources → spend on buildings / troops / research
 - Heroes are **inspired by** real roles and people, not named real figures (for now). Real figures may appear in story missions only after historian review.
 - Each hero has: rarity, level, 1 command skill + 2–3 passives, and a troop-type specialty.
 - Heroes lead marches; a march = 1 lead hero + up to 2 deputies + troops.
-- **Ten for Algeria (29 Dec 2026)**, each with a job of their own: attack, care (the fallen come home wounded), speed, carry, or one battle plan (§4.6). Vietnam keeps
-  its four until Algeria is finished. Portraits are painted (`art/heroes`); nobody real is shown.
+- **Ten for Tamoura (29 Dec 2026)**, each with a job of their own: attack, care (the fallen come home wounded), speed, carry, or one battle plan (§4.6). Lanrei keeps
+  its four until Tamoura is finished. Portraits are painted (`art/heroes`); nobody real is shown.
 - Hero duplicates/shards for upgrades, obtained mostly through play; recruitment draws exist but have published odds and a pity counter.
 
 ### 4.5 World map
@@ -172,14 +175,14 @@ collect resources → spend on buildings / troops / research
 ### 4.8 Missions and story
 
 - **Story missions:** a chapter-based campaign per background, told with short illustrated scenes (text first; voice narration deferred).
-- **Ten chapters for Algeria (29 Dec 2026)**, from autumn 1954 to 5 July 1962, each with a painting. The Album under the story keeps the lived ones with the camp's own numbers;
-  after the tenth the last day plays (`FinaleScene`). The chapters await historian review (`docs/story-review-algeria.md`).
+- **Ten chapters for Tamoura (29 Dec 2026)**, from the first autumn to the day of freedom, each with a painting. The Album under the story keeps the lived ones with the camp's own numbers;
+  after the tenth the last day plays (`FinaleScene`).
 - **Daily/weekly missions:** the daily ones change with the day; three weekly goals start each Sunday.
 - **Camp stories (29 Dec 2026):** once a day one of the camp's people comes with something small (a lost mule, a wedding, a deserter) and two ways to answer. Twelve stories,
   invented, with no real event or person in them (`data/tales.ts`).
 - **How it is told (27 Dec 2026):** a chapter begins when Ammi Kaddour walks out to the player with news, and ends when he calls them back. The Story page keeps every chapter for reading.
 - Every story chapter is reviewed against the sensitivity rules (§6).
-- **Planned: the camp moves.** Real camps moved often to stay hidden; a story chapter moves the player's camp to a new site (new ground rendered in Blender, a short scene of the column leaving). Needs its own chapter text and historian review. See `docs/camp-life-plan.md`.
+- **Planned: the camp moves.** Real camps moved often to stay hidden; a story chapter moves the player's camp to a new site (new ground rendered in Blender, a short scene of the column leaving). Needs its own chapter text. See `docs/camp-life-plan.md`.
 
 ### 4.10 Camp life
 
@@ -194,7 +197,7 @@ collect resources → spend on buildings / troops / research
 
 ### 4.9 Events and leaderboards
 
-- Timed server-wide events: e.g. a "supply route" event, convoy hunts, a seasonal historical campaign (Vietnam: the siege campaign).
+- Timed server-wide events: e.g. a "supply route" event, convoy hunts, a seasonal historical campaign (Lanrei: the siege campaign).
 - The Events page (29 Dec 2026) holds the running events and the season's pass; its button on the camp carries a dot when a reward waits.
 - Leaderboards: player power, regions liberated, alliance ranking, event score.
 
@@ -228,7 +231,7 @@ Balance: 0→1 builds cost a little and take seconds (instead of free and instan
 - **Decided 6 Dec 2026:** a new player sees a ~40 second movie once, right after choosing Play (or signing up), while the account and the camp load under it. It is skippable from the first second (Skip, top corner). A returning player never sees it. The sign-in / guest screen shows its last shot (the camp at dawn) as its picture, so the movie dissolves straight into it.
 - **Story: a fictional hidden camp at dawn.** Six shots, one line each: the mountain at night; a fire in the hidden camp; a plan drawn on a map under a lamp; a column of fighters with packs and a mule walking a ridge before dawn; the hut with its flag; the camp at first light, "Now the movement is yours to build." **Nameless fighters, no faces, no real event, place or person** (§6). The player is the organizer of a movement, not a warlord (§1).
 - **How it is made:** six paintings in the style of the story's chapters, made with Lamsa Studio on 29 December 2026 (they replace the first renders of the Blender camp model), then moved in Godot like a motion comic: slow camera, flickering light, embers, smoke and dust (`CinematicModel`, `CinematicScene`). The sound bed is synthesised (`tools/cinematic_bed.py`), so nothing to license. **Narration (decided 6 Dec 2026):** each shot's line is spoken in English or Arabic by an old, deep storyteller voice (ElevenLabs, one clip per shot and language in `audio/vo/`), starting with its subtitle while the bed steps back; French stays subtitles only. The voices are library voices, so the plan's commercial licence and the store's AI-content disclosure must be checked before release.
-- **Still to do:** the historian review gate (§6) applies to the lines before release; the Arabic and French lines want a native read. Settings has a "Watch the opening again" button.
+- **Still to do:** the Arabic and French lines want a native read. Settings has a "Watch the opening again" button.
 
 ---
 
@@ -236,7 +239,7 @@ Balance: 0→1 builds cost a little and take seconds (instead of free and instan
 
 ## 5. Server model (decision: mix)
 
-- **One server per background.** An Algeria server contains only Algerian-background players; same for Vietnam. Players of different backgrounds never fight each other.
+- **One server per background.** A Tamoura server contains only Tamoura players; same for Lanrei. Players of different backgrounds never fight each other.
 - **The main loop is PvE** against the colonial NPC empire, which all players on a server face together.
 - While the modern day is hidden no server moves on, so everyone joins the newest one instead of opening another (`stayTogether`).
 - **PvP exists only inside a server**, and only in clearly fictional modes:
@@ -251,9 +254,9 @@ Balance: 0→1 builds cost a little and take seconds (instead of free and instan
 These are hard rules for all content:
 
 - Players **cannot choose the colonial side**.
-- Real events such as massacres and torture are treated with respect, as story context, **never as gameplay rewards** or mechanics.
-- **Heroes are "inspired by"** real people at launch. Using real named figures as collectible or levelable heroes needs a separate decision and review.
-- **Historian review is a release gate:** no story content ships before review.
+- Violence against people is treated with respect, as story context, **never as gameplay rewards** or mechanics.
+- **No real country, place, date, party, flag or person** in any text or picture (decided 29 Dec 2026). Heroes are invented roles; their texts do not say "inspired by".
+- **A native read (Arabic, Darija, French) and a sensitivity read** come before release. The historian gate went with the real setting.
 - Colonial NPCs are an institution and an army, not a people. No content mocks or targets present-day nationalities.
 
 ---
@@ -326,17 +329,17 @@ Base screen, resources, buildings, upgrade timers, offline with local save.
 ### M4 — Alliances
 - Done when: players can create/join an alliance, chat in real time, place an alliance HQ, help each other's timers, and launch a rally.
 
-### M5 — Algeria story and heroes
+### M5 — Tamoura story and heroes
 - Done when: the first story chapters are playable, heroes can be recruited, leveled and assigned to marches, and the chapters have passed historian review.
 - **Status (M5):** code-complete, NOT accepted. Playable: 3 placeholder chapters, 6 role-only heroes, the `hero_hall` building, heroes on marches and rallies, shard drops. Still open: historian review (`docs/story-review.md`), Arabic review, a real-phone check. Recruitment draws are built: published odds (70% common, 22% rare, 8% legendary, from `packages/rules/src/data/hero-progression.ts`) and a pity counter (the 10th draw after 9 commons is rare or better), drawn on the server (see `docs/server-dev.md`). Still open for draws: the monetisation review.
 
-### M6 — Vietnam background
-- Done when: a new player can choose Vietnam, lands on a Vietnam server with its own buildings, units, heroes and first chapters, with no mixing with Algeria servers.
-- **Status (M6):** code-complete, NOT accepted. A new player picks Algeria or Vietnam on first launch (permanent); Vietnam plays on `vietnam-1` with its own names for the shared building, troop and rice ids, its own 6 role-only heroes and 3 placeholder chapters. Still open: historian review of the Vietnam chapters (`docs/story-review.md`), Arabic review, the Vietnamese-language question (GDD §5/§12: `vi` is not in the ar/fr/en set; decide whether a `vi` locale is in scope before accepting M6), real Vietnam art (placeholder sprites are the Algerian ones, `docs/art.md`), a real-phone check.
+### M6 — Lanrei background
+- Done when: a new player can choose Lanrei, lands on a Lanrei server with its own buildings, units, heroes and first chapters, with no mixing with Tamoura servers.
+- **Status (M6):** code-complete, NOT accepted. A new player picks Tamoura or Lanrei on first launch (permanent); Lanrei plays on `vietnam-1` with its own names for the shared building, troop and rice ids, its own 6 role-only heroes and 3 placeholder chapters. Still open: historian review of the Lanrei chapters (`docs/story-review.md`), Arabic review, the Lanrei-language question (GDD §5/§12: `vi` is not in the ar/fr/en set; decide whether a `vi` locale is in scope before accepting M6), real Lanrei art (placeholder sprites are the Tamoura ones, `docs/art.md`), a real-phone check.
 
 ### M7 — Live features and release
 - Done when: events, leaderboards, battle pass and store work end to end; analytics and crash reporting are live; the app passes Google Play review.
-- **Status (M7):** code-complete, NOT accepted. Built: events (supply route, convoy hunt, two placeholder seasonal campaigns), four leaderboards, a 30-tier battle pass, store with speed-up tokens (daily cap, never the HQ), cosmetics and bundles, all behind fair-F2P rules and tests; billing, analytics and crash reporting behind interfaces with no-op/test implementations. Billing (Play Billing plugin + RevenueCat verification on the Worker) and opt-in Sentry crash reporting are built but need accounts, plugins and a phone check. The Godot store page (offers, wardrobe) is built. Still open: analytics, Play review, a real-phone check, historian review of the seasonal campaign text (Vietnam siege campaign is a placeholder id), design pass on all placeholder numbers, equipped base skin art. See `docs/release.md`.
+- **Status (M7):** code-complete, NOT accepted. Built: events (supply route, convoy hunt, two placeholder seasonal campaigns), four leaderboards, a 30-tier battle pass, store with speed-up tokens (daily cap, never the HQ), cosmetics and bundles, all behind fair-F2P rules and tests; billing, analytics and crash reporting behind interfaces with no-op/test implementations. Billing (Play Billing plugin + RevenueCat verification on the Worker) and opt-in Sentry crash reporting are built but need accounts, plugins and a phone check. The Godot store page (offers, wardrobe) is built. Still open: analytics, Play review, a real-phone check, historian review of the seasonal campaign text (Lanrei siege campaign is a placeholder id), design pass on all placeholder numbers, equipped base skin art. See `docs/release.md`.
 
 ---
 
@@ -346,4 +349,4 @@ Base screen, resources, buildings, upgrade timers, offline with local save.
 - [ ] **Scale path:** whether Durable Objects are enough at thousands of players, or a dedicated game server (e.g. Nakama) is needed later.
 - [ ] **Art hire trigger:** what budget or player count justifies the first artist.
 - [ ] **Premium currency name** and themed names for all buildings and units.
-- [ ] **Historian:** who reviews Algeria content, and who reviews Vietnam content.
+- [ ] **Readers:** who does the native read and the sensitivity read of the story.

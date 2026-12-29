@@ -6,11 +6,6 @@ extends Node2D
 const FIGURE_SCALE := 0.36
 ## Below this zoom a figure would be a speck: only the flags are drawn.
 const NEAREST_ZOOM := 0.42
-const POLE := Color("5a3d22")
-const GREEN := Color("2f7d4a")
-const WHITE_CLOTH := Color("f4efe2")
-const RED := Color("c4322d")
-const GOLD_CLOTH := Color("d9a93a")
 const SMOKE := Color(0.62, 0.58, 0.52, 0.5)
 
 var map: WorldMap
@@ -79,7 +74,10 @@ func _draw() -> void:
 	if _zoom >= NEAREST_ZOOM:
 		_draw_posts(seen)
 		_draw_roads(seen)
-	_draw_flags(_view.grow(260.0))
+		_draw_camps(seen)
+	# Far out the chart has its own flags (WarMap).
+	if not WarMap.is_far(_zoom):
+		_draw_flags(_view.grow(260.0))
 
 func _draw_roads(seen: Rect2) -> void:
 	for g: Dictionary in MapLifeModel.groups(_lengths, _now):
@@ -102,6 +100,25 @@ func _draw_roads(seen: Rect2) -> void:
 			var way := (_on_road(road, along + 0.6) - _on_road(road, along - 0.6)) * (-1.0 if g["back"] else 1.0)
 			_figure(String(w[0]), _on_road(road, along), way, 1.0)
 
+## Smoke from the fires of the camps and villages, and a flag at every camp's gate: the country's own over the player's, taller than the rest,
+## a plain cloth in green for allies and in grey for others.
+func _draw_camps(seen: Rect2) -> void:
+	for v: Dictionary in VillageModel.villages(map.snapshot):
+		var at := Iso.tile_center(int(v["x"]), int(v["y"]))
+		if seen.has_point(at):
+			Puffs.draw(self, at + Vector2(-20.0, -40.0), _now / 1000.0, 0.45, fposmod(int(v["x"]) * 0.41, 1.0), 4, SMOKE, 0.7, 90.0, 24.0, 0.9)
+	var ally: Variant = map.own_alliance()
+	for b: Dictionary in map.snapshot["bases"]:
+		var at := Iso.tile_to_world(int(b["x"]) + 1.0, int(b["y"]) + 1.0)
+		if not seen.has_point(at):
+			continue
+		var seed := fposmod(int(b["x"]) * 0.23 + int(b["y"]) * 0.57, 1.0)
+		Puffs.draw(self, at + Vector2(2.0, 8.0), _now / 1000.0, 0.45, seed, 4, SMOKE, 0.7, 110.0, 22.0, 0.9)
+		if b["mine"]:
+			FlagCloth.draw(self, at + Vector2(50.0, 33.0), 0.52, _now, 0.0, null, 190.0)
+		else:
+			FlagCloth.draw(self, at + Vector2(50.0, 33.0), 0.30, _now + seed * 900.0, 0.0, MapOverlay.BASE_ALLY if ally != null and b.get("alliance") == ally else MapOverlay.BASE_OTHER, 190.0)
+
 func _draw_posts(seen: Rect2) -> void:
 	for n: Dictionary in map.snapshot["npcs"]:
 		var at := Iso.tile_center(int(n["x"]), int(n["y"]))
@@ -109,11 +126,19 @@ func _draw_posts(seen: Rect2) -> void:
 			continue
 		var seed := fposmod(int(n["x"]) * 0.37 + int(n["y"]) * 0.61, 1.0)
 		var kind := String(n["kind"])
-		if kind != "convoy":
+		if kind != "convoy" and MapArt.tier(int(n["level"])) == 1:
 			Puffs.draw(self, at + Vector2(9.0, -10.0), _now / 1000.0, 0.5, seed, 4, SMOKE, 0.8, 90.0, 20.0, 1.1)
-		for i in (2 if kind in ["fortified_line", "garrison"] else 1):
+		# The round goes about the post, however large it is.
+		var wide := maxf(1.0, MapArt.rect(MapArt.npc_piece(kind, int(n["level"])), Vector2.ZERO).size.x / 118.0) if MapArt.has(MapArt.npc_piece(kind, int(n["level"]))) else 1.0
+		for i in (2 if kind in ["fortified_line", "garrison"] else 1) + MapArt.tier(int(n["level"])) - 1:
 			var s := MapLifeModel.sentry(seed + i * 0.5, _now)
-			_figure("legion", at + (s["offset"] as Vector2), s["heading"], 0.92)
+			var offset := (s["offset"] as Vector2) * wide
+			var heading: Vector2 = s["heading"]
+			# Behind the walls they would seem to walk on the roofs: they go back along the front instead.
+			if offset.y < 0.0:
+				offset.y = -offset.y
+				heading.y = -heading.y
+			_figure("legion", at + offset, heading, 0.92)
 
 func _figure(kind: String, at: Vector2, heading: Vector2, size: float) -> void:
 	if not FigureLibrary.has(kind) or heading.length() < 0.001:
@@ -136,45 +161,4 @@ func _draw_flags(seen: Rect2) -> void:
 		if until >= 0.0:
 			danger = until - _now < MapLifeModel.DANGER_MS
 		# A flag keeps a size the eye finds, however far the map is zoomed out.
-		_draw_flag(foot, clampf(0.85 / _zoom, 1.0, 3.2), danger)
-
-## Green and white with the red crescent and star; over a country that is not Algeria, plain gold. In danger it hangs at half height.
-func _draw_flag(foot: Vector2, k: float, danger: bool) -> void:
-	var tall := 150.0 * k
-	var top := foot - Vector2(0.0, tall)
-	draw_set_transform(foot, 0.0, Vector2(1.0, 0.5))
-	draw_circle(Vector2.ZERO, 16.0 * k, Color(0.1, 0.06, 0.03, 0.3))
-	draw_set_transform(Vector2.ZERO)
-	draw_line(foot, top, Color("241508"), 9.0 * k, true)
-	draw_line(foot, top, POLE.lightened(0.18), 5.0 * k, true)
-	draw_circle(top, 5.5 * k, GOLD_CLOTH)
-	var wide := 96.0 * k
-	var high := 60.0 * k
-	var from := top + Vector2(2.0 * k, 6.0 * k + (tall * 0.42 if danger else 0.0))
-	const STEPS := 12
-	var algeria := Loc.background_id in ["", "algeria"]
-	var upper := PackedVector2Array()
-	var lower := PackedVector2Array()
-	for i in STEPS + 1:
-		var u := float(i) / STEPS
-		var wave := sin(u * 6.5 - _now / 260.0) * 7.0 * u * k
-		upper.append(from + Vector2(u * wide, wave))
-		lower.append(from + Vector2(u * wide, wave + high))
-	for i in STEPS:
-		var u := float(i) / STEPS
-		var cloth := (GREEN if u < 0.5 else WHITE_CLOTH) if algeria else GOLD_CLOTH
-		var light := 1.0 + 0.16 * cos(u * 6.5 - _now / 260.0)
-		draw_colored_polygon(PackedVector2Array([upper[i], upper[i + 1], lower[i + 1], lower[i]]), Color(cloth.r * light, cloth.g * light, cloth.b * light))
-	var edge := upper.duplicate()
-	var under := lower.duplicate()
-	under.reverse()
-	edge.append_array(under)
-	edge.append(upper[0])
-	draw_polyline(edge, Color("241508"), 2.4 * k, true)
-	if algeria:
-		var mid := (upper[STEPS / 2] + lower[STEPS / 2]) * 0.5
-		draw_arc(mid, 13.0 * k, 0.75, TAU - 0.75, 22, RED, 5.0 * k, true)
-		var star := PackedVector2Array()
-		for i in 10:
-			star.append(mid + Vector2(8.0 * k, 0.0) + Vector2.from_angle(-PI / 2.0 + i * PI / 5.0) * (8.0 if i % 2 == 0 else 3.4) * k)
-		draw_colored_polygon(star, RED)
+		FlagCloth.draw(self, foot, clampf(0.85 / _zoom, 1.0, 3.2), _now, 1.0 if danger else 0.0)

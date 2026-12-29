@@ -424,6 +424,10 @@ func _on_alliance_id_changed(id: String) -> void:
 
 ## A tap on the map (the camera says it was a real tap, not a drag, and no HUD control took it): selects the tile or target under it.
 func _on_map_tapped(screen: Vector2) -> void:
+	if _screen == "map" and _loaded and not _map.snapshot.is_empty() and WarMap.is_far(_camera.view_zoom):
+		# On the chart of the country a tap goes there.
+		_fly_to(_camera.world_at(screen), GO_NEAR_ZOOM)
+		return
 	if _screen != "map" or not _loaded or _map.snapshot.is_empty():
 		return
 	var tile := MapPicker.pick(_map.snapshot, _map.size, _camera.world_at(screen))
@@ -1035,6 +1039,7 @@ func _build_hud() -> void:
 	_map_tools.jump.connect(func(t: Vector2i) -> void: _look_at_tile(t, false))
 	_map_tools.find_pressed.connect(_open_find)
 	_map_tools.home_pressed.connect(_go_home)
+	_map_tools.country_pressed.connect(_toggle_country)
 	_hud_root.add_child(_map_tools)
 	_hud_root.add_child(_tile_panel)
 	_find_sheet.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -1432,6 +1437,10 @@ func _close_find() -> void:
 func _look_at_tile(tile: Vector2i, select: bool) -> void:
 	if not _loaded:
 		return
+	if _flight != null:
+		_flight.kill()
+	if WarMap.share(_camera.view_zoom) > 0.0:
+		_camera.view_zoom = GO_NEAR_ZOOM
 	_camera.focus_world(Iso.tile_to_world(tile.x + 0.5, tile.y + 0.5))
 	if select:
 		_find_sheet.close()
@@ -1453,6 +1462,34 @@ func _uncover_tile() -> void:
 		return
 	var step := _camera.world_at(on_screen) - _camera.world_at(Vector2(on_screen.x, (top + bottom) * 0.5))
 	create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT).tween_method(_camera.focus_world, _camera.position, _camera.position + step, 0.25)
+
+## The zoom a tap on the chart lands at, and the one that shows the country.
+const GO_NEAR_ZOOM := 0.62
+const COUNTRY_ZOOM := 0.055
+var _flight: Tween
+
+## Moves and zooms the camera together, slowing down as it arrives.
+func _fly_to(world: Vector2, view_zoom: float) -> void:
+	if _flight != null:
+		_flight.kill()
+	var from := _camera.position
+	var zoom_from := _camera.view_zoom
+	_flight = create_tween()
+	_flight.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_flight.tween_method(func(f: float) -> void:
+		# Zoom changes by an even factor; the place moves with it, so the target grows straight out of the chart.
+		var z := zoom_from * pow(view_zoom / zoom_from, f)
+		var share := f if is_equal_approx(view_zoom, zoom_from) else (1.0 / z - 1.0 / zoom_from) / (1.0 / view_zoom - 1.0 / zoom_from)
+		_camera.view_zoom = z
+		_camera.focus_world(from.lerp(world, share)), 0.0, 1.0, 0.55)
+
+## The country button: out to the chart, or back to the land.
+func _toggle_country() -> void:
+	if WarMap.is_far(_camera.view_zoom):
+		var own := _map.own_base_tile()
+		_fly_to(Iso.tile_to_world(own.x + 1.0, own.y + 1.0) if own.x >= 0 else _camera.position, MapCamera.START_VIEW_ZOOM)
+	else:
+		_fly_to(_camera.position.lerp(Iso.tile_to_world(_map.size * 0.5, _map.size * 0.5), 0.25), COUNTRY_ZOOM)
 
 func _go_home() -> void:
 	var own := _map.own_base_tile()
@@ -1482,11 +1519,15 @@ func _update_map_tools() -> void:
 	var here := Iso.world_to_tile(_camera.position)
 	# The march's own measure (rules tileDistance), as the Phaser arrow showed it.
 	var tiles := roundi(Vector2(own).distance_to(here))
-	_map_tools.set_arrow(screen, band, tiles)
+	# The arrow stays above the corner where the place's name stands.
+	_map_tools.set_arrow(screen, band.grow_individual(0.0, 0.0, 0.0, -_coords.size.y - HudTheme.px(8)), tiles)
 
 func _update_coords() -> void:
 	var t := Iso.world_to_tile(_camera.position)
 	_coords.text = Loc.t("map.coords", {"x": clampi(int(floor(t.x)), 0, maxi(_map.size - 1, 0)), "y": clampi(int(floor(t.y)), 0, maxi(_map.size - 1, 0))})
+	var where := Country.name_of(_map.region_at_tile(clampi(int(t.x), 0, maxi(_map.size - 1, 0)), clampi(int(t.y), 0, maxi(_map.size - 1, 0)))) if _loaded else ""
+	if where != "":
+		_coords.text = "%s\n%s" % [where, _coords.text]
 	_coords.visible = _loaded and _screen == "map" and not _tile_panel.visible and not _find_sheet.visible
 	_update_map_tools()
 
@@ -1551,6 +1592,8 @@ func _process(_delta: float) -> void:
 		_resource_sheet.show_model(ResourceSheetModel.build(_resource_sheet.resource_id, amounts, _session.levels, _session.liberations, now))
 	if _tile_panel.visible and not _map.snapshot.is_empty():
 		var tile := _tile_panel.tile()
+		_tile_panel.sight = _map.sight_at(tile.x, tile.y)
+		_tile_panel.region = Country.name_of(_map.region_at_tile(tile.x, tile.y))
 		_tile_panel.region_line = MapLifeModel.region_line(_map.snapshot["liberations"], _map.region_at_tile(tile.x, tile.y), now)
 		_tile_panel.update_view(_map.snapshot, _map.terrain_at_tile(tile.x, tile.y), String(_session.alliance["name"]) if _session.alliance is Dictionary else "", String(_session.alliance["myRank"]) if _session.alliance is Dictionary else "", now, _session.state.get("marches", []), _session.state)
 	if _uncover > 0:
@@ -1564,8 +1607,13 @@ func _process(_delta: float) -> void:
 		_map.life().tick(now, _map_view_rect(), _camera.view_zoom)
 		# The same evening falls over the map as over the camp, a little lighter so the roads are still read.
 		var light := CampDay.light(now)
-		_map.set_light(Color.WHITE.lerp(light["tint"], 0.7))
-		_map.lights().tick(now, _map_view_rect(), light["night"])
+		_map.set_light(MapDay.tint(light, WarMap.share(_camera.view_zoom)))
+		_map.ground_layer().set_mist(MapDay.mist(CampDay.phase(now)))
+		_map.sky().tick(now, _map_view_rect(), light["night"], _camera.view_zoom)
+		_map.war_map().tick(now, _map_view_rect(), _camera.view_zoom)
+		_map.set_own_look(MapArt.look_of(int(_session.levels.get("hq", 1))))
+		_map_tools.set_far(WarMap.is_far(_camera.view_zoom))
+		_map.lights().tick(now, _map_view_rect(), light["night"] * (1.0 - WarMap.share(_camera.view_zoom)))
 		# The minimap takes the snapshot once a second: its dots follow the map, its regions rebake only on a liberation.
 		if Time.get_ticks_msec() - _minimap_ms > 1000:
 			_minimap_ms = Time.get_ticks_msec()

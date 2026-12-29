@@ -1,6 +1,6 @@
 class_name FinaleScene
 extends Control
-## The last day: 5 July 1962. The painting of the freed city fills the screen, small flags and paper fall over it, and three lines come and go, one of
+## The first day of freedom. The painting of the freed city fills the screen, small flags and paper fall over it, and three lines come and go, one of
 ## them the camp's own numbers. It plays once when the tenth chapter is collected, and again from the album. A tap moves on.
 
 signal finished
@@ -128,5 +128,5 @@ func _draw_papers(on: Control) -> void:
 		var s := float(p["size"])
 		var wide := Vector2(s, 0.0).rotated(turn * 0.6)
 		var tall := Vector2(0.0, s * 0.62 * maxf(0.2, absf(turn))).rotated(turn * 0.6)
-		var colour: Color = [Color("2f7d4a"), Color("f4efe2"), Color("c4322d")][int(p["kind"])]
+		var colour: Color = [FlagCloth.SAFFRON, FlagCloth.CREAM, FlagCloth.CLAY][int(p["kind"])]
 		on.draw_colored_polygon(PackedVector2Array([at - wide - tall, at + wide - tall, at + wide + tall, at - wide + tall]), colour)

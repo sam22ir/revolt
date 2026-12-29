@@ -35,9 +35,30 @@ static func rect(name: String, centre: Vector2) -> Rect2:
 static func site(kind: String, level: int) -> String:
 	return era_piece("%s_%d" % [kind, clampi(level, 1, 3)])
 
-## The piece for `kind` (an NPC kind or "base"): its modern one once the camp is modern and the kind has one, else the era-1 piece.
-static func npc_piece(kind: String) -> String:
-	return era_piece(kind)
+## How strong a target of `level` is, for its picture: 1 (levels 1 to 5), 2 (to 10) or 3.
+static func tier(level: int) -> int:
+	return 1 if level <= 5 else (2 if level <= 10 else 3)
+
+## The piece for `kind` (an NPC kind or "base"): its modern one once the camp is modern and the kind has one, else the era-1 piece, which
+## for most kinds comes in three sizes by `level` (tools/blender/world_posts.py).
+static func npc_piece(kind: String, level := 1) -> String:
+	if CampArt.modern and has(kind + "_modern"):
+		return kind + "_modern"
+	if kind == "base":
+		return camp_piece(2)
+	var sized := "%s_%d" % [kind, tier(level)]
+	return sized if has(sized) else kind
+
+## How far a camp has come, 1 to 4, by its command post's level (campLook in the rules).
+static func look_of(hq_level: int) -> int:
+	var look := 1
+	for from: Variant in Balance.data()["map"]["campLookFrom"]:
+		look += 1 if hq_level >= int(from) else 0
+	return look
+
+## A player's camp at its look, 1 to 4.
+static func camp_piece(look: int) -> String:
+	return "base_modern" if CampArt.modern and has("base_modern") else "base_%d" % clampi(look, 1, 4)
 
 ## `name`'s modern picture (painted in the town's style, tools/town/map_pieces.py) once the camp is modern and it has one, else `name` itself.
 static func era_piece(name: String) -> String:

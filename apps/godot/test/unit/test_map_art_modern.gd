@@ -6,8 +6,8 @@ func after_each() -> void:
 
 func test_liberation_keeps_the_camp_pieces() -> void:
 	CampArt.use_era("liberation")
-	assert_eq(MapArt.npc_piece("patrol"), "patrol")
-	assert_eq(MapArt.npc_piece("convoy"), "convoy")
+	assert_eq(MapArt.npc_piece("patrol"), "patrol_1")
+	assert_eq(MapArt.npc_piece("convoy", 12), "convoy_3")
 
 func test_modern_uses_the_militia_pieces_where_they_exist() -> void:
 	CampArt.use_era("modern")

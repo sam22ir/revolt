@@ -8,8 +8,8 @@ const DEEP := 13
 const CLEAR := 2
 ## A boat every so many tiles of coast, and how far out they sail.
 const BOAT_EVERY := 9
-const BOAT_NEAR := 3.2
-const BOAT_FAR := 7.5
+const BOAT_NEAR := 2.6
+const BOAT_FAR := 7.0
 
 ## The corners (top, right, bottom, left) of the map's outline `out` tiles outside its edge.
 static func outline(size: int, out: float) -> PackedVector2Array:
@@ -32,7 +32,7 @@ static func desert_props(size: int) -> Array:
 			if near > 0.5 or r > 0.22:
 				continue
 			var kind := GroundMath.hash01(x, y, 173)
-			var group := "palms" if near < 0.1 else ("rocks" if kind < 0.4 else ("crag" if kind < 0.6 else "tuft"))
+			var group := "khaima" if r < 0.012 and near > 0.1 else ("palms" if near < 0.1 else ("rocks" if kind < 0.4 else ("crag" if kind < 0.6 else "tuft")))
 			out.append({
 				"i": -1, "at": Vector2(x + GroundMath.hash01(x, y, 174), y + GroundMath.hash01(x, y, 175)), "group": group,
 				"pick": GroundMath.hash01(x, y, 176), "scale": 0.8 + 0.3 * GroundMath.hash01(x, y, 177), "flip": kind < 0.5, "lift": 0.0,
@@ -40,7 +40,7 @@ static func desert_props(size: int) -> Array:
 	return out
 
 ## The boats: {at: tile coordinates, along: the way they sail (tiles), pick, phase}.
-static func boats(size: int) -> Array:
+static func boats(size: int, phases := PackedFloat32Array()) -> Array:
 	var out: Array = []
 	for side in 2:
 		for n in int(size / float(BOAT_EVERY)):
@@ -48,9 +48,50 @@ static func boats(size: int) -> Array:
 			if GroundMath.hash01(n, side, salt) < 0.3:
 				continue
 			var along := (n + GroundMath.hash01(n, side, salt + 1)) * BOAT_EVERY
-			var off := -lerpf(BOAT_NEAR, BOAT_FAR, GroundMath.hash01(n, side, salt + 2))
+			# Outside the capes it sails past.
+			var land := Coast.clear(along, side, phases, 3.4) if phases.size() == 6 else 0.0
+			var off := -land - lerpf(BOAT_NEAR, BOAT_FAR, GroundMath.hash01(n, side, salt + 2))
 			out.append({
 				"at": Vector2(along, off) if side == 0 else Vector2(off, along), "along": Vector2(1, 0) if side == 0 else Vector2(0, 1),
 				"pick": GroundMath.hash01(n, side, salt + 3), "phase": GroundMath.hash01(n, side, salt + 4) * TAU,
 			})
+	return out
+
+## What grows on the land that reaches out past the upper edges: pines and rocks on the capes, a few palms and bushes behind the beaches.
+## Nothing stands near a sight of the coast.
+static func coast_props(size: int, phases: PackedFloat32Array, sights: Array) -> Array:
+	var out: Array = []
+	for side in 2:
+		for n in range(8, size * 2 - 4):
+			var along := n * 0.5
+			var reach := Coast.out(along, side, phases)
+			for row in 5:
+				var off := row * 1.0 + 0.5 + GroundMath.hash01(n, row, 190 + side) * 0.5
+				if off > reach - 0.9:
+					break
+				var at := Coast.point(along + GroundMath.hash01(n, row, 192 + side) - 0.5, side, off)
+				var r := GroundMath.hash01(n, row, 194 + side)
+				var edge := reach - off
+				var group := ""
+				if edge < 1.8 and reach > 2.6:
+					group = "rocks" if r < 0.30 else ("crag" if r < 0.42 else ("bush" if r < 0.55 else ""))
+				elif reach > 2.6:
+					group = "pine" if r < 0.30 else ("pines" if r < 0.40 else ("bush" if r < 0.55 else ("tuft" if r < 0.7 else "")))
+				else:
+					group = "bush" if r < 0.12 else ("palm" if r < 0.16 else ("tuft" if r < 0.4 else ""))
+				if group == "" or sights.any(func(s: Dictionary) -> bool: return s["edge"] and Vector2(s["x"], s["y"]).distance_to(at) < 1.9):
+					continue
+				out.append({"i": -1, "at": at, "group": group, "pick": GroundMath.hash01(n, row, 196), "scale": 0.8 + 0.3 * GroundMath.hash01(n, row, 197), "flip": r * 100.0 - floorf(r * 100.0) < 0.5, "lift": 0.0})
+	return out
+
+## The caravans of the desert: {at (their middle road's start, tiles), along, long (tiles), phase, pace}. They walk past the map's edge, down the screen.
+static func caravans(size: int) -> Array:
+	var out: Array = []
+	for side in 2:
+		var n := maxi(1, size / 48)
+		for i in n:
+			var off := size + 2.6 + GroundMath.hash01(i, side, 210) * 4.0
+			var from := (i + 0.15 + GroundMath.hash01(i, side, 211) * 0.3) * size / float(n)
+			var long := 16.0 + GroundMath.hash01(i, side, 212) * 10.0
+			out.append({"at": Vector2(from, off) if side == 0 else Vector2(off, from), "along": Vector2(1, 0) if side == 0 else Vector2(0, 1), "long": long, "phase": GroundMath.hash01(i, side, 213)})
 	return out

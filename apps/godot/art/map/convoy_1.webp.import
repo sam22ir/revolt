@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bro3k2i7ny75u"
-path="res://.godot/imported/convoy.webp-3825eb5380bdb5567ce425f209b869e6.ctex"
+uid="uid://dk5o22i8r11bk"
+path="res://.godot/imported/convoy_1.webp-07dbcd6a6dea4bd5eb8b0e170f5871c1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/map/convoy.webp"
-dest_files=["res://.godot/imported/convoy.webp-3825eb5380bdb5567ce425f209b869e6.ctex"]
+source_file="res://art/map/convoy_1.webp"
+dest_files=["res://.godot/imported/convoy_1.webp-07dbcd6a6dea4bd5eb8b0e170f5871c1.ctex"]
 
 [params]
 

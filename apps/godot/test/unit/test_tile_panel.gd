@@ -197,7 +197,7 @@ func test_every_kind_has_its_picture_and_fits_a_phone() -> void:
 	snap["bases"].append({"tag": "BBBB", "x": 3, "y": 3, "mine": false, "alliance": name})
 	snap["hqs"] = [{"tag": "WLF", "x": 4, "y": 4, "mine": true}]
 	snap["sites"] = [{"id": "farmland:0", "kind": "farmland", "level": 3, "x": 5, "y": 5, "occupied": false, "mine": false}]
-	var want := {Vector2i(2, 2): MapArt.npc_piece("base"), Vector2i(3, 3): MapArt.npc_piece("base"), Vector2i(4, 4): MapArt.era_piece("alliance_hq"), Vector2i(8, 8): MapArt.npc_piece("patrol"), Vector2i(11, 8): MapArt.npc_piece("fortified_line"), Vector2i(5, 5): MapArt.site("farmland", 3), Vector2i(20, 20): "map"}
+	var want := {Vector2i(2, 2): MapArt.camp_piece(1), Vector2i(3, 3): MapArt.camp_piece(1), Vector2i(4, 4): MapArt.era_piece("alliance_hq"), Vector2i(8, 8): MapArt.npc_piece("patrol"), Vector2i(11, 8): MapArt.npc_piece("fortified_line"), Vector2i(5, 5): MapArt.site("farmland", 3), Vector2i(20, 20): "map"}
 	for lang in ["en", "ar"]:
 		TranslationServer.set_locale(lang)
 		for tile: Vector2i in want:

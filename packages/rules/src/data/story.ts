@@ -6,12 +6,11 @@ import type { Resources } from "../resources.ts";
 import type { TroopId } from "../troop-id.ts";
 
 /**
- * Story chapters per background (GDD §4.8). EVERY chapter here is placeholder, pending historian review (GDD §6):
- * `reviewed` stays false until a historian signs the text off (see docs/story-review.md). Chapter text lives in i18n
+ * Story chapters per background (GDD §4.8). The countries, wars, places and people are invented (GDD §6):
+ * `reviewed` stays false until a native reader and a sensitivity reader sign the text off (see docs/story-review.md). Chapter text lives in i18n
  * as `story.<background>.<chapterId>.title` and `.scene1` … `.scene<scenes>`; its picture is art/story/<background>/<chapterId>.webp.
- * Objectives use only existing mechanics. Algeria's ten draft chapters go from autumn 1954 to 5 July 1962 and
- * name only events, places and institutions, never real people; its claims and sources for the reviewer are in
- * docs/story-review-algeria.md. Vietnam's is still neutral scene-setting.
+ * Objectives use only existing mechanics. The first country's ten chapters go from the first autumn to the day of
+ * freedom and name no real country, place, date, party or person. The second country's are still neutral scene-setting.
  */
 
 export type Objective =
@@ -192,7 +191,7 @@ export const STORY: Readonly<Record<BackgroundId, readonly StoryChapter[]>> = {
       reviewed: false,
     },
   ],
-  // Placeholder for M6, pending historian review (GDD §6, docs/story-review.md). Same mechanics and balance as Algeria's
+  // Placeholder for M6, (GDD §6, docs/story-review.md). Same mechanics and balance as the first country's
   // chapters; the first hero (a trail scout) is paid for by chapter 1, as the courier is there.
   vietnam: [
     {

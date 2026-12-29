@@ -10,8 +10,10 @@ signal jump(tile: Vector2i)
 const WIDTH := 150.0
 const HELD := Color("c3ad62")
 ## Held land is a little duller; a liberated region is bright, inside a gold border.
-const HELD_SHADE := Color(0.86, 0.82, 0.80)
-const LIBERATED_LIGHT := Color(1.08, 1.12, 0.92)
+## The land is shown quieter than it is, washed in the colour of who holds it.
+const HELD_WASH := Color("c98a63")
+const FREE_WASH := Color("6fa557")
+const PAPER_WASH := Color("e3cfa2")
 const LIBERATED := Color("f2c14a")
 const BORDER := Color("3a2a1e")
 const SEA := Color("2f7384")
@@ -20,7 +22,6 @@ const DESERT := Color("dfae6c")
 const DESERT_FAR := Color("c18f55")
 const COAST := Color("f0e2bd")
 const PAPER := Color("f4ead6")
-const NPC := Color("e2603a")
 const NPC_STRONG := Color("c02418")
 const OTHER_BASE := Color("a7b6c2")
 const ALLY := Color("2f9e8f")
@@ -37,6 +38,7 @@ func _init() -> void:
 	layout_direction = Control.LAYOUT_DIRECTION_LTR
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	clip_contents = true
 	custom_minimum_size = Vector2(HudTheme.px(WIDTH), HudTheme.px(WIDTH) / 2.0)
 	tooltip_text = ""
 
@@ -81,7 +83,8 @@ func _bake(seed: int, size: int, liberated: Array, regions: PackedInt32Array, pi
 	for y in size:
 		for x in size:
 			var id := _regions[y * size + x]
-			image.fill_rect(Rect2i(x * TEXELS, y * TEXELS, TEXELS, TEXELS), (picture.get_pixel(x, y) if picture != null else HELD) * (LIBERATED_LIGHT if liberated.has(id) else HELD_SHADE))
+			var land := (picture.get_pixel(x, y) if picture != null else HELD).lerp(PAPER_WASH, 0.38)
+			image.fill_rect(Rect2i(x * TEXELS, y * TEXELS, TEXELS, TEXELS), land.lerp(FREE_WASH if liberated.has(id) else HELD_WASH, 0.55 if liberated.has(id) else 0.30))
 	for y in size:
 		for x in size:
 			var id := _regions[y * size + x]
@@ -97,7 +100,7 @@ func _bake(seed: int, size: int, liberated: Array, regions: PackedInt32Array, pi
 				var c := LIBERATED if free else BORDER
 				if not free:
 					# A thin line: the land under it still shows.
-					c = image.get_pixel(nx * TEXELS, ny * TEXELS).lerp(BORDER, 0.45)
+					c = image.get_pixel(nx * TEXELS, ny * TEXELS).lerp(BORDER, 0.82)
 				if step.x == 1:
 					image.fill_rect(Rect2i(nx * TEXELS - 1, y * TEXELS, 2, TEXELS), c)
 				else:
@@ -124,12 +127,17 @@ func _draw() -> void:
 	var at := func(x: int, y: int) -> Vector2: return MinimapMath.tile_to_minimap(size, x + 0.5, y + 0.5, w)
 	# Dots shrink on a bigger map, so hundreds of targets do not cover it.
 	var r := w / 132.0 * 0.75 * clampf(sqrt(64.0 / maxf(size, 1)), 0.5, 1.0)
+	# Only the great forts: hundreds of posts would cover the land they stand on, and every region has its stronghold.
 	for n: Dictionary in _snap.get("npcs", []):
-		var strong := int(n["level"]) >= int(Balance.data()["npcLevels"].size()) or String(n.get("kind", "")) == "fortified_line"
+		var wide := WarMap.fort_px(n)
+		if wide <= 0.0 or String(n["kind"]) != "garrison":
+			continue
 		var p: Vector2 = at.call(int(n["x"]), int(n["y"]))
-		if strong:
-			draw_circle(p, 2.4 * r, Color(0.12, 0.05, 0.03, 0.75))
-		draw_circle(p, (1.7 if strong else 0.95) * r, NPC_STRONG if strong else NPC)
+		var half := (2.7 if String(n["kind"]) == "garrison" and wide > 30.0 else 1.9) * w / 132.0
+		var keep := PackedVector2Array([p + Vector2(-half, half * 0.8), p + Vector2(-half, -half * 0.7), p + Vector2(-half * 0.34, -half * 0.25), p + Vector2(0.0, -half * 1.1), p + Vector2(half * 0.34, -half * 0.25), p + Vector2(half, -half * 0.7), p + Vector2(half, half * 0.8)])
+		draw_colored_polygon(keep, NPC_STRONG)
+		keep.append(keep[0])
+		draw_polyline(keep, Color(0.12, 0.05, 0.03, 0.9), 0.55 * w / 132.0, true)
 	var mine: Dictionary = {}
 	for b: Dictionary in _snap.get("bases", []):
 		if b.get("mine", false):
@@ -144,16 +152,18 @@ func _draw() -> void:
 		draw_rect(Rect2(p - Vector2.ONE * 1.6 * r, Vector2.ONE * 3.2 * r), ALLY if q.get("mine", false) else HQ_OTHER)
 	if not mine.is_empty():
 		var p: Vector2 = at.call(int(mine["x"]), int(mine["y"]))
-		# The player's own base keeps its size whatever the map's.
-		var own := w / 132.0 * 0.75
-		draw_circle(p, 3.0 * own, PAPER)
-		draw_arc(p, 3.0 * own, 0.0, TAU, 16, ALLY, 1.5 * own, true)
+		# The player's own camp: a flag that is found at a glance, whatever the map's size.
+		var own := w / 132.0
+		draw_circle(p, 3.4 * own, Color(PAPER, 0.95))
+		draw_arc(p, 3.4 * own, 0.0, TAU, 18, BORDER, 0.8 * own, true)
+		FlagCloth.speck(self, p, 5.4 * own)
 	if _view.size() == 4:
 		var pts := PackedVector2Array()
 		for c: Vector2 in _view:
 			pts.append(MinimapMath.tile_to_minimap(size, c.x, c.y, w))
 		pts.append(pts[0])
-		draw_polyline(pts, PAPER, 1.5 * r, true)
+		draw_polyline(pts, Color(BORDER, 0.8), HudTheme.px(2.4), true)
+		draw_polyline(pts, PAPER, HudTheme.px(1.3), true)
 
 func _gui_input(event: InputEvent) -> void:
 	# A touch arrives as an emulated mouse press too (the project default), so only the press is read.

@@ -2,7 +2,7 @@ class_name CampLayout
 extends RefCounted
 ## The base screen's geometry: where the buildings' names go, where people walk, and how the camp fits the screen. Coordinates are
 ## world units on a 768 x 1376 grid, half the painting px the Blender models use (CampArt has the pictures and tap outlines).
-## Vietnam uses the Algerian camp until it has its own (GDD §11, M6).
+## The second country uses the first one's camp until it has its own (GDD §11, M6).
 
 const WORLD := Vector2(768.0, 1376.0)
 ## The modern base is a wide walled town on flat ground (tools/town), 880 x 660 world units.

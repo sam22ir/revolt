@@ -120,7 +120,7 @@ export const colonialFr: Same<typeof colonialEn> = {
     hint: "Touchez une image pour la relire.",
   },
   finale: {
-    date: "5 juillet 1962",
+    date: "Le premier jour de la liberté",
     line1: "Le premier matin.",
     line2: "Votre camp a gagné {{victories}} combats et surmonté {{sweeps}} ratissages.",
     line3: "À ceux qui ne l’ont pas vu.",
@@ -215,7 +215,7 @@ export const colonialFr: Same<typeof colonialEn> = {
       },
       small: {
         choice: "Du thé et des dattes",
-        tea: "Du thé, des dattes, une bougie. Elle a dit que c’était le plus beau mariage d’Algérie. Peut-être bien.",
+        tea: "Du thé, des dattes, une bougie. Elle a dit que c’était le plus beau mariage de Tamoura. Peut-être bien.",
       },
     },
     deserter: {

@@ -458,3 +458,11 @@ PROPS = {
 
 # How heavy the ink is on small things, where the usual line would fill them in.
 INK = {"tuft": 0.45, "reeds": 0.6, "flock": 0.7, "bush": 0.8, "oleander": 0.8, "pear": 0.75, "wheat": 0.7}
+
+
+def _desert():
+    import world_sights
+    return world_sights.DESERT
+
+
+PROPS.update(_desert())

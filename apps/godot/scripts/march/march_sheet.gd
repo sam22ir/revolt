@@ -256,7 +256,7 @@ func _target_card() -> Control:
 	row.add_theme_constant_override("separation", roundi(HudTheme.px(11)))
 	var harvest := _mode == "harvest"
 	var kind := String(_npc["kind"])
-	row.add_child(PlacePicture.of_site(_npc, 66.0) if harvest else PlacePicture.of_npc(kind, 66.0))
+	row.add_child(PlacePicture.of_site(_npc, 66.0) if harvest else PlacePicture.of_npc(kind, 66.0, int(_npc.get("level", 1))))
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER

@@ -697,6 +697,18 @@ msgstr "المستوى {level}"
 msgid "search.none"
 msgstr "لا يوجد هدف من المستوى {level} حاليًا."
 
+msgid "map.country"
+msgstr "شاهد كل البلاد"
+
+msgid "map.nearView"
+msgstr "العودة إلى الأرض"
+
+msgid "map.regionFree"
+msgstr "{name} حرة"
+
+msgid "map.regionHeld"
+msgstr "{name}: تحت سيطرة الجيش"
+
 msgid "map.minimap"
 msgstr "نظرة عامة على الخريطة. المس للانتقال."
 
@@ -1676,7 +1688,7 @@ msgid "hero.mountain_guide.role"
 msgstr "يعرف الدروب التي لا يعرفها غيره"
 
 msgid "hero.mountain_guide.desc"
-msgstr "من أهل المنطقة يعرف كل ممرات الجبل. مستوحى من مقاتلي الجبال في الثورة."
+msgstr "من أهل المنطقة يعرف كل ممرات الجبل."
 
 msgid "hero.dock_foreman.name"
 msgstr "مشرف الميناء"
@@ -1685,7 +1697,7 @@ msgid "hero.dock_foreman.role"
 msgstr "يحوّل عمال الميناء إلى حشد منضبط"
 
 msgid "hero.dock_foreman.desc"
-msgstr "ينظّم عمال الميناء في حشد منضبط. مستوحى من عمال الميناء الذين نظّموا أنفسهم معًا."
+msgstr "ينظّم عمال الميناء في حشد منضبط."
 
 msgid "hero.iron_quartermaster.name"
 msgstr "أمين المؤن الحديدي"
@@ -1694,7 +1706,7 @@ msgid "hero.iron_quartermaster.role"
 msgstr "يُبقي الأرتال الثقيلة مزوّدة بالمؤن"
 
 msgid "hero.iron_quartermaster.desc"
-msgstr "يُبقي الأرتال الثقيلة مزوّدة ومتحركة. مستوحى من الذين أداروا مؤنًا شحيحة."
+msgstr "يُبقي الأرتال الثقيلة مزوّدة ومتحركة."
 
 msgid "hero.hill_commander.name"
 msgstr "قائد التلال"
@@ -1703,7 +1715,7 @@ msgid "hero.hill_commander.role"
 msgstr "يصمد في الخط حين يتراجع الآخرون"
 
 msgid "hero.hill_commander.desc"
-msgstr "محارب قديم يصمد في الخط حين ينهار غيره. مستوحى من المحاربين القدامى الذين قادوا وحدات صغيرة في الميدان."
+msgstr "محارب قديم يصمد في الخط حين ينهار غيره."
 
 msgid "hero.mountain_nurse.name"
 msgstr "ممرّضة الجبل"
@@ -1712,7 +1724,7 @@ msgid "hero.mountain_nurse.role"
 msgstr "تعيد إلى المخيم من كان غيرها سيتركه"
 
 msgid "hero.mountain_nurse.desc"
-msgstr "تداوي الجرحى بما يجود به الجبل. مستوحاة من الممرّضات اللواتي التحقن بالمجاهدين في الجبال."
+msgstr "تداوي الجرحى بما يجود به الجبل."
 
 msgid "hero.city_messenger.name"
 msgstr "رسولة المدينة"
@@ -1721,7 +1733,7 @@ msgid "hero.city_messenger.role"
 msgstr "تقطع المدينة قبل أن يصلها الخبر"
 
 msgid "hero.city_messenger.desc"
-msgstr "تحمل الرسائل تحت الحايك الأبيض وتعبر بها كل الحواجز. مستوحاة من النساء اللواتي ربطن المدينة بالجبل."
+msgstr "تحمل الرسائل تحت ردائها الأبيض وتعبر بها كل الحواجز."
 
 msgid "hero.shepherd_lookout.name"
 msgstr "الراعي الرقيب"
@@ -1730,7 +1742,7 @@ msgid "hero.shepherd_lookout.role"
 msgstr "يرى الغبار قبل أن يرى الشاحنات"
 
 msgid "hero.shepherd_lookout.desc"
-msgstr "يحرس قطيعه ويراقب كل طريق في الأسفل. مستوحى من الرعاة الذين كانوا ينذرون المعسكرات."
+msgstr "يحرس قطيعه ويراقب كل طريق في الأسفل."
 
 msgid "hero.border_smuggler.name"
 msgstr "مهرّب الحدود"
@@ -1739,7 +1751,7 @@ msgid "hero.border_smuggler.role"
 msgstr "لا حمولة تثقل عليه ولا حدود تُغلق في وجهه"
 
 msgid "hero.border_smuggler.desc"
-msgstr "يعرف أي كثيب يخفي دربًا وأي حارس ينام. مستوحى من الذين نقلوا المؤن عبر الحدود."
+msgstr "يعرف أي كثيب يخفي دربًا وأي حارس ينام."
 
 msgid "hero.radio_operator.name"
 msgstr "عامل اللاسلكي"
@@ -1748,7 +1760,7 @@ msgid "hero.radio_operator.role"
 msgstr "يسمع ما يفكر فيه العدو"
 
 msgid "hero.radio_operator.desc"
-msgstr "يجعل من جهاز معطوب أذنًا للجبل. مستوحى من الشباب الذين شغّلوا لاسلكي الثورة."
+msgstr "يجعل من جهاز معطوب أذنًا للجبل."
 
 msgid "hero.line_breaker.name"
 msgstr "كاسر الخط"
@@ -1757,7 +1769,7 @@ msgid "hero.line_breaker.role"
 msgstr "حيث ينتهي السلك يبدأ الطريق"
 
 msgid "hero.line_breaker.desc"
-msgstr "يفتح ممرًا في الخط المكهرب سلكًا بعد سلك. مستوحى من الذين عبروا سدود الحدود."
+msgstr "يفتح ممرًا في الخط المكهرب سلكًا بعد سلك."
 
 msgid "hero.trail_scout.name"
 msgstr "مستطلع الدروب"
@@ -1766,7 +1778,7 @@ msgid "hero.trail_scout.role"
 msgstr "يجد الطريق في الغابة الكثيفة"
 
 msgid "hero.trail_scout.desc"
-msgstr "مستوحى من الذين عرفوا دروب الغابة. دور، وليس صورة لشخص حقيقي."
+msgstr "يعرف الغابة برائحتها وصمتها، ويجد الدرب حين لا درب."
 
 msgid "hero.field_medic.name"
 msgstr "ممرّض ميداني"
@@ -1775,7 +1787,7 @@ msgid "hero.field_medic.role"
 msgstr "يُبقي الجرحى على أقدامهم"
 
 msgid "hero.field_medic.desc"
-msgstr "مستوحى من الذين داووا المصابين بإمكانات قليلة. دور، وليس صورة لشخص حقيقي."
+msgstr "يفعل الكثير بالقليل: ماء نظيف وقماش نظيف ويد ثابتة."
 
 msgid "hero.porter_chief.name"
 msgstr "رئيس الحمّالين"
@@ -1784,7 +1796,7 @@ msgid "hero.porter_chief.role"
 msgstr "يجعل كل حمولة تكفي أكثر"
 
 msgid "hero.porter_chief.desc"
-msgstr "مستوحى من الذين نظّموا أرتال النقل الطويلة. دور، وليس صورة لشخص حقيقي."
+msgstr "يعدّ كل حمل مرتين ولا يترك أحدًا على الطريق."
 
 msgid "hero.column_commander.name"
 msgstr "قائد الرتل"
@@ -1793,7 +1805,7 @@ msgid "hero.column_commander.role"
 msgstr "يقود من الصفوف الأمامية"
 
 msgid "hero.column_commander.desc"
-msgstr "مستوحى من الذين قادوا وحدات في الميدان. دور، وليس صورة لشخص حقيقي."
+msgstr "يسير في مقدمة الرتل، وهو آخر من يجلس."
 
 msgid "hero.skill.command"
 msgstr "مهارة القيادة"
@@ -1886,7 +1898,7 @@ msgid "story.title"
 msgstr "القصة"
 
 msgid "story.draftNotice"
-msgstr "نص مسودة، يحتاج إلى مراجعة مؤرخ. هذه القصة نص مؤقت وليست نهائية."
+msgstr "نص مؤقت وليس نهائيًا."
 
 msgid "story.chapter"
 msgstr "الفصل {n}"
@@ -1973,40 +1985,40 @@ msgid "story.algeria.ch1.title"
 msgstr "الاستعدادات"
 
 msgid "story.algeria.ch1.scene1"
-msgstr "خريف 1954، في جبال الأوراس. بعد سنوات من العرائض والانتخابات المزوّرة والاعتقالات، لم تعد عائلات كثيرة تؤمن بأن الحرية تأتي بالمطالبة بها."
+msgstr "خريف، في جبال الأرز. بعد سنوات من العرائض والانتخابات المزوّرة والاعتقالات، لم تعد عائلات كثيرة تؤمن بأن الحرية تأتي بالمطالبة بها."
 
 msgid "story.algeria.ch1.scene2"
 msgstr "تصل الأخبار من المدن: مناضلون شباب قطعوا مع الحزب القديم وقرروا العمل. هنا، المهمة الأولى هي التنظيم: يجب أن يكبر مركز القيادة قبل التخطيط لأي شيء آخر."
 
 msgid "story.algeria.ch2.title"
-msgstr "ليلة أول نوفمبر"
+msgstr "ليلة النيران"
 
 msgid "story.algeria.ch2.scene1"
-msgstr "في ليلة أول نوفمبر 1954، تضرب مجموعات صغيرة مراكز الشرطة والثكنات والمخازن في أنحاء الجزائر. وتقع أشد الضربات هنا، في الأوراس."
+msgstr "في ليلة بلا قمر، تضرب مجموعات صغيرة مراكز الشرطة والثكنات والمخازن في كل أنحاء تامورة. وتقع أشد الضربات هنا، في الجبال."
 
 msgid "story.algeria.ch2.scene2"
-msgstr "بيان يحمل اسمًا جديدًا، جبهة التحرير الوطني، يدعو إلى الاستقلال. وترد السلطات الاستعمارية بالاعتقالات وبمزيد من الجنود."
+msgstr "عند الفجر يجد الناس بيانًا على كل باب. يحمل اسمًا جديدًا، «الفانوس»، ويدعو إلى الاستقلال. وترد السلطات الاستعمارية بالاعتقالات وبمزيد من الجنود."
 
 msgid "story.algeria.ch2.scene3"
-msgstr "المجاهدون قليلون وسلاحهم ضعيف. يحتاجون إلى قائد يثقون به، وإلى متطوعين يكفون لتشكيل أول فرقة."
+msgstr "المقاتلون قليلون وسلاحهم ضعيف. يحتاجون إلى قائد يثقون به، وإلى متطوعين يكفون لتشكيل أول فرقة."
 
 msgid "story.algeria.ch3.title"
 msgstr "شتاء في الجبال"
 
 msgid "story.algeria.ch3.scene1"
-msgstr "طوال شتاء 1954–1955، يدفع الجيش الاستعماري بتعزيزات إلى الأوراس ويمشّط الأودية. يتجنب المجاهدون المعارك المكشوفة ويضربون حيث لا يُتوقَّع."
+msgstr "طوال الشتاء الأول، يدفع الجيش الاستعماري بتعزيزات إلى الجبال ويمشّط الأودية. يتجنب المقاتلون المعارك المكشوفة ويضربون حيث لا يُتوقَّع."
 
 msgid "story.algeria.ch3.scene2"
 msgstr "أول هدف قافلة تموين على طريق جبلي. تضرب الفرقة بسرعة ثم تختفي بين القمم قبل وصول النجدة."
 
 msgid "story.algeria.ch3.scene3"
-msgstr "في المخيم، يراجع القائد ما جرى. القرى التي تُطعم المجاهدين وتؤويهم تدفع ثمنًا باهظًا من التفتيش والانتقام، وحمايتها جزء من الكفاح."
+msgstr "في المخيم، يراجع القائد ما جرى. القرى التي تُطعم المقاتلين وتؤويهم تدفع ثمنًا باهظًا من التفتيش والانتقام، وحمايتها جزء من الكفاح."
 
 msgid "story.algeria.ch4.title"
 msgstr "الخبر ينتشر"
 
 msgid "story.algeria.ch4.scene1"
-msgstr "ربيع 1955. في أفريل تُعلَن حالة الطوارئ. يفتّش الجنود القرى، وتُبعَد عائلات عن الجبال لعزل المجاهدين."
+msgstr "ربيع. تُعلَن حالة الطوارئ. يفتّش الجنود القرى، وتُبعَد عائلات عن الجبال لعزل المقاتلين."
 
 msgid "story.algeria.ch4.scene2"
 msgstr "فيحدث العكس. تسافر الأخبار في عربات التبن، وتحت الخبز، وداخل أغنية. وكل قرية تُفتَّش ترسل إلى الجبل عينين جديدتين."
@@ -2018,10 +2030,10 @@ msgid "story.algeria.ch5.title"
 msgstr "اجتماع الوادي"
 
 msgid "story.algeria.ch5.scene1"
-msgstr "20 أوت 1956، في وادي الصومام ببلاد القبائل. على مرأى من الجيش، يجتمع مندوبو المناطق ليعطوا الثورة شكلًا واحدًا."
+msgstr "الصيف الثاني، في وادٍ هادئ بين أشجار الزيتون. على مرأى من الجيش، يجتمع مندوبو المناطق ليعطوا الثورة شكلًا واحدًا."
 
 msgid "story.algeria.ch5.scene2"
-msgstr "تُقسَّم البلاد إلى ولايات. صارت هناك رتب وقواعد، ومسؤولون عن المؤن وعن البريد وعن الجرحى. نيران صغيرة كثيرة تصير نارًا واحدة."
+msgstr "تُقسَّم البلاد إلى قيادات. صارت هناك رتب وقواعد، ومسؤولون عن المؤن وعن البريد وعن الجرحى. نيران صغيرة كثيرة تصير نارًا واحدة."
 
 msgid "story.algeria.ch5.scene3"
 msgstr "على مخيمك أن يتغير أيضًا: مركز قيادة أكبر، وأكثر من شخص قادر على القيادة. لا ينبغي لحركة أن تتعلق بخيط واحد."
@@ -2030,10 +2042,10 @@ msgid "story.algeria.ch6.title"
 msgstr "المدينة الصامتة"
 
 msgid "story.algeria.ch6.scene1"
-msgstr "الجزائر العاصمة، 28 جانفي 1957. ثمانية أيام والمحلات مغلقة. يكسر الجنود أبوابها، لكنهم لا يستطيعون إجبار أحد على البيع أو الشراء أو الكلام."
+msgstr "ميناء الفوانيس، العاصمة، في عز الشتاء. أيام والمحلات مغلقة. يكسر الجنود أبوابها، لكنهم لا يستطيعون إجبار أحد على البيع أو الشراء أو الكلام."
 
 msgid "story.algeria.ch6.scene2"
-msgstr "في القصبة، تحمل نساء بالحايك الأبيض ما يجب أن يُحمَل. تُفتَّش المدينة بيتًا بيتًا، وكثيرون ممن أُخذوا لم يعودوا. وتحفظ المدينة صمتها."
+msgstr "في المدينة القديمة، تحمل نساء بأردية بيضاء ما يجب أن يُحمَل. تُفتَّش المدينة بيتًا بيتًا، وكثيرون ممن أُخذوا لم يعودوا. وتحفظ المدينة صمتها."
 
 msgid "story.algeria.ch6.scene3"
 msgstr "يتعلم الجبل من المدينة: الصبر، والثقة، وكيف تمر رسالة من باب مغلق. علّم أهلك ما علّمتك إياه القرى."
@@ -2042,7 +2054,7 @@ msgid "story.algeria.ch7.title"
 msgstr "الخط"
 
 msgid "story.algeria.ch7.scene1"
-msgstr "مع نهاية 1957، يمتد سدّ على طول الحدود التونسية: أسلاك مكهربة وألغام وأضواء ودوريات. يسمّونه خط موريس."
+msgstr "يمتد الآن سدّ على طول الحدود كلها: أسلاك مكهربة وألغام وأضواء ودوريات. يسمّيه الجنود الخيط الحديدي."
 
 msgid "story.algeria.ch7.scene2"
 msgstr "السلاح والدواء ينتظران في الجهة الأخرى. الذاهبون لجلبهما يمشون ليالي ويزحفون ساعات. وكثيرون لا يعودون من السلك."
@@ -2054,10 +2066,10 @@ msgid "story.algeria.ch8.title"
 msgstr "التمشيط الكبير"
 
 msgid "story.algeria.ch8.scene1"
-msgstr "1959. يغيّر الجيش أسلوبه. بدل التمركز في المواقع، يحشد آلاف الجنود على جبل واحد، ويبقى أسابيع، ثم ينتقل إلى الذي يليه."
+msgstr "السنة الخامسة. يغيّر الجيش أسلوبه. بدل التمركز في المواقع، يحشد آلاف الجنود على جبل واحد، ويبقى أسابيع، ثم ينتقل إلى الذي يليه."
 
 msgid "story.algeria.ch8.scene2"
-msgstr "تهبط المروحيات على قمم كان صعودها يستغرق يومًا. وتُفرَّغ قرى بأكملها في محتشدات. ينقسم المجاهدون إلى مجموعات صغيرة، وينامون في الكهوف، ويتكلمون همسًا."
+msgstr "تهبط المروحيات على قمم كان صعودها يستغرق يومًا. وتُفرَّغ قرى بأكملها في محتشدات. ينقسم المقاتلون إلى مجموعات صغيرة، وينامون في الكهوف، ويتكلمون همسًا."
 
 msgid "story.algeria.ch8.scene3"
 msgstr "أن تصمد هو أن تنتصر. راقب الطرق، واعرف متى تقاتل ومتى تختفي ومتى تحمل المخيم وترحل في الليل."
@@ -2066,22 +2078,22 @@ msgid "story.algeria.ch9.title"
 msgstr "الشارع"
 
 msgid "story.algeria.ch9.scene1"
-msgstr "11 ديسمبر 1960. في الجزائر العاصمة ومدن أخرى، يخرج من بيوتهم من أُريد لهم أن يخافوا: نساء وأطفال وشيوخ، يحملون أعلامًا خيطت في السر."
+msgstr "في صباح بارد، في العاصمة ثم في كل مدينة، يخرج من بيوتهم من أُريد لهم أن يخافوا: نساء وأطفال وشيوخ، يحملون أعلامًا خيطت في السر."
 
 msgid "story.algeria.ch9.scene2"
-msgstr "يطلق الجنود النار ويسقط شهداء. وتعود الحشود في اليوم التالي. الآن رأى العالم كله، ولن يقول أحد بعد اليوم إن الشعب صامت."
+msgstr "يطلق الجنود النار ويسقط قتلى. وتعود الحشود في اليوم التالي. الآن رأى العالم كله، ولن يقول أحد بعد اليوم إن الشعب صامت."
 
 msgid "story.algeria.ch9.scene3"
-msgstr "صمد الجبل ست سنوات ليأتي هذا اليوم. قف مع القرى، ولتعرف كل وادٍ أنها ليست وحدها."
+msgstr "صمد الجبل سنوات ليأتي هذا اليوم. قف مع القرى، ولتعرف كل وادٍ أنها ليست وحدها."
 
 msgid "story.algeria.ch10.title"
 msgstr "الاستقلال"
 
 msgid "story.algeria.ch10.scene1"
-msgstr "18 مارس 1962: تُوقَّع الاتفاقيات في إيفيان. وفي منتصف نهار الغد، وقف إطلاق النار. في المخيم، لا أحد يعرف في البداية ماذا يفعل بهذا الصمت."
+msgstr "تُوقَّع الاتفاقيات بعيدًا، في بيت على ضفة بحيرة. وفي منتصف نهار الغد، وقف إطلاق النار. في المخيم، لا أحد يعرف في البداية ماذا يفعل بهذا الصمت."
 
 msgid "story.algeria.ch10.scene2"
-msgstr "أول جويلية: يصوّت الشعب، وتقول كل الأوراق تقريبًا نعم. وفي 5 جويلية، بعد مئة واثنتين وثلاثين سنة يومًا بيوم على سقوط الجزائر، تمتلئ الشوارع ولا ينام أحد."
+msgstr "الصيف: يصوّت الشعب، وتقول كل الأوراق تقريبًا نعم. بعد أربعة أجيال من رسوّ أول سفينة غريبة، تمتلئ شوارع العاصمة ولا ينام أحد."
 
 msgid "story.algeria.ch10.scene3"
 msgstr "تخبز يمينة لكل من جاء ولكل من لن يأتي. ولا يقول قدّور إلا شيئًا واحدًا: احكوا للأولاد. كل شيء. هذا آخر أمر لكم."
@@ -2165,13 +2177,163 @@ msgid "background.pick.note"
 msgstr "تلعب على جهاز آخر؟ ابدأ من هنا ثم سجّل الدخول عبر Google من لوحة الحساب."
 
 msgid "background.algeria.name"
-msgstr "الجزائر"
+msgstr "تامورة"
 
 msgid "background.algeria.desc"
-msgstr "بلاد جبال وعرة في الأوراس والقبائل. جماعات صغيرة تنظّم صفوفها في التلال."
+msgstr "بلاد جبال وعرة بين بحر مضيء وصحراء واسعة. جماعات صغيرة تنظّم صفوفها في التلال."
+
+msgid "background.algeria.region.r0"
+msgstr "ميناء الفوانيس"
+
+msgid "background.algeria.region.r1"
+msgstr "ساحل الأرز"
+
+msgid "background.algeria.region.r2"
+msgstr "رأس المنارة"
+
+msgid "background.algeria.region.r3"
+msgstr "خليج المرجان"
+
+msgid "background.algeria.region.r4"
+msgstr "شاطئ الصيادين"
+
+msgid "background.algeria.region.r5"
+msgstr "المرفأ البعيد"
+
+msgid "background.algeria.region.r6"
+msgstr "سهل البرتقال"
+
+msgid "background.algeria.region.r7"
+msgstr "تلال الزيتون"
+
+msgid "background.algeria.region.r8"
+msgstr "القمم البيضاء"
+
+msgid "background.algeria.region.r9"
+msgstr "الحقول العالية"
+
+msgid "background.algeria.region.r10"
+msgstr "بلاد الجسور"
+
+msgid "background.algeria.region.r11"
+msgstr "بلاد البلوط"
+
+msgid "background.algeria.region.r12"
+msgstr "شاطئ الرياح"
+
+msgid "background.algeria.region.r13"
+msgstr "جبل الشوح"
+
+msgid "background.algeria.region.r14"
+msgstr "البحيرة المالحة"
+
+msgid "background.algeria.region.r15"
+msgstr "هضبة اللقالق"
+
+msgid "background.algeria.region.r16"
+msgstr "الأعمدة القديمة"
+
+msgid "background.algeria.region.r17"
+msgstr "أحجار الحدود"
+
+msgid "background.algeria.region.r18"
+msgstr "ساحل اللوز"
+
+msgid "background.algeria.region.r19"
+msgstr "وادي الطواحين"
+
+msgid "background.algeria.region.r20"
+msgstr "بحر القمح"
+
+msgid "background.algeria.region.r21"
+msgstr "سهوب الرعاة"
+
+msgid "background.algeria.region.r22"
+msgstr "باب النخيل"
+
+msgid "background.algeria.region.r23"
+msgstr "بساتين الكثبان"
+
+msgid "background.algeria.region.r24"
+msgstr "خليج القمرين"
+
+msgid "background.algeria.region.r25"
+msgstr "الوادي الأحمر"
+
+msgid "background.algeria.region.r26"
+msgstr "بلاد العيون"
+
+msgid "background.algeria.region.r27"
+msgstr "جرف الصقور"
+
+msgid "background.algeria.region.r28"
+msgstr "الأسوار السبعة"
+
+msgid "background.algeria.region.r29"
+msgstr "الآبار العميقة"
+
+msgid "background.algeria.region.r30"
+msgstr "باب الغروب"
+
+msgid "background.algeria.region.r31"
+msgstr "حقول الزعفران"
+
+msgid "background.algeria.region.r32"
+msgstr "الصخور المنقوشة"
+
+msgid "background.algeria.region.r33"
+msgstr "سهل الغزلان"
+
+msgid "background.algeria.region.r34"
+msgstr "الرمال الزرقاء"
+
+msgid "background.algeria.region.r35"
+msgstr "صحراء الصمت"
+
+msgid "background.algeria.sight.roman_city.name"
+msgstr "مدينة الأعمدة"
+
+msgid "background.algeria.sight.roman_city.desc"
+msgstr "شوارع وقوس ومسرح، تركها قوم لم يعد أحد يذكر اسمهم."
+
+msgid "background.algeria.sight.gorge.name"
+msgstr "الجسر المعلّق"
+
+msgid "background.algeria.sight.gorge.desc"
+msgstr "صخرتان ومدينة واحدة، وجسر يجمع بينهما."
+
+msgid "background.algeria.sight.lighthouse.name"
+msgstr "مصباح الرأس"
+
+msgid "background.algeria.sight.lighthouse.desc"
+msgstr "يدور ضوءه فوق البحر كل ليلة. ويقول الصيادون إنه لم ينطفئ يومًا."
+
+msgid "background.algeria.sight.port.name"
+msgstr "ميناء الصيادين"
+
+msgid "background.algeria.sight.port.desc"
+msgstr "قوارب خلف الرصيف. البحر يطعم هذا الساحل كله."
+
+msgid "background.algeria.sight.peak.name"
+msgstr "القمة البيضاء"
+
+msgid "background.algeria.sight.peak.desc"
+msgstr "أعلى قمة في البلاد، يغطيها الثلج أغلب السنة."
+
+msgid "background.algeria.sight.oasis.name"
+msgstr "عين الألف نخلة"
+
+msgid "background.algeria.sight.oasis.desc"
+msgstr "عين واحدة وألف نخلة، وخلفها تبدأ الصحراء."
+
+msgid "background.algeria.sight.ksar.name"
+msgstr "مدينة التلة"
+
+msgid "background.algeria.sight.ksar.desc"
+msgstr "تصعد بيوتها نحو برج عالٍ، ومن قمته ترى مسيرة يوم في كل اتجاه."
 
 msgid "background.vietnam.name"
-msgstr "فيتنام"
+msgstr "لانري"
 
 msgid "background.vietnam.desc"
 msgstr "غابات كثيفة ومرتفعات في منطقة قاعدة نائية. تبني الجماعات وتتحرك تحت الأشجار."
@@ -3308,7 +3470,7 @@ msgid "live.loading"
 msgstr "جارٍ التحميل…"
 
 msgid "live.draftNotice"
-msgstr "نص مؤقت، يحتاج إلى مراجعة مؤرخ."
+msgstr "نص مؤقت وليس نهائيًا."
 
 msgid "live.tab.events"
 msgstr "الفعاليات"
@@ -3695,10 +3857,10 @@ msgid "event.seasonal_campaign.desc"
 msgstr "ثلاثة أسابيع تُراقَب فيها كل الطرق. انتصر على الأهداف الاستعمارية لتكسب نقاط مكافآت الموسم."
 
 msgid "event.vietnam_seasonal_placeholder.name"
-msgstr "[مسودة] حدث موسمي (فيتنام)"
+msgstr "[مسودة] حدث موسمي"
 
 msgid "event.vietnam_seasonal_placeholder.desc"
-msgstr "[مسودة، تحتاج مراجعة مؤرخ] مكان مؤقت لحملة موسمية. اسمها الحقيقي وقصتها يأتيان بعد مراجعة مؤرخ."
+msgstr "[مسودة] مكان مؤقت لحملة موسمية. اسمها وقصتها يأتيان لاحقًا."
 
 msgid "product.pass_premium.name"
 msgstr "المسار المميّز لتذكرة الموسم"
@@ -4031,7 +4193,7 @@ msgid "album.hint"
 msgstr "المس صورة لتقرأها من جديد."
 
 msgid "finale.date"
-msgstr "5 جويلية 1962"
+msgstr "أول يوم من الحرية"
 
 msgid "finale.line1"
 msgstr "الصباح الأول."
@@ -4190,7 +4352,7 @@ msgid "tale.wedding.small.choice"
 msgstr "تاي وتمر"
 
 msgid "tale.wedding.small.tea"
-msgstr "تاي وتمر وشمعة. قالت بلّي أحسن عرس في الجزاير. بالاك عندها الحق."
+msgstr "تاي وتمر وشمعة. قالت بلّي أحسن عرس في تامورة. بالاك عندها الحق."
 
 msgid "tale.deserter.title"
 msgstr "اللي هرب"
@@ -4217,7 +4379,7 @@ msgid "tale.letter_home.title"
 msgstr "برية للدار"
 
 msgid "tale.letter_home.text"
-msgstr "المجاهدين كتبو لعايلاتهم. عشرين برية! نقدر نوصّلهم، بصح الكار والعسّاسين يحبّو الدراهم."
+msgstr "المقاتلين كتبو لعايلاتهم. عشرين برية! نقدر نوصّلهم، بصح الكار والعسّاسين يحبّو الدراهم."
 
 msgid "tale.letter_home.carry.choice"
 msgstr "ادّي الدراهم وروح"

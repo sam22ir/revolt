@@ -91,7 +91,7 @@ export const EVENTS: Readonly<Record<EventId, EventDef>> = {
       { score: 1500, reward: { shards: 8, speedupTokens: 5, cosmetic: "skin_sand" } },
     ],
   },
-  // PLACEHOLDER: needs historian review. Same shape as the Algerian campaign so the pipeline can be tested.
+  // PLACEHOLDER. Same shape as the first country's campaign so the pipeline can be tested.
   vietnam_seasonal_placeholder: {
     anchor: LIVE_ANCHOR,
     periodMs: 28 * DAY_MS,

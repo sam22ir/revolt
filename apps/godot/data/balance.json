@@ -2712,7 +2712,8 @@
     "placementSpacing": 2,
     "baseEdgeMargin": 3,
     "baseMountainClearance": 1,
-    "zoneClearance": 2
+    "zoneClearance": 2,
+    "campLookFrom": [4,7,10]
   },
   "playerName": {
     "min": 3,

@@ -42,6 +42,13 @@ var _badges := MapOverlay.new()
 var _lights := MapLights.new()
 var _markers := MarchMarkers.new()
 var _life := MapLife.new()
+var _sky := SkyLife.new()
+var _war := WarMap.new()
+## The sights of the country for this map (Sights.plan), and those shown now that places have come and gone.
+var _sights: Array = []
+var _sights_shown: Array = []
+## How far the player's own camp has come (MapArt.look_of), from their own base; others' looks come with the snapshot.
+var own_look := 1
 var _art: WorldArt
 ## What LandPlan reads: the map's fields, kept to work out the chunks' props from.
 var _land := LandPlan.Ground.new()
@@ -110,8 +117,12 @@ func _ready() -> void:
 	_lights.setup(self)
 	add_child(_lights)
 	add_child(_badges)
+	_war.setup(self)
+	_war.visible = false
+	add_child(_war)
 	_markers.setup(self)
 	add_child(_markers)
+	add_child(_sky)
 
 ## The overlay that draws bases, NPCs, HQs and marches.
 func overlay() -> MapOverlay:
@@ -129,7 +140,6 @@ func set_ghost(tile: Vector2i, ok: bool) -> void:
 func set_alliance_zone(tiles: Array[Vector2i], buildings: Array) -> void:
 	_objects.set_zone(tiles, buildings)
 
-## The marching columns, drawn above the objects.
 ## Takes the villages helped today; the objects are drawn again only when the set changed.
 func set_helped_villages(ids: Dictionary) -> void:
 	if ids == helped_villages:
@@ -144,11 +154,47 @@ func markers() -> MarchMarkers:
 func life() -> MapLife:
 	return _life
 
+## The birds, and the chart of the whole country (it shows only far out).
+func sky() -> SkyLife:
+	return _sky
+
+func war_map() -> WarMap:
+	return _war
+
+## The sights to draw: those nothing stands on (Sights).
+func sights() -> Array:
+	return _sights_shown
+
+func sight_at(x: int, y: int) -> Dictionary:
+	return Sights.at(_sights_shown, x, y, size)
+
+## True when a camp's own tile is `tile`.
+func base_at(tile: Vector2i) -> bool:
+	return (snapshot.get("bases", []) as Array).any(func(b: Dictionary) -> bool: return int(b["x"]) == tile.x and int(b["y"]) == tile.y)
+
+## How far a camp of the snapshot has come, 1 to 4.
+func look_of(b: Dictionary) -> int:
+	return own_look if b["mine"] else int(b.get("look", 1))
+
+func set_own_look(look: int) -> void:
+	if look != own_look:
+		own_look = look
+		_objects.queue_redraw()
+
+## The alliance tag of the player's own camp, or null.
+func own_alliance() -> Variant:
+	for b: Dictionary in snapshot.get("bases", []):
+		if b["mine"]:
+			return b.get("alliance")
+	return null
+
 ## The time of day over the map: `tint` falls on the land and all that stands on it; the lamps and the levels and names keep their own light.
 func set_light(tint: Color) -> void:
 	modulate = tint
 	var own := Color(1.0 / maxf(tint.r, 0.1), 1.0 / maxf(tint.g, 0.1), 1.0 / maxf(tint.b, 0.1))
-	_badges.modulate = own
+	_badges.modulate = Color(own, _badges.modulate.a)
+	_war.modulate = own
+	_markers.modulate = Color.WHITE.lerp(own, 0.45)
 	_lights.modulate = own
 
 ## The lamps lit after dark.
@@ -204,6 +250,12 @@ func set_layer_visible(layer: String, visible_now: bool) -> void:
 ## Props show from PROP_ZOOM up. Called when the camera zoom changes.
 func set_view_zoom(view_zoom: float) -> void:
 	_props.visible = view_zoom >= PROP_ZOOM
+	# Places fade out as the chart comes in.
+	var near := 1.0 - WarMap.share(view_zoom)
+	_objects.modulate.a = near
+	_badges.modulate.a = near
+	_objects.visible = near > 0.01
+	_badges.visible = near > 0.01
 	_shores.set_props_visible(_props.visible)
 	_ground.set_view_zoom(view_zoom)
 
@@ -295,12 +347,18 @@ func build(snap: Dictionary) -> void:
 		features = GroundField.features(size, FeatureShape.wadi_paths(geo["wadis"]), FeatureShape.road_paths(geo["roads"]), geo["oases"])
 	lap.call("feature field")
 	_ground.build(size, land, features)
+	var phases := Coast.phases(terrain_seed)
+	var region_sites := Country.sites(terrain_seed, size, region_cell)
+	_ground.set_country(terrain_seed, region_sites, region_cell)
+	_war.set_centres(Country.centres(_regions, size, region_sites.size()))
+	_sights = Sights.plan(size, region_cell, _regions, _terrain, flags, phases, _held_tiles()) if Sights.known() and not CampArt.modern else []
+	_sights_shown = Sights.shown(_sights, _held_tiles(), size)
 	_build_seams()
 	lap.call("ground + seams")
 	if not windowed:
 		_props.build(size, LandPlan.props_in(_land, 0, 0, size, size), _art, occupied_tiles())
 		lap.call("props")
-	_shores.setup(size, _art)
+	_shores.setup(size, _art, phases, _sights)
 	lap.call("shores")
 	_seams.setup(self)
 	_objects.setup(self)
@@ -432,6 +490,7 @@ func apply_snapshot(snap: Dictionary) -> void:
 		_build_seams()
 		_seams.setup(self)
 	if occupied_tiles() != occupied_before:
+		_sights_shown = Sights.shown(_sights, _held_tiles(), size)
 		refresh_props()
 	_objects.setup(self)
 	_badges.setup(self)
@@ -439,13 +498,25 @@ func apply_snapshot(snap: Dictionary) -> void:
 ## The tile indices kept free of props: the ring of tiles around every base (which stands on two by two), NPC, HQ, village and resource
 ## site, since their pictures are wider than their tile. It comes from the snapshot, so props are hidden again when it changes.
 func occupied_tiles() -> Dictionary:
+	var out := _held_tiles()
+	for s: Dictionary in _sights_shown:
+		for i in Sights.tiles(s, size):
+			out[i] = true
+	return out
+
+## The tiles a base, target, hall, village or site stands on, with the ring round it.
+func _held_tiles() -> Dictionary:
 	var out := {}
 	for b: Dictionary in snapshot.get("bases", []):
 		_mark_ring(out, b, MapOverlay.BASE_SPAN)
 	for places: Array in [snapshot.get("npcs", []), snapshot.get("hqs", []), SitesModel.sites(snapshot), VillageModel.villages(snapshot)]:
 		for t: Dictionary in places:
-			_mark_ring(out, t, 1)
+			_mark_ring(out, t, _span_of(t))
 	return out
+
+## How many tiles across a place's picture is: the great forts stand over their neighbours' ground.
+static func _span_of(t: Dictionary) -> int:
+	return 2 if String(t.get("kind", "")) == "garrison" and MapArt.tier(int(t.get("level", 1))) == 3 else 1
 
 func _mark_ring(out: Dictionary, t: Dictionary, span: int) -> void:
 	for dy in range(-1, span + 1):

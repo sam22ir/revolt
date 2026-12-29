@@ -1,0 +1,167 @@
+class_name WarMap
+extends Node2D
+## The whole country at once: when the camera is far out, the ground becomes a chart (map_ground.gdshader, `far`) and this draws what a
+## leader wants to know on it: the regions by name and who holds them, the great forts, the alliance halls, the other camps as small marks,
+## the sights, and the player's own camp under its flag. Marks keep their size on the screen. The near map's own places fade out as it comes.
+
+## The view zooms between which the near map gives way to the chart.
+const NEAR := 0.27
+const FULL := 0.17
+const FONT := preload("res://fonts/IBMPlexSansArabic-Bold.ttf")
+const INK := Color("2a160d")
+const PAPER := Color("fbf0d6")
+const HELD := Color("8c2f1f")
+const FREE := Color("2f6b35")
+const OWN_WASH := Color("e0b43c")
+## Name sizes in CSS px, at the farthest view and nearer in.
+const NAME_FAR := 11.5
+const NAME_NEAR := 19.0
+## Forts on the chart by tier: only those worth planning for. Picture widths in CSS px.
+const FORT_PX := {1: 0.0, 2: 21.0, 3: 38.0}
+const STRONGHOLD_PX := 30.0
+const HALL_PX := 24.0
+const SIGHT_PX := 34.0
+const OWN_PX := 38.0
+
+var map: WorldMap
+var _zoom := 1.0
+var _now := 0.0
+var _view := Rect2()
+var _drawn_view := Rect2()
+var _drawn_at := 0.0
+var _centres := PackedVector2Array()
+## What the last drawing held (tests).
+var names_drawn := 0
+var forts_drawn := 0
+
+## How much of the chart shows at `view_zoom`: 0 near, 1 far.
+static func share(view_zoom: float) -> float:
+	return 1.0 - smoothstep(FULL, NEAR, view_zoom)
+
+## True when a tap means "go there", not "what is on this tile".
+static func is_far(view_zoom: float) -> bool:
+	return share(view_zoom) > 0.5
+
+func setup(m: WorldMap) -> void:
+	map = m
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+func set_centres(centres: PackedVector2Array) -> void:
+	_centres = centres
+
+func tick(now_ms: float, view: Rect2, view_zoom: float) -> void:
+	_now = now_ms
+	_view = view
+	_zoom = maxf(view_zoom, 0.0001)
+	var shown := share(view_zoom)
+	visible = shown > 0.01
+	if not visible:
+		return
+	self_modulate.a = shown
+	# Everything on it stands still but the flags: drawn anew when the camera moves, else a dozen times a second.
+	if view != _drawn_view or _now - _drawn_at > 80.0 or _now < _drawn_at:
+		_drawn_view = view
+		_drawn_at = _now
+		queue_redraw()
+
+func _draw() -> void:
+	names_drawn = 0
+	forts_drawn = 0
+	if map == null or map.snapshot.is_empty():
+		return
+	var k := 1.0 / _zoom
+	var seen := _view.grow(70.0 * k)
+	var snap := map.snapshot
+	var marks: Array = []
+	for s: Dictionary in map.sights():
+		marks.append([Iso.tile_to_world(s["x"], s["y"]), func(at: Vector2) -> void: _mark("sight_" + String(s["id"]), at, SIGHT_PX * k)])
+	for n: Dictionary in snap["npcs"]:
+		var wide := fort_px(n)
+		if wide > 0.0:
+			marks.append([Iso.tile_center(int(n["x"]), int(n["y"])), func(at: Vector2) -> void: _fort(n, at, wide * k)])
+	for h: Dictionary in snap["hqs"]:
+		marks.append([Iso.tile_center(int(h["x"]), int(h["y"])), func(at: Vector2) -> void: _mark("alliance_hq", at, HALL_PX * k)])
+	for b: Dictionary in snap["bases"]:
+		if not b["mine"]:
+			marks.append([Iso.tile_to_world(int(b["x"]) + 1.0, int(b["y"]) + 1.0), func(at: Vector2) -> void: _camp(b, at, k)])
+	marks.sort_custom(func(a: Array, b: Array) -> bool: return a[0].y < b[0].y)
+	for m: Array in marks:
+		if seen.has_point(m[0]):
+			(m[1] as Callable).call(m[0])
+	var own := map.own_base_tile()
+	if own.x >= 0:
+		_own(Iso.tile_to_world(own.x + 1.0, own.y + 1.0), k)
+	# A name stands under its region's stronghold while there is one, and clear of the player's own camp.
+	var under := {}
+	for n: Dictionary in snap["npcs"]:
+		if n.get("region") != null and String(n["kind"]) == "fortified_line":
+			under[int(n["region"])] = Iso.tile_center(int(n["x"]), int(n["y"])) + Vector2(0.0, 17.0 * k)
+	var home := Iso.tile_to_world(own.x + 1.0, own.y + 1.0) if own.x >= 0 else Vector2(INF, INF)
+	for id in _centres.size():
+		var c: Vector2 = under.get(id, Iso.tile_to_world(_centres[id].x, _centres[id].y))
+		if absf(c.x - home.x) < 62.0 * k and absf(c.y - home.y) < 24.0 * k:
+			c.y = home.y + 25.0 * k
+		if seen.has_point(c):
+			_region(id, c, k)
+
+## How wide a target's mark is, in CSS px (0: not on the chart).
+static func fort_px(n: Dictionary) -> float:
+	var kind := String(n["kind"])
+	if kind == "fortified_line":
+		return STRONGHOLD_PX
+	return float(FORT_PX.get(MapArt.tier(int(n["level"])), 0.0)) if kind == "garrison" else 0.0
+
+func _mark(piece: String, at: Vector2, wide: float) -> void:
+	if not MapArt.has(piece):
+		return
+	var box := MapArt.rect(piece, Vector2.ZERO)
+	var scale_ := wide / box.size.x
+	draw_texture_rect(MapArt.texture(piece), Rect2(at + box.position * scale_, box.size * scale_), false)
+
+func _fort(n: Dictionary, at: Vector2, wide: float) -> void:
+	forts_drawn += 1
+	draw_set_transform(at, 0.0, Vector2(1.0, 0.5))
+	draw_circle(Vector2.ZERO, wide * 0.56, Color(HELD, 0.32))
+	draw_arc(Vector2.ZERO, wide * 0.56, 0.0, TAU, 32, Color(HELD, 0.9), wide * 0.045, true)
+	draw_set_transform(Vector2.ZERO)
+	_mark(MapArt.npc_piece(String(n["kind"]), int(n["level"])), at, wide)
+
+func _camp(b: Dictionary, at: Vector2, k: float) -> void:
+	var mine: Variant = map.own_alliance()
+	var ally: bool = mine != null and b.get("alliance") == mine
+	var r := 4.6 * k
+	var roof := PackedVector2Array([at + Vector2(-r * 1.25, -r * 0.2), at + Vector2(0.0, -r * 1.5), at + Vector2(r * 1.25, -r * 0.2)])
+	var color := MapOverlay.BASE_ALLY if ally else Color("7d8fb5")
+	draw_rect(Rect2(at + Vector2(-r * 0.85, -r * 0.2), Vector2(r * 1.7, r * 1.1)), PAPER)
+	draw_rect(Rect2(at + Vector2(-r * 0.85, -r * 0.2), Vector2(r * 1.7, r * 1.1)), INK, false, 0.9 * k)
+	draw_colored_polygon(roof, color)
+	roof.append(roof[0])
+	draw_polyline(roof, INK, 0.9 * k, true)
+
+func _own(at: Vector2, k: float) -> void:
+	var beat := 0.5 + 0.5 * sin(_now / 420.0)
+	draw_set_transform(at, 0.0, Vector2(1.0, 0.5))
+	draw_circle(Vector2.ZERO, (25.0 + 3.0 * beat) * k, Color(OWN_WASH, 0.42))
+	draw_arc(Vector2.ZERO, (25.0 + 3.0 * beat) * k, 0.0, TAU, 40, OWN_WASH, 2.0 * k, true)
+	draw_set_transform(Vector2.ZERO)
+	_mark(MapArt.camp_piece(map.own_look), at, OWN_PX * k)
+	FlagCloth.draw(self, at + Vector2(9.0, 6.0) * k, 0.27 * k, _now, 0.0, null, 190.0)
+
+## A region's name, and under it whether it is free or held.
+func _region(id: int, at: Vector2, k: float) -> void:
+	var text := Country.name_of(id)
+	if text == "":
+		return
+	names_drawn += 1
+	var free := map.liberated.has(id)
+	var css := lerpf(NAME_NEAR, NAME_FAR, smoothstep(0.045, 0.16, 0.205 - _zoom))
+	const SHARP := 4.0
+	var size := roundi(css * SHARP)
+	var wide := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var scale_ := k / SHARP
+	draw_set_transform(at + Vector2(-wide * 0.5 * scale_, css * 0.36 * k), 0.0, Vector2.ONE * scale_)
+	draw_string_outline(FONT, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, roundi(4.4 * SHARP), Color(PAPER, 0.92))
+	draw_string(FONT, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, FREE if free else INK)
+	draw_set_transform(Vector2.ZERO)
+	if free:
+		FlagCloth.draw(self, at + Vector2(-5.0 * k, -css * 0.62 * k), 0.16 * k, _now)

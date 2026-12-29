@@ -697,6 +697,18 @@ msgstr "Level {level}"
 msgid "search.none"
 msgstr "No level {level} target right now."
 
+msgid "map.country"
+msgstr "See the whole country"
+
+msgid "map.nearView"
+msgstr "Back to the land"
+
+msgid "map.regionFree"
+msgstr "{name} is free"
+
+msgid "map.regionHeld"
+msgstr "{name}: held by the army"
+
 msgid "map.minimap"
 msgstr "Map overview. Tap to jump there."
 
@@ -1676,7 +1688,7 @@ msgid "hero.mountain_guide.role"
 msgstr "Knows the trails nobody else does"
 
 msgid "hero.mountain_guide.desc"
-msgstr "A local who knows every ridge path. Inspired by the mountain fighters of the revolution."
+msgstr "A local who knows every ridge path."
 
 msgid "hero.dock_foreman.name"
 msgstr "Dock foreman"
@@ -1685,7 +1697,7 @@ msgid "hero.dock_foreman.role"
 msgstr "Turns port workers into a disciplined crowd"
 
 msgid "hero.dock_foreman.desc"
-msgstr "Organises port workers into a disciplined crowd. Inspired by the port workers who organized together."
+msgstr "Organises port workers into a disciplined crowd."
 
 msgid "hero.iron_quartermaster.name"
 msgstr "Iron quartermaster"
@@ -1694,7 +1706,7 @@ msgid "hero.iron_quartermaster.role"
 msgstr "Keeps the heavy columns supplied"
 
 msgid "hero.iron_quartermaster.desc"
-msgstr "Keeps the heavy columns supplied and moving. Inspired by those who managed scarce supplies."
+msgstr "Keeps the heavy columns supplied and moving."
 
 msgid "hero.hill_commander.name"
 msgstr "Hill commander"
@@ -1703,7 +1715,7 @@ msgid "hero.hill_commander.role"
 msgstr "Holds the line when others would break"
 
 msgid "hero.hill_commander.desc"
-msgstr "A veteran who holds the line when others would break. Inspired by veterans who led small units in the field."
+msgstr "A veteran who holds the line when others would break."
 
 msgid "hero.mountain_nurse.name"
 msgstr "Mountain nurse"
@@ -1712,7 +1724,7 @@ msgid "hero.mountain_nurse.role"
 msgstr "Brings back those others would leave behind"
 
 msgid "hero.mountain_nurse.desc"
-msgstr "Treats the wounded with what the mountain gives. Inspired by the nurses who joined the fighters in the mountains."
+msgstr "Treats the wounded with what the mountain gives."
 
 msgid "hero.city_messenger.name"
 msgstr "City messenger"
@@ -1721,7 +1733,7 @@ msgid "hero.city_messenger.role"
 msgstr "Crosses the city before the news does"
 
 msgid "hero.city_messenger.desc"
-msgstr "Carries letters under a white haik, past every checkpoint. Inspired by the women who linked the city to the mountains."
+msgstr "Carries letters under a white cloak, past every checkpoint."
 
 msgid "hero.shepherd_lookout.name"
 msgstr "Shepherd lookout"
@@ -1730,7 +1742,7 @@ msgid "hero.shepherd_lookout.role"
 msgstr "Sees the dust before the trucks"
 
 msgid "hero.shepherd_lookout.desc"
-msgstr "Watches his flock and every road below. Inspired by the shepherds who warned the camps."
+msgstr "Watches his flock and every road below."
 
 msgid "hero.border_smuggler.name"
 msgstr "Border smuggler"
@@ -1739,7 +1751,7 @@ msgid "hero.border_smuggler.role"
 msgstr "No load is too heavy, no border too closed"
 
 msgid "hero.border_smuggler.desc"
-msgstr "Knows which dune hides a path and which guard sleeps. Inspired by those who carried supplies over the borders."
+msgstr "Knows which dune hides a path and which guard sleeps."
 
 msgid "hero.radio_operator.name"
 msgstr "Radio operator"
@@ -1748,7 +1760,7 @@ msgid "hero.radio_operator.role"
 msgstr "Hears the enemy think"
 
 msgid "hero.radio_operator.desc"
-msgstr "Turns a broken set into the ears of the mountain. Inspired by the young operators of the revolution’s radio."
+msgstr "Turns a broken set into the ears of the mountain."
 
 msgid "hero.line_breaker.name"
 msgstr "Line breaker"
@@ -1757,7 +1769,7 @@ msgid "hero.line_breaker.role"
 msgstr "Where the wire ends, the road begins"
 
 msgid "hero.line_breaker.desc"
-msgstr "Opens a way through the electrified line, one wire at a time. Inspired by those who crossed the border barriers."
+msgstr "Opens a way through the electrified line, one wire at a time."
 
 msgid "hero.trail_scout.name"
 msgstr "Trail scout"
@@ -1766,7 +1778,7 @@ msgid "hero.trail_scout.role"
 msgstr "Finds the path through dense forest"
 
 msgid "hero.trail_scout.desc"
-msgstr "Inspired by the people who knew the forest paths. A role, not a portrait of anyone real."
+msgstr "Knows the forest by its smells and its silences, and finds the way when there is none."
 
 msgid "hero.field_medic.name"
 msgstr "Field medic"
@@ -1775,7 +1787,7 @@ msgid "hero.field_medic.role"
 msgstr "Keeps the wounded on their feet"
 
 msgid "hero.field_medic.desc"
-msgstr "Inspired by those who tended the injured with few supplies. A role, not a portrait of anyone real."
+msgstr "Does much with little: clean water, clean cloth and a steady hand."
 
 msgid "hero.porter_chief.name"
 msgstr "Porter chief"
@@ -1784,7 +1796,7 @@ msgid "hero.porter_chief.role"
 msgstr "Makes every load go further"
 
 msgid "hero.porter_chief.desc"
-msgstr "Inspired by those who organized long carrying columns. A role, not a portrait of anyone real."
+msgstr "Counts every load twice and leaves nobody on the road."
 
 msgid "hero.column_commander.name"
 msgstr "Column commander"
@@ -1793,7 +1805,7 @@ msgid "hero.column_commander.role"
 msgstr "Leads from the front line"
 
 msgid "hero.column_commander.desc"
-msgstr "Inspired by those who led units in the field. A role, not a portrait of anyone real."
+msgstr "Walks at the head of the column, and is the last to sit down."
 
 msgid "hero.skill.command"
 msgstr "Command skill"
@@ -1886,7 +1898,7 @@ msgid "story.title"
 msgstr "Story"
 
 msgid "story.draftNotice"
-msgstr "Draft text, needs historian review. This story is a placeholder and not final."
+msgstr "Draft text, not final."
 
 msgid "story.chapter"
 msgstr "Chapter {n}"
@@ -1973,19 +1985,19 @@ msgid "story.algeria.ch1.title"
 msgstr "Preparations"
 
 msgid "story.algeria.ch1.scene1"
-msgstr "Autumn 1954, in the Aurès mountains. After years of petitions, rigged elections and arrests, many families no longer believe that freedom will come by asking for it."
+msgstr "Autumn, in the cedar mountains. After years of petitions, rigged elections and arrests, many families no longer believe that freedom will come by asking for it."
 
 msgid "story.algeria.ch1.scene2"
 msgstr "Word comes from the towns: a few young militants have broken with the old party and decided to act. Here, the first task is to get organized. The command post must grow before anything else can be planned."
 
 msgid "story.algeria.ch2.title"
-msgstr "The Night of 1 November"
+msgstr "The Night of Fires"
 
 msgid "story.algeria.ch2.scene1"
-msgstr "On the night of 1 November 1954, small groups strike police posts, barracks and depots across Algeria. The heaviest blows fall here, in the Aurès."
+msgstr "On one moonless night, small groups strike police posts, barracks and depots all over Tamoura. The heaviest blows fall here, in the mountains."
 
 msgid "story.algeria.ch2.scene2"
-msgstr "A proclamation signed by a new name, the National Liberation Front, calls for independence. The colonial authorities answer with arrests and more troops."
+msgstr "At dawn a proclamation is found on every door. It is signed by a new name, the Lantern, and it calls for independence. The colonial authorities answer with arrests and more troops."
 
 msgid "story.algeria.ch2.scene3"
 msgstr "The fighters are few and poorly armed. They need someone they trust to lead them, and enough volunteers to form a first unit."
@@ -1994,7 +2006,7 @@ msgid "story.algeria.ch3.title"
 msgstr "Winter in the Mountains"
 
 msgid "story.algeria.ch3.scene1"
-msgstr "Through the winter of 1954–55, the colonial army sends reinforcements into the Aurès and sweeps the valleys. The fighters avoid open battle and strike where they are least expected."
+msgstr "All through the first winter, the colonial army sends reinforcements into the mountains and sweeps the valleys. The fighters avoid open battle and strike where they are least expected."
 
 msgid "story.algeria.ch3.scene2"
 msgstr "The first target is a supply column on a mountain road. The unit strikes fast and disappears into the ridges before help can arrive."
@@ -2006,7 +2018,7 @@ msgid "story.algeria.ch4.title"
 msgstr "The Word Spreads"
 
 msgid "story.algeria.ch4.scene1"
-msgstr "Spring 1955. In April a state of emergency is declared. Soldiers search the villages, and families are moved away from the mountains to cut the fighters off."
+msgstr "Spring. A state of emergency is declared. Soldiers search the villages, and families are moved away from the mountains to cut the fighters off."
 
 msgid "story.algeria.ch4.scene2"
 msgstr "It does the opposite. News travels in hay carts, under bread, inside a song. Every village that is searched sends one more pair of eyes to the mountain."
@@ -2018,10 +2030,10 @@ msgid "story.algeria.ch5.title"
 msgstr "The Valley Meeting"
 
 msgid "story.algeria.ch5.scene1"
-msgstr "20 August 1956, in the Soummam valley, in Kabylia. Under the nose of the army, delegates from the regions meet to give the revolution one shape."
+msgstr "The second summer, in a quiet valley of olive trees. Under the nose of the army, delegates from the regions meet to give the revolution one shape."
 
 msgid "story.algeria.ch5.scene2"
-msgstr "The land is divided into wilayas. There are ranks now, rules, and people who answer for food, for letters, for the wounded. What was many small fires becomes one."
+msgstr "The land is divided into commands. There are ranks now, rules, and people who answer for food, for letters, for the wounded. What was many small fires becomes one."
 
 msgid "story.algeria.ch5.scene3"
 msgstr "Your camp must change too. A larger command post, and more than one person able to lead: no movement should hang on a single thread."
@@ -2030,10 +2042,10 @@ msgid "story.algeria.ch6.title"
 msgstr "The Silent City"
 
 msgid "story.algeria.ch6.scene1"
-msgstr "Algiers, 28 January 1957. For eight days the shops stay shut. Soldiers break open the shutters, but they cannot make anyone buy, sell or speak."
+msgstr "Port of Lanterns, the capital, in the dead of winter. For days the shops stay shut. Soldiers break open the shutters, but they cannot make anyone buy, sell or speak."
 
 msgid "story.algeria.ch6.scene2"
-msgstr "In the Casbah, women in white haiks carry what must be carried. The city is searched house by house, and many who are taken do not return. The city keeps its silence."
+msgstr "In the old town, women in white cloaks carry what must be carried. The city is searched house by house, and many who are taken do not return. The city keeps its silence."
 
 msgid "story.algeria.ch6.scene3"
 msgstr "The mountain learns from the city: patience, trust, and how to pass a message through a closed door. Teach your people what the villages have taught you."
@@ -2042,7 +2054,7 @@ msgid "story.algeria.ch7.title"
 msgstr "The Line"
 
 msgid "story.algeria.ch7.scene1"
-msgstr "By the end of 1957 a barrier runs along the Tunisian border: electrified wire, mines, lights, patrols. They call it the Morice Line."
+msgstr "A barrier now runs along the whole border: electrified wire, mines, lights, patrols. The soldiers call it the Iron Thread."
 
 msgid "story.algeria.ch7.scene2"
 msgstr "Weapons and medicine wait on the other side. Those who go to fetch them walk for nights and crawl for hours. Many do not come back from the wire."
@@ -2054,7 +2066,7 @@ msgid "story.algeria.ch8.title"
 msgstr "The Great Sweep"
 
 msgid "story.algeria.ch8.scene1"
-msgstr "1959. The army changes its way. Instead of holding posts it gathers thousands of soldiers on one mountain, stays for weeks, and then moves to the next."
+msgstr "The fifth year. The army changes its way. Instead of holding posts it gathers thousands of soldiers on one mountain, stays for weeks, and then moves to the next."
 
 msgid "story.algeria.ch8.scene2"
 msgstr "Helicopters land on ridges that took a day to climb. Whole villages are emptied into camps. The fighters split into small groups, sleep in caves, and speak in whispers."
@@ -2066,22 +2078,22 @@ msgid "story.algeria.ch9.title"
 msgstr "The Streets"
 
 msgid "story.algeria.ch9.scene1"
-msgstr "11 December 1960. In Algiers and other cities, people who were told to be afraid walk out of their houses. Women, children, old men, carrying flags sewn in secret."
+msgstr "One cold morning, in the capital and then in every town, people who were told to be afraid walk out of their houses. Women, children, old men, carrying flags sewn in secret."
 
 msgid "story.algeria.ch9.scene2"
 msgstr "Soldiers open fire and there are dead. The crowds come back the next day. Now the whole world has seen, and nobody can say again that the people are silent."
 
 msgid "story.algeria.ch9.scene3"
-msgstr "The mountain has held for six years so that this day could come. Stand with the villages, and let every valley know it is not alone."
+msgstr "The mountain has held for years so that this day could come. Stand with the villages, and let every valley know it is not alone."
 
 msgid "story.algeria.ch10.title"
 msgstr "Independence"
 
 msgid "story.algeria.ch10.scene1"
-msgstr "18 March 1962: the agreements are signed at Evian. The next day at noon, a ceasefire. In the camp nobody knows at first what to do with the silence."
+msgstr "The agreements are signed far away, in a house by a lake. The next day at noon, a ceasefire. In the camp nobody knows at first what to do with the silence."
 
 msgid "story.algeria.ch10.scene2"
-msgstr "1 July: the people vote, and almost every ballot says yes. On 5 July, one hundred and thirty-two years to the day after Algiers fell, the streets fill and nobody sleeps."
+msgstr "Summer: the people vote, and almost every ballot says yes. Four generations after the first foreign ship dropped its anchor, the streets of the capital fill and nobody sleeps."
 
 msgid "story.algeria.ch10.scene3"
 msgstr "Yamina bakes for everyone who comes and for everyone who will not. Kaddour says one thing only: tell the children. All of it. That is your last order."
@@ -2165,13 +2177,163 @@ msgid "background.pick.note"
 msgstr "Already playing on another device? Start here, then sign in with Google from the account panel."
 
 msgid "background.algeria.name"
-msgstr "Algeria"
+msgstr "Tamoura"
 
 msgid "background.algeria.desc"
-msgstr "Rugged mountain country in the Aurès and Kabylie. Small communities organize in the hills."
+msgstr "Rugged mountain country between a bright sea and a wide desert. Small communities organize in the hills."
+
+msgid "background.algeria.region.r0"
+msgstr "Port of Lanterns"
+
+msgid "background.algeria.region.r1"
+msgstr "Cedar Coast"
+
+msgid "background.algeria.region.r2"
+msgstr "Lamp Cape"
+
+msgid "background.algeria.region.r3"
+msgstr "Coral Bay"
+
+msgid "background.algeria.region.r4"
+msgstr "Fishermen's Shore"
+
+msgid "background.algeria.region.r5"
+msgstr "Far Harbour"
+
+msgid "background.algeria.region.r6"
+msgstr "Orange Plain"
+
+msgid "background.algeria.region.r7"
+msgstr "Olive Hills"
+
+msgid "background.algeria.region.r8"
+msgstr "White Peaks"
+
+msgid "background.algeria.region.r9"
+msgstr "High Fields"
+
+msgid "background.algeria.region.r10"
+msgstr "Land of Bridges"
+
+msgid "background.algeria.region.r11"
+msgstr "Oak Country"
+
+msgid "background.algeria.region.r12"
+msgstr "Windy Shore"
+
+msgid "background.algeria.region.r13"
+msgstr "Fir Mountain"
+
+msgid "background.algeria.region.r14"
+msgstr "Salt Lake"
+
+msgid "background.algeria.region.r15"
+msgstr "Stork Plateau"
+
+msgid "background.algeria.region.r16"
+msgstr "Old Columns"
+
+msgid "background.algeria.region.r17"
+msgstr "Border Stones"
+
+msgid "background.algeria.region.r18"
+msgstr "Almond Coast"
+
+msgid "background.algeria.region.r19"
+msgstr "Mill Valley"
+
+msgid "background.algeria.region.r20"
+msgstr "Sea of Wheat"
+
+msgid "background.algeria.region.r21"
+msgstr "Shepherds' Steppe"
+
+msgid "background.algeria.region.r22"
+msgstr "Palm Gate"
+
+msgid "background.algeria.region.r23"
+msgstr "Dune Gardens"
+
+msgid "background.algeria.region.r24"
+msgstr "Two Moons Bay"
+
+msgid "background.algeria.region.r25"
+msgstr "Red Valley"
+
+msgid "background.algeria.region.r26"
+msgstr "Land of Springs"
+
+msgid "background.algeria.region.r27"
+msgstr "Falcon Ridge"
+
+msgid "background.algeria.region.r28"
+msgstr "Seven Walls"
+
+msgid "background.algeria.region.r29"
+msgstr "Deep Wells"
+
+msgid "background.algeria.region.r30"
+msgstr "Western Gate"
+
+msgid "background.algeria.region.r31"
+msgstr "Saffron Fields"
+
+msgid "background.algeria.region.r32"
+msgstr "Carved Rocks"
+
+msgid "background.algeria.region.r33"
+msgstr "Gazelle Plain"
+
+msgid "background.algeria.region.r34"
+msgstr "Blue Sands"
+
+msgid "background.algeria.region.r35"
+msgstr "Desert of Silence"
+
+msgid "background.algeria.sight.roman_city.name"
+msgstr "The City of Columns"
+
+msgid "background.algeria.sight.roman_city.desc"
+msgstr "Streets, an arch and a theatre, left by a people whose name nobody remembers."
+
+msgid "background.algeria.sight.gorge.name"
+msgstr "The Hanging Bridge"
+
+msgid "background.algeria.sight.gorge.desc"
+msgstr "Two rocks, one city, and a bridge that holds them together."
+
+msgid "background.algeria.sight.lighthouse.name"
+msgstr "The Lamp of the Cape"
+
+msgid "background.algeria.sight.lighthouse.desc"
+msgstr "Its light turns over the sea every night. Fishermen say it has never gone out."
+
+msgid "background.algeria.sight.port.name"
+msgstr "The Fishermen's Port"
+
+msgid "background.algeria.sight.port.desc"
+msgstr "Boats behind the mole. The sea feeds this whole coast."
+
+msgid "background.algeria.sight.peak.name"
+msgstr "The White Peak"
+
+msgid "background.algeria.sight.peak.desc"
+msgstr "The highest summit in the land, under snow most of the year."
+
+msgid "background.algeria.sight.oasis.name"
+msgstr "The Spring of a Thousand Palms"
+
+msgid "background.algeria.sight.oasis.desc"
+msgstr "One spring, a thousand palms. The desert begins behind them."
+
+msgid "background.algeria.sight.ksar.name"
+msgstr "The Hill Town"
+
+msgid "background.algeria.sight.ksar.desc"
+msgstr "Its houses climb to one tall tower. From the top you can see a day's walk in every direction."
 
 msgid "background.vietnam.name"
-msgstr "Vietnam"
+msgstr "Lanrei"
 
 msgid "background.vietnam.desc"
 msgstr "Dense jungle and highland in a remote base area. Communities build and move under the trees."
@@ -3308,7 +3470,7 @@ msgid "live.loading"
 msgstr "Loading…"
 
 msgid "live.draftNotice"
-msgstr "Draft text, needs historian review."
+msgstr "Draft text, not final."
 
 msgid "live.tab.events"
 msgstr "Events"
@@ -3695,10 +3857,10 @@ msgid "event.seasonal_campaign.desc"
 msgstr "Three weeks when every road is watched. Beat colonial targets to earn points for the season’s rewards."
 
 msgid "event.vietnam_seasonal_placeholder.name"
-msgstr "[Draft] Vietnam seasonal event"
+msgstr "[Draft] Seasonal event"
 
 msgid "event.vietnam_seasonal_placeholder.desc"
-msgstr "[Draft, needs historian review] A placeholder for a seasonal campaign. Its real name and story come after historian review."
+msgstr "[Draft] A placeholder for a seasonal campaign. Its name and story come later."
 
 msgid "product.pass_premium.name"
 msgstr "Premium pass track"
@@ -4031,7 +4193,7 @@ msgid "album.hint"
 msgstr "Tap a picture to read it again."
 
 msgid "finale.date"
-msgstr "5 July 1962"
+msgstr "The first day of freedom"
 
 msgid "finale.line1"
 msgstr "The first morning."
@@ -4190,7 +4352,7 @@ msgid "tale.wedding.small.choice"
 msgstr "Tea and dates"
 
 msgid "tale.wedding.small.tea"
-msgstr "Tea, dates, one candle. She said it was the most beautiful wedding in Algeria. Perhaps it was."
+msgstr "Tea, dates, one candle. She said it was the most beautiful wedding in Tamoura. Perhaps it was."
 
 msgid "tale.deserter.title"
 msgstr "The one who ran"

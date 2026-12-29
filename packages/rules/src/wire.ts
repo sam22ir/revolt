@@ -30,6 +30,8 @@ export interface MapBaseView extends MapPoint {
   readonly mine: boolean;
   /** Tag of the player's alliance, or null. */
   readonly alliance: string | null;
+  /** How far the camp has come, 1 to 4 (campLook): its picture on the map. Missing until the server has seen the player's base. */
+  readonly look?: number;
 }
 
 export interface MapHqView extends MapPoint {

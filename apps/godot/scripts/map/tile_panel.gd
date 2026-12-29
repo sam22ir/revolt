@@ -60,6 +60,9 @@ func tile() -> Vector2i:
 ## harvest's Recall shows only while it is at its site).
 ## About the free region the tile is in ({text, danger}, MapLifeModel.region_line), or {}; set before update_view.
 var region_line := {}
+## The name of the region the tile is in, and the sight that stands on it (Sights) or {}; set before update_view.
+var region := ""
+var sight := {}
 
 func update_view(snapshot: Dictionary, terrain: String, own_alliance_name: String, rank := "", now_ms := 0.0, marches: Array = [], state: Dictionary = {}) -> void:
 	if not visible:
@@ -103,6 +106,7 @@ func _signature(info: Dictionary, alliance_name: String) -> String:
 		for r: Dictionary in RallyModel.open_at(_rallies, String(info["npc"]["id"]), _now):
 			what.append(RallyModel.row_key(r, _now))
 	what.append(str(region_line))
+	what.append(region + String(sight.get("id", "")))
 	return "%s|%s|%s|%s|%s" % [TranslationServer.get_locale(), Loc.background_id, str(_tile), alliance_name, "|".join(what.map(func(v: Variant) -> String: return str(v)))]
 
 ## What the lookouts see of a target, and the plan that suits it.
@@ -115,6 +119,10 @@ func _render(info: Dictionary, own_alliance_name: String) -> void:
 		_body.remove_child(child)
 		child.queue_free()
 	var v := TileModel.view(info, _tile.x, _tile.y, own_alliance_name, _marches, _now, _state)
+	if info["kind"] == "empty" and not sight.is_empty():
+		info["sight"] = sight["id"]
+		v["title"] = Sights.title(String(sight["id"]))
+		v["desc"] = Sights.about(String(sight["id"]))
 	_body.add_child(_head(info, v))
 	if not region_line.is_empty():
 		_body.add_child(UiKit.label("⚑ " + String(region_line["text"]), UiKit.BODY, HudTheme.LACKING if region_line["danger"] else Color("9cc25a"), true, true))
@@ -168,7 +176,7 @@ func _head(info: Dictionary, v: Dictionary) -> Control:
 	words.add_theme_constant_override("separation", roundi(HudTheme.px(1)))
 	var title := UiKit.label(String(v["title"]), UiKit.TITLE, HudTheme.TEXT, true, true)
 	words.add_child(title)
-	var facts: Array = [UiKit.label(String(v["coords"]), UiKit.SMALL, HudTheme.TEXT_SECOND)]
+	var facts: Array = [UiKit.label((region + "  ·  " if region != "" else "") + String(v["coords"]), UiKit.SMALL, HudTheme.TEXT_SECOND)]
 	if int(v["level"]) >= 0:
 		facts.push_front(UiKit.badge(Loc.t("panel.level", {"level": Fmt.amount(Fmt.lang(), v["level"])}), Color("575148")))
 	words.add_child(UiKit.chips(facts))

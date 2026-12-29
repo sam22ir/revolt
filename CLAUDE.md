@@ -1,6 +1,6 @@
 # revolt — project rules
 
-Mobile MMO strategy game set in real anti-colonial revolutions (Algeria first, Vietnam second). `revolt` is a code name; the title is undecided, so never hardcode a product name outside the locale files.
+Mobile MMO strategy game about an anti-colonial revolution in an **invented country** (Tamoura first, Lanrei second). Nothing a player sees names or shows a real country, place, date, party, flag or person; `algeria` and `vietnam` are only internal ids. `revolt` is a code name; the title is undecided, so never hardcode a product name outside the locale files.
 
 - Design source of truth: `docs/GDD.md`. Read the relevant section before building a feature.
 - Client work: read `docs/godot-migration.md` first. It holds the status of each slice and what is still pending.
@@ -38,7 +38,7 @@ docs/             GDD and design notes
 5. **No hardcoded user-facing strings.** Every string is a locale key with entries in `ar`, `fr` and `en`, shown through `Loc.t`. Missing keys fail the tests (Vitest on the sources, GUT on the `.po` files and on every `Loc.t("key")` in scripts).
 6. **UI is built from Godot Control nodes** (containers, labels, buttons), not drawn by hand, so Arabic shaping and mirroring work. Keep the advanced text server in exports.
 7. **RTL is not optional.** Set `layout_direction` and the locale from the active language; use containers that mirror instead of fixed left/right positions. The HUD mirrors in Arabic; the world map does not. Use the bundled IBM Plex Sans Arabic font. Check every new screen in Arabic.
-8. **Historical sensitivity.** Follow GDD §6: no playable colonial side, atrocities never as rewards, heroes are "inspired by" real people. When unsure about content, ask; don't invent history.
+8. **Historical sensitivity.** Follow GDD §6: no playable colonial side, atrocities never as rewards. The countries are fictional: no real names, dates, flags, events or people in texts or pictures. When unsure about content, ask.
 
 ## Generated data
 

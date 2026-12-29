@@ -4,16 +4,33 @@
 
 ## What is drawn, from the ground up
 
-1. **The land** (`shaders/map_ground.gdshader`, one quad). Six painted grounds that meet along ragged edges; hills with a low bank; mountains in terraces of the camp's layered rock; running rivers, pools, roads, stone bridges where a road crosses a river; region borders; and past the edges the sea (north) and the desert (south). It reads two small pictures made by `GroundField`: `land` (height, terraces, fertility, rocks and groves) and `feature` (distance to roads, rivers, pools).
+1. **The land** (`shaders/map_ground.gdshader`, one quad). Six painted grounds that meet along ragged edges; hills that swell softly out of the ground; mountains in terraces of the camp's layered rock; running rivers, pools, roads, stone bridges where a road crosses a river; region borders; and past the edges the sea (north) and the desert (south). It reads two small pictures made by `GroundField`: `land` (height, terraces, fertility, rocks and groves) and `feature` (distance to roads, rivers, pools).
 2. **Past the edges** (`Shores`, `ShoreView`): fishing boats, desert palms and rocks.
 3. **What stands on the land** (`LandPlan`, `PropLayer`): woods of cedar or oak, olive groves, poplars, reeds and oleanders by the water, farms with their plots, wells, shrines, old columns, flocks. One batch in painter's order.
-4. **Places** (`MapOverlay`, `MapArt`): camps, posts, villages, fields and quarries, alliance halls, drawn from the back of the map to the front.
-5. **People and flags** (`MapLife`), **lamps after dark** (`MapLights`), then levels, needs and names over all of them (`MapOverlay` in `BADGES` mode), then the marching columns.
+4. **Places** (`MapOverlay`, `MapArt`): camps, posts, villages, fields and quarries, alliance halls and the sights, drawn from the back of the map to the front.
+5. **People, flags and smoke** (`MapLife`), **lamps and searchlights after dark** (`MapLights`), then levels, needs and names over all of them (`MapOverlay` in `BADGES` mode), the chart (`WarMap`, far out only), the marching bands (`MarchMarkers`), and birds (`SkyLife`).
+
+## The chart: the whole country (29 Dec 2026)
+
+Below a view zoom of about 0.27 the map becomes a chart. The shader (`far`) turns the land to old paper, washes each region in the colour of who holds it (hatched red along the borders of what the army holds, green where it is free) and draws the borders from the points the regions grew from (`region_sites`), so they are smooth at any size. `WarMap` writes the regions' names, the strongholds and the larger forts, the sights, the other camps as small houses, and the player's own under its flag. The chart is always in daylight. The round map button flies there and back; a tap on the chart flies to that place.
+
+**Names.** The country is invented (GDD §2), and so are its 36 names, each a picture of its land (Port of Lanterns, White Peaks, Desert of Silence): `background.algeria.region.r0` (top corner) to `r35`, row by row (`Country.name_of`). A background without them has nameless regions. The name also stands over the coordinates and in a tile's card.
+
+**Sights** (`Sights`, `tools/blender/world_sights.py`): the City of Columns, the Hanging Bridge, the Lamp of the Cape, the Fishermen's Port, the White Peak, the Spring of a Thousand Palms, the Hill Town. One each, in its own region, on ground where nothing stood when the map was built; it is not drawn while something stands there. Looks only: the server does not know them. A tap tells what it is (`background.algeria.sight.*`). No real place is named.
+
+## Strength and growth, seen
+
+`MapArt.npc_piece(kind, level)` picks one of three pictures (levels 1-5, 6-10, 11-15; `tools/blender/world_posts.py`), and the level 15 fort is the largest thing the army has built. `MapArt.camp_piece(look)` shows a camp at one of four looks by its command post (`campLook` in the rules: from levels 4, 7 and 10). The server sends other players' `look` with the snapshot (1 to 4, not their level); it learns it when a player loads the map.
+
+## Mood
+
+`MapDay`: moonlit nights and mist at daybreak. Forts, strongholds and the larger outposts sweep their searchlights, the lighthouse turns. Clouds, blowing sand and mist are in the shader; birds, camp and village smoke, and the desert's caravans are drawn in script, only what the camera sees. The coast has capes and bays (`Coast`, the same line in the shader and in script).
 
 ## Heights
 
 `LandRelief` holds the one set of numbers the shader and the plan share. A mountain climbs one terrace for each tile of its depth, up to three above the hills, and is only as high as it is deep, so its rock faces stand on its own tiles: they never hide a road, a river or a base behind them. A row of mountain in front of a road or the sea stays low. A lone mountain tile does not rise; it is a rocky place.
 
+- A hill has no rock face: the shader lights the side towards the sun and shades the other (`mound`). Bare rock is for mountains.
 - `LandRelief.LIFT` (GDScript) and `HILL`, `LIFT_2..4` (shader) must be the same.
 - A tree on a terrace is drawn `lift` px up the screen, but keeps its place in the drawing order. `Sampler.seen` leaves out what a mountain hides.
 
@@ -34,11 +51,11 @@ blender -b -P tools/blender/world_render.py -- pack              art/world/props
 
 `DRAFT=1` is several times quicker and rougher. To add a thing: a builder in `PROPS` under `<group>_<n>`, render, pack; the plan asks for groups, so another number is only more variety. The later era's places (`*_modern`) come from `tools/town/map_pieces.py` and stand on the same land.
 
-To look at the map: `tools/map_shot.gd` (a place, zoom, seed, size, era), `tools/map_pieces_shot.gd` (every kind of place).
+To look at the map: `tools/map_shot.gd` (a place, zoom, seed, size, era); in the real game set `MapCamera.css_width` to a phone's (392), or everything looks half as large as on a phone, `tools/map_pieces_shot.gd` (every kind of place).
 
 ## Limits
 
-- GLES 3 (compatibility): at most 8 texture units in the ground shader (6 used). The walk up a mountain's face runs only where there is one near.
+- GLES 3 (compatibility): at most 8 texture units in the ground shader (7 used). The walk up a mountain's face runs only where there is one near.
 - No work per frame in script for the ground. The boats are redrawn only while one is in view, the lamps only at night.
 - Colonial posts: no flag, emblem or person in the picture, and no named barrier (GDD §6).
 

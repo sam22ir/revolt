@@ -54,10 +54,7 @@ func test_a_route_off_the_map_or_to_itself_is_straight() -> void:
 	assert_eq(RoutePath.route(null, Vector2i(1, 1), Vector2i(5, 1)).size(), 2)
 
 func test_column_size_follows_the_troops() -> void:
-	assert_eq(MarchMarkers.figures_for(0), 2)
-	assert_eq(MarchMarkers.figures_for(24), 2)
-	assert_eq(MarchMarkers.figures_for(25), 3)
+	assert_eq(MarchMarkers.figures_for(0), 3)
+	assert_eq(MarchMarkers.figures_for(MarchMarkers.TROOPS_PER_FIGURE - 1), 3)
+	assert_eq(MarchMarkers.figures_for(MarchMarkers.TROOPS_PER_FIGURE), 4)
 	assert_eq(MarchMarkers.figures_for(10000), MarchMarkers.MAX_FIGURES)
-	assert_eq(MarchMarkers.column_for(2).size(), 2)
-	assert_eq(MarchMarkers.column_for(3).size(), 3)
-	assert_eq(MarchMarkers.column_for(4).size(), 4)

@@ -1,7 +1,7 @@
 """The camp's ground: one sculpted piece of mountain (26 Dec 2026), in place of the flat sheets and hung cliffs of camp_terrain.py.
 
 The land is a height map. Every level is a flat area with an edge (LEVELS); under each edge the rock steps down in layers, as in the
-canyons of the Aurès, and whatever is highest wins. Paths and the stream are then pressed into it along lines (PATHS, STREAM), and the
+canyons of dry mountains, and whatever is highest wins. Paths and the stream are then pressed into it along lines (PATHS, STREAM), and the
 colours are painted from what the ground is: how steep, how high, how near water, how trodden. The buildings (camp_houses.PLACES) keep
 the places and the heights they always had, so a building never has to move when the land around it changes.
 

@@ -46,6 +46,7 @@ import { zonesOf } from "../zones.ts";
 import { terrainAt, valueNoise, type TerrainId } from "../terrain.ts";
 import { MAX_TARGET_LEVEL, NPC_LEVELS, NPC_RESPAWN_MS } from "../data/npcs.ts";
 import { SECOND_BUILDER_HQ } from "../data/builders.ts";
+import { CAMP_LOOK_FROM } from "../camp-look.ts";
 import { NIGHT_WAIT_MS, POSTURE_WEIGHTS, POSTURES, TACTIC_EFFECT, TACTIC_MATCH, TACTICS } from "../data/tactics.ts";
 import { TALES } from "../data/tales.ts";
 import { SWEEP_MIN_HQ, SWEEP_MOVED_CALM_MS, SWEEP_WARNING_MS, SWEEP_WARNING_PER_TOWER_MS } from "../data/sweeps.ts";
@@ -123,6 +124,7 @@ export const buildGodotBalance = (): unknown => ({
     baseEdgeMargin: BASE_EDGE_MARGIN,
     baseMountainClearance: BASE_MOUNTAIN_CLEARANCE,
     zoneClearance: ZONE_CLEARANCE,
+    campLookFrom: CAMP_LOOK_FROM,
   },
   playerName: { min: PLAYER_NAME_MIN, max: PLAYER_NAME_MAX, cooldownMs: NAME_CHANGE_COOLDOWN_MS },
   story: STORY,

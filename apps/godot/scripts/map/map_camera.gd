@@ -20,7 +20,7 @@ signal released(screen_position: Vector2)
 ## How far a finger may move and still be a tap, in CSS pixels (so it means the same on every phone).
 const TAP_SLOP_CSS := 10.0
 
-const MIN_VIEW_ZOOM := 0.12
+const MIN_VIEW_ZOOM := 0.04
 const MAX_VIEW_ZOOM := 1.6
 const START_VIEW_ZOOM := 0.9
 
@@ -31,6 +31,8 @@ var view_zoom := START_VIEW_ZOOM
 
 ## While true, a held drag does not pan the map (the caller is moving something under the pointer).
 var pan_blocked := false
+## A page width in CSS px to use instead of the screen's own (0: the screen's). Map tools set a phone's.
+static var css_width := 0.0
 var _touches := {}
 var _mouse_down := false
 var _tap := TapTracker.new()
@@ -43,6 +45,8 @@ func _ready() -> void:
 ## CSS pixels per logical (stretched) viewport pixel. On web it comes from the page width; elsewhere from the
 ## window size and the screen scale (density).
 func css_per_logical() -> float:
+	if css_width > 0.0:
+		return css_width / get_viewport_rect().size.x
 	var logical_w := get_viewport_rect().size.x
 	if OS.has_feature("web"):
 		var w: Variant = JavaScriptBridge.eval("window.innerWidth")

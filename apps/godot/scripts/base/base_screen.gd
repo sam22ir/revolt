@@ -262,7 +262,7 @@ func _on_speedup_pressed(kind: String, row: SpeedupRow) -> void:
 	if not verdict["ok"] and verdict["reason"] != "":
 		row.show_note(String(verdict["reason"]))
 
-## The camp's summary, with what only this screen knows: whether the camp's own people live here (the Algerian camp of the first era) and what
+## The camp's summary, with what only this screen knows: whether the camp's own people live here (the first country's camp of the first era) and what
 ## the story has for the player.
 func _summary(queue: Variant, now_ms: int, resources: Dictionary) -> Dictionary:
 	var summary := CampSummary.build(_session.levels, queue, _session.state, resources)

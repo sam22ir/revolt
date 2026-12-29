@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpymtb7xmdu23"
-path="res://.godot/imported/garrison.webp-98444f71b45eb56ed234f4783463c4e4.ctex"
+uid="uid://jayjwqxhgwj2"
+path="res://.godot/imported/outpost_2.webp-bc41114f2f17ddf93370b6c1bb4555e6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/map/garrison.webp"
-dest_files=["res://.godot/imported/garrison.webp-98444f71b45eb56ed234f4783463c4e4.ctex"]
+source_file="res://art/map/outpost_2.webp"
+dest_files=["res://.godot/imported/outpost_2.webp-bc41114f2f17ddf93370b6c1bb4555e6.ctex"]
 
 [params]
 

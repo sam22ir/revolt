@@ -24,7 +24,7 @@ export interface HeroDef {
   readonly passives: readonly [SkillDef, SkillDef];
 }
 
-// Algeria's ten (GDD §4.4), each with a job of their own: five common, three rare, two legendary. Invented roles, no real people.
+// The first country's ten (GDD §4.4), each with a job of their own: five common, three rare, two legendary. Invented roles, no real people.
 export const HEROES: Readonly<Record<HeroId, HeroDef>> = {
   mountain_guide: {
     rarity: "common",
@@ -116,7 +116,7 @@ export const HEROES: Readonly<Record<HeroId, HeroDef>> = {
       { id: "open_the_way", stat: "assault", value: 0.15 },
     ],
   },
-  // Vietnam's roster (M6): the same shape and balance as the Algeria roster, role for role. Roles only, no real people.
+  // The second country's roster (M6): the same shape and balance as the first one's, role for role. Roles only, no real people.
   trail_scout: {
     rarity: "common",
     specialty: "infantry",
