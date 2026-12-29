@@ -124,6 +124,8 @@ collect resources → spend on buildings / troops / research
 - Heroes are **inspired by** real roles and people, not named real figures (for now). Real figures may appear in story missions only after historian review.
 - Each hero has: rarity, level, 1 command skill + 2–3 passives, and a troop-type specialty.
 - Heroes lead marches; a march = 1 lead hero + up to 2 deputies + troops.
+- **Ten for Algeria (29 Dec 2026)**, each with a job of their own: attack, care (the fallen come home wounded), speed, carry, or one battle plan (§4.6). Vietnam keeps
+  its four until Algeria is finished. Portraits are painted (`art/heroes`); nobody real is shown.
 - Hero duplicates/shards for upgrades, obtained mostly through play; recruitment draws exist but have published odds and a pity counter.
 
 ### 4.5 World map
@@ -131,6 +133,9 @@ collect resources → spend on buildings / troops / research
 - Tile grid with coordinates, one map per server (one server = one background, see §5).
 - Map contents: player bases, NPC targets with levels (outposts, patrols, convoys, fortified positions), resource sites, alliance HQs, region borders.
 - Regions start under colonial control; alliances liberate them by clearing NPC strongholds, and liberated regions give server-wide bonuses.
+- **The army comes back (29 Dec 2026):** a freed region is held for four days; every victory in it adds eight hours. When nobody fights there it is lost again and can be
+  freed again. A freed region flies a flag, its land greens and no patrol walks its roads; the tile sheet says how long it holds.
+- People, mules and (on land still held) patrols walk the roads, and a sentry walks round every colonial post. All cosmetic, worked out from the time (`MapLifeModel`).
 - Moving across the map uses **marches** with travel time based on distance and troop speed.
 
 ### 4.6 Marches and battles
@@ -138,6 +143,11 @@ collect resources → spend on buildings / troops / research
 - A march is sent to a target, travels, resolves a battle on arrival, then returns.
 - Battles are resolved by a **deterministic** simulation in the shared rules package (seeded random), so the server and client agree and replays are possible.
 - A report can be watched as a short fight (about ten seconds, `scripts/battle`): the same numbers, no weapon, wound or face shown, and what it cost in plain words.
+- **Battle plans (29 Dec 2026):** a target is on the road, resting or dug in, as the lookouts see. A march goes as an ambush, a night attack (a minute's wait for the dark)
+  or an assault; each beats one posture (+30% attack, 25% less damage), is even with another and is met by the third (−15%, +15%). Numbers in `data/tactics.ts`.
+- **Army sweeps (29 Dec 2026):** from command post level 3 the army may come for the camp, at most once a day, seen two hours ahead (more with a higher watchtower). The
+  player orders a defence among the camp's own rocks, hiding in the caves (nobody is hurt, some stores are lost) or moving the camp (a price, a new place on the map, three
+  quiet days). No order means hiding. Fighters are never lost by not looking. Numbers in `data/sweeps.ts`.
 - Every battle produces a battle report: forces, losses, hero performance, loot.
 
 ### 4.7 Alliances
@@ -145,12 +155,18 @@ collect resources → spend on buildings / troops / research
 - Create/join, ranks (leader, officers, members), alliance chat, alliance HQ on the map.
 - Help: members tap to shorten each other's timers.
 - Rallies: several members join one march against a large NPC target.
+- **The great fort (29 Dec 2026):** one fort a week for the whole alliance. Every battle a member wins wears it down by the target's level (half more with the right plan), and
+  each of its three parts pays every member who struck that week.
 - Alliance tech and alliance gifts.
 
 ### 4.8 Missions and story
 
 - **Story missions:** a chapter-based campaign per background, told with short illustrated scenes (text first; voice narration deferred).
-- **Daily/weekly missions:** routine goals for rewards.
+- **Ten chapters for Algeria (29 Dec 2026)**, from autumn 1954 to 5 July 1962, each with a painting. The Album under the story keeps the lived ones with the camp's own numbers;
+  after the tenth the last day plays (`FinaleScene`). The chapters await historian review (`docs/story-review-algeria.md`).
+- **Daily/weekly missions:** the daily ones change with the day; three weekly goals start each Sunday.
+- **Camp stories (29 Dec 2026):** once a day one of the camp's people comes with something small (a lost mule, a wedding, a deserter) and two ways to answer. Twelve stories,
+  invented, with no real event or person in them (`data/tales.ts`).
 - **How it is told (27 Dec 2026):** a chapter begins when Ammi Kaddour walks out to the player with news, and ends when he calls them back. The Story page keeps every chapter for reading.
 - Every story chapter is reviewed against the sensitivity rules (§6).
 - **Planned: the camp moves.** Real camps moved often to stay hidden; a story chapter moves the player's camp to a new site (new ground rendered in Blender, a short scene of the column leaving). Needs its own chapter text and historian review. See `docs/camp-life-plan.md`.
@@ -169,6 +185,7 @@ collect resources → spend on buildings / troops / research
 ### 4.9 Events and leaderboards
 
 - Timed server-wide events: e.g. a "supply route" event, convoy hunts, a seasonal historical campaign (Vietnam: the siege campaign).
+- The Events page (29 Dec 2026) holds the running events and the season's pass; its button on the camp carries a dot when a reward waits.
 - Leaderboards: player power, regions liberated, alliance ranking, event score.
 
 ### 4.11 First session (first 10 and 30 minutes)
@@ -206,6 +223,7 @@ Balance: 0→1 builds cost a little and take seconds (instead of free and instan
 
 - **One server per background.** An Algeria server contains only Algerian-background players; same for Vietnam. Players of different backgrounds never fight each other.
 - **The main loop is PvE** against the colonial NPC empire, which all players on a server face together.
+- While the modern day is hidden no server moves on, so everyone joins the newest one instead of opening another (`stayTogether`).
 - **PvP exists only inside a server**, and only in clearly fictional modes:
   - *Training exercises* — opt-in sparring with no permanent losses.
   - *Contested neutral zones* — marked map areas where alliances compete for resource sites. No base burning outside these zones.

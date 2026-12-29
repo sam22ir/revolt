@@ -197,3 +197,12 @@ Tanks and trucks drive the town's roads and out of the gate (`apps/godot/scripts
 The marching column in the modern era carries its troops: infantry and snipers walk (6 steps), a tank and the logistics truck roll, all in 8 directions. The sheets are rendered from the modern models in `tools/blender/modern_march.py` (`art/camp_modern/life/*.webp`, 168 px cells with the feet at (84, 138), read by `CampLife.sheet`). `MarchColumn` (`scripts/map/march_column.gd`) picks who walks and how big each is; the enemy's columns are tinted ash-red. The colonial column is unchanged. Still to do: the same sprites for walking and drilling in the town. The sheets are our own flat CG renders, not the painted look; paint them over when the artist is ready.
 ### Modern world-map pieces
 In the modern era the map's bases, Ash Legion posts, patrols, convoys, villages, farmland, quarries, alliance HQs and the frontier tower are painted pieces composed from the user's town sprites (`apps/godot/tools/town/map_pieces.py`, run after `key_and_slice.py`; writes `art/map/*_modern.webp` and their `data/map-art.json` entries). Enemy pieces are the same sprites with blue turned to ash red. `MapArt.era_piece` picks the `_modern` picture; the colonial map is unchanged. Checked with `tools/map_pieces_shot.gd` (shots in the project's `world-map-modern/` folder). Still placeholders: patrol and convoy use the small vehicle cut-outs, villages reuse house/workshop sprites, and the quarry is rocks plus the oil pump.
+
+## The colonial era grows (29 Dec 2026, branch `colonial-era`)
+
+Done in the client, over the rules and server of the same branch: battle plans on the march sheet (`TacticCard`), army sweeps (`SweepSheet`, a banner), camp stories with a
+choice (`TaleModel`, `TalkCard`), the Events page with the pass (`LiveScreen`, `LiveService`), the great fort tab (`FortPanel`), weekly goals, ten painted chapters, the
+album and the last day (`scripts/album`), painted faces for heroes and the camp's people (`Picture`), and life on the world map (`MapLife`).
+
+- Pictures are shown with `Picture` (cropped, never stretched) and are not kept in memory off screen.
+- Pending: a check on a real phone (frame rate of the map with walkers, the size of the pictures in memory), a historian's read, a native read of the Darija.
