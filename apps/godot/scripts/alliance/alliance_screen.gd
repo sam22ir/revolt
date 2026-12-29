@@ -104,6 +104,12 @@ func _init() -> void:
 	# This page scrolls inside its own parts, so the tabs and the chat's input stay put.
 	scroll.visible = false
 
+## The phone's back button: closes the open building sheet, if there is one.
+func step_back() -> bool:
+	var was := _sheet.visible
+	_sheet.close()
+	return was
+
 func _ready() -> void:
 	_loading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_loading.size_flags_vertical = Control.SIZE_EXPAND_FILL

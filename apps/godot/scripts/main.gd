@@ -120,6 +120,8 @@ var _ghost_tile := AllianceGhostModel.NO_TILE
 var _ghost_drag := false
 ## The leader's question before an HQ move that would lose alliance buildings, and the tile it is about (-1, -1 for none).
 var _hq_warning := KitDialog.new()
+## "Do you want to leave the game?", over everything, when the phone's back button has nothing left to close.
+var _quit_dialog := KitDialog.new()
 var _hq_move_tile := Vector2i(-1, -1)
 var _march_sheet := MarchSheet.new()
 var _marches_list := MarchesList.new()
@@ -169,6 +171,7 @@ func _ready() -> void:
 	ArtPrewarm.start()
 	# Crash reports only when the player turned them on in Settings (off by default).
 	CrashReporting.apply(Privacy.crash_reports_on())
+	_build_quit_dialog()
 	_setup_sockets()
 	_setup_fps_debug()
 	add_child(_world)
@@ -662,6 +665,100 @@ func _on_alliance_message(msg: Dictionary) -> void:
 	elif _session.apply_alliance_message(msg):
 		_alliance_socket.stop()
 
+func _build_quit_dialog() -> void:
+	# Over the launch screen and the opening movie too.
+	var over := CanvasLayer.new()
+	over.layer = 120
+	add_child(over)
+	_quit_dialog.theme = HudTheme.build()
+	_quit_dialog.layout_direction = Control.LAYOUT_DIRECTION_LOCALE
+	over.add_child(_quit_dialog)
+	_quit_dialog.answered.connect(func(yes: bool) -> void:
+		_quit_dialog.visible = false
+		if yes:
+			if _loaded:
+				_notices.leave(_planned_notices(), _session.background)
+			quit_game.call())
+
+## What "Quit" does (tests put something else here).
+var quit_game: Callable = func() -> void: get_tree().quit()
+
+## The phone's back button: it closes what is on top, one thing a press, and when only the camp or the map is left it asks before leaving.
+func _go_back() -> void:
+	if _quit_dialog.visible:
+		_quit_dialog.visible = false
+	elif not _step_back():
+		_quit_dialog.message.text = Loc.t("leave.ask")
+		_quit_dialog.no.text = Loc.t("leave.stay")
+		_quit_dialog.yes.text = Loc.t("leave.quit")
+		_quit_dialog.visible = true
+
+## Closes the topmost thing that is open; false when there is none.
+func _step_back() -> bool:
+	if _movie != null:
+		_movie.skip()
+		return true
+	if _launch_layer != null:
+		return false
+	# Any question on the screen is answered with no.
+	for d: KitDialog in _hud_root.find_children("*", "KitDialog", true, false):
+		if d.is_visible_in_tree():
+			d.answered.emit(false)
+			return true
+	if _name_dialog.visible:
+		_name_dialog._dismiss()
+	elif _finale.is_open():
+		_finale.close()
+	elif _reward_popup.is_open():
+		# While it is being collected it closes by itself.
+		if _reward_popup.state in ["open", "failed"]:
+			_reward_popup.close()
+	elif _speed_sheet.is_open():
+		_speed_sheet.close()
+	elif _battle.is_open():
+		_battle.step_back()
+	elif _talk.is_open():
+		# Reads on, as a tap does; a question waits for another day.
+		if _talk.asks():
+			_talk.close()
+		else:
+			_talk.advance()
+	elif _era_notice.visible:
+		_era_notice.close()
+	elif _resource_sheet.visible:
+		_resource_sheet.close()
+	elif _march_sheet.is_open():
+		_march_sheet.step_back()
+	elif _sweep_sheet.is_open():
+		_sweep_sheet.close()
+	elif _spot_building != "":
+		_end_spot_pick()
+	elif _screen != "base" and _screen != "map":
+		_page_back()
+	elif _base.card_layer.visible or _base.ring.visible:
+		_base.deselect()
+	elif _tile_panel.visible:
+		_select_tile(Vector2i(-1, -1))
+	elif _find_sheet.visible:
+		_close_find()
+	elif _neighbours_sheet.visible:
+		_neighbours_sheet.close()
+		_update_coords()
+	else:
+		return false
+	return true
+
+## Back on a page does what the page's own back button does.
+func _page_back() -> void:
+	if _screen == "alliance" and _alliance_screen.step_back():
+		return
+	var pages := {"reports": _reports_screen, "alliance": _alliance_screen, "heroes": _heroes_screen, "missions": _missions_screen, "story": _story_screen, "store": _store_screen,
+		"ranks": _ranks_screen, "live": _live_screen, "bag": _bag_screen, "gifts": _gifts_screen, "settings": _settings}
+	if pages.has(_screen):
+		(pages[_screen] as PageFrame).back_pressed.emit()
+	else:
+		_show_screen(_home)
+
 func _show_notices_setting() -> void:
 	_settings.set_notices(_notices.available(), _notices.is_on(), _notices.available() and not _notices.is_allowed())
 
@@ -675,6 +772,8 @@ func _planned_notices() -> Array:
 	return NoticeModel.plan(_session.state, now, _session.sweep_notice, amounts, HudModel.rates(_session.levels, _session.liberations, now), int(here["hour"]) * 60 + int(here["minute"]))
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_go_back()
 	if what == NOTIFICATION_APPLICATION_PAUSED and _loaded:
 		_notices.leave(_planned_notices(), _session.background)
 	if what == NOTIFICATION_APPLICATION_RESUMED:

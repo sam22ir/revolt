@@ -4927,6 +4927,15 @@ msgstr "La porte est tombée !"
 msgid "fight.skip"
 msgstr "Touchez pour passer"
 
+msgid "leave.ask"
+msgstr "Voulez-vous quitter le jeu ? Le camp continue de travailler en votre absence."
+
+msgid "leave.stay"
+msgstr "Rester"
+
+msgid "leave.quit"
+msgstr "Quitter"
+
 msgid "language.en"
 msgstr "English"
 

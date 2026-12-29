@@ -4927,6 +4927,15 @@ msgstr "سقط الباب!"
 msgid "fight.skip"
 msgstr "المس للتخطي"
 
+msgid "leave.ask"
+msgstr "هل تريد الخروج من اللعبة؟ يواصل المخيم عمله في غيابك."
+
+msgid "leave.stay"
+msgstr "ابقَ"
+
+msgid "leave.quit"
+msgstr "خروج"
+
 msgid "language.en"
 msgstr "English"
 

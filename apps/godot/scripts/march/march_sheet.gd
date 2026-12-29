@@ -88,6 +88,13 @@ func setup(session: Session) -> void:
 	_session = session
 	session.state_changed.connect(_refresh)
 
+## The phone's back button: the hero picker first, then the sheet.
+func step_back() -> void:
+	if _picker.visible:
+		_picker.close()
+	else:
+		back_pressed.emit()
+
 func is_open() -> bool:
 	return visible and not _npc.is_empty()
 

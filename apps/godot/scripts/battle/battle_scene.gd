@@ -112,6 +112,13 @@ func open(report: Dictionary, land: Dictionary = {}) -> bool:
 	GameSound.play("march")
 	return true
 
+## The phone's back button: to the end of the fight, then home.
+func step_back() -> void:
+	if _over:
+		_home.pressed.emit()
+	else:
+		_seconds = maxf(_seconds, float(_plan.get("end_at", 0.0)))
+
 func is_open() -> bool:
 	return visible
 

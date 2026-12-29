@@ -4927,6 +4927,15 @@ msgstr "The gate is down!"
 msgid "fight.skip"
 msgstr "Tap to skip"
 
+msgid "leave.ask"
+msgstr "Do you want to leave the game? The camp keeps working while you are away."
+
+msgid "leave.stay"
+msgstr "Stay"
+
+msgid "leave.quit"
+msgstr "Quit"
+
 msgid "language.en"
 msgstr "English"
 
