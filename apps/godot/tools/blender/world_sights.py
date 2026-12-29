@@ -1,7 +1,7 @@
 """The sights of the country, for the world map: one of each, in the region it truly stands in (scripts/map/sights.gd). Each is a picture of a kind
 of place, not a survey of it. Same scale and parts as world_places.py.
 
-  sight_roman_city   Timgad: streets on a square plan, an arch, columns, a theatre        sight_gorge       Constantine: two rocks and a hanging bridge
+  sight_roman_city   a ruined city: streets on a square plan, an arch, columns, a theatre        sight_gorge       a city on two rocks and a hanging bridge
   sight_lighthouse   a light on a rocky cape                                              sight_port        a fishing harbour behind its mole
   sight_peak         the Djurdjura under snow                                             sight_oasis       a great palm grove with its pools
   sight_ksar         a hill town of the M'zab                                             caravan_1..2      camels on the sand (two steps of their walk)
@@ -119,7 +119,7 @@ def massif(k, pts, h, grow=0.10, layers=7, top=ck.rgb("a9ad66"), col=0):
 
 
 def gorge(k):
-    """Constantine, the city on the rock: houses to the edge of the gorge and a bridge hung over it."""
+    """The city on the rock: houses to the edge of the gorge and a bridge hung over it."""
     earth(k, TILE * 1.55, ck.rgb("b79a6b"), 0.05)
     # The river at the bottom, coming down the screen between the rocks.
     water = [spot(x, y) for x, y in ((-10, -66), (12, -66), (22, -30), (14, 10), (24, 40), (30, 54), (20, 64), (2, 66), (-14, 58), (-14, 44), (-14, 10), (-6, -30))]

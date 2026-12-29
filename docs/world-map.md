@@ -14,9 +14,9 @@
 
 Below a view zoom of about 0.27 the map becomes a chart. The shader (`far`) turns the land to old paper, washes each region in the colour of who holds it (hatched red along the borders of what the army holds, green where it is free) and draws the borders from the points the regions grew from (`region_sites`), so they are smooth at any size. `WarMap` writes the regions' names, the strongholds and the larger forts, the sights, the other camps as small houses, and the player's own under its flag. The chart is always in daylight. The round map button flies there and back; a tap on the chart flies to that place.
 
-**Names.** The 36 regions carry the names of Algeria's own regions, laid out as the country lies: `background.algeria.region.r0` (top corner) to `r35`, row by row (`Country.name_of`). A background without them has nameless regions. The name also stands over the coordinates and in a tile's card.
+**Names.** The country is invented (GDD §2), and so are its 36 names, each a picture of its land (Port of Lanterns, White Peaks, Desert of Silence): `background.algeria.region.r0` (top corner) to `r35`, row by row (`Country.name_of`). A background without them has nameless regions. The name also stands over the coordinates and in a tile's card.
 
-**Sights** (`Sights`, `tools/blender/world_sights.py`): Timgad, the bridges of Constantine, Cap Carbon, the port of Collo, Lalla Khedidja, the oasis of Biskra, Ghardaïa. One each, in its own region, on ground where nothing stood when the map was built; it is not drawn while something stands there. Looks only: the server does not know them. A tap tells what it is (`background.algeria.sight.*`). Do not add claims there without a source.
+**Sights** (`Sights`, `tools/blender/world_sights.py`): the City of Columns, the Hanging Bridge, the Lamp of the Cape, the Fishermen's Port, the White Peak, the Spring of a Thousand Palms, the Hill Town. One each, in its own region, on ground where nothing stood when the map was built; it is not drawn while something stands there. Looks only: the server does not know them. A tap tells what it is (`background.algeria.sight.*`). No real place is named.
 
 ## Strength and growth, seen
 

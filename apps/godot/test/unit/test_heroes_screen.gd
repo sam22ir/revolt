@@ -137,7 +137,7 @@ func test_a_tap_on_a_tile_opens_that_hero() -> void:
 	assert_true(screen.is_hero_open())
 	assert_eq(screen.title_text(), Loc.t("hero.%s.name" % HeroesModel.cards(screen._session.state, screen._session.background)[1]["id"]))
 	var id := screen._open
-	assert_has(_texts(screen), Loc.t("hero.%s.desc" % id), "what they are inspired by is always shown")
+	assert_has(_texts(screen), Loc.t("hero.%s.desc" % id), "who they are is always shown")
 	assert_has(_texts(screen), Loc.t("heroes.notRecruited"))
 	assert_eq(_buttons(screen, Loc.t("heroes.levelUp")).size(), 0)
 

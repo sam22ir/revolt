@@ -1,7 +1,7 @@
 class_name Country
 extends RefCounted
-## The map's regions as places with names: the 36 cells of the map stand for Algeria's own regions, laid out as the country lies (the sea
-## along the upper edges, the desert along the lower ones). Names are locale keys of the background, `region.r<id>`; a background without
+## The map's regions as places with names: the 36 cells of the map are the regions of an invented country (the sea along the upper edges,
+## the desert along the lower ones). Names are locale keys of the background, `region.r<id>`; a background without
 ## them has nameless regions.
 
 ## A region's name, or "".

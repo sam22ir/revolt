@@ -77,7 +77,7 @@ func test_the_fort_shows_what_may_be_claimed() -> void:
 func test_the_album_opens_page_by_page() -> void:
 	var state := {"story": {"chapter": 2, "victories": 7}, "sweep": {"survived": 3}, "tale": {"told": 4}, "heroes": {"owned": {"line_breaker": {}}}}
 	var pages := AlbumModel.pages(state, "algeria")
-	assert_eq(pages.size(), 10, "every chapter to 1962 has its painting")
+	assert_eq(pages.size(), 10, "every chapter to the last day has its painting")
 	assert_eq(pages.filter(func(p: Dictionary) -> bool: return p["lived"]).size(), 2)
 	assert_eq(AlbumModel.numbers(state).map(func(n: Dictionary) -> int: return n["count"]), [7, 3, 0, 4, 1])
 	assert_false(AlbumModel.finished(state, "algeria"))

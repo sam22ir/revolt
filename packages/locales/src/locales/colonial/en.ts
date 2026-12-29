@@ -116,7 +116,7 @@ export const colonialEn = {
     hint: "Tap a picture to read it again.",
   },
   finale: {
-    date: "5 July 1962",
+    date: "The first day of freedom",
     line1: "The first morning.",
     line2: "Your camp won {{victories}} battles and came through {{sweeps}} sweeps.",
     line3: "To those who did not see it.",
@@ -211,7 +211,7 @@ export const colonialEn = {
       },
       small: {
         choice: "Tea and dates",
-        tea: "Tea, dates, one candle. She said it was the most beautiful wedding in Algeria. Perhaps it was.",
+        tea: "Tea, dates, one candle. She said it was the most beautiful wedding in Tamoura. Perhaps it was.",
       },
     },
     deserter: {

@@ -1,18 +1,22 @@
 class_name FlagCloth
 extends RefCounted
-## A flag in the wind, drawn into any canvas item: on a pole, its foot where it stands. Algeria's own over freed land and the player's
-## camp; plain cloth in a colour for anyone else.
+## A flag in the wind, drawn into any canvas item: on a pole, its foot where it stands. The country's own over freed land and the player's
+## camp; plain cloth in a colour for anyone else. The country is invented and so is its flag: saffron over clay, with a cream star of eight points.
 
 const POLE := Color("5a3d22")
 const INK := Color("241508")
-const GREEN := Color("2f7d4a")
-const WHITE_CLOTH := Color("f4efe2")
-const RED := Color("c4322d")
+const SAFFRON := Color("e0a233")
+const CLAY := Color("ab3a22")
+const CREAM := Color("f8edd2")
 const GOLD_CLOTH := Color("d9a93a")
 const STEPS := 12
+## How much of the cloth is saffron, from its top; the rest is clay.
+const FIELD := 0.68
+## Where the star sits: along the cloth from the pole, and down it.
+const STAR_AT := Vector2(0.32, 0.34)
 
-## Whether the player's revolution is Algeria's (the flag drawn for it).
-static func algeria() -> bool:
+## Whether the player's revolution is the first country's (the flag is drawn for it).
+static func home() -> bool:
 	return Loc.background_id in ["", "algeria"]
 
 ## `k` scales it (1 is 150 px tall), `low` hangs it part way down. `plain` is a colour for a cloth without emblem (null: the country's own); it blows to the
@@ -32,7 +36,7 @@ static func draw(on: CanvasItem, foot: Vector2, k: float, now_ms: float, low := 
 static func cloth(on: CanvasItem, from: Vector2, k: float, now_ms: float, plain: Variant = null, side := 1.0) -> void:
 	var wide := 96.0 * k * side
 	var high := 60.0 * k
-	var own := plain == null and algeria()
+	var own := plain == null and home()
 	var flat: Color = plain if plain != null else GOLD_CLOTH
 	var upper := PackedVector2Array()
 	var lower := PackedVector2Array()
@@ -43,9 +47,13 @@ static func cloth(on: CanvasItem, from: Vector2, k: float, now_ms: float, plain:
 		lower.append(from + Vector2(u * wide, wave + high))
 	for i in STEPS:
 		var u := float(i) / STEPS
-		var c := (GREEN if u < 0.5 else WHITE_CLOTH) if own else flat
 		var light := 1.0 + 0.16 * cos(u * 6.5 - now_ms / 260.0)
-		on.draw_colored_polygon(PackedVector2Array([upper[i], upper[i + 1], lower[i + 1], lower[i]]), Color(c.r * light, c.g * light, c.b * light))
+		if not own:
+			on.draw_colored_polygon(PackedVector2Array([upper[i], upper[i + 1], lower[i + 1], lower[i]]), _lit(flat, light))
+			continue
+		var split := Vector2(0.0, high * FIELD)
+		on.draw_colored_polygon(PackedVector2Array([upper[i], upper[i + 1], upper[i + 1] + split, upper[i] + split]), _lit(SAFFRON, light))
+		on.draw_colored_polygon(PackedVector2Array([upper[i] + split, upper[i + 1] + split, lower[i + 1], lower[i]]), _lit(CLAY, light))
 	var edge := upper.duplicate()
 	var under := lower.duplicate()
 	under.reverse()
@@ -53,21 +61,27 @@ static func cloth(on: CanvasItem, from: Vector2, k: float, now_ms: float, plain:
 	edge.append(upper[0])
 	on.draw_polyline(edge, INK, 2.4 * k, true)
 	if own:
-		var mid := (upper[STEPS / 2] + lower[STEPS / 2]) * 0.5
-		on.draw_arc(mid, 13.0 * k, 0.75, TAU - 0.75, 22, RED, 5.0 * k, true)
-		var star := PackedVector2Array()
-		for i in 10:
-			star.append(mid + Vector2(8.0 * k, 0.0) + Vector2.from_angle(-PI / 2.0 + i * PI / 5.0) * (8.0 if i % 2 == 0 else 3.4) * k)
-		on.draw_colored_polygon(star, RED)
+		var mid := upper[roundi(STEPS * STAR_AT.x)] + Vector2(0.0, high * STAR_AT.y)
+		on.draw_colored_polygon(star(mid, 15.0 * k), CREAM)
 
-## A speck of a flag, `high` px high, for the corner map: its two fields and a dot, on a short pole that stands at `foot`.
+static func _lit(c: Color, light: float) -> Color:
+	return Color(c.r * light, c.g * light, c.b * light)
+
+## The star of eight points: two squares laid across each other.
+static func star(mid: Vector2, reach: float) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for i in 16:
+		points.append(mid + Vector2.from_angle(-PI / 2.0 + i * PI / 8.0) * reach * (1.0 if i % 2 == 0 else 0.62))
+	return points
+
+## A speck of a flag, `high` px high, for the corner map: its two bands and a dot, on a short pole that stands at `foot`.
 static func speck(on: CanvasItem, foot: Vector2, high: float) -> void:
-	var own := algeria()
+	var own := home()
 	var wide := high * 1.6
 	var from := foot - Vector2(0.0, high * 2.3)
 	on.draw_line(foot, from, INK, high * 0.22, true)
-	on.draw_rect(Rect2(from, Vector2(wide * 0.5, high)), GREEN if own else GOLD_CLOTH)
-	on.draw_rect(Rect2(from + Vector2(wide * 0.5, 0.0), Vector2(wide * 0.5, high)), WHITE_CLOTH if own else GOLD_CLOTH)
+	on.draw_rect(Rect2(from, Vector2(wide, high)), SAFFRON if own else GOLD_CLOTH)
 	if own:
-		on.draw_circle(from + Vector2(wide, high) * 0.5, high * 0.22, RED)
+		on.draw_rect(Rect2(from + Vector2(0.0, high * FIELD), Vector2(wide, high * (1.0 - FIELD))), CLAY)
+		on.draw_circle(from + Vector2(wide * STAR_AT.x, high * STAR_AT.y), high * 0.2, CREAM)
 	on.draw_rect(Rect2(from, Vector2(wide, high)), INK, false, maxf(1.0, high * 0.1))

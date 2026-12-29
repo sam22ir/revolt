@@ -16,7 +16,7 @@ func after_each() -> void:
 	Loc.background_id = ""
 	TranslationServer.set_locale("en")
 
-func test_every_region_of_algeria_has_a_name_of_its_own_in_both_languages() -> void:
+func test_every_region_of_the_country_has_a_name_of_its_own_in_both_languages() -> void:
 	Loc.background_id = "algeria"
 	for lang: String in ["en", "ar"]:
 		TranslationServer.set_locale(lang)
@@ -29,7 +29,7 @@ func test_every_region_of_algeria_has_a_name_of_its_own_in_both_languages() -> v
 	assert_eq(Country.name_of(-1), "")
 	assert_eq(Country.name_of(36), "", "no name where there is no region")
 
-func test_another_background_has_no_algerian_names() -> void:
+func test_another_background_has_no_names_of_the_first() -> void:
 	Loc.background_id = "vietnam"
 	assert_eq(Country.name_of(0), "")
 	assert_false(Sights.known())

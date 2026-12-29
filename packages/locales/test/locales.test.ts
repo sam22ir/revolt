@@ -220,7 +220,7 @@ describe("heroes and story", () => {
   });
 
   test("heroes are roles, not named people", () => {
-    for (const id of HERO_IDS) expect(en.hero[id].desc).toMatch(/inspired by/i);
+    for (const id of HERO_IDS) expect(en.hero[id].desc).not.toMatch(/inspired by/i);
   });
 });
 
@@ -256,9 +256,9 @@ describe("live features", () => {
     }
   });
 
-  test("events that still need historian review are marked as drafts in every language", () => {
+  test("events that still need a review are marked as drafts in every language", () => {
     const NAME = { en: "[Draft]", fr: "[Brouillon]", ar: "[مسودة]" } as const;
-    const DESC = { en: "[Draft, needs historian review]", fr: "[Brouillon, relecture d’historien requise]", ar: "[مسودة، تحتاج مراجعة مؤرخ]" } as const;
+    const DESC = { en: "[Draft]", fr: "[Brouillon]", ar: "[مسودة]" } as const;
     for (const [lang, locale] of Object.entries(LOCALES) as [keyof typeof NAME, object][]) {
       for (const id of EVENT_IDS) {
         const marked = String(at(locale, `event.${id}.name`)).startsWith(NAME[lang]);
@@ -335,13 +335,13 @@ describe("backgrounds", () => {
   test("override and background text is translated, not copied from English", () => {
     for (const k of keys(en).filter((x) => /^background\./.test(x))) {
       expect(at(ar, k), `ar:${k}`).not.toBe(at(en, k));
-      // Many of the country's places are written the same in French and English.
-      if (/\.region\.r\d+$|\.sight\.\w+\.name$/.test(k)) continue;
+      // An invented country keeps its name in French.
+      if (/^background\.\w+\.name$/.test(k)) continue;
       expect(at(fr, k), `fr:${k}`).not.toBe(at(en, k));
     }
   });
 
-  test("a background's heroes are still roles: the description says inspired by", () => {
-    for (const id of HERO_IDS) expect(at(en, `hero.${id}.desc`)).toMatch(/inspired by/i);
+  test("a background's heroes are still roles: the description points at nobody real", () => {
+    for (const id of HERO_IDS) expect(at(en, `hero.${id}.desc`)).not.toMatch(/inspired by/i);
   });
 });

@@ -1,6 +1,6 @@
 class_name Sights
 extends RefCounted
-## The seven sights of the country (tools/blender/world_sights.py): one of each, in the region it truly stands in. Looks only: nothing is
+## The seven sights of the country (tools/blender/world_sights.py): one of each, in a region of its own. Looks only: nothing is
 ## placed by the server and no rule knows them, so a sight takes ground that nobody holds and is not drawn while something stands there.
 ##
 ## A sight is {id, x, y (its middle, in tiles; outside the map on the coast), span (how many tiles across), edge}.
