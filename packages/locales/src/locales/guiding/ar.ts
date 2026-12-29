@@ -65,6 +65,7 @@ export const guidingAr: typeof guidingEn = {
     first: "أول نصر على الإطلاق في المستوى {{level}}",
     boss: "أحد المراكز الكبرى، المستوى {{level}}",
     odds: "نصر على عدد أكبر",
+    someone: "رتل الجبل",
     quote: "«فعلناها معًا.»",
     sent: "رجالنا",
     beaten: "المهزومون",

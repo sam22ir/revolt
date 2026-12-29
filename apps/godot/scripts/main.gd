@@ -222,6 +222,7 @@ func _after_opening() -> void:
 ## While the guided opening runs the camp has the screen to itself: no tab bar, no round buttons, no name but the one it is about.
 func _set_opening(on: bool) -> void:
 	_base.opening = on
+	_top.bare = on
 	_show_home_buttons()
 	_refit()
 
@@ -914,7 +915,8 @@ func _print_paper(report: Dictionary) -> void:
 	if report.is_empty():
 		return
 	_printed[String(report["id"])] = true
-	_paper.open(report, PlayerNameModel.display(_session.account))
+	# A player who has not chosen a name yet is written about as their column.
+	_paper.open(report, PlayerNameModel.display(_session.account) if _session.account.get("nameChosen") == true else Loc.t("paper.someone"))
 
 func _after_battle() -> void:
 	_print_paper(_paper_due)

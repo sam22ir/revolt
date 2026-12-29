@@ -5000,10 +5000,10 @@ msgid "radio.ago"
 msgstr "{time} ago"
 
 msgid "radio.won"
-msgstr "Victory: {target}"
+msgstr "Won: {target}"
 
 msgid "radio.lost"
-msgstr "Beaten back: {target}"
+msgstr "Lost: {target}"
 
 msgid "radio.gone"
 msgstr "Nobody was there: {target}"
@@ -5091,6 +5091,9 @@ msgstr "One of the great posts, level {level}"
 
 msgid "paper.odds"
 msgstr "Won against greater numbers"
+
+msgid "paper.someone"
+msgstr "Mountain Column"
 
 msgid "paper.quote"
 msgstr "“We did it together.”"

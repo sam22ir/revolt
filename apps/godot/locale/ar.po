@@ -5092,6 +5092,9 @@ msgstr "أحد المراكز الكبرى، المستوى {level}"
 msgid "paper.odds"
 msgstr "نصر على عدد أكبر"
 
+msgid "paper.someone"
+msgstr "رتل الجبل"
+
 msgid "paper.quote"
 msgstr "«فعلناها معًا.»"
 

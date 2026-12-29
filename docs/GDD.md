@@ -262,6 +262,13 @@ Balance: 0→1 builds cost a little and take seconds (instead of free and instan
 - **They never touch a player**, and no player can attack them (cooperation over predation). As real camps arrive there are fewer of them (40 down to 10).
 - Numbers in `data/neighbours.ts`. They act only while someone is looking at the map.
 
+### 4.15 The secret newspaper
+
+- **Why:** a win worth remembering should look like one, and be worth showing to a friend. "The Free Mountain" is the movement's own paper, printed in a cellar somewhere.
+- It writes about four things: the first win ever at a level, a garrison, a win against greater numbers, and a camp held against the army. Not about every fight, or nobody would read it.
+- The page has the player's name in the headline, the hero who led, the numbers and what was taken. Our losses are always on it. No wound, no weapon, no boast over the dead.
+- It can be shared as a picture through the phone's own menu. The game sends nothing by itself.
+
 ## 5. Server model (decision: mix)
 
 - **One server per background.** A Tamoura server contains only Tamoura players; same for Lanrei. Players of different backgrounds never fight each other.

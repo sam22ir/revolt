@@ -121,16 +121,25 @@ func set_signs(list: Array) -> void:
 func show_context(screen: String) -> void:
 	set_slim(screen != "map" and screen != "base")
 
+## The guided opening has nothing for the signs yet.
+var bare := false:
+	set(v):
+		bare = v
+		_show_signs()
+
+func _show_signs() -> void:
+	for id: String in signs:
+		(signs[id] as HudSign).visible = not _slim and not bare
+
 func set_slim(slim: bool) -> void:
 	chip.visible = not slim
-	for id: String in signs:
-		(signs[id] as HudSign).visible = not slim
 	custom_minimum_size.y = SLIM_HEIGHT if slim else HEIGHT
 	# At once, so what is fitted under the bar does not wait a frame.
 	size.y = custom_minimum_size.y
 	if slim == _slim:
 		return
 	_slim = slim
+	_show_signs()
 	var to := CELLS_FROM_SLIM if slim else CELLS_FROM
 	if _slide != null:
 		_slide.kill()
