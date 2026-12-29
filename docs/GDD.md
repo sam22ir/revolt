@@ -81,7 +81,9 @@ collect resources → spend on buildings / troops / research
 
 - Isometric grid base. Buildings are placed on fixed plots at first (free placement later if needed).
 - Each building has levels 1..N. Upgrading costs resources and time, and is gated by the HQ level.
-- One build queue at first; a second queue unlocks through progression (not only by paying).
+- **Two teams of builders (29 Dec 2026):** the second comes with command post level 4 (about the second day), earned by playing and never sold. One building
+  each, never the same one. Levels 6 to 10 were made longer with it: a careful player keeps building for about five weeks (`packages/rules/tools/progress-sim.ts`).
+- An upgrade the stores cannot pay for says how long until they can, and leads to the map.
 - Building set (mechanical id → Algeria name, both TBD in content):
   - `hq` — Command post. Caps all other levels.
   - `farm`, `armory`, `treasury` — produce `food`, `materiel`, `funds`.
@@ -139,6 +141,9 @@ collect resources → spend on buildings / troops / research
 - **A country, not a board (29 Dec 2026):** the map lies between the sea (upper edges) and the desert (lower edges), greener in the north. Mountains climb in terraces of layered
   rock, rivers run under stone bridges, farms, olive groves, shrines and flocks lie between the targets. All of it is scenery from the terrain seed: tiles, distances and rules are
   as before (`docs/world-map.md`).
+- **The ladder (29 Dec 2026):** fifteen levels of targets a player beats alone, a walled garrison at every fifth. The first victory at each level pays once (supplies,
+  popular support, hero shards for outposts and garrisons). The search on the map shows the levels beaten and the next one. What a target is worth to events and to
+  the great fort grows slower than its level. The strongholds that hold the regions are not on the ladder: 500 defenders, a rally, no number. Numbers in `data/npcs.ts`.
 - Moving across the map uses **marches** with travel time based on distance and troop speed.
 
 ### 4.6 Marches and battles
@@ -151,6 +156,8 @@ collect resources → spend on buildings / troops / research
 - **Army sweeps (29 Dec 2026):** from command post level 3 the army may come for the camp, at most once a day, seen two hours ahead (more with a higher watchtower). The
   player orders a defence among the camp's own rocks, hiding in the caves (nobody is hurt, some stores are lost) or moving the camp (a price, a new place on the map, three
   quiet days). No order means hiding. Fighters are never lost by not looking. Numbers in `data/sweeps.ts`.
+- **The best march (29 Dec 2026):** the march sheet opens filled in by the lookouts (`bestMarch`): the plan the target is weakest to, the strongest heroes at home and enough
+  fighters to win with few losses. "Best" fills it again; anything can be changed. A target that is too strong says how many fighters it takes.
 - Every battle produces a battle report: forces, losses, hero performance, loot.
 
 ### 4.7 Alliances
