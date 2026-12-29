@@ -6,12 +6,9 @@ A frame is square: four `c` px corners and edges whose `t` px middle repeats (Fr
 Every frame is the same seen in a mirror, because Arabic mirrors the screens. The centres are empty: FrameBox fills them.
 """
 import math
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "icons"))
-import build_icons as bi  # noqa: E402
-from build_icons import INK, Icon, circ, ell, pol, poly, rect  # noqa: E402
+from svg_shapes import INK, Icon, circ, ell, pol, poly, rect
 
 OUT = Path(__file__).resolve().parents[2] / "art" / "kit"
 class Frame(Icon):

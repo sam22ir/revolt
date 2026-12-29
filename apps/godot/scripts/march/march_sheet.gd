@@ -88,6 +88,13 @@ func setup(session: Session) -> void:
 	_session = session
 	session.state_changed.connect(_refresh)
 
+## The phone's back button: the hero picker first, then the sheet.
+func step_back() -> void:
+	if _picker.visible:
+		_picker.close()
+	else:
+		back_pressed.emit()
+
 func is_open() -> bool:
 	return visible and not _npc.is_empty()
 
@@ -102,6 +109,11 @@ func open(npc: Dictionary, from: Vector2i, mode := "march", rally := {}) -> void
 	_counts = {}
 	for id: String in Balance.data()["troopIds"]:
 		_counts[id] = 0
+	# It opens ready to send: enough hands to fill the site's yield, everyone for a rally; the lookouts fill a solo march (_ask_best).
+	if mode == "harvest":
+		_counts["infantry"] = mini(_home("infantry"), HarvestModel.hands_for(npc))
+	elif mode.begins_with("rally"):
+		_counts["infantry"] = _home("infantry")
 	_picks = ["", "", ""]
 	_tactic = TacticModel.best(_posture())
 	_server_reason = ""

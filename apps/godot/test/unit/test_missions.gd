@@ -63,7 +63,7 @@ func test_claimable_counts_done_missions_and_a_done_quest() -> void:
 
 func test_reward_items_come_in_a_fixed_order_and_skip_zeros() -> void:
 	var items := MissionsModel.reward_items({"resources": {"funds": 300, "food": 200, "materiel": 0}, "shards": 1, "speedupTokens": 2}, 40)
-	assert_eq(items.map(func(i: Dictionary) -> String: return "%s:%s:%d" % [i["kind"], i["id"], i["amount"]]), ["resource:food:200", "resource:funds:300", "shards:heroes:1", "tokens:clock:2", "pass_xp:power:40"])
+	assert_eq(items.map(func(i: Dictionary) -> String: return "%s:%s:%d" % [i["kind"], i["id"], i["amount"]]), ["resource:food:200", "resource:funds:300", "shards:shards:1", "tokens:clock:2", "pass_xp:xp:40"])
 	assert_eq(MissionsModel.reward_items(null), [])
 
 func test_reset_in_never_goes_below_zero() -> void:

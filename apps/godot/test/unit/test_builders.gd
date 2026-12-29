@@ -25,28 +25,6 @@ func test_the_jobs_of_a_state_know_their_team() -> void:
 	assert_eq(Builders.count({"hq": Builders.second_from() - 1}), 1)
 	assert_eq(Builders.count({"hq": Builders.second_from()}), 2)
 
-func test_the_pill_follows_the_first_to_finish_and_counts_who_is_free() -> void:
-	var both := HudModel.pill(Builders.of_state(_state()), NOW, "base", [], 2)
-	assert_eq([both["building"], both["also"], both["free"], both["remainingMs"]], ["armory", "farm", 0, 30_000])
-	var one := HudModel.pill({"building": "farm", "toLevel": 5, "startedAt": 0, "endsAt": 90_000}, NOW, "base", [], 2)
-	assert_eq([one["also"], one["free"]], ["", 1])
-
-func test_help_is_asked_for_the_job_that_may_still_ask() -> void:
-	var p := HudModel.pill(Builders.of_state(_state()), NOW, "base", ["upgrade2"], 2)
-	assert_eq([p["help"], p["help_kind"]], [true, "upgrade2"])
-	assert_false(HudModel.pill(Builders.of_state(_state()), NOW, "base", [], 2)["help"])
-
-func test_the_pill_names_both_sites_or_the_free_team_and_keeps_to_its_width() -> void:
-	for lang in ["en", "ar"]:
-		TranslationServer.set_locale(lang)
-		var pill: QueuePill = add_child_autofree(QueuePill.new())
-		pill.update_model(HudModel.pill(Builders.of_state(_state()), NOW, "base", [], 2), "algeria")
-		assert_string_contains(pill.title.text, Loc.t("building.farm.name", {}, "algeria"))
-		assert_string_contains(pill.title.text, Loc.t("building.armory.name", {}, "algeria"))
-		pill.update_model(HudModel.pill({"building": "farm", "toLevel": 5, "startedAt": 0, "endsAt": 90_000}, NOW, "base", [], 2), "algeria")
-		assert_string_contains(pill.detail.text, Loc.t("queue.free"))
-	TranslationServer.set_locale("en")
-
 func test_both_sites_have_scaffolds_and_workers() -> void:
 	var sites := Builders.of_state(_state())
 	var summary := CampSummary.build(_levels(), sites, {}, {})

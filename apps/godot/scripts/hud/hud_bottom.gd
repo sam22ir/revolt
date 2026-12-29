@@ -1,16 +1,16 @@
 class_name HudBottom
 extends HBoxContainer
-## The tab bar: one rounded board across the screen's foot with five even tabs (NavTab): Heroes and Alliance, the green Base/Map switch
-## in the middle, then Reports and Settings (mirrored in Arabic, because the row follows the layout direction). The switch shows where
+## The tab bar: one rounded board across the screen's foot with five even tabs (NavTab): Missions and Heroes, the green Base/Map switch
+## in the middle, then Alliance and Reports; Settings is behind the player's medallion (mirrored in Arabic, because the row follows the layout direction). The switch shows where
 ## it goes, not where you are; the open page's tab is raised.
 
 signal page_requested(page: String)
 signal switch_requested(target: String)
 
-const PAGES: Array[String] = ["heroes", "alliance", "reports", "settings"]
-## In the modern era Settings sits inside the player's avatar (the top chip) and the Bag takes its slot.
-const MODERN_PAGES: Array[String] = ["heroes", "alliance", "reports", "bag"]
-const PAGE_ICONS := {"heroes": "heroes", "alliance": "alliance", "reports": "reports", "settings": "settings", "bag": "bag"}
+const PAGES: Array[String] = ["missions", "heroes", "alliance", "reports"]
+## In the modern era the Bag has a slot, and the heroes are found in their hall.
+const MODERN_PAGES: Array[String] = ["missions", "alliance", "reports", "bag"]
+const PAGE_ICONS := {"missions": "goals", "heroes": "heroes", "alliance": "alliance", "reports": "reports", "settings": "settings", "bag": "bag"}
 ## The switch's slot among the pages: the middle of five.
 const SWITCH_SLOT := 2
 ## Room the bar needs above the screen's bottom edge, in viewport px. The camp's fit, the pages and the map's panels all stop at it.

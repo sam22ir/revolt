@@ -236,12 +236,29 @@ func _draw_npc(n: Dictionary) -> void:
 	if String(n["kind"]) == "fortified_line" and not CampArt.modern:
 		_draw_piece(piece, c)
 		return
-	# The red ground of a post is as wide as what stands on it.
+	# The ground of a post is as wide as what stands on it, in the colour of its danger to the player.
 	var half := MapArt.rect(piece, Vector2.ZERO).size.x * 0.56
-	for step in 3:
-		draw_colored_polygon(_oval(c, Vector2(half, half * 0.53) * (1.0 - 0.08 * step)), Color(NPC_HOSTILE, 0.10))
+	var tone := map.danger_of(n)
+	draw_colored_polygon(_oval(c, Vector2(half, half * 0.53)), Color(DangerModel.COLORS.get(tone, NPC_HOSTILE), 0.22))
+	if tone != "":
+		_draw_danger(c, half, tone)
 	if MapArt.has(piece):
 		_draw_piece(piece, c)
+
+## The ring round a target, told apart by its line as well as its colour: whole for one the player should beat, broken for a hard fight,
+## with thorns for one that is too strong. One draw call each: there are many in view from far.
+func _draw_danger(c: Vector2, half: float, tone: String) -> void:
+	var line := _oval(c, Vector2(half, half * 0.53))
+	var strokes := PackedVector2Array()
+	for i in line.size():
+		if tone == "even" and i % 2 == 1:
+			continue
+		strokes.append(line[i])
+		strokes.append(line[(i + 1) % line.size()])
+		if tone == "hard" and i % 2 == 0:
+			strokes.append(line[i])
+			strokes.append(c + (line[i] - c) * 1.13)
+	draw_multiline(strokes, DangerModel.COLORS[tone], 5.0)
 
 func _badge_npc(n: Dictionary) -> void:
 	var c := Iso.tile_center(int(n["x"]), int(n["y"]))
@@ -249,7 +266,7 @@ func _badge_npc(n: Dictionary) -> void:
 	# A region's stronghold is known by its walls: no number.
 	if LadderModel.is_fort(int(n["level"])):
 		return
-	_draw_level_badge(c + badge_offset(n), NPC_BADGE_RADIUS + (2.0 if strong else 0.0), str(int(n["level"])), BADGE_RING_FORTIFIED if strong else NPC_HOSTILE, 20 if strong else 18)
+	_draw_level_badge(c + badge_offset(n), NPC_BADGE_RADIUS + (2.0 if strong else 0.0), str(int(n["level"])), DangerModel.COLORS.get(map.danger_of(n), BADGE_RING_FORTIFIED if strong else NPC_HOSTILE), 20 if strong else 18)
 
 ## Where a target's level stands, from the middle of its tile: up at the right shoulder of its picture.
 static func badge_offset(n: Dictionary) -> Vector2:

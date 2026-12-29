@@ -133,6 +133,9 @@ func test_the_page_opens_on_the_grid_again() -> void:
 func test_a_tap_on_a_tile_opens_that_hero() -> void:
 	var screen: HeroesScreen = _screen(_state(2, {"hill_commander": {"level": 1, "shards": 2}}))[0]
 	await _sized(screen)
+	# The grid is under the fire.
+	screen.scroll.ensure_control_visible(_tiles(screen)[1])
+	await wait_process_frames(2)
 	await _tap(_tiles(screen)[1])
 	assert_true(screen.is_hero_open())
 	assert_eq(screen.title_text(), Loc.t("hero.%s.name" % HeroesModel.cards(screen._session.state, screen._session.background)[1]["id"]))
@@ -152,11 +155,30 @@ func test_level_up_takes_a_real_tap_and_stays_on_the_hero() -> void:
 	assert_eq(api.posted, [{"type": "hero_level", "hero": "hill_commander"}])
 	assert_eq(screen._open, "hill_commander")
 
+func test_everyone_sits_round_the_fire_and_a_tap_on_one_opens_them() -> void:
+	for lang in ["en", "ar"]:
+		TranslationServer.set_locale(lang)
+		var screen: HeroesScreen = _screen(_state(2, {"hill_commander": {"level": 1, "shards": 2}, "mountain_nurse": {"level": 3, "shards": 0}}))[0]
+		await _sized(screen)
+		var fire := screen.body.get_child(0) as CampfireView
+		var folk := fire.get_children().filter(func(c: Node) -> bool: return c.has_meta("seat"))
+		assert_eq(folk.size(), 10)
+		for one: Button in folk:
+			assert_true(Rect2(Vector2(-40, -40), fire.size + Vector2(80, 80)).encloses(Rect2(one.position, one.size)), one.name)
+			assert_eq(one.has_node("Arrow"), one.name == "hill_commander", "%s: only who can take a level" % one.name)
+		# Those who joined sit in front, and those still to come have no name on them.
+		assert_has(["hill_commander", "mountain_nurse"], String(folk[-1].name))
+		assert_false((folk[0].get_node("Plate") as Label).visible)
+		var nearest := String(folk[-1].name)
+		await _tap(folk[-1])
+		assert_eq(screen._open, nearest)
+	TranslationServer.set_locale("en")
+
 func test_a_drag_on_a_tile_scrolls_the_page_and_back_returns_there() -> void:
 	var screen: HeroesScreen = _screen(_state(2, {}))[0]
 	await _sized(screen, 1400.0)
 	Input.emulate_touch_from_mouse = true
-	var from := (_tiles(screen)[0] as Control).get_global_rect().position + Vector2(200, 40)
+	var from := (screen.body.get_child(0).get_child(8) as Control).get_global_rect().get_center()
 	for step in 8:
 		var event: InputEventMouse = InputEventMouseButton.new() if step == 0 else InputEventMouseMotion.new()
 		event.position = from - Vector2(0, 30.0 * step)

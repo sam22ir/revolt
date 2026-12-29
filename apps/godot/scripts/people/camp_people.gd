@@ -79,6 +79,9 @@ static func _one(who: String, summary: Dictionary, now_ms: int) -> Array:
 				return _faded(_playing(who, "work", site_of(site, int((summary.get("looks", {}) as Dictionary).get(site, 1))), 3, now_ms), 1.0, id)
 			return _faded(_playing(who, "idle" if CampDay.part(now_ms) == "night" else "work", SALAH, 3, now_ms), 1.0, id)
 		"rabah":
+			# With a report in his bag he waits on the road for the player.
+			if int(summary.get("letters", 0)) > 0:
+				return _faded(_playing(who, "idle", CampMarks.LETTER, 6, now_ms), 1.0, id)
 			return _faded(errand(who, RUN, RUN_SPEED, RUN_REST_S, now_ms), 1.0, id)
 		"kaddour":
 			if String(summary.get("story", "")) != "":

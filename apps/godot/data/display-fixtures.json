@@ -1,4 +1,86 @@
 {
+  "needed": [
+    {
+      "level": 1,
+      "defenders": 6,
+      "needed": 7
+    },
+    {
+      "level": 2,
+      "defenders": 16,
+      "needed": 15
+    },
+    {
+      "level": 3,
+      "defenders": 34,
+      "needed": 32
+    },
+    {
+      "level": 4,
+      "defenders": 65,
+      "needed": 58
+    },
+    {
+      "level": 5,
+      "defenders": 125,
+      "needed": 112
+    },
+    {
+      "level": 6,
+      "defenders": 185,
+      "needed": 166
+    },
+    {
+      "level": 7,
+      "defenders": 280,
+      "needed": 250
+    },
+    {
+      "level": 8,
+      "defenders": 420,
+      "needed": 377
+    },
+    {
+      "level": 9,
+      "defenders": 620,
+      "needed": 555
+    },
+    {
+      "level": 10,
+      "defenders": 1000,
+      "needed": 896
+    },
+    {
+      "level": 11,
+      "defenders": 1350,
+      "needed": 1208
+    },
+    {
+      "level": 12,
+      "defenders": 1800,
+      "needed": 1611
+    },
+    {
+      "level": 13,
+      "defenders": 2400,
+      "needed": 2147
+    },
+    {
+      "level": 14,
+      "defenders": 3200,
+      "needed": 2863
+    },
+    {
+      "level": 15,
+      "defenders": 4800,
+      "needed": 4294
+    },
+    {
+      "level": 16,
+      "defenders": 500,
+      "needed": 448
+    }
+  ],
   "bestItems": [
     {
       "bag": {

@@ -1,13 +1,14 @@
 class_name HudIcon
 extends TextureRect
-## One icon of the HUD set (art/icons/*.svg): full-colour illustrations on a 256 px grid, drawn by tools/icons/build_icons.py.
+## One icon of the HUD set (art/icons/*.webp): painted pictures 256 px a side, cut by tools/icons/cut_icons.py.
 ## They carry their own colours, so nothing tints them; `set_dimmed` darkens one (an idle or muted icon).
 
 const DIR := "res://art/icons/"
 const NAMES: Array[String] = ["food", "materiel", "funds", "support", "heroes", "alliance", "reports", "map", "base", "builders", "marches", "avatar", "back", "chevron", "upgrade", "info", "train", "settings", "power", "hammer", "wounded", "clock", "lock", "storage",
 	"troop_infantry", "music", "effects", "language", "help",
 	"link", "trophy", "victory", "defeat", "gone", "npc_patrol", "npc_convoy", "npc_outpost", "npc_garrison", "npc_fortified_line",
-	"chat", "hourglass", "offline", "search", "book", "goals", "banner", "gift", "bag"]
+	"chat", "hourglass", "offline", "search", "book", "goals", "banner", "gift", "bag",
+	"troop_scouts", "troop_heavy", "troop_porters", "alarm", "neighbours", "shards", "xp", "crate"]
 
 ## The painted faces (see Picture), asked for as icons in rows and chips: "hero_<id>" and "person_<who>".
 const FACES := {"hero_": "heroes/", "person_": "people/"}
@@ -67,5 +68,5 @@ static func path_of(name_id: String) -> String:
 	if HudTheme.KIT == HudTheme.KIT_MODERN and MODERN.has(name_id):
 		return MODERN_DIR + String(MODERN[name_id]) + ".webp"
 	if name_id.begins_with("troop_") and not NAMES.has(name_id):
-		return DIR + "troop_infantry.svg" # the modern troops have no camp icon; the camp era never trains them
-	return DIR + name_id + ".svg"
+		return DIR + "troop_infantry.webp" # the modern troops have no camp icon; the camp era never trains them
+	return DIR + name_id + ".webp"

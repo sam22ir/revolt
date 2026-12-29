@@ -21,7 +21,7 @@ var minimap := Minimap.new()
 var find_button := RoundButton.new("search", BUTTON)
 var home_button := RoundButton.new("base", BUTTON)
 var country_button := RoundButton.new("map", BUTTON)
-var neighbours_button := RoundButton.new("support", BUTTON)
+var neighbours_button := RoundButton.new("neighbours", BUTTON)
 var _far := false
 var _distance := Label.new()
 ## The tappable area over the arrow and its distance; hidden while there is no arrow.

@@ -41,7 +41,7 @@ func test_empty_means_nothing_to_list() -> void:
 	assert_true(BagModel.is_empty(BagModel.rows(_wallet(0), _state([0]))))
 	assert_false(BagModel.is_empty(BagModel.rows(_wallet(1), _state([0]))))
 
-func test_the_bag_takes_settings_slot_in_the_modern_bar_only() -> void:
+func test_the_bag_has_a_slot_in_the_modern_bar_only() -> void:
 	assert_eq(HudBottom.pages(), HudBottom.PAGES)
 	HudTheme.use_era("modern")
 	assert_eq(HudBottom.pages(), HudBottom.MODERN_PAGES)

@@ -141,7 +141,7 @@ static func best_of(items: Array) -> Dictionary:
 	return best
 
 func _build_crate(g: Dictionary, now: float) -> void:
-	var card := UiKit.section("materiel", Loc.t("gifts.crate"))
+	var card := UiKit.section("crate", Loc.t("gifts.crate"))
 	var v := UiKit.card_body(card)
 	v.add_child(UiKit.label(Loc.t("gifts.crateAbout"), UiKit.SMALL, HudTheme.TEXT_SECOND, false, true))
 	v.add_child(RewardChips.build(MissionsModel.reward_items(g["crate"]["reward"])))

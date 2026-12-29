@@ -51,14 +51,24 @@ func test_it_shows_the_site_and_no_heroes_or_odds() -> void:
 	assert_false(texts.has(Loc.t("march.heroes")))
 	assert_false(texts.has(Loc.t("map.defenders")))
 
+func test_it_opens_with_enough_hands_to_fill_the_yield_and_ready_to_send() -> void:
+	var sheet: MarchSheet = _sheet(_state())[0]
+	var want := HarvestModel.hands_for(SITE)
+	assert_gt(want, 0)
+	assert_eq(int(sheet._counts["infantry"]), mini(10, want))
+	assert_false(_button(sheet, Loc.t("harvest.send")).disabled)
+	assert_gte(HarvestModel.expected_load(HarvestModel.site_carry({"infantry": want}, SITE), "quarry", 1), int(HarvestModel.rate_per_hour("quarry", 1) * HarvestModel.max_ms() / HarvestModel.HOUR_MS))
+
 func test_send_is_off_until_a_combat_unit_is_picked() -> void:
 	var pair := _sheet(_state())
 	var sheet: MarchSheet = pair[0]
+	sheet._set_count("infantry", 0)
 	assert_true(_button(sheet, Loc.t("harvest.send")).disabled)
 	assert_true(_texts(sheet).has(Loc.t("reason.no_troops")))
 
 func test_picking_troops_shows_the_preview_and_turns_send_on() -> void:
 	var sheet: MarchSheet = _sheet(_state())[0]
+	sheet._set_count("infantry", 0)
 	_step(sheet, "+", 0).pressed.emit()
 	assert_false(_button(sheet, Loc.t("harvest.send")).disabled)
 	assert_true(_texts(sheet).has(Fmt.amount(Fmt.lang(), 20)), "the carry of one infantry is 20")

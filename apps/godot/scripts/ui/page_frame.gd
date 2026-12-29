@@ -16,11 +16,15 @@ var _back_icon := HudIcon.new("back", 22.0)
 var _title := UiKit.label("", UiKit.TITLE + 2.0, HudTheme.TEXT, true)
 var _subtitle := UiKit.label("", UiKit.SMALL, HudTheme.TEXT_SECOND)
 
-func _init(icon_name := "") -> void:
+## The page's title row, in mockup px, for a place that starts under it.
+const BAND := 62.0
+
+## `place` puts the page somewhere (PlaceBackdrop) instead of on the plain wall.
+func _init(icon_name := "", place := "") -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	layout_direction = Control.LAYOUT_DIRECTION_LOCALE
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(PageBackdrop.new())
+	add_child(PageBackdrop.new() if place == "" else PlaceBackdrop.new(place, HudTheme.px(BAND) if place == "book" else 0.0))
 	var page := column
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, roundi(HudTheme.px(PageBackdrop.MARGIN - 2.0)))
 	page.offset_top = HudTheme.px(7)
@@ -29,6 +33,10 @@ func _init(icon_name := "") -> void:
 	page.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
 	add_child(page)
 	page.add_child(_title_band(icon_name))
+	if place != "":
+		# Over a picture the title needs its own edge.
+		_title.add_theme_color_override("font_outline_color", HudTheme.BUTTON_INK)
+		_title.add_theme_constant_override("outline_size", roundi(HudTheme.px(4)))
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	page.add_child(scroll)

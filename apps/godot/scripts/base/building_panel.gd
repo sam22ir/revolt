@@ -11,6 +11,8 @@ signal train_pressed(troop: String, count: int)
 signal closed
 ## "Get it on the map", under an upgrade the stores cannot pay for yet.
 signal map_requested
+signal goto_requested(building: String)
+signal village_requested
 
 
 const INK := HudTheme.TEXT
@@ -54,6 +56,7 @@ func _ready() -> void:
 	_scroll.add_child(_body)
 	training.speed_requested.connect(func() -> void: speed_requested.emit("training"))
 	healing.speed_requested.connect(func() -> void: speed_requested.emit("healing"))
+	studies.village_requested.connect(func() -> void: village_requested.emit())
 	studies.speed_requested.connect(func() -> void: speed_requested.emit("study"))
 	training.train_pressed.connect(func(troop: String, count: int) -> void: train_pressed.emit(troop, count))
 	visible = false
@@ -309,6 +312,15 @@ func _build_next(m: Dictionary, lang: String, id: String) -> void:
 		var key := "reason." + reason
 		var text := Loc.t(key, {"level": Fmt.amount(lang, n["toLevel"])})
 		body.add_child(UiKit.warning(text if text != key else Loc.t("reason.unreachable")))
+	var held := AdviceModel.held_by(reason)
+	if held != "" and held != id:
+		# The way out instead of a grey button.
+		var out := UiKit.primary_button(Loc.t("goto.building", {"building": Loc.t("building.%s.name" % held, {}, _background)}))
+		out.name = "GoTo"
+		out.pressed.connect(func() -> void: goto_requested.emit(held))
+		body.add_child(out)
+		_body.add_child(c)
+		return
 	var button := UiKit.primary_button(Loc.t("panel.build" if first else "panel.upgrade"))
 	button.disabled = not n["ok"] or _pending
 	button.pressed.connect(func() -> void: upgrade_pressed.emit(id))

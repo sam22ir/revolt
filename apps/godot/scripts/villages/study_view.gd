@@ -7,6 +7,8 @@ extends VBoxContainer
 signal study_pressed(lesson: String)
 
 signal speed_requested
+## Nothing here to study: the villages teach.
+signal village_requested
 
 var _key := ""
 var _pending := false
@@ -82,6 +84,11 @@ func _rebuild(ctx: Dictionary, rows: Array) -> void:
 	var v := UiKit.card_body(list)
 	if rows.is_empty():
 		v.add_child(UiKit.label(Loc.t("study.none"), UiKit.BODY, HudTheme.TEXT_SECOND, false, true))
+	if rows.all(func(r: Array) -> bool: return r[1]):
+		var show_one := UiKit.primary_button(Loc.t("goto.village"))
+		show_one.name = "Village"
+		show_one.pressed.connect(func() -> void: village_requested.emit())
+		v.add_child(show_one)
 	for i in rows.size():
 		var id: String = rows[i][0]
 		if i > 0:

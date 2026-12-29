@@ -99,7 +99,7 @@ func test_objective_text_keys_and_values() -> void:
 
 func test_the_reward_items_are_resources_then_shards() -> void:
 	var items := StoryModel.reward_items(StoryModel.chapters("algeria")[0])
-	assert_eq(items.map(func(i: Dictionary) -> String: return "%s:%s:%d" % [i["kind"], i["id"], i["amount"]]), ["resource:food:100", "resource:materiel:100", "resource:funds:300", "resource:support:30", "shards:heroes:10"])
+	assert_eq(items.map(func(i: Dictionary) -> String: return "%s:%s:%d" % [i["kind"], i["id"], i["amount"]]), ["resource:food:100", "resource:materiel:100", "resource:funds:300", "resource:support:30", "shards:shards:10"])
 
 func test_every_story_key_the_page_uses_is_translated_in_en_and_ar() -> void:
 	for lang in ["en", "ar"]:

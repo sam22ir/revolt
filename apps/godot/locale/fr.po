@@ -4927,6 +4927,198 @@ msgstr "La porte est tombée !"
 msgid "fight.skip"
 msgstr "Touchez pour passer"
 
+msgid "leave.ask"
+msgstr "Voulez-vous quitter le jeu ? Le camp continue de travailler en votre absence."
+
+msgid "leave.stay"
+msgstr "Rester"
+
+msgid "leave.quit"
+msgstr "Quitter"
+
+msgid "sign.idle"
+msgstr "Prêt"
+
+msgid "sign.help"
+msgstr "Aide"
+
+msgid "sign.level"
+msgstr "Niv {level}"
+
+msgid "goto.building"
+msgstr "Aller : {building}"
+
+msgid "goto.village"
+msgstr "Montrez-moi un village"
+
+msgid "goto.go"
+msgstr "Y aller"
+
+msgid "goto.look"
+msgstr "Voir"
+
+msgid "danger.easy"
+msgstr "Vous devriez gagner"
+
+msgid "danger.even"
+msgstr "Un combat difficile"
+
+msgid "danger.hard"
+msgstr "Trop fort pour vous"
+
+msgid "danger.you"
+msgstr "Vous"
+
+msgid "danger.them"
+msgstr "Eux"
+
+msgid "danger.need"
+msgstr "Il faudrait environ {count} combattants. Vous en avez {home}."
+
+msgid "danger.quick"
+msgstr "Envoyer les meilleurs"
+
+msgid "danger.choose"
+msgstr "Choisir"
+
+msgid "danger.gone"
+msgstr "Ils sont en route"
+
+msgid "radio.title"
+msgstr "Radio"
+
+msgid "radio.now"
+msgstr "En direct"
+
+msgid "radio.past"
+msgstr "Plus tôt"
+
+msgid "radio.quiet"
+msgstr "Rien sur les ondes. La montagne est calme."
+
+msgid "radio.ago"
+msgstr "il y a {time}"
+
+msgid "radio.won"
+msgstr "Gagné : {target}"
+
+msgid "radio.lost"
+msgstr "Perdu : {target}"
+
+msgid "radio.gone"
+msgstr "Il n'y avait personne : {target}"
+
+msgid "radio.freed"
+msgstr "{region} est libre !"
+
+msgid "radio.freedBy"
+msgstr "La région tient encore {time}"
+
+msgid "radio.recruits"
+msgstr "Les nouveaux combattants sont prêts"
+
+msgid "radio.listen"
+msgstr "Écouter"
+
+msgid "campSay.recruits"
+msgstr "Nous sommes prêts ! Où allons-nous ?"
+
+msgid "campSay.messenger"
+msgstr "Un rapport du front !"
+
+msgid "paper.name"
+msgstr "La Montagne libre"
+
+msgid "paper.motto"
+msgstr "Lisez-le, puis faites-le passer"
+
+msgid "paper.issue"
+msgstr "Numéro {n}"
+
+msgid "paper.title"
+msgstr "À la une"
+
+msgid "paper.share"
+msgstr "Partager"
+
+msgid "paper.keep"
+msgstr "Fermer"
+
+msgid "paper.saved"
+msgstr "L'image est enregistrée sur votre téléphone"
+
+msgid "paper.shareText"
+msgstr "Tout frais sorti des presses de la montagne"
+
+msgid "paper.open"
+msgstr "À la une"
+
+msgid "paper.head.patrol"
+msgstr "{name} dégage la route"
+
+msgid "paper.head.convoy"
+msgstr "{name} arrête le convoi"
+
+msgid "paper.head.outpost"
+msgstr "{name} prend l'avant-poste"
+
+msgid "paper.head.garrison"
+msgstr "La garnison tombe devant {name}"
+
+msgid "paper.head.fortified_line"
+msgstr "La forteresse est tombée !"
+
+msgid "paper.head.camp"
+msgstr "Le camp a tenu !"
+
+msgid "paper.story.ambush"
+msgstr "Ils ont attendu dans les rochers que la colonne approche. {count} des nôtres face à {enemy} hommes, et la route est de nouveau à nous."
+
+msgid "paper.story.night"
+msgstr "Tout était fini avant le coucher de la lune. {count} des nôtres sont descendus dans le noir sur {enemy} hommes qui n'ont rien entendu."
+
+msgid "paper.story.assault"
+msgstr "Au point du jour, {count} des nôtres ont marché droit sur la porte. {enemy} hommes se tenaient derrière. Ils n'y sont plus."
+
+msgid "paper.story.camp"
+msgstr "L'armée est venue avec {enemy} hommes et croyait le camp endormi. {count} des nôtres ne dormaient pas."
+
+msgid "paper.first"
+msgstr "La toute première victoire au niveau {level}"
+
+msgid "paper.boss"
+msgstr "L'un des grands postes, niveau {level}"
+
+msgid "paper.odds"
+msgstr "Gagné contre plus nombreux"
+
+msgid "paper.someone"
+msgstr "La colonne de la montagne"
+
+msgid "paper.quote"
+msgstr "« Nous l'avons fait ensemble. »"
+
+msgid "paper.sent"
+msgstr "Nôtres"
+
+msgid "paper.beaten"
+msgstr "Battus"
+
+msgid "paper.lost"
+msgstr "Perdus"
+
+msgid "paper.taken"
+msgstr "Pris"
+
+msgid "paper.side.one"
+msgstr "Ce soir encore, on partage le pain autour du feu."
+
+msgid "paper.side.two"
+msgstr "Cherche bonnes bottes, toutes tailles."
+
+msgid "paper.side.three"
+msgstr "Temps : clair sur le col."
+
 msgid "language.en"
 msgstr "English"
 

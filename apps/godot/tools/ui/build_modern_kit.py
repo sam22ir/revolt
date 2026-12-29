@@ -12,7 +12,7 @@ from PIL import ImageOps
 
 import build_fills as bfill
 import build_frames as bf
-from build_icons import circ, poly, rect
+from svg_shapes import circ, poly, rect
 
 OUT = Path(__file__).resolve().parents[2] / "art" / "kit_modern"
 bf.OUT = OUT

@@ -1,5 +1,6 @@
 import { colonialFr } from "./colonial/fr.ts";
 import { livingFr } from "./living/fr.ts";
+import { guidingFr } from "./guiding/fr.ts";
 import type { LocaleShape } from "../locale-shape.ts";
 
 export const fr: LocaleShape = {
@@ -1377,6 +1378,7 @@ export const fr: LocaleShape = {
   },
   ...colonialFr,
   ...livingFr,
+  ...guidingFr,
   language: { en: "English", fr: "Français", ar: "العربية" },
   skill: {
     steady_care: { name: "Soins patients", desc: "Beaucoup de ceux qui seraient tombés reviennent blessés." },

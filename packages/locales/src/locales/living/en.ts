@@ -163,4 +163,9 @@ export const livingEn = {
     gate: "The gate is down!",
     skip: "Tap to skip",
   },
+  leave: {
+    ask: "Do you want to leave the game? The camp keeps working while you are away.",
+    stay: "Stay",
+    quit: "Quit",
+  },
 } as const;

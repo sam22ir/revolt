@@ -163,4 +163,9 @@ export const livingFr = {
     gate: "La porte est tombée !",
     skip: "Touchez pour passer",
   },
+  leave: {
+    ask: "Voulez-vous quitter le jeu ? Le camp continue de travailler en votre absence.",
+    stay: "Rester",
+    quit: "Quitter",
+  },
 } as const;

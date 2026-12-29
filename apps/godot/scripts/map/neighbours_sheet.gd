@@ -58,7 +58,7 @@ func _build(snapshot: Dictionary, calls: Array, state: Dictionary) -> void:
 	var lang := Fmt.lang()
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", roundi(HudTheme.px(9)))
-	head.add_child(HudIcon.new("support", 36.0))
+	head.add_child(HudIcon.new("neighbours", 38.0))
 	var title := UiKit.label(Loc.t("neighbour.title"), UiKit.TITLE, HudTheme.TEXT, true)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)

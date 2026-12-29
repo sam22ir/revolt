@@ -113,6 +113,10 @@ func advance() -> void:
 		return
 	_turn()
 
+## Whether the page on show waits for a choice.
+func asks() -> bool:
+	return visible and _index >= 0 and not (_pages[_index].get("choices", []) as Array).is_empty()
+
 func _turn() -> void:
 	_index += 1
 	if _index >= _pages.size():

@@ -135,7 +135,7 @@ static func set_chip(chip: PanelContainer, text: String, lacking := false) -> vo
 static func time_chip(text: String) -> PanelContainer:
 	return _chip(HudIcon.new("clock", 22.0), label(text, BODY, HudTheme.TEXT, true))
 
-## A troop's round medallion (art/icons/troop_*.svg).
+## A troop's round medallion (art/icons/troop_*.webp).
 static func troop_medallion(troop: String, size := 46.0) -> HudIcon:
 	return HudIcon.new("troop_" + troop, size)
 
@@ -207,6 +207,18 @@ static func close_button(on_press: Callable) -> Button:
 	b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	HudTheme.make_round(b, "round_red")
 	b.pressed.connect(on_press)
+	return b
+
+## A small wooden "Go" at the end of a row: it leads to where a goal is worked on.
+static func go_button(text: String) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	b.custom_minimum_size = Vector2(58.0, TAP) * HudTheme.SCALE
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	HudTheme.dress(b, "blue")
+	b.add_theme_font_size_override("font_size", HudTheme.font(BODY))
 	return b
 
 ## A row of chips that wraps on narrow screens.

@@ -37,6 +37,13 @@ static func expected_load(carry: int, kind: String, level: int, zone := false) -
 	var elapsed := fill_ms(carry, kind, level, zone)
 	return mini(carry, rate_per_hour(kind, level) * elapsed / HOUR_MS)
 
+## The fewest fighters who carry all a site yields while a march may stay there.
+static func hands_for(site: Dictionary) -> int:
+	var zone := in_zone(site)
+	var most := float(rate_per_hour(String(site.get("kind", "")), int(site.get("level", 0)))) * max_ms(zone) / HOUR_MS
+	var each := float(site_carry({"infantry": 1}, site))
+	return ceili(most / each) if each > 0.0 else 0
+
 ## "" when the harvest may go, else the reason in the server's order (`checkHarvest`): no_such_site, site_taken (by any march row, the
 ## viewer's own included), then the troop checks of a march (`MarchModel.check`: no_troops for an empty march, not_enough_troops,
 ## too_many_marches, which counts harvest marches too).

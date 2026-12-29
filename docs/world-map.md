@@ -29,7 +29,7 @@ Below a view zoom of about 0.27 the map becomes a chart. The shader (`far`) turn
   read it. A new kind of place is added there.
 - **The fortress** (`tools/blender/world_fortress.py`, `fortress` and `fortress_free`): `FortressAura` draws its light under the places (scorched ground, a beat like a heart, rings, glowing
   cracks) and its fire, smoke, embers and ravens over them. Only for those in view. Its tile is the middle of its five by five.
-- **Neighbours** (`NeighbourModel`): camps in their alliance's colour with a ring on the ground, columns in `MarchMarkers`, a red call over raiders in `MapLife`, an `AlarmPill` under the top
+- **Neighbours** (`NeighbourModel`): camps in their alliance's colour with a ring on the ground, columns in `MarchMarkers`, a red call over raiders in `MapLife`, a call on the radio under the top
   bar, their sheet from the round button over Find (`NeighboursSheet`).
 - **Only what is near is drawn:** `MapOverlay.window` follows the camera. At the start view the map went from about 5,000 draw calls a frame to under 1,000.
 

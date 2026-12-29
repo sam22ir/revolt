@@ -1,5 +1,6 @@
 import { colonialAr } from "./colonial/ar.ts";
 import { livingAr } from "./living/ar.ts";
+import { guidingAr } from "./guiding/ar.ts";
 import type { LocaleShape } from "../locale-shape.ts";
 
 export const ar: LocaleShape = {
@@ -1374,6 +1375,7 @@ export const ar: LocaleShape = {
   },
   ...colonialAr,
   ...livingAr,
+  ...guidingAr,
   language: { en: "English", fr: "Français", ar: "العربية" },
   skill: {
     steady_care: { name: "رعاية ثابتة", desc: "كثيرون ممن كانوا سيُفقدون يعودون جرحى فقط." },

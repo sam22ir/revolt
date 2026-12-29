@@ -96,6 +96,12 @@ func sorted_figures() -> Array:
 	return [behind, front]
 
 func _draw_ground() -> void:
+	# The land above the camp's edge, behind what hangs from the top bar: the first row of tiles seen in a mirror.
+	_ground.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, -1.0))
+	for i in mini(CampArt.cols(), _tiles.size()):
+		var tile := CampLayout.world() / Vector2(CampArt.cols(), ceili(float(_tiles.size()) / CampArt.cols()))
+		_ground.draw_texture_rect(_tiles[i], Rect2(Vector2(i * tile.x, 0.0), tile), false)
+	_ground.draw_set_transform(Vector2.ZERO)
 	var size := CampLayout.world() / Vector2(CampArt.cols(), CampArt.rows())
 	for i in _tiles.size():
 		_ground.draw_texture_rect(_tiles[i], Rect2(Vector2(i % CampArt.cols(), i / CampArt.cols()) * size, size), false)

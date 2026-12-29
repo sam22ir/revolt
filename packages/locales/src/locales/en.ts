@@ -1,5 +1,6 @@
 import { colonialEn } from "./colonial/en.ts";
 import { livingEn } from "./living/en.ts";
+import { guidingEn } from "./guiding/en.ts";
 export const en = {
   app: { title: "revolt" },
   resource: {
@@ -1372,6 +1373,7 @@ export const en = {
   },
   ...colonialEn,
   ...livingEn,
+  ...guidingEn,
   language: { en: "English", fr: "Français", ar: "العربية" },
   skill: {
     steady_care: { name: "Steady care", desc: "Many who would have been lost come home wounded instead." },

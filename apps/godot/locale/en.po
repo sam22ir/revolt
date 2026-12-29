@@ -4927,6 +4927,198 @@ msgstr "The gate is down!"
 msgid "fight.skip"
 msgstr "Tap to skip"
 
+msgid "leave.ask"
+msgstr "Do you want to leave the game? The camp keeps working while you are away."
+
+msgid "leave.stay"
+msgstr "Stay"
+
+msgid "leave.quit"
+msgstr "Quit"
+
+msgid "sign.idle"
+msgstr "Ready"
+
+msgid "sign.help"
+msgstr "Help"
+
+msgid "sign.level"
+msgstr "Lv {level}"
+
+msgid "goto.building"
+msgstr "Go to the {building}"
+
+msgid "goto.village"
+msgstr "Show me a village"
+
+msgid "goto.go"
+msgstr "Go"
+
+msgid "goto.look"
+msgstr "Look"
+
+msgid "danger.easy"
+msgstr "You should win"
+
+msgid "danger.even"
+msgstr "A hard fight"
+
+msgid "danger.hard"
+msgstr "Too strong for you now"
+
+msgid "danger.you"
+msgstr "You"
+
+msgid "danger.them"
+msgstr "Them"
+
+msgid "danger.need"
+msgstr "About {count} fighters would do it. You have {home}."
+
+msgid "danger.quick"
+msgstr "Send the best"
+
+msgid "danger.choose"
+msgstr "Choose"
+
+msgid "danger.gone"
+msgstr "They are on their way"
+
+msgid "radio.title"
+msgstr "Radio"
+
+msgid "radio.now"
+msgstr "On the air"
+
+msgid "radio.past"
+msgstr "Earlier"
+
+msgid "radio.quiet"
+msgstr "Nothing on the air. The mountain is quiet."
+
+msgid "radio.ago"
+msgstr "{time} ago"
+
+msgid "radio.won"
+msgstr "Won: {target}"
+
+msgid "radio.lost"
+msgstr "Lost: {target}"
+
+msgid "radio.gone"
+msgstr "Nobody was there: {target}"
+
+msgid "radio.freed"
+msgstr "{region} is free!"
+
+msgid "radio.freedBy"
+msgstr "The region holds for {time}"
+
+msgid "radio.recruits"
+msgstr "The new fighters are ready"
+
+msgid "radio.listen"
+msgstr "Listen"
+
+msgid "campSay.recruits"
+msgstr "We are ready! Where do we go?"
+
+msgid "campSay.messenger"
+msgstr "A report from the front!"
+
+msgid "paper.name"
+msgstr "The Free Mountain"
+
+msgid "paper.motto"
+msgstr "Read it, then pass it on"
+
+msgid "paper.issue"
+msgstr "Issue {n}"
+
+msgid "paper.title"
+msgstr "Front page"
+
+msgid "paper.share"
+msgstr "Share"
+
+msgid "paper.keep"
+msgstr "Close"
+
+msgid "paper.saved"
+msgstr "The picture is saved on your phone"
+
+msgid "paper.shareText"
+msgstr "Fresh from the mountain press"
+
+msgid "paper.open"
+msgstr "The front page"
+
+msgid "paper.head.patrol"
+msgstr "{name} clears the road"
+
+msgid "paper.head.convoy"
+msgstr "{name} stops the convoy"
+
+msgid "paper.head.outpost"
+msgstr "{name} takes the outpost"
+
+msgid "paper.head.garrison"
+msgstr "The garrison falls to {name}"
+
+msgid "paper.head.fortified_line"
+msgstr "The fortress has fallen!"
+
+msgid "paper.head.camp"
+msgstr "The camp held!"
+
+msgid "paper.story.ambush"
+msgstr "They waited in the rocks until the column was close. {count} of ours faced {enemy} men, and the road is ours again."
+
+msgid "paper.story.night"
+msgstr "It was over before the moon set. {count} of ours came down in the dark on {enemy} men who heard nothing."
+
+msgid "paper.story.assault"
+msgstr "At first light {count} of ours went straight for the gate. {enemy} men stood behind it. They stand there no more."
+
+msgid "paper.story.camp"
+msgstr "The army came with {enemy} men and thought the camp was asleep. {count} of ours were not."
+
+msgid "paper.first"
+msgstr "The first victory ever at level {level}"
+
+msgid "paper.boss"
+msgstr "One of the great posts, level {level}"
+
+msgid "paper.odds"
+msgstr "Won against greater numbers"
+
+msgid "paper.someone"
+msgstr "Mountain Column"
+
+msgid "paper.quote"
+msgstr "“We did it together.”"
+
+msgid "paper.sent"
+msgstr "Ours"
+
+msgid "paper.beaten"
+msgstr "Beaten"
+
+msgid "paper.lost"
+msgstr "Lost"
+
+msgid "paper.taken"
+msgstr "Taken"
+
+msgid "paper.side.one"
+msgstr "Bread is still shared at the fire tonight."
+
+msgid "paper.side.two"
+msgstr "Wanted: good boots, any size."
+
+msgid "paper.side.three"
+msgstr "Weather: clear over the pass."
+
 msgid "language.en"
 msgstr "English"
 

@@ -1,5 +1,5 @@
 extends GutTest
-## The HUD pieces: resource pills (a store bar, gold when full), the round buttons and the Base/Map switch, the player chip,
+## The HUD pieces: the resources on the beam (a store bar, gold when full), the round buttons and the Base/Map switch, the player chip,
 ## the Settings page, and the pure helpers in HudModel.
 
 func after_each() -> void:
@@ -57,17 +57,6 @@ func test_the_widest_numbers_fit_their_pill_on_a_phone() -> void:
 		assert_lte(width, label.size.x, "%s %s" % [lang, label.text])
 		assert_gte(label.get_theme_font_size("font_size"), HudTheme.font(12.0))
 
-func test_the_top_bar_keeps_its_height_whatever_it_shows() -> void:
-	var top: HudTop = add_child_autofree(HudTop.new())
-	top.size.x = 1080.0
-	await wait_process_frames(2)
-	assert_eq(top.get_combined_minimum_size().y, HudTop.HEIGHT)
-	top.show_context("map")
-	top.pill.update_model(HudModel.pill({"building": "farm", "toLevel": 2, "startedAt": 0, "endsAt": 100_000}, 10_000, "map", ["upgrade"]), "")
-	await wait_process_frames(2)
-	assert_eq(top.get_combined_minimum_size().y, HudTop.HEIGHT)
-	assert_lt(top.marches.size.x, top.pill.size.x, "the marches make room for the running upgrade")
-
 func test_over_a_page_only_the_resources_stay_and_the_bar_keeps_its_width() -> void:
 	var top: HudTop = add_child_autofree(HudTop.new())
 	top.size.x = 1080.0
@@ -80,21 +69,6 @@ func test_over_a_page_only_the_resources_stay_and_the_bar_keeps_its_width() -> v
 	await wait_process_frames(2)
 	assert_eq(top.size, Vector2(1080.0, HudTop.HEIGHT))
 
-func test_the_running_upgrade_reads_in_full_beside_the_marches_and_with_the_help_button() -> void:
-	for lang in ["en", "ar"]:
-		TranslationServer.set_locale(lang)
-		for screen in ["base", "map"]:
-			var top: HudTop = add_child_autofree(HudTop.new())
-			top.size.x = 1080.0
-			top.show_context(screen)
-			for i in 2:
-				top.pill.update_model(HudModel.pill({"building": "hq", "toLevel": 2, "startedAt": 0, "endsAt": 100_000}, 10_000, screen, ["upgrade"]), "algeria")
-				await wait_process_frames(2)
-			for label: Label in [top.pill.title, top.pill.detail]:
-				var width := label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x
-				assert_lte(width, label.size.x, "%s %s %s" % [lang, screen, label.text])
-			assert_eq(top.pill._help.modulate.a > 0.0, screen == "base")
-
 func test_a_gauge_fills_from_the_reading_start() -> void:
 	var gauge: Gauge = add_child_autofree(Gauge.new())
 	gauge.size = Vector2(400, 120)
@@ -105,14 +79,6 @@ func test_a_gauge_fills_from_the_reading_start() -> void:
 	gauge.layout_direction = Control.LAYOUT_DIRECTION_RTL
 	await wait_process_frames(1)
 	assert_almost_eq(gauge._clip.position.x, 400.0 - Gauge.RIM - width, 0.1)
-
-func test_the_idle_builders_say_what_to_do_on_a_second_line() -> void:
-	for lang in ["en", "ar", "fr"]:
-		TranslationServer.set_locale(lang)
-		var pill: QueuePill = add_child_autofree(QueuePill.new())
-		pill.update_model(HudModel.pill(null, 0, "base"), "")
-		assert_ne(pill.detail.text, "", lang)
-		assert_true(pill.gauge.is_warm())
 
 func test_the_switch_shows_where_it_goes() -> void:
 	var bottom: HudBottom = add_child_autofree(HudBottom.new())
@@ -138,13 +104,8 @@ func test_the_switch_sits_in_the_middle_of_five_slots() -> void:
 	assert_eq(bottom.get_child_count(), 5)
 	assert_eq(bottom.get_child(2), bottom.switch, "the middle slot, in both directions")
 	assert_eq(bottom.layout_direction, Control.LAYOUT_DIRECTION_LOCALE)
-	assert_true(bottom.buttons.has("settings"))
-
-func test_the_settings_button_asks_for_the_settings_page() -> void:
-	var bottom: HudBottom = add_child_autofree(HudBottom.new())
-	watch_signals(bottom)
-	bottom.buttons["settings"].button().pressed.emit()
-	assert_signal_emitted_with_parameters(bottom, "page_requested", ["settings"])
+	assert_true(bottom.buttons.has("missions"))
+	assert_false(bottom.buttons.has("settings"), "settings is behind the player's medallion")
 
 func test_the_dot_is_hidden_by_alpha_and_never_changes_the_height() -> void:
 	var button: RoundButton = add_child_autofree(RoundButton.new("alliance", HudTheme.ROUND_BUTTON))
@@ -336,12 +297,6 @@ func test_settings_and_hud_keys_exist_in_en_and_ar() -> void:
 		TranslationServer.set_locale(lang)
 		for key: String in keys:
 			assert_ne(Loc.t(key), key, "%s in %s" % [key, lang])
-
-func test_the_marches_strip_counts_and_does_not_redraw_for_the_same_count() -> void:
-	var strip: MarchesStrip = add_child_autofree(MarchesStrip.new())
-	assert_eq(strip.text(), Loc.t("hud.marchesNone"))
-	strip.set_count(2)
-	assert_eq(strip.text(), Loc.t("hud.marches", {"count": "2"}))
 
 # ------------------------------------------------------------------ HudModel helpers
 
