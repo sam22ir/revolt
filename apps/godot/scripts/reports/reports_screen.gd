@@ -118,7 +118,7 @@ func _row(report: Dictionary) -> ListRow:
 	var raid: bool = m["raid"]
 	row.title.text = Loc.t("sweep.report.title") if swept else (Loc.t("raid.reportTitle") if raid else target_name(kind))
 	var time := ReportTime.format(lang, int(m["at"]), _offset_min)
-	row.subtitle.text = time if kind == "" or raid else "%s · %s" % [Loc.t("panel.level", {"level": Fmt.amount(lang, m["level"])}), time]
+	row.subtitle.text = time if kind in ["", "fortified_line"] or raid else "%s · %s" % [Loc.t("panel.level", {"level": Fmt.amount(lang, m["level"])}), time]
 	var loot: Array = (ReportsModel.detail(report)["loot"] as Array).map(func(item: Dictionary) -> Array: return [item["id"], Fmt.amount(lang, item["amount"])])
 	if not loot.is_empty():
 		var line := UiKit.amounts(loot)
@@ -176,6 +176,10 @@ func _render_detail(d: Dictionary) -> void:
 		UiKit.card_body(loot).add_child(UiKit.chips((d["loot"] as Array).map(func(item: Dictionary) -> Control:
 			return UiKit.cost_chip(item["id"], Fmt.amount(lang, item["amount"]), false))))
 	body.add_child(loot)
+	if not (d["first_win"] as Array).is_empty():
+		var first := UiKit.section("trophy", Loc.t("report.firstWin", {"level": Fmt.amount(lang, int(d["level"]))}))
+		UiKit.card_body(first).add_child(RewardChips.build(d["first_win"]))
+		body.add_child(first)
 	if not (d["plan"] as Dictionary).is_empty():
 		body.add_child(_plan(d["plan"]))
 	_add_mine(d["mine"], lang, Loc.t("raid.garrison") if d["raid"] else Loc.t("report.sent"))
@@ -241,7 +245,7 @@ func _banner(d: Dictionary, lang: String) -> Control:
 	if d["raid"]:
 		column.add_child(_outlined(Loc.t("raid.reportTitle"), UiKit.BODY))
 	elif d["target_kind"] != "":
-		column.add_child(_outlined("%s · %s" % [target_name(d["target_kind"]), Loc.t("panel.level", {"level": Fmt.amount(lang, d["level"])})], UiKit.BODY))
+		column.add_child(_outlined(LadderModel.titled(target_name(d["target_kind"]), d["target_kind"], int(d["level"])), UiKit.BODY))
 	var when := ReportTime.format(lang, int(d["at"]), _offset_min)
 	column.add_child(_outlined(when if d["raid"] else "%s · %s" % [Loc.t("map.coords", {"x": Fmt.amount(lang, d["x"]), "y": Fmt.amount(lang, d["y"])}), when], UiKit.SMALL))
 	row.add_child(column)

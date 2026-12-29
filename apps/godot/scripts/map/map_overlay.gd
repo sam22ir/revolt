@@ -192,7 +192,7 @@ static func _scaled(points: PackedVector2Array, about: Vector2, k: float) -> Pac
 func _draw_npc(n: Dictionary) -> void:
 	var c := Iso.tile_center(int(n["x"]), int(n["y"]))
 	var piece := MapArt.npc_piece(String(n["kind"]))
-	var strong := String(n["kind"]) == "fortified_line"
+	var strong := String(n["kind"]) in ["fortified_line", "garrison"]
 	for step in 3:
 		draw_colored_polygon(_oval(c, (Vector2(80.0, 42.0) if strong else Vector2(62.0, 33.0)) * (1.0 - 0.08 * step)), Color(NPC_HOSTILE, 0.10))
 	if MapArt.has(piece):
@@ -200,7 +200,10 @@ func _draw_npc(n: Dictionary) -> void:
 
 func _badge_npc(n: Dictionary) -> void:
 	var c := Iso.tile_center(int(n["x"]), int(n["y"]))
-	var strong := String(n["kind"]) == "fortified_line"
+	var strong := String(n["kind"]) in ["fortified_line", "garrison"]
+	# A region's stronghold is known by its walls: no number.
+	if LadderModel.is_fort(int(n["level"])):
+		return
 	_draw_level_badge(c + (Vector2(50.0, -34.0) if strong else Vector2(40.0, -26.0)), 13.0, str(int(n["level"])), BADGE_RING_FORTIFIED if strong else NPC_HOSTILE, 18)
 
 ## A piece's picture with its footprint's centre at `centre`.

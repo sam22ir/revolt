@@ -30,7 +30,7 @@ static func reason(kind: String, job: Variant, wallet: Dictionary, now_ms: int) 
 		return "too_few_tokens"
 	if not job is Dictionary or float(job["endsAt"]) <= now_ms:
 		return "no_speedup_job"
-	if kind == "upgrade" and String(job.get("building", "")) == "hq":
+	if kind != "training" and String(job.get("building", "")) == "hq":
 		return "hq_job"
 	if not allowance_ms(wallet, now_ms) > 0.0:
 		return "daily_cap"

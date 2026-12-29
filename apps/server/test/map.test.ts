@@ -1,4 +1,4 @@
-import { geographyOf, MAP_SIZE, ZONE_CLEARANCE, ZONE_SITES, zoneAt, zonesOf, MAX_NPC_LEVEL, NPC_COUNT_BY_LEVEL, NPC_LEVELS, regionAt, regionsOf } from "@revolt/rules";
+import { geographyOf, MAP_SIZE, ZONE_CLEARANCE, ZONE_SITES, zoneAt, zonesOf, STRONGHOLD_LEVEL, NPC_COUNT_BY_LEVEL, NPC_LEVELS, regionAt, regionsOf } from "@revolt/rules";
 import { test } from "vitest";
 import { type Server, developedGuest } from "./harness.ts";
 import { getMap, march, player } from "./map-helpers.ts";
@@ -33,7 +33,7 @@ test("map snapshot: placement, visibility, NPCs, strongholds, regions, no leaks"
       const snap = await getMap(s, (await developedGuest(s)).token);
       NPC_COUNT_BY_LEVEL.forEach((n, i) => ex(snap.npcs.filter((x) => x.level === i + 1 && x.region === null), `level ${i + 1}`).toHaveLength(n));
       // Level 4 is the fixed strongholds: exactly one per region, each inside its own region.
-      const strongholds = snap.npcs.filter((x) => x.level === MAX_NPC_LEVEL);
+      const strongholds = snap.npcs.filter((x) => x.level === STRONGHOLD_LEVEL);
       ex(strongholds.map((x) => x.region).sort((a, b) => (a ?? 0) - (b ?? 0))).toEqual(regionsOf(snap.terrainSeed).map((r) => r.id));
       for (const x of strongholds) ex(regionAt(snap.terrainSeed, x.x, x.y), `stronghold ${x.id}`).toBe(x.region);
       for (const npc of snap.npcs) ex(npc.kind, `kind of ${npc.id}`).toBe(NPC_LEVELS[npc.level - 1]!.kind);

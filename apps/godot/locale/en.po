@@ -94,6 +94,18 @@ msgstr "Oil depot"
 msgid "building.oil_depot.desc"
 msgstr "Stores and pumps fuel for tanks and trucks. Higher levels pump more."
 
+msgid "panel.secondBuilder"
+msgstr "A second team of builders joins the camp"
+
+msgid "panel.enoughIn"
+msgstr "You will have enough in {time}"
+
+msgid "panel.tooSmall"
+msgstr "Your stores cannot hold this much yet. Raise the {building} first."
+
+msgid "panel.getMore"
+msgstr "Get it on the map"
+
 msgid "panel.level"
 msgstr "Level {level}"
 
@@ -245,7 +257,7 @@ msgid "reason.too_many_deputies"
 msgstr "A march takes at most two deputies"
 
 msgid "reason.queue_busy"
-msgstr "Another upgrade is in progress"
+msgstr "All your builders are at work"
 
 msgid "reason.max_level"
 msgstr "Maximum level reached"
@@ -628,6 +640,12 @@ msgstr "Colonial outpost"
 msgid "npc.outpost.desc"
 msgstr "A fortified post held by the colonial army."
 
+msgid "npc.garrison.name"
+msgstr "Colonial garrison"
+
+msgid "npc.garrison.desc"
+msgstr "A walled fort with its barracks and its radio. It rules the roads around it. Bring everyone you have."
+
 msgid "npc.fortified_line.name"
 msgstr "Fortified line"
 
@@ -654,6 +672,24 @@ msgstr "Search"
 
 msgid "search.next"
 msgstr "Next"
+
+msgid "search.noFort"
+msgstr "No fort is standing near here right now."
+
+msgid "search.fort"
+msgstr "Region fort"
+
+msgid "search.firstWin"
+msgstr "First victory here"
+
+msgid "search.progress"
+msgstr "Highest level beaten: {level} of {max}"
+
+msgid "search.progressNone"
+msgstr "Start with level 1 and climb. Every first victory pays a reward."
+
+msgid "search.progressAll"
+msgstr "You have beaten every level."
 
 msgid "search.level"
 msgstr "Level {level}"
@@ -744,6 +780,15 @@ msgstr "Camp tag, e.g. 7F6QZG"
 
 msgid "map.campNone"
 msgstr "No camp with that tag."
+
+msgid "march.best"
+msgstr "Best"
+
+msgid "march.bestNote"
+msgstr "The lookouts chose the plan, the heroes and the fighters. Change what you like."
+
+msgid "march.tooStrong"
+msgstr "Too strong for now. A sure victory takes about {count} fighters; you have {home} at home."
 
 msgid "march.title"
 msgstr "Send march"
@@ -1116,6 +1161,9 @@ msgstr "Wounded"
 
 msgid "train.none"
 msgstr "None"
+
+msgid "report.firstWin"
+msgstr "First victory at level {level}"
 
 msgid "report.title"
 msgstr "Battle reports"
@@ -1541,6 +1589,9 @@ msgid "chat.notSent"
 msgstr "Not sent: chat is offline."
 
 msgid "help.kind.upgrade"
+msgstr "Upgrade"
+
+msgid "help.kind.upgrade2"
 msgstr "Upgrade"
 
 msgid "help.kind.training"
@@ -2446,6 +2497,54 @@ msgstr "The builders are waiting for work."
 msgid "camp.talk.hint.hurt"
 msgstr "Our wounded need rest."
 
+msgid "notice.channel"
+msgstr "News from the camp"
+
+msgid "notice.upgrade.title"
+msgstr "{building}: level {level} is ready"
+
+msgid "notice.upgrade.body"
+msgstr "The builders are free. What do they build next?"
+
+msgid "notice.training.title"
+msgstr "New fighters are ready"
+
+msgid "notice.training.body"
+msgstr "{count} have finished training."
+
+msgid "notice.healing.title"
+msgstr "The wounded are back on their feet"
+
+msgid "notice.healing.body"
+msgstr "They are waiting for you in the camp."
+
+msgid "notice.study.title"
+msgstr "The lesson is learned"
+
+msgid "notice.study.body"
+msgstr "The academy can study another."
+
+msgid "notice.march.title"
+msgstr "The column is home"
+
+msgid "notice.march.body"
+msgstr "Come and see what it brought."
+
+msgid "notice.sweep.title"
+msgstr "The army is coming"
+
+msgid "notice.sweep.body"
+msgstr "The lookouts have seen it on the road. Fight, hide or move the camp."
+
+msgid "notice.full.title"
+msgstr "The stores are full"
+
+msgid "notice.full.body"
+msgstr "Production has stopped. Put it to use."
+
+msgid "queue.free"
+msgstr "one team is free"
+
 msgid "queue.idle"
 msgstr "Builders idle — tap a building"
 
@@ -2794,6 +2893,12 @@ msgstr "Ash Legion camp"
 msgid "modern.npc.outpost.desc"
 msgstr "A fortified camp where the Iron Crown's militia gathers. Snipers cover the approach."
 
+msgid "modern.npc.garrison.name"
+msgstr "Ash Legion garrison"
+
+msgid "modern.npc.garrison.desc"
+msgstr "A walled fort of the Ash Legion that holds the roads around it. Bring everyone you have."
+
 msgid "modern.npc.fortified_line.name"
 msgstr "Ash Legion stronghold"
 
@@ -2811,6 +2916,15 @@ msgstr "Tank"
 
 msgid "modern.troop.truck.name"
 msgstr "Transport truck"
+
+msgid "settings.notices"
+msgstr "Notifications"
+
+msgid "settings.noticesNote"
+msgstr "When a building is finished, a column is home or the army is coming."
+
+msgid "settings.noticesBlocked"
+msgstr "Your phone blocks them. Allow notifications for this app in the phone's settings."
 
 msgid "settings.language"
 msgstr "Language"
@@ -3356,6 +3470,9 @@ msgid "live.store.speedupRule"
 msgstr "One token takes 15 minutes off a running upgrade or training. Earned and bought tokens work the same way."
 
 msgid "live.store.useOn.upgrade"
+msgstr "Use 1 on the upgrade"
+
+msgid "live.store.useOn.upgrade2"
 msgstr "Use 1 on the upgrade"
 
 msgid "live.store.useOn.training"

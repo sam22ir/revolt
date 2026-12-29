@@ -4,19 +4,22 @@ import type { World } from "./liberation.ts";
 import { accrue, storageCapFor } from "./production.ts";
 import { mapResources } from "./resources.ts";
 import { addTroops } from "./troops.ts";
+import { climb } from "./ladder.ts";
 import { targetGone } from "./npc-battle.ts";
 
 type Event =
   | { readonly at: number; readonly kind: "upgrade" }
+  | { readonly at: number; readonly kind: "upgrade2" }
   | { readonly at: number; readonly kind: "training" }
   | { readonly at: number; readonly kind: "healing" }
   | { readonly at: number; readonly kind: "study" }
   | { readonly at: number; readonly kind: "return"; readonly id: string; readonly outcome: MarchOutcome };
 
-/** The earliest event due by `now`. Ties go upgrade, training, healing, study, then marches in order. */
+/** The earliest event due by `now`. Ties go upgrade (first team, then second), training, healing, study, then marches in order. */
 const nextEvent = (s: BaseState, now: number): Event | null => {
   const events: Event[] = [];
   if (s.queue !== null) events.push({ at: s.queue.endsAt, kind: "upgrade" });
+  if (s.queue2) events.push({ at: s.queue2.endsAt, kind: "upgrade2" });
   if (s.training !== null) events.push({ at: s.training.endsAt, kind: "training" });
   if (s.healing !== null) events.push({ at: s.healing.endsAt, kind: "healing" });
   if (s.study !== null) events.push({ at: s.study.endsAt, kind: "study" });
@@ -40,6 +43,9 @@ const apply = (s: BaseState, e: Event): BaseState => {
   if (e.kind === "upgrade" && s.queue !== null) {
     return { ...s, levels: { ...s.levels, [s.queue.building]: s.queue.toLevel }, queue: null };
   }
+  if (e.kind === "upgrade2" && s.queue2) {
+    return { ...s, levels: { ...s.levels, [s.queue2.building]: s.queue2.toLevel }, queue2: null };
+  }
   if (e.kind === "training" && s.training !== null) {
     const { troop, count } = s.training;
     return { ...s, troops: { ...s.troops, [troop]: s.troops[troop] + count }, training: null };
@@ -62,7 +68,8 @@ const apply = (s: BaseState, e: Event): BaseState => {
       wounded: addTroops(s.wounded, e.outcome.wounded),
       marches: s.marches.filter((m) => m.id !== e.id),
     };
-    return rewardHeroes(home, s.marches.find((m) => m.id === e.id), e.outcome);
+    const march = s.marches.find((m) => m.id === e.id);
+    return climb(rewardHeroes(home, march, e.outcome), march, e.outcome);
   }
   return s;
 };

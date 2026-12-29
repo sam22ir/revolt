@@ -52,6 +52,13 @@ var _carry: Label
 var _reason: PanelContainer
 var _figures: Control
 var _submit: Button
+## What the lookouts advise (Session.scout_best), {} until they answer; whether the player has changed anything since the sheet opened; and the
+## card that says it.
+var _best: Dictionary = {}
+var _touched := false
+var _best_note: Label
+var _best_button: Button
+var _plan: TacticCard
 ## The watchtower's forecast: its card's lines, what was last asked (a JSON key), and the wait before asking.
 var _forecast_box: VBoxContainer
 var _forecast_key := ""
@@ -101,9 +108,82 @@ func open(npc: Dictionary, from: Vector2i, mode := "march", rally := {}) -> void
 	_sending = false
 	_picker.close()
 	scroll.scroll_vertical = 0
+	_best = {}
+	_touched = false
 	visible = true
 	_build()
 	_session.refresh()
+	if _mode == "march":
+		_ask_best()
+
+## Asks the lookouts what to send, and fills the sheet with it unless the player was faster.
+func _ask_best() -> void:
+	var id := String(_npc["id"])
+	var advice := await _session.scout_best(int(_npc["level"]), id)
+	if advice.is_empty() or not is_open() or _mode != "march" or String(_npc["id"]) != id:
+		return
+	_best = advice
+	if _touched:
+		_refresh()
+	else:
+		_apply_best()
+
+## The plan, the heroes and the fighters the lookouts advise, all at once.
+func _apply_best() -> void:
+	_touched = false
+	_server_reason = ""
+	_picks = MarchModel.picks_of(_best["heroes"])
+	_tactic = String(_best["tactic"])
+	_plan.select(_tactic)
+	for id: String in _rows:
+		_counts[id] = MarchModel.clamp_count(int(_best["troops"].get(id, 0)), _home(id))
+		(_rows[id]["field"] as LineEdit).text = str(_counts[id])
+	# Their answer brought the forecast for exactly this march: no need to ask again.
+	if _best.get("forecast") is Dictionary and ForecastModel.is_view(_best):
+		_forecast_timer.stop()
+		_forecast_key = _choice_key()
+		_show_forecast(ForecastModel.lines(_best))
+	_refresh()
+
+func _choice_key() -> String:
+	return JSON.stringify([_npc.get("level", 0), _counts, _loadout(), _tactic])
+
+## How this march is likely to end (the watchtower's forecast for the troops and heroes chosen), who chose them or that the target is too strong,
+## and the button that fills the sheet again.
+func _best_card() -> Control:
+	var card := UiKit.section("power", Loc.t("forecast.title"))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", roundi(HudTheme.px(9)))
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	words.add_theme_constant_override("separation", roundi(HudTheme.px(5)))
+	_forecast_box = VBoxContainer.new()
+	_forecast_box.add_theme_constant_override("separation", roundi(HudTheme.px(1)))
+	_forecast_key = ""
+	words.add_child(_forecast_box)
+	_best_note = UiKit.label("", UiKit.SMALL, HudTheme.TEXT_SECOND, false, true)
+	words.add_child(_best_note)
+	row.add_child(words)
+	_best_button = _step_button(Loc.t("march.best"), "", "green")
+	_best_button.custom_minimum_size = Vector2(84.0, UiKit.TAP) * HudTheme.SCALE
+	_best_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_best_button.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY + 1.0))
+	_best_button.pressed.connect(_apply_best)
+	row.add_child(_best_button)
+	UiKit.card_body(card).add_child(row)
+	return card
+
+func _refresh_best() -> void:
+	if _best_note == null or not is_instance_valid(_best_note):
+		return
+	_best_button.disabled = _best.is_empty()
+	var lang := Fmt.lang()
+	var home := _home("infantry")
+	var weak := not _best.is_empty() and int(_best["needed"]) > home
+	_best_note.text = Loc.t("march.tooStrong", {"count": Fmt.amount(lang, int(_best["needed"])), "home": Fmt.amount(lang, home)}) if weak else Loc.t("march.bestNote")
+	_best_note.add_theme_color_override("font_color", HudTheme.LACKING if weak else HudTheme.TEXT_SECOND)
+	_best_note.visible = not _best.is_empty()
 
 func close() -> void:
 	if _npc.is_empty() and not visible:
@@ -132,6 +212,8 @@ func _build() -> void:
 	body.add_child(_target_card())
 	if _mode == "rally_start":
 		body.add_child(_gather_card())
+	if _mode == "march":
+		body.add_child(_best_card())
 	var troops := UiKit.card()
 	var allowed := EraModel.troops_of(Loc.era_id)
 	for id: String in Balance.data()["troopIds"]:
@@ -145,7 +227,6 @@ func _build() -> void:
 	if _mode == "march":
 		body.add_child(_plan_card())
 		body.add_child(_heroes_card())
-		body.add_child(_forecast_card())
 	if _mode == "harvest":
 		body.add_child(_harvest_card())
 	_build_footer()
@@ -157,7 +238,9 @@ func _posture() -> String:
 ## How to fight: opens on the plan that suits what the lookouts see.
 func _plan_card() -> Control:
 	var card := TacticCard.new(_posture(), _tactic)
+	_plan = card
 	card.chosen.connect(func(id: String) -> void:
+		_touched = true
 		_tactic = id
 		_server_reason = ""
 		_refresh())
@@ -179,7 +262,8 @@ func _target_card() -> Control:
 	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	words.add_theme_constant_override("separation", roundi(HudTheme.px(4)))
 	var name_key := "site.%s.name" if harvest else "npc.%s.name"
-	words.add_child(UiKit.label(Loc.t("march.target", {"name": Loc.t(name_key % kind), "level": Fmt.amount(lang, int(_npc["level"]))}), UiKit.BODY + 2.0, HudTheme.TEXT, true, true))
+	var title := Loc.t(name_key % kind) if not harvest and LadderModel.is_fort(int(_npc["level"])) else Loc.t("march.target", {"name": Loc.t(name_key % kind), "level": Fmt.amount(lang, int(_npc["level"]))})
+	words.add_child(UiKit.label(title, UiKit.BODY + 2.0, HudTheme.TEXT, true, true))
 	var def: Variant = null if harvest else TileModel.npc_def(int(_npc["level"]))
 	if def != null:
 		var defence := HBoxContainer.new()
@@ -193,15 +277,6 @@ func _target_card() -> Control:
 		words.add_child(defence)
 	row.add_child(words)
 	UiKit.card_body(card).add_child(row)
-	return card
-
-## The watchtower's forecast for the troops and heroes chosen; its lines come in when the server answers.
-func _forecast_card() -> Control:
-	var card := UiKit.section("power", Loc.t("forecast.title"))
-	_forecast_box = VBoxContainer.new()
-	_forecast_box.add_theme_constant_override("separation", roundi(HudTheme.px(4)))
-	UiKit.card_body(card).add_child(_forecast_box)
-	_forecast_key = ""
 	return card
 
 ## The choice changed: say so, and ask the server once it has stayed put for FORECAST_WAIT_S.
@@ -474,6 +549,7 @@ func _home(id: String) -> int:
 func _set_count(id: String, value: int, from_field := false) -> void:
 	var next := MarchModel.clamp_count(value, _home(id))
 	if next != int(_counts[id]):
+		_touched = true
 		_server_reason = ""
 	_counts[id] = next
 	# A button took the change: the field shows it now. A change typed in the field leaves the field alone until it loses focus.
@@ -492,6 +568,7 @@ func _on_picked(id: String) -> void:
 		return
 	_picks[_picking] = id
 	_picking = -1
+	_touched = true
 	_server_reason = ""
 	_refresh()
 
@@ -539,7 +616,8 @@ func _refresh() -> void:
 		p["travel_ms"] = _rally_leg()
 	var bonus := MarchModel.hero_bonus(state, loadout, _tactic)
 	if _mode == "march" and _forecast_box != null:
-		var key := JSON.stringify([_npc.get("level", 0), _counts, loadout, _tactic])
+		_refresh_best()
+		var key := _choice_key()
 		if key != _forecast_key:
 			_queue_forecast(key)
 	if _mode == "march":

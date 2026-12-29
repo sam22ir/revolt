@@ -8,6 +8,8 @@ signal language_selected(lang: String)
 signal sound_toggled(kind: String, on: bool)
 ## The player turned crash reports on or off (Privacy, CrashReporting). Off by default.
 signal crash_reports_toggled(on: bool)
+## The player turned the phone's notifications on or off (Notices).
+signal notices_toggled(on: bool)
 ## The player asked to change their name (main.gd opens the NameDialog).
 signal rename_pressed
 ## Link Google was pressed (only possible when this build can sign in, see set_google_available).
@@ -36,6 +38,11 @@ var _lang_buttons := {}
 var _sound_labels := {}
 var _sound_switches := {}
 var _sound_on := {"music": SoundSettings.is_on("music"), "effects": SoundSettings.is_on("effects"), "voices": SoundSettings.is_on("voices")}
+var _notices_card: Control
+var _notices_note: Label
+var _notices_switch := GameSwitch.new()
+var _notices_on := true
+var _notices_blocked := false
 var _analytics: Label
 var _opening := Button.new()
 var _crash_switch := GameSwitch.new()
@@ -51,6 +58,8 @@ func _init() -> void:
 	body.add_child(_account_section())
 	body.add_child(_language_section())
 	body.add_child(_sound_section())
+	_notices_card = _notices_section()
+	body.add_child(_notices_card)
 	body.add_child(_about_section())
 	add_child(_crash_dialog)
 	add_child(_account_sheet)
@@ -154,6 +163,38 @@ func _style_toggle(kind: String, slide := false) -> void:
 	var on: bool = _sound_on[kind]
 	(_sound_switches[kind] as GameSwitch).set_on(on, Loc.t("settings.on" if on else "settings.off"), slide)
 
+## Only on a build that can show notifications (set_notices).
+func _notices_section() -> Control:
+	var inner := _section("settings.notices", "clock")
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", roundi(HudTheme.px(10)))
+	_notices_note = UiKit.label("", UiKit.BODY, HudTheme.TEXT, false, true)
+	_notices_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_notices_note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_notices_note)
+	_notices_switch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_notices_switch.pressed.connect(func() -> void:
+		_notices_on = not _notices_on
+		_style_notices(true)
+		notices_toggled.emit(_notices_on))
+	row.add_child(_notices_switch)
+	inner.add_child(row)
+	inner.get_parent().visible = false
+	return inner.get_parent()
+
+func _style_notices(slide := false) -> void:
+	_notices_switch.set_on(_notices_on, Loc.t("settings.on" if _notices_on else "settings.off"), slide)
+	var blocked := _notices_on and _notices_blocked
+	_notices_note.text = Loc.t("settings.noticesBlocked" if blocked else "settings.noticesNote")
+	_notices_note.add_theme_color_override("font_color", HudTheme.LACKING if blocked else HudTheme.TEXT)
+
+## Whether this build can show notifications, the player's choice, and whether the phone refuses them.
+func set_notices(available: bool, on: bool, blocked: bool) -> void:
+	_notices_card.visible = available
+	_notices_on = on
+	_notices_blocked = blocked
+	_style_notices()
+
 func _about_section() -> Control:
 	var inner := _section("settings.about", "info")
 	# The switch says itself what it turns on; turning it on first says what is sent (settings.analyticsNote).
@@ -255,6 +296,7 @@ func refresh() -> void:
 	_guest_note.text = Loc.t("settings.guestNote")
 	_set_chips()
 	_refresh_link()
+	_style_notices()
 	_account_sheet.refresh()
 	for lang: String in _lang_buttons:
 		(_lang_buttons[lang] as Button).text = Loc.t("language." + lang)

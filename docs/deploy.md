@@ -7,7 +7,7 @@ Live URL: **https://revolt-server.nafaa-store.workers.dev** (one Worker serves t
 - Worker `revolt-server` (`apps/server/src/index.ts`; never the e2e entry, so `/__test/*` returns 404).
 - D1 database `revolt-db` (id in `apps/server/wrangler.jsonc`). Migrations `0001`–`0005` were applied remotely at the first deploy (2026-10-20). **Still pending remotely:** `0006_live.sql` through `0010_liberations.sql` (see "Deploy the server" below). Nothing in the repo shows any of them applied, so treat them as pending.
 - Durable Objects `WorldMap` and `AllianceRoom`, SQLite-backed (migrations v1, v2), Free-plan compatible.
-- Cron trigger `0 3 * * *` (daily cleanup).
+- Cron trigger `0 3 * * *` (daily cleanup). The free plan allows five for the whole account, so the era jump's `*/5 * * * *` stays out of `wrangler.jsonc` while the modern era is hidden.
 - Static assets: `apps/godot/build/web-deploy`, uploaded with the Worker via `--assets`. (The version live today was deployed before this and still serves the old Phaser client.)
 
 Google sign-in is off (`GOOGLE_CLIENT_IDS` empty, client built without `VITE_GOOGLE_CLIENT_ID`): the app is guest-only and shows no Google button. To enable it, follow `google-oauth-setup.md`, add the web client ID to `wrangler.jsonc` and build with `VITE_GOOGLE_CLIENT_ID`.

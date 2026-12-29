@@ -121,11 +121,11 @@ describe("battle choices", () => {
       s.levels.watchtower = 10;
       s.troops.infantry = 400;
     });
-    const npc = (await getMap(server, g.token)).npcs.find((n) => n.level === 3)!;
+    const npc = (await getMap(server, g.token)).npcs.find((n) => n.level === 5)!;
     const posture = postureOf(npc.id, npc.kind);
     const chance = async (want: string): Promise<number> => {
       const tactic = TACTICS.find((t) => TACTIC_MATCH[t][posture] === want)!;
-      const r = await body(await server.request("POST", "/v1/scout", { token: g.token, body: { level: 3, target: npc.id, tactic, troops: { infantry: 90 } } }));
+      const r = await body(await server.request("POST", "/v1/scout", { token: g.token, body: { level: 5, target: npc.id, tactic, troops: { infantry: 115 } } }));
       return r.forecast.chance as number;
     };
     expect(await chance("strong")).toBeGreaterThan(await chance("weak"));

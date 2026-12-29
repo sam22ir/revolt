@@ -6,6 +6,9 @@ import { ZERO_TROOPS, type Troops } from "./troops.ts";
 
 export const npcLevel = (level: number): NpcLevelDef | null => NPC_LEVELS[level - 1] ?? null;
 
+/** What beating a target of `level` is worth to events and the fort (its `worth`; the level itself for one the table does not know). */
+export const npcWorth = (level: number): number => npcLevel(level)?.worth ?? Math.max(0, Math.floor(level));
+
 /** A march against an NPC target of `level`: the battle and what the march brings home. `modifier` carries the march's hero effects. */
 export const fightNpc = (
   troops: Troops,

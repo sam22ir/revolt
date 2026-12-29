@@ -213,3 +213,15 @@ album and the last day (`scripts/album`), painted faces for heroes and the camp'
 Every colonial building at level 0 has its own place painted into the camp's ground instead of one shared stone plot (`tools/blender/camp_plots.py`, `pnpm art:plots`, table in
 `art/camp/README.md`). `CampArt.place(id)` and its outline replace the plot, the HQ's old house and `data/guide-art.json`; the tap, the arrow and the glow follow what is drawn
 (`CampLayout.tap_point`, `unbuilt_outline`). The hidden modern town keeps the plain plot. Checked by playing the whole opening in English and Arabic; pending: a real phone.
+
+## Reasons to come back (29 Dec 2026, branch `more-to-do`)
+
+- **The ladder:** `LadderModel` over the exported `npcLevels`; `FindSheet` has the fifteen levels, `TilePanel` the first victory's prize, the report what it paid. Maps made before are thinned
+  and topped up when the Durable Object loads (`thinNpcs`); their strongholds move from level 4 to `STRONGHOLD_LEVEL`. An older client shows the new levels without defenders.
+- **Two teams of builders:** `Builders` is the one place that knows both queues (`queue`, `queue2`; help and speed-up kinds `upgrade`, `upgrade2`).
+- **The best march:** `POST /v1/scout/best`; an older server has none, and the sheet then opens empty as before.
+- **Phone notifications:** `Notices` and `NoticeModel` hand a list to the `RevoltNotices` plugin when the game goes to the background. Local alarms, no Firebase. Nothing between 23:00 and
+  8:00: the night's news waits until the morning, one of each kind. The server sends `sweepNotice` with the state so the army can be told of in time.
+- **Lighter app:** movie, map and modern-town pictures are stored lossy, and the old 3D camp, the test scenes and the tools stay out of exports: game data 94.5 → 54.7 MB. The Store button
+  hides while nothing can be bought (it stays for players who own looks), and the pass then shows its free side only.
+- Pending: a real phone (that the notifications arrive, and how late the phone makes them), a native read of the new Arabic and French.

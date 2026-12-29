@@ -198,8 +198,7 @@ func _say(title_key: String, reason_key: String, action_key: String) -> void:
 
 ## The builders are at work on `id` now.
 func _builders_on(id: String) -> bool:
-	var queue: Variant = _session.queue()
-	return id != "" and queue is Dictionary and String(queue.get("building", "")) == id
+	return id != "" and Builders.at(_session.upgrades(), id) != null
 
 func _show_steps(guide: Dictionary) -> void:
 	# During the fight and after it every step is done.

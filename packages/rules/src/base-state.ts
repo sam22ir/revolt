@@ -123,10 +123,14 @@ export interface BaseState {
   readonly sweep?: SweepLedger;
   /** The last camp story answered (src/tale.ts). Absent until the first. */
   readonly tale?: TaleAnswer;
+  /** Levels of the ladder beaten at least once (src/ladder.ts), ascending. Absent until the first. */
+  readonly beaten?: readonly number[];
   readonly resources: Resources;
   readonly levels: Readonly<Record<BuildingId, number>>;
-  /** One build queue. */
+  /** What the first builders are at. */
   readonly queue: UpgradeJob | null;
+  /** What the second builders are at (src/builders.ts); absent or null when they are free, or have not come yet. */
+  readonly queue2?: UpgradeJob | null;
   /** Troops at home, ready to march. */
   readonly troops: Troops;
   /** Troops wounded in battle, waiting for the infirmary. */

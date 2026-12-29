@@ -9,9 +9,8 @@ extends RefCounted
 static func cast(summary: Dictionary, now_ms: int) -> Array:
 	var out := []
 	var looks: Dictionary = summary.get("looks", {})
-	var upgrading := String(summary.get("upgrading", ""))
-	if upgrading != "":
-		out.append_array(_workers(upgrading, int(looks.get(upgrading, 1)), now_ms))
+	for site: String in summary.get("sites", []):
+		out.append_array(_workers(site, int(looks.get(site, 1)), now_ms))
 	for m: Dictionary in summary.get("marches", []):
 		out.append_array(_column(m, now_ms))
 	if summary.get("training", false):

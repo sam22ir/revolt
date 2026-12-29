@@ -4,6 +4,20 @@ extends RefCounted
 ## hero-view.ts) work them out from the rules' `travelMs`, `carryCapacity`, `checkMarch` and `heroBattleModifier` (golden cases in
 ## data/march-fixtures.json). Troop speeds, carry and the hero tables come from the exported balance data. The server decides every march.
 
+## The lookouts' advice as the server sends it.
+static func is_best(v: Variant) -> bool:
+	return v is Dictionary and TacticModel.ids().has(v.get("tactic")) and v.get("troops") is Dictionary and WireCheck.is_num(v.get("needed")) \
+		and (v.get("heroes") == null or (v["heroes"] is Dictionary and v["heroes"].get("lead") is String and v["heroes"].get("deputies") is Array))
+
+## The three hero places as the advice fills them: lead, then deputies, "" for nobody.
+static func picks_of(heroes: Variant) -> Array:
+	var out: Array = ["", "", ""]
+	if heroes is Dictionary:
+		out[0] = String(heroes["lead"])
+		for i in mini(2, (heroes["deputies"] as Array).size()):
+			out[i + 1] = String(heroes["deputies"][i])
+	return out
+
 static func _troops() -> Dictionary:
 	return Balance.data()["troops"]
 

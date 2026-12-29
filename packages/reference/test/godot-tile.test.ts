@@ -6,7 +6,7 @@
  * compared, so a stale file fails the tests.
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import type { MapSnapshot } from "@revolt/rules";
+import { STRONGHOLD_LEVEL, type MapSnapshot } from "@revolt/rules";
 import { describe, expect, test } from "vitest";
 import { compactJson } from "../../rules/src/export/compact-json.ts";
 import { tileInfo } from "../src/tile-info.ts";
@@ -33,8 +33,8 @@ const snapshot = {
     { id: "n1", kind: "patrol", level: 1, x: 8, y: 8, region: 1 },
     { id: "n2", kind: "convoy", level: 2, x: 9, y: 8, region: 1 },
     { id: "n3", kind: "outpost", level: 3, x: 10, y: 8, region: 1 },
-    { id: "n4", kind: "fortified_line", level: 4, x: 11, y: 8, region: 1 },
-    { id: "n9", kind: "patrol", level: 9, x: 10, y: 10, region: 1 },
+    { id: "n4", kind: "fortified_line", level: STRONGHOLD_LEVEL, x: 11, y: 8, region: 1 },
+    { id: "n9", kind: "patrol", level: 99, x: 10, y: 10, region: 1 },
     { id: "n5", kind: "patrol", level: 1, x: 13, y: 13, region: 1 },
   ],
   marches: [],

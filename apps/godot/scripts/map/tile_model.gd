@@ -61,7 +61,8 @@ static func view(info: Dictionary, x: int, y: int, own_alliance_name: String, ma
 		"npc":
 			var n: Dictionary = info["npc"]
 			out["title"] = Loc.t("npc.%s.name" % n["kind"])
-			out["level"] = int(n["level"])
+			# A stronghold has a name, not a number: it is no rung of the ladder.
+			out["level"] = -1 if LadderModel.is_fort(int(n["level"])) else int(n["level"])
 			out["desc"] = Loc.t("npc.%s.desc" % n["kind"])
 			if info["def"] != null:
 				out["defenders"] = info["def"]["defenders"]

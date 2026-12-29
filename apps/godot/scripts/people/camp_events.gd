@@ -31,11 +31,11 @@ static func between(before: Dictionary, after: Dictionary, was_ms: int, now_ms: 
 				out.append(_event("kaddour", "lost", "defeat"))
 			elif String(m["result"]) == "victory":
 				out.append(_event("yamina", "feast", "youyou"))
-	var was := String(before.get("upgrading", ""))
-	var site := String(after.get("upgrading", ""))
-	if was != "" and site != was:
+	var was: Array = before.get("sites", [])
+	var sites: Array = after.get("sites", [])
+	if was.any(func(id: String) -> bool: return not sites.has(id)):
 		out.append(_event("salah", "built", "built"))
-	elif site != "" and was == "":
+	elif sites.any(func(id: String) -> bool: return not was.has(id)):
 		out.append(_event("salah", "building", "build"))
 	if int(after.get("wounded", 0)) > int(before.get("wounded", 0)):
 		out.append(_event("zohra", "bring", ""))

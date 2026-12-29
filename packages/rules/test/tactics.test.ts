@@ -20,11 +20,11 @@ describe("tactics", () => {
   });
 
   test("the right choice turns a fight that is lost by numbers alone, and the wrong one loses an even fight", () => {
-    // 80 against the 92 of an outpost.
-    const chance = (troops: number, m = NO_BATTLE_MODIFIER) => battleOdds(infantry(troops), 3, m)!.winRate;
-    expect(chance(84)).toBeLessThan(0.2);
-    expect(chance(84, tacticModifier("night", "camped"))).toBeGreaterThan(0.9);
-    expect(chance(94, tacticModifier("assault", "camped"))).toBeLessThan(0.2);
+    // Against the 125 of the first garrison.
+    const chance = (troops: number, m = NO_BATTLE_MODIFIER) => battleOdds(infantry(troops), 5, m)!.winRate;
+    expect(chance(114)).toBeLessThan(0.2);
+    expect(chance(114, tacticModifier("night", "camped"))).toBeGreaterThan(0.9);
+    expect(chance(128, tacticModifier("assault", "camped"))).toBeLessThan(0.2);
     expect(tacticModifier(undefined, "camped")).toBe(NO_BATTLE_MODIFIER);
   });
 

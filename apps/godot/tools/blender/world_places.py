@@ -221,6 +221,67 @@ def convoy(k):
     bags(k, [(-42, 2), (-30, 11), (-20, 16)], 2)
 
 
+def garrison(k):
+    """A garrison: a walled fort with a tower at each corner, two barrack blocks round a yard, a gate and a radio mast. The largest post one
+    player can break (every fifth level of the ladder). No flag and no emblem, like the others."""
+    earth(k, TILE * 0.80, ck.rgb("b39c80"), 0.05)
+    side, wall = TILE * 0.50, ck.rgb("b9a27c")
+
+    def tower(cx, cy, h=74):
+        k.prism([(cx - 21, cy - 21), (cx + 21, cy - 21), (cx + 21, cy + 21), (cx - 21, cy + 21)], 0, h, wall, None, 0.9, top=PALE)
+        for dx in (-15, 0, 15):
+            for dy in (-15, 15):
+                k.box(cx + dx - 5, cx + dx + 5, cy + dy - 6, cy + dy + 6, h, h + 11, wall, None, 0.8)
+        k.box(cx - 4, cx + 4, cy - 22, cy - 20.6, h * 0.5, h * 0.5 + 16, ck.DARK, None, 0.1)
+        k.box(cx + 20.6, cx + 22, cy - 4, cy + 4, h * 0.5, h * 0.5 + 16, ck.DARK, None, 0.1)
+
+    def curtain(x0, y0, x1, y1, h=46):
+        k.box(min(x0, x1) - 7, max(x0, x1) + 7, min(y0, y1) - 7, max(y0, y1) + 7, 0, h, wall, None, 0.9)
+        n = max(1, round(max(abs(x1 - x0), abs(y1 - y0)) / 24))
+        for i in range(n):
+            x, y = x0 + (x1 - x0) * (i + 0.5) / n, y0 + (y1 - y0) * (i + 0.5) / n
+            k.box(x - 6, x + 6, y - 6, y + 6, h, h + 9, wall, None, 0.8)
+    # The far walls first, then what stands in the yard, then the near walls (lower, so the yard shows over them).
+    curtain(-side, side, side, side)
+    curtain(-side, -side, -side, side)
+    tower(-side, side)
+    for x, y, w, l in ((-side * 0.42, side * 0.38, 92, 54), (side * 0.40, side * 0.30, 54, 96)):
+        k.box(x - w / 2, x + w / 2, y - l / 2, y + l / 2, 0, 52, CONCRETE, None, 0.9)
+        k.box(x - w / 2 - 4, x + w / 2 + 4, y - l / 2 - 4, y + l / 2 + 4, 52, 58, ck.rgb("9a5a43"), None, 0.8)
+        for i in (-0.3, 0, 0.3):
+            k.box(x + i * w - 6, x + i * w + 6, y - l / 2 - 1, y - l / 2 + 1, 22, 38, ck.DARK, None, 0.1)
+            k.box(x + w / 2 - 1, x + w / 2 + 1, y + i * l - 6, y + i * l + 6, 22, 38, ck.DARK, None, 0.1)
+    mast = Vector((-side * 0.35, side * 0.40, 58))
+    for dx, dy in ((-9, -9), (9, -9), (0, 10)):
+        k.rod(mast + Vector((dx, dy, 0)), mast + UPWARD * 150, 1.8, 1.1, ck.SHADE, None, 5)
+    for z in (30, 62, 94):
+        s_ = 9 * (1 - z / 160)
+        k.rod(mast + Vector((-s_, -s_, z)), mast + Vector((s_, -s_, z + 22)), 0.9, 0.9, ck.SHADE, None, 4)
+        k.rod(mast + Vector((s_, -s_, z)), mast + Vector((0, s_, z + 22)), 0.9, 0.9, ck.SHADE, None, 4)
+    tent_at = ((-side * 0.35, -side * 0.42), (side * 0.05, -side * 0.10))
+    for x, y in tent_at:
+        houses.ridge_tent(k, Vector((x, y, 0)), 12, 0.7)
+    for x, y in ((side * 0.42, -side * 0.48), (side * 0.56, -side * 0.44), (side * 0.48, -side * 0.34)):
+        still.crate(k, Vector((x, y, 0)), (19, 19, 19), k.rng.uniform(-12, 12))
+    k.barrel(Vector((side * 0.70, -side * 0.55, 0)), 8, 19)
+    tower(side, side)
+    tower(-side, -side)
+    # The gate stands in the wall that faces the road.
+    curtain(-side, -side, -30, -side, 36)
+    curtain(30, -side, side, -side, 36)
+    curtain(side, -side, side, side, 36)
+    for x in (-30, 30):
+        k.box(x - 12, x + 12, -side - 13, -side + 13, 0, 60, wall, None, 0.9)
+        k.box(x - 14, x + 14, -side - 15, -side + 15, 60, 67, PALE, None, 0.8)
+    k.box(-18, 18, -side - 2, -side + 2, 0, 40, ck.WOOD, None, 0.7)
+    for z in (10, 30):
+        k.box(-18, 18, -side - 3.4, -side - 2, z, z + 4, ck.DARK, None, 0.2)
+    tower(side, -side)
+    bags(k, [(-20, 27), (-4, 34)], 3)
+    wire(k, [(-66, 2), (-36, 20), (-12, 32)], 24)
+    wire(k, [(16, 31), (40, 18), (66, 3)], 24)
+
+
 def fortified_line(k):
     """A fortified position: concrete works, a wall of bags, rows of wire, a lookout. Not modelled on any named barrier (GDD §6)."""
     earth(k, TILE * 0.74, ck.rgb("ab977f"), 0.07)
@@ -429,7 +490,7 @@ def quarry(level):
 
 
 PLACES = {
-    "base": base, "alliance_hq": alliance_hq, "outpost": outpost, "patrol": patrol, "convoy": convoy, "fortified_line": fortified_line,
+    "base": base, "alliance_hq": alliance_hq, "outpost": outpost, "patrol": patrol, "convoy": convoy, "garrison": garrison, "fortified_line": fortified_line,
     "village_shepherds": shepherds, "village_smiths": smiths, "village_healers": healers, "village_weavers": weavers, "village_messengers": messengers,
     **{"farmland_%d" % n: farmland(n) for n in (1, 2, 3)}, **{"quarry_%d" % n: quarry(n) for n in (1, 2, 3)},
 }

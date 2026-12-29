@@ -8,10 +8,10 @@ export const MAP_SIZE = 192;
 export const REGION_CELL = 32;
 
 /**
- * Roaming NPC targets alive at once, per level (index 0 = level 1). Level 4 has none: its
- * strongholds are fixed, one per region (see `strongholdTile`).
+ * Roaming NPC targets alive at once, per level (index 0 = level 1): many of the first levels, a few of the last. The strongholds
+ * (STRONGHOLD_LEVEL) are not among them: they are fixed, one per region (see `strongholdTile`).
  */
-export const NPC_COUNT_BY_LEVEL: readonly number[] = [144, 90, 54, 0];
+export const NPC_COUNT_BY_LEVEL: readonly number[] = [54, 44, 36, 30, 12, 24, 20, 17, 14, 7, 10, 8, 7, 6, 4];
 
 /** Marches one player may have out at once. */
 export const MAX_MARCHES = 2;

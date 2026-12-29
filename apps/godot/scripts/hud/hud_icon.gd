@@ -6,7 +6,7 @@ extends TextureRect
 const DIR := "res://art/icons/"
 const NAMES: Array[String] = ["food", "materiel", "funds", "support", "heroes", "alliance", "reports", "map", "base", "builders", "marches", "avatar", "back", "chevron", "upgrade", "info", "train", "settings", "power", "hammer", "wounded", "clock", "lock", "storage",
 	"troop_infantry", "music", "effects", "language", "help",
-	"link", "trophy", "victory", "defeat", "gone", "npc_patrol", "npc_convoy", "npc_outpost", "npc_fortified_line",
+	"link", "trophy", "victory", "defeat", "gone", "npc_patrol", "npc_convoy", "npc_outpost", "npc_garrison", "npc_fortified_line",
 	"chat", "hourglass", "offline", "search", "book", "goals", "banner"]
 
 ## The painted faces (see Picture), asked for as icons in rows and chips: "hero_<id>" and "person_<who>".

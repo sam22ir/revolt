@@ -4,6 +4,7 @@ import {
   apportion,
   isGatherOption,
   NPC_LEVELS,
+  STRONGHOLD_LEVEL,
   RALLY_GATHER_OPTIONS_MS,
   RALLY_SPEED,
   rallyTiming,
@@ -125,17 +126,17 @@ test("rally outcome: shares add up to the whole, order independence, solo, deter
   }
 });
 
-test("the rally-only target: level 4 needs a rally", () => {
-  const e = ex("level 4 is rally-only and too strong for a typical single column");
-  const def = NPC_LEVELS[3]!;
-  e(def.rallyOnly, "level 4 rallyOnly").toBe(true);
-  e(NPC_LEVELS.slice(0, 3).every((d) => !d.rallyOnly), "levels 1-3 not rallyOnly").toBe(true);
+test("the rally-only target: a region's stronghold needs a rally", () => {
+  const e = ex("a stronghold is rally-only and too strong for a typical single column");
+  const def = NPC_LEVELS[STRONGHOLD_LEVEL - 1]!;
+  e(def.rallyOnly, "stronghold rallyOnly").toBe(true);
+  e(NPC_LEVELS.slice(0, -1).every((d) => !d.rallyOnly), "the ladder is not rallyOnly").toBe(true);
   // One big column of infantry loses to it alone far more often than two columns together.
   let alone = 0;
   let together = 0;
   for (let seed = 0; seed < 40; seed++) {
-    if (resolveRally([{ id: "a", troops: t(120) }], 4, seed).outcome.result === "victory") alone++;
-    if (resolveRally([{ id: "a", troops: t(120) }, { id: "b", troops: t(140) }], 4, seed).outcome.result === "victory") together++;
+    if (resolveRally([{ id: "a", troops: t(280) }], STRONGHOLD_LEVEL, seed).outcome.result === "victory") alone++;
+    if (resolveRally([{ id: "a", troops: t(280) }, { id: "b", troops: t(300) }], STRONGHOLD_LEVEL, seed).outcome.result === "victory") together++;
   }
   e(together, "together beat alone").toBeGreaterThan(alone);
 });

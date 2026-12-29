@@ -24,22 +24,37 @@ static func chips(amounts: Dictionary, hq_level: int) -> Array:
 		out.append({"id": id, "amount": amount, "cap": cap, "fraction": fraction, "state": state})
 	return out
 
-## {"visible", "busy", "building", "level", "remainingMs", "fraction"} (how far the upgrade is, 0 to 1): idle builders are shown on the base ("tap a building") and hidden
-## on the map; a running upgrade is shown on both. `queue` is the running upgrade or null.
-## `help` is true when the help button shows: a running upgrade, and the player may ask (HelpModel.can_ask for "upgrade").
-static func pill(queue: Variant, now_ms: int, screen: String, can_help := false) -> Dictionary:
-	if queue == null:
-		return {"visible": screen == "base", "busy": false, "building": "", "level": 0, "remainingMs": 0, "fraction": 0.0, "help": false}
-	var started := int(queue.get("startedAt", queue["endsAt"]))
-	var ends := int(queue["endsAt"])
+## {"visible", "busy", "building", "also", "free", "level", "remainingMs", "fraction", "help", "help_kind"}: idle builders are shown on the base
+## ("tap a building") and hidden on the map; an upgrade is shown on both. `upgrades` is what is under way (Builders); the pill follows the one
+## that is done first, `also` names the other and `free` counts the teams (of `teams`) with nothing to do.
+## `help` is true when the help button shows: some upgrade is running that the player may ask for (`askable`, the kinds HelpModel.can_ask
+## allows), and `help_kind` is which.
+static func pill(upgrades: Variant, now_ms: int, screen: String, askable: Array = [], teams := 1) -> Dictionary:
+	var jobs := Builders.jobs(upgrades)
+	var first: Variant = Builders.soonest(jobs)
+	if first == null:
+		return {"visible": screen == "base", "busy": false, "building": "", "also": "", "free": teams, "level": 0, "remainingMs": 0, "fraction": 0.0, "help": false, "help_kind": ""}
+	var started := int(first.get("startedAt", first["endsAt"]))
+	var ends := int(first["endsAt"])
+	var also := ""
+	var help_kind := ""
+	for job: Dictionary in jobs:
+		if job != first:
+			also = String(job["building"])
+		var kind := String(job.get("kind", "upgrade"))
+		if help_kind == "" and askable.has(kind) and HelpModel.helpable_job(job, now_ms) != null:
+			help_kind = kind
 	return {
 		"visible": true,
 		"busy": true,
-		"building": String(queue["building"]),
-		"level": int(queue["toLevel"]),
+		"building": String(first["building"]),
+		"also": also,
+		"free": maxi(0, teams - jobs.size()),
+		"level": int(first["toLevel"]),
 		"remainingMs": maxi(0, ends - now_ms),
 		"fraction": 1.0 if ends <= started else clampf(float(now_ms - started) / float(ends - started), 0.0, 1.0),
-		"help": can_help and HelpModel.helpable_job(queue, now_ms) != null,
+		"help": help_kind != "",
+		"help_kind": help_kind,
 	}
 
 ## The `+rate/h` of each resource at `now_ms` (the base's production with the server-wide liberation bonus).

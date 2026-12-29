@@ -44,7 +44,8 @@ import { baseSiteOk } from "../base-site.ts";
 import { ZONE_CARRY_MULTIPLIER, ZONE_CLEARANCE, ZONE_MAX_HARVEST_MS } from "../data/zones.ts";
 import { zonesOf } from "../zones.ts";
 import { terrainAt, valueNoise, type TerrainId } from "../terrain.ts";
-import { NPC_LEVELS, NPC_RESPAWN_MS } from "../data/npcs.ts";
+import { MAX_TARGET_LEVEL, NPC_LEVELS, NPC_RESPAWN_MS } from "../data/npcs.ts";
+import { SECOND_BUILDER_HQ } from "../data/builders.ts";
 import { NIGHT_WAIT_MS, POSTURE_WEIGHTS, POSTURES, TACTIC_EFFECT, TACTIC_MATCH, TACTICS } from "../data/tactics.ts";
 import { TALES } from "../data/tales.ts";
 import { SWEEP_MIN_HQ, SWEEP_MOVED_CALM_MS, SWEEP_WARNING_MS, SWEEP_WARNING_PER_TOWER_MS } from "../data/sweeps.ts";
@@ -109,6 +110,8 @@ export const buildGodotBalance = (): unknown => ({
   allianceLevels: ALLIANCE_LEVELS,
   allianceWorkerTroop: ALLIANCE_WORKER_TROOP,
   npcLevels: NPC_LEVELS,
+  maxTargetLevel: MAX_TARGET_LEVEL,
+  secondBuilderHq: SECOND_BUILDER_HQ,
   npcRespawnMs: NPC_RESPAWN_MS,
   map: {
     size: MAP_SIZE,
@@ -246,6 +249,7 @@ interface UpgradeCase {
   readonly levels: Record<BuildingId, number>;
   readonly resources: Resources;
   readonly queue: BaseState["queue"];
+  readonly queue2?: BaseState["queue"];
 }
 
 const resourcesOf = (v: number): Resources => ({ food: v, materiel: v, funds: v, support: v, water: v, fuel: v });
@@ -271,7 +275,7 @@ const upgradeCases = (): UpgradeCase[] => {
       if (first !== undefined) short[first] -= 1;
       out.push({ name: `${building} L${level} short by one`, building, levels, resources: short, queue: null });
     }
-  // Another upgrade running (the queue holds one job).
+  // Both teams at work elsewhere.
   for (const building of BUILDING_IDS)
     out.push({
       name: `${building} while the queue is busy`,
@@ -279,15 +283,26 @@ const upgradeCases = (): UpgradeCase[] => {
       levels: at(building, 1, MAX_BUILDING_LEVEL),
       resources: resourcesOf(1_000_000),
       queue: { building: building === "farm" ? "armory" : "farm", toLevel: 2, startedAt: 1000, endsAt: 31_000 },
+      queue2: { building: building === "hq" ? "treasury" : "hq", toLevel: 2, startedAt: 2000, endsAt: 62_000 },
     });
+  // One of the two teams is free, unless it is this very building the other one works on, or the second team has not come yet.
+  for (const building of BUILDING_IDS)
+    for (const [at_, hq] of [["farm", MAX_BUILDING_LEVEL], ["farm", SECOND_BUILDER_HQ - 1], ["farm", SECOND_BUILDER_HQ]] as const)
+      out.push({
+        name: `${building} beside the ${at_}, hq${hq}`,
+        building,
+        levels: at(building, 1, hq),
+        resources: resourcesOf(1_000_000),
+        queue: { building: at_, toLevel: 2, startedAt: 1000, endsAt: 31_000 },
+      });
   return out;
 };
 
 /** Golden cases for `UpgradeView.check` (GDScript): inputs are an already-advanced base, expected is the real `checkUpgrade`. */
 export const buildGodotUpgradeFixtures = (): unknown => ({
   cases: upgradeCases().map((c) => {
-    const state: BaseState = { ...createBaseState(0), levels: c.levels, resources: c.resources, queue: c.queue };
-    return { name: c.name, building: c.building, levels: c.levels, resources: c.resources, queue: c.queue, expected: checkUpgrade(state, c.building) };
+    const state: BaseState = { ...createBaseState(0), levels: c.levels, resources: c.resources, queue: c.queue, queue2: c.queue2 ?? null };
+    return { name: c.name, building: c.building, levels: c.levels, resources: c.resources, queue: c.queue, queue2: c.queue2 ?? null, expected: checkUpgrade(state, c.building) };
   }),
 });
 

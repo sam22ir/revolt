@@ -8,6 +8,9 @@ signal closed
 signal claim_requested(title: String, items: Array, collect: Callable)
 signal store_requested
 
+## Whether anything can be bought. While it cannot, the pass shows its free side only: nobody is shown a door that does not open.
+var selling := func() -> bool: return true
+
 const TABS: Array[String] = ["events", "pass"]
 
 var _live: LiveService
@@ -192,7 +195,7 @@ func _render_pass() -> void:
 		all.pressed.connect(_claim_pass.bind(ready))
 		v.add_child(all)
 	body.add_child(top)
-	if not bool(view.get("premium", false)):
+	if not bool(view.get("premium", false)) and selling.call():
 		body.add_child(_premium_card())
 	var road := UiKit.card()
 	var rows := UiKit.card_body(road)
@@ -201,6 +204,8 @@ func _render_pass() -> void:
 	for row: Dictionary in LiveModel.pass_tiers():
 		rows.add_child(_stop(row, view))
 	body.add_child(road)
+	if not selling.call():
+		return
 	var fair := UiKit.label(Loc.t("live.pass.fairNote"), UiKit.SMALL, HudTheme.TEXT_SECOND, false, true)
 	fair.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	body.add_child(fair)
@@ -218,13 +223,17 @@ func _premium_card() -> Control:
 	v.add_child(button)
 	return card
 
+## The sides of the road there are to show: the premium one for who has it or could.
+func _tracks() -> Array:
+	return LiveModel.TRACKS if selling.call() or bool(_live.season.get("premium", false)) else ["free"]
+
 func _road_head() -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
 	var gap := Control.new()
 	gap.custom_minimum_size.x = HudTheme.px(38)
 	row.add_child(gap)
-	for track in LiveModel.TRACKS:
+	for track in _tracks():
 		var l := UiKit.label(Loc.t("live.pass." + track), UiKit.BODY, HudTheme.RING if track == "free" else HudTheme.GOLD, true)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -246,7 +255,7 @@ func _stop(row: Dictionary, view: Dictionary) -> Control:
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	mark.add_child(number)
 	line.add_child(mark)
-	for track in LiveModel.TRACKS:
+	for track in _tracks():
 		line.add_child(_gift(row[track], track, tier, LiveModel.pass_state(view, track, tier)))
 	return line
 

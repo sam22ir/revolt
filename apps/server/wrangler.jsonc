@@ -4,7 +4,9 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-10-01",
   // Daily cleanup (src/cleanup.ts). Locally: `wrangler dev --test-scheduled`, then GET /cdn-cgi/local/scheduled.
-  "triggers": { "crons": ["0 3 * * *", "*/5 * * * *"] },
+  // The era jump's push messages (src/push/era-push.ts) need "*/5 * * * *" here too; it is left out while the modern era is hidden, because the
+  // free plan allows five triggers for the whole account. Put it back together with MODERN_ERA "1".
+  "triggers": { "crons": ["0 3 * * *"] },
   // Sentry (src/sentry.ts) needs nodejs_compat for its async context.
   "compatibility_flags": ["nodejs_compat"],
   // One WorldMap Durable Object per server map (src/map/world-map.ts). SQLite storage: the only kind on the Free plan.

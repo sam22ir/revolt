@@ -25,6 +25,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -65,6 +66,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -104,6 +106,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -144,6 +147,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -183,6 +187,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -223,6 +228,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -262,6 +268,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -302,6 +309,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -341,6 +349,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -353,7 +362,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 86400000
+        "durationMs": 259200000
       }
     },
     {
@@ -381,6 +390,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -392,7 +402,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 86400000
+        "durationMs": 259200000
       }
     },
     {
@@ -420,6 +430,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -432,7 +443,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 86400000
+        "durationMs": 259200000
       }
     },
     {
@@ -460,6 +471,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -471,7 +483,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 86400000
+        "durationMs": 259200000
       }
     },
     {
@@ -499,6 +511,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -529,6 +542,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -559,6 +573,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -589,6 +604,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -619,6 +635,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -659,6 +676,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -699,6 +717,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -739,6 +758,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -778,6 +798,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -818,6 +839,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -858,6 +880,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -898,6 +921,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -937,6 +961,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -949,7 +974,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -977,6 +1002,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -989,7 +1015,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -1017,6 +1043,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -1029,7 +1056,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -1057,6 +1084,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -1068,7 +1096,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -1096,6 +1124,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -1126,6 +1155,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -1156,6 +1186,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -1186,6 +1217,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -1216,6 +1248,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -1256,6 +1289,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -1296,6 +1330,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -1336,6 +1371,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -1375,6 +1411,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -1415,6 +1452,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -1455,6 +1493,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -1495,6 +1534,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -1534,6 +1574,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -1546,7 +1587,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -1574,6 +1615,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -1586,7 +1628,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -1614,6 +1656,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -1626,7 +1669,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -1654,6 +1697,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -1665,7 +1709,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -1693,6 +1737,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -1723,6 +1768,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -1753,6 +1799,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -1783,6 +1830,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -1813,6 +1861,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -1853,6 +1902,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -1893,6 +1943,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -1933,6 +1984,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -1972,6 +2024,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -2012,6 +2065,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -2052,6 +2106,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -2092,6 +2147,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -2131,6 +2187,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -2143,7 +2200,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -2171,6 +2228,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -2183,7 +2241,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -2211,6 +2269,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -2223,7 +2282,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -2251,6 +2310,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -2262,7 +2322,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -2290,6 +2350,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -2320,6 +2381,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -2350,6 +2412,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -2380,6 +2443,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -2410,6 +2474,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -2450,6 +2515,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -2490,6 +2556,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -2530,6 +2597,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -2569,6 +2637,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -2609,6 +2678,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -2649,6 +2719,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -2689,6 +2760,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -2728,6 +2800,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -2740,7 +2813,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -2768,6 +2841,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -2780,7 +2854,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -2808,6 +2882,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -2820,7 +2895,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -2848,6 +2923,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -2859,7 +2935,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -2887,6 +2963,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -2917,6 +2994,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -2947,6 +3025,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -2977,6 +3056,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -3007,6 +3087,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -3047,6 +3128,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -3087,6 +3169,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -3127,6 +3210,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -3166,6 +3250,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -3206,6 +3291,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -3246,6 +3332,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -3286,6 +3373,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -3325,6 +3413,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -3337,7 +3426,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -3365,6 +3454,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -3377,7 +3467,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -3405,6 +3495,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -3417,7 +3508,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -3445,6 +3536,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -3456,7 +3548,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -3484,6 +3576,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -3514,6 +3607,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -3544,6 +3638,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -3574,6 +3669,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -3604,6 +3700,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -3644,6 +3741,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -3684,6 +3782,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -3724,6 +3823,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -3763,6 +3863,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -3803,6 +3904,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -3843,6 +3945,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -3883,6 +3986,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -3922,6 +4026,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -3934,7 +4039,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -3962,6 +4067,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -3974,7 +4080,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -4002,6 +4108,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -4014,7 +4121,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -4042,6 +4149,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -4053,7 +4161,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -4081,6 +4189,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -4111,6 +4220,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -4141,6 +4251,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -4171,6 +4282,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -4201,6 +4313,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -4241,6 +4354,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -4281,6 +4395,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -4321,6 +4436,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -4360,6 +4476,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -4400,6 +4517,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -4440,6 +4558,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -4480,6 +4599,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -4519,6 +4639,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -4531,7 +4652,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -4559,6 +4680,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -4571,7 +4693,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -4599,6 +4721,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -4611,7 +4734,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -4639,6 +4762,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -4650,7 +4774,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -4678,6 +4802,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -4708,6 +4833,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -4738,6 +4864,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -4768,6 +4895,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -4798,6 +4926,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -4838,6 +4967,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -4878,6 +5008,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -4918,6 +5049,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -4957,6 +5089,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -4997,6 +5130,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -5037,6 +5171,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -5077,6 +5212,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -5116,6 +5252,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -5128,7 +5265,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 64800000
+        "durationMs": 271800000
       }
     },
     {
@@ -5156,6 +5293,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -5168,7 +5306,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 64800000
+        "durationMs": 271800000
       }
     },
     {
@@ -5196,6 +5334,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -5208,7 +5347,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 64800000
+        "durationMs": 271800000
       }
     },
     {
@@ -5236,6 +5375,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -5247,7 +5387,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 64800000
+        "durationMs": 271800000
       }
     },
     {
@@ -5275,6 +5415,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -5305,6 +5446,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -5335,6 +5477,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -5365,6 +5508,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -5395,6 +5539,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -5435,6 +5580,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -5475,6 +5621,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -5515,6 +5662,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -5554,6 +5702,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -5594,6 +5743,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -5634,6 +5784,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -5674,6 +5825,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -5713,6 +5865,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -5725,7 +5878,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -5753,6 +5906,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -5765,7 +5919,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -5793,6 +5947,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -5805,7 +5960,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -5833,6 +5988,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -5844,7 +6000,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -5872,6 +6028,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -5902,6 +6059,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -5932,6 +6090,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -5962,6 +6121,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -5992,6 +6152,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -6032,6 +6193,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -6072,6 +6234,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -6112,6 +6275,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -6151,6 +6315,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -6191,6 +6356,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -6231,6 +6397,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -6271,6 +6438,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -6310,6 +6478,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -6322,7 +6491,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -6350,6 +6519,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "hq_gate",
@@ -6362,7 +6532,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -6390,6 +6560,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -6402,7 +6573,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -6430,6 +6601,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -6441,7 +6613,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -6469,6 +6641,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -6499,6 +6672,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -6529,6 +6703,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -6559,6 +6734,7 @@
         "fuel": 1000000
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "max_level"
@@ -6589,6 +6765,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -6628,6 +6805,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -6668,6 +6846,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -6707,6 +6886,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -6747,6 +6927,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -6758,7 +6939,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 86400000
+        "durationMs": 259200000
       }
     },
     {
@@ -6786,6 +6967,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -6798,7 +6980,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 86400000
+        "durationMs": 259200000
       }
     },
     {
@@ -6826,6 +7008,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -6865,6 +7048,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -6905,6 +7089,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -6944,6 +7129,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -6984,6 +7170,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -6995,7 +7182,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -7023,6 +7210,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -7035,7 +7223,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -7063,6 +7251,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -7102,6 +7291,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -7142,6 +7332,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -7181,6 +7372,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -7221,6 +7413,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -7232,7 +7425,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -7260,6 +7453,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -7272,7 +7466,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -7300,6 +7494,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -7339,6 +7534,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -7379,6 +7575,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -7418,6 +7615,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -7458,6 +7656,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -7469,7 +7668,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -7497,6 +7696,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -7509,7 +7709,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -7537,6 +7737,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -7576,6 +7777,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -7616,6 +7818,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -7655,6 +7858,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -7695,6 +7899,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -7706,7 +7911,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -7734,6 +7939,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -7746,7 +7952,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -7774,6 +7980,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -7813,6 +8020,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -7853,6 +8061,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -7892,6 +8101,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -7932,6 +8142,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -7943,7 +8154,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -7971,6 +8182,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -7983,7 +8195,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -8011,6 +8223,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -8050,6 +8263,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -8090,6 +8304,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -8129,6 +8344,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -8169,6 +8385,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -8180,7 +8397,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -8208,6 +8425,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -8220,7 +8438,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -8248,6 +8466,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -8287,6 +8506,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -8327,6 +8547,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -8366,6 +8587,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -8406,6 +8628,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -8417,7 +8640,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -8445,6 +8668,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -8457,7 +8681,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -8485,6 +8709,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -8524,6 +8749,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -8564,6 +8790,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -8603,6 +8830,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -8643,6 +8871,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -8654,7 +8883,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 64800000
+        "durationMs": 271800000
       }
     },
     {
@@ -8682,6 +8911,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -8694,7 +8924,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 64800000
+        "durationMs": 271800000
       }
     },
     {
@@ -8722,6 +8952,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -8761,6 +8992,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -8801,6 +9033,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -8840,6 +9073,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -8880,6 +9114,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -8891,7 +9126,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -8919,6 +9154,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -8931,7 +9167,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -8959,6 +9195,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 2,
@@ -8998,6 +9235,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -9038,6 +9276,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 3,
@@ -9077,6 +9316,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -9117,6 +9357,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": true,
         "toLevel": 10,
@@ -9128,7 +9369,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -9156,6 +9397,7 @@
         "fuel": 0
       },
       "queue": null,
+      "queue2": null,
       "expected": {
         "ok": false,
         "reason": "insufficient",
@@ -9168,7 +9410,7 @@
           "water": 0,
           "fuel": 0
         },
-        "durationMs": 57600000
+        "durationMs": 241200000
       }
     },
     {
@@ -9200,6 +9442,12 @@
         "toLevel": 2,
         "startedAt": 1000,
         "endsAt": 31000
+      },
+      "queue2": {
+        "building": "treasury",
+        "toLevel": 2,
+        "startedAt": 2000,
+        "endsAt": 62000
       },
       "expected": {
         "ok": false,
@@ -9246,6 +9494,12 @@
         "startedAt": 1000,
         "endsAt": 31000
       },
+      "queue2": {
+        "building": "hq",
+        "toLevel": 2,
+        "startedAt": 2000,
+        "endsAt": 62000
+      },
       "expected": {
         "ok": false,
         "reason": "queue_busy",
@@ -9290,6 +9544,12 @@
         "toLevel": 2,
         "startedAt": 1000,
         "endsAt": 31000
+      },
+      "queue2": {
+        "building": "hq",
+        "toLevel": 2,
+        "startedAt": 2000,
+        "endsAt": 62000
       },
       "expected": {
         "ok": false,
@@ -9336,6 +9596,12 @@
         "startedAt": 1000,
         "endsAt": 31000
       },
+      "queue2": {
+        "building": "hq",
+        "toLevel": 2,
+        "startedAt": 2000,
+        "endsAt": 62000
+      },
       "expected": {
         "ok": false,
         "reason": "queue_busy",
@@ -9380,6 +9646,12 @@
         "toLevel": 2,
         "startedAt": 1000,
         "endsAt": 31000
+      },
+      "queue2": {
+        "building": "hq",
+        "toLevel": 2,
+        "startedAt": 2000,
+        "endsAt": 62000
       },
       "expected": {
         "ok": false,
@@ -9426,6 +9698,12 @@
         "startedAt": 1000,
         "endsAt": 31000
       },
+      "queue2": {
+        "building": "hq",
+        "toLevel": 2,
+        "startedAt": 2000,
+        "endsAt": 62000
+      },
       "expected": {
         "ok": false,
         "reason": "queue_busy",
@@ -9470,6 +9748,12 @@
         "toLevel": 2,
         "startedAt": 1000,
         "endsAt": 31000
+      },
+      "queue2": {
+        "building": "hq",
+        "toLevel": 2,
+        "startedAt": 2000,
+        "endsAt": 62000
       },
       "expected": {
         "ok": false,
@@ -9516,6 +9800,12 @@
         "startedAt": 1000,
         "endsAt": 31000
       },
+      "queue2": {
+        "building": "hq",
+        "toLevel": 2,
+        "startedAt": 2000,
+        "endsAt": 62000
+      },
       "expected": {
         "ok": false,
         "reason": "queue_busy",
@@ -9560,6 +9850,12 @@
         "toLevel": 2,
         "startedAt": 1000,
         "endsAt": 31000
+      },
+      "queue2": {
+        "building": "hq",
+        "toLevel": 2,
+        "startedAt": 2000,
+        "endsAt": 62000
       },
       "expected": {
         "ok": false,
@@ -9606,6 +9902,12 @@
         "startedAt": 1000,
         "endsAt": 31000
       },
+      "queue2": {
+        "building": "hq",
+        "toLevel": 2,
+        "startedAt": 2000,
+        "endsAt": 62000
+      },
       "expected": {
         "ok": false,
         "reason": "queue_busy",
@@ -9651,9 +9953,1515 @@
         "startedAt": 1000,
         "endsAt": 31000
       },
+      "queue2": {
+        "building": "hq",
+        "toLevel": 2,
+        "startedAt": 2000,
+        "endsAt": 62000
+      },
       "expected": {
         "ok": false,
         "reason": "queue_busy",
+        "toLevel": 2,
+        "cost": {
+          "food": 90,
+          "materiel": 80,
+          "funds": 110,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "hq beside the farm, hq10",
+      "building": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": false,
+        "reason": "queue_busy",
+        "toLevel": 2,
+        "cost": {
+          "food": 200,
+          "materiel": 200,
+          "funds": 300,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 60000
+      }
+    },
+    {
+      "name": "hq beside the farm, hq3",
+      "building": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": false,
+        "reason": "queue_busy",
+        "toLevel": 2,
+        "cost": {
+          "food": 200,
+          "materiel": 200,
+          "funds": 300,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 60000
+      }
+    },
+    {
+      "name": "hq beside the farm, hq4",
+      "building": "hq",
+      "levels": {
+        "hq": 1,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": false,
+        "reason": "queue_busy",
+        "toLevel": 2,
+        "cost": {
+          "food": 200,
+          "materiel": 200,
+          "funds": 300,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 60000
+      }
+    },
+    {
+      "name": "farm beside the farm, hq10",
+      "building": "farm",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": false,
+        "reason": "queue_busy",
+        "toLevel": 2,
+        "cost": {
+          "food": 60,
+          "materiel": 40,
+          "funds": 80,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "farm beside the farm, hq3",
+      "building": "farm",
+      "levels": {
+        "hq": 3,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": false,
+        "reason": "queue_busy",
+        "toLevel": 2,
+        "cost": {
+          "food": 60,
+          "materiel": 40,
+          "funds": 80,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "farm beside the farm, hq4",
+      "building": "farm",
+      "levels": {
+        "hq": 4,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": false,
+        "reason": "queue_busy",
+        "toLevel": 2,
+        "cost": {
+          "food": 60,
+          "materiel": 40,
+          "funds": 80,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "armory beside the farm, hq10",
+      "building": "armory",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 70,
+          "materiel": 30,
+          "funds": 90,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "armory beside the farm, hq3",
+      "building": "armory",
+      "levels": {
+        "hq": 3,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": false,
+        "reason": "queue_busy",
+        "toLevel": 2,
+        "cost": {
+          "food": 70,
+          "materiel": 30,
+          "funds": 90,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "armory beside the farm, hq4",
+      "building": "armory",
+      "levels": {
+        "hq": 4,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 70,
+          "materiel": 30,
+          "funds": 90,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "treasury beside the farm, hq10",
+      "building": "treasury",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 70,
+          "materiel": 60,
+          "funds": 40,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "treasury beside the farm, hq3",
+      "building": "treasury",
+      "levels": {
+        "hq": 3,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": false,
+        "reason": "queue_busy",
+        "toLevel": 2,
+        "cost": {
+          "food": 70,
+          "materiel": 60,
+          "funds": 40,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "treasury beside the farm, hq4",
+      "building": "treasury",
+      "levels": {
+        "hq": 4,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 70,
+          "materiel": 60,
+          "funds": 40,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "barracks beside the farm, hq10",
+      "building": "barracks",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 80,
+          "materiel": 80,
+          "funds": 60,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 60000
+      }
+    },
+    {
+      "name": "barracks beside the farm, hq3",
+      "building": "barracks",
+      "levels": {
+        "hq": 3,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": false,
+        "reason": "queue_busy",
+        "toLevel": 2,
+        "cost": {
+          "food": 80,
+          "materiel": 80,
+          "funds": 60,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 60000
+      }
+    },
+    {
+      "name": "barracks beside the farm, hq4",
+      "building": "barracks",
+      "levels": {
+        "hq": 4,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 80,
+          "materiel": 80,
+          "funds": 60,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 60000
+      }
+    },
+    {
+      "name": "hero_hall beside the farm, hq10",
+      "building": "hero_hall",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 100,
+          "materiel": 60,
+          "funds": 150,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 90000
+      }
+    },
+    {
+      "name": "hero_hall beside the farm, hq3",
+      "building": "hero_hall",
+      "levels": {
+        "hq": 3,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": false,
+        "reason": "queue_busy",
+        "toLevel": 2,
+        "cost": {
+          "food": 100,
+          "materiel": 60,
+          "funds": 150,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 90000
+      }
+    },
+    {
+      "name": "hero_hall beside the farm, hq4",
+      "building": "hero_hall",
+      "levels": {
+        "hq": 4,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 100,
+          "materiel": 60,
+          "funds": 150,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 90000
+      }
+    },
+    {
+      "name": "watchtower beside the farm, hq10",
+      "building": "watchtower",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 60,
+          "materiel": 120,
+          "funds": 80,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 90000
+      }
+    },
+    {
+      "name": "watchtower beside the farm, hq3",
+      "building": "watchtower",
+      "levels": {
+        "hq": 3,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": false,
+        "reason": "queue_busy",
+        "toLevel": 2,
+        "cost": {
+          "food": 60,
+          "materiel": 120,
+          "funds": 80,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 90000
+      }
+    },
+    {
+      "name": "watchtower beside the farm, hq4",
+      "building": "watchtower",
+      "levels": {
+        "hq": 4,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 60,
+          "materiel": 120,
+          "funds": 80,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 90000
+      }
+    },
+    {
+      "name": "infirmary beside the farm, hq10",
+      "building": "infirmary",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 120,
+          "materiel": 50,
+          "funds": 100,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 90000
+      }
+    },
+    {
+      "name": "infirmary beside the farm, hq3",
+      "building": "infirmary",
+      "levels": {
+        "hq": 3,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": false,
+        "reason": "queue_busy",
+        "toLevel": 2,
+        "cost": {
+          "food": 120,
+          "materiel": 50,
+          "funds": 100,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 90000
+      }
+    },
+    {
+      "name": "infirmary beside the farm, hq4",
+      "building": "infirmary",
+      "levels": {
+        "hq": 4,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 120,
+          "materiel": 50,
+          "funds": 100,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 90000
+      }
+    },
+    {
+      "name": "academy beside the farm, hq10",
+      "building": "academy",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 100,
+          "materiel": 100,
+          "funds": 160,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 120000
+      }
+    },
+    {
+      "name": "academy beside the farm, hq3",
+      "building": "academy",
+      "levels": {
+        "hq": 3,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": false,
+        "reason": "queue_busy",
+        "toLevel": 2,
+        "cost": {
+          "food": 100,
+          "materiel": 100,
+          "funds": 160,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 120000
+      }
+    },
+    {
+      "name": "academy beside the farm, hq4",
+      "building": "academy",
+      "levels": {
+        "hq": 4,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 100,
+          "materiel": 100,
+          "funds": 160,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 120000
+      }
+    },
+    {
+      "name": "well beside the farm, hq10",
+      "building": "well",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 80,
+          "materiel": 60,
+          "funds": 100,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "well beside the farm, hq3",
+      "building": "well",
+      "levels": {
+        "hq": 3,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": false,
+        "reason": "queue_busy",
+        "toLevel": 2,
+        "cost": {
+          "food": 80,
+          "materiel": 60,
+          "funds": 100,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "well beside the farm, hq4",
+      "building": "well",
+      "levels": {
+        "hq": 4,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 80,
+          "materiel": 60,
+          "funds": 100,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "oil_depot beside the farm, hq10",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 10,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": true,
+        "toLevel": 2,
+        "cost": {
+          "food": 90,
+          "materiel": 80,
+          "funds": 110,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "oil_depot beside the farm, hq3",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 3,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": false,
+        "reason": "queue_busy",
+        "toLevel": 2,
+        "cost": {
+          "food": 90,
+          "materiel": 80,
+          "funds": 110,
+          "support": 0,
+          "water": 0,
+          "fuel": 0
+        },
+        "durationMs": 30000
+      }
+    },
+    {
+      "name": "oil_depot beside the farm, hq4",
+      "building": "oil_depot",
+      "levels": {
+        "hq": 4,
+        "farm": 1,
+        "armory": 1,
+        "treasury": 1,
+        "barracks": 1,
+        "hero_hall": 1,
+        "watchtower": 1,
+        "infirmary": 1,
+        "academy": 1,
+        "well": 1,
+        "oil_depot": 1
+      },
+      "resources": {
+        "food": 1000000,
+        "materiel": 1000000,
+        "funds": 1000000,
+        "support": 1000000,
+        "water": 1000000,
+        "fuel": 1000000
+      },
+      "queue": {
+        "building": "farm",
+        "toLevel": 2,
+        "startedAt": 1000,
+        "endsAt": 31000
+      },
+      "queue2": null,
+      "expected": {
+        "ok": true,
         "toLevel": 2,
         "cost": {
           "food": 90,

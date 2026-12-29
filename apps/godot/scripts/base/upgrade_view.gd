@@ -27,13 +27,13 @@ static func can_afford(resources: Dictionary, cost: Dictionary) -> bool:
 	return true
 
 ## {"ok": true, ...quote} or {"ok": false, "reason": String, ...quote}; the quote is left out at the maximum level.
-## `queue` is the running upgrade ({building, toLevel, startedAt, endsAt}) or null.
+## `queue` is what is under way (Builders): null, one upgrade, or all of them.
 static func check(levels: Dictionary, resources: Dictionary, queue: Variant, building: String) -> Dictionary:
 	var q: Variant = quote(building, int(levels[building]))
 	if q == null:
 		return {"ok": false, "reason": "max_level"}
 	var out: Dictionary = (q as Dictionary).duplicate()
-	if queue != null:
+	if Builders.jobs(queue).size() >= Builders.count(levels) or Builders.at(queue, building) != null:
 		out["ok"] = false
 		out["reason"] = "queue_busy"
 	elif building != "hq" and int(out["toLevel"]) > int(levels["hq"]):

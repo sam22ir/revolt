@@ -94,6 +94,18 @@ msgstr "Dépôt de pétrole"
 msgid "building.oil_depot.desc"
 msgstr "Stocke et pompe le carburant des chars et des camions. Un niveau plus haut en pompe plus."
 
+msgid "panel.secondBuilder"
+msgstr "Une deuxième équipe d’ouvriers rejoint le camp"
+
+msgid "panel.enoughIn"
+msgstr "Vous en aurez assez dans {time}"
+
+msgid "panel.tooSmall"
+msgstr "Vos réserves ne peuvent pas encore en contenir autant. Améliorez d’abord : {building}."
+
+msgid "panel.getMore"
+msgstr "En trouver sur la carte"
+
 msgid "panel.level"
 msgstr "Niveau {level}"
 
@@ -245,7 +257,7 @@ msgid "reason.too_many_deputies"
 msgstr "Une marche emmène deux adjoints au maximum"
 
 msgid "reason.queue_busy"
-msgstr "Une autre amélioration est en cours"
+msgstr "Tous vos ouvriers sont au travail"
 
 msgid "reason.max_level"
 msgstr "Niveau maximal atteint"
@@ -628,6 +640,12 @@ msgstr "Poste colonial"
 msgid "npc.outpost.desc"
 msgstr "Un poste fortifié tenu par l’armée coloniale."
 
+msgid "npc.garrison.name"
+msgstr "Garnison coloniale"
+
+msgid "npc.garrison.desc"
+msgstr "Un fort muré, avec ses casernes et sa radio. Il tient toutes les routes alentour. Venez avec tout le monde."
+
 msgid "npc.fortified_line.name"
 msgstr "Ligne fortifiée"
 
@@ -653,7 +671,25 @@ msgid "search.go"
 msgstr "Chercher"
 
 msgid "search.next"
-msgstr "Suivante"
+msgstr "Suivant"
+
+msgid "search.noFort"
+msgstr "Aucun fort debout par ici pour l’instant."
+
+msgid "search.fort"
+msgstr "Fort de région"
+
+msgid "search.firstWin"
+msgstr "Première victoire ici"
+
+msgid "search.progress"
+msgstr "Plus haut niveau vaincu : {level} sur {max}"
+
+msgid "search.progressNone"
+msgstr "Commencez au niveau 1 et montez. Chaque première victoire est récompensée."
+
+msgid "search.progressAll"
+msgstr "Vous avez vaincu tous les niveaux."
 
 msgid "search.level"
 msgstr "Niveau {level}"
@@ -744,6 +780,15 @@ msgstr "Code du camp, ex. 7F6QZG"
 
 msgid "map.campNone"
 msgstr "Aucun camp avec ce code."
+
+msgid "march.best"
+msgstr "Le mieux"
+
+msgid "march.bestNote"
+msgstr "Les guetteurs ont choisi le plan, les héros et les combattants. Changez ce que vous voulez."
+
+msgid "march.tooStrong"
+msgstr "Trop fort pour l’instant. Une victoire sûre demande environ {count} combattants ; vous en avez {home} au camp."
 
 msgid "march.title"
 msgstr "Envoyer une marche"
@@ -1116,6 +1161,9 @@ msgstr "Blessés"
 
 msgid "train.none"
 msgstr "Aucun"
+
+msgid "report.firstWin"
+msgstr "Première victoire au niveau {level}"
 
 msgid "report.title"
 msgstr "Rapports de bataille"
@@ -1541,6 +1589,9 @@ msgid "chat.notSent"
 msgstr "Non envoyé : la discussion est hors ligne."
 
 msgid "help.kind.upgrade"
+msgstr "Amélioration"
+
+msgid "help.kind.upgrade2"
 msgstr "Amélioration"
 
 msgid "help.kind.training"
@@ -2446,6 +2497,54 @@ msgstr "Les bâtisseurs attendent du travail."
 msgid "camp.talk.hint.hurt"
 msgstr "Nos blessés ont besoin de repos."
 
+msgid "notice.channel"
+msgstr "Nouvelles du camp"
+
+msgid "notice.upgrade.title"
+msgstr "{building} : le niveau {level} est prêt"
+
+msgid "notice.upgrade.body"
+msgstr "Les ouvriers sont libres. Que construire maintenant ?"
+
+msgid "notice.training.title"
+msgstr "De nouveaux combattants sont prêts"
+
+msgid "notice.training.body"
+msgstr "{count} ont fini leur entraînement."
+
+msgid "notice.healing.title"
+msgstr "Les blessés sont remis"
+
+msgid "notice.healing.body"
+msgstr "Ils vous attendent au camp."
+
+msgid "notice.study.title"
+msgstr "La leçon est apprise"
+
+msgid "notice.study.body"
+msgstr "L’académie peut en étudier une autre."
+
+msgid "notice.march.title"
+msgstr "La colonne est rentrée"
+
+msgid "notice.march.body"
+msgstr "Venez voir ce qu’elle rapporte."
+
+msgid "notice.sweep.title"
+msgstr "L’armée arrive"
+
+msgid "notice.sweep.body"
+msgstr "Les guetteurs l’ont vue sur la route. Combattre, se cacher ou déplacer le camp."
+
+msgid "notice.full.title"
+msgstr "Les réserves sont pleines"
+
+msgid "notice.full.body"
+msgstr "La production s’est arrêtée. Servez-vous-en."
+
+msgid "queue.free"
+msgstr "une équipe libre"
+
 msgid "queue.idle"
 msgstr "Ouvriers libres — touchez un bâtiment"
 
@@ -2794,6 +2893,12 @@ msgstr "Camp de la Légion de Cendre"
 msgid "modern.npc.outpost.desc"
 msgstr "Un camp fortifié où se rassemble la milice de la Couronne de Fer. Des tireurs d’élite couvrent l’approche."
 
+msgid "modern.npc.garrison.name"
+msgstr "Garnison de la Légion de Cendre"
+
+msgid "modern.npc.garrison.desc"
+msgstr "Un fort muré de la Légion de Cendre, qui tient les routes alentour. Venez avec tout le monde."
+
 msgid "modern.npc.fortified_line.name"
 msgstr "Bastion de la Légion de Cendre"
 
@@ -2811,6 +2916,15 @@ msgstr "Char"
 
 msgid "modern.troop.truck.name"
 msgstr "Camion de transport"
+
+msgid "settings.notices"
+msgstr "Notifications"
+
+msgid "settings.noticesNote"
+msgstr "Quand un bâtiment est fini, qu’une colonne rentre ou que l’armée arrive."
+
+msgid "settings.noticesBlocked"
+msgstr "Votre téléphone les bloque. Autorisez les notifications de l’application dans ses réglages."
 
 msgid "settings.language"
 msgstr "Langue"
@@ -3356,6 +3470,9 @@ msgid "live.store.speedupRule"
 msgstr "Un jeton retire 15 minutes à une amélioration ou un entraînement en cours. Les jetons gagnés et achetés fonctionnent pareil."
 
 msgid "live.store.useOn.upgrade"
+msgstr "En utiliser 1 sur l’amélioration"
+
+msgid "live.store.useOn.upgrade2"
 msgstr "En utiliser 1 sur l’amélioration"
 
 msgid "live.store.useOn.training"

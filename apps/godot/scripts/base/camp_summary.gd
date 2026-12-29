@@ -4,7 +4,7 @@ extends RefCounted
 ## session already has. Pure: the same state and amounts give the same summary.
 
 ## {upgrading, training, wounded, piles, food_low, marches, hq, support_fill, looks}:
-## - `upgrading`: the building being upgraded, "" for none; `training`: whether troops are training.
+## - `upgrading`: the building being upgraded, "" for none (the first, with two teams at work); `sites`: all of them; `training`: whether troops are training.
 ## - `wounded`: all wounded troops; `piles`: resource -> "near" or "full" (HudModel.chips(), so piles and HUD chips agree).
 ## - `food_low`: food under CampLayout.FOOD_LOW of its cap; `support_fill`: support over its cap, 0 to 1.
 ## - `marches`: [{depart, back, id, lead, result, lost}] server ms (a march still gathering for a rally has not left); `lead` is the hero in
@@ -13,7 +13,7 @@ extends RefCounted
 ##   live here), `story` ("news" or "ready") with `story_since`, and `home` (the column that just came in, CampEvents).
 ## - `troops`: troop id -> how many the player owns (the modern town drives that many tanks and trucks, ModernTraffic).
 ## - `hq`: the HQ level; `looks`: the look each building shows.
-## `state` is the server's base state (training, wounded, marches), `queue` the running upgrade or null, `amounts` accrued to now.
+## `state` is the server's base state (training, wounded, marches), `queue` the upgrades under way (Builders), `amounts` accrued to now.
 static func build(levels: Dictionary, queue: Variant, state: Dictionary, amounts: Dictionary) -> Dictionary:
 	var hq := int(levels.get("hq", 1))
 	var piles := {}
@@ -45,9 +45,11 @@ static func build(levels: Dictionary, queue: Variant, state: Dictionary, amounts
 	var looks := {}
 	for id: String in CampLayout.buildings():
 		looks[id] = CampArt.look_for(int(levels.get(id, 1)))
+	var sites := Builders.sites(queue)
 	return {
 		"built": CampLayout.buildings().filter(func(id: String) -> bool: return CampLayout.built(levels, id)),
-		"upgrading": "" if queue == null else String(queue["building"]),
+		"upgrading": "" if sites.is_empty() else sites[0],
+		"sites": sites,
 		"training": state.get("training") != null,
 		"wounded": wounded,
 		"piles": piles,

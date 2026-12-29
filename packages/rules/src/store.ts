@@ -2,7 +2,7 @@ import type { World } from "./liberation.ts";
 import { advance } from "./advance.ts";
 import type { BaseState } from "./base-state.ts";
 import { DAY_MS } from "./data/events.ts";
-import { reduceJob } from "./help.ts";
+import { helpableJob, reduceJob } from "./help.ts";
 import type { HelpKind } from "./help.ts";
 
 export const STORE_BLOCK_REASONS = ["unknown_product", "already_owned", "daily_limit", "bad_receipt", "not_owned"] as const;
@@ -42,15 +42,15 @@ export const speedUp = (state: BaseState, job: HelpKind, tokens: number, held: n
   const s = advance(state, now, world);
   if (!Number.isInteger(tokens) || tokens < 1 || tokens > SPEEDUP_MAX_PER_USE) return { ok: false, reason: "bad_amount", state: s };
   if (held < tokens) return { ok: false, reason: "too_few_tokens", state: s };
-  const running = job === "upgrade" ? s.queue : s.training;
-  if (running === null || running.endsAt <= now) return { ok: false, reason: "no_speedup_job", state: s };
-  if (job === "upgrade" && s.queue?.building === "hq") return { ok: false, reason: "hq_job", state: s };
+  const running = helpableJob(s, job, now);
+  if (running === null) return { ok: false, reason: "no_speedup_job", state: s };
+  if ((job === "upgrade" && s.queue?.building === "hq") || (job === "upgrade2" && s.queue2?.building === "hq")) return { ok: false, reason: "hq_job", state: s };
   const allowance = SPEEDUP_DAILY_CAP_MS - usedTodayMs;
   if (!(allowance > 0)) return { ok: false, reason: "daily_cap", state: s };
   const wanted = Math.min(tokens * SPEEDUP_TOKEN_MS, allowance);
   const r = reduceJob(s, job, wanted, now);
   if (!r.changed) return { ok: false, reason: "no_speedup_job", state: s };
-  const after = job === "upgrade" ? r.state.queue : r.state.training;
+  const after = job === "upgrade" ? r.state.queue : job === "upgrade2" ? r.state.queue2 : r.state.training;
   const appliedMs = running.endsAt - (after?.endsAt ?? running.endsAt);
   return { ok: true, state: r.state, appliedMs, tokensUsed: Math.min(tokens, Math.ceil(appliedMs / SPEEDUP_TOKEN_MS)) };
 };

@@ -14,7 +14,10 @@ const SWING := 16.0
 const REST_IDLE_S := 3.2
 const REST_BUSY_S := 0.5
 
-signal help_pressed
+## The help button, for the upgrade of this kind ("upgrade" or "upgrade2").
+signal help_pressed(kind: String)
+
+var _help_kind := "upgrade"
 
 var _text_key := ""
 var _help := Button.new()
@@ -23,6 +26,8 @@ var _note_timer := Timer.new()
 var _idle_detail := ""
 ## "→ Level 2", before the countdown.
 var _target := ""
+## "one team is free", while only one of two is at work.
+var _free := ""
 var _compact := false
 var _busy := false
 var _swing: Tween
@@ -37,7 +42,7 @@ func _init() -> void:
 	hands.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, roundi(HudTheme.px(5)))
 	hands.offset_bottom -= HudTheme.LIP * 0.6
 	_help.add_child(hands)
-	_help.pressed.connect(func() -> void: help_pressed.emit())
+	_help.pressed.connect(func() -> void: help_pressed.emit(_help_kind))
 	trailing = _help
 	add_child(_help)
 	_set_help_shown(false)
@@ -66,7 +71,8 @@ func update_model(m: Dictionary, background: String) -> void:
 		return
 	# Beside the marches there is no room for the help button; the base has it.
 	var help: bool = m["help"] and not _compact
-	var key := "%s|%s|%s|%s|%s|%s" % [m["busy"], m["building"], m["level"], help, TranslationServer.get_locale(), background]
+	_help_kind = String(m["help_kind"]) if help else _help_kind
+	var key := "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [_compact, m["busy"], m["building"], m["also"], m["free"], m["level"], help, TranslationServer.get_locale(), background]
 	var changed := key != _text_key
 	if changed:
 		_text_key = key
@@ -74,6 +80,10 @@ func update_model(m: Dictionary, background: String) -> void:
 		_busy = m["busy"]
 		if _busy:
 			title.text = Loc.t("building.%s.name" % m["building"], {}, background)
+			# Beside the marches there is room for one name.
+			if m["also"] != "" and not _compact:
+				title.text += " + " + Loc.t("building.%s.name" % m["also"], {}, background)
+			_free = Loc.t("queue.free") if int(m["free"]) > 0 else ""
 			_target = "%s %s" % [UiKit.arrow(), Loc.t("panel.level", {"level": Fmt.amount(Fmt.lang(), m["level"])})]
 		else:
 			var halves := Loc.t("queue.idle").split(SPLIT, true, 1)
@@ -82,7 +92,7 @@ func update_model(m: Dictionary, background: String) -> void:
 		_help.tooltip_text = Loc.t("help.ask")
 		_set_help_shown(help)
 		# Idle builders are an invitation: an amber rim.
-		gauge.set_warm(not _busy)
+		gauge.set_warm(not _busy or int(m["free"]) > 0)
 		detail.add_theme_color_override("font_color", HudTheme.GOLD if _busy else HudTheme.TEXT)
 		if was_busy != _busy and is_inside_tree():
 			_start_swing()
@@ -92,7 +102,7 @@ func update_model(m: Dictionary, background: String) -> void:
 		line = Loc.t("reason." + _note_code)
 	elif _busy:
 		var left := Fmt.duration(float(m["remainingMs"]))
-		line = left if _compact else "%s · %s" % [_target, left]
+		line = left if _compact else ("%s · %s" % [left, _free] if _free != "" else (left if m["also"] != "" else "%s · %s" % [_target, left]))
 	var had := detail.text != ""
 	detail.text = line
 	if changed or had != (line != ""):
