@@ -1,6 +1,6 @@
 extends GutTest
-## The guide's pictures: the loot piles show only while they are to be taken, the pointer marks the plot a step points at, the
-## defenders stand at the wall once its step is passed, and the raid ends with its signal.
+## The guide's pictures: the loot piles show only while they are to be taken, and the pointer marks what a step points at
+## until the builders are at work on it.
 
 var _scene: GuideScene
 
@@ -19,9 +19,8 @@ func after_each() -> void:
 
 func _buttons() -> Array[Button]:
 	var out: Array[Button] = []
-	for c in _scene.get_children():
-		if c is Button:
-			out.append(c)
+	for item: String in GuideModel.LOOT:
+		out.append(_scene._loot[item])
 	return out
 
 func test_the_loot_piles_show_only_while_they_are_to_be_taken() -> void:
@@ -35,11 +34,6 @@ func test_the_loot_piles_show_only_while_they_are_to_be_taken() -> void:
 	for b in _buttons():
 		assert_false(b.visible, "no pile after the loot step")
 
-func test_a_loot_pile_is_named_in_its_language() -> void:
-	assert_eq(_scene.loot_name("strongbox"), Loc.t("guide.loot.strongbox"))
-	TranslationServer.set_locale("ar")
-	assert_eq(_scene.loot_name("crates"), Loc.t("guide.loot.crates"))
-
 func test_the_pointer_marks_the_plot_of_a_build_step_and_only_that() -> void:
 	_scene.show_guide({"stage": "hq", "loot": []}, {"hq": 0})
 	assert_true(_scene._pointer.visible)
@@ -51,25 +45,30 @@ func test_the_pointer_marks_the_plot_of_a_build_step_and_only_that() -> void:
 	_scene.show_guide({"stage": "loot", "loot": []}, {})
 	assert_false(_scene._pointer.visible)
 
-func test_the_defenders_stand_at_the_wall_once_its_step_is_passed() -> void:
-	_scene.show_guide({"stage": "wall", "loot": []})
-	assert_false(_scene._defenders[0].visible)
-	_scene.show_guide({"stage": "raid", "loot": []})
-	assert_true(_scene._defenders[0].visible)
+func test_nothing_is_pointed_at_while_the_builders_are_at_work() -> void:
+	_scene.show_guide({"stage": "hq", "loot": []}, {"hq": 0}, 0, true)
+	assert_false(_scene._pointer.visible)
+	assert_false(_scene._ring.visible)
+	_scene.show_guide({"stage": "hq", "loot": []}, {"hq": 0}, 0, false)
+	assert_true(_scene._pointer.visible)
+	assert_true(_scene._ring.visible)
 
-func test_the_raid_signals_when_the_fight_is_over() -> void:
+func test_the_whole_spot_takes_the_tap_until_its_card_is_up() -> void:
 	watch_signals(_scene)
-	var raid := {"held": true, "battle": {"victory": false, "rounds": [{"attackerKilled": {"infantry": 2}, "defenderKilled": {}}],
-		"attackerWounded": {"infantry": 0}, "attackerLost": {"infantry": 0}, "attackerSurvivors": {"infantry": 1}, "defenderKilled": {}, "loot": {}}}
-	_scene.play_raid(raid, 10)
-	await wait_seconds(GuideRaidModel.duration(raid, 10) + 0.5, "the raid plays")
-	assert_signal_emitted(_scene, "raid_finished")
+	_scene.show_guide({"stage": "wall", "loot": []}, {"watchtower": 0})
+	assert_true(_scene._target_tap.visible)
+	assert_gte(_scene._target_tap.size.y, HudTheme.px(UiKit.TAP))
+	_scene._target_tap.pressed.emit()
+	assert_signal_emitted_with_parameters(_scene, "target_pressed", ["watchtower"])
+	_scene.taps_off = true
+	_scene._place()
+	assert_false(_scene._target_tap.visible)
 
-func test_a_raid_with_no_battle_plays_nothing() -> void:
-	watch_signals(_scene)
-	_scene.play_raid({}, 10)
-	await wait_seconds(0.2, "nothing plays")
-	assert_signal_not_emitted(_scene, "raid_finished")
+func test_the_arrow_stands_over_the_pile_not_in_it() -> void:
+	_scene.show_guide({"stage": "loot", "loot": []})
+	for item: String in GuideModel.LOOT:
+		var shape := (_scene._arrows[item] as Node2D).get_child(0) as Node2D
+		assert_lt(shape.position.y, -GuideArt.still_height(GuideScene.LOOT_STILL[item]) * GuideScene.LOOT_SCALE, item)
 
 func test_the_piles_stand_inside_the_painted_camp_apart_from_each_other_and_from_the_plots() -> void:
 	var world := Rect2(Vector2.ZERO, CampLayout.world())

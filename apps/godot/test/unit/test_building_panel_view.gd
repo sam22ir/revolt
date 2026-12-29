@@ -93,6 +93,15 @@ func test_infantry_is_the_only_troop_and_submits_its_count() -> void:
 	training._on_submit()
 	assert_signal_emitted_with_parameters(training, "train_pressed", ["infantry", 5])
 
+func test_a_fixed_order_leaves_nothing_to_set() -> void:
+	var training: TrainingView = add_child_autofree(TrainingView.new())
+	training.fixed_count = 10
+	training.update_context(_context("en"))
+	assert_false(training._stepper.visible)
+	watch_signals(training)
+	training._on_submit()
+	assert_signal_emitted_with_parameters(training, "train_pressed", ["infantry", 10])
+
 func test_a_running_batch_hides_the_order_and_the_order_comes_back_after_it() -> void:
 	var training: TrainingView = add_child_autofree(TrainingView.new())
 	var ctx := _context("en")

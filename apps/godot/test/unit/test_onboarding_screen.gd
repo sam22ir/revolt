@@ -81,3 +81,14 @@ func test_close_hides_the_camp_too() -> void:
 	s.close()
 	assert_false(s.visible)
 	assert_false(s.camp_shown())
+
+func test_the_language_is_chosen_before_anything_is_read() -> void:
+	var s := _screen(false)
+	watch_signals(s)
+	for lang: String in SettingsPage.LANGS:
+		assert_eq(s.language_button(lang).text, Loc.t("language." + lang))
+	assert_true(s.language_button("en").button_pressed)
+	s.language_button("ar").pressed.emit()
+	assert_signal_emitted_with_parameters(s, "language_selected", ["ar"])
+	s.show_loading()
+	assert_false(s.language_button("en").is_visible_in_tree(), "not while the camp loads")

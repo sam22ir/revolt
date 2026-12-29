@@ -195,17 +195,22 @@ collect resources → spend on buildings / troops / research
 
 Goal: by minute 10 the player knows the loop they will repeat for months (tap, pay, wait seconds, collect), has built a camp and won a fight. By minute 30 they have used the world map. Every step goes through the real rules; the server owns every number (no free instant level-ups, no client-decided fights).
 
-**Start state (new bases only).** The HQ is at level 0, drawn as a plain house. Every other building is at level 0, drawn as an empty plot. Resources start near zero; no troops. Existing bases are untouched and their opening is marked done, so returning players never see it. The opening can be skipped at any step.
+**Start state (new bases only).** The HQ is at level 0, drawn as a plain house. Every other building is at level 0, drawn as an empty plot. Resources start near zero; no troops. Existing bases are untouched and their opening is marked done, so returning players never see it. The opening can be skipped at any step (the same hand-off follows).
 
-| Minute | Beat | Mechanic |
-|---|---|---|
-| 0–1 | Collect three loot piles from the camp's painted props: crates (materiel), sacks (food), a strongbox (funds) | Server grant, once per pile, sized to pay exactly for the builds below |
-| 1–2 | The house becomes the HQ | Real HQ build 0→1 (~5 s); the house picture swaps to the command post |
-| 2–4 | Farm, armory | Real 0→1 builds (~10 s each) through the one build queue; production starts; the player collects |
-| 4–6 | Barracks; settlers walk in | Barracks 0→1 (~15 s). The settlers are the recruits who arrive; the player trains 10 infantry (6 s each). There is no separate housing building |
-| 6–8 | The sandbag wall | Watchtower 0→1 (~15 s), drawn as the sandbag row plus the tower |
-| 8–10 | First Ash Legion raid: "We're safe now" | The server resolves a real battle (`resolveBattle`, fixed seed) against a weak raid (about 6 infantry), sized so the player wins. Drawn with the camp's own small soldier figures. A lost raid still pays the same supplies, with a gentler line ("They broke through, but the camp still stands"); the opening ends either way, with no retry |
-| 10–30 | Hand-off to the missions | Farm, armory, treasury to level 2; hero hall and first hero; a first march to a level-1 patrol on the world map; first victory; alliance invitation. Level 1→2 timers stay at 30–120 s |
+**Who guides (decided 29 Dec 2026).** Ammi Kaddour, the camp's old guide, speaks every step on one card: a title that says what to do, his line under it. No wall of text comes first. While the opening runs the camp has the screen to itself: no tab bar, no round buttons, only the name of the building it is about, which wears a gold arrow and a glow; a tap on it opens its card directly, and other buildings wait. The language is chosen on the launch screen, before the first word.
+
+| Beat | Mechanic |
+|---|---|
+| Collect three loot piles: crates (materiel), sacks (food), a strongbox (funds) | Server grant, once per pile, sized to pay exactly for the builds below |
+| The old house becomes the command post | Real HQ build 0→1 (~5 s) |
+| Farm, then armory | Real 0→1 builds (~10 s each) through the one build queue; production starts |
+| Barracks, and ten recruits | Barracks 0→1 (~15 s), then one order for exactly ten infantry. Recruits still in training pass the step |
+| The watchtower, while they train | Watchtower 0→1 (~15 s). When it stands the recruits are ready (`recruitsReady`), so nobody watches a timer |
+| The first fight: a colonial patrol at the pass | The server resolves a real battle (`resolveBattle`, fixed seed) against about 6 infantry, sized so the player wins, watched in the battle scene like every other fight. A lost one still pays the same supplies, with a gentler line; the opening ends either way, with no retry |
+| Hand-off | The camp cheers, the player gives a name, and Kaddour opens Missions, whose first step is the farm to level 2. Then he calls the player to the first chapter |
+| 10–30 minutes | Farm, armory, treasury to level 2; hero hall and first hero; a first march to a level-1 patrol; first victory; alliance invitation. Level 1→2 timers stay at 30–120 s |
+
+Played through without stopping to read, launch to Missions takes about three minutes (measured 29 Dec, movie included).
 
 The well is a modern-era building and is not part of the opening. Infirmary, academy, treasury, hero hall and oil depot stay empty plots after the opening; the missions lead the player to build them.
 
@@ -215,7 +220,7 @@ Balance: 0→1 builds cost a little and take seconds (instead of free and instan
 
 - **Decided 6 Dec 2026:** a new player sees a ~40 second movie once, right after choosing Play (or signing up), while the account and the camp load under it. It is skippable from the first second (Skip, top corner). A returning player never sees it. The sign-in / guest screen shows its last shot (the camp at dawn) as its picture, so the movie dissolves straight into it.
 - **Story: a fictional hidden camp at dawn.** Six shots, one line each: the mountain at night; a fire in the hidden camp; a plan drawn on a map under a lamp; a column of fighters with packs and a mule walking a ridge before dawn; the hut with its flag; the camp at first light, "Now the movement is yours to build." **Nameless fighters, no faces, no real event, place or person** (§6). The player is the organizer of a movement, not a warlord (§1).
-- **How it is made:** our own Blender camp model with perspective cameras and a painted-light pass (`tools/blender/cine_render.py`, `cine_shots.py` -> `art/cinematic/*.webp` and `data/cinematic-art.json`), then moved in Godot like a motion comic: slow camera, flickering light, embers, smoke and dust (`CinematicModel`, `CinematicScene`). The sound bed is synthesised (`tools/cinematic_bed.py`), so nothing to license. **Narration (decided 6 Dec 2026):** each shot's line is spoken in English or Arabic by an old, deep storyteller voice (ElevenLabs, one clip per shot and language in `audio/vo/`), starting with its subtitle while the bed steps back; French stays subtitles only. The voices are library voices, so the plan's commercial licence and the store's AI-content disclosure must be checked before release.
+- **How it is made:** six paintings in the style of the story's chapters, made with Lamsa Studio on 29 December 2026 (they replace the first renders of the Blender camp model), then moved in Godot like a motion comic: slow camera, flickering light, embers, smoke and dust (`CinematicModel`, `CinematicScene`). The sound bed is synthesised (`tools/cinematic_bed.py`), so nothing to license. **Narration (decided 6 Dec 2026):** each shot's line is spoken in English or Arabic by an old, deep storyteller voice (ElevenLabs, one clip per shot and language in `audio/vo/`), starting with its subtitle while the bed steps back; French stays subtitles only. The voices are library voices, so the plan's commercial licence and the store's AI-content disclosure must be checked before release.
 - **Still to do:** the historian review gate (§6) applies to the lines before release; the Arabic and French lines want a native read. Settings has a "Watch the opening again" button.
 
 ---
