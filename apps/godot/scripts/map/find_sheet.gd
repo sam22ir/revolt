@@ -76,8 +76,20 @@ func _build() -> void:
 	_body.add_child(head)
 
 	# The nearest target of a level.
-	_body.add_child(UiKit.label(Loc.t("search.title"), UiKit.SMALL + 1.0, HudTheme.RING, true))
-	_body.add_child(UiKit.label(LadderModel.progress_line(_state), UiKit.SMALL + 1.0, HudTheme.TEXT_SECOND, false, true))
+	var climb := HBoxContainer.new()
+	climb.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	words.add_theme_constant_override("separation", 0)
+	words.add_child(UiKit.label(Loc.t("search.title"), UiKit.SMALL + 1.0, HudTheme.RING, true))
+	words.add_child(UiKit.label(LadderModel.progress_line(_state), UiKit.SMALL, HudTheme.TEXT_SECOND, false, true))
+	climb.add_child(words)
+	var fort := _button(Loc.t("search.fort"), "wood")
+	fort.size_flags_horizontal = Control.SIZE_SHRINK_END
+	fort.pressed.connect(func() -> void: _find_target(LadderModel.fort_level()))
+	climb.add_child(fort)
+	_body.add_child(climb)
 	var levels := GridContainer.new()
 	levels.columns = COLUMNS
 	levels.add_theme_constant_override("h_separation", roundi(HudTheme.px(6)))
@@ -85,9 +97,6 @@ func _build() -> void:
 	for level in range(1, LadderModel.top_level() + 1):
 		levels.add_child(_level_button(level))
 	_body.add_child(levels)
-	var fort := _button(Loc.t("search.fort"), "wood")
-	fort.pressed.connect(func() -> void: _find_target(LadderModel.fort_level()))
-	_body.add_child(fort)
 	_target_note = UiKit.label("", UiKit.SMALL, HudTheme.LACKING, false, true)
 	_target_note.visible = false
 	_body.add_child(_target_note)
@@ -129,14 +138,10 @@ func _level_button(level: int) -> Button:
 	b.tooltip_text = Loc.t("search.level", {"level": Fmt.amount(Fmt.lang(), level)})
 	b.pressed.connect(func() -> void: _find_target(level))
 	if LadderModel.is_garrison(level):
-		var mark := HudIcon.new("npc_garrison", 24.0)
-		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		mark.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE)
-		mark.offset_left -= HudTheme.px(-3.0)
-		mark.offset_right -= HudTheme.px(-3.0)
-		mark.offset_top -= HudTheme.px(5.0)
-		mark.offset_bottom -= HudTheme.px(5.0)
-		b.add_child(mark)
+		b.icon = HudIcon.load_texture("npc_garrison")
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", roundi(HudTheme.px(24)))
+		b.add_theme_constant_override("h_separation", roundi(HudTheme.px(2)))
 	return b
 
 ## A note takes room only while it says something.

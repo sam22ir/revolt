@@ -72,7 +72,7 @@ func update_model(m: Dictionary, background: String) -> void:
 	# Beside the marches there is no room for the help button; the base has it.
 	var help: bool = m["help"] and not _compact
 	_help_kind = String(m["help_kind"]) if help else _help_kind
-	var key := "%s|%s|%s|%s|%s|%s|%s|%s" % [m["busy"], m["building"], m["also"], m["free"], m["level"], help, TranslationServer.get_locale(), background]
+	var key := "%s|%s|%s|%s|%s|%s|%s|%s|%s" % [_compact, m["busy"], m["building"], m["also"], m["free"], m["level"], help, TranslationServer.get_locale(), background]
 	var changed := key != _text_key
 	if changed:
 		_text_key = key
@@ -80,7 +80,8 @@ func update_model(m: Dictionary, background: String) -> void:
 		_busy = m["busy"]
 		if _busy:
 			title.text = Loc.t("building.%s.name" % m["building"], {}, background)
-			if m["also"] != "":
+			# Beside the marches there is room for one name.
+			if m["also"] != "" and not _compact:
 				title.text += " + " + Loc.t("building.%s.name" % m["also"], {}, background)
 			_free = Loc.t("queue.free") if int(m["free"]) > 0 else ""
 			_target = "%s %s" % [UiKit.arrow(), Loc.t("panel.level", {"level": Fmt.amount(Fmt.lang(), m["level"])})]

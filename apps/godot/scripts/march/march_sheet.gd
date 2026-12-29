@@ -148,17 +148,26 @@ func _apply_best() -> void:
 func _choice_key() -> String:
 	return JSON.stringify([_npc.get("level", 0), _counts, _loadout(), _tactic])
 
-## Says who filled the sheet, or that the target is too strong, with the button that fills it again.
+## How this march is likely to end (the watchtower's forecast for the troops and heroes chosen), who chose them or that the target is too strong,
+## and the button that fills the sheet again.
 func _best_card() -> Control:
-	var card := UiKit.card()
+	var card := UiKit.section("power", Loc.t("forecast.title"))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", roundi(HudTheme.px(9)))
-	_best_note = UiKit.label("", UiKit.SMALL + 1.0, HudTheme.TEXT_SECOND, false, true)
-	_best_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_best_note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(_best_note)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	words.add_theme_constant_override("separation", roundi(HudTheme.px(5)))
+	_forecast_box = VBoxContainer.new()
+	_forecast_box.add_theme_constant_override("separation", roundi(HudTheme.px(1)))
+	_forecast_key = ""
+	words.add_child(_forecast_box)
+	_best_note = UiKit.label("", UiKit.SMALL, HudTheme.TEXT_SECOND, false, true)
+	words.add_child(_best_note)
+	row.add_child(words)
 	_best_button = _step_button(Loc.t("march.best"), "", "green")
 	_best_button.custom_minimum_size = Vector2(84.0, UiKit.TAP) * HudTheme.SCALE
+	_best_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_best_button.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY + 1.0))
 	_best_button.pressed.connect(_apply_best)
 	row.add_child(_best_button)
@@ -174,7 +183,7 @@ func _refresh_best() -> void:
 	var weak := not _best.is_empty() and int(_best["needed"]) > home
 	_best_note.text = Loc.t("march.tooStrong", {"count": Fmt.amount(lang, int(_best["needed"])), "home": Fmt.amount(lang, home)}) if weak else Loc.t("march.bestNote")
 	_best_note.add_theme_color_override("font_color", HudTheme.LACKING if weak else HudTheme.TEXT_SECOND)
-	_best_note.modulate.a = 0.0 if _best.is_empty() else 1.0
+	_best_note.visible = not _best.is_empty()
 
 func close() -> void:
 	if _npc.is_empty() and not visible:
@@ -216,7 +225,6 @@ func _build() -> void:
 		UiKit.card_body(troops).add_child(_troop_row(id))
 	body.add_child(troops)
 	if _mode == "march":
-		body.add_child(_forecast_card())
 		body.add_child(_plan_card())
 		body.add_child(_heroes_card())
 	if _mode == "harvest":
@@ -269,15 +277,6 @@ func _target_card() -> Control:
 		words.add_child(defence)
 	row.add_child(words)
 	UiKit.card_body(card).add_child(row)
-	return card
-
-## The watchtower's forecast for the troops and heroes chosen; its lines come in when the server answers.
-func _forecast_card() -> Control:
-	var card := UiKit.section("power", Loc.t("forecast.title"))
-	_forecast_box = VBoxContainer.new()
-	_forecast_box.add_theme_constant_override("separation", roundi(HudTheme.px(4)))
-	UiKit.card_body(card).add_child(_forecast_box)
-	_forecast_key = ""
 	return card
 
 ## The choice changed: say so, and ask the server once it has stayed put for FORECAST_WAIT_S.
