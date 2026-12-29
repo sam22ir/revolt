@@ -158,7 +158,9 @@ func _order(choice: String, sweep: Dictionary) -> Control:
 		chips.append(UiKit.label(Loc.t("sweep.nothing"), UiKit.BODY, HudTheme.TEXT, true))
 	v.add_child(UiKit.chips(chips))
 	if mine:
-		v.add_child(UiKit.badge("✓ " + Loc.t("sweep.chosen"), Color("4f6c24")))
+		var mark := UiKit.badge("✓ " + Loc.t("sweep.chosen"), Color("4f6c24"))
+		mark.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		v.add_child(mark)
 		return card
 	var button := UiKit.primary_button(Loc.t("sweep.choose"))
 	button.name = "Choose_" + choice
