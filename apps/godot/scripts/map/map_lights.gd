@@ -91,8 +91,10 @@ func _beam(at: Vector2, far: float, turn: float, wide: float, color: Color, stre
 	if not _view.grow(far).has_point(at):
 		return
 	drawn += 1
-	# Three cones, one in the other: the light is strongest along its middle and soft at the edges.
-	for part: Array in [[1.0, 0.30], [0.62, 0.34], [0.28, 0.36]]:
+	# Cones one in the other: the light is strongest along its middle and soft at the edges.
+	const CONES := 8
+	for c in CONES:
+		var part := [1.0 - float(c) / CONES, 1.0 / CONES]
 		var pts := PackedVector2Array([at])
 		var cols := PackedColorArray([Color(color, strength * _night * float(part[1]))])
 		const EDGE := 6
