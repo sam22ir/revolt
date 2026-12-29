@@ -38,10 +38,10 @@ def size(name):
 class Dig:
     """The land seen from one building's corner: every place's own x and y, and tools that change its height and colour there."""
 
-    def __init__(self, land, name):
+    def __init__(self, land, name, places=None):
         self.land, self.name = land, name
-        _, level, _ = camp_houses.PLACES[name]
-        back = camp_houses.frame(name).inverted()
+        _, level, _ = (places or camp_houses.PLACES)[name]
+        back = camp_houses.frame(name, places).inverted()
         r, b = land.uu - 768.0, land.bb
         wx, wy = (r - b) * ck.S45, (r + b) * ck.S45
         self.x = back[0][0] * wx + back[0][1] * wy + back[0][3] + back[0][2] * level
@@ -174,10 +174,10 @@ def dig(land):
 class Spot:
     """The kit at one building's corner, with the ground under every point."""
 
-    def __init__(self, land, name):
+    def __init__(self, land, name, places=None):
         self.k = ck.Kit(sum(map(ord, name)) * 7 + 3, ck.BODY)
-        self.k.frame = camp_houses.frame(name)
-        self.land, self.level, self.name = land, camp_houses.PLACES[name][1], name
+        self.k.frame = camp_houses.frame(name, places)
+        self.land, self.level, self.name = land, (places or camp_houses.PLACES)[name][1], name
 
     def at(self, x, y, z=0.0):
         p = self.k.frame @ Vector((x, y, 0))

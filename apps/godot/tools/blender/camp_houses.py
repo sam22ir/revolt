@@ -32,8 +32,8 @@ SCAFFOLD = {"hq": (190, 240, 150), "barracks": (185, 245, 140), "armory": (190, 
 FARM_PAD = False
 
 
-def frame(name):
-    (x, y), z, turn = PLACES[name]
+def frame(name, places=None):
+    (x, y), z, turn = (places or PLACES)[name]
     p = ck.Kit(1).ground(x, y, z)
     return Matrix.Translation(p) @ Matrix.Rotation(math.radians(turn), 4, "Z")
 

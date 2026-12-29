@@ -3,7 +3,7 @@
   blender -b -P tools/blender/camp_render.py -- preview <out.png> <x,y,w,h> [scale] [id:look,...]   a look at part of the camp
   blender -b -P tools/blender/camp_render.py -- ground                                             art/camp/ground/<col>_<row>.webp
   blender -b -P tools/blender/camp_render.py -- looks [id:look ...]                                art/camp/buildings/, cards/, data/camp-art.json
-  ... -- plots [id ...] | stills [name ...]                                                       art/camp/plots/, art/camp/still/
+  ... -- plots [id ...] | supplies [id ...] | stills [name ...]                                    art/camp/plots/, supplies/, still/
 
 The world map's art has its own script, world_render.py.
 
@@ -421,15 +421,35 @@ def make_plots(args):
     bare camp kept. Run it after `ground again`. art/camp/plots/<id>.webp, "<id>_plot" in data/camp-art.json."""
     import camp_houses
     import camp_plots
+
+    def foot(name):
+        w, l = camp_plots.size(name)
+        return camp_houses.frame(name), ((-w, 0), (0, 0), (0, l), (-w, l))
+    on_the_land(camp_plots, args, foot, "plots", "_plot")
+
+
+def make_supplies(args):
+    """What the villages sent (camp_supplies.py), for the opening: art/camp/supplies/<id>.webp, "<id>_supply" in data/camp-art.json."""
+    import camp_houses
+    import camp_supplies
+
+    def foot(name):
+        r = camp_supplies.REACH
+        return camp_houses.frame(name, camp_supplies.PLACES), ((-r, -r), (r, -r), (r, r), (-r, r))
+    on_the_land(camp_supplies, args, foot, "supplies", "_supply")
+
+
+def on_the_land(module, args, footprint, folder, suffix):
+    """Things that belong to one spot of the camp, set into its land with their own shade: only what differs from the bare camp is kept."""
     import camp_valley
     s, mat = setup(), material()
-    camp_plots.dig(camp_valley.land())
+    module.dig(camp_valley.land())
     ground(mat)
-    for name in args or camp_plots.NAMES:
-        kit = camp_plots.kit(camp_valley.land(), name)
-        w, l = camp_plots.size(name)
-        f = camp_houses.frame(name)
-        foot = [painting_px(f @ Vector((x, y, 0))) for x, y in ((-w, 0), (0, 0), (0, l), (-w, l))]
+    os.makedirs(os.path.join(ART, folder), exist_ok=True)
+    for name in args or module.NAMES:
+        kit = module.kit(camp_valley.land(), name)
+        f, corners = footprint(name)
+        foot = [painting_px(f @ Vector((x, y, 0))) for x, y in corners]
         obj = add("plot", kit, mat)
         x, y, rw, rh = bounds(kit, 46)
         rect = (x, y, rw, rh)
@@ -449,9 +469,13 @@ def make_plots(args):
             out = np.maximum(out, ((bx - ax) * (py - ay) - (by - ay) * (px - ax)) / n)
         a = a * (1 - camp_ink.smooth(24, 44, out))
         body, body_rect = trim(np.dstack([whole, np.maximum(cover, a)]).astype(np.float32), rect)
-        webp(os.path.join(ART, "plots", name + ".webp"), body, 92)
-        manifest(name + "_plot", {"body": body_rect, "outline": place_outline(body, body_rect)})
-        print("PLOT", name, body_rect, flush=True)
+        webp(os.path.join(ART, folder, name + ".webp"), body, 92)
+        entry = {"body": body_rect, "outline": place_outline(body, body_rect)}
+        if suffix == "_supply":
+            # Where it stands: the middle of its foot.
+            entry["at"] = [round(v, 1) for v in painting_px(f @ Vector((0, 0, 0)))]
+        manifest(name + suffix, entry)
+        print(folder.upper(), name, body_rect, flush=True)
 
 
 def sprite(s, mat, kit, rect, scale, shrink, weight=1.0, fade=False):
@@ -494,7 +518,7 @@ def make_stills(args):
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
     t = time.time()
-    {"preview": preview, "ground": make_ground, "water": make_water, "looks": make_looks, "plots": make_plots, "stills": make_stills}[args[0]](args[1:])
+    {"preview": preview, "ground": make_ground, "water": make_water, "looks": make_looks, "plots": make_plots, "supplies": make_supplies, "stills": make_stills}[args[0]](args[1:])
     print("DONE %.0fs" % (time.time() - t))
 
 

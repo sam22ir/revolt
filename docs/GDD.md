@@ -208,7 +208,7 @@ Goal: by minute 10 the player knows the loop they will repeat for months (tap, p
 
 | Beat | Mechanic |
 |---|---|
-| Collect three loot piles: crates (materiel), sacks (food), a strongbox (funds) | Server grant, once per pile, sized to pay exactly for the builds below |
+| Collect three loot piles, as small as the camp's own things and each where it will be used: sacks (food) by the cave's mouth, crates (materiel) beside the armory's place, a strongbox (funds) before the old house | Server grant, once per pile, sized to pay exactly for the builds below |
 | The old house becomes the command post | Real HQ build 0→1 (~5 s) |
 | Farm, then armory | Real 0→1 builds (~10 s each) through the one build queue; production starts |
 | Barracks, and ten recruits | Barracks 0→1 (~15 s), then one order for exactly ten infantry. Recruits still in training pass the step |

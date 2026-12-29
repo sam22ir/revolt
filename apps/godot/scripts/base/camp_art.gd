@@ -105,6 +105,18 @@ static func place_rect(id: String) -> Rect2:
 static func place_outline(id: String) -> PackedVector2Array:
 	return _points(_entry(id + "_plot")["outline"])
 
+## What the villages sent, waiting in the camp at the start of the game: small stacks set into the ground where they will be used
+## (tools/blender/camp_supplies.py), by the guide's own ids (GuideModel.LOOT).
+static func supply(id: String) -> Texture2D:
+	return load(DIR + "supplies/%s.webp" % id)
+
+static func supply_rect(id: String) -> Rect2:
+	return _rect(_entry(id + "_supply")["body"])
+
+## The middle of the ground a stack stands on.
+static func supply_at(id: String) -> Vector2:
+	return _points([_entry(id + "_supply")["at"]])[0]
+
 static func scaffold(id: String) -> Texture2D:
 	return load(DIR + "buildings/%s_scaffold.webp" % id)
 
