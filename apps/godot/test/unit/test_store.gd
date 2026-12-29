@@ -83,7 +83,7 @@ func test_the_page_sells_when_it_can_and_says_why_not_when_it_cannot() -> void:
 	assert_signal_emitted_with_parameters(page, "buy_requested", ["pass_premium"])
 	assert_true(buy.disabled, "one press, one purchase")
 	var off := _screen(_view(), false)
-	assert_true(_buy(off, "pass_premium").disabled)
+	assert_null(_buy(off, "pass_premium"), "a price to look at, no dead button")
 	var texts := off.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
 	assert_has(texts, Loc.t("live.store.unavailable"))
 	assert_has(texts, Loc.t("live.store.fairNote"))
