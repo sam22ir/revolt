@@ -3,7 +3,7 @@ extends GutTest
 func _flat(size: int) -> Dictionary:
 	var terrain := PackedInt32Array()
 	terrain.resize(size * size)
-	terrain.fill(GroundPlan.T_PLAIN)
+	terrain.fill(LandPlan.PLAIN)
 	var flags := PackedByteArray()
 	flags.resize(size * size)
 	return {"terrain": terrain, "flags": flags}
@@ -37,14 +37,14 @@ func test_a_route_keeps_to_a_road_going_its_way_and_round_mountains() -> void:
 		m["flags"][10 * size + x] = Geography.GEO_ROAD
 	for y in range(4, 9):
 		for x in range(6, 14):
-			m["terrain"][y * size + x] = GroundPlan.T_MOUNTAIN
+			m["terrain"][y * size + x] = LandPlan.MOUNTAIN
 	var g := RoutePath.grid_for(size, m["terrain"], m["flags"])
 	var p := RoutePath.route(g, Vector2i(1, 10), Vector2i(18, 10))
 	for q: Vector2 in p:
 		assert_almost_eq(q.y, 10.5, 0.01, "stays on the road")
 	var round := RoutePath.route(g, Vector2i(9, 2), Vector2i(9, 12))
 	for q: Vector2 in round:
-		assert_false(m["terrain"][int(q.y) * size + int(q.x)] == GroundPlan.T_MOUNTAIN and round.size() > 2, "never on a mountain tile")
+		assert_false(m["terrain"][int(q.y) * size + int(q.x)] == LandPlan.MOUNTAIN and round.size() > 2, "never on a mountain tile")
 
 func test_a_route_off_the_map_or_to_itself_is_straight() -> void:
 	var m := _flat(8)

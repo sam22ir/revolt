@@ -1,10 +1,12 @@
 class_name WorldMap
 extends Node2D
-## The world map: GroundLayer (the inked land with its roads, riverbeds, pools, region borders and the liberated wash; see
-## docs/map-ground-ink-plan.md), the frontier (Frontier) behind and before the props, props (trees, rocks, peaks, scrub), then bases, NPCs, HQs and marches. Terrain, regions, geography and
-## decoration are all computed from `terrainSeed` (MapGrid, Geography, GroundPlan), never sent by the server.
+## The world map (docs/world-map.md): GroundLayer (the painted land with its mountains, rivers, roads, region borders, and the sea and
+## desert round it), what grows and stands on it (LandPlan, ShoreView), then bases, NPCs, HQs and marches. Terrain, regions, geography
+## and decoration are all computed from `terrainSeed` (MapGrid, Geography, LandPlan), never sent by the server.
 ## Map text is limited to short ASCII (NPC levels, HQ tags); names and menus live in the HUD controls.
 
+## Behind everything, until the land is drawn.
+const BACKGROUND := Color("1d120a")
 ## Props are hidden below this view zoom: farther out the ground alone reads fine (ground-layer.ts PROP_ZOOM).
 const PROP_ZOOM := 0.4
 ## Props are worked out and drawn per chunk of CHUNK x CHUNK tiles, only for the chunks near the camera (windowed).
@@ -34,14 +36,16 @@ var _regions := PackedInt32Array()
 var _ground := GroundLayer.new()
 var _seams := MapOverlay.new()
 var _props := PropLayer.new()
-var _behind := FrontierView.new(FrontierView.Side.BEHIND)
-var _in_front := FrontierView.new(FrontierView.Side.FRONT)
-var _haze := FrontierHaze.new()
+var _shores := ShoreView.new()
 var _objects := MapOverlay.new()
+var _badges := MapOverlay.new()
+var _lights := MapLights.new()
 var _markers := MarchMarkers.new()
 var _life := MapLife.new()
-var _art: GroundArt
-var _plan: Dictionary = {}
+var _art: WorldArt
+## What LandPlan reads: the map's fields, kept to work out the chunks' props from.
+var _land := LandPlan.Ground.new()
+var _picture: Image
 ## True while `build` is running (it yields); a live snapshot that arrives meanwhile waits in `_pending`.
 var _building := false
 ## How many full builds ran (tests use it to prove a live snapshot did not rebuild the ground).
@@ -50,11 +54,7 @@ var _pending: Dictionary = {}
 ## Windowed: props only for the chunks round the view (set_view); otherwise the whole map's at once (tests, map shots).
 var windowed := false
 var _flags := PackedByteArray()
-var _fertility := PackedFloat32Array()
-var _rocks := PackedByteArray()
-var _grove := PackedByteArray()
-## Per chunk id (cy * chunks + cx): its plan props, and its draw items (PropLayer.items_for), worked out on first need.
-var _chunk_props := {}
+## Per chunk id (cy * chunks + cx): its draw items (PropLayer.items_for), worked out on first need.
 var _chunk_items := {}
 ## The chunk ids loaded now (the window), those still to work out (nearest the view first), and the last view asked for (applied
 ## again after a rebuild). A chunk's props are worked out a slice of rows a frame, so moving the window never stalls a frame.
@@ -63,7 +63,6 @@ var _queue: Array[int] = []
 var _working := -1
 var _working_row := 0
 var _working_props: Array = []
-var _frontier_dressed := false
 const ROWS_PER_FRAME := 8
 var _last_view := Rect2()
 var _last_zoom := 0.0
@@ -100,16 +99,17 @@ func is_filling_ground() -> bool:
 func _ready() -> void:
 	_seams.mode = MapOverlay.Mode.SEAMS
 	_objects.mode = MapOverlay.Mode.OBJECTS
+	_badges.mode = MapOverlay.Mode.BADGES
 	add_child(_ground)
 	add_child(_seams)
-	add_child(_behind)
+	add_child(_shores)
 	add_child(_props)
-	# Before the objects, so no fence ever covers a base or its name.
-	add_child(_in_front)
-	add_child(_haze)
 	add_child(_objects)
 	_life.setup(self)
 	add_child(_life)
+	_lights.setup(self)
+	add_child(_lights)
+	add_child(_badges)
 	_markers.setup(self)
 	add_child(_markers)
 
@@ -135,7 +135,7 @@ func set_helped_villages(ids: Dictionary) -> void:
 	if ids == helped_villages:
 		return
 	helped_villages = ids
-	_objects.queue_redraw()
+	_badges.queue_redraw()
 
 func markers() -> MarchMarkers:
 	return _markers
@@ -143,6 +143,10 @@ func markers() -> MarchMarkers:
 ## The people on the roads, the sentries and the flags of the freed regions.
 func life() -> MapLife:
 	return _life
+
+## The lamps lit after dark.
+func lights() -> MapLights:
+	return _lights
 
 func prop_layer() -> PropLayer:
 	return _props
@@ -155,6 +159,10 @@ func route_grid() -> AStarGrid2D:
 	if _route_grid == null and size > 0 and _terrain.size() == size * size and _flags.size() == size * size:
 		_route_grid = RoutePath.grid_for(size, _terrain, _flags)
 	return _route_grid
+
+## The whole land as a small picture, one px a tile, for the minimap (null until the map is built).
+func land_picture() -> Image:
+	return _picture
 
 ## Region id per tile, row-major (shared, not copied: do not change it).
 func region_grid() -> PackedInt32Array:
@@ -181,6 +189,7 @@ func set_layer_visible(layer: String, visible_now: bool) -> void:
 			_props.visible = visible_now
 		"objects":
 			_objects.visible = visible_now
+			_badges.visible = visible_now
 			_markers.visible = visible_now
 		_:
 			_ground.set_part_visible(layer, visible_now)
@@ -188,8 +197,7 @@ func set_layer_visible(layer: String, visible_now: bool) -> void:
 ## Props show from PROP_ZOOM up. Called when the camera zoom changes.
 func set_view_zoom(view_zoom: float) -> void:
 	_props.visible = view_zoom >= PROP_ZOOM
-	_behind.set_props_visible(_props.visible)
-	_in_front.set_props_visible(_props.visible)
+	_shores.set_props_visible(_props.visible)
 	_ground.set_view_zoom(view_zoom)
 
 ## Starts a pure computation on a worker thread. Returns {id, call, result}; read it with _background_result.
@@ -223,7 +231,7 @@ func build(snap: Dictionary) -> void:
 	await get_tree().process_frame
 	t[0] = Time.get_ticks_msec()
 	if _art == null:
-		_art = GroundArt.load_art()
+		_art = WorldArt.load_art()
 	var grid := MapGrid.compute(terrain_seed, size, region_cell)
 	_terrain = grid["terrain"]
 	_regions = grid["regions"]
@@ -248,21 +256,23 @@ func build(snap: Dictionary) -> void:
 	lap.call("fields")
 	await get_tree().process_frame
 	t[0] = Time.get_ticks_msec()
-	_fertility = fertility
-	_rocks = rocks
-	_grove = grove
-	_chunk_props = {}
+	fertility = GroundField.with_latitude(fertility, size)
 	_chunk_items = {}
 	_loaded = {}
 	_queue = []
 	_working = -1
-	if not windowed:
-		_plan = GroundPlan.build(terrain_seed, size, _terrain, flags, fertility, rocks, grove, _art.decal_frames_by_kind(), true)
-	lap.call("ground plan")
-	await get_tree().process_frame
-	t[0] = Time.get_ticks_msec()
 	var land: Image = await _background_result(_background(GroundField.land.bind(size, grid["height"], _terrain, fertility, rocks, grove, flags)))
+	_land = LandPlan.Ground.new()
+	_land.size = size
+	_land.terrain = _terrain
+	_land.flags = flags
+	_land.fertility = fertility
+	_land.rocks = rocks
+	_land.grove = grove
+	_land.relief = LandRelief.Sampler.new(land, size)
 	lap.call("land field")
+	_picture = await _background_result(_background(MapPicture.of.bind(_land)))
+	lap.call("picture")
 	var features: Image
 	_fill = null
 	if windowed:
@@ -281,13 +291,13 @@ func build(snap: Dictionary) -> void:
 	_build_seams()
 	lap.call("ground + seams")
 	if not windowed:
-		_props.build(size, _plan["props"], _art, occupied_tiles())
+		_props.build(size, LandPlan.props_in(_land, 0, 0, size, size), _art, occupied_tiles())
 		lap.call("props")
-	# The fences now; the trees past the edge with the chunks they mirror (windowed).
-	_build_frontier([] if windowed else _plan["props"])
-	lap.call("frontier")
+	_shores.setup(size, _art)
+	lap.call("shores")
 	_seams.setup(self)
 	_objects.setup(self)
+	_badges.setup(self)
 	lap.call("overlays")
 	_building = false
 	if windowed and _last_zoom > 0.0:
@@ -297,17 +307,12 @@ func build(snap: Dictionary) -> void:
 		_pending = {}
 		await apply_snapshot(next)
 
-## The fences and towers, and the trees and rocks past the edge.
-func _build_frontier(props: Array) -> void:
-	for view: FrontierView in [_behind, _in_front]:
-		view.setup(size, props, _art)
-	_haze.setup(size)
-
 ## Windowed maps: the camera shows `view` (world px) at `view_zoom`. Loads the chunks round it when it has moved past those loaded, and
 ## draws their props (filled in the background). Nothing loads while props are hidden (zoomed far out).
 func set_view(view: Rect2, view_zoom: float) -> void:
 	_last_view = view
 	_last_zoom = view_zoom
+	_shores.set_view(view)
 	if not windowed or _art == null or size == 0 or view_zoom < PROP_ZOOM or _building:
 		return
 	var need := chunks_in(view.grow(NEED_MARGIN))
@@ -334,28 +339,10 @@ func set_view(view: Rect2, view_zoom: float) -> void:
 ## Draws the props of the loaded chunks that are worked out (all of them once the queue is empty).
 func _show_window() -> void:
 	var lists: Array = []
-	var raw: Array = []
 	for c: int in _loaded.keys():
 		if _chunk_items.has(c):
 			lists.append(_chunk_items[c])
-			raw.append_array(_chunk_props[c])
 	_props.show_items(lists, _art, occupied_tiles())
-	# The trees past the edge mirror the chunks along it: rebuilt only when the window holds such chunks, or did.
-	var edge := _touches_edge()
-	if edge or _frontier_dressed:
-		_build_frontier(raw)
-		_frontier_dressed = edge
-
-## Whether a loaded chunk lies within the frontier's mirrored band of the map's edge.
-func _touches_edge() -> bool:
-	var n := ceili(float(size) / CHUNK)
-	var band := ceili(float(Frontier.DEPTH) / CHUNK)
-	for c: int in _loaded.keys():
-		var cx := c % n
-		var cy := c / n
-		if mini(cx, cy) < band or maxi(cx, cy) >= n - band:
-			return true
-	return false
 
 ## Works out ROWS_PER_FRAME rows of the chunk at the head of the queue; true when the queue is empty.
 func _work_chunks() -> bool:
@@ -371,10 +358,9 @@ func _work_chunks() -> bool:
 		var x0 := (_working % n) * CHUNK
 		var y0 := (_working / n) * CHUNK + _working_row
 		var rows := mini(ROWS_PER_FRAME, CHUNK - _working_row)
-		_working_props.append_array(GroundPlan.chunk_props(size, _terrain, _flags, _fertility, _rocks, _grove, x0, y0, x0 + CHUNK, y0 + rows))
+		_working_props.append_array(LandPlan.props_in(_land, x0, y0, x0 + CHUNK, y0 + rows))
 		_working_row += rows
 	else:
-		_chunk_props[_working] = _working_props
 		_chunk_items[_working] = PropLayer.items_for(size, _working_props, _art)
 		_working = -1
 		# The chunks in view first: show them as soon as they are all ready, then the rest of the window.
@@ -429,21 +415,22 @@ func apply_snapshot(snap: Dictionary) -> void:
 	if occupied_tiles() != occupied_before:
 		refresh_props()
 	_objects.setup(self)
+	_badges.setup(self)
 
-## The tile indices kept free of props: the 3x3 ring around every base, NPC, HQ and resource site (bases and targets are drawn wider than
-## their tile), as ground-layer.ts trackOccupied does. It comes from the snapshot, so props are rebuilt when it changes.
+## The tile indices kept free of props: the ring of tiles around every base (which stands on two by two), NPC, HQ, village and resource
+## site, since their pictures are wider than their tile. It comes from the snapshot, so props are hidden again when it changes.
 func occupied_tiles() -> Dictionary:
 	var out := {}
-	for list_name in ["bases", "npcs", "hqs"]:
-		for t: Dictionary in snapshot.get(list_name, []):
-			_mark_ring(out, t)
-	for site: Dictionary in SitesModel.sites(snapshot):
-		_mark_ring(out, site)
+	for b: Dictionary in snapshot.get("bases", []):
+		_mark_ring(out, b, MapOverlay.BASE_SPAN)
+	for places: Array in [snapshot.get("npcs", []), snapshot.get("hqs", []), SitesModel.sites(snapshot), VillageModel.villages(snapshot)]:
+		for t: Dictionary in places:
+			_mark_ring(out, t, 1)
 	return out
 
-func _mark_ring(out: Dictionary, t: Dictionary) -> void:
-	for dy in range(-1, 2):
-		for dx in range(-1, 2):
+func _mark_ring(out: Dictionary, t: Dictionary, span: int) -> void:
+	for dy in range(-1, span + 1):
+		for dx in range(-1, span + 1):
 			var x := int(t["x"]) + dx
 			var y := int(t["y"]) + dy
 			if x >= 0 and y >= 0 and x < size and y < size:

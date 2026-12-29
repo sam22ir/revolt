@@ -136,6 +136,9 @@ collect resources → spend on buildings / troops / research
 - **The army comes back (29 Dec 2026):** a freed region is held for four days; every victory in it adds eight hours. When nobody fights there it is lost again and can be
   freed again. A freed region flies a flag, its land greens and no patrol walks its roads; the tile sheet says how long it holds.
 - People, mules and (on land still held) patrols walk the roads, and a sentry walks round every colonial post. All cosmetic, worked out from the time (`MapLifeModel`).
+- **A country, not a board (29 Dec 2026):** the map lies between the sea (upper edges) and the desert (lower edges), greener in the north. Mountains climb in terraces of layered
+  rock, rivers run under stone bridges, farms, olive groves, shrines and flocks lie between the targets. All of it is scenery from the terrain seed: tiles, distances and rules are
+  as before (`docs/world-map.md`).
 - Moving across the map uses **marches** with travel time based on distance and troop speed.
 
 ### 4.6 Marches and battles

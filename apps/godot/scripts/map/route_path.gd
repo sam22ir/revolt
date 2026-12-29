@@ -21,7 +21,7 @@ static func grid_for(size: int, terrain: PackedInt32Array, flags: PackedByteArra
 	for y in size:
 		for x in size:
 			var i := y * size + x
-			if terrain[i] == GroundPlan.T_MOUNTAIN:
+			if terrain[i] == LandPlan.MOUNTAIN:
 				g.set_point_solid(Vector2i(x, y))
 				continue
 			var w := ROAD if (flags[i] & Geography.GEO_ROAD) != 0 else 1.0
@@ -35,7 +35,7 @@ static func _by_mountain(terrain: PackedInt32Array, size: int, x: int, y: int) -
 		for dx in range(-1, 2):
 			var nx := x + dx
 			var ny := y + dy
-			if nx >= 0 and ny >= 0 and nx < size and ny < size and terrain[ny * size + nx] == GroundPlan.T_MOUNTAIN:
+			if nx >= 0 and ny >= 0 and nx < size and ny < size and terrain[ny * size + nx] == LandPlan.MOUNTAIN:
 				return true
 	return false
 

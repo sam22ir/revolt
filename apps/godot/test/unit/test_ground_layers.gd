@@ -44,11 +44,11 @@ func test_instance_data_holds_the_atlas_rectangle_and_alpha() -> void:
 	assert_almost_eq(data.a, 24.0 / 64.0, 1e-6)
 	assert_almost_eq((pl["color"] as Color).a, 0.5, 1e-6)
 
-func _prop(i: int, kind: String = "rocks") -> Dictionary:
-	return {"i": i, "kind": kind, "pick": 0.0, "dx": 0.0, "dy": 0.0, "scale": 1.0, "flip": false, "frames": null}
+func _prop(i: int, group: String = "rocks", lift := 0.0) -> Dictionary:
+	return {"i": i, "group": group, "pick": 0.0, "at": Vector2(i % 64 + 0.5, int(i / 64.0) + 0.5), "scale": 1.0, "flip": false, "lift": lift}
 
 func test_props_are_drawn_in_painters_order() -> void:
-	var art := GroundArt.load_art()
+	var art := WorldArt.load_art()
 	var layer := PropLayer.new()
 	add_child_autofree(layer)
 	# Tiles (5,5), (1,1), (3,3) on a 64 map: the nearer to the top must be drawn first.
@@ -60,14 +60,14 @@ func test_props_are_drawn_in_painters_order() -> void:
 	assert_true(ys[0] < ys[1] and ys[1] < ys[2], "sprites should run top to bottom: %s" % [ys])
 
 func test_occupied_tiles_get_no_props() -> void:
-	var art := GroundArt.load_art()
+	var art := WorldArt.load_art()
 	var layer := PropLayer.new()
 	add_child_autofree(layer)
 	layer.build(64, [_prop(10), _prop(11), _prop(12)], art, {11: true})
 	assert_eq(layer.sprite_count(), 2)
 
 func test_a_newly_occupied_tile_hides_its_props_and_a_freed_one_shows_them_without_a_rebuild() -> void:
-	var art := GroundArt.load_art()
+	var art := WorldArt.load_art()
 	var layer := PropLayer.new()
 	add_child_autofree(layer)
 	layer.build(64, [_prop(10), _prop(11), _prop(11), _prop(12)], art, {})
@@ -78,20 +78,26 @@ func test_a_newly_occupied_tile_hides_its_props_and_a_freed_one_shows_them_witho
 	assert_eq(layer.sprite_count(), 3, "11 shown again, 12 hidden")
 	assert_eq(layer.get_child(0), batch, "the same batch: nothing was rebuilt")
 
-func test_props_of_every_kind_resolve_to_a_frame_of_their_own_atlas() -> void:
-	var art := GroundArt.load_art()
-	var layer := PropLayer.new()
-	add_child_autofree(layer)
-	var props := []
-	for kind in GroundArt.PROP_KINDS:
-		props.append(_prop(100, kind))
-	layer.build(64, props, art, {})
-	assert_eq(layer.sprite_count(), 4)
-	# Frames are offset into the packed atlas, so each kind's first frame index is distinct.
-	var firsts := {}
-	for kind in GroundArt.PROP_KINDS:
-		firsts[art.prop_first_frame[kind]] = true
-	assert_eq(firsts.size(), 4)
+func test_every_group_the_land_plan_can_ask_for_has_pictures_inside_the_atlas() -> void:
+	var art := WorldArt.load_art()
+	var asked := ["pine", "pines", "oak", "oaks", "olive", "olives", "palm", "palms", "poplars", "cypress", "bush", "oleander", "reeds", "pear", "tuft", "rocks", "crag", "boat"]
+	asked.append_array(LandPlan.SIGHTS)
+	for farm: Dictionary in LandPlan.FARMS:
+		asked.append_array(farm.values())
+	for group: String in asked:
+		assert_true(art.groups.has(group), "no picture for %s" % group)
+		assert_eq(art.frame_of(group, 0.999999), art.groups[group][-1], group)
+	var sheet: Vector2 = art.atlas["size"]
+	assert_lte(sheet.y, 4096.0)
+	for f: Dictionary in art.atlas["frames"]:
+		assert_true(Rect2(Vector2.ZERO, sheet).encloses(Rect2(f["x"], f["y"], f["w"], f["h"])), str(f))
+
+func test_a_prop_on_a_terrace_stands_higher_on_the_screen_but_keeps_its_turn() -> void:
+	var art := WorldArt.load_art()
+	var low := PropLayer.items_for(64, [_prop(70)], art)[0] as Dictionary
+	var high := PropLayer.items_for(64, [_prop(70, "pine", 42.0)], art)[0] as Dictionary
+	assert_almost_eq((low["sprite"]["pos"] as Vector2).y - (high["sprite"]["pos"] as Vector2).y, 42.0, 1e-4)
+	assert_eq(low["key"], high["key"])
 
 func test_the_map_builds_every_layer_and_props_hide_when_zoomed_out() -> void:
 	var map := WorldMap.new()
@@ -104,49 +110,13 @@ func test_the_map_builds_every_layer_and_props_hide_when_zoomed_out() -> void:
 	await map.build(snap)
 	assert_gt(map.prop_layer().sprite_count(), 500, "props")
 	var occupied := map.occupied_tiles()
-	assert_true(occupied.has(30 * 64 + 30) and occupied.has(29 * 64 + 29) and occupied.has(31 * 64 + 31), "the 3x3 ring around a base is kept clear")
-	assert_false(occupied.has(32 * 64 + 30))
+	assert_true(occupied.has(30 * 64 + 30) and occupied.has(29 * 64 + 29) and occupied.has(31 * 64 + 31), "the ring around a base is kept clear")
+	assert_true(occupied.has(32 * 64 + 32), "a base stands on two tiles by two, so its ring is one wider")
+	assert_false(occupied.has(33 * 64 + 30))
 	map.set_view_zoom(0.3)
 	assert_false(map.prop_layer().visible)
 	map.set_view_zoom(0.4)
 	assert_true(map.prop_layer().visible)
-
-func test_the_packed_props_layout_never_overlaps_and_fits_a_texture() -> void:
-	var art := GroundArt.load_art()
-	var layout := art.pack_layout()
-	var size: Vector2i = layout["size"]
-	assert_lte(size.x, 4096)
-	assert_lte(size.y, 4096)
-	var rects: Array[Rect2i] = []
-	for kind in GroundArt.PROP_KINDS:
-		var origin: Vector2i = layout[kind]
-		var extent := Vector2i(art.atlases[kind]["size"])
-		var r := Rect2i(origin, extent)
-		assert_true(Rect2i(Vector2i.ZERO, size).encloses(r), "%s fits inside the packed texture" % kind)
-		for other in rects:
-			assert_false(r.intersects(other), "%s overlaps another atlas" % kind)
-		rects.append(r)
-
-func test_packing_releases_the_per_kind_textures() -> void:
-	var art := GroundArt.load_art()
-	for kind in GroundArt.PROP_KINDS:
-		assert_null(art.atlases[kind]["texture"], "%s texture should be released after packing" % kind)
-		assert_gt(art.atlases[kind]["frames"].size(), 0)
-	assert_not_null(art.props_atlas["texture"])
-
-func test_only_mountains_with_mountains_below_them_rise() -> void:
-	# A 4 x 4 map: a mountain block in the top left, one lone mountain tile at the bottom right.
-	var size := 4
-	var terrain := PackedInt32Array([3, 3, 0, 0, 3, 3, 0, 0, 3, 3, 0, 0, 0, 0, 0, 3])
-	var height := PackedFloat32Array()
-	for i in size * size:
-		height.append(0.9 if terrain[i] == GroundPlan.T_MOUNTAIN else 0.4)
-	var up := GroundField.rising(height, terrain, size)
-	assert_almost_eq(up[0], GroundField.HELD_HIGH, 1e-6, "inside the block it rises one step: two tiles down is plain")
-	assert_almost_eq(up[1 * 4 + 1], GroundField.HELD, 1e-6, "its face would hang over plain land below")
-	assert_almost_eq(up[2 * 4 + 0], GroundField.HELD, 1e-6, "the bottom row of the block is held")
-	assert_almost_eq(up[3 * 4 + 3], 0.9, 1e-6, "the map's edge has nothing below it")
-	assert_almost_eq(up[2], 0.4, 1e-6, "low land is left as it is")
 
 func test_the_feature_field_measures_distance_to_roads_riverbeds_and_pools() -> void:
 	var road := [[2.0, 2.0, 1.0], [2.1, 2.0, 1.0], [2.2, 2.0, 1.0]]
@@ -167,7 +137,7 @@ func test_the_land_field_keeps_roads_low_and_is_smooth_between_tiles() -> void:
 	var bytes := PackedByteArray()
 	var flags := PackedByteArray()
 	for i in size * size:
-		terrain.append(GroundPlan.T_MOUNTAIN)
+		terrain.append(LandPlan.MOUNTAIN)
 		height.append(0.95)
 		fertility.append(0.5)
 		bytes.append(0)
@@ -176,23 +146,7 @@ func test_the_land_field_keeps_roads_low_and_is_smooth_between_tiles() -> void:
 	assert_eq(img.get_size(), Vector2i(size, size) * GroundField.detail(8))
 	var road := img.get_pixel(3 * GroundField.detail(8) + 4, 3 * GroundField.detail(8) + 4)
 	assert_lt(road.r, MapGrid.HILLS_FROM, "a road's tile is low")
-	assert_lt(road.g, MapGrid.MOUNTAIN_FROM, "and does not rise")
-
-func test_a_road_over_a_mountain_keeps_the_faces_off_it() -> void:
-	# A 6 x 6 mountain with a road along its fourth row.
-	var size := 6
-	var terrain := PackedInt32Array()
-	var height := PackedFloat32Array()
-	var flags := PackedByteArray()
-	for i in size * size:
-		terrain.append(GroundPlan.T_MOUNTAIN)
-		height.append(0.95)
-		flags.append(Geography.GEO_ROAD if i / size == 3 else 0)
-	var up := GroundField.rising(height, terrain, size, flags)
-	assert_almost_eq(up[2 * size + 2], GroundField.HELD, 1e-6, "the row above the road does not rise")
-	assert_almost_eq(up[1 * size + 2], GroundField.HELD_HIGH, 1e-6, "two rows above only one step")
-	assert_almost_eq(up[0 * size + 2], 0.95, 1e-6, "farther up it rises fully")
-	assert_almost_eq(up[5 * size + 2], 0.95, 1e-6, "below the road it rises")
+	assert_lt(road.g, 1.5, "and no terrace stands on it")
 
 func test_the_chunks_props_together_are_the_whole_maps() -> void:
 	var size := 64
@@ -202,26 +156,32 @@ func test_the_chunks_props_together_are_the_whole_maps() -> void:
 	var fert := GroundMath.fertility_grid(1954, size)
 	var rocks := GroundMath.cluster_mask(1954, size, "rocks")
 	var grove := GroundMath.cluster_mask(1954, size, "grove")
-	var whole: Array = GroundPlan.build(1954, size, grid["terrain"], flags, fert, rocks, grove, {"sand": [0], "grass": [0], "stone": [0], "track": [0]}, true)["props"]
-	var parts: Array = []
-	for cy in 2:
-		for cx in 2:
-			parts.append_array(GroundPlan.chunk_props(size, grid["terrain"], flags, fert, rocks, grove, cx * 32, cy * 32, cx * 32 + 32, cy * 32 + 32))
-	var key := func(p: Dictionary) -> String: return "%d|%s|%s|%s" % [p["i"], p["kind"], p["pick"], p["scale"]]
-	var a := whole.map(key)
-	var b := parts.map(key)
-	a.sort()
-	b.sort()
-	assert_eq(b, a)
-	# Merged per-chunk items draw in the same order as the whole map's.
-	var art := GroundArt.load_art()
+	var g := LandPlan.Ground.new()
+	g.size = size
+	g.terrain = grid["terrain"]
+	g.flags = flags
+	g.fertility = fert
+	g.rocks = rocks
+	g.grove = grove
+	g.relief = LandRelief.Sampler.new(GroundField.land(size, grid["height"], grid["terrain"], fert, rocks, grove, flags), size)
+	var whole := LandPlan.props_in(g, 0, 0, size, size)
+	var art := WorldArt.load_art()
+	var count := 0
 	var lists: Array = []
 	for cy in 2:
 		for cx in 2:
-			lists.append(PropLayer.items_for(size, GroundPlan.chunk_props(size, grid["terrain"], flags, fert, rocks, grove, cx * 32, cy * 32, cx * 32 + 32, cy * 32 + 32), art))
+			var part := LandPlan.props_in(g, cx * 32, cy * 32, cx * 32 + 32, cy * 32 + 32)
+			count += part.size()
+			lists.append(PropLayer.items_for(size, part, art))
+	assert_eq(count, whole.size())
+	assert_gt(count, 1000, "a country, not a bare plain")
+	# Merged per-chunk items draw in the same order as the whole map's.
 	var merged := PropLayer.merge(lists).map(func(it: Dictionary) -> Vector2: return it["sprite"]["pos"])
 	var direct := PropLayer.items_for(size, whole, art).map(func(it: Dictionary) -> Vector2: return it["sprite"]["pos"])
 	assert_eq(merged, direct)
+	# Nothing stands on a road, a river or a pool.
+	for p: Dictionary in whole:
+		assert_eq(flags[p["i"]] & LandPlan.CLEAR, 0)
 
 func test_a_windowed_map_loads_only_the_chunks_round_the_view() -> void:
 	var map := WorldMap.new()

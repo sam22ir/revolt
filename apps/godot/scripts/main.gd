@@ -148,7 +148,7 @@ func _ready() -> void:
 	_chapters_told = int(EraSeen.load_seen("told"))
 	_drawn_era = EraSeen.load_seen("drawn")
 	_finale_seen = EraSeen.load_seen("finale")
-	RenderingServer.set_default_clear_color(GroundFrame.BACKGROUND)
+	RenderingServer.set_default_clear_color(WorldMap.BACKGROUND)
 	# Under everything until the map is built, so loading is not an empty screen.
 	_loading_layer.layer = -10
 	_loading_layer.add_child(PageBackdrop.new())
@@ -1475,11 +1475,13 @@ func _process(_delta: float) -> void:
 		_map.markers().tick(now, _camera.view_zoom)
 		_map.life().tick(now, _map_view_rect(), _camera.view_zoom)
 		# The same evening falls over the map as over the camp, a little lighter so the roads are still read.
-		_map.modulate = Color.WHITE.lerp(CampDay.light(now)["tint"], 0.7)
+		var light := CampDay.light(now)
+		_map.modulate = Color.WHITE.lerp(light["tint"], 0.7)
+		_map.lights().tick(now, _map_view_rect(), light["night"])
 		# The minimap takes the snapshot once a second: its dots follow the map, its regions rebake only on a liberation.
 		if Time.get_ticks_msec() - _minimap_ms > 1000:
 			_minimap_ms = Time.get_ticks_msec()
-			_map_tools.minimap.set_snapshot(_map.snapshot, now, _map.region_grid())
+			_map_tools.minimap.set_snapshot(_map.snapshot, now, _map.region_grid(), _map.land_picture())
 			_find_sheet.set_snapshot(_map.snapshot)
 		_marches_list.update_view(_session.state.get("marches", []), now, _march_sheet.is_open())
 	else:

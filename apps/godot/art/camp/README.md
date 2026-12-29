@@ -7,8 +7,6 @@ blender -b -P tools/blender/camp_render.py -- ground again     ground/<col>_<row
 blender -b -P tools/blender/camp_render.py -- water            water.webp, where the ground shows water, right after `ground again` (the game moves it there)
 blender -b -P tools/blender/camp_render.py -- looks [id:look]  buildings/ (body, shade, scaffold), cards/, data/camp-art.json
 blender -b -P tools/blender/camp_render.py -- stills [name]    still/: tent, fire, the loot piles (sacks, crates, chest, small and big) and `plot`, the empty building plot
-blender -b -P tools/blender/camp_render.py -- pieces [name]    art/map/, data/map-art.json
-blender -b -P tools/blender/camp_render.py -- nature [atlas]   art/terrain/props-*.webp, in the manifest's frames
 blender -b -P tools/blender/camp_render.py -- guide [name]    art/guide/hq_house.webp, the command post at level 0 (a hut on a smaller plot pad), data/guide-art.json
 ```
 

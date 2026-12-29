@@ -1,11 +1,11 @@
 class_name MapArt
 extends RefCounted
-## The map's pieces, rendered from the Blender models (tools/blender/map_pieces.py): camps, posts, sites and alliance halls. Each
-## picture's size and the px its footprint's centre is at come from data/map-art.json.
+## The map's places, rendered from the Blender models (tools/blender/world_places.py): camps, posts, villages, sites and alliance halls.
+## Each picture's size, its px per world px and the px its footprint's centre is at come from data/map-art.json.
 
 const DIR := "res://art/map/"
 const DATA_PATH := "res://data/map-art.json"
-## Picture px per world px.
+## Picture px per world px, for an entry that does not say.
 const SCALE := 3.0
 
 static var _data: Dictionary = {}
@@ -28,8 +28,8 @@ static func texture(name: String) -> Texture2D:
 ## Where piece `name` is drawn when its footprint's centre is at `centre`.
 static func rect(name: String, centre: Vector2) -> Rect2:
 	var e := _entry(name)
-	var offset := Vector2(e["centre"][0], e["centre"][1]) / SCALE
-	return Rect2(centre - offset, Vector2(e["size"][0], e["size"][1]) / SCALE)
+	var px: float = e.get("px", SCALE)
+	return Rect2(centre - Vector2(e["centre"][0], e["centre"][1]) / px, Vector2(e["size"][0], e["size"][1]) / px)
 
 ## The piece a resource site shows.
 static func site(kind: String, level: int) -> String:

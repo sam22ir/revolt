@@ -12,7 +12,7 @@ func test_every_piece_loads_at_the_size_its_data_says() -> void:
 	for name: String in _names():
 		assert_true(MapArt.has(name), name)
 		var rect := MapArt.rect(name, Vector2(1000, 500))
-		assert_almost_eq(MapArt.texture(name).get_size() / MapArt.SCALE, rect.size, Vector2.ONE * 0.01, name)
+		assert_almost_eq(MapArt.texture(name).get_size().aspect(), rect.size.aspect(), 0.01, name)
 		assert_true(rect.has_point(Vector2(1000, 500)), "%s is round its centre" % name)
 
 func test_every_post_the_rules_know_has_a_picture() -> void:
