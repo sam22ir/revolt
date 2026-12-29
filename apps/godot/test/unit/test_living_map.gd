@@ -94,17 +94,6 @@ func test_the_sheet_says_who_and_what_in_en_and_ar() -> void:
 			assert_string_contains(text, NeighbourModel.ally_name(ally))
 		assert_string_contains(text, NeighbourModel.name_of(3))
 
-func test_the_alarm_is_put_away_once_heard() -> void:
-	var pill: AlarmPill = add_child_autofree(AlarmPill.new())
-	watch_signals(pill)
-	var call := NeighbourModel.nearest_call(_snap(), Vector2i(4, 4), 1000.0)
-	pill.show_for(call)
-	assert_true(pill.visible)
-	pill.pressed.emit()
-	assert_signal_emitted_with_parameters(pill, "answered", [Vector2i(13, 11)])
-	pill.show_for(call)
-	assert_false(pill.visible)
-
 func test_no_hall_is_offered_against_water() -> void:
 	var flags := PackedByteArray()
 	flags.resize(SIZE * SIZE)

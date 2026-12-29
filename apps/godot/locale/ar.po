@@ -4936,6 +4936,186 @@ msgstr "ابقَ"
 msgid "leave.quit"
 msgstr "خروج"
 
+msgid "sign.idle"
+msgstr "جاهز"
+
+msgid "sign.help"
+msgstr "مساعدة"
+
+msgid "sign.level"
+msgstr "م {level}"
+
+msgid "goto.building"
+msgstr "اذهب إلى {building}"
+
+msgid "goto.village"
+msgstr "أرني قرية"
+
+msgid "goto.go"
+msgstr "اذهب"
+
+msgid "goto.look"
+msgstr "انظر"
+
+msgid "danger.easy"
+msgstr "ستنتصر على الأغلب"
+
+msgid "danger.even"
+msgstr "معركة صعبة"
+
+msgid "danger.hard"
+msgstr "أقوى منك الآن"
+
+msgid "danger.you"
+msgstr "أنت"
+
+msgid "danger.them"
+msgstr "هم"
+
+msgid "danger.need"
+msgstr "يلزم نحو {count} مقاتل. عندك {home}."
+
+msgid "danger.quick"
+msgstr "أرسل الأفضل"
+
+msgid "danger.choose"
+msgstr "اختر بنفسك"
+
+msgid "danger.gone"
+msgstr "إنهم في الطريق"
+
+msgid "radio.title"
+msgstr "المذياع"
+
+msgid "radio.now"
+msgstr "على الهواء"
+
+msgid "radio.past"
+msgstr "قبل ذلك"
+
+msgid "radio.quiet"
+msgstr "لا شيء على الهواء. الجبل هادئ."
+
+msgid "radio.ago"
+msgstr "قبل {time}"
+
+msgid "radio.won"
+msgstr "نصر: {target}"
+
+msgid "radio.lost"
+msgstr "صدّونا: {target}"
+
+msgid "radio.gone"
+msgstr "لم يكن هناك أحد: {target}"
+
+msgid "radio.freed"
+msgstr "{region} حرّة!"
+
+msgid "radio.freedBy"
+msgstr "تصمد المنطقة {time}"
+
+msgid "radio.recruits"
+msgstr "المقاتلون الجدد جاهزون"
+
+msgid "radio.listen"
+msgstr "استمع"
+
+msgid "campSay.recruits"
+msgstr "نحن جاهزون! إلى أين نذهب؟"
+
+msgid "campSay.messenger"
+msgstr "تقرير من الجبهة!"
+
+msgid "paper.name"
+msgstr "الجبل الحرّ"
+
+msgid "paper.motto"
+msgstr "اقرأها ثم مرّرها إلى غيرك"
+
+msgid "paper.issue"
+msgstr "العدد {n}"
+
+msgid "paper.title"
+msgstr "الصفحة الأولى"
+
+msgid "paper.share"
+msgstr "شارك"
+
+msgid "paper.keep"
+msgstr "إغلاق"
+
+msgid "paper.saved"
+msgstr "حُفظت الصورة في هاتفك"
+
+msgid "paper.shareText"
+msgstr "طازج من مطبعة الجبل"
+
+msgid "paper.open"
+msgstr "الصفحة الأولى"
+
+msgid "paper.head.patrol"
+msgstr "{name} يفتح الطريق"
+
+msgid "paper.head.convoy"
+msgstr "{name} يوقف القافلة"
+
+msgid "paper.head.outpost"
+msgstr "{name} يأخذ المخفر"
+
+msgid "paper.head.garrison"
+msgstr "الحامية تسقط أمام {name}"
+
+msgid "paper.head.fortified_line"
+msgstr "سقطت القلعة!"
+
+msgid "paper.head.camp"
+msgstr "صمد المخيم!"
+
+msgid "paper.story.ambush"
+msgstr "انتظروا بين الصخور حتى اقترب الرتل. {count} من رجالنا أمام {enemy} جندي، والطريق لنا من جديد."
+
+msgid "paper.story.night"
+msgstr "انتهى كل شيء قبل أن يغيب القمر. نزل {count} من رجالنا في الظلام على {enemy} جندي لم يسمعوا شيئًا."
+
+msgid "paper.story.assault"
+msgstr "مع أول ضوء مشى {count} من رجالنا نحو الباب مباشرة. كان وراءه {enemy} جندي. لم يبق منهم أحد هناك."
+
+msgid "paper.story.camp"
+msgstr "جاء الجيش ومعه {enemy} جندي وظن أن المخيم نائم. لكن {count} من رجالنا كانوا ساهرين."
+
+msgid "paper.first"
+msgstr "أول نصر على الإطلاق في المستوى {level}"
+
+msgid "paper.boss"
+msgstr "أحد المراكز الكبرى، المستوى {level}"
+
+msgid "paper.odds"
+msgstr "نصر على عدد أكبر"
+
+msgid "paper.quote"
+msgstr "«فعلناها معًا.»"
+
+msgid "paper.sent"
+msgstr "رجالنا"
+
+msgid "paper.beaten"
+msgstr "المهزومون"
+
+msgid "paper.lost"
+msgstr "الخسائر"
+
+msgid "paper.taken"
+msgstr "الغنائم"
+
+msgid "paper.side.one"
+msgstr "ما زال الخبز يُقسم حول النار الليلة."
+
+msgid "paper.side.two"
+msgstr "مطلوب: أحذية جيدة، أي مقاس."
+
+msgid "paper.side.three"
+msgstr "الطقس: صافٍ فوق الممر."
+
 msgid "language.en"
 msgstr "English"
 

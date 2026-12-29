@@ -25,7 +25,7 @@ func test_a_target_sheet_has_its_name_level_coordinates_and_defenders() -> void:
 	assert_true(texts.has(Loc.t("npc.patrol.name")))
 	assert_true(texts.has(Loc.t("panel.level", {"level": "1"})))
 	assert_true(texts.has(Loc.t("map.coords", {"x": "8", "y": "8"})))
-	assert_true(texts.any(func(t: String) -> bool: return t.begins_with(Loc.t("map.defenders"))))
+	assert_true(texts.has(Loc.t("danger.them")) and texts.has("6"), "who defends it, face to face with the player's own")
 
 func test_empty_land_names_its_terrain() -> void:
 	var panel: TilePanel = add_child_autofree(TilePanel.new())

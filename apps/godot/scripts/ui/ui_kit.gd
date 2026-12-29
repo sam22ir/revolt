@@ -209,6 +209,18 @@ static func close_button(on_press: Callable) -> Button:
 	b.pressed.connect(on_press)
 	return b
 
+## A small wooden "Go" at the end of a row: it leads to where a goal is worked on.
+static func go_button(text: String) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.mouse_filter = Control.MOUSE_FILTER_PASS
+	b.custom_minimum_size = Vector2(58.0, TAP) * HudTheme.SCALE
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	HudTheme.dress(b, "blue")
+	b.add_theme_font_size_override("font_size", HudTheme.font(BODY))
+	return b
+
 ## A row of chips that wraps on narrow screens.
 static func chips(items: Array) -> HFlowContainer:
 	var flow := HFlowContainer.new()

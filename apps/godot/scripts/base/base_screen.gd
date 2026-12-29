@@ -8,6 +8,9 @@ extends Node
 ## The hero hall sheet asked for the Heroes screen.
 ## The player wants what is missing: the map, with its search open.
 signal map_requested
+## "Go to the command post" under something it holds back, and "Show me a village" on an academy with nothing to teach.
+signal goto_requested(building: String)
+signal village_requested
 signal heroes_requested
 ## Kaddour was tapped while he had news of the story.
 signal story_requested
@@ -41,6 +44,10 @@ var story := ""
 var _story_since := 0
 ## Who waits with today's camp story ("" for nobody), set by the shell.
 var tale := ""
+## What waits in the camp (CampMarks), set by the shell: reports not read, fighters just trained, news on the radio.
+var letters := 0
+var recruits := 0
+var news := 0
 ## Set by the shell while the guided opening runs: the camp keeps its painted day and nobody speaks up.
 var opening := false
 ## The building the opening points at now ("" for none), and how its card opens. A tap on it goes straight to the card; the others wait.
@@ -72,6 +79,8 @@ func _ready() -> void:
 		deselect()
 		map_requested.emit())
 	panel.closed.connect(deselect)
+	panel.goto_requested.connect(func(building: String) -> void: goto_requested.emit(building))
+	panel.village_requested.connect(func() -> void: village_requested.emit())
 	ring.action.connect(_on_ring_action)
 	_backdrop.color = Color(0, 0, 0, 0.45)
 	_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -266,6 +275,10 @@ func _summary(queue: Variant, now_ms: int, resources: Dictionary) -> Dictionary:
 		summary["story"] = story
 		summary["story_since"] = _story_since
 	summary["tale"] = tale
+	summary["letters"] = letters
+	summary["recruits"] = recruits
+	summary["news"] = news
+	summary["care"] = int(summary["wounded"]) > 0 and _session.state.get("healing") == null
 	return summary
 
 ## What the camp sounds like now (SoundModel.beds' `scene`).

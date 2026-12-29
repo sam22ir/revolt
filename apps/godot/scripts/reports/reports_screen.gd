@@ -32,7 +32,7 @@ var _open_id := ""
 var _offset_min := 0
 
 func _init() -> void:
-	super("reports")
+	super("reports", "table")
 	back_pressed.connect(_on_back)
 
 func _ready() -> void:
@@ -79,6 +79,36 @@ func _render() -> void:
 		_render_detail(ReportsModel.detail(found))
 		if BattleModel.can_show(found):
 			_add_watch(String(found["id"]))
+		if PaperModel.worth(found) != "":
+			_add_front_page(found)
+	# Reports are papers on the table.
+	for c in body.get_children():
+		if c is PanelContainer or c is ListRow:
+			Paper.dress(c, false, _paper_tint(c))
+
+## A won fight's paper is a little green, a lost one's a little red.
+static func _paper_tint(c: Control) -> Color:
+	return PAPER_TINTS.get(String(c.get_meta("result", "")), Color.WHITE)
+
+const PAPER_TINTS := {"victory": Color(0.98, 1.0, 0.91), "defeat": Color(1.02, 0.93, 0.89)}
+
+signal front_page_requested(report: Dictionary)
+
+## The newspaper wrote about this one.
+func _add_front_page(report: Dictionary) -> void:
+	var button := Button.new()
+	button.name = "FrontPage"
+	button.text = Loc.t("paper.open")
+	button.icon = HudIcon.load_texture("newspaper")
+	button.expand_icon = true
+	button.add_theme_constant_override("icon_max_width", roundi(HudTheme.px(34)))
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_filter = Control.MOUSE_FILTER_PASS
+	button.custom_minimum_size.y = HudTheme.px(UiKit.BUTTON)
+	HudTheme.dress(button, "wood")
+	button.pressed.connect(func() -> void: front_page_requested.emit(report))
+	body.add_child(button)
+	body.move_child(button, mini(2, body.get_child_count() - 1))
 
 ## The button to the fight itself, right under the banner.
 func _add_watch(id: String) -> void:
@@ -115,6 +145,7 @@ func _row(report: Dictionary) -> ListRow:
 	var swept := String(m["sweep"]) != ""
 	var row := ListRow.new("npc_patrol" if swept else ("reports" if m["raid"] else _target_icon(kind)))
 	row.set_rim(RESULT_RIMS.get(result, Color.WHITE))
+	row.set_meta("result", result)
 	var raid: bool = m["raid"]
 	row.title.text = Loc.t("sweep.report.title") if swept else (Loc.t("raid.reportTitle") if raid else target_name(kind))
 	var time := ReportTime.format(lang, int(m["at"]), _offset_min)

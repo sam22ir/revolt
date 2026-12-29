@@ -12,14 +12,14 @@ var subtitle := UiKit.label("", UiKit.SMALL, HudTheme.TEXT_SECOND)
 var extra := HFlowContainer.new()
 var trailing := VBoxContainer.new()
 var _row: HBoxContainer
-var _up := HudTheme.card(9.0, 8.0)
-var _down := HudTheme.card(9.0, 8.0)
+var _up: StyleBox = HudTheme.card(9.0, 8.0)
+var _down: StyleBox = HudTheme.card(9.0, 8.0)
 
 ## `tappable` false: a row to read, whose own buttons take the taps (the whole-card tap would lie over them).
 ## `icon_size` smaller for a long list of people, where the names matter and the faces are alike.
 func _init(icon_name := "", tappable := true, icon_size := ICON) -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS # a panel holds its drags otherwise, and the list would not scroll
-	_down.fill_tint = Color(0.7, 0.68, 0.66)
+	(_down as FrameBox).fill_tint = Color(0.7, 0.68, 0.66)
 	add_theme_stylebox_override("panel", _up)
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -68,5 +68,12 @@ func set_face(face: Control) -> void:
 
 ## Colours the card's rim (a result, a rarity).
 func set_rim(tint: Color) -> void:
-	_up.frame_tint = tint
-	_down.frame_tint = tint
+	if _up is FrameBox:
+		(_up as FrameBox).frame_tint = tint
+		(_down as FrameBox).frame_tint = tint
+
+## The row on a sheet of paper (Paper.dress).
+func on_paper(tint: Color) -> void:
+	_up = Paper.box(12.0, 10.0, tint)
+	_down = Paper.box(12.0, 10.0, tint.darkened(0.14))
+	add_theme_stylebox_override("panel", _up)

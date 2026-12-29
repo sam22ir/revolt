@@ -44,34 +44,9 @@ func test_a_missing_resource_is_empty() -> void:
 	assert_eq(c["fraction"], 0.0)
 	assert_eq(c["state"], "normal")
 
-func test_the_pill_is_shown_idle_on_the_base_and_hidden_idle_on_the_map() -> void:
-	assert_true(HudModel.pill(null, 1000, "base")["visible"])
-	assert_false(HudModel.pill(null, 1000, "base")["busy"])
-	assert_false(HudModel.pill(null, 1000, "map")["visible"])
-
-func test_a_running_upgrade_shows_on_both_screens_with_its_countdown() -> void:
-	var job := {"building": "farm", "toLevel": 3, "startedAt": 1000, "endsAt": 61_000}
-	for screen in ["base", "map"]:
-		var p := HudModel.pill(job, 11_000, screen)
-		assert_true(p["visible"], screen)
-		assert_true(p["busy"])
-		assert_eq(p["building"], "farm")
-		assert_eq(p["level"], 3)
-		assert_eq(p["remainingMs"], 50_000)
-	assert_eq(HudModel.pill(job, 99_000, "base")["remainingMs"], 0, "never below zero")
-
 func test_hud_texts_exist_in_en_and_ar() -> void:
 	for lang in ["en", "ar"]:
 		TranslationServer.set_locale(lang)
-		for k in ["queue.idle", "queue.busy", "sync.offline"]:
+		for k in ["sign.idle", "sign.help", "sync.offline"]:
 			assert_ne(Loc.t(k), k, "%s: %s" % [lang, k])
 	TranslationServer.set_locale("en")
-
-func test_the_pill_knows_how_far_the_upgrade_is_whatever_the_clock_says() -> void:
-	var job := {"building": "farm", "toLevel": 2, "startedAt": 1000, "endsAt": 5000}
-	assert_almost_eq(float(HudModel.pill(job, 3000, "base")["fraction"]), 0.5, 0.001)
-	assert_eq(float(HudModel.pill(job, 0, "base")["fraction"]), 0.0, "a clock before the start")
-	assert_eq(float(HudModel.pill(job, 9000, "base")["fraction"]), 1.0, "after the end")
-	var instant := {"building": "farm", "toLevel": 2, "startedAt": 5000, "endsAt": 5000}
-	assert_eq(float(HudModel.pill(instant, 5000, "base")["fraction"]), 1.0, "no length: done")
-	assert_eq(float(HudModel.pill(null, 3000, "base")["fraction"]), 0.0)

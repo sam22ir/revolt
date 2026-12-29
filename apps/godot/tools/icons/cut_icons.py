@@ -25,6 +25,7 @@ SHEETS = {
     "sheet_6": [["npc_garrison", "npc_fortified_line", "troop_infantry"], ["troop_scouts", "troop_porters", "neighbours"], ["alarm", "shards", "alliance"]],
     "sheet_7": [["support", "xp"], [None, "crate"]],
     "sheet_8": [["info", "help"], ["language", "troop_heavy"]],
+    "sheet_9": [["radio", "newspaper"], ["share", "lend_hand"]],
 }
 
 

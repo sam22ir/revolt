@@ -6,6 +6,8 @@ extends PanelContainer
 ## sheet or to recall a march. It takes input, so a press on it never reaches the map, and it redraws only when what it shows changes.
 
 signal closed
+## "Send the best" on a target: the lookouts' march goes at once.
+signal quick_requested(npc: Dictionary)
 ## The Send march button on a target: the snapshot's entry for it ({id, kind, level, x, y, region}).
 signal march_requested(npc: Dictionary)
 ## Start rally on a target (leader or officer) and Join rally on a rally gathering at it (any member).
@@ -41,7 +43,7 @@ func _init() -> void:
 	layout_direction = Control.LAYOUT_DIRECTION_LOCALE
 	visible = false
 	add_theme_stylebox_override("panel", HudTheme.sheet(21.0, 19.0))
-	_body.add_theme_constant_override("separation", roundi(HudTheme.px(7)))
+	_body.add_theme_constant_override("separation", roundi(HudTheme.px(6)))
 	add_child(_body)
 
 ## Shows the panel for a tile (and forgets what was drawn).
@@ -56,6 +58,12 @@ func hide_tile() -> void:
 
 func tile() -> Vector2i:
 	return _tile
+
+## The player's own fighters at home and what their heroes are worth (DangerModel.strength); set before update_view.
+var home := 0
+var worth := {}
+## A quick march is being sent.
+var sending := false
 
 ## Call every frame while a tile is selected: the snapshot, the terrain under the tile, the player's own alliance name (or ""), their rank in
 ## it ("" for none), the synced server time in ms (a rally stops being joinable when its gathering ends) and the player's marches (a
@@ -110,6 +118,7 @@ func _signature(info: Dictionary, alliance_name: String) -> String:
 		what.append("%s|%d" % [JSON.stringify(VillageModel.record(_state, vid)), VillageModel.level_of(VillageModel.trust(_state, vid, _now))])
 	if info["kind"] == "npc":
 		what.append(str(RallyModel.can_start(_rank)))
+		what.append("%d|%s|%s" % [home, worth, sending])
 		what.append(str(LadderModel.beaten(_state).has(int(info["npc"]["level"]))))
 		for r: Dictionary in RallyModel.open_at(_rallies, String(info["npc"]["id"]), _now):
 			what.append(RallyModel.row_key(r, _now))
@@ -182,7 +191,11 @@ func _render(info: Dictionary, own_alliance_name: String) -> void:
 		_body.add_child(_raiders_card(info["npc"]))
 	if info["kind"] == "village":
 		_body.add_child(_village_card(info["village"], v["lines"]))
-	if v["defenders"] is Dictionary:
+	var danger: Dictionary = DangerModel.of(info["npc"], home, worth) if info["kind"] == "npc" else {}
+	if not danger.is_empty():
+		_body.add_child(DangerBar.new(danger))
+		_body.add_child(_lookouts(info["npc"]))
+	elif v["defenders"] is Dictionary:
 		var defence := HBoxContainer.new()
 		defence.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
 		var word := UiKit.label(Loc.t("map.defenders"), UiKit.SMALL + 1.0, HudTheme.RING, true)
@@ -194,7 +207,7 @@ func _render(info: Dictionary, own_alliance_name: String) -> void:
 		_body.add_child(defence)
 		if not v["rally_only"] and info["kind"] == "npc" and not Loc.era_id == "modern":
 			_body.add_child(_lookouts(info["npc"]))
-	if info["kind"] == "npc" and not LadderModel.beaten(_state).has(int(info["npc"]["level"])):
+	if info["kind"] == "npc" and (info.get("besieged", {}) as Dictionary).is_empty() and not LadderModel.beaten(_state).has(int(info["npc"]["level"])):
 		var prize := LadderModel.first_win(int(info["npc"]["level"]))
 		if not prize.is_empty():
 			_body.add_child(UiKit.label(Loc.t("search.firstWin"), UiKit.SMALL + 1.0, HudTheme.GOLD, true))
@@ -318,7 +331,13 @@ func _actions(info: Dictionary, v: Dictionary) -> HFlowContainer:
 	row.add_theme_constant_override("h_separation", roundi(HudTheme.px(8)))
 	row.add_theme_constant_override("v_separation", roundi(HudTheme.px(6)))
 	if v["can_march"]:
-		_action(row, Loc.t("map.sendMarch"), "green", func() -> void: march_requested.emit(info["npc"]))
+		var danger := DangerModel.of(info["npc"], home, worth)
+		# A fight that can be won leaves in one tap; choosing is there for who wants it.
+		if not danger.is_empty() and danger["tone"] != "hard":
+			var quick := _action(row, Loc.t("march.sending") if sending else Loc.t("danger.quick"), "green", func() -> void: quick_requested.emit(info["npc"]))
+			quick.disabled = sending
+			quick.size_flags_stretch_ratio = 1.7
+		_action(row, Loc.t("danger.choose") if row.get_child_count() > 0 else Loc.t("map.sendMarch"), "wood" if row.get_child_count() > 0 or not danger.is_empty() else "green", func() -> void: march_requested.emit(info["npc"]))
 	if info["kind"] == "empty" and TileModel.can_place_hq(_rank) and MapMath.base_site_ok(int(_snapshot.get("terrainSeed", 0)), int(_snapshot.get("size", 0)), _tile.x, _tile.y, _snapshot.get("zones", []), flags):
 		var place := _action(row, Loc.t(TileModel.hq_button_key(_snapshot)), "green", func() -> void:
 			_notice = ""

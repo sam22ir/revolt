@@ -6,6 +6,8 @@ extends PageFrame
 ## (the server decides). Fetches the missions each time it opens. Back announces `closed`.
 
 signal closed
+## "Go" on a goal that is not done yet (GoalModel).
+signal go_requested(where: Dictionary)
 ## A done row's Claim was pressed: `kind` "daily" or "quest", its id, the popup's title and subtitle (the goal), and the reward's items
 ## (MissionsModel.reward_items).
 signal claim_requested(kind: String, id: String, title: String, subtitle: String, items: Array)
@@ -15,7 +17,8 @@ var _key := ""
 var _now := 0
 
 func _init() -> void:
-	super("goals")
+	super("goals", "board")
+	body.add_theme_constant_override("separation", roundi(HudTheme.px(14)))
 
 func _ready() -> void:
 	back_pressed.connect(func() -> void: closed.emit())
@@ -70,6 +73,14 @@ func _render() -> void:
 	var weekly := MissionsModel.weekly_rows(view)
 	if not weekly.is_empty():
 		body.add_child(_goals_card("hourglass", Loc.t("missions.weekly"), "missions.weekResets", MissionsModel.week_reset_in(view, _now), view["weekly"], weekly))
+	# Each list is a paper pinned to the board.
+	var tints := [Color(1.03, 1.02, 0.94), Color.WHITE, Color(0.97, 0.99, 1.0)]
+	for i in body.get_child_count():
+		Paper.dress(body.get_child(i), true, tints[i % tints.size()])
+	var room := Control.new()
+	room.custom_minimum_size.y = HudTheme.px(2)
+	body.add_child(room)
+	body.move_child(room, 0)
 
 func _line(text: String, size: float, colour: Color) -> Label:
 	var label := UiKit.label(text, size, colour, false, true)
@@ -91,7 +102,15 @@ func _quest_card(r: Dictionary, view: Dictionary) -> Control:
 	var v := UiKit.card_body(card)
 	v.add_child(_line(goal_text(r), UiKit.BODY + 1.0, HudTheme.TEXT))
 	_add_progress(v, r)
-	v.add_child(_rewards(view["quest"].get("reward"), 0))
+	var line := HBoxContainer.new()
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pays := _rewards(view["quest"].get("reward"), 0)
+	pays.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pays.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(pays)
+	if r["state"] == "progress" and view["quest"].get("goal") is Dictionary:
+		_add_go(line, GoalModel.of_objective(view["quest"]["goal"]))
+	v.add_child(line)
 	_add_claim(v, r, "quest", MissionsModel.reward_items(view["quest"].get("reward"), 0))
 	return card
 
@@ -136,9 +155,18 @@ func _goals_card(icon_name: String, title: String, reset_key: String, left_ms: i
 		if r["state"] == "claimed":
 			var done := UiKit.badge(Loc.t("missions.claimed"), Color("305561"))
 			goal.add_child(done)
+		elif r["state"] == "progress":
+			_add_go(goal, GoalModel.of_mission(String(r["id"])))
 		else:
 			_add_claim(v, r, "daily", MissionsModel.reward_items(m.get("reward"), int(m.get("passXp", 0))))
 	return card
+
+func _add_go(row: HBoxContainer, where: Dictionary) -> void:
+	if where.is_empty():
+		return
+	var go := UiKit.go_button(Loc.t("goto.go"))
+	go.pressed.connect(func() -> void: go_requested.emit(where))
+	row.add_child(go)
 
 func _add_progress(v: VBoxContainer, r: Dictionary) -> void:
 	var lang := Fmt.lang()

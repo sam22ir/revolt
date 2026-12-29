@@ -113,6 +113,7 @@ static func figures(now_ms: int, summary: Dictionary = {}) -> Array:
 		out.append(stood)
 	out.append_array(CampCast.cast(summary, now_ms))
 	out.append_array(CampPeople.figures(summary, now_ms))
+	out.append_array(CampMarks.recruits(summary, now_ms))
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["at"].y < b["at"].y)
 	return out
 

@@ -1,8 +1,8 @@
 class_name ResourceCell
 extends Control
-## One resource in the top bar: a slim dark pill with the icon at its start, the amount in bold, and a thin line under the amount
-## that fills with the resource's own colour as its store does. Near the cap the line turns amber; a full store turns the line and
-## the amount gold. The hourly rate is not shown here: the resource sheet a tap opens has it. Everything is laid out by hand, so no
+## One resource on the top bar's beam: its picture standing on the wood, the amount in bold, and a line cut into the beam under it that fills
+## with the resource's own colour as its store does. Near the cap the line turns amber; a full store turns the line and the amount gold, and
+## the picture gives a small jump now and then. The hourly rate is not shown here: the resource sheet a tap opens has it. Everything is laid out by hand, so no
 ## text changes the bar's height. A tap announces `pressed`; `pulse` bounces it when something lands in it.
 
 signal pressed
@@ -17,18 +17,16 @@ const COLOURS := {
 }
 const NEAR := Color("e08a30")
 const FULL := Color("f0c060")
-const TRACK := Color(1.0, 1.0, 1.0, 0.14)
-const FACE := Color(0.06, 0.035, 0.016, 0.72)
+const TRACK := Color(0.09, 0.045, 0.02, 0.85)
 ## Mockup px.
-const HEIGHT := 30.0
-const ICON := 28.0
-const LINE := 3.0
-## Room kept at the far end of the pill, and under the line.
-const PAD := 7.0
-const FOOT := 4.0
+const HEIGHT := 34.0
+const ICON := 25.0
+const LINE := 3.6
+## Room kept at the far end, and under the line.
+const PAD := 4.0
+const FOOT := 5.0
 const AMOUNT_FONTS: Array[float] = [16.0, 15.0, 14.0, 13.0, 12.0]
 
-var _face := Panel.new()
 var _track := Panel.new()
 var _clip := Control.new()
 var _fill := Panel.new()
@@ -42,6 +40,7 @@ var _bar_colour := Color.WHITE
 
 var resource_id := ""
 var _pulse: Tween
+var _hop: Tween
 
 func _init(resource_id_value := "food") -> void:
 	resource_id = resource_id_value
@@ -52,12 +51,6 @@ func _init(resource_id_value := "food") -> void:
 	custom_minimum_size.y = HudTheme.px(HEIGHT)
 	_colour = COLOURS.get(resource_id, HudTheme.BRASS)
 	_bar_colour = _colour
-	var face := StyleBoxFlat.new()
-	face.bg_color = FACE
-	face.border_color = Color(HudTheme.BRASS, 0.6)
-	face.set_border_width_all(maxi(1, roundi(HudTheme.px(1.0))))
-	face.set_corner_radius_all(roundi(HudTheme.px(HEIGHT * 0.5)))
-	_face.add_theme_stylebox_override("panel", face)
 	var track := StyleBoxFlat.new()
 	track.bg_color = TRACK
 	track.set_corner_radius_all(roundi(HudTheme.px(LINE * 0.5)))
@@ -67,9 +60,8 @@ func _init(resource_id_value := "food") -> void:
 	_fill.add_theme_stylebox_override("panel", _fill_box)
 	_clip.clip_contents = true
 	_clip.add_child(_fill)
-	for part: Control in [_face, _track, _clip, _fill]:
+	for part: Control in [_track, _clip, _fill]:
 		part.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_face)
 	add_child(_track)
 	add_child(_clip)
 	add_child(_amount)
@@ -95,18 +87,17 @@ func _at(x: float, width: float) -> float:
 	return size.x - x - width if is_layout_rtl() else x
 
 func _layout() -> void:
-	_face.position = Vector2.ZERO
-	_face.size = size
 	var icon := HudTheme.px(ICON)
 	_icon.size = Vector2.ONE * icon
-	_icon.position = Vector2(_at(HudTheme.px(1.0), icon), (size.y - icon) * 0.5)
-	# The amount and the line share the room between the icon and the far end of the pill.
-	var start := icon + HudTheme.px(3.0)
+	_icon.position = Vector2(_at(0.0, icon), (size.y - icon) * 0.5)
+	_icon.pivot_offset = _icon.size * 0.5
+	# The amount and the line share the room between the icon and the far end.
+	var start := icon + HudTheme.px(2.0)
 	var room := maxf(0.0, size.x - start - HudTheme.px(PAD))
 	var line := HudTheme.px(LINE)
 	var line_y := size.y - HudTheme.px(FOOT) - line
 	_amount.position = Vector2(_at(start, room), 0.0)
-	_amount.size = Vector2(room, line_y)
+	_amount.size = Vector2(room, line_y + HudTheme.px(1.0))
 	_track.position = Vector2(_at(start, room), line_y)
 	_track.size = Vector2(room, line)
 	var width := room * _fraction
@@ -152,10 +143,25 @@ func set_values(amount_text: String, state: String, fraction := 0.0) -> void:
 	_fraction = to
 	_bar_colour = colour
 	_fill_box.bg_color = colour
-	_state = state
+	if state != _state:
+		_state = state
+		_start_hop()
 	_amount.text = amount_text
 	_amount.add_theme_color_override("font_color", FULL if state == "full" else HudTheme.BUTTON_TEXT)
 	_layout()
+
+## A full store wants to be spent.
+func _start_hop() -> void:
+	if _hop != null:
+		_hop.kill()
+		_hop = null
+		_icon.scale = Vector2.ONE
+	if _state != "full" or not is_inside_tree():
+		return
+	_hop = create_tween().set_loops()
+	_hop.tween_interval(3.4)
+	_hop.tween_property(_icon, "scale", Vector2(1.16, 1.16), 0.12).set_ease(Tween.EASE_OUT)
+	_hop.tween_property(_icon, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func bar_colour_for(state: String) -> Color:
 	return FULL if state == "full" else (NEAR if state == "near" else _colour)

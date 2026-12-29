@@ -1,6 +1,6 @@
 class_name HeroesScreen
 extends PageFrame
-## The Heroes page: a grid of the background's heroes under the recruit card, and a hero's own page (portrait, what they do, shards and
+## The Heroes page: the heroes round the camp's fire (CampfireView), the recruit card and a grid of them all, and a hero's own page (portrait, what they do, shards and
 ## Level up, skills). It draws what HeroesModel gives it and sends the player's intent through the Session; the server decides. Back goes
 ## from a hero to the grid, and from the grid announces `closed`. Fills the area between the HUD and the tab bar and is hidden (no drawing,
 ## no input, no work) on the other screens.
@@ -118,7 +118,18 @@ func _render() -> void:
 		_render_hero(shown[0])
 
 func _render_grid(cards: Array) -> void:
+	var fire := CampfireView.new(cards)
+	fire.picked.connect(open_hero)
+	body.add_child(fire)
 	body.add_child(_recruit_card())
+	body.add_child(_roll(cards))
+	var about := UiKit.card()
+	UiKit.card_body(about).add_child(_line(Loc.t("heroes.hallCap", {"cap": Fmt.amount(Fmt.lang(), cards[0]["cap"])}), UiKit.BODY, HudTheme.TEXT))
+	UiKit.card_body(about).add_child(_line(Loc.t("heroes.intro"), UiKit.SMALL, HudTheme.TEXT_SECOND))
+	body.add_child(about)
+
+## Everyone in a list as well: what each is for and their shards, which the fire does not say.
+func _roll(cards: Array) -> Control:
 	var grid := GridContainer.new()
 	grid.columns = COLUMNS
 	grid.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -128,11 +139,7 @@ func _render_grid(cards: Array) -> void:
 		var tile := HeroTile.new(c)
 		tile.pressed.connect(open_hero.bind(String(c["id"])))
 		grid.add_child(tile)
-	body.add_child(grid)
-	var about := UiKit.card()
-	UiKit.card_body(about).add_child(_line(Loc.t("heroes.hallCap", {"cap": Fmt.amount(Fmt.lang(), cards[0]["cap"])}), UiKit.BODY, HudTheme.TEXT))
-	UiKit.card_body(about).add_child(_line(Loc.t("heroes.intro"), UiKit.SMALL, HudTheme.TEXT_SECOND))
-	body.add_child(about)
+	return grid
 
 func _line(text: String, size: float, colour: Color) -> Label:
 	var label := UiKit.label(text, size, colour, false, true)

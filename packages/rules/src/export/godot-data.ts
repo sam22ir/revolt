@@ -9,6 +9,9 @@ import { LIBERATION_BONUS_CAP, LIBERATION_BONUS_PER_REGION } from "../data/liber
 import { NAME_CHANGE_COOLDOWN_MS, PLAYER_NAME_MAX, PLAYER_NAME_MIN } from "../data/player-name.ts";
 import { liberatedCount, productionMultiplier, type Liberation, type World } from "../liberation.ts";
 import { ZERO_TROOPS } from "../troops.ts";
+import { neededFighters } from "../best-march.ts";
+import { npcLevel } from "../npc-battle.ts";
+import { tacticModifier } from "../tactics.ts";
 import type { BaseState } from "../base-state.ts";
 import { createBaseState } from "../base-state.ts";
 import { checkUpgrade, nextLevelQuote } from "../upgrade.ts";
@@ -248,6 +251,8 @@ const BAGS: readonly (readonly [Parameters<typeof bestItems>[0], Parameters<type
 ];
 
 export const buildGodotDisplayFixtures = (): unknown => ({
+  /** Fighters a sure victory takes at each level with the plan that suits the target and no heroes: the map's danger rings estimate it. */
+  needed: Array.from({ length: 16 }, (_, i) => i + 1).map((level) => ({ level, defenders: npcLevel(level)?.defenders.infantry ?? 0, needed: neededFighters(level, () => tacticModifier("ambush", "moving")) })),
   bestItems: BAGS.map(([bag, job, leftMs]) => ({ bag, job, leftMs, out: bestItems(bag, job, leftMs) })),
   cases: CASES.map((c) => {
     const base: BaseState = { ...createBaseState(c.state.lastUpdated), ...c.state };

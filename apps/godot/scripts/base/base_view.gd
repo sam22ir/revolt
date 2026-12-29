@@ -9,6 +9,8 @@ signal building_tapped(id: String)
 ## A loot pile of the guided opening tapped in the live camp (its 3D pick), by item.
 signal loot_tapped(item: String)
 signal ground_tapped
+## Something that waits in the camp was tapped (CampMarks.hit): "letter", "recruits", "care", "radio" or "pile:<resource>".
+signal mark_tapped(what: String)
 ## One of the camp's people was tapped while they had news of the story (CampPeople, the summary's `story`).
 signal story_tapped
 ## One of them was tapped while they wait with a camp story (the summary's `tale`).
@@ -342,6 +344,11 @@ func _label_scale() -> float:
 func talk_at(world: Vector2) -> bool:
 	if live != null:
 		return false
+	var mark := CampMarks.hit(_summary, _now_ms, world) if not quiet else ""
+	if mark != "":
+		GameSound.play({"letter": "letter", "recruits": "march", "radio": "radio"}.get(mark, "open"))
+		mark_tapped.emit(mark)
+		return true
 	var who := CampLife.talker_at(CampLife.figures(_now_ms, _summary), world)
 	if who.is_empty():
 		return false
@@ -635,6 +642,9 @@ func _draw_overlay() -> void:
 func _draw_mark() -> void:
 	if live != null:
 		return
+	_draw_radio()
+	for m: Dictionary in CampMarks.list(_summary, _now_ms):
+		_draw_tag(m)
 	var callers: Array[String] = []
 	if String(_summary.get("story", "")) != "":
 		callers.append("who:kaddour")
@@ -650,6 +660,44 @@ func _draw_mark() -> void:
 			_overlay.draw_circle(at, 11.0 * s, GOLD, true, -1.0, true)
 			_overlay.draw_line(at - Vector2(0, 6.5 * s), at + Vector2(0, 1.5 * s), INK, 3.4 * s, true)
 			_overlay.draw_circle(at + Vector2(0, 6.0 * s), 2.0 * s, INK, true, -1.0, true)
+
+const TAG_PAPER := Color("f3e3bd")
+
+## A paper tag with a picture of what waits, its tip pointing down at who holds it.
+func _draw_tag(m: Dictionary) -> void:
+	var s := 1.35 / maxf(1.0, _zoom_by * 0.8)
+	var r := CampMarks.TAG * s
+	var at: Vector2 = m["at"]
+	var tip := PackedVector2Array([at + Vector2(-r * 0.5, r * 0.75), at + Vector2(0.0, r * 1.55), at + Vector2(r * 0.5, r * 0.75)])
+	_overlay.draw_colored_polygon(PackedVector2Array([tip[0] + Vector2(-3, 0) * s, tip[1] + Vector2(0, 4) * s, tip[2] + Vector2(3, 0) * s]), INK)
+	_overlay.draw_circle(at, r + 2.6 * s, INK, true, -1.0, true)
+	_overlay.draw_colored_polygon(tip, TAG_PAPER)
+	_overlay.draw_circle(at, r, TAG_PAPER, true, -1.0, true)
+	var icon := HudIcon.load_texture(m["icon"])
+	_overlay.draw_texture_rect(icon, Rect2(at - Vector2.ONE * r * 0.82, Vector2.ONE * r * 1.64), false)
+
+## The old radio on its crate by the fire; with news on the air it glows and its waves go out.
+func _draw_radio() -> void:
+	if not _summary.get("people", false):
+		return
+	var at := CampMarks.RADIO
+	var side := CampMarks.RADIO_SIZE
+	var news := int(_summary.get("news", 0))
+	_overlay.draw_colored_polygon(_oval(at + Vector2(0.0, side * 0.36), Vector2(side * 0.56, side * 0.2)), Color(0.1, 0.06, 0.03, 0.32))
+	if news > 0:
+		for i in 3:
+			var f := fposmod(_now_ms / 1600.0 + i / 3.0, 1.0)
+			_overlay.draw_arc(at + Vector2(side * 0.26, -side * 0.4), side * (0.16 + 0.5 * f), -PI * 0.75, -PI * 0.05, 14, Color(GOLD, (1.0 - f) * 0.9), 2.6, true)
+	var hum := sin(_now_ms / 45.0) * 0.02 if news > 0 and posmod(_now_ms, 2600) < 420 else 0.0
+	_overlay.draw_set_transform(at, hum)
+	_overlay.draw_texture_rect(HudIcon.load_texture("radio"), Rect2(-Vector2.ONE * side * 0.5, Vector2.ONE * side), false)
+	_overlay.draw_set_transform(Vector2.ZERO)
+
+static func _oval(at: Vector2, half: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in 20:
+		out.append(at + Vector2.from_angle(TAU * i / 20.0) * half)
+	return out
 
 ## The bar sits just above the building's name.
 func _draw_progress(job: Dictionary, label_at: Vector2) -> void:

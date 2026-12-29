@@ -8,9 +8,10 @@ const NAV_HEIGHT := HudBottom.HEIGHT
 ## How far past the map's bounds the camera may look, in world px.
 const MAP_MARGIN := 480.0
 ## The screens that are pages opened from the bottom row (or Settings from the player chip); Base and Map are the two homes.
-const PAGES: Array[String] = ["heroes", "alliance", "reports", "settings"]
 ## Gap between the top box and the report toast, in viewport px.
 const TOAST_GAP := 8
+## How far the medallion and the signs may stand over the camp's top, in viewport px.
+const HANGING := 36.0
 ## The building card's gap to the screen's sides, in viewport px.
 const CARD_SIDE := 24
 
@@ -48,7 +49,6 @@ signal _movie_done
 var _offline_badge := OfflineBadge.new()
 ## The liberation countdown over the tab bar (day 11 to 14) and its story card.
 var _era_banner := EraBanner.new()
-var _raid_banner := RaidBanner.new()
 var _era_notice := EraNotice.new()
 var _era_jump := EraJumpScene.new()
 var _era_sky := EraSky.new()
@@ -67,7 +67,6 @@ var _alliance_screen := AllianceScreen.new()
 var _heroes_screen := HeroesScreen.new()
 var _missions_screen := MissionsScreen.new()
 ## The base's corner button that opens Missions; its dot says a reward waits.
-var _missions_button := RoundButton.new("goals", 44.0)
 var _story_screen := StoryScreen.new()
 ## The base's Story button, above Missions; its dot says a chapter reward waits.
 var _story_button := RoundButton.new("book", 44.0)
@@ -76,10 +75,15 @@ var _live := LiveService.new(_session)
 var _live_screen := LiveScreen.new()
 var _live_button := RoundButton.new("banner", 44.0)
 ## The army sweep: its warning over the tab bar and the page with the three orders.
-var _sweep_banner := RaidBanner.new()
 var _sweep_sheet := SweepSheet.new()
 ## The camp story that waits: the line under the top bar.
-var _call := CallPill.new()
+var _radio := RadioDesk.new()
+## The newspaper's front page, after a big win; the report it is to be about once the fight has been watched.
+var _paper := PaperScene.new()
+var _paper_due := {}
+## What the player's heroes are worth in a fight, by plan (DangerModel), and the state it was worked out from.
+var _worth := {}
+var _worth_key := ""
 ## The last day (chapter ten), played once per device and again from the album.
 var _finale := FinaleScene.new()
 var _finale_seen := ""
@@ -90,7 +94,6 @@ var _gifts_screen := GiftsScreen.new()
 var _gifts_button := RoundButton.new("gift", 44.0)
 var _speed_sheet := SpeedSheet.new()
 ## The computer-run camps: the one that calls for help, and the sheet of their alliances.
-var _alarm := AlarmPill.new()
 var _neighbours_sheet := NeighboursSheet.new()
 var _store_button := RoundButton.new("funds", 44.0)
 var _ranks_screen := RanksScreen.new()
@@ -125,7 +128,6 @@ var _quit_dialog := KitDialog.new()
 var _hq_move_tile := Vector2i(-1, -1)
 var _march_sheet := MarchSheet.new()
 var _marches_list := MarchesList.new()
-var _toast := ReportToast.new()
 var _map_tools := MapTools.new()
 var _find_sheet := FindSheet.new()
 ## The phone's notifications while the game is closed.
@@ -194,7 +196,8 @@ func _ready() -> void:
 	_session.alliance_refreshed.connect(_update_dots)
 	_session.alliance_refreshed.connect(_update_alliance_zone)
 	_session.help_changed.connect(_update_dots)
-	_top.pill.help_pressed.connect(_ask_help)
+	_top.sign_pressed.connect(_on_sign)
+	_top.chip.tooltip_text = Loc.t("nav.settings")
 	add_child(_base)
 	add_child(_era_sky)
 	_build_hud()
@@ -224,7 +227,7 @@ func _set_opening(on: bool) -> void:
 
 func _show_home_buttons() -> void:
 	var shown := _screen == "base" and not _base.opening
-	for b: RoundButton in [_missions_button, _story_button, _store_button, _ranks_button, _live_button]:
+	for b: RoundButton in [_story_button, _store_button, _ranks_button, _live_button]:
 		b.visible = shown
 	_gifts_button.visible = shown and not _session.gifts.is_empty()
 	# No shop window while nothing is sold, unless there are looks to put on.
@@ -656,7 +659,7 @@ func _on_map_message(msg: Dictionary) -> void:
 func _ask_help(kind: String) -> void:
 	var verdict := await _session.request_help(kind)
 	if not verdict["ok"] and verdict["reason"] != "":
-		_top.pill.show_note(String(verdict["reason"]))
+		_radio.say(Loc.t("reason." + String(verdict["reason"])), _clock.now_ms(Time.get_ticks_msec()))
 
 func _on_alliance_message(msg: Dictionary) -> void:
 	_session.mark_reachable()
@@ -707,6 +710,10 @@ func _step_back() -> bool:
 			return true
 	if _name_dialog.visible:
 		_name_dialog._dismiss()
+	elif _paper.is_open():
+		_paper.close()
+	elif _radio.sheet.is_open():
+		_radio.sheet.close()
 	elif _finale.is_open():
 		_finale.close()
 	elif _reward_popup.is_open():
@@ -869,7 +876,7 @@ func _show_screen(requested: String) -> void:
 
 ## A report pushed on the map socket: the notice, which opens the report when tapped.
 func _on_new_report(report: Dictionary) -> void:
-	_toast.show_report(report)
+	_radio.report(report, _clock.now_ms(Time.get_ticks_msec()))
 	if _screen != "reports":
 		_reports_unseen = true
 		_update_dots()
@@ -895,8 +902,23 @@ func _land_of(report: Dictionary) -> Dictionary:
 func _watch(id: String) -> bool:
 	for r: Dictionary in _session.reports:
 		if String(r["id"]) == id:
+			_paper_due = r if PaperModel.worth(r) != "" and not _printed.has(id) else {}
 			return _battle.open(r, _land_of(r))
 	return false
+
+## The battles whose front page has been seen.
+var _printed := {}
+
+## The fight is over and it was a big one: the paper is out.
+func _print_paper(report: Dictionary) -> void:
+	if report.is_empty():
+		return
+	_printed[String(report["id"])] = true
+	_paper.open(report, PlayerNameModel.display(_session.account))
+
+func _after_battle() -> void:
+	_print_paper(_paper_due)
+	_paper_due = {}
 
 ## Kaddour tells the chapter, or calls the player to its reward.
 func _tell_story() -> void:
@@ -978,26 +1000,25 @@ func _refit() -> void:
 	_bag_screen.offset_bottom = -NAV_HEIGHT
 	_gifts_screen.offset_top = top
 	_gifts_screen.offset_bottom = -NAV_HEIGHT
-	_alarm.offset_top = top + TOAST_GAP
 	for page: Control in [_live_screen, _sweep_sheet]:
 		page.offset_top = top
 		page.offset_bottom = -NAV_HEIGHT
-	_call.offset_top = top + TOAST_GAP
-	_place_missions_button()
+	_radio.bar.offset_top = top + TOAST_GAP
+	_place_buttons()
 	_march_sheet.offset_top = top
 	_march_sheet.offset_bottom = -NAV_HEIGHT
-	_toast.offset_top = top + TOAST_GAP
 	_place_marches_list()
 	_map_tools.place(float(NAV_HEIGHT) + HudTheme.px(NavTab.RISE), TranslationServer.get_locale().begins_with("ar"))
 	_update_map_tools()
 	# Behind a page the bar is slim and the camp keeps its place: it is fitted again when it shows.
 	if _top.is_slim():
 		return
-	_base.card_layer.offset_top = top
+	_base.card_layer.offset_top = _top.beam_end()
 	_base.card_layer.offset_bottom = 0.0 if _base.opening else -float(NAV_HEIGHT)
 	if not _base.is_built():
 		return
-	_base.refit(get_viewport().get_visible_rect().size, top, 0.0 if _base.opening else float(NAV_HEIGHT))
+	# The land goes on behind what hangs from the beam; the camp itself starts under it.
+	_base.refit(get_viewport().get_visible_rect().size, top - HANGING, 0.0 if _base.opening else float(NAV_HEIGHT))
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
@@ -1050,7 +1071,6 @@ func _build_hud() -> void:
 	# backdrop (its band is set in _refit).
 	_base.ring.set_anchors_preset(Control.PRESET_FULL_RECT)
 	# Under the ring and the card, so an open building card's backdrop covers it.
-	_hud_root.add_child(_missions_button)
 	_hud_root.add_child(_story_button)
 	_hud_root.add_child(_store_button)
 	_hud_root.add_child(_ranks_button)
@@ -1091,14 +1111,14 @@ func _build_hud() -> void:
 	_heroes_screen.closed.connect(func() -> void: _show_screen(_home))
 	_base.heroes_requested.connect(func() -> void: _show_screen("heroes"))
 	_hud_root.add_child(_heroes_screen)
-	# Missions: a page opened from the base's corner button (the tab bar is full); its back button goes home.
+	# Missions: the tab bar's first page; its back button goes home.
 	_missions_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_missions_screen.visible = false
 	_missions_screen.setup(_session)
 	_missions_screen.closed.connect(func() -> void: _show_screen(_home))
 	_hud_root.add_child(_missions_screen)
-	_missions_button.pressed.connect(func() -> void: _show_screen("missions"))
-	# Story: a page opened from the round button above Missions; its back button goes home (or out of a chapter being read again).
+	_missions_screen.go_requested.connect(_go_to)
+	# Story: a page opened from its round button on the base; its back button goes home (or out of a chapter being read again).
 	_story_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_story_screen.visible = false
 	_story_screen.setup(_session)
@@ -1150,9 +1170,6 @@ func _build_hud() -> void:
 	_speed_sheet.setup(_session)
 	_speed_sheet.gifts_requested.connect(func() -> void: _show_screen("gifts"))
 	_base.speed_requested.connect(func(job: String) -> void: _speed_sheet.open(job))
-	_top.pill.tapped.connect(func() -> void:
-		if not _base.opening:
-			_speed_sheet.open())
 	_live_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_live_screen.visible = false
 	_live_screen.selling = func() -> bool: return StoreModel.can_buy(_session.store, _billing.available())
@@ -1166,6 +1183,7 @@ func _build_hud() -> void:
 	_live.changed.connect(_update_dots)
 	_alliance_screen.setup_live(_live)
 	_alliance_screen.fort.claim_requested.connect(_offer_reward)
+	_story_screen.go_requested.connect(_go_to)
 	_story_screen.finale_requested.connect(func() -> void: _finale.open(_session.state))
 	_sweep_sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_sweep_sheet.setup(_session)
@@ -1221,6 +1239,7 @@ func _build_hud() -> void:
 	_march_sheet.setup(_session)
 	_march_sheet.sent.connect(func() -> void: _select_tile(Vector2i(-1, -1)))
 	_tile_panel.march_requested.connect(_open_march_sheet)
+	_tile_panel.quick_requested.connect(_quick_march)
 	_tile_panel.hq_requested.connect(_place_hq)
 	_tile_panel.rally_start_requested.connect(func(npc: Dictionary) -> void: _open_march_sheet(npc, "rally_start"))
 	_tile_panel.rally_join_requested.connect(func(npc: Dictionary, rally: Dictionary) -> void: _open_march_sheet(npc, "rally_join", rally))
@@ -1248,32 +1267,19 @@ func _build_hud() -> void:
 	_marches_list.offset_right = -24
 	_hud_root.add_child(_marches_list)
 	_build_offline_badge()
-	_call.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_call.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_call.pressed.connect(func() -> void:
-		if _base.tale != "":
-			_tell_tale()
-		else:
-			_tell_story())
-	_hud_root.add_child(_call)
-	_alarm.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_alarm.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_alarm.answered.connect(func(tile: Vector2i) -> void:
-		_show_screen("map")
-		_look_at_tile(tile, true))
-	_hud_root.add_child(_alarm)
-
-	# Just under the top box, as the Phaser client does (`refit` moves it with the box).
-	_toast.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_toast.offset_left = 24
-	_toast.offset_right = -24
-	_toast.grow_vertical = Control.GROW_DIRECTION_END
-	_toast.opened.connect(_watch_or_open)
+	# The radio, just under the top bar (`refit` moves it with the bar): everything that wants the player's ear, one line at a time.
+	add_child(_radio)
+	_radio.bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_radio.bar.offset_left = 20
+	_radio.bar.offset_right = -20
+	_radio.bar.grow_vertical = Control.GROW_DIRECTION_END
+	_radio.answered.connect(_on_news)
 	_reports_screen.watch_requested.connect(_watch)
+	_reports_screen.front_page_requested.connect(_print_paper)
 	# The marches make room under it while it shows.
-	_toast.visibility_changed.connect(_place_marches_list)
+	_radio.bar.visibility_changed.connect(_place_marches_list)
 	_session.report_received.connect(_on_new_report)
-	_hud_root.add_child(_toast)
+	_hud_root.add_child(_radio.bar)
 
 	_bottom.theme = theme
 	_bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -1322,7 +1328,7 @@ func _build_hud() -> void:
 	transform_layer.add_child(_era_transform)
 	_era_jump.hall_requested.connect(_show_screen.bind("hall"))
 	_top.resource_pressed.connect(_open_resource_sheet)
-	_resource_sheet.building_requested.connect(_go_to_building)
+	_resource_sheet.building_requested.connect(func(building: String) -> void: _go_to_building(building))
 	_reward_popup.theme = theme
 	_hud_root.add_child(_reward_popup)
 	_reward_popup.fly_target = func(item: Dictionary) -> Variant:
@@ -1342,6 +1348,15 @@ func _build_hud() -> void:
 	_hud_root.add_child(_speed_sheet)
 	_hud_root.move_child(_reward_popup, -1)
 	_battle.report_requested.connect(_open_report)
+	_battle.report_requested.connect(func(_id: String) -> void: _after_battle())
+	_battle.closed.connect(_after_battle)
+	for over: Control in [_radio.sheet, _paper]:
+		over.theme = theme
+		_hud_root.add_child(over)
+	_hud_root.move_child(_reward_popup, -1)
+	_base.view.mark_tapped.connect(_on_camp_mark)
+	_base.goto_requested.connect(func(building: String) -> void: _go_to_building(building))
+	_base.village_requested.connect(_show_a_village)
 	_base.story_requested.connect(_tell_story)
 	# What a building still lacks is won on the map: its search opens on the levels.
 	_base.map_requested.connect(func() -> void:
@@ -1419,11 +1434,14 @@ func _open_resource_sheet(id: String) -> void:
 		return
 	_resource_sheet.open(id, _resource_model(id))
 
-## "Go to" on the resource sheet: the base, with that building's card open.
-func _go_to_building(building: String) -> void:
+## The base, with that building's card open on `mode`.
+func _go_to_building(building: String, mode := "upgrade") -> void:
 	_resource_sheet.close()
-	_show_screen("base")
-	_base.open_card(building, "upgrade")
+	if _screen != "base":
+		_show_screen("base")
+	if building == "barracks" and mode == "train":
+		_radio.greet_recruits()
+	_base.open_card(building, mode)
 
 ## The one-dot marks: unread chat or an open help request on Alliance, a report not yet opened on Reports.
 func _update_dots() -> void:
@@ -1431,44 +1449,36 @@ func _update_dots() -> void:
 	_bottom.buttons["alliance"].set_dot(HudModel.alliance_dot(_session.unread(), HelpModel.open_requests(_session.help, now).size()))
 	_bottom.buttons["reports"].set_dot(_reports_unseen)
 	_live_button.set_dot(LiveModel.waiting(_live.events, _live.season) > 0)
-	_missions_button.set_dot(MissionsModel.claimable(_session.missions) > 0)
+	_bottom.buttons["missions"].set_dot(MissionsModel.claimable(_session.missions) > 0)
 	_gifts_button.set_dot(GiftModel.waiting(_session.gifts, now) > 0)
 	_story_button.set_dot(StoryModel.claimable(_session.state, _session.background))
 
-## The Missions button sits in the base's bottom corner at the reading start, above the tab bar (the map has its tools in the other corner).
-func _place_missions_button() -> void:
+## The round buttons on the base: Story and Gifts in the bottom corner at the reading start, Events, Rankings and Store in the other, each
+## column stacked from the tab bar up and centred (the map has its tools in the second corner).
+func _place_buttons() -> void:
 	var vp := get_viewport().get_visible_rect().size
-	var want := _missions_button.get_combined_minimum_size()
 	var side := HudTheme.px(MapTools.GAP)
 	var rtl := TranslationServer.get_locale().begins_with("ar")
-	_missions_button.size = want
-	_missions_button.position = Vector2(vp.x - side - want.x if rtl else side, vp.y - float(NAV_HEIGHT) - HudTheme.px(NavTab.RISE) - side - want.y)
-	# Story stacks above Missions, in the same corner.
-	var story_want := _story_button.get_combined_minimum_size()
-	_story_button.size = story_want
-	_story_button.position = Vector2(vp.x - side - story_want.x if rtl else side, _missions_button.position.y - side - story_want.y)
-	var gifts_want := _gifts_button.get_combined_minimum_size()
-	_gifts_button.size = gifts_want
-	_gifts_button.position = Vector2(vp.x - side - gifts_want.x if rtl else side, _story_button.position.y - side - gifts_want.y)
-	# The other corner stacks Events, Rankings and Store, one over the other, each centred on the column.
-	var column: Array[RoundButton] = [_store_button, _ranks_button, _live_button]
-	var wide := 0.0
-	for b in column:
-		wide = maxf(wide, b.get_combined_minimum_size().x)
-	var foot := _missions_button.position.y + want.y
-	for b in column:
-		b.size = b.get_combined_minimum_size()
-		var mid := side + wide * 0.5 if rtl else vp.x - side - wide * 0.5
-		b.position = Vector2(mid - b.size.x * 0.5, foot - b.size.y)
-		foot = b.position.y - side
-	_base.view.keep_clear = []
-	for b: RoundButton in [_missions_button, _story_button, _gifts_button, _store_button, _ranks_button, _live_button]:
-		_base.view.keep_clear.append(Rect2(b.position, b.size))
+	_base.view.keep_clear = _top.hanging()
+	var columns: Array = [[_story_button, _gifts_button], [_store_button, _ranks_button, _live_button]]
+	for i in columns.size():
+		var wide := 0.0
+		for b: RoundButton in columns[i]:
+			wide = maxf(wide, b.get_combined_minimum_size().x)
+		var foot := vp.y - float(NAV_HEIGHT) - HudTheme.px(NavTab.RISE) - side
+		var at_left := (i == 0) != rtl
+		for b: RoundButton in columns[i]:
+			b.size = b.get_combined_minimum_size()
+			var mid := side + wide * 0.5 if at_left else vp.x - side - wide * 0.5
+			b.position = Vector2(mid - b.size.x * 0.5, foot - b.size.y)
+			if b != _store_button or b.visible:
+				foot = b.position.y - side
+			_base.view.keep_clear.append(Rect2(b.position, b.size))
 
 ## "Offline — reconnecting…", centred over the tab bar, above the map's coordinates. It is outside the top box, so it never moves the base.
 func _build_offline_badge() -> void:
 	# Names over the busy painting stand on dark plates (design system §3).
-	for b: RoundButton in [_missions_button, _story_button, _gifts_button, _store_button, _ranks_button, _live_button]:
+	for b: RoundButton in [_story_button, _gifts_button, _store_button, _ranks_button, _live_button]:
 		b.use_plate()
 	_offline_badge.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_offline_badge.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -1487,26 +1497,14 @@ func _build_offline_badge() -> void:
 		else:
 			_era_notice.open(_session.era, _clock.now_ms(Time.get_ticks_msec())))
 	_hud_root.add_child(_era_banner)
-	_raid_banner.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_raid_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_raid_banner.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_raid_banner.offset_bottom = -NAV_HEIGHT - HudTheme.px(132.0)
-	_raid_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud_root.add_child(_raid_banner)
-	_sweep_banner.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_sweep_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_sweep_banner.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_sweep_banner.offset_bottom = -NAV_HEIGHT - HudTheme.px(158.0)
-	_sweep_banner.pressed.connect(_open_sweep)
-	_hud_root.add_child(_sweep_banner)
 	_era_seen = EraSeen.load_seen()
 	_era_welcomed = EraSeen.load_seen("welcomed")
 
-## The player's marches float under the top bar, or under the report's notice while it shows.
+## The player's marches float under the top bar, or under the radio while it speaks.
 func _place_marches_list() -> void:
 	if _top_box == null:
 		return
-	var gap := TOAST_GAP + (_toast.get_combined_minimum_size().y + TOAST_GAP if _toast.visible else 0.0)
+	var gap := TOAST_GAP + (_radio.bar.get_combined_minimum_size().y + TOAST_GAP if _radio.bar.visible else 0.0)
 	_marches_list.offset_top = _top_box.get_global_rect().end.y + gap
 
 ## The player's name in the top bar and in Settings (PlayerNameModel.display).
@@ -1542,13 +1540,10 @@ func _apply_language(lang: String) -> void:
 	_talk.close()
 	_bottom.set_screen(_screen)
 	_settings.set_language(lang)
-	_top.marches.refresh()
 	_reports_screen.refresh()
 	_alliance_screen.refresh()
 	_heroes_screen.refresh()
 	_missions_screen.refresh()
-	_missions_button.set_label(Loc.t("nav.missions"))
-	_missions_button.place_dot(lang)
 	_story_screen.refresh()
 	_story_button.set_label(Loc.t("nav.story"))
 	_story_button.place_dot(lang)
@@ -1562,19 +1557,18 @@ func _apply_language(lang: String) -> void:
 	_live_button.set_label(Loc.t("livePage.open"))
 	_live_button.place_dot(lang)
 	_sweep_sheet.refresh()
-	_call.refresh()
 	_ranks_screen.refresh()
 	_ranks_button.set_label(Loc.t("ranks.title"))
 	_bag_screen.refresh()
 	_store_button.set_label(Loc.t("live.tab.store"))
-	_place_missions_button()
+	_place_buttons()
+	_paper.refresh()
 	_tile_panel.refresh()
 	_find_sheet.refresh()
 	_map_tools.refresh_language()
 	_march_sheet.refresh_language()
 	_marches_list.refresh()
 	_update_dots()
-	_toast.refresh()
 	_refresh_status()
 	_update_coords()
 	# The language changes the HUD's height (button and counter texts), so the base is fitted again.
@@ -1736,15 +1730,11 @@ func _process(_delta: float) -> void:
 	_top.set_resources(HudModel.chips(amounts, int(_session.levels["hq"])))
 	_top.chip.set_values(int(_session.levels["hq"]), HudModel.power(_session.state.get("troops", {})))
 	_settings.set_player(int(_session.levels["hq"]), HudModel.power(_session.state.get("troops", {})))
-	_top.marches.set_count(_session.state.get("marches", []).size())
 	_era_banner.show_for(_session.era, now)
 	_era_sky.show_for(_session.era, now)
-	_raid_banner.show_for(_session.raid, now)
-	var busy := _talk.is_open() or _battle.is_open() or _finale.is_open() or _reward_popup.is_open()
-	_sweep_banner.show_line("" if busy or not _screen in ["base", "map"] or _sweep_sheet.is_open() else SweepModel.banner_text(_session.sweep, now), SweepModel.order(_session.sweep) != "")
+	var busy := _talk.is_open() or _battle.is_open() or _finale.is_open() or _reward_popup.is_open() or _paper.is_open()
 	_sweep_sheet.tick(now, amounts)
 	_base.tale = TaleModel.who(_session.tale)
-	_call.show_for("" if busy or _screen != "base" or _base.opening or _base.card_layer.visible or _sweep_sheet.is_open() or _toast.visible or _name_dialog.visible else (_base.tale if _base.tale != "" or _base.story == "" else GuideOverlay.WHO))
 	if _finale_seen == "" and not busy and AlbumModel.finished(_session.state, _session.background):
 		_finale_seen = "1"
 		EraSeen.save_seen("1", "finale")
@@ -1755,7 +1745,7 @@ func _process(_delta: float) -> void:
 		_gifts_screen.tick(now)
 	if _gifts_button.visible != (_screen == "base" and not _base.opening and not _session.gifts.is_empty()):
 		_show_home_buttons()
-	_alarm.show_for(_call_near(now, busy))
+	_update_radio(now, busy)
 	if _neighbours_sheet.visible:
 		_neighbours_sheet.update_view(_map.snapshot, _map.own_base_tile(), _session.state, now, _neighbours_sheet.get_parent_control().size.y + _neighbours_sheet.offset_bottom - _top_box.get_global_rect().end.y - HudTheme.px(8))
 	if EraNoticeModel.should_auto_open(_session.era, now, _era_seen) and not _era_notice.visible:
@@ -1814,21 +1804,141 @@ func _process(_delta: float) -> void:
 		_marches_list.update_view(_session.state.get("marches", []), now, _march_sheet.is_open())
 	else:
 		_marches_list.visible = false
-	var askable := ["upgrade", "upgrade2"].filter(func(kind: String) -> bool: return HelpModel.can_ask(_session.alliance, _session.help, kind, now))
-	_top.pill.update_model(HudModel.pill(_session.upgrades(), now, _screen, askable, Builders.count(_session.levels)), _session.background)
+	var askable := ["upgrade", "upgrade2", "training"].filter(func(kind: String) -> bool: return HelpModel.can_ask(_session.alliance, _session.help, kind, now))
+	_top.set_signs(SignModel.signs(_session.state, _session.levels, now, askable))
 	if _screen == "base":
 		_base.update(now, amounts)
 
-## The neighbour whose call the player sees now, or {}: near their camp, on the map or the camp, with nothing in the way and no column of
-## theirs already on it.
-func _call_near(now: int, busy: bool) -> Dictionary:
-	if busy or not _loaded or _base.opening or not _screen in ["base", "map"] or _call.visible or _toast.visible or _base.card_layer.visible or _speed_sheet.is_open() \
-			or _march_sheet.is_open() or _name_dialog.visible or _tile_panel.visible or _find_sheet.visible or _neighbours_sheet.visible:
+## What the radio says now, and what waits for the player in the camp.
+func _update_radio(now: int, busy: bool) -> void:
+	var free := not busy and _loaded and not _base.opening and _screen in ["base", "map"] and not (_base.card_layer.visible or _speed_sheet.is_open() \
+			or _march_sheet.is_open() or _name_dialog.visible or _sweep_sheet.is_open() or _find_sheet.visible or _neighbours_sheet.visible or _tile_panel.visible or _radio.sheet.is_open())
+	_radio.tick(now, free, _session.state, _map.snapshot.get("liberations", []) if _loaded else [], {
+		"sweep": _session.sweep, "raid": _session.raid, "call": _call_near(now), "tale": _base.tale, "story": _base.story != "",
+	})
+	_base.letters = 1 if _reports_unseen else 0
+	_base.recruits = _radio.recruits
+	_base.news = _radio.waiting()
+	if _tile_panel.visible or _loaded:
+		var key := "%s|%s|%s" % [_session.state.get("heroes"), _session.state.get("marches"), _session.background]
+		if key != _worth_key:
+			_worth_key = key
+			_worth = DangerModel.strength(_session.state, _session.background)
+		_tile_panel.home = int(_session.state.get("troops", {}).get("infantry", 0))
+		_tile_panel.worth = _worth
+		_map.set_strength(_tile_panel.home, _worth)
+
+## The neighbour whose call the player hears now, or {}: near their camp, with no column of theirs already on it.
+func _call_near(now: int) -> Dictionary:
+	if not _loaded:
 		return {}
 	var call := NeighbourModel.nearest_call(_map.snapshot, _map.own_base_tile(), now)
 	if call.is_empty() or (_session.state.get("marches", []) as Array).any(func(m: Dictionary) -> bool: return m.get("target") is Dictionary and String(m["target"].get("npcId", "")) == String(call["npc"]["id"])):
 		return {}
 	return call
+
+## A tapped piece of news goes to what it is about.
+func _on_news(n: Dictionary) -> void:
+	match String(n["go"]):
+		"sweep":
+			_open_sweep()
+		"tile":
+			if (n["data"] as Vector2i).x >= 0:
+				_show_screen("map")
+				_look_at_tile(n["data"], true)
+		"report":
+			_watch_or_open(String(n["data"]))
+		"tale":
+			_tell_tale()
+		"story":
+			_tell_story()
+		"barracks":
+			_go_to_building("barracks", "train")
+
+## Something that waits in the camp was tapped (CampMarks).
+func _on_camp_mark(what: String) -> void:
+	match what:
+		"letter":
+			_show_screen("reports")
+		"recruits":
+			_radio.greet_recruits()
+			_go_to_building("barracks", "train")
+		"care":
+			_go_to_building("infirmary", "heal")
+		"radio":
+			_radio.sheet.open()
+		_:
+			_open_resource_sheet(what.trim_prefix("pile:"))
+
+## A sign under the top bar: work under way opens its speed-ups (or asks the alliance first), idle hands open the work there is.
+func _on_sign(id: String, state: String) -> void:
+	if _base.opening or _session.state.is_empty():
+		return
+	if state == "help":
+		_ask_help(id)
+	elif state == "locked":
+		_go_to_building("hq" if id == "upgrade2" else "barracks")
+	elif id == "march":
+		await _show_screen("map")
+		if state == "idle":
+			_open_find()
+	elif state == "busy":
+		_speed_sheet.open(id)
+	elif id == "training":
+		_go_to_building("barracks", "train")
+	else:
+		var next := AdviceModel.next_upgrade(_session.levels, _amounts_now(), _session.upgrades())
+		if next != "":
+			_go_to_building(next)
+
+## Sends what the lookouts advise at once; when they are not sure of it, the sheet opens instead so the player decides.
+func _quick_march(npc: Dictionary) -> void:
+	_tile_panel.sending = true
+	var id := String(npc["id"])
+	var best := await _session.scout_best(int(npc["level"]), id)
+	var sure: bool = not best.is_empty() and int(best["needed"]) <= int(_session.state.get("troops", {}).get("infantry", 0))
+	var verdict := {"ok": false, "reason": ""}
+	if sure:
+		verdict = await _session.march(id, best["troops"], best["heroes"], String(best["tactic"]))
+	_tile_panel.sending = false
+	if verdict["ok"]:
+		GameSound.play("march")
+		_radio.greet_recruits()
+		_radio.say(Loc.t("danger.gone"), _clock.now_ms(Time.get_ticks_msec()), "marches")
+		_select_tile(Vector2i(-1, -1))
+	elif _screen == "map":
+		_open_march_sheet(npc)
+
+## The nearest village, on the map: what the academy teaches comes from them.
+func _show_a_village() -> void:
+	_base.deselect()
+	_show_screen("map")
+	var from := _map.own_base_tile()
+	var best := Vector2i(-1, -1)
+	for v: Dictionary in VillageModel.villages(_map.snapshot):
+		var at := Vector2i(int(v["x"]), int(v["y"]))
+		if best.x < 0 or Vector2(at - from).length() < Vector2(best - from).length():
+			best = at
+	if best.x >= 0:
+		_look_at_tile(best, true)
+
+## "Go" on a mission or a story goal (GoalModel.where).
+func _go_to(where: Dictionary) -> void:
+	match String(where.get("to", "")):
+		"building":
+			var building := String(where["building"])
+			if building == "":
+				building = AdviceModel.next_upgrade(_session.levels, _amounts_now(), _session.upgrades())
+			_go_to_building(building if building != "" else "hq", String(where.get("mode", "upgrade")))
+		"village":
+			_show_a_village()
+		"targets":
+			await _show_screen("map")
+			_open_find()
+		"map":
+			_show_screen("map")
+		"heroes", "alliance", "story":
+			_show_screen(String(where["to"]))
 
 ## The server's era changed the look: the camp fades into the "new era" card when a first-era screen was showing, then the scene is
 ## rebuilt in the new era's kit (the new scene lifts the card and builds the town up, see `_play_era_reveal`).

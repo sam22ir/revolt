@@ -7,12 +7,25 @@ extends PageFrame
 ## The page's back button closes a chapter opened for reading, else announces `closed`.
 
 signal closed
+## "Go" on a goal that is not done yet (GoalModel).
+signal go_requested(where: Dictionary)
 ## The current chapter's Claim was pressed: the popup's title and subtitle, and the reward's items (StoryModel.reward_items).
 signal finale_requested
 signal claim_requested(title: String, subtitle: String, items: Array)
 
 var _session: Session
 var _key := ""
+var _sheet: MarginContainer
+
+## The scrolling words between the book's back and its cut edge, whichever side they are on.
+func _place_page() -> void:
+	if _sheet == null:
+		return
+	var rtl := TranslationServer.get_locale().begins_with("ar")
+	var back := roundi(HudTheme.px(7))
+	var cut := roundi(HudTheme.px(32))
+	_sheet.add_theme_constant_override("margin_left", cut if rtl else back)
+	_sheet.add_theme_constant_override("margin_right", back if rtl else cut)
 ## The scene being read (0-based) and the chapter index it belongs to.
 var _scene := 0
 var _scene_chapter := -1
@@ -20,7 +33,24 @@ var _scene_chapter := -1
 var _replay := -1
 
 func _init() -> void:
-	super("book")
+	super("book", "book")
+	# The words stay on the page: clear of the book's back, its cut edges and its cover.
+	var page := MarginContainer.new()
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.remove_child(body)
+	page.add_child(body)
+	scroll.add_child(page)
+	page.add_theme_constant_override("margin_left", roundi(HudTheme.px(8)))
+	page.add_theme_constant_override("margin_right", roundi(HudTheme.px(8)))
+	page.add_theme_constant_override("margin_top", roundi(HudTheme.px(6)))
+	page.add_theme_constant_override("margin_bottom", roundi(HudTheme.px(4)))
+	_sheet = page
+	_place_page()
+	# The scrolling part ends where the page does, above the book's foot.
+	var foot := Control.new()
+	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(foot)
+	resized.connect(func() -> void: foot.custom_minimum_size.y = maxf(0.0, (size.y - HudTheme.px(PageFrame.BAND)) * 0.128 - HudTheme.px(NavTab.RISE)))
 
 func _ready() -> void:
 	back_pressed.connect(_on_back)
@@ -75,6 +105,7 @@ func _render() -> void:
 	if _session == null or not is_visible_in_tree():
 		return
 	set_title(Loc.t("story.title"), Loc.t("settings.back"))
+	_place_page()
 	var state := _session.state
 	var key := _signature(state) if not state.is_empty() else "empty:%s" % TranslationServer.get_locale()
 	if key == _key:
@@ -92,6 +123,7 @@ func _render() -> void:
 	var claimed := StoryModel.claimed(state)
 	if _replay >= 0 and _replay < mini(claimed, all.size()):
 		body.add_child(_chapter_card(_replay, all[_replay], state, false))
+		_print()
 		return
 	_replay = -1
 	var chapter := StoryModel.current(state, bg)
@@ -109,6 +141,19 @@ func _render() -> void:
 		body.add_child(album)
 	elif claimed > 0:
 		body.add_child(_completed_card(all, mini(claimed, all.size())))
+	_print()
+
+## The sections are printed on the page: no boards, ink for the light words.
+func _print() -> void:
+	for c in body.get_children():
+		for part: Node in [c] + c.get_children():
+			if part is PanelContainer:
+				var bare := StyleBoxEmpty.new()
+				bare.content_margin_left = HudTheme.px(6)
+				bare.content_margin_right = HudTheme.px(6)
+				bare.content_margin_bottom = HudTheme.px(8)
+				(part as PanelContainer).add_theme_stylebox_override("panel", bare)
+				Paper.ink(part, true)
 
 func _line(text: String, size: float, colour: Color) -> Label:
 	var label := UiKit.label(text, size, colour, false, true)
@@ -143,7 +188,7 @@ func _chapter_card(index: int, chapter: Dictionary, state: Dictionary, current: 
 		# The painting carries the chapter's name; the plain heading goes.
 		UiKit.section_head(card).visible = false
 		v.get_child(1).visible = false
-		var top := Picture.banner(picture, 210.0, Loc.t(StoryModel.title_key(_bg(), chapter)), Loc.t("story.chapter", {"n": Fmt.amount(Fmt.lang(), index + 1)}))
+		var top := Picture.banner(picture, 172.0, Loc.t(StoryModel.title_key(_bg(), chapter)), Loc.t("story.chapter", {"n": Fmt.amount(Fmt.lang(), index + 1)}))
 		v.add_child(top)
 	_add_scenes(v, index, chapter)
 	if not current:
@@ -169,9 +214,20 @@ func _chapter_card(index: int, chapter: Dictionary, state: Dictionary, current: 
 			bar.max_value = float(p["need"])
 			bar.value = float(p["have"])
 			bar.custom_minimum_size.y = HudTheme.px(8)
-			words.add_child(bar)
+			bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			var so_far := HBoxContainer.new()
+			so_far.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			so_far.add_theme_constant_override("separation", roundi(HudTheme.px(7)))
+			so_far.add_child(bar)
+			so_far.add_child(UiKit.label(Loc.t("story.progress", {"have": Fmt.amount(lang, p["have"]), "need": Fmt.amount(lang, p["need"])}), UiKit.SMALL, HudTheme.TEXT_SECOND))
+			words.add_child(so_far)
 		row.add_child(words)
-		row.add_child(UiKit.label(Loc.t("story.progress", {"have": Fmt.amount(lang, p["have"]), "need": Fmt.amount(lang, p["need"])}), UiKit.SMALL, HudTheme.TEXT_SECOND))
+		var where := GoalModel.of_objective(o)
+		if not p["done"] and not where.is_empty():
+			var go := UiKit.go_button(Loc.t("goto.go"))
+			go.pressed.connect(func() -> void: go_requested.emit(where))
+			row.add_child(go)
 		v.add_child(row)
 	v.add_child(UiKit.divider())
 	v.add_child(UiKit.label(Loc.t("story.reward"), UiKit.BODY, HudTheme.TEXT, true))
