@@ -11,9 +11,9 @@ const WIDTH := 50.0
 const HEIGHT := 57.0
 const BOARD_TOP := 0.2
 const FONTS: Array[float] = [12.0, 11.0, 10.0]
-const PLAIN := Color(0.72, 0.68, 0.66)
-const LIT := Color(0.98, 0.92, 0.84)
-const DARK := Color(0.5, 0.48, 0.48)
+const PLAIN := Color.WHITE
+const LIT := Color(1.1, 1.07, 1.03)
+const DARK := Color(0.66, 0.65, 0.65)
 const FILL := Color("9cc24a")
 const HELP := Color("6fb4e0")
 

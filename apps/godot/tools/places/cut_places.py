@@ -26,6 +26,10 @@ PEOPLE = {
     "sitting_3": ([312, 675], ["mountain_nurse", "radio_operator", None]),
     "sitting_4": ([], ["shepherd_lookout"]),
 }
+# The beam and the signs wear the bottom bar's browns (art/kit/tabbar.svg), so all the bars are one set: the painted brightness against the
+# bar's own colours, from its ink through its board to its rim. The wood's grain falls in the flat part and is only just seen.
+TO_BAR = ["beam", "sign"]
+BAR_COLOURS = [(0.0, "1a1109"), (0.10, "1a1109"), (0.17, "352315"), (0.25, "482f1e"), (0.34, "523723"), (0.46, "7d5a38"), (0.62, "b58a5a"), (0.85, "dcb987"), (1.0, "f0d8ae")]
 PERSON_HIGH = 380
 # How far a parting may lean, in px to the side for each px down.
 STEEP = 6
@@ -37,6 +41,16 @@ def crop(colour, alpha):
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     alpha = np.where(alpha < 0.03, 0, alpha)
     return Image.fromarray((np.dstack([colour, alpha])[y0:y1, x0:x1] * 255 + 0.5).astype(np.uint8), "RGBA"), (y0 + y1) / 2, (x0 + x1) / 2
+
+
+def to_bar(img):
+    """The picture in the bottom bar's colours, by its brightness."""
+    a = np.array(img).astype(float) / 255
+    light = a[..., :3] @ np.array([0.299, 0.587, 0.114])
+    at = [stop for stop, _ in BAR_COLOURS]
+    for c in range(3):
+        a[..., c] = np.interp(light, at, [int(h[c * 2:c * 2 + 2], 16) / 255 for _, h in BAR_COLOURS])
+    return Image.fromarray((a * 255 + 0.5).astype(np.uint8), "RGBA")
 
 
 def shapes(name):
@@ -91,6 +105,7 @@ def main():
     found.sort(key=lambda s: (s[0] > high * 0.35, s[1]))
     assert len(found) == len(PIECES), len(found)
     for (name, wide), (_, _, img) in zip(PIECES, found):
+        img = to_bar(img) if name in TO_BAR else img
         img.resize((wide, round(img.height * wide / img.width)), Image.LANCZOS).save(GODOT / "art" / "bar" / f"{name}.webp", quality=92, method=6)
     for sheet, (seams, names) in PEOPLE.items():
         for name, img in zip(names, people(sheet, seams)):

@@ -14,8 +14,8 @@ signal sign_pressed(id: String, state: String)
 const BEAM: Texture2D = preload("res://art/bar/beam.webp")
 ## Mockup px.
 const BEAM_HIGH := 38.0
-## The painted wood a little darker, so the numbers on it are read first.
-const WOOD := Color(0.74, 0.68, 0.64)
+## The painted wood is already the bottom bar's brown (tools/places/cut_places.py).
+const WOOD := Color.WHITE
 const BEAM_CAP := 17.0
 ## Where the resources start: clear of the medallion, or of the beam's own cap on a page.
 const CELLS_FROM := 72.0
