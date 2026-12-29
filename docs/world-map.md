@@ -22,6 +22,17 @@ Below a view zoom of about 0.27 the map becomes a chart. The shader (`far`) turn
 
 `MapArt.npc_piece(kind, level)` picks one of three pictures (levels 1-5, 6-10, 11-15; `tools/blender/world_posts.py`), and the level 15 fort is the largest thing the army has built. `MapArt.camp_piece(look)` shows a camp at one of four looks by its command post (`campLook` in the rules: from levels 4, 7 and 10). The server sends other players' `look` with the snapshot (1 to 4, not their level); it learns it when a player loads the map.
 
+## The fortress, the neighbours and what is selected (29 Dec 2026)
+
+- **One description of every place:** `MapPlaces.all(snapshot, sights)` says what stands where, with which picture, how wide its ground is and which tiles it covers. The drawing order
+  (`MapOverlay`), the tap (`MapPicker`: anywhere on the picture, the nearest first), the outline (`MapSelection`: corners as wide as the picture) and the ground kept free of trees all
+  read it. A new kind of place is added there.
+- **The fortress** (`tools/blender/world_fortress.py`, `fortress` and `fortress_free`): `FortressAura` draws its light under the places (scorched ground, a beat like a heart, rings, glowing
+  cracks) and its fire, smoke, embers and ravens over them. Only for those in view. Its tile is the middle of its five by five.
+- **Neighbours** (`NeighbourModel`): camps in their alliance's colour with a ring on the ground, columns in `MarchMarkers`, a red call over raiders in `MapLife`, an `AlarmPill` under the top
+  bar, their sheet from the round button over Find (`NeighboursSheet`).
+- **Only what is near is drawn:** `MapOverlay.window` follows the camera. At the start view the map went from about 5,000 draw calls a frame to under 1,000.
+
 ## Mood
 
 `MapDay`: moonlit nights and mist at daybreak. Forts, strongholds and the larger outposts sweep their searchlights, the lighthouse turns. Clouds, blowing sand and mist are in the shader; birds, camp and village smoke, and the desert's caravans are drawn in script, only what the camera sees. The coast has capes and bays (`Coast`, the same line in the shader and in script).

@@ -1,7 +1,7 @@
 class_name MapMessages
 extends RefCounted
 ## One frame of the map socket (`GET /v1/map/ws`), as map-socket.ts parseMapMessage: a Dictionary with a `type` of
-## "map" (`snapshot`), "report" (`report`) or "base_changed" (`now`), or null for anything malformed or unknown.
+## "map" (`snapshot`), "neighbours" (what the computer-run camps did), "report" (`report`) or "base_changed" (`now`), or null for anything malformed or unknown.
 
 static func parse(text: String) -> Variant:
 	var msg: Variant = WireCheck.parse_object(text)
@@ -10,6 +10,9 @@ static func parse(text: String) -> Variant:
 	match msg.get("type"):
 		"map":
 			return {"type": "map", "snapshot": msg["snapshot"]} if _is_snapshot(msg.get("snapshot")) else null
+		"neighbours":
+			return msg if msg.get("neighbours") is Dictionary and msg["neighbours"].get("camps") is Array and msg["neighbours"].get("marches") is Array \
+				and msg.get("gone") is Array and msg.get("npcs") is Array and WireCheck.is_num(msg.get("now")) else null
 		"report":
 			return {"type": "report", "report": msg["report"]} if is_report(msg.get("report")) else null
 		"base_changed":

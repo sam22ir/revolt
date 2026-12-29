@@ -278,7 +278,7 @@ func _gift(reward: Dictionary, track: String, tier: int, state: String) -> Contr
 	# The one thing worth looking at: a look, then shards, then tokens, else the goods themselves.
 	var items := LiveModel.items(reward)
 	var best: Dictionary = items[0]
-	for kind: String in ["tokens", "shards", "cosmetic"]:
+	for kind: String in ["tokens", "item", "shards", "cosmetic"]:
 		for item: Dictionary in items:
 			if item["kind"] == kind:
 				best = item
@@ -286,7 +286,7 @@ func _gift(reward: Dictionary, track: String, tier: int, state: String) -> Contr
 		for item: Dictionary in items:
 			inside.add_child(HudIcon.new(String(item["id"]), 22.0))
 	else:
-		inside.add_child(HudIcon.new({"cosmetic": "trophy", "shards": "heroes", "tokens": "clock"}[best["kind"]], 32.0))
+		inside.add_child(ItemTile.new(String(best["id"]), -1, 40.0) if best["kind"] == "item" else HudIcon.new({"cosmetic": "trophy", "shards": "heroes", "tokens": "clock"}[best["kind"]], 32.0) as Control)
 	if best["kind"] != "cosmetic":
 		inside.add_child(UiKit.label(Fmt.amount(Fmt.lang(), best["amount"]), UiKit.BODY, HudTheme.TEXT, true))
 	if state == "claimed":

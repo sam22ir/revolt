@@ -51,6 +51,10 @@ func _draw() -> void:
 	var snap := map.snapshot
 	for b: Dictionary in snap["bases"]:
 		_lamp(Iso.tile_to_world(float(b["x"]) + 1.0, float(b["y"]) + 1.0) + Vector2(0.0, 6.0), 330.0, 0.95)
+	for c: Dictionary in NeighbourModel.camps(snap):
+		_lamp(Iso.tile_to_world(float(c["x"]) + 1.0, float(c["y"]) + 1.0) + Vector2(0.0, 6.0), 310.0, 0.85)
+	for l: Dictionary in MapPlaces.freed(snap):
+		_lamp(Iso.tile_center(int(l["at"]["x"]), int(l["at"]["y"])), 620.0, 0.8)
 	for v: Dictionary in VillageModel.villages(snap):
 		_lamp(Iso.tile_center(int(v["x"]), int(v["y"])), 250.0, 0.85)
 	for h: Dictionary in snap["hqs"]:
@@ -68,6 +72,13 @@ func _draw() -> void:
 		var at := Iso.tile_center(int(n["x"]), int(n["y"]))
 		var kind := String(n["kind"])
 		var tier := MapArt.tier(int(n["level"]))
+		if kind == "fortified_line" and not CampArt.modern:
+			# Four lights sweep the land from its corner towers, over the red of its own fires.
+			_lamp(at + Vector2(0.0, -20.0), 560.0, 0.5)
+			for i in 4:
+				var from := at + Vector2([-176.0, 176.0, 0.0, 88.0][i], [-62.0, -62.0, 22.0, -96.0][i])
+				_beam(from, 430.0, [0.42, 0.08, 0.25, 0.93][i] + 0.10 * sin(_now / 4600.0 + i * 1.9), 0.062, Color(1.0, 0.80, 0.70), 0.7)
+			continue
 		_lamp(at, 120.0 + 50.0 * tier + (60.0 if kind == "garrison" else 0.0), 0.55)
 		# The forts and the larger posts watch the land with their lights.
 		if kind in ["garrison", "fortified_line"] or (kind == "outpost" and tier > 1):

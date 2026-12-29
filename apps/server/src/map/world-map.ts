@@ -32,6 +32,7 @@ export class WorldMap extends DurableObject<Env> {
       db: this.env.DB,
       random: Math.random,
       newId: () => crypto.randomUUID(),
+      neighbours: true,
     });
     this.host = new MapHost(service, {
       sockets: () => this.sockets(),

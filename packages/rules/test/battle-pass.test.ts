@@ -82,12 +82,13 @@ describe("pass data is fair (GDD 8)", () => {
     expect(PASS_TIERS.map((t) => t.tier)).toEqual(Array.from({ length: PASS_TIER_COUNT }, (_, i) => i + 1));
   });
 
-  test("the premium track never gives shards, and gives no more tokens than the free track does or fixed small amounts", () => {
+  test("the premium track never gives shards, and no speed-ups without the daily limit; the free track gives both", () => {
     const sum = (f: (t: (typeof PASS_TIERS)[number]) => number): number => PASS_TIERS.reduce((n, t) => n + f(t), 0);
     expect(sum((t) => t.premium.shards ?? 0)).toBe(0);
     expect(sum((t) => t.free.shards ?? 0)).toBeGreaterThan(0);
     expect(sum((t) => t.premium.speedupTokens ?? 0)).toBeLessThanOrEqual(10);
-    expect(sum((t) => t.free.speedupTokens ?? 0)).toBeGreaterThan(0);
+    expect(sum((t) => (t.premium.items === undefined ? 0 : 1))).toBe(0);
+    expect(sum((t) => (t.free.items === undefined ? 0 : 1))).toBeGreaterThan(0);
     // Free players get at least as much raw resource as premium ones.
     const res = (r: (typeof PASS_TIERS)[number]["free"]): number => Object.values(r.resources ?? {}).reduce((n, v) => n + (v ?? 0), 0);
     expect(sum((t) => res(t.free))).toBeGreaterThanOrEqual(sum((t) => res(t.premium)));

@@ -9,6 +9,7 @@ extends VBoxContainer
 
 signal train_pressed(troop: String, count: int)
 signal help_pressed
+signal speed_requested
 
 ## How long a refusal of the help request stays under the button (Phaser's NOTE_MS in ui/training-section.ts, 4 s).
 const HELP_NOTE_S := 4.0
@@ -22,8 +23,7 @@ var _text_key := ""
 var _job_key := ""
 var _help_note_code := ""
 var _notice_code := ""
-## The training speed-up under the running batch.
-var speedup := SpeedupRow.new()
+var _faster := SpeedButton.new()
 
 var _job_card := UiKit.card()
 var _job_icon: HudIcon
@@ -88,8 +88,8 @@ func _build_job() -> void:
 	body.add_child(_help_button)
 	body.add_child(_help_note)
 	body.add_child(_help_note_timer)
-	speedup.kind = "training"
-	body.add_child(speedup)
+	_faster.pressed.connect(func() -> void: speed_requested.emit())
+	body.add_child(_faster)
 	_job_card.visible = false
 	add_child(_job_card)
 
@@ -159,8 +159,6 @@ func update_context(ctx: Dictionary) -> void:
 	var m := TrainingModel.view(int(ctx["barracks"]), ctx["troops"], ctx["wounded"], ctx["training"], ctx["amounts"], int(ctx["now_ms"]),
 		_troop, count(), bool(ctx.get("can_help", false)))
 	_update_job(m["job"], lang)
-	if ctx.has("speedup"):
-		speedup.update_view(ctx["speedup"])
 	_help_button.visible = m["help"]
 	_help_note.visible = _help_note_code != ""
 	_help_note.text = Loc.t("reason." + _help_note_code) if _help_note_code != "" else ""

@@ -91,11 +91,11 @@ export interface TestMap {
   alarmAt: number | null;
 }
 
-const createTestMap = (db: Db, seed: number): TestMap => {
+const createTestMap = (db: Db, seed: number, neighbours: boolean): TestMap => {
   const sqlite = new DatabaseSync(":memory:");
   const sql: MapSql = { exec: (q, ...b) => sqlite.prepare(q).all(...b) as never };
   let n = 0;
-  const service = new MapService({ sql, db, random: seededRng(seed), newId: () => `id-${++n}` });
+  const service = new MapService({ sql, db, random: seededRng(seed), newId: () => `id-${++n}`, neighbours });
   const tm: TestMap = {
     sql,
     sockets: [],
@@ -231,6 +231,8 @@ export interface Server {
   readonly fireAlarm: (name?: string) => Promise<void>;
   /** Seed for the maps' random source (placement, tags, battle seeds). */
   mapSeed: number;
+  /** Whether maps made from now on have the game's own camps. Off by default: they would stir every other test's map. */
+  neighbours: boolean;
   /** The receipt verifier: the local test one by default; tests may swap it. */
   billing: BillingVerifier;
   analytics: Analytics;
@@ -291,13 +293,14 @@ export const startServer = async (envOverrides: Partial<Env> = {}, opts: { minif
     },
     dispose,
     mapSeed: 1,
+    neighbours: false,
     billing: localBilling,
     analytics: noAnalytics,
     crash: noCrashReporter,
     map: (name = DEFAULT_SERVER) => {
       let tm = maps.get(name);
       if (tm === undefined) {
-        tm = createTestMap(db, server.mapSeed);
+        tm = createTestMap(db, server.mapSeed, server.neighbours);
         maps.set(name, tm);
       }
       return tm;

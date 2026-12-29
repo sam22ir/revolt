@@ -97,12 +97,12 @@ describe("daily missions", () => {
     }
   });
 
-  test("a token mission pays into the wallet", async () => {
+  test("a mission that pays speed-ups puts them in the bag", async () => {
     onDayOf("daily_help");
     const f = await fighter(server);
     await seedTicks(f.id, "helps_given", 3);
-    expect((await post(server, f.token, "/v1/missions/claim", { mission: "daily_help" })).ok).toBe(true);
-    expect((await get(server, f.token, "/v1/store")).wallet.speedupTokens).toBe(DAILY_MISSIONS.daily_help.reward.speedupTokens);
+    const r = await post(server, f.token, "/v1/missions/claim", { mission: "daily_help" });
+    expect(r.state.items).toEqual(DAILY_MISSIONS.daily_help.reward.items);
   });
 
   test("the next time it comes round a mission starts from zero and can be claimed again", async () => {
@@ -145,8 +145,7 @@ describe("beginner quests", () => {
     }
     expect(await post(server, p.token, "/v1/quests/claim", { quest: "first_alliance" })).toMatchObject({ ok: false, reason: "not_done" });
     await createAlliance(server, p);
-    expect((await post(server, p.token, "/v1/quests/claim", { quest: "first_alliance" })).ok).toBe(true);
-    expect((await get(server, p.token, "/v1/store")).wallet.speedupTokens).toBe(QUESTS.first_alliance.reward.speedupTokens);
+    expect((await post(server, p.token, "/v1/quests/claim", { quest: "first_alliance" })).state.items).toEqual(QUESTS.first_alliance.reward.items);
   });
 
   test("the finished chain shows no quest, and quest claims survive the live prune", async () => {

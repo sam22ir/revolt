@@ -15,7 +15,7 @@ export const FORT_STRONG_TACTIC_BONUS = 1.5;
 
 /** The total damage at which each part falls, and what each member who helped then gets. */
 export const FORT_PARTS: Readonly<Record<FortPartId, { readonly at: number; readonly reward: Reward }>> = {
-  wire: { at: 300, reward: { resources: { food: 600, materiel: 600, funds: 400 }, speedupTokens: 1 } },
-  gate: { at: 1000, reward: { resources: { food: 1200, materiel: 1200, funds: 900 }, shards: 4, speedupTokens: 2 } },
-  tower: { at: 2500, reward: { resources: { food: 2500, materiel: 2500, funds: 2000, support: 100 }, shards: 10, speedupTokens: 4 } },
+  wire: { at: 300, reward: { resources: { food: 600, materiel: 600, funds: 400 }, items: { any_15: 1, any_5: 1 } } },
+  gate: { at: 1000, reward: { resources: { food: 1200, materiel: 1200, funds: 900 }, shards: 4, items: { any_15: 2, any_5: 2 } } },
+  tower: { at: 2500, reward: { resources: { food: 2500, materiel: 2500, funds: 2000, support: 100 }, shards: 10, items: { any_60: 2, any_15: 2 } } },
 };

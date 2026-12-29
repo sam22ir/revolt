@@ -9,6 +9,8 @@ signal find_pressed
 signal home_pressed
 ## Out to the chart of the whole country, or back to the land.
 signal country_pressed
+## The neighbours' sheet.
+signal neighbours_pressed
 
 const GAP := 10.0
 const BUTTON := 40.0
@@ -19,6 +21,7 @@ var minimap := Minimap.new()
 var find_button := RoundButton.new("search", BUTTON)
 var home_button := RoundButton.new("base", BUTTON)
 var country_button := RoundButton.new("map", BUTTON)
+var neighbours_button := RoundButton.new("support", BUTTON)
 var _far := false
 var _distance := Label.new()
 ## The tappable area over the arrow and its distance; hidden while there is no arrow.
@@ -37,6 +40,8 @@ func _init() -> void:
 	add_child(home_button)
 	country_button.pressed.connect(func() -> void: country_pressed.emit())
 	add_child(country_button)
+	neighbours_button.pressed.connect(func() -> void: neighbours_pressed.emit())
+	add_child(neighbours_button)
 	_distance.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_distance.add_theme_font_size_override("font_size", HudTheme.font(HudTheme.FONT_SMALL))
 	_distance.add_theme_color_override("font_color", HudTheme.TEXT)
@@ -57,6 +62,7 @@ func refresh_language() -> void:
 	find_button.button().tooltip_text = Loc.t("map.findTitle")
 	home_button.button().tooltip_text = Loc.t("map.myBase")
 	country_button.button().tooltip_text = Loc.t("map.nearView" if _far else "map.country")
+	neighbours_button.button().tooltip_text = Loc.t("neighbour.title")
 	arrow_button.tooltip_text = Loc.t("map.myBase")
 	minimap.tooltip_text = Loc.t("map.minimap")
 
@@ -82,6 +88,10 @@ func place(bottom: float, rtl: bool) -> void:
 	var cb := country_button.get_combined_minimum_size()
 	country_button.position = Vector2(find_x - cb.x - HudTheme.px(6) if not rtl else find_x + fb.x + HudTheme.px(6), y)
 	country_button.size = cb
+	# The neighbours stand over the row, at the reading end.
+	var nb := neighbours_button.get_combined_minimum_size()
+	neighbours_button.size = nb
+	neighbours_button.position = Vector2(home_x, y - nb.y - HudTheme.px(4))
 
 ## Whether the chart is showing: the button then says it goes back.
 func set_far(far: bool) -> void:
@@ -91,7 +101,7 @@ func set_far(far: bool) -> void:
 
 ## The box the corner's controls cover, so the base arrow keeps out of it.
 func corner_rect() -> Rect2:
-	return minimap.get_rect().merge(home_button.get_rect()).merge(find_button.get_rect()).merge(country_button.get_rect())
+	return minimap.get_rect().merge(home_button.get_rect()).merge(find_button.get_rect()).merge(country_button.get_rect()).merge(neighbours_button.get_rect())
 
 ## The arrow to the base: `base_screen` is its place on the screen, `band` the map's free area between the HUD bars; `tiles` how far away.
 func set_arrow(base_screen: Vector2, band: Rect2, tiles: int) -> void:

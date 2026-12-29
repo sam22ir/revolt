@@ -508,6 +508,21 @@ msgstr "You do not own that item"
 msgid "reason.bad_amount"
 msgstr "Choose a valid number of tokens"
 
+msgid "reason.too_few_items"
+msgstr "You do not have that many"
+
+msgid "reason.wrong_item"
+msgstr "This speed-up is for something else"
+
+msgid "reason.gift_taken"
+msgstr "Today's gift is already taken"
+
+msgid "reason.crate_not_ready"
+msgstr "The crate is not full yet"
+
+msgid "reason.no_parcel"
+msgstr "This parcel was already opened"
+
 msgid "reason.too_few_tokens"
 msgstr "You do not have enough speed-up tokens"
 
@@ -647,10 +662,10 @@ msgid "npc.garrison.desc"
 msgstr "A walled fort with its barracks and its radio. It rules the roads around it. Bring everyone you have."
 
 msgid "npc.fortified_line.name"
-msgstr "Fortified line"
+msgstr "Region fortress"
 
 msgid "npc.fortified_line.desc"
-msgstr "A chain of fortified posts held by the colonial army. Too strong for one column: it takes an alliance rally."
+msgstr "The Iron Crown holds a whole region from here. Too strong for one column: it takes an alliance rally."
 
 msgid "terrain.plain"
 msgstr "Plain"
@@ -2732,13 +2747,13 @@ msgid "bag.title"
 msgstr "Bag"
 
 msgid "bag.empty"
-msgstr "Your bag is empty. Speed-up tokens and hero shards you earn will be kept here."
+msgstr "Your bag is empty. Speed-ups and hero shards you earn are kept here."
 
 msgid "bag.speedup.name"
-msgstr "Speed-up tokens"
+msgstr "Bought speed-up tokens"
 
 msgid "bag.speedup.desc"
-msgstr "Take time off a running upgrade or training from its sheet."
+msgstr "Take 15 minutes off an upgrade or training, up to the daily limit."
 
 msgid "bag.shards.name"
 msgstr "Hero shards"
@@ -4500,6 +4515,417 @@ msgstr "Claim everything ({count})"
 
 msgid "livePage.seasonOf"
 msgstr "Season {n}"
+
+msgid "neighbour.ally.0"
+msgstr "Cedar Brothers"
+
+msgid "neighbour.ally.1"
+msgstr "Lamp Keepers"
+
+msgid "neighbour.ally.2"
+msgstr "Dune Riders"
+
+msgid "neighbour.ally.3"
+msgstr "Olive Guard"
+
+msgid "neighbour.camp.0"
+msgstr "Eagle's Nest"
+
+msgid "neighbour.camp.1"
+msgstr "Stone Well"
+
+msgid "neighbour.camp.2"
+msgstr "Three Cedars"
+
+msgid "neighbour.camp.3"
+msgstr "Night Owls"
+
+msgid "neighbour.camp.4"
+msgstr "The Quiet Mill"
+
+msgid "neighbour.camp.5"
+msgstr "Goat's Leap"
+
+msgid "neighbour.camp.6"
+msgstr "Salt Road"
+
+msgid "neighbour.camp.7"
+msgstr "Red Kettle"
+
+msgid "neighbour.camp.8"
+msgstr "Wolf Spring"
+
+msgid "neighbour.camp.9"
+msgstr "Broken Arch"
+
+msgid "neighbour.camp.10"
+msgstr "First Snow"
+
+msgid "neighbour.camp.11"
+msgstr "Fig Tree Hill"
+
+msgid "neighbour.camp.12"
+msgstr "The Lost Drum"
+
+msgid "neighbour.camp.13"
+msgstr "Long Shadow"
+
+msgid "neighbour.camp.14"
+msgstr "Honey Rock"
+
+msgid "neighbour.camp.15"
+msgstr "Seven Lamps"
+
+msgid "neighbour.camp.16"
+msgstr "Windbreak"
+
+msgid "neighbour.camp.17"
+msgstr "Old Saddle"
+
+msgid "neighbour.camp.18"
+msgstr "Falcon's Eye"
+
+msgid "neighbour.camp.19"
+msgstr "Dry River"
+
+msgid "neighbour.camp.20"
+msgstr "Copper Bell"
+
+msgid "neighbour.camp.21"
+msgstr "Pine Smoke"
+
+msgid "neighbour.camp.22"
+msgstr "The Last Door"
+
+msgid "neighbour.camp.23"
+msgstr "Almond Blossom"
+
+msgid "neighbour.camp.24"
+msgstr "Grey Ridge"
+
+msgid "neighbour.camp.25"
+msgstr "Shepherd's Fire"
+
+msgid "neighbour.camp.26"
+msgstr "Olive Press"
+
+msgid "neighbour.camp.27"
+msgstr "Deep Cave"
+
+msgid "neighbour.camp.28"
+msgstr "Morning Star"
+
+msgid "neighbour.camp.29"
+msgstr "Barley Field"
+
+msgid "neighbour.camp.30"
+msgstr "Hidden Stair"
+
+msgid "neighbour.camp.31"
+msgstr "The Loom"
+
+msgid "neighbour.camp.32"
+msgstr "Cold Hearth"
+
+msgid "neighbour.camp.33"
+msgstr "White Mule"
+
+msgid "neighbour.camp.34"
+msgstr "Thorn Gate"
+
+msgid "neighbour.camp.35"
+msgstr "Echo Pass"
+
+msgid "neighbour.camp.36"
+msgstr "Two Bridges"
+
+msgid "neighbour.camp.37"
+msgstr "Honest Stone"
+
+msgid "neighbour.camp.38"
+msgstr "Swallow's Rest"
+
+msgid "neighbour.camp.39"
+msgstr "Rain Keepers"
+
+msgid "neighbour.standing.0"
+msgstr "Strangers"
+
+msgid "neighbour.standing.1"
+msgstr "They know your name"
+
+msgid "neighbour.standing.2"
+msgstr "Friends"
+
+msgid "neighbour.standing.3"
+msgstr "Brothers in arms"
+
+msgid "neighbour.standing.4"
+msgstr "Family"
+
+msgid "neighbour.title"
+msgstr "Neighbours"
+
+msgid "neighbour.about"
+msgstr "Camps of the movement that the game runs. They march on the army, take fortresses, and call you when the army comes for them."
+
+msgid "neighbour.card"
+msgstr "A neighbouring camp of the {ally}, run by the game."
+
+msgid "neighbour.fighters"
+msgstr "{count} fighters"
+
+msgid "neighbour.helped"
+msgstr "Helped {count} times"
+
+msgid "neighbour.next"
+msgstr "{count} more to become: {standing}"
+
+msgid "neighbour.friendRule"
+msgstr "Friends send their nearest camps along when you start a rally."
+
+msgid "neighbour.hurt"
+msgstr "Raiders got in. The camp is rebuilding."
+
+msgid "neighbour.holds"
+msgstr "Region they hold: {region}"
+
+msgid "neighbour.holdsNone"
+msgstr "They hold no region yet"
+
+msgid "neighbour.camps"
+msgstr "{count} camps"
+
+msgid "neighbour.calls"
+msgstr "Calls for help"
+
+msgid "neighbour.noCalls"
+msgstr "Nobody is calling now. Keep the lamp lit."
+
+msgid "neighbour.call"
+msgstr "{camp} calls for help!"
+
+msgid "neighbour.callLine"
+msgstr "Raiders of level {level} · holds {time} more"
+
+msgid "neighbour.go"
+msgstr "Go there"
+
+msgid "neighbour.raiders"
+msgstr "Raiders at the gate"
+
+msgid "neighbour.raidersDesc"
+msgstr "The army has come for {camp}. Drive it off before the gate gives way, and they will not forget it."
+
+msgid "neighbour.holdsOut"
+msgstr "The gate holds {time} more"
+
+msgid "neighbour.thanks"
+msgstr "They will thank you with"
+
+msgid "neighbour.march"
+msgstr "Column of the {ally}"
+
+msgid "neighbour.rally"
+msgstr "{camps} friendly camps march along: {fighters} fighters"
+
+msgid "fortress.name"
+msgstr "{region} Fortress"
+
+msgid "fortress.plain"
+msgstr "Region fortress"
+
+msgid "fortress.desc"
+msgstr "The Iron Crown holds the whole region from here. While its fire burns, nobody around is free. It takes an alliance rally to bring it down."
+
+msgid "fortress.free"
+msgstr "Freed fortress"
+
+msgid "fortress.freeDesc"
+msgstr "The iron blades are down and children play on the walls. This place now watches over the region for everybody."
+
+msgid "fortress.heldBy"
+msgstr "Held by {who}"
+
+msgid "item.any"
+msgstr "Speed-up"
+
+msgid "item.build"
+msgstr "Building speed-up"
+
+msgid "item.train"
+msgstr "Training speed-up"
+
+msgid "item.heal"
+msgstr "Healing speed-up"
+
+msgid "item.study"
+msgstr "Study speed-up"
+
+msgid "item.desc.any"
+msgstr "Works on everything that takes time."
+
+msgid "item.desc.build"
+msgstr "Takes time off a building's upgrade."
+
+msgid "item.desc.train"
+msgstr "Takes time off training."
+
+msgid "item.desc.heal"
+msgstr "Takes time off nursing the wounded."
+
+msgid "item.desc.study"
+msgstr "Takes time off a study."
+
+msgid "speed.title"
+msgstr "Speed up"
+
+msgid "speed.button"
+msgstr "Speed up"
+
+msgid "speed.left"
+msgstr "{time} left"
+
+msgid "speed.after"
+msgstr "{time} left after this"
+
+msgid "speed.done"
+msgstr "Finished at once"
+
+msgid "speed.best"
+msgstr "Best choice"
+
+msgid "speed.clear"
+msgstr "Clear"
+
+msgid "speed.use"
+msgstr "Use"
+
+msgid "speed.finish"
+msgstr "Finish now"
+
+msgid "speed.none"
+msgstr "You have no speed-ups for this. They come in gifts, missions and neighbours' thanks."
+
+msgid "speed.toGifts"
+msgstr "Open the gifts"
+
+msgid "speed.own"
+msgstr "Have {count}"
+
+msgid "speed.whichJob"
+msgstr "What should go faster?"
+
+msgid "speed.noJob"
+msgstr "Nothing is running that this can speed up."
+
+msgid "speed.job.upgrade"
+msgstr "Building"
+
+msgid "speed.job.upgrade2"
+msgstr "Second builders"
+
+msgid "speed.job.training"
+msgstr "Training"
+
+msgid "speed.job.healing"
+msgstr "Healing"
+
+msgid "speed.job.study"
+msgstr "Study"
+
+msgid "gifts.title"
+msgstr "Gifts"
+
+msgid "gifts.daily"
+msgstr "Gift of the day"
+
+msgid "gifts.dailyAbout"
+msgstr "A new one every day. Miss a day and nothing is lost."
+
+msgid "gifts.day"
+msgstr "Day {n}"
+
+msgid "gifts.today"
+msgstr "Today"
+
+msgid "gifts.tomorrow"
+msgstr "Next in {time}"
+
+msgid "gifts.crate"
+msgstr "Crate from the villages"
+
+msgid "gifts.crateAbout"
+msgstr "The villages fill a crate for the camp every few hours."
+
+msgid "gifts.crateIn"
+msgstr "Ready in {time}"
+
+msgid "gifts.ready"
+msgstr "Ready!"
+
+msgid "gifts.open"
+msgstr "Open"
+
+msgid "gifts.openAll"
+msgstr "Open everything ({count})"
+
+msgid "gifts.parcels"
+msgstr "Parcels"
+
+msgid "gifts.none"
+msgstr "No parcels now. Help a neighbour, or take a fortress together."
+
+msgid "gifts.from.welcome"
+msgstr "Welcome to the mountain"
+
+msgid "gifts.from.neighbour"
+msgstr "Thanks from {camp}"
+
+msgid "gifts.from.fortress"
+msgstr "From the fortress you took"
+
+msgid "gifts.opened"
+msgstr "For you"
+
+msgid "fight.ours"
+msgstr "Ours"
+
+msgid "fight.theirs"
+msgstr "The army"
+
+msgid "fight.place.pass"
+msgstr "At the pass"
+
+msgid "fight.place.road"
+msgstr "Ambush on the road"
+
+msgid "fight.place.post"
+msgstr "Before the outpost"
+
+msgid "fight.place.fort"
+msgstr "At the gates of the fort"
+
+msgid "fight.place.fortress"
+msgstr "Under the Iron Crown"
+
+msgid "fight.place.camp"
+msgstr "At the camp's gate"
+
+msgid "fight.place.forest"
+msgstr "In the cedar forest"
+
+msgid "fight.place.desert"
+msgstr "At the edge of the dunes"
+
+msgid "fight.charge"
+msgstr "Forward!"
+
+msgid "fight.gate"
+msgstr "The gate is down!"
+
+msgid "fight.skip"
+msgstr "Tap to skip"
 
 msgid "language.en"
 msgstr "English"

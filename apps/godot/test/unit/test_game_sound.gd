@@ -39,7 +39,7 @@ func test_every_sound_the_game_asks_for_is_there() -> void:
 		assert_true(ResourceLoader.exists(GameSound.CAMP % id), id)
 	for id: String in ["camp_day", "camp_night", "battle"]:
 		assert_true(ResourceLoader.exists(GameSound.MUSIC % id), id)
-	for id: String in ["tap", "open", "close", "no", "coins", "build", "built", "reward", "march", "story", "victory", "defeat", "charge", "shots", "cheer", "youyou", "mule", "letter", "crates"]:
+	for id: String in ["tap", "blast", "open", "close", "no", "coins", "build", "built", "reward", "march", "story", "victory", "defeat", "charge", "shots", "cheer", "youyou", "mule", "letter", "crates"]:
 		assert_true(ResourceLoader.exists(GameSound.path_of(id)), id)
 
 func test_the_switches_are_kept() -> void:

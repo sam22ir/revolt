@@ -5,6 +5,7 @@ import type { MapPoint } from "./base-state.ts";
 import { regionsOf } from "./regions.ts";
 import { hash32 } from "./rng.ts";
 import { terrainAt } from "./terrain.ts";
+import { stepAside } from "./water.ts";
 import { zonesOf } from "./zones.ts";
 
 /** A village on the map. `id` is `village:<index>`, numbered in row-major scan order. */
@@ -48,5 +49,8 @@ export const placeVillages = (seed: number, geography: Geography, sites: readonl
     picks.push({ x: c.x, y: c.y });
   }
   picks.sort((a, b) => a.y - b.y || a.x - b.x);
-  return picks.map((p, i) => ({ id: `village:${i}`, kind: VILLAGE_KINDS[i % VILLAGE_KINDS.length]!, x: p.x, y: p.y }));
+  // Numbered first, then those against the water step aside, so a village keeps its id and its people's trust.
+  const free = new Set(candidates.map((c) => c.y * size + c.x));
+  const dry = stepAside(geography, picks, VILLAGE_MIN_SPACING, (x, y) => free.has(y * size + x));
+  return dry.flatMap((p, i) => (p === null ? [] : [{ id: `village:${i}`, kind: VILLAGE_KINDS[i % VILLAGE_KINDS.length]!, x: p.x, y: p.y }]));
 };

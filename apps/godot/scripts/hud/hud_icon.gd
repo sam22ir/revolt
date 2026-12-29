@@ -7,19 +7,19 @@ const DIR := "res://art/icons/"
 const NAMES: Array[String] = ["food", "materiel", "funds", "support", "heroes", "alliance", "reports", "map", "base", "builders", "marches", "avatar", "back", "chevron", "upgrade", "info", "train", "settings", "power", "hammer", "wounded", "clock", "lock", "storage",
 	"troop_infantry", "music", "effects", "language", "help",
 	"link", "trophy", "victory", "defeat", "gone", "npc_patrol", "npc_convoy", "npc_outpost", "npc_garrison", "npc_fortified_line",
-	"chat", "hourglass", "offline", "search", "book", "goals", "banner"]
+	"chat", "hourglass", "offline", "search", "book", "goals", "banner", "gift", "bag"]
 
 ## The painted faces (see Picture), asked for as icons in rows and chips: "hero_<id>" and "person_<who>".
 const FACES := {"hero_": "heroes/", "person_": "people/"}
 
 ## The modern era's painted icons (art/icons_modern/*.webp, cut by tools/icons/cut_modern_icons.py), by the camp icon they replace.
-## `bag`, `water` and `fuel` have no camp icon: they are only asked for in the modern era (the Bag page, the modern resources).
+## `water` and `fuel` have no camp icon: they are only asked for in the modern era.
 const MODERN_DIR := "res://art/icons_modern/"
 const MODERN := {"food": "wheat", "materiel": "crates", "support": "population", "heroes": "heroes", "map": "map", "hammer": "build",
 	"builders": "build", "train": "army", "bag": "bag", "troop_tank": "army", "troop_sniper": "heroes", "troop_truck": "troop_truck", "water": "water", "fuel": "fuel"}
 
 ## Icons that exist only in the modern set (no camp icon to fall back on).
-const MODERN_ONLY: Array[String] = ["bag", "water", "fuel"]
+const MODERN_ONLY: Array[String] = ["water", "fuel"]
 
 static var _cache := {}
 

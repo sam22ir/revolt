@@ -54,6 +54,8 @@ export interface RallyView {
   readonly maxParticipants: number;
   /** Whether the viewer has joined. */
   readonly joined: boolean;
+  /** Friendly neighbours who march along (src/neighbours.ts): their camps, and the fighters they bring. Absent when none do. */
+  readonly friends?: { readonly camps: number; readonly fighters: number };
 }
 
 export interface MapNpcView extends MapPoint {
@@ -62,12 +64,19 @@ export interface MapNpcView extends MapPoint {
   readonly level: number;
   /** The region this stronghold liberates when cleared; null for ordinary targets. */
   readonly region: number | null;
+  /** Raiders at a neighbour's gate: the camp that calls for help, and until when it holds out (epoch ms). Absent for every other target. */
+  readonly camp?: string;
+  readonly until?: number;
 }
 
 /** A region held by the movement (GDD §4.5), with the alliance credited for it. */
 export interface LiberationView extends Liberation {
   /** Tag of the credited alliance; null if it is no longer known. */
   readonly alliance: string | null;
+  /** Where its fortress stands, so the map can show the place freed. Absent from older servers, and once it is lost. */
+  readonly at?: MapPoint;
+  /** The computer-run alliance that took it, by its number; absent when players did. */
+  readonly ally?: number;
   /** When the army takes it back unless the movement keeps fighting there. Null once it is lost; absent from older servers. */
   readonly heldUntil?: number | null;
 }
@@ -117,6 +126,38 @@ export interface MapGeographyWire {
   readonly oases: readonly number[];
 }
 
+/** A camp the game runs (src/neighbours.ts). */
+export interface NeighbourView extends MapPoint {
+  readonly id: string;
+  /** The number of its name (`neighbour.camp.<n>`). */
+  readonly name: number;
+  /** Its alliance (`neighbour.ally.<n>`). */
+  readonly ally: number;
+  readonly level: number;
+  /** Its picture, 1 to 4, as a player's camp. */
+  readonly look: number;
+  readonly fighters: number;
+  /** Until when it smokes after raiders got in; absent when it does not. */
+  readonly hurtUntil?: number;
+}
+
+/** A neighbour's column on the map. */
+export interface NeighbourMarchView {
+  readonly id: string;
+  readonly ally: number;
+  readonly from: MapPoint;
+  readonly to: MapPoint;
+  readonly troops: number;
+  readonly departAt: number;
+  readonly arriveAt: number;
+  readonly returnAt: number;
+}
+
+export interface NeighboursView {
+  readonly camps: readonly NeighbourView[];
+  readonly marches: readonly NeighbourMarchView[];
+}
+
 /** A village on the map and what it needs today. The player's trust with it is in their base (`state.villages`). */
 export interface MapVillageView {
   readonly id: string;
@@ -140,6 +181,8 @@ export interface MapSnapshot {
   readonly sites?: readonly MapSiteView[];
   /** Villages with today's need (docs/villages-plan.md). Optional so clients built before villages still read the snapshot. */
   readonly villages?: readonly MapVillageView[];
+  /** The computer-run camps and their columns. Optional so older clients still read the snapshot. */
+  readonly neighbours?: NeighboursView;
   /** Contested zones. Optional so clients built before zones still read the snapshot. */
   readonly zones?: readonly MapZoneView[];
   /** Only on `GET /v1/map` (never on the socket): the landmarks, so the client skips computing them. */
@@ -191,6 +234,8 @@ export interface BattleReport {
 /** Server → client messages on the map WebSocket. */
 export type MapServerMessage =
   | { readonly type: "map"; readonly snapshot: MapSnapshot }
+  /** Only what the neighbours did: their camps and columns, the targets that are gone and the new ones. Far smaller than the whole map. */
+  | { readonly type: "neighbours"; readonly neighbours: NeighboursView; readonly gone: readonly string[]; readonly npcs: readonly MapNpcView[]; readonly now: number }
   | { readonly type: "report"; readonly report: BattleReport }
   /** The player's base changed on the server (e.g. a battle outcome); fetch `/v1/state` again. */
   | { readonly type: "base_changed"; readonly now: number };

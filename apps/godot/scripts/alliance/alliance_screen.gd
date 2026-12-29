@@ -402,6 +402,8 @@ func _rebuild_rallies(rallies: Array, now_ms: float) -> void:
 		var time := UiKit.label("", UiKit.SMALL, HudTheme.RING, true)
 		_rally_timers[r["id"]] = time
 		row.extra.add_child(time)
+		if r.get("friends") is Dictionary:
+			row.extra.add_child(UiKit.label(Loc.t("neighbour.rally", {"camps": Fmt.amount(lang, int(r["friends"]["camps"])), "fighters": Fmt.amount(lang, int(r["friends"]["fighters"]))}), UiKit.SMALL, Color("9cc25a"), true, true))
 		row.extra.add_child(UiKit.label(Loc.t("rally.participants", {"count": Fmt.amount(lang, int(r["participants"])), "max": Fmt.amount(lang, int(r["maxParticipants"]))}), UiKit.SMALL, MUTED))
 		row.extra.add_child(_meter(int(r["participants"]), int(r["maxParticipants"])))
 		if bool(r["joined"]):

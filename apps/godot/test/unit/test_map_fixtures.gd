@@ -35,10 +35,14 @@ func test_base_sites_match_for_every_seed() -> void:
 	var size := int(_fx["size"])
 	for s: Dictionary in _fx["seeds"]:
 		var mismatches := 0
+		var flags := PackedByteArray()
+		for y in size:
+			for x in size:
+				flags.append(Geography.GEO_WADI if String(s["wet"][y])[x] == "1" else 0)
 		for y in size:
 			var row: String = s["baseSites"][y]
 			for x in size:
-				if MapMath.base_site_ok(int(s["seed"]), size, x, y, s["zones"]) != (row[x] == "1"):
+				if MapMath.base_site_ok(int(s["seed"]), size, x, y, s["zones"], flags) != (row[x] == "1"):
 					mismatches += 1
 		assert_eq(mismatches, 0, "base site mismatches for seed %s" % s["seed"])
 

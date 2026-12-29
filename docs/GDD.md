@@ -147,6 +147,9 @@ collect resources → spend on buildings / troops / research
 - **The ladder (29 Dec 2026):** fifteen levels of targets a player beats alone, a walled garrison at every fifth. The first victory at each level pays once (supplies,
   popular support, hero shards for outposts and garrisons). The search on the map shows the levels beaten and the next one. What a target is worth to events and to
   the great fort grows slower than its level. The strongholds that hold the regions are not on the ladder: 500 defenders, a rally, no number. Numbers in `data/npcs.ts`.
+- **The regions' fortresses (29 Dec 2026):** the place that holds a region is the largest thing on the map, five tiles by five: a dark citadel under an iron crown with a fire in
+  it. While it burns the land round it is scorched and lit red. Freed, it stays where it is, open, roofed and planted, under the flag of whoever holds it.
+- **Dry ground (29 Dec 2026):** no camp, post, village, site or fortress stands on a river or a pool, nor against one (`water.ts`). What stood there before was moved once.
 - Moving across the map uses **marches** with travel time based on distance and troop speed.
 
 ### 4.6 Marches and battles
@@ -154,6 +157,8 @@ collect resources → spend on buildings / troops / research
 - A march is sent to a target, travels, resolves a battle on arrival, then returns.
 - Battles are resolved by a **deterministic** simulation in the shared rules package (seeded random), so the server and client agree and replays are possible.
 - A report can be watched as a short fight (about ten seconds, `scripts/battle`): the same numbers, no weapon, wound or face shown, and what it cost in plain words.
+  It is shown on one of eight painted grounds by what was fought and where: the pass, an ambush on the road, the outpost, the fort's gate, the fortress under the Iron Crown,
+  the camp's own gate, the forest, the dunes. The hero who leads and the officer meet in front, stones and torches fly, a gate gives way only to a victory, the flag goes up.
 - **Battle plans (29 Dec 2026):** a target is on the road, resting or dug in, as the lookouts see. A march goes as an ambush, a night attack (a minute's wait for the dark)
   or an assault; each beats one posture (+30% attack, 25% less damage), is even with another and is met by the third (−15%, +15%). Numbers in `data/tactics.ts`.
 - **Army sweeps (29 Dec 2026):** from command post level 3 the army may come for the camp, at most once a day, seen two hours ahead (more with a higher watchtower). The
@@ -236,6 +241,26 @@ Balance: 0→1 builds cost a little and take seconds (instead of free and instan
 ---
 
 ---
+
+### 4.13 Gifts and speed-ups
+
+- **Speed-ups are things in the bag** (`data/items.ts`): 1 minute to 8 hours, for everything or for building, training, healing or study only. "Speed up" stands under everything
+  that takes time; "Best choice" picks what finishes the job with the least waste, and what a job does not need is not spent. They are earned, so they work on everything, the
+  command post too, with no daily limit. The store's own tokens keep theirs (§8), and nothing here is sold.
+- **Gifts** (`data/gifts.ts`): one a day on a strip of seven, where a missed day loses nothing; a crate the villages fill every four hours; and parcels: a welcome, the thanks
+  of a neighbour who was helped, and a share for everyone who marched on a fortress that fell. Missions, events, the free pass and the great fort pay speed-ups too.
+- No random draws: what is inside is written on the outside.
+
+### 4.14 The neighbours
+
+- **Why:** the country must feel lived in while there are few players. So the game runs some camps and four small alliances of the movement itself: Cedar Brothers, Lamp Keepers,
+  Dune Riders, Olive Guard. Their sheet says plainly that the game runs them, and they are never counted as players or put on a ranking.
+- They grow from level 1 to 10, march on the army's posts in columns of their own colour, and now and then take a region's fortress and hold it (one region an alliance at most).
+- **They call for help:** near each player, about every half hour while somebody plays, raiders of a level that player can beat come to a neighbour's gate and it holds for 45
+  minutes. Driving them off earns the camp's thanks (a parcel) and standing with its alliance: strangers, known, friends, brothers in arms, family. Friends send their nearest
+  camps along when the player starts a rally. If nobody comes the camp loses a little and smokes for three hours; the player loses nothing.
+- **They never touch a player**, and no player can attack them (cooperation over predation). As real camps arrive there are fewer of them (40 down to 10).
+- Numbers in `data/neighbours.ts`. They act only while someone is looking at the map.
 
 ## 5. Server model (decision: mix)
 

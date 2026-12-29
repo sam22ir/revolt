@@ -65,7 +65,39 @@ func test_the_scene_plays_through_and_says_what_it_cost() -> void:
 	scene._more.pressed.emit()
 	assert_signal_emitted_with_parameters(scene, "report_requested", ["r60-75"])
 	assert_false(scene.is_open())
-	assert_true(ResourceLoader.exists(BattleScene.FIELD))
+	for place: String in BattlePlaces.ids():
+		assert_true(ResourceLoader.exists(BattlePlaces.path(place)), place)
+
+func test_each_kind_of_fight_has_its_own_ground() -> void:
+	var r := _made(60, 5, 5, 40, 40, "victory")
+	for want: Array in [["convoy", "road"], ["outpost", "post"], ["garrison", "fort"], ["fortified_line", "fortress"], ["patrol", "pass"]]:
+		r["target"] = {"kind": want[0], "level": 3, "x": 5, "y": 5}
+		assert_eq(BattlePlaces.of(r), want[1])
+		assert_eq(BattleModel.plan(r)["place"], want[1])
+		assert_ne(Loc.t("fight.place." + String(want[1])), "fight.place." + String(want[1]))
+	assert_eq(BattlePlaces.of(r, {"terrain": "forest", "down": 0.9}), "forest")
+	assert_eq(BattlePlaces.of(r, {"terrain": "plain", "down": 0.9}), "desert")
+	r["sweep"] = {"choice": "defend", "stolen": {}}
+	assert_eq(BattlePlaces.of(r), "camp")
+
+func test_the_bars_end_on_the_reports_own_numbers() -> void:
+	var plan := BattleModel.plan(_made(60, 5, 12, 75, 33, "defeat"))
+	assert_eq(BattleModel.standing(plan, "ours", 0.0), 60)
+	assert_eq(BattleModel.standing(plan, "theirs", 0.0), 75)
+	assert_eq(BattleModel.standing(plan, "ours", 99.0), 43)
+	assert_eq(BattleModel.standing(plan, "theirs", 99.0), 42)
+
+func test_a_gate_gives_way_only_to_a_victory_and_the_leader_falls_last() -> void:
+	for result: String in ["victory", "defeat"]:
+		var r := _made(200, 10, 20, 120, 120 if result == "victory" else 30, result)
+		r["target"] = {"kind": "garrison", "level": 10, "x": 5, "y": 5}
+		var plan := BattleModel.plan(r)
+		assert_eq((plan["blasts"] as Array).any(func(b: Dictionary) -> bool: return b["gate"]), result == "victory")
+		var chief: Dictionary = _side(plan, "theirs")[0]
+		assert_eq(chief["kind"], "officer")
+		for f: Dictionary in _side(plan, "theirs"):
+			assert_true(float(chief["falls"]) < 0.0 or float(f["falls"]) <= float(chief["falls"]))
+		assert_eq(_side(plan, "ours")[0]["kind"], "champion")
 
 func test_what_it_cost_reads_in_every_language() -> void:
 	for lang: String in ["en", "ar", "fr"]:

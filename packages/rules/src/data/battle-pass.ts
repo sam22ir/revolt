@@ -3,8 +3,8 @@ import { DAY_MS, LIVE_ANCHOR } from "./events.ts";
 
 /**
  * The battle pass (GDD §8): a free track and a paid track over the same tiers. The paid track is cosmetics, a few
- * speed-up tokens and small resource gifts. It never gives shards or anything that changes a fight, and the free
- * track gives shards and tokens too, so a free player misses looks, not power.
+ * speed-ups and small resource gifts. It never gives shards or anything that changes a fight, and the free
+ * track gives shards and speed-ups too, so a free player misses looks, not power.
  */
 export const PASS_SEASON_MS = 28 * DAY_MS;
 export const PASS_ANCHOR = LIVE_ANCHOR;
@@ -25,7 +25,7 @@ const buildTier = (tier: number): PassTier => {
   const free: Reward = {
     resources: { food: 40 * tier, materiel: 40 * tier, funds: 40 * tier },
     ...(tier % 5 === 0 ? { shards: 2 } : {}),
-    ...(tier % 10 === 0 ? { speedupTokens: 2 } : {}),
+    ...(tier % 10 === 0 ? { items: { any_15: 2, any_5: 2 } } : {}),
   };
   const cosmetic = tier % 5 === 0 ? PASS_COSMETICS[tier / 5 - 1] : undefined;
   const premium: Reward = {

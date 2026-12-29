@@ -54,17 +54,17 @@ export interface DailyMissionDef {
 const res = (food: number, materiel: number, funds: number): Reward["resources"] => ({ food, materiel, funds });
 
 export const DAILY_MISSIONS: Readonly<Record<DailyMissionId, DailyMissionDef>> = {
-  daily_build: { metric: "upgrades_started", target: 2, reward: { resources: res(200, 200, 300) }, passXp: 30 },
-  daily_train: { metric: "troops_trained", target: 20, reward: { resources: res(300, 200, 100) }, passXp: 30 },
+  daily_build: { metric: "upgrades_started", target: 2, reward: { resources: res(200, 200, 300), items: { build_5: 2 } }, passXp: 30 },
+  daily_train: { metric: "troops_trained", target: 20, reward: { resources: res(300, 200, 100), items: { train_5: 2 } }, passXp: 30 },
   daily_fight: { metric: "npc_victories", target: 3, reward: { resources: res(200, 300, 200), shards: 1 }, passXp: 40 },
-  daily_help: { metric: "helps_given", target: 3, reward: { speedupTokens: 1 }, passXp: 30 },
+  daily_help: { metric: "helps_given", target: 3, reward: { items: { any_15: 2 } }, passXp: 30 },
   daily_tactic: { metric: "strong_tactics", target: 2, reward: { resources: res(300, 300, 200), shards: 1 }, passXp: 40 },
-  daily_harvest: { metric: "harvests_started", target: 2, reward: { resources: res(200, 200, 200) }, passXp: 30 },
+  daily_harvest: { metric: "harvests_started", target: 2, reward: { resources: res(200, 200, 200), items: { any_5: 2 } }, passXp: 30 },
   daily_village: { metric: "village_visits", target: 1, reward: { resources: { ...res(200, 100, 100), support: 20 } }, passXp: 30 },
-  daily_hero: { metric: "hero_levels", target: 1, reward: { resources: res(200, 200, 200), speedupTokens: 1 }, passXp: 30 },
+  daily_hero: { metric: "hero_levels", target: 1, reward: { resources: res(200, 200, 200), items: { any_15: 1, any_5: 1 } }, passXp: 30 },
   // Final push (last 24 h before the era jump): bigger targets, bigger rewards.
-  push_build: { metric: "upgrades_started", target: 3, reward: { resources: res(500, 500, 500), speedupTokens: 1 }, passXp: 60 },
-  push_train: { metric: "troops_trained", target: 40, reward: { resources: res(600, 300, 300), speedupTokens: 1 }, passXp: 60 },
+  push_build: { metric: "upgrades_started", target: 3, reward: { resources: res(500, 500, 500), items: { any_15: 1, any_5: 1 } }, passXp: 60 },
+  push_train: { metric: "troops_trained", target: 40, reward: { resources: res(600, 300, 300), items: { any_15: 1, any_5: 1 } }, passXp: 60 },
   push_fight: { metric: "npc_victories", target: 5, reward: { resources: res(300, 600, 300), shards: 2 }, passXp: 70 },
 };
 
@@ -75,9 +75,9 @@ export type WeeklyGoalId = (typeof WEEKLY_GOAL_IDS)[number];
 export const isWeeklyGoalId = (v: unknown): v is WeeklyGoalId => WEEKLY_GOAL_IDS.some((id) => id === v);
 
 export const WEEKLY_GOALS: Readonly<Record<WeeklyGoalId, DailyMissionDef>> = {
-  weekly_fight: { metric: "npc_victories", target: 20, reward: { resources: res(1500, 1500, 1000), shards: 6 }, passXp: 150 },
-  weekly_build: { metric: "upgrades_started", target: 10, reward: { resources: res(1200, 1200, 1500), speedupTokens: 3 }, passXp: 120 },
-  weekly_village: { metric: "village_visits", target: 5, reward: { resources: { ...res(1000, 800, 800), support: 100 }, shards: 4 }, passXp: 120 },
+  weekly_fight: { metric: "npc_victories", target: 20, reward: { resources: res(1500, 1500, 1000), shards: 6, items: { train_60: 1, heal_60: 1 } }, passXp: 150 },
+  weekly_build: { metric: "upgrades_started", target: 10, reward: { resources: res(1200, 1200, 1500), items: { build_60: 3, any_60: 1 } }, passXp: 120 },
+  weekly_village: { metric: "village_visits", target: 5, reward: { resources: { ...res(1000, 800, 800), support: 100 }, shards: 4, items: { any_60: 1 } }, passXp: 120 },
 };
 
 /**
@@ -145,22 +145,22 @@ export const QUESTS: Readonly<Record<QuestId, QuestDef>> = {
   first_armory: { goal: { kind: "building_level", building: "armory", level: 2 }, reward: { resources: res(200, 300, 200) } },
   first_treasury: { goal: { kind: "building_level", building: "treasury", level: 2 }, reward: { resources: res(200, 200, 300) } },
   first_troops: { goal: { kind: "troops_total", count: 20 }, reward: { resources: res(400, 200, 0) } },
-  first_barracks: { goal: { kind: "building_level", building: "barracks", level: 2 }, reward: { resources: res(300, 400, 300) } },
+  first_barracks: { goal: { kind: "building_level", building: "barracks", level: 2 }, reward: { resources: res(300, 400, 300), items: { train_5: 3 } } },
   // The hero hall must be level 2 before a hero can be drawn (HERO_DRAW_MIN_HALL), so the chain asks for it first. The reward
   // keeps at least the draw's funds (HERO_DRAW_COST) in hand after the upgrade.
   first_hall: { goal: { kind: "building_level", building: "hero_hall", level: 2 }, reward: { resources: res(200, 200, 400) } },
   first_hero: { goal: { kind: "heroes_owned", count: 1 }, reward: { resources: res(300, 300, 300) } },
   first_victory: { goal: { kind: "hero_victories", count: 1 }, reward: { resources: res(400, 400, 200), shards: 2 } },
   first_chapter: { goal: { kind: "chapters_claimed", count: 1 }, reward: { resources: res(400, 400, 400) } },
-  first_alliance: { goal: { kind: "in_alliance" }, reward: { speedupTokens: 2 } },
-  first_hq: { goal: { kind: "building_level", building: "hq", level: 3 }, reward: { resources: res(600, 600, 600), speedupTokens: 2 } },
+  first_alliance: { goal: { kind: "in_alliance" }, reward: { items: { any_15: 2, any_5: 2 } } },
+  first_hq: { goal: { kind: "building_level", building: "hq", level: 3 }, reward: { resources: res(600, 600, 600), items: { any_15: 2, any_5: 2 } } },
   // Modern era. Rewards are a few hours of the producer they point at, so they speed the step along without replacing it.
   modern_well: { era: "modern", goal: { kind: "building_level", building: "well", level: 3 }, reward: { resources: { ...res(0, 0, 200), water: 250 } } },
   modern_oil: { era: "modern", goal: { kind: "building_level", building: "oil_depot", level: 3 }, reward: { resources: { ...res(0, 200, 0), fuel: 200 } } },
   modern_snipers: { era: "modern", goal: { kind: "troop_type", troop: "sniper", count: 10 }, reward: { resources: { ...res(300, 0, 0), water: 120 } } },
   modern_tanks: { era: "modern", goal: { kind: "troop_type", troop: "tank", count: 3 }, reward: { resources: { ...res(0, 300, 0), fuel: 150 } } },
-  modern_trucks: { era: "modern", goal: { kind: "troop_type", troop: "truck", count: 2 }, reward: { resources: { ...res(0, 200, 0), fuel: 100 }, speedupTokens: 1 } },
+  modern_trucks: { era: "modern", goal: { kind: "troop_type", troop: "truck", count: 2 }, reward: { resources: { ...res(0, 200, 0), fuel: 100 }, items: { any_15: 1, any_5: 1 } } },
   modern_camps: { era: "modern", goal: { kind: "era_victories", count: 3 }, reward: { resources: { ...res(300, 300, 300), water: 150 }, shards: 2 } },
   modern_village: { era: "modern", goal: { kind: "villages_helped", count: 2 }, reward: { resources: { ...res(300, 0, 200), support: 40 } } },
-  modern_hq: { era: "modern", goal: { kind: "building_level", building: "hq", level: 5 }, reward: { resources: res(800, 800, 800), speedupTokens: 2 } },
+  modern_hq: { era: "modern", goal: { kind: "building_level", building: "hq", level: 5 }, reward: { resources: res(800, 800, 800), items: { any_15: 2, any_5: 2 } } },
 };

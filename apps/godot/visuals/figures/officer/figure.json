@@ -1,0 +1,52 @@
+{
+	"about": "The officer at the head of the army's line in the battle picture: a dark cloak, no insignia, no face.",
+	"wears": {
+		"coat": "dark_wool",
+		"trousers": "dark_wool",
+		"scarf": "ash",
+		"head": "cap",
+		"cap": "dark_wool",
+		"hem": "long",
+		"cloak": "ash"
+	},
+	"clips": {
+		"walk": {
+			"motion": "Running_A",
+			"ease": {
+				"legs": 0.25,
+				"shins": 0.35
+			},
+			"frames": 8,
+			"ways": [
+				0,
+				4
+			]
+		},
+		"push": {
+			"motion": "Block_Attack",
+			"frames": 8,
+			"fps": 11,
+			"ways": [
+				4
+			]
+		},
+		"fall": {
+			"motion": "Lie_Down",
+			"frames": 8,
+			"fps": 10,
+			"ways": [
+				4
+			]
+		},
+		"cheer": {
+			"motion": "Cheer",
+			"frames": 10,
+			"fps": 11,
+			"ways": [
+				5
+			]
+		}
+	},
+	"shadow": 17,
+	"lazy": true
+}

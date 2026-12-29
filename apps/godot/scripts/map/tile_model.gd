@@ -14,9 +14,15 @@ static func info(snapshot: Dictionary, x: int, y: int, terrain: String) -> Dicti
 	for h: Dictionary in snapshot["hqs"]:
 		if int(h["x"]) == x and int(h["y"]) == y:
 			return {"kind": "hq", "hq": h, "terrain": terrain}
+	var neighbour := NeighbourModel.at(snapshot, x, y)
+	if not neighbour.is_empty():
+		return {"kind": "neighbour", "neighbour": neighbour, "terrain": terrain}
+	for l: Dictionary in MapPlaces.freed(snapshot):
+		if int(l["at"]["x"]) == x and int(l["at"]["y"]) == y:
+			return {"kind": "freed", "liberation": l, "terrain": terrain}
 	for n: Dictionary in snapshot["npcs"]:
 		if int(n["x"]) == x and int(n["y"]) == y:
-			return {"kind": "npc", "npc": n, "def": npc_def(int(n["level"])), "terrain": terrain}
+			return {"kind": "npc", "npc": n, "def": npc_def(int(n["level"])), "terrain": terrain, "besieged": NeighbourModel.by_id(snapshot, String(n["camp"])) if n.get("camp") != null else {}}
 	var site := SitesModel.site_at(snapshot, x, y)
 	if not site.is_empty():
 		return {"kind": "site", "site": site, "terrain": terrain}
@@ -68,6 +74,25 @@ static func view(info: Dictionary, x: int, y: int, own_alliance_name: String, ma
 				out["defenders"] = info["def"]["defenders"]
 				out["rally_only"] = bool(info["def"]["rallyOnly"])
 			out["can_march"] = not out["rally_only"]
+			if String(n["kind"]) == "fortified_line":
+				out["title"] = fortress_title(n.get("region"))
+				out["desc"] = Loc.t("fortress.desc")
+			if not (info.get("besieged", {}) as Dictionary).is_empty():
+				out["title"] = Loc.t("neighbour.raiders")
+				out["desc"] = Loc.t("neighbour.raidersDesc", {"camp": NeighbourModel.camp_name(info["besieged"])})
+		"neighbour":
+			var c: Dictionary = info["neighbour"]
+			out["title"] = NeighbourModel.camp_name(c)
+			out["level"] = int(c["level"])
+			out["desc"] = Loc.t("neighbour.card", {"ally": NeighbourModel.ally_name(int(c["ally"]))})
+			if float(c.get("hurtUntil", 0.0)) > now:
+				out["desc"] += " " + Loc.t("neighbour.hurt")
+		"freed":
+			out["title"] = fortress_title(info["liberation"]["region"])
+			out["desc"] = Loc.t("fortress.freeDesc")
+			var who := NeighbourModel.holder(info["liberation"])
+			if who != "":
+				out["lines"] = [Loc.t("fortress.heldBy", {"who": "\u0001"}).replace("\u0001", who)]
 		"site":
 			_site_view(out, info["site"], marches, now)
 		"village":
@@ -76,6 +101,11 @@ static func view(info: Dictionary, x: int, y: int, own_alliance_name: String, ma
 			out["title"] = Loc.t("terrain." + String(info["terrain"]))
 			out["desc"] = Loc.t("map.nothingHere")
 	return out
+
+## "Fortress of the Black Ridge", or the plain word where the region has no name.
+static func fortress_title(region: Variant) -> String:
+	var name_ := Country.name_of(int(region)) if region != null else ""
+	return Loc.t("fortress.name", {"region": name_}) if name_ != "" else Loc.t("fortress.plain")
 
 ## A site's panel: its name and level, what it yields and at what rate, and who holds it. "mine" (the viewer's march is on it, or the
 ## snapshot says so) offers Recall only while that march is at the site; "free" offers Harvest; "taken" offers nothing.

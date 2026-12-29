@@ -95,6 +95,10 @@ var wallet: Dictionary = {}
 var store: Dictionary = {}
 var _wallet_now := -1
 var _speedup_pending := {}
+## The gifts waiting (GiftModel), or {} until the server has said (an older one never does).
+var gifts: Dictionary = {}
+var _items_pending := false
+var _gift_pending := false
 var _hero_pending := {}
 var _recruit_pending := false
 var _story_pending := false
@@ -167,6 +171,8 @@ func apply(reply: Dictionary) -> void:
 		if reply.has("sweep"):
 			sweep = SweepModel.parse(reply.get("sweep"))
 			sweep_notice = int(reply["sweepNotice"]) if WireCheck.is_num(reply.get("sweepNotice")) else 0
+		if reply.has("gifts"):
+			gifts = GiftModel.parse(reply.get("gifts"))
 		if reply.has("tale"):
 			tale = TaleModel.parse(reply.get("tale"))
 		# Only a reply that carries the guide sets it: a build or a march answers with the base alone, and must not end the opening.
@@ -486,6 +492,32 @@ func order_sweep(choice: String) -> Dictionary:
 	return verdict
 
 ## Answers today's camp story with one of its two options (the intent `tale_answer`); what came of it is in the new base (TaleModel.told).
+## Spends speed-ups from the bag on the running `job` (the intent `use_items`): `items` is {item id: how many}. The verdict as an intent's.
+func use_items(job: String, items: Dictionary) -> Dictionary:
+	if _items_pending:
+		return {"ok": false, "reason": ""}
+	_items_pending = true
+	var verdict: Dictionary = await send_intent({"type": "use_items", "job": job, "items": items})
+	_items_pending = false
+	return verdict
+
+## Opens gifts one after the other (GiftModel.openable's picks). Good when at least one was opened: one taken meanwhile on another phone does
+## not spoil the rest. The new gifts come with the base that is then fetched.
+func open_gifts(picks: Array) -> Dictionary:
+	if _gift_pending:
+		return {"ok": false, "reason": ""}
+	_gift_pending = true
+	var last := {"ok": false, "reason": "error"}
+	var any := false
+	for pick: Dictionary in picks:
+		var intent := {"type": "open_gift"}
+		intent.merge(pick)
+		last = await send_intent(intent)
+		any = any or bool(last["ok"])
+	await refresh()
+	_gift_pending = false
+	return {"ok": true, "reason": ""} if any else last
+
 func answer_tale(option: String) -> Dictionary:
 	if _tale_pending:
 		return {"ok": false, "reason": ""}

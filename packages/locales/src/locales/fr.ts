@@ -1,4 +1,5 @@
 import { colonialFr } from "./colonial/fr.ts";
+import { livingFr } from "./living/fr.ts";
 import type { LocaleShape } from "../locale-shape.ts";
 
 export const fr: LocaleShape = {
@@ -170,6 +171,11 @@ export const fr: LocaleShape = {
     bad_receipt: "L’achat n’a pas pu être vérifié",
     not_owned: "Vous ne possédez pas cet objet",
     bad_amount: "Choisissez un nombre de jetons valide",
+    too_few_items: "Vous n’en avez pas autant",
+    wrong_item: "Cet accélérateur sert à autre chose",
+    gift_taken: "Le cadeau du jour est déjà pris",
+    crate_not_ready: "La caisse n’est pas encore pleine",
+    no_parcel: "Ce colis a déjà été ouvert",
     too_few_tokens: "Vous n’avez pas assez de jetons d’accélération",
     no_speedup_job: "Aucune amélioration ni aucun entraînement en cours à accélérer",
     hq_job: "L’amélioration du poste de commandement ne peut pas être accélérée",
@@ -203,7 +209,7 @@ export const fr: LocaleShape = {
     convoy: { name: "Convoi de ravitaillement", desc: "Des véhicules qui transportent les vivres de la garnison, peu escortés." },
     outpost: { name: "Poste colonial", desc: "Un poste fortifié tenu par l’armée coloniale." },
     garrison: { name: "Garnison coloniale", desc: "Un fort muré, avec ses casernes et sa radio. Il tient toutes les routes alentour. Venez avec tout le monde." },
-    fortified_line: { name: "Ligne fortifiée", desc: "Une chaîne de postes fortifiés tenus par l’armée coloniale. Trop forte pour une seule colonne : il faut un ralliement d’alliance." },
+    fortified_line: { name: "Forteresse de région", desc: "La Couronne de Fer tient toute une région d’ici. Trop forte pour une seule colonne : il faut un ralliement d’alliance." },
   },
   terrain: { plain: "Plaine", hills: "Collines", forest: "Forêt", mountain: "Montagne" },
   search: {
@@ -904,8 +910,8 @@ export const fr: LocaleShape = {
   time: { d: "{{count}} j", h: "{{count}} h", m: "{{count}} min", s: "{{count}} s", done: "Terminé" },
   bag: {
     title: "Sac",
-    empty: "Votre sac est vide. Les jetons d’accélération et les éclats de héros que vous gagnez seront gardés ici.",
-    speedup: { name: "Jetons d’accélération", desc: "Retirent du temps à une amélioration ou une formation en cours, depuis sa fenêtre." },
+    empty: "Votre sac est vide. Les accélérateurs et les éclats de héros gagnés sont gardés ici.",
+    speedup: { name: "Jetons achetés", desc: "Retirent 15 minutes d’une amélioration ou d’un entraînement, dans la limite du jour." },
     shards: { name: "Éclats de héros", desc: "Gardés sur vos héros. Dépensez-les dans la page Héros pour monter un héros de niveau." },
   },
   cinematic: {
@@ -1370,6 +1376,7 @@ export const fr: LocaleShape = {
     outfit_coat: "Long manteau",
   },
   ...colonialFr,
+  ...livingFr,
   language: { en: "English", fr: "Français", ar: "العربية" },
   skill: {
     steady_care: { name: "Soins patients", desc: "Beaucoup de ceux qui seraient tombés reviennent blessés." },

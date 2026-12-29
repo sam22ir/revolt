@@ -18,7 +18,7 @@ const NAME_FAR := 11.5
 const NAME_NEAR := 19.0
 ## Forts on the chart by tier: only those worth planning for. Picture widths in CSS px.
 const FORT_PX := {1: 0.0, 2: 21.0, 3: 38.0}
-const STRONGHOLD_PX := 30.0
+const STRONGHOLD_PX := 46.0
 const HALL_PX := 24.0
 const SIGHT_PX := 34.0
 const OWN_PX := 38.0
@@ -73,6 +73,7 @@ func _draw() -> void:
 	var seen := _view.grow(70.0 * k)
 	var snap := map.snapshot
 	var marks: Array = []
+	var under_free := {}
 	for s: Dictionary in map.sights():
 		marks.append([Iso.tile_to_world(s["x"], s["y"]), func(at: Vector2) -> void: _mark("sight_" + String(s["id"]), at, SIGHT_PX * k)])
 	for n: Dictionary in snap["npcs"]:
@@ -84,6 +85,13 @@ func _draw() -> void:
 	for b: Dictionary in snap["bases"]:
 		if not b["mine"]:
 			marks.append([Iso.tile_to_world(int(b["x"]) + 1.0, int(b["y"]) + 1.0), func(at: Vector2) -> void: _camp(b, at, k)])
+	for c: Dictionary in NeighbourModel.camps(snap):
+		marks.append([Iso.tile_to_world(int(c["x"]) + 1.0, int(c["y"]) + 1.0), func(at: Vector2) -> void: _hut(at, k * 0.8, NeighbourModel.color(int(c["ally"])))])
+	for l: Dictionary in MapPlaces.freed(snap):
+		marks.append([Iso.tile_center(int(l["at"]["x"]), int(l["at"]["y"])), func(at: Vector2) -> void: _mark("fortress_free", at, STRONGHOLD_PX * k)])
+		under_free[int(l["region"])] = Iso.tile_center(int(l["at"]["x"]), int(l["at"]["y"])) + Vector2(0.0, 24.0 * k)
+	for c: Dictionary in NeighbourModel.calls(snap, Vector2i.ZERO, _now):
+		marks.append([Iso.tile_center(int(c["npc"]["x"]), int(c["npc"]["y"])), func(at: Vector2) -> void: _alarm(at, k)])
 	marks.sort_custom(func(a: Array, b: Array) -> bool: return a[0].y < b[0].y)
 	for m: Array in marks:
 		if seen.has_point(m[0]):
@@ -92,17 +100,17 @@ func _draw() -> void:
 	if own.x >= 0:
 		_own(Iso.tile_to_world(own.x + 1.0, own.y + 1.0), k)
 	# A name stands under its region's stronghold while there is one, and clear of the player's own camp.
-	var under := {}
+	var under := under_free.duplicate()
 	for n: Dictionary in snap["npcs"]:
 		if n.get("region") != null and String(n["kind"]) == "fortified_line":
-			under[int(n["region"])] = Iso.tile_center(int(n["x"]), int(n["y"])) + Vector2(0.0, 17.0 * k)
+			under[int(n["region"])] = Iso.tile_center(int(n["x"]), int(n["y"])) + Vector2(0.0, 24.0 * k)
 	var home := Iso.tile_to_world(own.x + 1.0, own.y + 1.0) if own.x >= 0 else Vector2(INF, INF)
 	for id in _centres.size():
 		var c: Vector2 = under.get(id, Iso.tile_to_world(_centres[id].x, _centres[id].y))
 		if absf(c.x - home.x) < 62.0 * k and absf(c.y - home.y) < 24.0 * k:
 			c.y = home.y + 25.0 * k
 		if seen.has_point(c):
-			_region(id, c, k)
+			_region(id, c, k, under_free.has(id))
 
 ## How wide a target's mark is, in CSS px (0: not on the chart).
 static func fort_px(n: Dictionary) -> float:
@@ -129,14 +137,24 @@ func _fort(n: Dictionary, at: Vector2, wide: float) -> void:
 func _camp(b: Dictionary, at: Vector2, k: float) -> void:
 	var mine: Variant = map.own_alliance()
 	var ally: bool = mine != null and b.get("alliance") == mine
+	_hut(at, k, MapOverlay.BASE_ALLY if ally else Color("7d8fb5"))
+
+## A small house under a coloured roof.
+func _hut(at: Vector2, k: float, color: Color) -> void:
 	var r := 4.6 * k
 	var roof := PackedVector2Array([at + Vector2(-r * 1.25, -r * 0.2), at + Vector2(0.0, -r * 1.5), at + Vector2(r * 1.25, -r * 0.2)])
-	var color := MapOverlay.BASE_ALLY if ally else Color("7d8fb5")
 	draw_rect(Rect2(at + Vector2(-r * 0.85, -r * 0.2), Vector2(r * 1.7, r * 1.1)), PAPER)
 	draw_rect(Rect2(at + Vector2(-r * 0.85, -r * 0.2), Vector2(r * 1.7, r * 1.1)), INK, false, 0.9 * k)
 	draw_colored_polygon(roof, color)
 	roof.append(roof[0])
 	draw_polyline(roof, INK, 0.9 * k, true)
+
+## A neighbour calling for help: a red dot with rings.
+func _alarm(at: Vector2, k: float) -> void:
+	var f := fposmod(_now / 1100.0, 1.0)
+	draw_circle(at, 4.4 * k, PAPER)
+	draw_circle(at, 3.4 * k, MapOverlay.NPC_HOSTILE)
+	draw_arc(at, (4.0 + 11.0 * f) * k, 0.0, TAU, 24, Color(MapOverlay.NPC_HOSTILE, 0.9 * (1.0 - f)), 2.0 * k, true)
 
 func _own(at: Vector2, k: float) -> void:
 	var beat := 0.5 + 0.5 * sin(_now / 420.0)
@@ -148,7 +166,7 @@ func _own(at: Vector2, k: float) -> void:
 	FlagCloth.draw(self, at + Vector2(9.0, 6.0) * k, 0.27 * k, _now, 0.0, null, 190.0)
 
 ## A region's name, and under it whether it is free or held.
-func _region(id: int, at: Vector2, k: float) -> void:
+func _region(id: int, at: Vector2, k: float, over_fortress := false) -> void:
 	var text := Country.name_of(id)
 	if text == "":
 		return
@@ -164,4 +182,8 @@ func _region(id: int, at: Vector2, k: float) -> void:
 	draw_string(FONT, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, FREE if free else INK)
 	draw_set_transform(Vector2.ZERO)
 	if free:
-		FlagCloth.draw(self, at + Vector2(-5.0 * k, -css * 0.62 * k), 0.16 * k, _now)
+		var plain: Variant = null
+		for l: Dictionary in map.snapshot["liberations"]:
+			if int(l["region"]) == id and l.get("until") == null and l.get("ally") != null:
+				plain = NeighbourModel.color(int(l["ally"]))
+		FlagCloth.draw(self, at + (Vector2(0.0, -40.0) if over_fortress else Vector2(-5.0, -css * 0.62)) * k, 0.16 * k, _now, 0.0, plain)

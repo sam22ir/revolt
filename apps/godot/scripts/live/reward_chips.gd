@@ -13,6 +13,8 @@ static func build(items: Array) -> HFlowContainer:
 				chips.append(UiKit.stat_chip("heroes", Fmt.amount(lang, item["amount"])))
 			"tokens":
 				chips.append(UiKit.stat_chip("clock", Loc.t("reward.tokens", {"count": Fmt.amount(lang, item["amount"])})))
+			"item":
+				chips.append(UiKit.stat_chip(ItemModel.icon(String(item["id"])), "%s ×%s" % [ItemModel.time_text(String(item["id"])), Fmt.amount(lang, item["amount"])]))
 			"pass_xp":
 				chips.append(UiKit.stat_chip("power", Loc.t("missions.passXp", {"count": Fmt.amount(lang, item["amount"])})))
 			"cosmetic":

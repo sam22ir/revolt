@@ -6,6 +6,8 @@ extends Node2D
 const FIGURE_SCALE := 0.36
 ## Below this zoom a figure would be a speck: only the flags are drawn.
 const NEAREST_ZOOM := 0.42
+## The top of a freed fortress's tower, from the middle of its ground (tools/blender/world_fortress.py).
+const ROOF := Vector2(0.0, -156.0)
 const SMOKE := Color(0.62, 0.58, 0.52, 0.5)
 
 var map: WorldMap
@@ -17,6 +19,8 @@ var _lengths := PackedFloat32Array()
 const STEP := 0.5
 var _even: Array[PackedVector2Array] = []
 var _centres := {}
+## How dark it is, 0 to 1 (set before tick).
+var _night := 0.0
 ## How many figures the last drawing had (tests).
 var drawn := 0
 
@@ -60,8 +64,9 @@ func set_free(regions: PackedInt32Array, size: int, liberated: Dictionary) -> vo
 	_centres = MapLifeModel.centres(regions, size, liberated)
 	queue_redraw()
 
-func tick(now_ms: float, view: Rect2, view_zoom: float) -> void:
+func tick(now_ms: float, view: Rect2, view_zoom: float, night := 0.0) -> void:
 	_now = now_ms
+	_night = night
 	_view = view
 	_zoom = view_zoom
 	queue_redraw()
@@ -119,6 +124,24 @@ func _draw_camps(seen: Rect2) -> void:
 		else:
 			FlagCloth.draw(self, at + Vector2(50.0, 33.0), 0.30, _now + seed * 900.0, 0.0, MapOverlay.BASE_ALLY if ally != null and b.get("alliance") == ally else MapOverlay.BASE_OTHER, 190.0)
 
+	for c: Dictionary in NeighbourModel.camps(map.snapshot):
+		var at := Iso.tile_to_world(int(c["x"]) + 1.0, int(c["y"]) + 1.0)
+		if not seen.has_point(at):
+			continue
+		var seed := fposmod(int(c["x"]) * 0.23 + int(c["y"]) * 0.57, 1.0)
+		if float(c.get("hurtUntil", 0.0)) > _now:
+			# Raiders got in: it burns low for a while.
+			Puffs.draw(self, at + Vector2(-22.0, -10.0), _now / 1000.0, 0.9, seed, 7, Puffs.BURNING, 0.9, 130.0, 30.0, 1.5)
+			Puffs.draw(self, at + Vector2(26.0, 4.0), _now / 1000.0, 0.7, seed + 0.4, 5, Puffs.BURNING, 0.8, 110.0, 24.0, 1.3)
+		else:
+			Puffs.draw(self, at + Vector2(2.0, 8.0), _now / 1000.0, 0.45, seed, 4, SMOKE, 0.7, 110.0, 22.0, 0.9)
+		FlagCloth.draw(self, at + Vector2(50.0, 33.0), 0.36, _now + seed * 900.0, 0.0, NeighbourModel.color(int(c["ally"])), 190.0)
+		if _night < 0.5:
+			var s := MapLifeModel.sentry(seed, _now)
+			var offset := (s["offset"] as Vector2) * 1.9
+			if offset.y > 0.0:
+				_figure("guard", at + offset, s["heading"], 0.9)
+
 func _draw_posts(seen: Rect2) -> void:
 	for n: Dictionary in map.snapshot["npcs"]:
 		var at := Iso.tile_center(int(n["x"]), int(n["y"]))
@@ -126,19 +149,41 @@ func _draw_posts(seen: Rect2) -> void:
 			continue
 		var seed := fposmod(int(n["x"]) * 0.37 + int(n["y"]) * 0.61, 1.0)
 		var kind := String(n["kind"])
+		if kind == "fortified_line" and not CampArt.modern:
+			_draw_rounds(at, seed, 3.9, 4)
+			continue
 		if kind != "convoy" and MapArt.tier(int(n["level"])) == 1:
 			Puffs.draw(self, at + Vector2(9.0, -10.0), _now / 1000.0, 0.5, seed, 4, SMOKE, 0.8, 90.0, 20.0, 1.1)
 		# The round goes about the post, however large it is.
 		var wide := maxf(1.0, MapArt.rect(MapArt.npc_piece(kind, int(n["level"])), Vector2.ZERO).size.x / 118.0) if MapArt.has(MapArt.npc_piece(kind, int(n["level"]))) else 1.0
-		for i in (2 if kind in ["fortified_line", "garrison"] else 1) + MapArt.tier(int(n["level"])) - 1:
-			var s := MapLifeModel.sentry(seed + i * 0.5, _now)
-			var offset := (s["offset"] as Vector2) * wide
-			var heading: Vector2 = s["heading"]
-			# Behind the walls they would seem to walk on the roofs: they go back along the front instead.
-			if offset.y < 0.0:
-				offset.y = -offset.y
-				heading.y = -heading.y
-			_figure("legion", at + offset, heading, 0.92)
+		_draw_rounds(at, seed, wide, (2 if kind in ["fortified_line", "garrison"] else 1) + MapArt.tier(int(n["level"])) - 1)
+		if n.get("camp") != null and float(n.get("until", 0.0)) > _now:
+			_draw_alarm(at + Vector2(0.0, -MapArt.rect(MapArt.npc_piece(kind, int(n["level"])), Vector2.ZERO).size.y * 0.62 - 26.0))
+
+## `count` sentries on their rounds about a post `wide` times the size of the smallest.
+func _draw_rounds(at: Vector2, seed: float, wide: float, count: int) -> void:
+	for i in count:
+		var s := MapLifeModel.sentry(seed + float(i) / maxi(count, 2), _now)
+		var offset := (s["offset"] as Vector2) * wide
+		var heading: Vector2 = s["heading"]
+		# Behind the walls they would seem to walk on the roofs: they go back along the front instead.
+		if offset.y < 0.0:
+			offset.y = -offset.y
+			heading.y = -heading.y
+		_figure("legion", at + offset, heading, 0.92)
+
+## The call for help over raiders: a red drop that leaps, with rings running out from it.
+func _draw_alarm(at: Vector2) -> void:
+	var t := _now / 1000.0
+	var p := at - Vector2(0.0, absf(sin(t * 3.4)) * 9.0)
+	for i in 2:
+		var f := fposmod(t * 0.8 + i * 0.5, 1.0)
+		draw_arc(p, 17.0 + 24.0 * f, 0.0, TAU, 28, Color(MapOverlay.NPC_HOSTILE, 0.8 * (1.0 - f)), 3.0, true)
+	draw_colored_polygon(PackedVector2Array([p + Vector2(-9.0, 12.0), p + Vector2(9.0, 12.0), p + Vector2(0.0, 27.0)]), MapOverlay.NPC_HOSTILE)
+	draw_circle(p, 17.0, Color("fff3d6"))
+	draw_circle(p, 14.5, MapOverlay.NPC_HOSTILE)
+	draw_line(p + Vector2(0.0, -8.5), p + Vector2(0.0, 2.0), Color.WHITE, 4.6, true)
+	draw_circle(p + Vector2(0.0, 7.6), 2.7, Color.WHITE)
 
 func _figure(kind: String, at: Vector2, heading: Vector2, size: float) -> void:
 	if not FigureLibrary.has(kind) or heading.length() < 0.001:
@@ -150,10 +195,18 @@ func _figure(kind: String, at: Vector2, heading: Vector2, size: float) -> void:
 	var way := CampLife.way(heading.normalized())
 	draw_texture_rect_region(FigureLibrary.texture(kind, "walk"), FigureLibrary.rect(kind, "walk", at, FIGURE_SCALE * size), FigureLibrary.region(kind, "walk", way, FigureLibrary.frame_at(kind, "walk", int(_now + at.x))))
 
+## A flag over each freed region: on the roof of its fortress where the server says where that stands, else in the region's middle. The
+## country's own, or the colours of the neighbours who hold it.
 func _draw_flags(seen: Rect2) -> void:
-	for id: int in _centres:
+	for l: Dictionary in map.snapshot["liberations"]:
+		var id := int(l["region"])
+		if l.get("until") != null or not _centres.has(id):
+			continue
 		var tile: Vector2 = _centres[id]
 		var foot := Iso.tile_to_world(tile.x, tile.y)
+		var on_roof := l.get("at") is Dictionary and not CampArt.modern
+		if on_roof:
+			foot = Iso.tile_center(int(l["at"]["x"]), int(l["at"]["y"])) + ROOF
 		if not seen.has_point(foot):
 			continue
 		var danger := false
@@ -161,4 +214,5 @@ func _draw_flags(seen: Rect2) -> void:
 		if until >= 0.0:
 			danger = until - _now < MapLifeModel.DANGER_MS
 		# A flag keeps a size the eye finds, however far the map is zoomed out.
-		FlagCloth.draw(self, foot, clampf(0.85 / _zoom, 1.0, 3.2), _now, 1.0 if danger else 0.0)
+		var plain: Variant = NeighbourModel.color(int(l["ally"])) if l.get("ally") != null else null
+		FlagCloth.draw(self, foot, 0.85 if on_roof else clampf(0.85 / _zoom, 1.0, 3.2), _now, 1.0 if danger else 0.0, plain)

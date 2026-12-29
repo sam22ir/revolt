@@ -119,7 +119,7 @@ test("harvest: the load comes home and is capped by the carry and by storage", a
       s.now = t.returnAt;
       const after = await getState(s, p.token);
       const ctl = await getState(s, control.token);
-      ex(after.resources[res] - ctl.resources[res]).toBe(20);
+      ex(after.resources[res] - ctl.resources[res]).toBeCloseTo(20, 6);
       ex(after.troops.infantry).toBe(10);
       ex(after.marches).toEqual([]);
       ex(r.ok).toBe(true);

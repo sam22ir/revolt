@@ -2,7 +2,7 @@ extends GutTest
 ## The map's pieces: every post, site and camp has a picture that loads and stands round its footprint.
 
 func _names() -> Array:
-	var out: Array = ["alliance_hq", "fortified_line"]
+	var out: Array = ["alliance_hq", "fortress", "fortress_free"]
 	for kind: String in ["patrol", "convoy", "outpost", "garrison"]:
 		for size in range(1, 4):
 			out.append("%s_%d" % [kind, size])
@@ -33,7 +33,7 @@ func test_a_stronger_post_is_a_larger_picture() -> void:
 		assert_lt(wide[1], wide[2], kind)
 	var boss := MapArt.rect(MapArt.npc_piece("garrison", 15), Vector2.ZERO).size.x
 	for name: String in _names():
-		if name != "garrison_3" and not name.begins_with("sight_"):
+		if name != "garrison_3" and not name.begins_with("sight_") and not name.begins_with("fortress"):
 			assert_lt(MapArt.rect(name, Vector2.ZERO).size.x, boss, "%s is smaller than the last fort" % name)
 
 func test_a_camp_grows_with_its_command_post_as_the_rules_say() -> void:

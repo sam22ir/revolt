@@ -16,6 +16,8 @@ const REST_BUSY_S := 0.5
 
 ## The help button, for the upgrade of this kind ("upgrade" or "upgrade2").
 signal help_pressed(kind: String)
+## The tray itself was tapped while something is being built.
+signal tapped
 
 var _help_kind := "upgrade"
 
@@ -34,6 +36,7 @@ var _swing: Tween
 
 func _init() -> void:
 	super("hammer")
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	# The help button is hidden by alpha and input, not by `visible`: it keeps its height, and its room is given only when it shows.
 	_help.focus_mode = Control.FOCUS_NONE
 	HudTheme.dress(_help, "blue", "", true)
@@ -53,6 +56,11 @@ func _init() -> void:
 
 func _ready() -> void:
 	_start_swing()
+
+func _gui_input(event: InputEvent) -> void:
+	if _busy and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		accept_event()
+		tapped.emit()
 
 func _set_help_shown(shown: bool) -> void:
 	_help.modulate.a = 1.0 if shown else 0.0

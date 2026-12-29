@@ -5,6 +5,8 @@ extends PageFrame
 ## Back announces `closed`.
 
 signal closed
+## A speed-up in the bag was tapped.
+signal item_requested(id: String)
 
 var _session: Session
 var _key := ""
@@ -37,14 +39,21 @@ func _render() -> void:
 		return
 	set_title(Loc.t("bag.title"), Loc.t("settings.back"))
 	var rows := BagModel.rows(_session.wallet, _session.state)
-	var key := "|".join([TranslationServer.get_locale(), JSON.stringify(rows), Loc.era_id])
+	var key := "|".join([TranslationServer.get_locale(), JSON.stringify(rows), JSON.stringify(ItemModel.bag(_session.state)), Loc.era_id])
 	if key == _key:
 		return
 	_key = key
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	if BagModel.is_empty(rows) and not (int(rows[0]["count"]) < 0 and int(rows[1]["count"]) < 0):
+	var bag := ItemModel.bag(_session.state)
+	if not bag.is_empty():
+		var held := UiKit.section("hourglass", Loc.t("speed.title"))
+		var grid := ItemGrid.new(bag)
+		grid.tapped.connect(func(id: String) -> void: item_requested.emit(id))
+		UiKit.card_body(held).add_child(GiftsScreen._room(grid))
+		body.add_child(held)
+	if bag.is_empty() and BagModel.is_empty(rows) and not (int(rows[0]["count"]) < 0 and int(rows[1]["count"]) < 0):
 		body.add_child(EmptyState.new("bag", Loc.t("bag.empty")))
 		return
 	var lang := Fmt.lang()

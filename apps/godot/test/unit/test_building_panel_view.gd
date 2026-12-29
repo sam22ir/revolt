@@ -167,34 +167,26 @@ func _upgrading_model(id: String) -> Dictionary:
 	var queue := {"building": id, "toLevel": 2, "startedAt": 0, "endsAt": 600_000}
 	return BuildingPanelModel.build(id, _levels(), _rich(), queue, 100_000)
 
-func _speedup_view(reason := "") -> Dictionary:
-	return {"visible": true, "reason": reason, "tokens": 3, "left_ms": 3_600_000.0}
+func _speed_buttons(panel: BuildingPanel) -> Array:
+	return panel.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b is SpeedButton and not b.is_queued_for_deletion())
 
-func test_the_upgrading_sheet_holds_the_speed_up_row_and_keeps_it_across_a_rebuild() -> void:
+func test_the_upgrading_sheet_offers_a_speed_up_in_every_language() -> void:
 	var panel: BuildingPanel = add_child_autofree(BuildingPanel.new())
+	watch_signals(panel)
 	panel.open_for("armory")
-	panel.update_model(_upgrading_model("armory"), "")
-	panel.update_speedup(_speedup_view())
-	await wait_process_frames(2)
-	assert_true(panel.is_ancestor_of(panel.upgrade_speedup))
-	assert_true(panel.upgrade_speedup.visible)
-	# A language change rebuilds the sheet: the same row is still in it, and still alive.
-	TranslationServer.set_locale("ar")
-	panel.update_model(_upgrading_model("armory"), "")
-	panel.update_speedup(_speedup_view())
-	await wait_process_frames(2)
-	assert_true(is_instance_valid(panel.upgrade_speedup))
-	assert_true(panel.is_ancestor_of(panel.upgrade_speedup), "the row survived the rebuild")
-	assert_eq(panel.upgrade_speedup.button().text, Loc.t("live.store.useOn.upgrade"))
+	for lang: String in ["en", "ar"]:
+		TranslationServer.set_locale(lang)
+		panel.update_model(_upgrading_model("armory"), "")
+		assert_eq(_speed_buttons(panel).size(), 1, lang)
+		assert_eq((_speed_buttons(panel)[0] as Button).text, Loc.t("speed.button"))
+	(_speed_buttons(panel)[0] as Button).pressed.emit()
+	assert_signal_emitted_with_parameters(panel, "speed_requested", ["upgrade"])
 
-func test_a_sheet_that_is_not_upgrading_has_no_speed_up_row() -> void:
+func test_a_sheet_that_is_not_upgrading_offers_none() -> void:
 	var panel: BuildingPanel = add_child_autofree(BuildingPanel.new())
 	panel.open_for("farm")
 	panel.update_model(_model("farm"), "")
-	panel.update_speedup(_speedup_view())
-	await wait_process_frames(2)
-	assert_false(panel.is_ancestor_of(panel.upgrade_speedup))
-	assert_true(is_instance_valid(panel.upgrade_speedup))
+	assert_eq(_speed_buttons(panel).size(), 0)
 
 func test_leaving_the_tree_does_not_free_the_kept_children() -> void:
 	var panel := BuildingPanel.new()
@@ -203,7 +195,6 @@ func test_leaving_the_tree_does_not_free_the_kept_children() -> void:
 	panel.update_model(_model("farm"), "")
 	remove_child(panel)
 	assert_true(is_instance_valid(panel.training))
-	assert_true(is_instance_valid(panel.upgrade_speedup))
 	panel.free()
 
 func test_the_info_card_shows_what_the_building_does_and_the_upgrade_card_does_not() -> void:

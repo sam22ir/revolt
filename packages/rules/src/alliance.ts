@@ -1,4 +1,5 @@
 import { ALLIANCE_NAME_MAX, ALLIANCE_NAME_MIN, ALLIANCE_TAG_MAX, ALLIANCE_TAG_MIN, CHAT_MAX_LENGTH } from "./data/alliance.ts";
+import { NEIGHBOUR_ALLIES } from "./data/neighbours.ts";
 
 export const ALLIANCE_RANKS = ["leader", "officer", "member"] as const;
 export type AllianceRank = (typeof ALLIANCE_RANKS)[number];
@@ -84,13 +85,13 @@ export const validateAllianceName = (v: unknown): string | null => {
 };
 
 /**
- * An alliance tag: 2–4 ASCII letters and digits, upper-cased. Tags are the only alliance text drawn on the
+ * An alliance tag: 2–4 ASCII letters and digits, upper-cased, and not one of the computer-run alliances'. Tags are the only alliance text drawn on the
  * map canvas, which is why they stay ASCII: names and chat live in the DOM overlay, where right-to-left works.
  */
 export const validateAllianceTag = (v: unknown): string | null => {
   if (typeof v !== "string") return null;
   const s = v.trim().toUpperCase();
-  return /^[A-Z0-9]+$/.test(s) && s.length >= ALLIANCE_TAG_MIN && s.length <= ALLIANCE_TAG_MAX ? s : null;
+  return /^[A-Z0-9]+$/.test(s) && s.length >= ALLIANCE_TAG_MIN && s.length <= ALLIANCE_TAG_MAX && !NEIGHBOUR_ALLIES.some((a) => a.tag === s) ? s : null;
 };
 
 /** A chat message: one line, up to 300 characters, plain text. The normalised text, or null. */

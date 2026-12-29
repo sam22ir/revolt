@@ -5,6 +5,7 @@ follows where the player looks (`sound_model.gd`). To change a sound, replace it
 its name.
 
 - `music/` and `ui/`: composed in code by `tools/sound/make_music.py` (a gasba-like flute, a bendir, a plucked string). Nothing sampled, nothing to license.
+  `ui/blast.ogg` (a gate giving way) is made the same way by `tools/sound/make_blast.py`.
 - `camp/`: ElevenLabs sound effects (`eleven_text_to_sound_v3`), levelled and made to loop by `tools/sound/build_sounds.py`.
 - `people/`: the five people's lines in Darija (`<who>_<line>.ogg`, the keys `people.<who>.say.*`), ElevenLabs speech (`eleven_v4`), all in the workspace flow
   https://elevenlabs.io/app/flows/FwFgTcFeVSwVWi3JcfMM . One take per person holds all their lines, `[long pause]` between them; `build_sounds.py` cuts it by the

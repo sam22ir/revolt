@@ -132,7 +132,12 @@ func tile_at(i: int) -> Control:
 	return tiles.get_child(i) as Control
 
 static func item_icon(item: Dictionary) -> String:
-	return "trophy" if item["kind"] == "cosmetic" else String(item["id"])
+	match String(item["kind"]):
+		"cosmetic":
+			return "trophy"
+		"item":
+			return ItemModel.icon(String(item["id"]))
+	return String(item["id"])
 
 static func item_amount(item: Dictionary) -> String:
 	if item["kind"] == "cosmetic":
@@ -145,6 +150,8 @@ static func item_name(item: Dictionary) -> String:
 			return Loc.t("resource." + String(item["id"]))
 		"shards":
 			return Loc.t("reward.itemShards")
+		"item":
+			return ItemModel.name_of(String(item["id"]))
 		"tokens":
 			return Loc.t("reward.itemTokens")
 		"pass_xp":
@@ -173,7 +180,7 @@ func _tile(item: Dictionary) -> Control:
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", roundi(HudTheme.px(2)))
-	var icon := HudIcon.new(item_icon(item), 44.0)
+	var icon: Control = ItemTile.new(String(item["id"]), -1, 54.0) if item["kind"] == "item" else HudIcon.new(item_icon(item), 44.0)
 	icon.name = "Icon"
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	v.add_child(icon)

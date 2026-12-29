@@ -508,6 +508,21 @@ msgstr "لا تملك هذا العنصر"
 msgid "reason.bad_amount"
 msgstr "اختر عددًا صالحًا من الرموز"
 
+msgid "reason.too_few_items"
+msgstr "ليس لديك هذا العدد"
+
+msgid "reason.wrong_item"
+msgstr "هذا التسريع لشيء آخر"
+
+msgid "reason.gift_taken"
+msgstr "أُخذت هدية اليوم"
+
+msgid "reason.crate_not_ready"
+msgstr "الصندوق لم يمتلئ بعد"
+
+msgid "reason.no_parcel"
+msgstr "فُتح هذا الطرد من قبل"
+
 msgid "reason.too_few_tokens"
 msgstr "ليس لديك رموز تسريع كافية"
 
@@ -647,10 +662,10 @@ msgid "npc.garrison.desc"
 msgstr "حصن مسوّر فيه ثكناته وجهاز اللاسلكي، يتحكم في الطرق من حوله. تعالَ بكل من عندك."
 
 msgid "npc.fortified_line.name"
-msgstr "خط محصّن"
+msgstr "حصن المنطقة"
 
 msgid "npc.fortified_line.desc"
-msgstr "سلسلة مواقع محصّنة يحتفظ بها الجيش الاستعماري. أقوى من أن تواجهها قوة واحدة: يتطلب حشدًا من التحالف."
+msgstr "من هنا يمسك التاج الحديدي منطقة كاملة. أقوى من أن تواجهه قوة واحدة: يتطلب حشدًا من التحالف."
 
 msgid "terrain.plain"
 msgstr "سهل"
@@ -2732,13 +2747,13 @@ msgid "bag.title"
 msgstr "الحقيبة"
 
 msgid "bag.empty"
-msgstr "حقيبتك فارغة. ستُحفظ هنا رموز التسريع وشظايا الأبطال التي تكسبها."
+msgstr "حقيبتك فارغة. تُحفظ هنا التسريعات وشظايا الأبطال التي تكسبها."
 
 msgid "bag.speedup.name"
-msgstr "رموز التسريع"
+msgstr "رموز مشتراة"
 
 msgid "bag.speedup.desc"
-msgstr "تُنقص وقت ترقية أو تدريب جارٍ من نافذته."
+msgstr "تقلّص 15 دقيقة من ترقية أو تدريب، ضمن الحد اليومي."
 
 msgid "bag.shards.name"
 msgstr "شظايا الأبطال"
@@ -4500,6 +4515,417 @@ msgstr "استلم الكل ({count})"
 
 msgid "livePage.seasonOf"
 msgstr "الموسم {n}"
+
+msgid "neighbour.ally.0"
+msgstr "إخوة الأرز"
+
+msgid "neighbour.ally.1"
+msgstr "حرّاس القناديل"
+
+msgid "neighbour.ally.2"
+msgstr "فرسان الكثبان"
+
+msgid "neighbour.ally.3"
+msgstr "حرس الزيتون"
+
+msgid "neighbour.camp.0"
+msgstr "عش النسر"
+
+msgid "neighbour.camp.1"
+msgstr "بئر الحجر"
+
+msgid "neighbour.camp.2"
+msgstr "الأرزات الثلاث"
+
+msgid "neighbour.camp.3"
+msgstr "بوم الليل"
+
+msgid "neighbour.camp.4"
+msgstr "الطاحونة الصامتة"
+
+msgid "neighbour.camp.5"
+msgstr "قفزة الماعز"
+
+msgid "neighbour.camp.6"
+msgstr "طريق الملح"
+
+msgid "neighbour.camp.7"
+msgstr "الغلاية الحمراء"
+
+msgid "neighbour.camp.8"
+msgstr "عين الذئب"
+
+msgid "neighbour.camp.9"
+msgstr "القوس المكسور"
+
+msgid "neighbour.camp.10"
+msgstr "أول الثلج"
+
+msgid "neighbour.camp.11"
+msgstr "تلة التينة"
+
+msgid "neighbour.camp.12"
+msgstr "الطبل الضائع"
+
+msgid "neighbour.camp.13"
+msgstr "الظل الطويل"
+
+msgid "neighbour.camp.14"
+msgstr "صخرة العسل"
+
+msgid "neighbour.camp.15"
+msgstr "القناديل السبعة"
+
+msgid "neighbour.camp.16"
+msgstr "صدّ الريح"
+
+msgid "neighbour.camp.17"
+msgstr "السرج القديم"
+
+msgid "neighbour.camp.18"
+msgstr "عين الصقر"
+
+msgid "neighbour.camp.19"
+msgstr "الوادي الجاف"
+
+msgid "neighbour.camp.20"
+msgstr "الجرس النحاسي"
+
+msgid "neighbour.camp.21"
+msgstr "دخان الصنوبر"
+
+msgid "neighbour.camp.22"
+msgstr "الباب الأخير"
+
+msgid "neighbour.camp.23"
+msgstr "زهر اللوز"
+
+msgid "neighbour.camp.24"
+msgstr "الجرف الرمادي"
+
+msgid "neighbour.camp.25"
+msgstr "نار الراعي"
+
+msgid "neighbour.camp.26"
+msgstr "معصرة الزيتون"
+
+msgid "neighbour.camp.27"
+msgstr "المغارة العميقة"
+
+msgid "neighbour.camp.28"
+msgstr "نجمة الصبح"
+
+msgid "neighbour.camp.29"
+msgstr "حقل الشعير"
+
+msgid "neighbour.camp.30"
+msgstr "الدرج الخفي"
+
+msgid "neighbour.camp.31"
+msgstr "النول"
+
+msgid "neighbour.camp.32"
+msgstr "الموقد البارد"
+
+msgid "neighbour.camp.33"
+msgstr "البغلة البيضاء"
+
+msgid "neighbour.camp.34"
+msgstr "باب الشوك"
+
+msgid "neighbour.camp.35"
+msgstr "ممر الصدى"
+
+msgid "neighbour.camp.36"
+msgstr "الجسران"
+
+msgid "neighbour.camp.37"
+msgstr "الحجر الأمين"
+
+msgid "neighbour.camp.38"
+msgstr "مرقد السنونو"
+
+msgid "neighbour.camp.39"
+msgstr "حرّاس المطر"
+
+msgid "neighbour.standing.0"
+msgstr "غرباء"
+
+msgid "neighbour.standing.1"
+msgstr "يعرفون اسمك"
+
+msgid "neighbour.standing.2"
+msgstr "أصدقاء"
+
+msgid "neighbour.standing.3"
+msgstr "رفاق السلاح"
+
+msgid "neighbour.standing.4"
+msgstr "عائلة"
+
+msgid "neighbour.title"
+msgstr "الجيران"
+
+msgid "neighbour.about"
+msgstr "مخيمات من الحركة تديرها اللعبة. تهاجم مواقع الجيش وتستولي على الحصون، وتناديك حين يأتيها الجيش."
+
+msgid "neighbour.card"
+msgstr "مخيم جار من {ally}، تديره اللعبة."
+
+msgid "neighbour.fighters"
+msgstr "{count} مقاتلًا"
+
+msgid "neighbour.helped"
+msgstr "ساعدتهم {count} مرات"
+
+msgid "neighbour.next"
+msgstr "بقي {count} لتصيروا: {standing}"
+
+msgid "neighbour.friendRule"
+msgstr "الأصدقاء يرسلون أقرب مخيماتهم معك حين تبدأ حشدًا."
+
+msgid "neighbour.hurt"
+msgstr "دخله المغيرون. المخيم يعيد البناء."
+
+msgid "neighbour.holds"
+msgstr "المنطقة التي يمسكونها: {region}"
+
+msgid "neighbour.holdsNone"
+msgstr "لا يمسكون أي منطقة بعد"
+
+msgid "neighbour.camps"
+msgstr "{count} مخيمات"
+
+msgid "neighbour.calls"
+msgstr "نداءات النجدة"
+
+msgid "neighbour.noCalls"
+msgstr "لا أحد ينادي الآن. أبقِ القنديل مضاءً."
+
+msgid "neighbour.call"
+msgstr "{camp} يستنجد بك!"
+
+msgid "neighbour.callLine"
+msgstr "مغيرون من المستوى {level} · يصمد {time} أخرى"
+
+msgid "neighbour.go"
+msgstr "اذهب إليهم"
+
+msgid "neighbour.raiders"
+msgstr "مغيرون عند الباب"
+
+msgid "neighbour.raidersDesc"
+msgstr "جاء الجيش إلى {camp}. اطرده قبل أن ينهار الباب، ولن ينسوا لك ذلك."
+
+msgid "neighbour.holdsOut"
+msgstr "يصمد الباب {time} أخرى"
+
+msgid "neighbour.thanks"
+msgstr "سيشكرونك بـ"
+
+msgid "neighbour.march"
+msgstr "رتل من {ally}"
+
+msgid "neighbour.rally"
+msgstr "{camps} مخيمات صديقة تسير معكم: {fighters} مقاتلًا"
+
+msgid "fortress.name"
+msgstr "حصن {region}"
+
+msgid "fortress.plain"
+msgstr "حصن المنطقة"
+
+msgid "fortress.desc"
+msgstr "من هنا يمسك التاج الحديدي المنطقة كلها. ما دامت ناره مشتعلة فلا أحد حر حوله. إسقاطه يحتاج إلى حشد التحالف."
+
+msgid "fortress.free"
+msgstr "حصن محرّر"
+
+msgid "fortress.freeDesc"
+msgstr "سقطت الشفرات الحديدية والأطفال يلعبون على الأسوار. صار هذا المكان يحرس المنطقة للجميع."
+
+msgid "fortress.heldBy"
+msgstr "يمسكه {who}"
+
+msgid "item.any"
+msgstr "تسريع"
+
+msgid "item.build"
+msgstr "تسريع البناء"
+
+msgid "item.train"
+msgstr "تسريع التدريب"
+
+msgid "item.heal"
+msgstr "تسريع العلاج"
+
+msgid "item.study"
+msgstr "تسريع الدراسة"
+
+msgid "item.desc.any"
+msgstr "يعمل على كل ما يحتاج وقتًا."
+
+msgid "item.desc.build"
+msgstr "يقلّص وقت ترقية المباني."
+
+msgid "item.desc.train"
+msgstr "يقلّص وقت التدريب."
+
+msgid "item.desc.heal"
+msgstr "يقلّص وقت علاج الجرحى."
+
+msgid "item.desc.study"
+msgstr "يقلّص وقت الدراسة."
+
+msgid "speed.title"
+msgstr "تسريع"
+
+msgid "speed.button"
+msgstr "سرّع"
+
+msgid "speed.left"
+msgstr "بقي {time}"
+
+msgid "speed.after"
+msgstr "سيبقى {time}"
+
+msgid "speed.done"
+msgstr "ينتهي فورًا"
+
+msgid "speed.best"
+msgstr "أفضل اختيار"
+
+msgid "speed.clear"
+msgstr "مسح"
+
+msgid "speed.use"
+msgstr "استعمل"
+
+msgid "speed.finish"
+msgstr "أنهِ الآن"
+
+msgid "speed.none"
+msgstr "ليس لديك تسريع لهذا. تجده في الهدايا والمهمات وشكر الجيران."
+
+msgid "speed.toGifts"
+msgstr "افتح الهدايا"
+
+msgid "speed.own"
+msgstr "لديك {count}"
+
+msgid "speed.whichJob"
+msgstr "ما الذي تريد تسريعه؟"
+
+msgid "speed.noJob"
+msgstr "لا شيء يعمل الآن يمكن تسريعه بهذا."
+
+msgid "speed.job.upgrade"
+msgstr "البناء"
+
+msgid "speed.job.upgrade2"
+msgstr "فريق البناء الثاني"
+
+msgid "speed.job.training"
+msgstr "التدريب"
+
+msgid "speed.job.healing"
+msgstr "العلاج"
+
+msgid "speed.job.study"
+msgstr "الدراسة"
+
+msgid "gifts.title"
+msgstr "الهدايا"
+
+msgid "gifts.daily"
+msgstr "هدية اليوم"
+
+msgid "gifts.dailyAbout"
+msgstr "هدية جديدة كل يوم. إن فاتك يوم فلا يضيع شيء."
+
+msgid "gifts.day"
+msgstr "اليوم {n}"
+
+msgid "gifts.today"
+msgstr "اليوم"
+
+msgid "gifts.tomorrow"
+msgstr "التالية بعد {time}"
+
+msgid "gifts.crate"
+msgstr "صندوق من القرى"
+
+msgid "gifts.crateAbout"
+msgstr "تملأ القرى صندوقًا للمخيم كل بضع ساعات."
+
+msgid "gifts.crateIn"
+msgstr "جاهز بعد {time}"
+
+msgid "gifts.ready"
+msgstr "جاهز!"
+
+msgid "gifts.open"
+msgstr "افتح"
+
+msgid "gifts.openAll"
+msgstr "افتح الكل ({count})"
+
+msgid "gifts.parcels"
+msgstr "الطرود"
+
+msgid "gifts.none"
+msgstr "لا طرود الآن. ساعد جارًا، أو استولوا معًا على حصن."
+
+msgid "gifts.from.welcome"
+msgstr "مرحبًا بك في الجبل"
+
+msgid "gifts.from.neighbour"
+msgstr "شكر من {camp}"
+
+msgid "gifts.from.fortress"
+msgstr "من الحصن الذي استوليتم عليه"
+
+msgid "gifts.opened"
+msgstr "لك"
+
+msgid "fight.ours"
+msgstr "رجالنا"
+
+msgid "fight.theirs"
+msgstr "الجيش"
+
+msgid "fight.place.pass"
+msgstr "عند الممر"
+
+msgid "fight.place.road"
+msgstr "كمين على الطريق"
+
+msgid "fight.place.post"
+msgstr "أمام المركز"
+
+msgid "fight.place.fort"
+msgstr "على أبواب القلعة"
+
+msgid "fight.place.fortress"
+msgstr "تحت التاج الحديدي"
+
+msgid "fight.place.camp"
+msgstr "عند باب المخيم"
+
+msgid "fight.place.forest"
+msgstr "في غابة الأرز"
+
+msgid "fight.place.desert"
+msgstr "على حافة الكثبان"
+
+msgid "fight.charge"
+msgstr "إلى الأمام!"
+
+msgid "fight.gate"
+msgstr "سقط الباب!"
+
+msgid "fight.skip"
+msgstr "المس للتخطي"
 
 msgid "language.en"
 msgstr "English"
