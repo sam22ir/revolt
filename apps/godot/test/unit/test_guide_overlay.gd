@@ -54,3 +54,26 @@ func test_after_the_fight_the_outcome_waits_for_the_player_then_the_opening_ends
 	o._on_action()
 	assert_signal_emitted(o, "finished")
 	assert_false(o.visible)
+
+## Refuses the first request, as a server older than the app does while the recruits still train.
+class Reluctant extends Session:
+	var asked := 0
+	func send_intent(_intent: Dictionary) -> Dictionary:
+		asked += 1
+		if asked == 1:
+			return {"ok": false, "reason": "requirement_unmet"}
+		guide = {"stage": "wall", "loot": ALL.duplicate()}
+		return {"ok": true}
+
+func test_a_refused_step_is_asked_for_again() -> void:
+	var session := Reluctant.new(autofree(Api.new()), Clock.new())
+	session.guide = {"stage": "train", "loot": ALL.duplicate()}
+	session.levels = {"barracks": 1}
+	session.state = {"training": {"troop": "infantry", "count": 10}}
+	var o: GuideOverlay = add_child_autofree(GuideOverlay.new())
+	o.setup(session)
+	await wait_seconds(0.3)
+	assert_eq(session.asked, 1, "not hammered")
+	await wait_seconds(GuideOverlay.ASK_AGAIN_S + 0.3)
+	assert_eq(session.asked, 2)
+	assert_eq(o._title.text, Loc.t("guide.step.wall.title"))

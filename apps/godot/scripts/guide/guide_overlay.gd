@@ -14,6 +14,7 @@ signal building_pressed(id: String)
 const WHO := "kaddour"
 const PORTRAIT := 82.0
 const MARGIN := 14.0
+const ASK_AGAIN_S := 4.0
 
 var _session: Session
 var _scene := GuideScene.new()
@@ -168,7 +169,17 @@ func _refresh() -> void:
 	# A build step the base already meets is passed without a tap: the server checks the step, the client only asks once.
 	if not _busy and _auto_stage != stage and GuideModel.can_advance(guide, levels, GuideModel.infantry_coming(_session.state)):
 		_auto_stage = stage
-		_send(GuideModel.next_intent(guide))
+		_advance(guide)
+
+## Asks the server to pass the step. Refused (a dropped connection, or a server older than this app that wants the recruits at home), it
+## asks again after a while instead of leaving the player on a finished step.
+func _advance(guide: Dictionary) -> void:
+	var verdict := await _send(GuideModel.next_intent(guide))
+	if verdict.get("ok", false) or not is_inside_tree():
+		return
+	await get_tree().create_timer(ASK_AGAIN_S).timeout
+	_auto_stage = ""
+	_refresh()
 
 ## Puts the words on the card; a card about something new fades in, so the change reads at a glance.
 func _say(title_key: String, reason_key: String, action_key: String) -> void:
