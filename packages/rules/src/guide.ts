@@ -9,7 +9,7 @@ import { grantReward } from "./reward.ts";
 /**
  * The guided opening for brand-new accounts (GDD 4.11, the first ~10 minutes). Three loot piles pay for the first builds
  * and recruits; then the player builds through the real queue, and each `guide_next` checks that the base meets the step.
- * The only grants are the loot piles and the first raid's reward. Every number is the server's.
+ * The only grants are the loot piles, the recruits' last seconds of training (see `recruitsReady`) and the first raid's reward. Every number is the server's.
  */
 export { GUIDE_LOOT, GUIDE_LOOT_IDS, type GuideLootId };
 
@@ -25,6 +25,13 @@ export const isGuideStep = (v: unknown): v is GuideStep => GUIDE_STEPS.some((id)
 /** Steps the client advances with `guide_next` (the loot step has its own intent). */
 export const GUIDE_NEXT_STEPS = GUIDE_STEPS.filter((s) => s !== "loot");
 
+/** The infantry at home plus the infantry in the running batch. */
+const infantryComing = (s: BaseState): number => s.troops.infantry + (s.training?.troop === "infantry" ? s.training.count : 0);
+
+/** The running infantry batch comes out at once: the recruits stand ready when the tower does, so the first raid never waits for a timer. */
+const recruitsReady = (s: BaseState): BaseState =>
+  s.training?.troop === "infantry" ? { ...s, troops: { ...s.troops, infantry: infantryComing(s) }, training: null } : s;
+
 /**
  * What the base must have before its step can be passed. The player builds and trains through the real queue; the
  * guide only checks. The raid step has no check: it is the fight itself.
@@ -33,7 +40,8 @@ const REQUIRED: Readonly<Partial<Record<GuideStep, (s: BaseState) => boolean>>> 
   hq: (s) => s.levels.hq >= 1,
   supplies: (s) => s.levels.farm >= 1 && s.levels.armory >= 1,
   barracks: (s) => s.levels.barracks >= 1,
-  train: (s) => s.troops.infantry >= GUIDE_RECRUITS,
+  // Recruits still in training count: the player builds the tower meanwhile instead of watching a timer.
+  train: (s) => infantryComing(s) >= GUIDE_RECRUITS,
   wall: (s) => s.levels.watchtower >= 1,
 };
 
@@ -104,7 +112,7 @@ export const applyGuideIntent = (base: BaseState, guide: GuideState, intent: Gui
   }
   const required = REQUIRED[intent.step];
   if (required !== undefined && !required(s)) return { ok: false, reason: "requirement_unmet" };
-  return { ok: true, base: s, guide: { stage: nextStage(intent.step), loot: guide.loot }, raid: null };
+  return { ok: true, base: intent.step === "wall" ? recruitsReady(s) : s, guide: { stage: nextStage(intent.step), loot: guide.loot }, raid: null };
 };
 
 /** Parses a stored guide row. Null for anything that is not a guide state (the caller treats that as corrupt). */

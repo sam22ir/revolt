@@ -2,7 +2,7 @@ import { colonialFr } from "./colonial/fr.ts";
 import type { LocaleShape } from "../locale-shape.ts";
 
 export const fr: LocaleShape = {
-  app: { title: "revolt (prototype)" },
+  app: { title: "revolt" },
   resource: {
     food: "Vivres",
     materiel: "Armes",
@@ -29,6 +29,9 @@ export const fr: LocaleShape = {
   },
   panel: {
     level: "Niveau {{level}}",
+    build: "Construire",
+    buildIt: "À construire",
+    notBuilt: "Pas encore construit",
     production: "Production",
     perHour: "{{amount}}/h",
     storage: "Limite de stockage",
@@ -847,33 +850,32 @@ export const fr: LocaleShape = {
     working: "Connexion…",
     failed: "La connexion n'a pas fonctionné. Vous pouvez réessayer ou appuyer sur « Jouer » pour commencer en invité. ({{detail}})",
   },
-  intro: {
-    title: "Bienvenue, commandant",
-    body: "Votre camp est petit, mais il peut grandir. Construisez et améliorez depuis le camp, entraînez des troupes et envoyez-les prendre des villages pour libérer le pays. Votre prochain objectif est toujours dans Missions, le bouton rond dans le coin du camp. Touchez-le dès que vous vous demandez quoi faire.",
-    ok: "Commençons",
-  },
   guide: {
     skip: "Passer",
-    progress: "Étape {{step}} sur {{total}}",
-    loot: { crates: "Caisses", sacks: "Sacs", strongbox: "Coffre-fort" },
+    progress: "{{step}} / {{total}}",
+    /** Ammi Kaddour says the reasons; the titles are what to do. */
     step: {
-      loot: { title: "Ramassez ce qui vous entoure", reason: "Touchez chaque tas autour du camp. Chacun donne au camp de quoi démarrer." },
-      hq: { title: "Faites de la maison votre poste de commandement", reason: "Touchez la maison pour construire le poste de commandement. Tout le reste se construit à partir de là." },
-      supplies: { title: "Nourrir le camp et l'armer", reason: "Construisez une ferme pour la nourriture et une armurerie pour les armes. Touchez un emplacement vide pour construire." },
-      barracks: { title: "Construisez la caserne", reason: "Les soldats s'entraînent ici. Touchez l'emplacement vide près de la cour et construisez la caserne." },
-      train: { title: "Levez des soldats", reason: "Formez 10 fantassins à la caserne pour défendre le mur." },
-      wall: { title: "Construisez le mur de sacs de sable", reason: "Construisez le mirador. Une fois les vivres assurés, le mur tiendra les pillards à distance." },
-      raid: { title: "Défendez le mur", reason: "La Légion de cendre, une milice de la Couronne de fer, arrive au mur. Tenez-le avec votre infanterie." },
+      loot: { title: "Rassemblez les vivres", reason: "Bienvenue, mon petit. Les villages ont envoyé ce qu’ils pouvaient. Touche chaque tas." },
+      hq: { title: "Construisez le poste de commandement", reason: "Cette vieille maison suffira. Touche-la : c’est d’ici que tu dirigeras." },
+      farm: { title: "Construisez la ferme", reason: "On ne monte pas une montagne le ventre vide. Cultivons notre pain." },
+      armory: { title: "Construisez l’armurerie", reason: "Le peu que nous avons doit rester au sec et caché. Construis-lui un abri." },
+      barracks: { title: "Construisez la caserne", reason: "Des jeunes montent des villages. Donne-leur un toit." },
+      train: { title: "Formez 10 fantassins", reason: "Dix sont arrivés cette nuit. Touche la caserne et prépare-les." },
+      wall: { title: "Construisez la tour de guet", reason: "Pendant qu’ils s’entraînent, dressons la tour. Qui voit tôt survit." },
+      raid: { title: "Une patrouille coloniale approche", reason: "Six soldats ont trouvé notre sentier. Tenons ensemble au col et renvoyons-les." },
     },
-    action: { defend: "Combattre le raid" },
+    building: "Les bâtisseurs sont à l’œuvre. Quelques secondes seulement.",
+    action: { defend: "Au col !", next: "Continuer" },
     raid: {
-      title: "Raid de la Légion de cendre",
-      from: "Milice de la Couronne de fer",
-      won: "Ennemis vaincus, nous sommes en sécurité maintenant.",
-      settler: "Merci, commandant. Le camp est en sécurité maintenant.",
-      raiding: "L’Armée des Cendres attaque le camp !",
-      lost: "Ils ont percé, mais le camp tient encore. Nous serons prêts la prochaine fois.",
-      lostSettler: "Les pertes pèsent, mais le camp se relèvera. Formez davantage d’infanterie pour tenir le mur la prochaine fois.",
+      won: "Le camp a tenu !",
+      wonLine: "Ils ont fait demi-tour. Cette nuit, la montagne est à nous.",
+      raiding: "La patrouille est au col !",
+      lost: "Le camp tient toujours",
+      lostLine: "Ils sont passés, mais nous sommes encore là. On apprend, et on continue.",
+    },
+    after: {
+      line: "Tu as un camp maintenant, et des gens qui te font confiance. La suite est toujours écrite dans Missions. La ferme d’abord, pour que tout le monde mange.",
+      button: "Montre-moi les missions",
     },
   },
   era: {

@@ -8,7 +8,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 msgid "app.title"
-msgstr "revolt (prototype)"
+msgstr "revolt"
 
 msgid "resource.food"
 msgstr "Vivres"
@@ -96,6 +96,15 @@ msgstr "Stocke et pompe le carburant des chars et des camions. Un niveau plus ha
 
 msgid "panel.level"
 msgstr "Niveau {level}"
+
+msgid "panel.build"
+msgstr "Construire"
+
+msgid "panel.buildIt"
+msgstr "À construire"
+
+msgid "panel.notBuilt"
+msgstr "Pas encore construit"
 
 msgid "panel.production"
 msgstr "Production"
@@ -2518,95 +2527,89 @@ msgstr "Connexion…"
 msgid "onboarding.failed"
 msgstr "La connexion n'a pas fonctionné. Vous pouvez réessayer ou appuyer sur « Jouer » pour commencer en invité. ({detail})"
 
-msgid "intro.title"
-msgstr "Bienvenue, commandant"
-
-msgid "intro.body"
-msgstr "Votre camp est petit, mais il peut grandir. Construisez et améliorez depuis le camp, entraînez des troupes et envoyez-les prendre des villages pour libérer le pays. Votre prochain objectif est toujours dans Missions, le bouton rond dans le coin du camp. Touchez-le dès que vous vous demandez quoi faire."
-
-msgid "intro.ok"
-msgstr "Commençons"
-
 msgid "guide.skip"
 msgstr "Passer"
 
 msgid "guide.progress"
-msgstr "Étape {step} sur {total}"
-
-msgid "guide.loot.crates"
-msgstr "Caisses"
-
-msgid "guide.loot.sacks"
-msgstr "Sacs"
-
-msgid "guide.loot.strongbox"
-msgstr "Coffre-fort"
+msgstr "{step} / {total}"
 
 msgid "guide.step.loot.title"
-msgstr "Ramassez ce qui vous entoure"
+msgstr "Rassemblez les vivres"
 
 msgid "guide.step.loot.reason"
-msgstr "Touchez chaque tas autour du camp. Chacun donne au camp de quoi démarrer."
+msgstr "Bienvenue, mon petit. Les villages ont envoyé ce qu’ils pouvaient. Touche chaque tas."
 
 msgid "guide.step.hq.title"
-msgstr "Faites de la maison votre poste de commandement"
+msgstr "Construisez le poste de commandement"
 
 msgid "guide.step.hq.reason"
-msgstr "Touchez la maison pour construire le poste de commandement. Tout le reste se construit à partir de là."
+msgstr "Cette vieille maison suffira. Touche-la : c’est d’ici que tu dirigeras."
 
-msgid "guide.step.supplies.title"
-msgstr "Nourrir le camp et l'armer"
+msgid "guide.step.farm.title"
+msgstr "Construisez la ferme"
 
-msgid "guide.step.supplies.reason"
-msgstr "Construisez une ferme pour la nourriture et une armurerie pour les armes. Touchez un emplacement vide pour construire."
+msgid "guide.step.farm.reason"
+msgstr "On ne monte pas une montagne le ventre vide. Cultivons notre pain."
+
+msgid "guide.step.armory.title"
+msgstr "Construisez l’armurerie"
+
+msgid "guide.step.armory.reason"
+msgstr "Le peu que nous avons doit rester au sec et caché. Construis-lui un abri."
 
 msgid "guide.step.barracks.title"
 msgstr "Construisez la caserne"
 
 msgid "guide.step.barracks.reason"
-msgstr "Les soldats s'entraînent ici. Touchez l'emplacement vide près de la cour et construisez la caserne."
+msgstr "Des jeunes montent des villages. Donne-leur un toit."
 
 msgid "guide.step.train.title"
-msgstr "Levez des soldats"
+msgstr "Formez 10 fantassins"
 
 msgid "guide.step.train.reason"
-msgstr "Formez 10 fantassins à la caserne pour défendre le mur."
+msgstr "Dix sont arrivés cette nuit. Touche la caserne et prépare-les."
 
 msgid "guide.step.wall.title"
-msgstr "Construisez le mur de sacs de sable"
+msgstr "Construisez la tour de guet"
 
 msgid "guide.step.wall.reason"
-msgstr "Construisez le mirador. Une fois les vivres assurés, le mur tiendra les pillards à distance."
+msgstr "Pendant qu’ils s’entraînent, dressons la tour. Qui voit tôt survit."
 
 msgid "guide.step.raid.title"
-msgstr "Défendez le mur"
+msgstr "Une patrouille coloniale approche"
 
 msgid "guide.step.raid.reason"
-msgstr "La Légion de cendre, une milice de la Couronne de fer, arrive au mur. Tenez-le avec votre infanterie."
+msgstr "Six soldats ont trouvé notre sentier. Tenons ensemble au col et renvoyons-les."
+
+msgid "guide.building"
+msgstr "Les bâtisseurs sont à l’œuvre. Quelques secondes seulement."
 
 msgid "guide.action.defend"
-msgstr "Combattre le raid"
+msgstr "Au col !"
 
-msgid "guide.raid.title"
-msgstr "Raid de la Légion de cendre"
-
-msgid "guide.raid.from"
-msgstr "Milice de la Couronne de fer"
+msgid "guide.action.next"
+msgstr "Continuer"
 
 msgid "guide.raid.won"
-msgstr "Ennemis vaincus, nous sommes en sécurité maintenant."
+msgstr "Le camp a tenu !"
 
-msgid "guide.raid.settler"
-msgstr "Merci, commandant. Le camp est en sécurité maintenant."
+msgid "guide.raid.wonLine"
+msgstr "Ils ont fait demi-tour. Cette nuit, la montagne est à nous."
 
 msgid "guide.raid.raiding"
-msgstr "L’Armée des Cendres attaque le camp !"
+msgstr "La patrouille est au col !"
 
 msgid "guide.raid.lost"
-msgstr "Ils ont percé, mais le camp tient encore. Nous serons prêts la prochaine fois."
+msgstr "Le camp tient toujours"
 
-msgid "guide.raid.lostSettler"
-msgstr "Les pertes pèsent, mais le camp se relèvera. Formez davantage d’infanterie pour tenir le mur la prochaine fois."
+msgid "guide.raid.lostLine"
+msgstr "Ils sont passés, mais nous sommes encore là. On apprend, et on continue."
+
+msgid "guide.after.line"
+msgstr "Tu as un camp maintenant, et des gens qui te font confiance. La suite est toujours écrite dans Missions. La ferme d’abord, pour que tout le monde mange."
+
+msgid "guide.after.button"
+msgstr "Montre-moi les missions"
 
 msgid "era.countdown"
 msgstr "Libération dans {time}"

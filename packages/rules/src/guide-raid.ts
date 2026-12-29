@@ -10,7 +10,7 @@ import { addTroops, mapTroops, subtractTroops, totalTroops } from "./troops.ts";
 export const watchtowerDefence = (s: Pick<BaseState, "levels">): number => 1 / (1 + WATCHTOWER_DEFENSE_PER_LEVEL * Math.max(0, s.levels.watchtower - 1));
 
 export interface GuideRaid {
-  /** The base holds when some home troops are still standing. The battle's `victory` is the raiders' (the Legion's). */
+  /** The base holds when some home troops are still standing. The battle's `victory` is the raiders' (the patrol's). */
   readonly held: boolean;
   readonly battle: BattleResult;
   /** The base after the fight: the home troops it lost are gone, the wounded come home. Loot is not part of the raid. */
@@ -18,7 +18,7 @@ export interface GuideRaid {
 }
 
 /**
- * The first Ash Legion raid of the opening (GDD 4.11): the fixed force against the home troops, with the watchtower's defence,
+ * The first colonial raid of the opening (GDD 4.11): the fixed force against the home troops, with the watchtower's defence,
  * fixed seed. Pure: the same base always gives the same result. Losses follow the raid rules (LOST_SHARE of the killed is gone,
  * the rest is wounded).
  */

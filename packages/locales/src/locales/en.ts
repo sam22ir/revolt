@@ -1,6 +1,6 @@
 import { colonialEn } from "./colonial/en.ts";
 export const en = {
-  app: { title: "revolt (prototype)" },
+  app: { title: "revolt" },
   resource: {
     food: "Provisions",
     materiel: "Arms",
@@ -24,6 +24,9 @@ export const en = {
   },
   panel: {
     level: "Level {{level}}",
+    build: "Build",
+    buildIt: "Build it",
+    notBuilt: "Not built yet",
     production: "Production",
     perHour: "{{amount}}/h",
     storage: "Storage limit",
@@ -842,33 +845,32 @@ export const en = {
     working: "Signing in…",
     failed: "Sign-in did not work. You can try again, or tap Play to start as a guest. ({{detail}})",
   },
-  intro: {
-    title: "Welcome, commander",
-    body: "Your camp is small, but it can grow. Build and upgrade from the camp, train troops, and send them out to take villages and free the land. Your next goal is always in Missions, the round button at the bottom corner of the camp. Tap it whenever you wonder what to do next.",
-    ok: "Let us begin",
-  },
   guide: {
     skip: "Skip",
-    progress: "Step {{step}} of {{total}}",
-    loot: { crates: "Crates", sacks: "Sacks", strongbox: "Strongbox" },
+    progress: "{{step}} / {{total}}",
+    /** Ammi Kaddour says the reasons; the titles are what to do. */
     step: {
-      loot: { title: "Gather what is around you", reason: "Tap each pile around the camp. Every pile gives the camp what it needs to start." },
-      hq: { title: "Make the house your command post", reason: "Tap the house to build the command post. Everything else is built from there." },
-      supplies: { title: "Feed the camp and arm it", reason: "Build a farm for food and an armory for weapons. Tap an empty plot to build." },
-      barracks: { title: "Raise the barracks", reason: "Soldiers train here. Tap the empty plot by the yard and build the barracks." },
-      train: { title: "Raise soldiers", reason: "Train 10 infantry at the barracks to defend the wall." },
-      wall: { title: "Build the sandbag wall", reason: "Build the lookout post. Once the supplies are safe, the wall keeps the raiders out." },
-      raid: { title: "Defend the wall", reason: "The Ash Legion, a militia of The Iron Crown, is coming to the wall. Hold it with your infantry." },
+      loot: { title: "Gather the supplies", reason: "Welcome, my child. The villages sent what they could. Tap each pile." },
+      hq: { title: "Build the command post", reason: "This old house will do. Tap it: from here you will lead." },
+      farm: { title: "Build the farm", reason: "No one climbs a mountain hungry. Let us grow our own bread." },
+      armory: { title: "Build the armory", reason: "The little we have must stay dry and hidden. Build a store for it." },
+      barracks: { title: "Build the barracks", reason: "Young people are coming up from the villages. Give them a roof." },
+      train: { title: "Train 10 infantry", reason: "Ten arrived tonight. Tap the barracks and get them ready." },
+      wall: { title: "Build the watchtower", reason: "While they train, raise the tower. Who sees early, survives." },
+      raid: { title: "A colonial patrol is coming", reason: "Six soldiers found our path. We stand together at the pass and send them back." },
     },
-    action: { defend: "Fight the raid" },
+    building: "The builders are at work. Only a few seconds.",
+    action: { defend: "To the pass!", next: "Continue" },
     raid: {
-      title: "Ash Legion raid",
-      from: "Militia of The Iron Crown",
-      won: "Enemies defeated, we are safe now.",
-      settler: "Thank you, commander. The camp is safe now.",
-      raiding: "The Ash Legion is raiding the camp!",
-      lost: "They broke through, but the camp still stands. We’ll be ready next time.",
-      lostSettler: "The losses hurt, but the camp will recover. Train more infantry to hold the wall next time.",
+      won: "The camp held!",
+      wonLine: "They turned back. Tonight the mountain is ours.",
+      raiding: "The patrol is at the pass!",
+      lost: "The camp still stands",
+      lostLine: "They got through, but we are still here. We learn, and we go on.",
+    },
+    after: {
+      line: "You have a camp now, and people who trust you. What to do next is always written in Missions. The farm comes first, so everyone eats.",
+      button: "Show me the missions",
     },
   },
   era: {

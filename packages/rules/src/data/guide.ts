@@ -26,7 +26,7 @@ export const GUIDE_LOOT: Readonly<Record<GuideLootId, Reward>> = {
   strongbox: { resources: { funds: GUIDE_COST.funds } },
 };
 
-/** The first Ash Legion raid: a weak patrol of six infantry. */
+/** The first colonial raid: a weak patrol of six infantry. */
 export const GUIDE_RAID_FORCE: Troops = { ...ZERO_TROOPS, infantry: 6 };
 /** Fixed seed of the first raid: the same base always fights the same battle. */
 export const GUIDE_RAID_SEED = 1_113_001;

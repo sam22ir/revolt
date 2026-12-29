@@ -8,7 +8,7 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
 
 msgid "app.title"
-msgstr "revolt (نموذج أولي)"
+msgstr "revolt"
 
 msgid "resource.food"
 msgstr "المؤن"
@@ -96,6 +96,15 @@ msgstr "يخزّن الوقود ويضخه للدبابات والشاحنات. 
 
 msgid "panel.level"
 msgstr "المستوى {level}"
+
+msgid "panel.build"
+msgstr "ابنِ"
+
+msgid "panel.buildIt"
+msgstr "ابنِه"
+
+msgid "panel.notBuilt"
+msgstr "لم يُبنَ بعد"
 
 msgid "panel.production"
 msgstr "الإنتاج"
@@ -2518,95 +2527,89 @@ msgstr "جارٍ تسجيل الدخول…"
 msgid "onboarding.failed"
 msgstr "لم ينجح تسجيل الدخول. يمكنك المحاولة مرة أخرى أو الضغط على «العب» للبدء كضيف. ({detail})"
 
-msgid "intro.title"
-msgstr "أهلاً بك أيها القائد"
-
-msgid "intro.body"
-msgstr "معسكرك صغير لكنه سيكبر. ابنِ وطوّر من المعسكر، ودرّب الجنود، وأرسلهم لاستعادة القرى وتحرير الأرض. هدفك التالي موجود دائماً في المهام، الزر الدائري في زاوية المعسكر. اضغط عليه كلما تساءلت ماذا تفعل بعد ذلك."
-
-msgid "intro.ok"
-msgstr "لنبدأ"
-
 msgid "guide.skip"
 msgstr "تخطي"
 
 msgid "guide.progress"
-msgstr "الخطوة {step} من {total}"
-
-msgid "guide.loot.crates"
-msgstr "صناديق"
-
-msgid "guide.loot.sacks"
-msgstr "أكياس"
-
-msgid "guide.loot.strongbox"
-msgstr "خزنة"
+msgstr "{step} / {total}"
 
 msgid "guide.step.loot.title"
-msgstr "اجمع ما حولك"
+msgstr "اجمع المؤن"
 
 msgid "guide.step.loot.reason"
-msgstr "المس كل كومة حول المخيم. كل كومة تعطي المخيم ما يحتاجه ليبدأ."
+msgstr "مرحبا بيك يا وليدي. القرى بعثو اللي قدرو عليه. المس كل كومة."
 
 msgid "guide.step.hq.title"
-msgstr "اجعل البيت مركز القيادة"
+msgstr "ابنِ مركز القيادة"
 
 msgid "guide.step.hq.reason"
-msgstr "المس البيت لتبني مركز القيادة. ومنه تُبنى بقية المخيم."
+msgstr "هاد الدار القديمة تكفي. المسها، ومنها تقود."
 
-msgid "guide.step.supplies.title"
-msgstr "وفّر الطعام للمخيم وسلّحه"
+msgid "guide.step.farm.title"
+msgstr "ابنِ المزرعة"
 
-msgid "guide.step.supplies.reason"
-msgstr "ابنِ مزرعة للطعام ومخزنًا حربيًا للسلاح. المس قطعة فارغة لتبني."
+msgid "guide.step.farm.reason"
+msgstr "واحد ما يطلع الجبل وهو جيعان. نزرعو خبزنا بيدينا."
+
+msgid "guide.step.armory.title"
+msgstr "ابنِ مخزن السلاح"
+
+msgid "guide.step.armory.reason"
+msgstr "القليل اللي عندنا لازم يبقى ناشف ومخبّي. ابني ليه مخزن."
 
 msgid "guide.step.barracks.title"
-msgstr "ابنِ المركز العسكري"
+msgstr "ابنِ الثكنة"
 
 msgid "guide.step.barracks.reason"
-msgstr "يتدرب الجنود هنا. المس القطعة الفارغة بجانب الساحة وابنِ المركز العسكري."
+msgstr "الشباب راهم طالعين من القرى. لازم ليهم سقف."
 
 msgid "guide.step.train.title"
-msgstr "جنّد الجنود"
+msgstr "درّب 10 مشاة"
 
 msgid "guide.step.train.reason"
-msgstr "درّب 10 مشاة في المركز العسكري للدفاع عن السور."
+msgstr "عشرة وصلو الليلة. المس الثكنة ووجّدهم."
 
 msgid "guide.step.wall.title"
-msgstr "ابنِ سور أكياس الرمل"
+msgstr "ابنِ برج المراقبة"
 
 msgid "guide.step.wall.reason"
-msgstr "ابنِ برج المراقبة. بعد تأمين الموارد يمنع السور المغيرين من الدخول."
+msgstr "ما دامهم يتدربو، نطلّعو البرج. اللي يشوف بكري ينجى."
 
 msgid "guide.step.raid.title"
-msgstr "دافع عن السور"
+msgstr "دورية استعمارية قادمة"
 
 msgid "guide.step.raid.reason"
-msgstr "جيش الرماد، ميليشيا تابعة للتاج الحديدي، يتجه نحو السور. احمه بمشاتك."
+msgstr "ستة عساكر لقاو طريقنا. نوقفو كامل في الممر ونرجّعوهم."
+
+msgid "guide.building"
+msgstr "العمال راهم يخدمو. غير شوية ثواني."
 
 msgid "guide.action.defend"
-msgstr "قاتل الغزاة"
+msgstr "إلى الممر!"
 
-msgid "guide.raid.title"
-msgstr "غارة جيش الرماد"
-
-msgid "guide.raid.from"
-msgstr "ميليشيا التاج الحديدي"
+msgid "guide.action.next"
+msgstr "تابع"
 
 msgid "guide.raid.won"
-msgstr "تم الدفاع والقضاء على الأعداء، نحن بأمان الآن."
+msgstr "صمد المخيم!"
 
-msgid "guide.raid.settler"
-msgstr "شكرا أيها القائد. المخيم بأمان الآن."
+msgid "guide.raid.wonLine"
+msgstr "رجعو على أعقابهم. الليلة الجبل تاعنا."
 
 msgid "guide.raid.raiding"
-msgstr "جيش الرماد يغير على المخيم!"
+msgstr "الدورية وصلت إلى الممر!"
 
 msgid "guide.raid.lost"
-msgstr "تسلّل المهاجمون عبر السور، لكن المخيم ما زال قائماً. سنكون مستعدين في المرة القادمة."
+msgstr "المخيم ما زال قائمًا"
 
-msgid "guide.raid.lostSettler"
-msgstr "أوجعتنا الخسائر، لكن المخيم سيتعافى. درّب المزيد من المشاة ليصمد السور في المرة القادمة."
+msgid "guide.raid.lostLine"
+msgstr "دخلو علينا، بصح مازلنا هنا. نتعلمو ونكمّلو."
+
+msgid "guide.after.line"
+msgstr "ولّى عندك مخيم، وناس يثقو فيك. واش لازم نديرو من بعد راه ديما مكتوب في المهام. المزرعة هي الأولى، باش كامل ياكلو."
+
+msgid "guide.after.button"
+msgstr "أرني المهام"
 
 msgid "era.countdown"
 msgstr "التحرير بعد {time}"
