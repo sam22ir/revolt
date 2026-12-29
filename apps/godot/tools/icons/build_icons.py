@@ -1630,6 +1630,32 @@ def npc_outpost():
     ic.save(.98, 0, -4)
 
 
+def npc_garrison():
+    """A walled fort: two towers, a gate between them and a radio mast behind."""
+    ic = Icon("npc_garrison")
+    medallion(ic, RED)
+    for a, b in (((128, 34), (108, 104)), ((128, 34), (148, 104))):
+        ic.line(f"M{a[0]} {a[1]}L{b[0]} {b[1]}", INK, 7)
+        ic.line(f"M{a[0]} {a[1]}L{b[0]} {b[1]}", "#c9c4b8", 2.6)
+    for y, w in ((58, 7), (80, 13)):
+        ic.line(f"M{128 - w} {y}H{128 + w}", INK, 5)
+        ic.line(f"M{128 - w} {y}H{128 + w}", "#c9c4b8", 2)
+    stone = ["#e8d8b4", "#bfa677", "#836b48"]
+    ic.shape("M84 128H172V204H84z", ic.lin(stone, 84, 128, 172, 204), LINE, 3)
+    for x in range(5):
+        ic.shape(rect(86 + x * 18, 116, 12, 16, 1.5), ic.lin(stone, 0, 116, 0, 132), LINE, 2.4)
+    for x in (38, 164):
+        ic.shape(rect(x, 100, 54, 106, 2), ic.lin(stone, x, 100, x + 54, 206), LINE, 3.2)
+        ic.fill(f"M{x + 36} 102H{x + 52}V204H{x + 36}z", "#3a2412", .28)
+        for i in range(3):
+            ic.shape(rect(x - 3 + i * 21, 84, 15, 20, 1.5), ic.lin(stone, 0, 84, 0, 104), LINE, 2.6)
+        ic.shape(rect(x + 20, 128, 13, 28, 2), "#140c06", INK, 3, False)
+    ic.shape("M106 206V166C106 146 150 146 150 166V206z", ic.lin(DARKWOOD, 106, 150, 150, 206), LINE, 3, False)
+    for y in (172, 192):
+        ic.shape(rect(106, y, 44, 5), ic.lin(IRON, 0, y, 0, y + 5), INK, 1.4, False)
+    ic.save(.97, 0, -3)
+
+
 def npc_fortified_line():
     """Wired stakes before a concrete wall with slits."""
     ic = Icon("npc_fortified_line")
@@ -1814,6 +1840,6 @@ def search_icon():
 
 if __name__ == "__main__":
     for draw in (food, materiel, funds, support, heroes, alliance, map_icon, base, reports, settings, upgrade, info, train, hammer, builders, power, marches, wounded, avatar, back, chevron, clock, lock, storage, troop_infantry, troop_scouts, troop_heavy, troop_porters, music, effects, language, help_icon, link, search_icon,
-                 victory, defeat, gone, npc_patrol, npc_convoy, npc_outpost, npc_fortified_line, chat, hourglass, offline, book, goals, banner):
+                 victory, defeat, gone, npc_patrol, npc_convoy, npc_outpost, npc_garrison, npc_fortified_line, chat, hourglass, offline, book, goals, banner):
         draw()
     print(f"wrote {len(list(OUT.glob('*.svg')))} icons, {sum(f.stat().st_size for f in OUT.glob('*.svg')) // 1024} KB")

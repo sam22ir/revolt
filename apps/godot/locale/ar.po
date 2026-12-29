@@ -94,6 +94,18 @@ msgstr "مستودع النفط"
 msgid "building.oil_depot.desc"
 msgstr "يخزّن الوقود ويضخه للدبابات والشاحنات. كلما ارتفع مستواه ضخّ أكثر."
 
+msgid "panel.secondBuilder"
+msgstr "فريق بنّائين ثانٍ ينضم إلى المعسكر"
+
+msgid "panel.enoughIn"
+msgstr "ستملك ما يكفي بعد {time}"
+
+msgid "panel.tooSmall"
+msgstr "مخازنك لا تتسع لهذا القدر بعد. ارفع أولًا مستوى: {building}."
+
+msgid "panel.getMore"
+msgstr "احصل عليها من الخريطة"
+
 msgid "panel.level"
 msgstr "المستوى {level}"
 
@@ -245,7 +257,7 @@ msgid "reason.too_many_deputies"
 msgstr "تأخذ الحملة نائبين على الأكثر"
 
 msgid "reason.queue_busy"
-msgstr "هناك ترقية أخرى قيد التنفيذ"
+msgstr "كل البنّائين مشغولون"
 
 msgid "reason.max_level"
 msgstr "تم بلوغ المستوى الأقصى"
@@ -628,6 +640,12 @@ msgstr "موقع استعماري"
 msgid "npc.outpost.desc"
 msgstr "موقع محصّن يشغله الجيش الاستعماري."
 
+msgid "npc.garrison.name"
+msgstr "حامية استعمارية"
+
+msgid "npc.garrison.desc"
+msgstr "حصن مسوّر فيه ثكناته وجهاز اللاسلكي، يتحكم في الطرق من حوله. تعالَ بكل من عندك."
+
 msgid "npc.fortified_line.name"
 msgstr "خط محصّن"
 
@@ -654,6 +672,21 @@ msgstr "بحث"
 
 msgid "search.next"
 msgstr "التالي"
+
+msgid "search.fort"
+msgstr "حصن المنطقة"
+
+msgid "search.firstWin"
+msgstr "أول نصر هنا"
+
+msgid "search.progress"
+msgstr "أعلى مستوى هزمته: {level} من {max}"
+
+msgid "search.progressNone"
+msgstr "ابدأ بالمستوى 1 واصعد. لكل أول نصر مكافأة."
+
+msgid "search.progressAll"
+msgstr "هزمت كل المستويات."
 
 msgid "search.level"
 msgstr "المستوى {level}"
@@ -744,6 +777,15 @@ msgstr "رمز المعسكر، مثل 7F6QZG"
 
 msgid "map.campNone"
 msgstr "لا يوجد معسكر بهذا الرمز."
+
+msgid "march.best"
+msgstr "الأفضل"
+
+msgid "march.bestNote"
+msgstr "اختار المراقبون الخطة والأبطال والمقاتلين. غيّر ما تشاء."
+
+msgid "march.tooStrong"
+msgstr "أقوى منك الآن. النصر المضمون يحتاج نحو {count} مقاتلًا، وعندك في القاعدة {home}."
 
 msgid "march.title"
 msgstr "إرسال حملة"
@@ -1116,6 +1158,9 @@ msgstr "الجرحى"
 
 msgid "train.none"
 msgstr "لا أحد"
+
+msgid "report.firstWin"
+msgstr "أول نصر على المستوى {level}"
 
 msgid "report.title"
 msgstr "تقارير المعارك"
@@ -1541,6 +1586,9 @@ msgid "chat.notSent"
 msgstr "لم تُرسل الرسالة: الدردشة غير متصلة."
 
 msgid "help.kind.upgrade"
+msgstr "ترقية"
+
+msgid "help.kind.upgrade2"
 msgstr "ترقية"
 
 msgid "help.kind.training"
@@ -2446,6 +2494,54 @@ msgstr "البنّاؤون ينتظرون عملًا."
 msgid "camp.talk.hint.hurt"
 msgstr "جرحانا بحاجة إلى الراحة."
 
+msgid "notice.channel"
+msgstr "أخبار المعسكر"
+
+msgid "notice.upgrade.title"
+msgstr "{building}: المستوى {level} جاهز"
+
+msgid "notice.upgrade.body"
+msgstr "البنّاؤون متفرغون. ماذا يبنون بعد ذلك؟"
+
+msgid "notice.training.title"
+msgstr "مقاتلون جدد جاهزون"
+
+msgid "notice.training.body"
+msgstr "أنهى {count} تدريبهم."
+
+msgid "notice.healing.title"
+msgstr "تعافى الجرحى"
+
+msgid "notice.healing.body"
+msgstr "إنهم في انتظارك في المعسكر."
+
+msgid "notice.study.title"
+msgstr "اكتمل الدرس"
+
+msgid "notice.study.body"
+msgstr "يمكن للأكاديمية أن تدرس غيره."
+
+msgid "notice.march.title"
+msgstr "عاد الرتل"
+
+msgid "notice.march.body"
+msgstr "تعالَ وانظر بماذا رجع."
+
+msgid "notice.sweep.title"
+msgstr "الجيش قادم"
+
+msgid "notice.sweep.body"
+msgstr "رآه المراقبون على الطريق. قاتل أو اختبئ أو انقل المعسكر."
+
+msgid "notice.full.title"
+msgstr "امتلأت المخازن"
+
+msgid "notice.full.body"
+msgstr "توقف الإنتاج. استعمل ما فيها."
+
+msgid "queue.free"
+msgstr "فريق متفرغ"
+
 msgid "queue.idle"
 msgstr "العمال متفرغون — اضغط على مبنى"
 
@@ -2794,6 +2890,12 @@ msgstr "معسكر فيلق الرماد"
 msgid "modern.npc.outpost.desc"
 msgstr "معسكر محصّن تتجمع فيه ميليشيا التاج الحديدي. القناصة يغطّون المدخل."
 
+msgid "modern.npc.garrison.name"
+msgstr "حامية فيلق الرماد"
+
+msgid "modern.npc.garrison.desc"
+msgstr "حصن مسوّر لفيلق الرماد يتحكم في الطرق من حوله. تعالَ بكل من عندك."
+
 msgid "modern.npc.fortified_line.name"
 msgstr "معقل فيلق الرماد"
 
@@ -2811,6 +2913,15 @@ msgstr "الدبابة"
 
 msgid "modern.troop.truck.name"
 msgstr "شاحنة النقل"
+
+msgid "settings.notices"
+msgstr "الإشعارات"
+
+msgid "settings.noticesNote"
+msgstr "عندما يكتمل مبنى أو يعود رتل أو يقترب الجيش."
+
+msgid "settings.noticesBlocked"
+msgstr "هاتفك يمنعها. اسمح بإشعارات هذا التطبيق من إعدادات الهاتف."
 
 msgid "settings.language"
 msgstr "اللغة"
@@ -3356,6 +3467,9 @@ msgid "live.store.speedupRule"
 msgstr "يختصر الرمز الواحد 15 دقيقة من ترقية أو تدريب جارٍ. الرموز المكتسبة والمشتراة تعمل بالطريقة نفسها."
 
 msgid "live.store.useOn.upgrade"
+msgstr "استخدم رمزًا على الترقية"
+
+msgid "live.store.useOn.upgrade2"
 msgstr "استخدم رمزًا على الترقية"
 
 msgid "live.store.useOn.training"

@@ -370,7 +370,7 @@
       "base": null,
       "hq": null,
       "npc": "n4",
-      "rally_only": true,
+      "rally_only": false,
       "has_def": true
     },
     {
@@ -420,8 +420,8 @@
       "base": null,
       "hq": null,
       "npc": "n9",
-      "rally_only": null,
-      "has_def": false
+      "rally_only": false,
+      "has_def": true
     },
     {
       "x": 11,

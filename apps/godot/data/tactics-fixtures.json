@@ -17,6 +17,11 @@
     },
     {
       "id": "npc:0",
+      "kind": "garrison",
+      "posture": "camped"
+    },
+    {
+      "id": "npc:0",
       "kind": "fortified_line",
       "posture": "camped"
     },
@@ -33,6 +38,11 @@
     {
       "id": "npc:1",
       "kind": "outpost",
+      "posture": "dug_in"
+    },
+    {
+      "id": "npc:1",
+      "kind": "garrison",
       "posture": "dug_in"
     },
     {
@@ -57,6 +67,11 @@
     },
     {
       "id": "npc:12",
+      "kind": "garrison",
+      "posture": "camped"
+    },
+    {
+      "id": "npc:12",
       "kind": "fortified_line",
       "posture": "dug_in"
     },
@@ -73,6 +88,11 @@
     {
       "id": "npc:407",
       "kind": "outpost",
+      "posture": "dug_in"
+    },
+    {
+      "id": "npc:407",
+      "kind": "garrison",
       "posture": "dug_in"
     },
     {
@@ -94,6 +114,11 @@
       "id": "a",
       "kind": "outpost",
       "posture": "camped"
+    },
+    {
+      "id": "a",
+      "kind": "garrison",
+      "posture": "dug_in"
     },
     {
       "id": "a",
@@ -114,6 +139,11 @@
       "id": "8f1c2d3e-77aa-4b1f-9c0d-1234567890ab",
       "kind": "outpost",
       "posture": "camped"
+    },
+    {
+      "id": "8f1c2d3e-77aa-4b1f-9c0d-1234567890ab",
+      "kind": "garrison",
+      "posture": "dug_in"
     },
     {
       "id": "8f1c2d3e-77aa-4b1f-9c0d-1234567890ab",
@@ -134,6 +164,11 @@
       "id": "patrol-19-3",
       "kind": "outpost",
       "posture": "camped"
+    },
+    {
+      "id": "patrol-19-3",
+      "kind": "garrison",
+      "posture": "dug_in"
     },
     {
       "id": "patrol-19-3",
@@ -153,6 +188,11 @@
     {
       "id": "z9",
       "kind": "outpost",
+      "posture": "camped"
+    },
+    {
+      "id": "z9",
+      "kind": "garrison",
       "posture": "camped"
     },
     {

@@ -86,7 +86,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 7200,
+          "durationSec": 14400,
           "ratePerHour": 90
         },
         {
@@ -98,7 +98,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 14400,
+          "durationSec": 36000,
           "ratePerHour": 110
         },
         {
@@ -110,7 +110,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 28800,
+          "durationSec": 79200,
           "ratePerHour": 135
         },
         {
@@ -122,7 +122,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 43200,
+          "durationSec": 144000,
           "ratePerHour": 160
         },
         {
@@ -134,7 +134,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 86400,
+          "durationSec": 259200,
           "ratePerHour": 190
         }
       ]
@@ -211,7 +211,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 3600,
+          "durationSec": 7200,
           "ratePerHour": 640
         },
         {
@@ -223,7 +223,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 7200,
+          "durationSec": 21600,
           "ratePerHour": 840
         },
         {
@@ -235,7 +235,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 14400,
+          "durationSec": 50400,
           "ratePerHour": 1080
         },
         {
@@ -247,7 +247,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 28800,
+          "durationSec": 120600,
           "ratePerHour": 1380
         },
         {
@@ -259,7 +259,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 57600,
+          "durationSec": 241200,
           "ratePerHour": 1740
         }
       ]
@@ -336,7 +336,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 3600,
+          "durationSec": 7200,
           "ratePerHour": 530
         },
         {
@@ -348,7 +348,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 7200,
+          "durationSec": 21600,
           "ratePerHour": 700
         },
         {
@@ -360,7 +360,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 14400,
+          "durationSec": 50400,
           "ratePerHour": 900
         },
         {
@@ -372,7 +372,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 28800,
+          "durationSec": 120600,
           "ratePerHour": 1150
         },
         {
@@ -384,7 +384,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 57600,
+          "durationSec": 241200,
           "ratePerHour": 1450
         }
       ]
@@ -461,7 +461,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 3600,
+          "durationSec": 7200,
           "ratePerHour": 580
         },
         {
@@ -473,7 +473,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 7200,
+          "durationSec": 21600,
           "ratePerHour": 760
         },
         {
@@ -485,7 +485,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 14400,
+          "durationSec": 50400,
           "ratePerHour": 980
         },
         {
@@ -497,7 +497,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 28800,
+          "durationSec": 120600,
           "ratePerHour": 1250
         },
         {
@@ -509,7 +509,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 57600,
+          "durationSec": 241200,
           "ratePerHour": 1580
         }
       ]
@@ -586,7 +586,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 3600,
+          "durationSec": 7200,
           "ratePerHour": 0
         },
         {
@@ -598,7 +598,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 7200,
+          "durationSec": 21600,
           "ratePerHour": 0
         },
         {
@@ -610,7 +610,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 14400,
+          "durationSec": 50400,
           "ratePerHour": 0
         },
         {
@@ -622,7 +622,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 28800,
+          "durationSec": 120600,
           "ratePerHour": 0
         },
         {
@@ -634,7 +634,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 57600,
+          "durationSec": 241200,
           "ratePerHour": 0
         }
       ]
@@ -711,7 +711,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 4800,
+          "durationSec": 9000,
           "ratePerHour": 0
         },
         {
@@ -723,7 +723,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 9000,
+          "durationSec": 27000,
           "ratePerHour": 0
         },
         {
@@ -735,7 +735,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 16200,
+          "durationSec": 57600,
           "ratePerHour": 0
         },
         {
@@ -747,7 +747,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 28800,
+          "durationSec": 120600,
           "ratePerHour": 0
         },
         {
@@ -759,7 +759,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 57600,
+          "durationSec": 241200,
           "ratePerHour": 0
         }
       ]
@@ -836,7 +836,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 4800,
+          "durationSec": 9000,
           "ratePerHour": 0
         },
         {
@@ -848,7 +848,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 9000,
+          "durationSec": 27000,
           "ratePerHour": 0
         },
         {
@@ -860,7 +860,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 16200,
+          "durationSec": 57600,
           "ratePerHour": 0
         },
         {
@@ -872,7 +872,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 28800,
+          "durationSec": 120600,
           "ratePerHour": 0
         },
         {
@@ -884,7 +884,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 57600,
+          "durationSec": 241200,
           "ratePerHour": 0
         }
       ]
@@ -961,7 +961,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 4800,
+          "durationSec": 9000,
           "ratePerHour": 0
         },
         {
@@ -973,7 +973,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 9000,
+          "durationSec": 27000,
           "ratePerHour": 0
         },
         {
@@ -985,7 +985,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 16200,
+          "durationSec": 57600,
           "ratePerHour": 0
         },
         {
@@ -997,7 +997,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 28800,
+          "durationSec": 120600,
           "ratePerHour": 0
         },
         {
@@ -1009,7 +1009,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 57600,
+          "durationSec": 241200,
           "ratePerHour": 0
         }
       ]
@@ -1086,7 +1086,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 6000,
+          "durationSec": 12600,
           "ratePerHour": 0
         },
         {
@@ -1098,7 +1098,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 10800,
+          "durationSec": 32400,
           "ratePerHour": 0
         },
         {
@@ -1110,7 +1110,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 19800,
+          "durationSec": 68400,
           "ratePerHour": 0
         },
         {
@@ -1122,7 +1122,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 34200,
+          "durationSec": 144000,
           "ratePerHour": 0
         },
         {
@@ -1134,7 +1134,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 64800,
+          "durationSec": 271800,
           "ratePerHour": 0
         }
       ]
@@ -1211,7 +1211,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 3600,
+          "durationSec": 7200,
           "ratePerHour": 440
         },
         {
@@ -1223,7 +1223,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 7200,
+          "durationSec": 21600,
           "ratePerHour": 580
         },
         {
@@ -1235,7 +1235,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 14400,
+          "durationSec": 50400,
           "ratePerHour": 750
         },
         {
@@ -1247,7 +1247,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 28800,
+          "durationSec": 120600,
           "ratePerHour": 960
         },
         {
@@ -1259,7 +1259,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 57600,
+          "durationSec": 241200,
           "ratePerHour": 1200
         }
       ]
@@ -1336,7 +1336,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 3600,
+          "durationSec": 7200,
           "ratePerHour": 330
         },
         {
@@ -1348,7 +1348,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 7200,
+          "durationSec": 21600,
           "ratePerHour": 440
         },
         {
@@ -1360,7 +1360,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 14400,
+          "durationSec": 50400,
           "ratePerHour": 570
         },
         {
@@ -1372,7 +1372,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 28800,
+          "durationSec": 120600,
           "ratePerHour": 730
         },
         {
@@ -1384,7 +1384,7 @@
             "water": 0,
             "fuel": 0
           },
-          "durationSec": 57600,
+          "durationSec": 241200,
           "ratePerHour": 920
         }
       ]
@@ -2230,51 +2230,459 @@
         "water": 0,
         "fuel": 0
       },
-      "rallyOnly": false
+      "rallyOnly": false,
+      "worth": 1,
+      "firstWin": {
+        "resources": {
+          "food": 200,
+          "materiel": 200,
+          "funds": 200,
+          "support": 10,
+          "water": 0,
+          "fuel": 0
+        },
+        "shards": 0
+      }
     },
     {
       "level": 2,
       "kind": "convoy",
       "defenders": {
-        "infantry": 29,
+        "infantry": 16,
         "sniper": 0,
         "tank": 0,
         "truck": 0
       },
       "loot": {
-        "food": 800,
-        "materiel": 600,
-        "funds": 400,
+        "food": 550,
+        "materiel": 450,
+        "funds": 300,
         "support": 0,
         "water": 0,
         "fuel": 0
       },
-      "rallyOnly": false
+      "rallyOnly": false,
+      "worth": 2,
+      "firstWin": {
+        "resources": {
+          "food": 300,
+          "materiel": 300,
+          "funds": 300,
+          "support": 15,
+          "water": 0,
+          "fuel": 0
+        },
+        "shards": 0
+      }
     },
     {
       "level": 3,
       "kind": "outpost",
       "defenders": {
-        "infantry": 92,
+        "infantry": 34,
         "sniper": 0,
         "tank": 0,
         "truck": 0
       },
       "loot": {
-        "food": 2000,
+        "food": 850,
+        "materiel": 650,
+        "funds": 450,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "rallyOnly": false,
+      "worth": 3,
+      "firstWin": {
+        "resources": {
+          "food": 500,
+          "materiel": 500,
+          "funds": 500,
+          "support": 20,
+          "water": 0,
+          "fuel": 0
+        },
+        "shards": 2
+      }
+    },
+    {
+      "level": 4,
+      "kind": "patrol",
+      "defenders": {
+        "infantry": 65,
+        "sniper": 0,
+        "tank": 0,
+        "truck": 0
+      },
+      "loot": {
+        "food": 1200,
+        "materiel": 900,
+        "funds": 600,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "rallyOnly": false,
+      "worth": 4,
+      "firstWin": {
+        "resources": {
+          "food": 700,
+          "materiel": 700,
+          "funds": 700,
+          "support": 25,
+          "water": 0,
+          "fuel": 0
+        },
+        "shards": 0
+      }
+    },
+    {
+      "level": 5,
+      "kind": "garrison",
+      "defenders": {
+        "infantry": 125,
+        "sniper": 0,
+        "tank": 0,
+        "truck": 0
+      },
+      "loot": {
+        "food": 2600,
+        "materiel": 2000,
+        "funds": 1400,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "rallyOnly": false,
+      "worth": 6,
+      "firstWin": {
+        "resources": {
+          "food": 1500,
+          "materiel": 1500,
+          "funds": 1500,
+          "support": 60,
+          "water": 0,
+          "fuel": 0
+        },
+        "shards": 8
+      }
+    },
+    {
+      "level": 6,
+      "kind": "convoy",
+      "defenders": {
+        "infantry": 185,
+        "sniper": 0,
+        "tank": 0,
+        "truck": 0
+      },
+      "loot": {
+        "food": 1900,
         "materiel": 1500,
         "funds": 1000,
         "support": 0,
         "water": 0,
         "fuel": 0
       },
-      "rallyOnly": false
+      "rallyOnly": false,
+      "worth": 5,
+      "firstWin": {
+        "resources": {
+          "food": 1200,
+          "materiel": 1200,
+          "funds": 1200,
+          "support": 40,
+          "water": 0,
+          "fuel": 0
+        },
+        "shards": 0
+      }
     },
     {
-      "level": 4,
+      "level": 7,
+      "kind": "outpost",
+      "defenders": {
+        "infantry": 280,
+        "sniper": 0,
+        "tank": 0,
+        "truck": 0
+      },
+      "loot": {
+        "food": 2300,
+        "materiel": 1800,
+        "funds": 1200,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "rallyOnly": false,
+      "worth": 6,
+      "firstWin": {
+        "resources": {
+          "food": 1600,
+          "materiel": 1600,
+          "funds": 1600,
+          "support": 50,
+          "water": 0,
+          "fuel": 0
+        },
+        "shards": 4
+      }
+    },
+    {
+      "level": 8,
+      "kind": "patrol",
+      "defenders": {
+        "infantry": 420,
+        "sniper": 0,
+        "tank": 0,
+        "truck": 0
+      },
+      "loot": {
+        "food": 2700,
+        "materiel": 2100,
+        "funds": 1400,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "rallyOnly": false,
+      "worth": 6,
+      "firstWin": {
+        "resources": {
+          "food": 2000,
+          "materiel": 2000,
+          "funds": 2000,
+          "support": 60,
+          "water": 0,
+          "fuel": 0
+        },
+        "shards": 0
+      }
+    },
+    {
+      "level": 9,
+      "kind": "convoy",
+      "defenders": {
+        "infantry": 620,
+        "sniper": 0,
+        "tank": 0,
+        "truck": 0
+      },
+      "loot": {
+        "food": 3200,
+        "materiel": 2500,
+        "funds": 1700,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "rallyOnly": false,
+      "worth": 7,
+      "firstWin": {
+        "resources": {
+          "food": 2600,
+          "materiel": 2600,
+          "funds": 2600,
+          "support": 70,
+          "water": 0,
+          "fuel": 0
+        },
+        "shards": 0
+      }
+    },
+    {
+      "level": 10,
+      "kind": "garrison",
+      "defenders": {
+        "infantry": 1000,
+        "sniper": 0,
+        "tank": 0,
+        "truck": 0
+      },
+      "loot": {
+        "food": 6500,
+        "materiel": 5000,
+        "funds": 3500,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "rallyOnly": false,
+      "worth": 10,
+      "firstWin": {
+        "resources": {
+          "food": 5000,
+          "materiel": 5000,
+          "funds": 5000,
+          "support": 200,
+          "water": 0,
+          "fuel": 0
+        },
+        "shards": 16
+      }
+    },
+    {
+      "level": 11,
+      "kind": "outpost",
+      "defenders": {
+        "infantry": 1350,
+        "sniper": 0,
+        "tank": 0,
+        "truck": 0
+      },
+      "loot": {
+        "food": 4300,
+        "materiel": 3400,
+        "funds": 2300,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "rallyOnly": false,
+      "worth": 8,
+      "firstWin": {
+        "resources": {
+          "food": 4000,
+          "materiel": 4000,
+          "funds": 4000,
+          "support": 120,
+          "water": 0,
+          "fuel": 0
+        },
+        "shards": 6
+      }
+    },
+    {
+      "level": 12,
+      "kind": "patrol",
+      "defenders": {
+        "infantry": 1800,
+        "sniper": 0,
+        "tank": 0,
+        "truck": 0
+      },
+      "loot": {
+        "food": 5000,
+        "materiel": 3900,
+        "funds": 2600,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "rallyOnly": false,
+      "worth": 8,
+      "firstWin": {
+        "resources": {
+          "food": 5000,
+          "materiel": 5000,
+          "funds": 5000,
+          "support": 140,
+          "water": 0,
+          "fuel": 0
+        },
+        "shards": 0
+      }
+    },
+    {
+      "level": 13,
+      "kind": "convoy",
+      "defenders": {
+        "infantry": 2400,
+        "sniper": 0,
+        "tank": 0,
+        "truck": 0
+      },
+      "loot": {
+        "food": 5800,
+        "materiel": 4500,
+        "funds": 3000,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "rallyOnly": false,
+      "worth": 9,
+      "firstWin": {
+        "resources": {
+          "food": 6000,
+          "materiel": 6000,
+          "funds": 6000,
+          "support": 160,
+          "water": 0,
+          "fuel": 0
+        },
+        "shards": 0
+      }
+    },
+    {
+      "level": 14,
+      "kind": "outpost",
+      "defenders": {
+        "infantry": 3200,
+        "sniper": 0,
+        "tank": 0,
+        "truck": 0
+      },
+      "loot": {
+        "food": 6700,
+        "materiel": 5200,
+        "funds": 3500,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "rallyOnly": false,
+      "worth": 9,
+      "firstWin": {
+        "resources": {
+          "food": 7000,
+          "materiel": 7000,
+          "funds": 7000,
+          "support": 180,
+          "water": 0,
+          "fuel": 0
+        },
+        "shards": 8
+      }
+    },
+    {
+      "level": 15,
+      "kind": "garrison",
+      "defenders": {
+        "infantry": 4800,
+        "sniper": 0,
+        "tank": 0,
+        "truck": 0
+      },
+      "loot": {
+        "food": 13000,
+        "materiel": 10000,
+        "funds": 7000,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "rallyOnly": false,
+      "worth": 14,
+      "firstWin": {
+        "resources": {
+          "food": 12000,
+          "materiel": 12000,
+          "funds": 12000,
+          "support": 500,
+          "water": 0,
+          "fuel": 0
+        },
+        "shards": 30
+      }
+    },
+    {
+      "level": 16,
       "kind": "fortified_line",
       "defenders": {
-        "infantry": 184,
+        "infantry": 500,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -2287,7 +2695,9 @@
         "water": 0,
         "fuel": 0
       },
-      "rallyOnly": true
+      "rallyOnly": true,
+      "worth": 10,
+      "firstWin": null
     }
   ],
   "npcRespawnMs": 600000,
@@ -2296,7 +2706,7 @@
     "regionCell": 32,
     "marchRescueGraceMs": 3600000,
     "maxMarches": 2,
-    "npcCountByLevel": [144,90,54,0],
+    "npcCountByLevel": [54,44,36,30,12,24,20,17,14,7,10,8,7,6,4],
     "placementSpacing": 2,
     "baseEdgeMargin": 3,
     "baseMountainClearance": 1,
@@ -2911,6 +3321,7 @@
       "patrol": [60,30,10],
       "convoy": [70,30,0],
       "outpost": [0,55,45],
+      "garrison": [0,40,60],
       "fortified_line": [0,30,70]
     },
     "match": {
