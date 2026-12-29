@@ -36,8 +36,8 @@ var training := TrainingView.new()
 var healing := HealView.new()
 ## The academy's lessons, kept across rebuilds like the other forms; in the body only on the academy's "study" card.
 var studies := StudyView.new()
-## The upgrade speed-up under the running upgrade's countdown (one instance, kept across rebuilds like the training form).
-var upgrade_speedup := SpeedupRow.new()
+## "Speed up" was pressed under something that runs: the job (ItemModel.FIELDS).
+signal speed_requested(job: String)
 var _countdown: Label
 var _bar: ProgressBar
 ## "You will have enough in …", counted down in place.
@@ -52,15 +52,18 @@ func _ready() -> void:
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(_scroll)
 	_scroll.add_child(_body)
+	training.speed_requested.connect(func() -> void: speed_requested.emit("training"))
+	healing.speed_requested.connect(func() -> void: speed_requested.emit("healing"))
+	studies.speed_requested.connect(func() -> void: speed_requested.emit("study"))
 	training.train_pressed.connect(func(troop: String, count: int) -> void: train_pressed.emit(troop, count))
 	visible = false
 
 ## The most the sheet may take (the space between the HUD and the nav bar); a longer sheet scrolls.
-## The form and the speed-up row are kept across rebuilds and are children of the body only while shown; one that is not in a tree
+## The forms are kept across rebuilds and are children of the body only while shown; one that is not in a tree
 ## when the panel itself is deleted is freed with it (not on leaving the tree: the base screen still holds them then).
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		for n: Node in [training, healing, studies, upgrade_speedup]:
+		for n: Node in [training, healing, studies]:
 			if is_instance_valid(n) and n.get_parent() == null:
 				n.free()
 
@@ -98,12 +101,6 @@ func update_healing(ctx: Dictionary) -> void:
 func update_study(ctx: Dictionary) -> void:
 	if visible and studies.get_parent() == _body:
 		studies.update_context(ctx)
-		_fit()
-
-## Feeds the upgrade's speed-up row (shown only while the upgrading building's sheet is open).
-func update_speedup(view: Dictionary) -> void:
-	if visible and upgrade_speedup.get_parent() == _body:
-		upgrade_speedup.update_view(view)
 		_fit()
 
 func is_open() -> bool:
@@ -162,7 +159,7 @@ func update_model(model: Dictionary, background: String) -> void:
 func _rebuild() -> void:
 	for child in _body.get_children():
 		_body.remove_child(child)
-		if child != training and child != healing and child != studies and child != upgrade_speedup:
+		if child != training and child != healing and child != studies:
 			child.queue_free()
 	_countdown = null
 	_bar = null
@@ -196,9 +193,10 @@ func _rebuild() -> void:
 			_countdown = UiKit.label("", UiKit.BIG, INK, true)
 			_countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			body.add_child(_countdown)
+			var faster := SpeedButton.new()
+			faster.pressed.connect(func() -> void: speed_requested.emit(String(_model["job"].get("kind", "upgrade"))))
+			body.add_child(faster)
 			_body.add_child(c)
-			# Straight in the body, not the card: it is kept across rebuilds, and the old card is freed with its children.
-			_body.add_child(upgrade_speedup)
 			_add_stats_card(m, lang)
 		"max":
 			_add_stats_card(m, lang)

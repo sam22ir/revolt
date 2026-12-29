@@ -31,6 +31,10 @@ static func of_tile(info: Dictionary, size := 76.0) -> PlacePicture:
 	match info["kind"]:
 		"own", "camp":
 			return PlacePicture.new(MapArt.camp_piece(int((info["base"] as Dictionary).get("look", 1))), size)
+		"neighbour":
+			return PlacePicture.new(MapArt.camp_piece(int(info["neighbour"]["look"])), size)
+		"freed":
+			return PlacePicture.new("fortress_free", size)
 		"hq":
 			return PlacePicture.new(MapArt.era_piece("alliance_hq"), size)
 		"npc":

@@ -87,6 +87,7 @@ static func reward_items(reward: Variant, pass_xp := 0) -> Array:
 			items.append({"kind": "shards", "id": "heroes", "amount": int(reward["shards"])})
 		if int(reward.get("speedupTokens", 0)) > 0:
 			items.append({"kind": "tokens", "id": "clock", "amount": int(reward["speedupTokens"])})
+		items.append_array(ItemModel.entries(reward.get("items")))
 	if pass_xp > 0:
 		items.append({"kind": "pass_xp", "id": "power", "amount": pass_xp})
 	return items

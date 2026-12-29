@@ -35,7 +35,6 @@ const BUILDING_SITE_FILL := Color(0.92, 0.76, 0.42, 0.8)
 const BUILDING_DONE_FILL := Color(0.88, 0.7, 0.24, 0.45)
 const BUILDING_INACTIVE_FILL := Color(0.48, 0.47, 0.44, 0.45)
 const GHOST_HAMMER_ALPHA := 0.6
-const SELECTION_COLOR := Color(1.0, 0.97, 0.78)
 const TEXT_SUPERSAMPLE := 4
 const BADGE_FONT := 16
 const BADGE_TYPEFACE := preload("res://fonts/IBMPlexSansArabic-Regular.ttf")
@@ -54,7 +53,7 @@ var map: WorldMap
 var mode := Mode.OBJECTS
 ## How many times the overlay has been drawn (used by tests to prove the draw code ran).
 var draw_count := 0
-## The selected target or tile (x, y), or (-1, -1): outlined above everything else.
+## The selected target or tile (x, y), or (-1, -1): marked by MapSelection.
 var selected := Vector2i(-1, -1)
 ## The viewer's alliance territory (tiles) and its buildings (the view's entries), drawn on the ground under the camps.
 var zone_tiles: Array[Vector2i] = []
@@ -81,7 +80,7 @@ func _draw() -> void:
 	var snap := map.snapshot
 	if mode == Mode.BADGES:
 		for p: Array in places_in_order(snap):
-			(p[3] as Callable).call(p[2])
+			(p[1] as Callable).call(p[2])
 		return
 	for t: Vector2i in zone_tiles:
 		draw_colored_polygon(Iso.footprint(t.x, t.y, 1, 1), ZONE_FILL)
@@ -92,28 +91,19 @@ func _draw() -> void:
 		draw_polyline(PackedVector2Array([lit[0], lit[1], lit[2], lit[3], lit[0]]), SPOT_EDGE, 1.5)
 	# From the back of the map to the front, so what stands nearer covers what is behind it.
 	for p: Array in places_in_order(snap):
-		(p[1] as Callable).call(p[2])
+		(p[0] as Callable).call(p[2])
 	for b: Variant in zone_buildings:
 		if b is Dictionary:
 			_draw_alliance_building(b)
 	_draw_ghost()
-	_draw_selection(snap)
 
-## Every place of the snapshot as [depth, how to draw it, it, how to draw its badge], the farthest first.
+## Every place of the snapshot as [how to draw it, how to draw its badge, it], the farthest first.
 func places_in_order(snap: Dictionary) -> Array:
-	var out: Array = []
-	for kind: Array in [
-		[VillageModel.villages(snap), _draw_village, _badge_village, 1.0],
-		[SitesModel.sites(snap), _draw_site, _badge_site, 1.0],
-		[snap["bases"], _draw_base, _badge_base, float(BASE_SPAN)],
-		[snap["npcs"], _draw_npc, _badge_npc, 1.0],
-		[snap["hqs"], _draw_hq, _badge_hq, 1.0],
-		[map.sights(), _draw_sight, _badge_none, 1.6],
-	]:
-		for t: Dictionary in kind[0]:
-			out.append([float(t["x"]) + float(t["y"]) + float(kind[3]), kind[1], t, kind[2]])
-	out.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
-	return out
+	var how := {
+		"village": [_draw_village, _badge_village], "site": [_draw_site, _badge_site], "base": [_draw_base, _badge_base], "neighbour": [_draw_neighbour, _badge_neighbour],
+		"npc": [_draw_npc, _badge_npc], "freed": [_draw_freed, _badge_none], "hq": [_draw_hq, _badge_hq], "sight": [_draw_sight, _badge_none],
+	}
+	return MapPlaces.all(snap, map.sights(), map.own_look).map(func(p: Dictionary) -> Array: return how[p["kind"]] + [p["it"]])
 
 func _draw_sight(s: Dictionary) -> void:
 	var piece := "sight_" + String(s["id"])
@@ -132,6 +122,30 @@ func _draw_base(b: Dictionary) -> void:
 		draw_colored_polygon(_oval(centre, Vector2(112.0, 60.0) * (1.0 - 0.07 * step)), Color(tint, 0.13))
 	_draw_piece(MapArt.camp_piece(map.look_of(b)), centre)
 
+## A camp the game runs: a player's camp in its alliance's colour, with a second ring on the ground so it is not taken for a player's.
+func _draw_neighbour(c: Dictionary) -> void:
+	var centre := Iso.tile_to_world(int(c["x"]) + 1.0, int(c["y"]) + 1.0)
+	var tint := NeighbourModel.color(int(c["ally"]))
+	for step in 3:
+		draw_colored_polygon(_oval(centre, Vector2(112.0, 60.0) * (1.0 - 0.08 * step)), Color(tint, 0.13))
+	draw_set_transform(centre, 0.0, Vector2(1.0, 0.535))
+	draw_arc(Vector2.ZERO, 114.0, 0.0, TAU, 48, Color(tint, 0.75), 3.0, true)
+	draw_set_transform(Vector2.ZERO)
+	_draw_piece(MapArt.camp_piece(int(c["look"])), centre)
+
+func _badge_neighbour(c: Dictionary) -> void:
+	var foot := Iso.tile_to_world(int(c["x"]) + 2.0, int(c["y"]) + 2.0) + Vector2(0.0, 4.0)
+	_draw_plate("[%s] %s" % [NeighbourModel.tag(int(c["ally"])), NeighbourModel.camp_name(c)], foot, NeighbourModel.color(int(c["ally"])))
+
+## A region's fortress after it was taken: open, roofed and planted, in the colours of who holds it (their flag is MapLife's).
+func _draw_freed(f: Dictionary) -> void:
+	var c := Iso.tile_center(int(f["x"]), int(f["y"]))
+	var l: Dictionary = f["liberation"]
+	var tint := NeighbourModel.color(int(l["ally"])) if l.get("ally") != null else BASE_ALLY
+	for step in 3:
+		draw_colored_polygon(_oval(c, Vector2(262.0, 140.0) * (1.0 - 0.07 * step)), Color(tint, 0.10))
+	_draw_piece("fortress_free", c)
+
 func _badge_base(b: Dictionary) -> void:
 	var corners := Iso.footprint(int(b["x"]), int(b["y"]), BASE_SPAN, BASE_SPAN)
 	_draw_badge(b, corners[2] + Vector2(0, 4), _relation_color(_relation(b)))
@@ -145,7 +159,9 @@ static func _oval(centre: Vector2, half: Vector2) -> PackedVector2Array:
 ## A rounded name plate under the base in the owner colour. Canvas text stays short ASCII (rule 6): a handle in
 ## another script gets a plain coloured plate with no text.
 func _draw_badge(b: Dictionary, top_centre: Vector2, color: Color) -> void:
-	var text := _badge_text(b)
+	_draw_plate(_badge_text(b), top_centre, color)
+
+func _draw_plate(text: String, top_centre: Vector2, color: Color) -> void:
 	# The project font (IBM Plex Sans Arabic): it has the Latin and the Arabic letters a player name may use, shaped by the text server.
 	var font: Font = BADGE_TYPEFACE
 	var width := maxf(BADGE_MIN_WIDTH, font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, BADGE_FONT).x + 18.0) if text != "" else BADGE_MIN_WIDTH
@@ -202,6 +218,10 @@ static func _scaled(points: PackedVector2Array, about: Vector2, k: float) -> Pac
 func _draw_npc(n: Dictionary) -> void:
 	var c := Iso.tile_center(int(n["x"]), int(n["y"]))
 	var piece := MapArt.npc_piece(String(n["kind"]), int(n["level"]))
+	# A fortress has its own light (FortressAura).
+	if String(n["kind"]) == "fortified_line" and not CampArt.modern:
+		_draw_piece(piece, c)
+		return
 	# The red ground of a post is as wide as what stands on it.
 	var half := MapArt.rect(piece, Vector2.ZERO).size.x * 0.56
 	for step in 3:
@@ -367,28 +387,9 @@ func set_spot_tiles(tiles: Array[Vector2i]) -> void:
 	spot_tiles = tiles
 	queue_redraw()
 
-## Outlines the selected tile, or the whole square when it is a camp's tile.
-func _draw_selection(snap: Dictionary) -> void:
-	if selected.x < 0:
-		return
-	var span := 1
-	for b: Dictionary in snap["bases"]:
-		if int(b["x"]) == selected.x and int(b["y"]) == selected.y:
-			span = BASE_SPAN
-	var corners := Iso.footprint(selected.x, selected.y, span, span)
-	# Round the whole picture of a great fort, not one tile under it.
-	for n: Dictionary in snap["npcs"]:
-		if int(n["x"]) == selected.x and int(n["y"]) == selected.y:
-			corners = _scaled(corners, Iso.tile_center(selected.x, selected.y), maxf(1.0, MapArt.rect(MapArt.npc_piece(String(n["kind"]), int(n["level"])), Vector2.ZERO).size.x / Iso.TILE_W * 0.98))
-	var closed := corners.duplicate()
-	closed.append(corners[0])
-	draw_polyline(closed, Color(BADGE_FILL, 0.7), 7.0, true)
-	draw_polyline(closed, SELECTION_COLOR, 4.0, true)
-
 ## Selects a tile (or clears with (-1, -1)) and redraws.
 func set_selected(tile: Vector2i) -> void:
 	selected = tile
-	queue_redraw()
 
 ## Text is rasterised at TEXT_SUPERSAMPLE times the size and drawn scaled down, so it stays crisp when the camera zooms in.
 func _draw_text(text: String, at: Vector2, font_size: int, color: Color) -> void:

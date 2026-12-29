@@ -378,7 +378,7 @@ test("rally: liberating a region", async () => {
       const { tm, npc, rally } = await clear(s);
       ex(npc.region).not.toBeNull();
       const snap = await getMap(s, tm.leader.token);
-      ex(snap.liberations).toEqual([{ region: npc.region, from: rally.arriveAt, until: null, heldUntil: rally.arriveAt + LIBERATION_HOLD_MS, alliance: `A${teams}` }]);
+      ex(snap.liberations).toEqual([{ region: npc.region, from: rally.arriveAt, until: null, at: { x: npc.x, y: npc.y }, heldUntil: rally.arriveAt + LIBERATION_HOLD_MS, alliance: `A${teams}` }]);
       ex(snap.npcs.some((n) => n.id === npc.id)).toBe(false);
       const d1 = await s.env.DB.prepare("SELECT server, region, from_at, until_at FROM liberations").all<Json>();
       ex(d1.results).toEqual([{ server: "algeria-1", region: npc.region, from_at: rally.arriveAt, until_at: null }]);

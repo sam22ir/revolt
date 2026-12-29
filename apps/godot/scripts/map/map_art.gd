@@ -44,6 +44,9 @@ static func tier(level: int) -> int:
 static func npc_piece(kind: String, level := 1) -> String:
 	if CampArt.modern and has(kind + "_modern"):
 		return kind + "_modern"
+	# A region's stronghold: the citadel under the iron crown (tools/blender/world_fortress.py).
+	if kind == "fortified_line":
+		return "fortress"
 	if kind == "base":
 		return camp_piece(2)
 	var sized := "%s_%d" % [kind, tier(level)]

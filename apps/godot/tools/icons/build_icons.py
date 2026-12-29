@@ -1809,10 +1809,55 @@ def banner():
     ic.shape(circ(49, 14, 11), ic.rad(["#fff0b0", "#e0a93a", "#7d4a12"], 45, 10, 16), LINE, 2.6)
     wave = "M58 34Q100 14 142 34T234 34L212 88L234 142Q190 162 146 142T58 142z"
     ic.shape(wave, "#0c0704", "#0c0704", 8, False)
-    ic.shape(wave, ic.lin(["#7fae4a", "#4f7d2c", "#2e5218", "#1c350e"], 58, 20, 234, 160), LINE, 3.2)
-    ic.shape("M58 72Q100 54 142 72T220 70L212 88L222 108Q184 122 146 106T58 106z", ic.lin(["#f7efdc", "#dcc79a", "#b0935c"], 58, 60, 220, 120), LINE, 2)
-    ic.line("M64 42Q102 24 142 42T224 42", "#d6f0a0", 4, .7)
-    faceted_star(ic, 140, 89, 27, 11, ["#fff9d8", "#ffe08a"], ["#f4c650", "#d8992f"], ["#b37420", "#7a4510"], 1.6)
+    ic.shape(wave, ic.lin(["#f7c566", "#e0a233", "#b57518", "#7a4a0c"], 58, 20, 234, 160), LINE, 3.2)
+    # The country's colours: saffron over clay, and a cream star.
+    ic.shape("M58 88Q100 70 142 89T214 88L212 88L234 142Q190 162 146 142T58 142z", ic.lin(["#d0573a", "#ab3a22", "#6a1f10"], 58, 80, 220, 160), LINE, 2)
+    ic.line("M64 42Q102 24 142 42T224 42", "#fff0c4", 4, .7)
+    faceted_star(ic, 140, 89, 27, 11, ["#fffdf2", "#f8edd2"], ["#f3e2bb", "#dcc38c"], ["#c2a269", "#8a6c3c"], 1.6)
+    ic.save()
+
+
+def gift():
+    """A parcel in brown cloth, tied with a clay ribbon, a sprig under the knot."""
+    ic = Icon("gift")
+    ic.shape("M30 104L128 78L226 104V204Q226 214 216 218L128 242L40 218Q30 214 30 204z", ic.lin([OCHRE[0], OCHRE[1], OCHRE[2], OCHRE[3]], 40, 90, 226, 236), LINE, 3.4)
+    ic.shape("M30 104L128 130V242L40 218Q30 214 30 204z", ic.lin([OCHRE[0], OCHRE[1], OCHRE[2]], 30, 110, 128, 236), LINE, 2.4, False)
+    ic.shape("M30 104L128 78L226 104L128 130z", ic.lin(["#fff0c6", "#f3cd80", "#d39b43"], 60, 80, 190, 130), LINE, 2.6, False)
+    ic.grain(40, 126, 122, 212, 9, OCHRE[3], .35)
+    red = [WAX[0], WAX[1], WAX[2], WAX[3]]
+    ic.shape("M66 114L92 121V233L66 226z", ic.lin(red, 66, 114, 92, 230), LINE, 2.2, False)
+    ic.shape("M164 121L190 114V226L164 233z", ic.lin(red[1:], 164, 114, 190, 230), LINE, 2.2, False)
+    ic.shape("M66 114L164 88L190 95L92 121z", ic.lin(red, 66, 90, 190, 120), LINE, 2.2, False)
+    ic.shape("M66 94L92 87L190 113L164 121z", ic.lin(red, 66, 90, 190, 120), LINE, 2.2, False)
+    ic.layer()
+    ic.shape("M128 98Q74 88 62 46Q66 22 92 30Q124 48 128 98z", ic.lin(red, 62, 26, 128, 98), LINE, 3)
+    ic.shape("M128 98Q182 88 194 46Q190 22 164 30Q132 48 128 98z", ic.lin(red, 128, 26, 194, 98), LINE, 3)
+    ic.shape("M122 88Q92 78 80 50Q90 44 100 52Q118 66 122 88z", WAX[3], LINE, 1.6, False)
+    ic.shape("M134 88Q164 78 176 50Q166 44 156 52Q138 66 134 88z", WAX[3], LINE, 1.6, False)
+    ic.line("M70 44Q74 34 86 36", "#ffd0bd", 5, .8)
+    ic.line("M170 34Q184 34 186 46", "#ffd0bd", 5, .7)
+    ic.shape("M126 102Q104 118 92 146L106 142L112 154Q122 126 132 106z", ic.lin(red, 92, 102, 132, 154), LINE, 2.6)
+    ic.shape("M130 102Q152 118 164 146L150 142L144 154Q134 126 124 106z", ic.lin(red[1:], 124, 102, 164, 154), LINE, 2.6)
+    ic.shape(ell(128, 94, 20, 17), ic.rad([WAX[0], WAX[1], WAX[2]], 122, 86, 26), LINE, 3)
+    ic.fill(ell(121, 87, 6, 4), "#ffd0bd", .8)
+    ic.save()
+
+
+def bag():
+    """A leather satchel with a brass buckle: what the player keeps."""
+    ic = Icon("bag")
+    ic.line("M66 96Q70 22 128 22T190 96", LINE, 22, 1, "", None, True)
+    ic.line("M66 96Q70 22 128 22T190 96", WOOD[2], 15)
+    ic.line("M70 92Q76 30 128 30", WOOD[0], 4, .8)
+    ic.shape("M30 98Q30 84 44 84H212Q226 84 226 98V206Q226 232 200 232H56Q30 232 30 206z", ic.lin(WOOD, 40, 84, 210, 232), LINE, 3.6)
+    ic.shape("M26 92Q26 78 40 78H216Q230 78 230 92V128Q230 168 186 176H70Q26 168 26 128z", ic.lin(["#e6b079", "#bd7c43", "#8a5228"], 40, 78, 200, 176), LINE, 3.4)
+    ic.line("M40 126Q42 158 76 163H180Q214 158 216 126", "#f6d6a6", 3, .55)
+    ic.line("M44 214Q48 220 58 220H198Q210 220 212 210", WOOD[3], 3, .6)
+    ic.shape(rect(108, 150, 40, 52, 8), ic.lin(WOOD[1:], 108, 150, 148, 202), LINE, 3)
+    ic.shape(rect(100, 158, 56, 30, 7) + rect(112, 166, 32, 14, 4), ic.lin(BRASS, 100, 158, 156, 188), LINE, 2.6)
+    ic.line("M106 162H150", "#fffbe2", 3, .85)
+    ic.rivet(50, 98, 6)
+    ic.rivet(206, 98, 6)
     ic.save()
 
 
@@ -1840,6 +1885,6 @@ def search_icon():
 
 if __name__ == "__main__":
     for draw in (food, materiel, funds, support, heroes, alliance, map_icon, base, reports, settings, upgrade, info, train, hammer, builders, power, marches, wounded, avatar, back, chevron, clock, lock, storage, troop_infantry, troop_scouts, troop_heavy, troop_porters, music, effects, language, help_icon, link, search_icon,
-                 victory, defeat, gone, npc_patrol, npc_convoy, npc_outpost, npc_garrison, npc_fortified_line, chat, hourglass, offline, book, goals, banner):
+                 victory, defeat, gone, npc_patrol, npc_convoy, npc_outpost, npc_garrison, npc_fortified_line, chat, hourglass, offline, book, goals, banner, gift, bag):
         draw()
     print(f"wrote {len(list(OUT.glob('*.svg')))} icons, {sum(f.stat().st_size for f in OUT.glob('*.svg')) // 1024} KB")

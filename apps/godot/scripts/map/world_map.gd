@@ -41,6 +41,9 @@ var _objects := MapOverlay.new()
 var _badges := MapOverlay.new()
 var _lights := MapLights.new()
 var _markers := MarchMarkers.new()
+var _dread := FortressAura.new()
+var _crowns := FortressAura.new()
+var _selection := MapSelection.new()
 var _life := MapLife.new()
 var _sky := SkyLife.new()
 var _war := WarMap.new()
@@ -111,11 +114,17 @@ func _ready() -> void:
 	add_child(_seams)
 	add_child(_shores)
 	add_child(_props)
+	_dread.setup(self, true)
+	add_child(_dread)
 	add_child(_objects)
+	_crowns.setup(self, false)
+	add_child(_crowns)
 	_life.setup(self)
 	add_child(_life)
 	_lights.setup(self)
 	add_child(_lights)
+	_selection.setup(self)
+	add_child(_selection)
 	add_child(_badges)
 	_war.setup(self)
 	_war.visible = false
@@ -146,6 +155,21 @@ func set_helped_villages(ids: Dictionary) -> void:
 		return
 	helped_villages = ids
 	_badges.queue_redraw()
+
+## The fortresses' light on the land and the fire over them, for the same moment.
+func tick_fortresses(now_ms: float, view: Rect2, view_zoom: float) -> void:
+	for a: FortressAura in [_dread, _crowns]:
+		a.tick(now_ms, view, view_zoom)
+
+func fortress_aura() -> FortressAura:
+	return _crowns
+
+func selection() -> MapSelection:
+	return _selection
+
+## The landmark flags per tile (Geography), shared: do not change them.
+func flags() -> PackedByteArray:
+	return _flags
 
 func markers() -> MarchMarkers:
 	return _markers
@@ -196,6 +220,9 @@ func set_light(tint: Color) -> void:
 	_war.modulate = own
 	_markers.modulate = Color.WHITE.lerp(own, 0.45)
 	_lights.modulate = own
+	_crowns.modulate = Color(Color.WHITE.lerp(own, 0.8), _crowns.modulate.a)
+	_dread.modulate = Color(Color.WHITE.lerp(own, 0.6), _dread.modulate.a)
+	_selection.modulate = Color(own, _selection.modulate.a)
 
 ## The lamps lit after dark.
 func lights() -> MapLights:
@@ -254,6 +281,9 @@ func set_view_zoom(view_zoom: float) -> void:
 	var near := 1.0 - WarMap.share(view_zoom)
 	_objects.modulate.a = near
 	_badges.modulate.a = near
+	for part: CanvasItem in [_dread, _crowns, _selection]:
+		part.modulate.a = near
+		part.visible = near > 0.01
 	_objects.visible = near > 0.01
 	_badges.visible = near > 0.01
 	_shores.set_props_visible(_props.visible)
@@ -507,24 +537,12 @@ func occupied_tiles() -> Dictionary:
 ## The tiles a base, target, hall, village or site stands on, with the ring round it.
 func _held_tiles() -> Dictionary:
 	var out := {}
-	for b: Dictionary in snapshot.get("bases", []):
-		_mark_ring(out, b, MapOverlay.BASE_SPAN)
-	for places: Array in [snapshot.get("npcs", []), snapshot.get("hqs", []), SitesModel.sites(snapshot), VillageModel.villages(snapshot)]:
-		for t: Dictionary in places:
-			_mark_ring(out, t, _span_of(t))
-	return out
-
-## How many tiles across a place's picture is: the great forts stand over their neighbours' ground.
-static func _span_of(t: Dictionary) -> int:
-	return 2 if String(t.get("kind", "")) == "garrison" and MapArt.tier(int(t.get("level", 1))) == 3 else 1
-
-func _mark_ring(out: Dictionary, t: Dictionary, span: int) -> void:
-	for dy in range(-1, span + 1):
-		for dx in range(-1, span + 1):
-			var x := int(t["x"]) + dx
-			var y := int(t["y"]) + dy
-			if x >= 0 and y >= 0 and x < size and y < size:
+	for p: Dictionary in MapPlaces.all(snapshot):
+		var ground := MapPlaces.ground(p).grow(1)
+		for y in range(maxi(ground.position.y, 0), mini(ground.end.y, size)):
+			for x in range(maxi(ground.position.x, 0), mini(ground.end.x, size)):
 				out[y * size + x] = true
+	return out
 
 ## Hides the props on the snapshot's occupied tiles (and shows those freed) after it changed.
 func refresh_props() -> void:

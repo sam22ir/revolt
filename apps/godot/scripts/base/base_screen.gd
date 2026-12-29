@@ -13,6 +13,8 @@ signal heroes_requested
 signal story_requested
 ## Someone who waits with a camp story was tapped.
 signal tale_requested
+## "Speed up" under a job that runs (ItemModel.FIELDS): the shell opens its sheet.
+signal speed_requested(job: String)
 ## The building card (sheet) opened or closed: the guide's card steps aside while a sheet is up.
 signal sheet_changed(open: bool)
 
@@ -65,11 +67,10 @@ func _ready() -> void:
 	panel.training.help_pressed.connect(_on_training_help_pressed)
 	panel.healing.heal_pressed.connect(_on_heal_pressed)
 	panel.studies.study_pressed.connect(_on_study_pressed)
-	panel.upgrade_speedup.pressed.connect(func() -> void: _on_speedup_pressed(_job_kind, panel.upgrade_speedup))
+	panel.speed_requested.connect(func(job: String) -> void: speed_requested.emit(_job_kind if job == "upgrade" else job))
 	panel.map_requested.connect(func() -> void:
 		deselect()
 		map_requested.emit())
-	panel.training.speedup.pressed.connect(_on_speedup_pressed.bind("training", panel.training.speedup))
 	panel.closed.connect(deselect)
 	ring.action.connect(_on_ring_action)
 	_backdrop.color = Color(0, 0, 0, 0.45)
@@ -178,7 +179,6 @@ func update(now_ms: int, resources: Dictionary) -> void:
 			"now_ms": now_ms,
 			"lang": Fmt.lang(),
 			"can_help": HelpModel.can_ask(_session.alliance, _session.help, "training", now_ms),
-			"speedup": SpeedupModel.view("training", _session.state.get("training"), _session.wallet, now_ms),
 		})
 		panel.update_healing({
 			"infirmary": int(_session.levels.get("infirmary", 1)),
@@ -199,7 +199,6 @@ func update(now_ms: int, resources: Dictionary) -> void:
 		})
 		var here: Variant = Builders.at(queue, panel.shown_id())
 		_job_kind = String(here.get("kind", "upgrade")) if here is Dictionary else "upgrade"
-		panel.update_speedup(SpeedupModel.view(_job_kind, here, _session.wallet, now_ms))
 
 func _on_upgrade_pressed(id: String) -> void:
 	# A second press before the sheet is rebuilt (one frame) must not send a second intent.
@@ -253,14 +252,6 @@ func _on_training_help_pressed() -> void:
 	var verdict := await _session.request_help("training")
 	if not verdict["ok"] and verdict["reason"] != "":
 		panel.training.show_help_note(String(verdict["reason"]))
-
-## One token on the running job; the button is off until the answer is in, and a refusal's reason shows under it for a moment.
-func _on_speedup_pressed(kind: String, row: SpeedupRow) -> void:
-	row.set_pending(true)
-	var verdict := await _session.speed_up(kind)
-	row.set_pending(false)
-	if not verdict["ok"] and verdict["reason"] != "":
-		row.show_note(String(verdict["reason"]))
 
 ## The camp's summary, with what only this screen knows: whether the camp's own people live here (the first country's camp of the first era) and what
 ## the story has for the player.

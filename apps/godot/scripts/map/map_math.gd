@@ -46,8 +46,8 @@ static func terrain_at(seed: int, x: int, y: int) -> String:
 	return "plain"
 
 ## Whether a base or alliance HQ may stand on (x, y) (rules base-site.ts baseSiteOk): on the map, off its edges, clear of mountains and of
-## the contested `zones` (the snapshot's: {x, y, radius}) by the zone clearance.
-static func base_site_ok(seed: int, size: int, x: int, y: int, zones: Array = []) -> bool:
+## the contested `zones` (the snapshot's: {x, y, radius}) by the zone clearance, and of all water by the landmark `flags` (Geography; none: not asked).
+static func base_site_ok(seed: int, size: int, x: int, y: int, zones: Array = [], flags := PackedByteArray()) -> bool:
 	var m: Dictionary = Balance.data()["map"]
 	var margin := int(m["baseEdgeMargin"])
 	var clear := int(m["baseMountainClearance"])
@@ -61,6 +61,14 @@ static func base_site_ok(seed: int, size: int, x: int, y: int, zones: Array = []
 	for z: Dictionary in zones:
 		if Vector2(float(z["x"]) - x, float(z["y"]) - y).length() <= float(z["radius"]) + zone_gap:
 			return false
+	return flags.is_empty() or dry_ground(flags, size, x, y, int(m["baseSpan"]), int(m["baseWaterClearance"]))
+
+## Whether no river or pool lies under a square `span` tiles wide whose first corner is (x, y), nor within `reach` round it (rules water.ts isDry).
+static func dry_ground(flags: PackedByteArray, size: int, x: int, y: int, span: int, reach: int) -> bool:
+	for ty in range(maxi(0, y - reach), mini(size, y + span + reach)):
+		for tx in range(maxi(0, x - reach), mini(size, x + span + reach)):
+			if (flags[ty * size + tx] & (Geography.GEO_WADI | Geography.GEO_OASIS)) != 0:
+				return false
 	return true
 
 static func _cells_per_side(size: int, region_cell: int) -> int:

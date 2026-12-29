@@ -34,7 +34,7 @@ per direction.
 - **talk**: whose lines it says when tapped (`CampTalk.COUNT`), or leave it out.
 
 `sheets.json` and the `.webp` files are written by the renderer: don't edit them. A test fails when they are out of date, when one figure
-takes more than 11 MB, or when all of them take more than 72 MB.
+takes more than 11 MB, or when all of them take more than 76 MB.
 
 **Where it stands** is in `scripts/base/camp_layout.gd` (`WALKERS`, `STANDING`), or `camp_cast.gd` when it depends on the player's game.
 

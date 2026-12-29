@@ -39,6 +39,10 @@ var _drawn := false
 ## The way each march walks, by march id (RoutePath), and which snapshot list it was made for.
 var _paths := {}
 var _paths_for: Array = []
+## Every column of the snapshot: the players', then the neighbours' (each with its `ally`).
+var _marches: Array = []
+var _snap_for := {}
+var _view := Rect2()
 ## The player's own marches from the base state, by id: {"figures": int, "result": "victory"|"defeat"|"", "troops": {id: int}}.
 var _own := {}
 var _faces := {}
@@ -104,13 +108,15 @@ func setup(m: WorldMap) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 ## The time and zoom to draw at. Cheap when there is nothing to show: it redraws once to clear, then not at all.
-func tick(now_ms: float, view_zoom: float) -> void:
+func tick(now_ms: float, view_zoom: float, view := Rect2()) -> void:
 	_now = now_ms
+	_view = view
 	_zoom = maxf(view_zoom, 0.0001)
-	var any := map != null and not map.snapshot.is_empty() and not (map.snapshot["marches"] as Array).is_empty()
-	if any and map.snapshot["marches"] != _paths_for:
+	_gather()
+	var any := not _marches.is_empty() or (map != null and not _raided().is_empty())
+	if any and _marches != _paths_for:
 		# A new list: forget the ways of marches that are gone.
-		_paths_for = map.snapshot["marches"]
+		_paths_for = _marches
 		var keep := {}
 		for m: Variant in _paths_for:
 			if m is Dictionary and _paths.has(String(m.get("id", ""))):
@@ -119,6 +125,20 @@ func tick(now_ms: float, view_zoom: float) -> void:
 	if any or _drawn:
 		_drawn = any
 		queue_redraw()
+
+## The columns of the snapshot now, gathered once for each snapshot.
+func _gather() -> void:
+	if map == null or map.snapshot.is_empty():
+		_marches = []
+	elif not is_same(_snap_for, map.snapshot):
+		_snap_for = map.snapshot
+		_marches = (map.snapshot["marches"] as Array) + NeighbourModel.marches(map.snapshot)
+
+## The neighbours under attack now, as [the raiders' tile, the camp] pairs.
+func _raided() -> Array:
+	if map.snapshot.is_empty():
+		return []
+	return NeighbourModel.calls(map.snapshot, Vector2i.ZERO, _now)
 
 ## A march with its two ends and its three times; anything else on the wire is skipped, not drawn.
 static func _well_formed(m: Variant) -> bool:
@@ -136,13 +156,23 @@ func _draw() -> void:
 	if map == null or map.snapshot.is_empty():
 		return
 	draw_count += 1
+	_gather()
 	# On the chart of the country a band is a small mark: its leader and flag.
 	var far := WarMap.is_far(_zoom)
 	var radius := MEDALLION_PX / _zoom * (0.36 if far else 0.5)
 	var k := maxf(1.0, 1.0 / _zoom)
 	var t_s := _now / 1000.0
-	for m: Variant in map.snapshot["marches"]:
+	for c: Dictionary in _raided():
+		# Raiders at a neighbour's gate: the fight goes on until someone comes.
+		var foe := Iso.tile_center(int(c["npc"]["x"]), int(c["npc"]["y"]))
+		var gate := Iso.tile_to_world(int(c["camp"]["x"]) + 1.0, int(c["camp"]["y"]) + 1.0)
+		var there := foe.lerp(gate, 0.42)
+		if not far and (not _view.has_area() or _view.grow(120.0).has_point(there)):
+			_draw_clash(there, fposmod(_now, 2.0e6) * 0.5, minf(k, 1.4), 0.7)
+	for m: Variant in _marches:
 		if not _well_formed(m):
+			continue
+		if m.has("ally") and _view.has_area() and not _view.intersects(_reach_of(m)):
 			continue
 		var own: Dictionary = _own.get(String(m.get("id", "")), {})
 		var target := Iso.tile_center(int(m["to"]["x"]), int(m["to"]["y"]))
@@ -159,7 +189,7 @@ func _draw() -> void:
 		var mine := bool(m.get("mine", false))
 		var outbound: bool = pos["leg"] == "outbound"
 		var f := float(pos["f"]) if outbound else 1.0 - float(pos["f"])
-		_draw_route(path, f, outbound, ROUTE_MINE if mine else ROUTE_OTHER, k)
+		_draw_route(path, f, outbound, ROUTE_MINE if mine else (Color(NeighbourModel.color(int(m["ally"])), 0.5) if m.has("ally") else ROUTE_OTHER), k)
 		var tile := RoutePath.point_at(path, f)
 		var at := Iso.tile_to_world(tile.x, tile.y)
 		var color := (MEDALLION_MINE if mine else MEDALLION_OTHER) if outbound else MEDALLION_RETURN
@@ -168,12 +198,19 @@ func _draw() -> void:
 		var way := RoutePath.heading_at(path, f) * (1.0 if outbound else -1.0)
 		var heading := Iso.tile_to_world(way.x, way.y) - Iso.tile_to_world(0.0, 0.0)
 		if heading.length() > 0.001 and not CampArt.modern:
+			if m.has("ally"):
+				own = {"figures": mini(figures_for(int(m.get("troops", 0))), 7), "cloth": NeighbourModel.color(int(m["ally"]))}
 			_draw_band(path, f, outbound, radius, mine, own)
 		elif heading.length() > 0.001:
 			var walkers := MarchColumn.walkers(own.get("troops", {}), int(own.get("figures", 2)))
 			_draw_column(at, radius, heading.normalized(), walkers, MarchColumn.tint(mine, CampArt.modern))
 		if MarchesModel.battle_flash(m, _now):
 			_draw_clash(target, since, k)
+
+## The box a column can be in, with room for its way round.
+static func _reach_of(m: Dictionary) -> Rect2:
+	var a := Iso.tile_center(int(m["from"]["x"]), int(m["from"]["y"]))
+	return Rect2(a, Vector2.ZERO).expand(Iso.tile_center(int(m["to"]["x"]), int(m["to"]["y"]))).grow(260.0)
 
 ## The route on the ground: footprints where the column has walked, and a dotted line where it is still to go. Each is one batch of short lines.
 func _draw_route(path: PackedVector2Array, f: float, outbound: bool, color: Color, k: float) -> void:
@@ -245,7 +282,7 @@ func _draw_band(path: PackedVector2Array, f: float, outbound: bool, radius: floa
 		draw_circle(Vector2.ZERO, (13.0 if kind == "mule" else 6.4) * k, Color(0.1, 0.06, 0.03, 0.34))
 		draw_set_transform(Vector2.ZERO)
 		if s[3] == "flag":
-			var plain: Variant = null if mine else MapOverlay.BASE_OTHER
+			var plain: Variant = null if mine else own.get("cloth", MapOverlay.BASE_OTHER)
 			FlagCloth.draw(self, at + Vector2(4.0, -5.0) * k, 0.29 * k, _now, 0.0, plain, 182.0, -1.0 if (s[1] as Vector2).x > 0.0 else 1.0)
 		draw_texture_rect_region(FigureLibrary.texture(kind, "walk"), FigureLibrary.rect(kind, "walk", at, scale_), FigureLibrary.region(kind, "walk", MarchColumn.way_for(s[1]), FigureLibrary.frame_at(kind, "walk", int(_now + String(s[3]).hash() % 700))))
 	var face := _face_of(String(own.get("lead", "")))
@@ -278,8 +315,8 @@ func _draw_face(face: Texture2D, at: Vector2, r: float, k: float) -> void:
 	draw_polygon(pts, PackedColorArray([Color.WHITE]), uvs, face)
 
 ## The fight at the target for a few seconds after arrival: dust kicked up all round it, and shots flashing in the dust.
-func _draw_clash(at: Vector2, since_ms: float, k: float) -> void:
-	var fade := 1.0 - clampf(since_ms / MarchesModel.BATTLE_FLASH_MS, 0.0, 1.0)
+func _draw_clash(at: Vector2, since_ms: float, k: float, steady := 0.0) -> void:
+	var fade := steady if steady > 0.0 else 1.0 - clampf(since_ms / MarchesModel.BATTLE_FLASH_MS, 0.0, 1.0)
 	for j in 7:
 		var a := TAU * j / 7.0
 		Puffs.draw(self, at + Vector2(cos(a) * 34.0, sin(a) * 15.0 - 4.0) * k, since_ms / 1000.0 * 1.7, k, j * 0.31, 3, Puffs.DUST, minf(1.0, fade * 1.7), 34.0, 8.0, 1.25)

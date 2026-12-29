@@ -85,6 +85,13 @@ var _finale := FinaleScene.new()
 var _finale_seen := ""
 var _store_screen := StoreScreen.new()
 var _bag_screen := BagScreen.new()
+## The gifts: the day's, the villages' crate, the parcels; its button on the camp has a dot while one waits.
+var _gifts_screen := GiftsScreen.new()
+var _gifts_button := RoundButton.new("gift", 44.0)
+var _speed_sheet := SpeedSheet.new()
+## The computer-run camps: the one that calls for help, and the sheet of their alliances.
+var _alarm := AlarmPill.new()
+var _neighbours_sheet := NeighboursSheet.new()
 var _store_button := RoundButton.new("funds", 44.0)
 var _ranks_screen := RanksScreen.new()
 var _ranks_button := RoundButton.new("trophy", 44.0)
@@ -216,6 +223,7 @@ func _show_home_buttons() -> void:
 	var shown := _screen == "base" and not _base.opening
 	for b: RoundButton in [_missions_button, _story_button, _store_button, _ranks_button, _live_button]:
 		b.visible = shown
+	_gifts_button.visible = shown and not _session.gifts.is_empty()
 	# No shop window while nothing is sold, unless there are looks to put on.
 	_store_button.visible = shown and StoreModel.has_use(_session.store, _billing.available())
 	_bottom.visible = not (_screen == "base" and _base.opening)
@@ -430,11 +438,12 @@ func _on_map_tapped(screen: Vector2) -> void:
 		return
 	if _screen != "map" or not _loaded or _map.snapshot.is_empty():
 		return
-	var tile := MapPicker.pick(_map.snapshot, _map.size, _camera.world_at(screen))
 	if _spot_building != "":
-		if tile != AllianceGhostModel.NO_TILE:
-			_move_ghost(tile)
+		var spot := MapPicker.tile_under(_map.size, _camera.world_at(screen))
+		if spot != AllianceGhostModel.NO_TILE:
+			_move_ghost(spot)
 		return
+	var tile := _tile_at(screen)
 	var site := _alliance_building_at(tile)
 	if site != "":
 		_show_screen("alliance")
@@ -442,11 +451,15 @@ func _on_map_tapped(screen: Vector2) -> void:
 		return
 	_select_tile(tile)
 
+## The tile that names what is under the finger (MapPicker).
+func _tile_at(screen: Vector2) -> Vector2i:
+	return MapPicker.pick(_map.snapshot, _map.size, _camera.world_at(screen), _map.sights())
+
 ## A press on the ghost while placing takes the drag: the held pointer moves the ghost tile by tile and the map does not pan.
 func _on_map_pressed(screen: Vector2) -> void:
 	if _spot_building == "" or _screen != "map" or _spot_bar.get_global_rect().has_point(screen):
 		return
-	if _ghost_tile != AllianceGhostModel.NO_TILE and MapPicker.pick(_map.snapshot, _map.size, _camera.world_at(screen)) == _ghost_tile:
+	if _ghost_tile != AllianceGhostModel.NO_TILE and MapPicker.tile_under(_map.size, _camera.world_at(screen)) == _ghost_tile:
 		_ghost_drag = true
 		_camera.pan_blocked = true
 
@@ -454,7 +467,7 @@ func _on_map_pressed(screen: Vector2) -> void:
 func _on_map_dragged(screen: Vector2) -> void:
 	if not _ghost_drag:
 		return
-	var tile := MapPicker.pick(_map.snapshot, _map.size, _camera.world_at(screen))
+	var tile := MapPicker.tile_under(_map.size, _camera.world_at(screen))
 	if tile != AllianceGhostModel.NO_TILE and tile != _ghost_tile:
 		_move_ghost(tile)
 
@@ -531,6 +544,7 @@ func _end_spot_pick() -> void:
 func _select_tile(tile: Vector2i) -> void:
 	if tile.x >= 0:
 		_find_sheet.close()
+		_neighbours_sheet.close()
 	_map.overlay().set_selected(tile)
 	_tile_panel.show_tile(tile)
 	_uncover = 3 if tile.x >= 0 else 0
@@ -625,6 +639,11 @@ func _on_map_message(msg: Dictionary) -> void:
 			_session.apply({"now": snap["now"]})
 			_session.set_liberations(snap["liberations"], int(snap["now"]))
 			await _map.apply_snapshot(snap)
+		"neighbours":
+			# Only what the computer-run camps did: laid over the snapshot that is held.
+			_session.apply({"now": msg["now"]})
+			if _loaded and not _map.snapshot.is_empty():
+				await _map.apply_snapshot(NeighbourModel.merged(_map.snapshot, msg))
 		"report":
 			_session.add_report(msg["report"])
 		"base_changed":
@@ -725,6 +744,9 @@ func _show_screen(requested: String) -> void:
 	if requested == "hall":
 		_ranks_screen.show_hall()
 	_bag_screen.visible = screen == "bag"
+	_gifts_screen.visible = screen == "gifts"
+	_speed_sheet.close()
+	_neighbours_sheet.close()
 	_settings.visible = screen == "settings"
 	# The tab bar is on every screen; the resource bar is not on Settings.
 	_top.visible = screen != "settings"
@@ -762,10 +784,19 @@ func _watch_or_open(id: String) -> void:
 	if not _watch(id):
 		_open_report(id)
 
+## What the land is like where a report was fought (BattlePlaces.of), or {} before the map is in.
+func _land_of(report: Dictionary) -> Dictionary:
+	var target: Variant = report.get("target")
+	if not _loaded or not target is Dictionary or not WireCheck.is_num(target.get("x")) or not WireCheck.is_num(target.get("y")):
+		return {}
+	var x := int(target["x"])
+	var y := int(target["y"])
+	return {"terrain": _map.terrain_at_tile(x, y), "down": float(x + y) / (2.0 * maxi(_map.size, 1))}
+
 func _watch(id: String) -> bool:
 	for r: Dictionary in _session.reports:
 		if String(r["id"]) == id:
-			return _battle.open(r)
+			return _battle.open(r, _land_of(r))
 	return false
 
 ## Kaddour tells the chapter, or calls the player to its reward.
@@ -846,6 +877,9 @@ func _refit() -> void:
 	_ranks_screen.offset_bottom = -NAV_HEIGHT
 	_bag_screen.offset_top = top
 	_bag_screen.offset_bottom = -NAV_HEIGHT
+	_gifts_screen.offset_top = top
+	_gifts_screen.offset_bottom = -NAV_HEIGHT
+	_alarm.offset_top = top + TOAST_GAP
 	for page: Control in [_live_screen, _sweep_sheet]:
 		page.offset_top = top
 		page.offset_bottom = -NAV_HEIGHT
@@ -922,6 +956,7 @@ func _build_hud() -> void:
 	_hud_root.add_child(_store_button)
 	_hud_root.add_child(_ranks_button)
 	_hud_root.add_child(_live_button)
+	_hud_root.add_child(_gifts_button)
 	_hud_root.add_child(_base.ring)
 	_base.card_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_base.card_layer.offset_bottom = -NAV_HEIGHT
@@ -1004,6 +1039,21 @@ func _build_hud() -> void:
 	_bag_screen.setup(_session)
 	_bag_screen.closed.connect(func() -> void: _show_screen(_home))
 	_hud_root.add_child(_bag_screen)
+	_bag_screen.item_requested.connect(func(id: String) -> void: _speed_sheet.open("", id))
+	_gifts_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_gifts_screen.visible = false
+	_gifts_screen.setup(_session)
+	_gifts_screen.closed.connect(func() -> void: _show_screen(_home))
+	_gifts_screen.open_requested.connect(_offer_reward)
+	_gifts_screen.item_requested.connect(func(id: String) -> void: _speed_sheet.open("", id))
+	_hud_root.add_child(_gifts_screen)
+	_gifts_button.pressed.connect(func() -> void: _show_screen("gifts"))
+	_speed_sheet.setup(_session)
+	_speed_sheet.gifts_requested.connect(func() -> void: _show_screen("gifts"))
+	_base.speed_requested.connect(func(job: String) -> void: _speed_sheet.open(job))
+	_top.pill.tapped.connect(func() -> void:
+		if not _base.opening:
+			_speed_sheet.open())
 	_live_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_live_screen.visible = false
 	_live_screen.selling = func() -> bool: return StoreModel.can_buy(_session.store, _billing.available())
@@ -1040,7 +1090,24 @@ func _build_hud() -> void:
 	_map_tools.find_pressed.connect(_open_find)
 	_map_tools.home_pressed.connect(_go_home)
 	_map_tools.country_pressed.connect(_toggle_country)
+	_map_tools.neighbours_pressed.connect(func() -> void:
+		_select_tile(Vector2i(-1, -1))
+		_find_sheet.close()
+		_neighbours_sheet.open()
+		_update_coords())
 	_hud_root.add_child(_map_tools)
+	_neighbours_sheet.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_neighbours_sheet.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_neighbours_sheet.offset_left = 16
+	_neighbours_sheet.offset_right = -16
+	_neighbours_sheet.offset_bottom = _tile_panel.offset_bottom
+	_neighbours_sheet.closed.connect(func() -> void:
+		_neighbours_sheet.close()
+		_update_coords())
+	_neighbours_sheet.go.connect(func(t: Vector2i) -> void:
+		_neighbours_sheet.close()
+		_look_at_tile(t, true))
+	_hud_root.add_child(_neighbours_sheet)
 	_hud_root.add_child(_tile_panel)
 	_find_sheet.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_find_sheet.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -1090,6 +1157,12 @@ func _build_hud() -> void:
 		else:
 			_tell_story())
 	_hud_root.add_child(_call)
+	_alarm.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_alarm.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_alarm.answered.connect(func(tile: Vector2i) -> void:
+		_show_screen("map")
+		_look_at_tile(tile, true))
+	_hud_root.add_child(_alarm)
 
 	# Just under the top box, as the Phaser client does (`refit` moves it with the box).
 	_toast.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -1166,6 +1239,8 @@ func _build_hud() -> void:
 	_battle.theme = theme
 	_hud_root.add_child(_talk)
 	_hud_root.add_child(_battle)
+	_speed_sheet.theme = theme
+	_hud_root.add_child(_speed_sheet)
 	_hud_root.move_child(_reward_popup, -1)
 	_battle.report_requested.connect(_open_report)
 	_base.story_requested.connect(_tell_story)
@@ -1258,6 +1333,7 @@ func _update_dots() -> void:
 	_bottom.buttons["reports"].set_dot(_reports_unseen)
 	_live_button.set_dot(LiveModel.waiting(_live.events, _live.season) > 0)
 	_missions_button.set_dot(MissionsModel.claimable(_session.missions) > 0)
+	_gifts_button.set_dot(GiftModel.waiting(_session.gifts, now) > 0)
 	_story_button.set_dot(StoryModel.claimable(_session.state, _session.background))
 
 ## The Missions button sits in the base's bottom corner at the reading start, above the tab bar (the map has its tools in the other corner).
@@ -1272,6 +1348,9 @@ func _place_missions_button() -> void:
 	var story_want := _story_button.get_combined_minimum_size()
 	_story_button.size = story_want
 	_story_button.position = Vector2(vp.x - side - story_want.x if rtl else side, _missions_button.position.y - side - story_want.y)
+	var gifts_want := _gifts_button.get_combined_minimum_size()
+	_gifts_button.size = gifts_want
+	_gifts_button.position = Vector2(vp.x - side - gifts_want.x if rtl else side, _story_button.position.y - side - gifts_want.y)
 	# The other corner stacks Events, Rankings and Store, one over the other, each centred on the column.
 	var column: Array[RoundButton] = [_store_button, _ranks_button, _live_button]
 	var wide := 0.0
@@ -1284,13 +1363,13 @@ func _place_missions_button() -> void:
 		b.position = Vector2(mid - b.size.x * 0.5, foot - b.size.y)
 		foot = b.position.y - side
 	_base.view.keep_clear = []
-	for b: RoundButton in [_missions_button, _story_button, _store_button, _ranks_button, _live_button]:
+	for b: RoundButton in [_missions_button, _story_button, _gifts_button, _store_button, _ranks_button, _live_button]:
 		_base.view.keep_clear.append(Rect2(b.position, b.size))
 
 ## "Offline — reconnecting…", centred over the tab bar, above the map's coordinates. It is outside the top box, so it never moves the base.
 func _build_offline_badge() -> void:
 	# Names over the busy painting stand on dark plates (design system §3).
-	for b: RoundButton in [_missions_button, _story_button, _store_button, _ranks_button, _live_button]:
+	for b: RoundButton in [_missions_button, _story_button, _gifts_button, _store_button, _ranks_button, _live_button]:
 		b.use_plate()
 	_offline_badge.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_offline_badge.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -1375,6 +1454,11 @@ func _apply_language(lang: String) -> void:
 	_story_button.set_label(Loc.t("nav.story"))
 	_story_button.place_dot(lang)
 	_store_screen.refresh()
+	_gifts_screen.refresh()
+	_gifts_button.set_label(Loc.t("gifts.title"))
+	_gifts_button.place_dot(lang)
+	_speed_sheet.refresh()
+	_neighbours_sheet.refresh()
 	_live_screen.refresh()
 	_live_button.set_label(Loc.t("livePage.open"))
 	_live_button.place_dot(lang)
@@ -1499,7 +1583,7 @@ func _go_home() -> void:
 
 ## The minimap's view outline and the base arrow follow the camera; the corner hides under a sheet.
 func _update_map_tools() -> void:
-	var on := _loaded and _screen == "map" and not _tile_panel.visible and not _find_sheet.visible and not _march_sheet.is_open()
+	var on := _loaded and _screen == "map" and not _tile_panel.visible and not _find_sheet.visible and not _neighbours_sheet.visible and not _march_sheet.is_open()
 	_map_tools.visible = on
 	if not on or _top_box == null:
 		return
@@ -1528,7 +1612,7 @@ func _update_coords() -> void:
 	var where := Country.name_of(_map.region_at_tile(clampi(int(t.x), 0, maxi(_map.size - 1, 0)), clampi(int(t.y), 0, maxi(_map.size - 1, 0)))) if _loaded else ""
 	if where != "":
 		_coords.text = "%s\n%s" % [where, _coords.text]
-	_coords.visible = _loaded and _screen == "map" and not _tile_panel.visible and not _find_sheet.visible
+	_coords.visible = _loaded and _screen == "map" and not _tile_panel.visible and not _find_sheet.visible and not _neighbours_sheet.visible
 	_update_map_tools()
 
 func _process(_delta: float) -> void:
@@ -1568,6 +1652,13 @@ func _process(_delta: float) -> void:
 		_finale.open(_session.state)
 	if _live_screen.is_visible_in_tree():
 		_live_screen.tick(now)
+	if _gifts_screen.is_visible_in_tree():
+		_gifts_screen.tick(now)
+	if _gifts_button.visible != (_screen == "base" and not _base.opening and not _session.gifts.is_empty()):
+		_show_home_buttons()
+	_alarm.show_for(_call_near(now, busy))
+	if _neighbours_sheet.visible:
+		_neighbours_sheet.update_view(_map.snapshot, _map.own_base_tile(), _session.state, now, _neighbours_sheet.get_parent_control().size.y + _neighbours_sheet.offset_bottom - _top_box.get_global_rect().end.y - HudTheme.px(8))
 	if EraNoticeModel.should_auto_open(_session.era, now, _era_seen) and not _era_notice.visible:
 		_era_seen = EraNoticeModel.seen_key(_session.era)
 		EraSeen.save_seen(_era_seen)
@@ -1593,6 +1684,7 @@ func _process(_delta: float) -> void:
 	if _tile_panel.visible and not _map.snapshot.is_empty():
 		var tile := _tile_panel.tile()
 		_tile_panel.sight = _map.sight_at(tile.x, tile.y)
+		_tile_panel.flags = _map.flags()
 		_tile_panel.region = Country.name_of(_map.region_at_tile(tile.x, tile.y))
 		_tile_panel.region_line = MapLifeModel.region_line(_map.snapshot["liberations"], _map.region_at_tile(tile.x, tile.y), now)
 		_tile_panel.update_view(_map.snapshot, _map.terrain_at_tile(tile.x, tile.y), String(_session.alliance["name"]) if _session.alliance is Dictionary else "", String(_session.alliance["myRank"]) if _session.alliance is Dictionary else "", now, _session.state.get("marches", []), _session.state)
@@ -1603,10 +1695,11 @@ func _process(_delta: float) -> void:
 	if _screen == "map" and _loaded:
 		_map.set_helped_villages(VillageModel.helped_ids(_map.snapshot, _session.state))
 		_map.markers().set_own(_session.state.get("marches", []))
-		_map.markers().tick(now, _camera.view_zoom)
-		_map.life().tick(now, _map_view_rect(), _camera.view_zoom)
+		_map.markers().tick(now, _camera.view_zoom, _map_view_rect())
 		# The same evening falls over the map as over the camp, a little lighter so the roads are still read.
 		var light := CampDay.light(now)
+		_map.life().tick(now, _map_view_rect(), _camera.view_zoom, light["night"])
+		_map.tick_fortresses(now, _map_view_rect(), _camera.view_zoom)
 		_map.set_light(MapDay.tint(light, WarMap.share(_camera.view_zoom)))
 		_map.ground_layer().set_mist(MapDay.mist(CampDay.phase(now)))
 		_map.sky().tick(now, _map_view_rect(), light["night"], _camera.view_zoom)
@@ -1626,6 +1719,17 @@ func _process(_delta: float) -> void:
 	_top.pill.update_model(HudModel.pill(_session.upgrades(), now, _screen, askable, Builders.count(_session.levels)), _session.background)
 	if _screen == "base":
 		_base.update(now, amounts)
+
+## The neighbour whose call the player sees now, or {}: near their camp, on the map or the camp, with nothing in the way and no column of
+## theirs already on it.
+func _call_near(now: int, busy: bool) -> Dictionary:
+	if busy or not _loaded or _base.opening or not _screen in ["base", "map"] or _call.visible or _toast.visible or _base.card_layer.visible or _speed_sheet.is_open() \
+			or _march_sheet.is_open() or _name_dialog.visible or _tile_panel.visible or _find_sheet.visible or _neighbours_sheet.visible:
+		return {}
+	var call := NeighbourModel.nearest_call(_map.snapshot, _map.own_base_tile(), now)
+	if call.is_empty() or (_session.state.get("marches", []) as Array).any(func(m: Dictionary) -> bool: return m.get("target") is Dictionary and String(m["target"].get("npcId", "")) == String(call["npc"]["id"])):
+		return {}
+	return call
 
 ## The server's era changed the look: the camp fades into the "new era" card when a first-era screen was showing, then the scene is
 ## rebuilt in the new era's kit (the new scene lifts the card and builds the town up, see `_play_era_reveal`).

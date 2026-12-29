@@ -6,6 +6,8 @@ extends VBoxContainer
 
 signal study_pressed(lesson: String)
 
+signal speed_requested
+
 var _key := ""
 var _pending := false
 var _notice := {}
@@ -72,6 +74,9 @@ func _rebuild(ctx: Dictionary, rows: Array) -> void:
 		_time = UiKit.label("", UiKit.BIG, HudTheme.TEXT, true)
 		_time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		body.add_child(_time)
+		var faster := SpeedButton.new()
+		faster.pressed.connect(func() -> void: speed_requested.emit())
+		body.add_child(faster)
 		add_child(card)
 	var list := UiKit.section("reports", Loc.t("study.title"))
 	var v := UiKit.card_body(list)

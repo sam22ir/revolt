@@ -33,6 +33,8 @@ var _state: Dictionary = {}
 ## Why the last HQ placement here was refused (a reason code), shown under the button until another tile is shown.
 var _notice := ""
 var _body := VBoxContainer.new()
+## How long raiders' victims hold out, counted down in place. Null when the sheet has none.
+var _countdown: Label
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -62,6 +64,8 @@ func tile() -> Vector2i:
 var region_line := {}
 ## The name of the region the tile is in, and the sight that stands on it (Sights) or {}; set before update_view.
 var region := ""
+## The map's landmark flags (WorldMap.flags), so no hall is offered on water.
+var flags := PackedByteArray()
 var sight := {}
 
 func update_view(snapshot: Dictionary, terrain: String, own_alliance_name: String, rank := "", now_ms := 0.0, marches: Array = [], state: Dictionary = {}) -> void:
@@ -74,6 +78,8 @@ func update_view(snapshot: Dictionary, terrain: String, own_alliance_name: Strin
 	_marches = marches
 	_snapshot = snapshot
 	var info := TileModel.info(snapshot, _tile.x, _tile.y, terrain)
+	if _countdown != null:
+		_countdown.text = _holds_out(float(info["npc"].get("until", 0.0)) if info["kind"] == "npc" else 0.0)
 	var key := _signature(info, own_alliance_name)
 	if key == _key:
 		return
@@ -90,11 +96,13 @@ func refresh() -> void:
 
 func _signature(info: Dictionary, alliance_name: String) -> String:
 	var what: Array = [info["kind"], info["terrain"]]
-	for k in ["base", "hq", "npc", "site", "village"]:
+	for k in ["base", "hq", "npc", "site", "village", "neighbour", "liberation"]:
 		if info.has(k):
 			what.append(JSON.stringify(info[k]))
 	if info["kind"] == "empty":
 		what.append("%s|%s|%s" % [TileModel.can_place_hq(_rank), TileModel.hq_button_key(_snapshot), _notice])
+	if info["kind"] == "neighbour":
+		what.append("%d|%s" % [NeighbourModel.helps(_state, int(info["neighbour"]["ally"])), float(info["neighbour"].get("hurtUntil", 0.0)) > _now])
 	if info["kind"] == "site":
 		what.append("%s|%s" % [TileModel.site_holder(info["site"], _marches, _now), TileModel.recall_march(info["site"], _marches, _now)])
 	if info["kind"] == "village":
@@ -114,7 +122,42 @@ func _lookouts(npc: Dictionary) -> Control:
 	var stands := TacticModel.posture(String(npc["id"]), String(npc["kind"]))
 	return UiKit.chips([UiKit.stat_chip("search", Loc.t("posture." + stands)), UiKit.stat_chip("power", Loc.t("tactic.%s.name" % TacticModel.best(stands)))])
 
+static func _time(ms: float) -> String:
+	return Fmt.duration(maxf(ms, 0.0))
+
+func _holds_out(until: float) -> String:
+	return Loc.t("neighbour.holdsOut", {"time": _time(until - _now)})
+
+## A neighbouring camp: whose it is, its fighters, and how the player stands with them.
+func _neighbour_card(c: Dictionary) -> Control:
+	var card := UiKit.card()
+	var v := UiKit.card_body(card)
+	var lang := Fmt.lang()
+	var ally := int(c["ally"])
+	var times := NeighbourModel.helps(_state, ally)
+	var step := NeighbourModel.standing(times)
+	v.add_child(UiKit.chips([UiKit.stat_chip("power", Loc.t("neighbour.fighters", {"count": Fmt.amount(lang, int(c["fighters"]))})), UiKit.stat_chip("support", Loc.t("neighbour.helped", {"count": Fmt.amount(lang, times)}))]))
+	v.add_child(UiKit.label(Loc.t("neighbour.standing.%d" % step), UiKit.BODY + 1.0, NeighbourModel.color(ally).lightened(0.25), true, true))
+	var from: Array = Balance.data()["neighbours"]["standingFrom"]
+	var next := NeighbourModel.to_next(times)
+	if next > 0:
+		var part := float(times - int(from[step])) / float(int(from[step + 1]) - int(from[step]))
+		v.add_child(SegmentBar.new(float(from.size() - 1), [[step + part, NeighbourModel.color(ally)]]))
+		v.add_child(UiKit.label(Loc.t("neighbour.next", {"count": Fmt.amount(lang, next), "standing": Loc.t("neighbour.standing.%d" % (step + 1))}), UiKit.SMALL, HudTheme.TEXT_SECOND, false, true))
+	return card
+
+## Raiders at a neighbour's gate: how long it holds, and what its people will give.
+func _raiders_card(npc: Dictionary) -> Control:
+	var card := UiKit.card()
+	var v := UiKit.card_body(card)
+	_countdown = UiKit.label(_holds_out(float(npc["until"])), UiKit.BODY + 1.0, HudTheme.LACKING, true, true)
+	v.add_child(_countdown)
+	v.add_child(UiKit.label(Loc.t("neighbour.thanks"), UiKit.SMALL + 1.0, HudTheme.GOLD, true))
+	v.add_child(RewardChips.build(MissionsModel.reward_items(NeighbourModel.thanks(int(npc["level"])))))
+	return card
+
 func _render(info: Dictionary, own_alliance_name: String) -> void:
+	_countdown = null
 	for child in _body.get_children():
 		_body.remove_child(child)
 		child.queue_free()
@@ -130,6 +173,13 @@ func _render(info: Dictionary, own_alliance_name: String) -> void:
 		_body.add_child(UiKit.label(line, UiKit.BODY, HudTheme.TEXT, false, true))
 	if info["kind"] == "site":
 		_body.add_child(_site_chips(info["site"], v["lines"]))
+	if info["kind"] == "neighbour":
+		_body.add_child(_neighbour_card(info["neighbour"]))
+	if info["kind"] == "freed":
+		for line: String in v["lines"]:
+			_body.add_child(UiKit.fact("victory", line, HudTheme.TEXT))
+	if info["kind"] == "npc" and not (info.get("besieged", {}) as Dictionary).is_empty():
+		_body.add_child(_raiders_card(info["npc"]))
 	if info["kind"] == "village":
 		_body.add_child(_village_card(info["village"], v["lines"]))
 	if v["defenders"] is Dictionary:
@@ -189,8 +239,10 @@ static func icon_of(info: Dictionary) -> String:
 	match info["kind"]:
 		"own":
 			return "base"
-		"camp":
+		"camp", "neighbour":
 			return "avatar"
+		"freed":
+			return "victory"
 		"hq":
 			return "alliance"
 		"npc":
@@ -264,7 +316,7 @@ func _actions(info: Dictionary, v: Dictionary) -> HFlowContainer:
 	row.add_theme_constant_override("v_separation", roundi(HudTheme.px(6)))
 	if v["can_march"]:
 		_action(row, Loc.t("map.sendMarch"), "green", func() -> void: march_requested.emit(info["npc"]))
-	if info["kind"] == "empty" and TileModel.can_place_hq(_rank) and MapMath.base_site_ok(int(_snapshot.get("terrainSeed", 0)), int(_snapshot.get("size", 0)), _tile.x, _tile.y, _snapshot.get("zones", [])):
+	if info["kind"] == "empty" and TileModel.can_place_hq(_rank) and MapMath.base_site_ok(int(_snapshot.get("terrainSeed", 0)), int(_snapshot.get("size", 0)), _tile.x, _tile.y, _snapshot.get("zones", []), flags):
 		var place := _action(row, Loc.t(TileModel.hq_button_key(_snapshot)), "green", func() -> void:
 			_notice = ""
 			hq_requested.emit(_tile))

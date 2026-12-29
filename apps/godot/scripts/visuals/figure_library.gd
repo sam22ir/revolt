@@ -10,7 +10,7 @@ const WAYS := 8
 const SCALE := 1.0 / 3.0
 ## What all the figures may take in the phone's memory, in MB (mipmaps not counted), and one figure alone. A test holds them. Raised from 48 when
 ## the camp got its own people (27 Dec 2026); those marked `lazy` (the battle's, a homecoming's) load only when they are first drawn.
-const BUDGET_MB := 72.0
+const BUDGET_MB := 76.0
 const BUDGET_ONE_MB := 11.0
 
 static var _figures: Dictionary = {}

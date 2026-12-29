@@ -142,6 +142,8 @@ func _draw() -> void:
 	for b: Dictionary in _snap.get("bases", []):
 		if b.get("mine", false):
 			mine = b
+	for c: Dictionary in NeighbourModel.camps(_snap):
+		draw_circle(at.call(int(c["x"]), int(c["y"])), 1.7 * r, NeighbourModel.color(int(c["ally"])))
 	for b: Dictionary in _snap.get("bases", []):
 		if b.get("mine", false):
 			continue
