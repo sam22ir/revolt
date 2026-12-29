@@ -16,7 +16,7 @@ import { BUILDING_IDS, type BuildingId } from "../building-id.ts";
 import { BUILDINGS, MAX_BUILDING_LEVEL } from "../data/buildings.ts";
 import { COSMETIC_IDS } from "../data/cosmetics.ts";
 import { EVENTS } from "../data/events.ts";
-import { HEROES } from "../data/heroes.ts";
+import { HERO_STATS, HEROES } from "../data/heroes.ts";
 import {
   HERO_DRAW_COST,
   HERO_DRAW_MIN_HALL,
@@ -45,7 +45,11 @@ import { ZONE_CARRY_MULTIPLIER, ZONE_CLEARANCE, ZONE_MAX_HARVEST_MS } from "../d
 import { zonesOf } from "../zones.ts";
 import { terrainAt, valueNoise, type TerrainId } from "../terrain.ts";
 import { NPC_LEVELS, NPC_RESPAWN_MS } from "../data/npcs.ts";
-import { PASS_TIERS, PASS_TIER_COUNT } from "../data/battle-pass.ts";
+import { NIGHT_WAIT_MS, POSTURE_WEIGHTS, POSTURES, TACTIC_EFFECT, TACTIC_MATCH, TACTICS } from "../data/tactics.ts";
+import { TALES } from "../data/tales.ts";
+import { SWEEP_MIN_HQ, SWEEP_MOVED_CALM_MS } from "../data/sweeps.ts";
+import { SWEEP_CHOICES } from "../sweep-state.ts";
+import { PASS_TIERS, PASS_TIER_COUNT, PASS_XP_PER_TIER } from "../data/battle-pass.ts";
 import { DEVELOPED_LEVELS, DEVELOPED_RESOURCES, DEVELOPED_TROOPS, NEW_BASE_LEVELS, NEW_BASE_RESOURCES, NEW_BASE_TROOPS } from "../data/start.ts";
 import { STORAGE_CAPS } from "../data/storage.ts";
 import { PRODUCTS } from "../data/store.ts";
@@ -120,6 +124,11 @@ export const buildGodotBalance = (): unknown => ({
   playerName: { min: PLAYER_NAME_MIN, max: PLAYER_NAME_MAX, cooldownMs: NAME_CHANGE_COOLDOWN_MS },
   story: STORY,
   events: EVENTS,
+  tactics: { ids: [...TACTICS], postures: [...POSTURES], postureWeights: POSTURE_WEIGHTS, match: TACTIC_MATCH, effect: TACTIC_EFFECT, nightWaitMs: NIGHT_WAIT_MS },
+  heroStats: [...HERO_STATS],
+  tales: TALES,
+  sweeps: { minHq: SWEEP_MIN_HQ, choices: [...SWEEP_CHOICES], movedCalmMs: SWEEP_MOVED_CALM_MS },
+  passXpPerTier: PASS_XP_PER_TIER,
   passTierCount: PASS_TIER_COUNT,
   passTiers: PASS_TIERS,
   products: PRODUCTS,

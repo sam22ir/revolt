@@ -17,6 +17,12 @@ export const clockTime = (at: number, lang: Language): string =>
 export const formatDuration = (lang: Language, ms: number): string => {
   const total = Math.ceil(Math.max(0, ms) / 1000);
   if (total === 0) return translate(lang, "time.done");
+  // From two days on, days say more than a hundred hours.
+  if (total >= 48 * 3600) {
+    const rest = Math.floor((total % 86400) / 3600);
+    const days = translate(lang, "time.d", { count: Math.floor(total / 86400) });
+    return rest > 0 ? `${days} ${translate(lang, "time.h", { count: rest })}` : days;
+  }
   const h = Math.floor(total / 3600);
   const m = Math.floor((total % 3600) / 60);
   const s = total % 60;

@@ -1,0 +1,47 @@
+{
+	"about": "Zohra, the nurse: pale coat and scarf, a satchel of bandages.",
+	"wears": {
+		"coat": "white",
+		"dress": "slate",
+		"border": "slate",
+		"trousers": "earth",
+		"scarf": "white",
+		"head": "shawl",
+		"hem": "long",
+		"satchel": "brick"
+	},
+	"clips": {
+		"work": {
+			"motion": "Interact",
+			"ease": {
+				"arms": 0.2,
+				"legs": 0.8,
+				"shins": 0.8
+			},
+			"frames": 12,
+			"fps": 7,
+			"ways": [
+				1,
+				5,
+				6
+			]
+		},
+		"idle": {
+			"motion": "Idle",
+			"ease": {
+				"legs": 0.8,
+				"shins": 0.8,
+				"arms": 0.7
+			},
+			"frames": 8,
+			"fps": 4,
+			"ways": [
+				5,
+				6,
+				7
+			]
+		}
+	},
+	"shadow": 20,
+	"talk": "rest"
+}

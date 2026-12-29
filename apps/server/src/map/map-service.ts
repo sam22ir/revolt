@@ -3,6 +3,13 @@ import {
   lessonBonus,
   aidOutcome,
   aidPlan,
+  heroStat,
+  postureOf,
+  regionAt,
+  tacticModifier,
+  tacticWaitMs,
+  LIBERATION_HOLD_MS,
+  LIBERATION_HOLD_PER_WIN_MS,
   backgroundOfServer,
   checkAid,
   DEFAULT_BACKGROUND,
@@ -49,6 +56,7 @@ import {
   RALLY_MAX_PARTICIPANTS,
   resolveRally,
   settleMarch,
+  snapshotHeroes,
   SITE_RESOURCE,
   startMarch,
   strongholdTile,
@@ -75,6 +83,7 @@ import {
   type MarchOutcome,
   type MarchState,
   type RallyView,
+  type Tactic,
   type Troops,
   type World,
 } from "@revolt/rules";
@@ -134,6 +143,9 @@ export interface MapServiceDeps {
 /** A march row stuck in `pending` this long (its base write never finished) is checked against the base. */
 export const PENDING_TIMEOUT_MS = 30_000;
 const CAS_ATTEMPTS = 3;
+/** How far a camp that moves goes, in tiles: far enough to be gone, near enough to know the paths. */
+const MOVE_LEAST = 5;
+const MOVE_REACH = 12;
 /** `respawn_at` of a cleared stronghold: never reached by the clock. */
 const STRONGHOLD_DOWN = Number.MAX_SAFE_INTEGER;
 
@@ -187,6 +199,8 @@ interface MarchRow {
   readonly rally_id: string | null;
   /** JSON of the MarchHeroes snapshot the base holds for this march; null without heroes. */
   readonly heroes: string | null;
+  /** How the march fights; null on rallies, harvests and aid, and on marches from before the choice existed. */
+  readonly tactic: Tactic | null;
   /** The resource site a harvest march holds; null for battle marches. */
   readonly site_id: string | null;
   /** When a harvest march leaves its site (window end, or the recall). Null for battle marches. */
@@ -276,6 +290,10 @@ export class MapService {
     if (!columns.includes("leave_site_at")) deps.sql.exec("ALTER TABLE marches ADD COLUMN leave_site_at INTEGER");
     // A map created before villages has no `aid` column (the aid march's {village, need, day, cost}, as JSON).
     if (!columns.includes("aid")) deps.sql.exec("ALTER TABLE marches ADD COLUMN aid TEXT");
+    // A map created before battle choices has no `tactic` column.
+    if (!columns.includes("tactic")) deps.sql.exec("ALTER TABLE marches ADD COLUMN tactic TEXT");
+    // A map created before the army struck back has no `held_until`: what is free then is held from now on (see `settle`).
+    if (!this.rows<{ name: string }>("SELECT name FROM pragma_table_info('liberations')").some((c) => c.name === "held_until")) deps.sql.exec("ALTER TABLE liberations ADD COLUMN held_until INTEGER");
     // Indexes on migrated columns come after their ALTERs: an older table has neither column yet.
     deps.sql.exec("CREATE INDEX IF NOT EXISTS marches_rally ON marches(rally_id)");
     deps.sql.exec("CREATE UNIQUE INDEX IF NOT EXISTS marches_site ON marches(site_id) WHERE site_id IS NOT NULL");
@@ -353,6 +371,7 @@ export class MapService {
     for (const row of this.rows<MarchRow>("SELECT * FROM marches WHERE phase = 'pending' AND rally_id IS NULL AND depart_at <= ?", t - PENDING_TIMEOUT_MS)) {
       events.push(...(await this.resolvePending(row)));
     }
+    events.push(...(await this.settleRegions(t)));
     events.push(...(await this.settleHarvests(t)));
     events.push(...(await this.settleAid(t)));
     for (;;) {
@@ -467,7 +486,7 @@ export class MapService {
    * Sends a march from the player's base to an NPC. The march row is written as
    * `pending` before the base, so a crash in between is cleaned up by `settle`. `heroes` is the loadout it takes, if any.
    */
-  async sendMarch(viewer: MapViewer, npcId: string, troops: Troops, heroes: HeroLoadout | null, now: number): Promise<MapOp<SendMarchResult>> {
+  async sendMarch(viewer: MapViewer, npcId: string, troops: Troops, heroes: HeroLoadout | null, now: number, tactic: Tactic | null = null): Promise<MapOp<SendMarchResult>> {
     const events: MapEvent[] = [];
     if (this.touchPlayer(viewer)) events.push(MAP_CHANGED);
     const placed = this.ensureBase(viewer, now);
@@ -482,8 +501,9 @@ export class MapService {
     if (reason !== null) return { value: { ok: false, reason, state: advanced }, events };
 
     const id = this.deps.newId();
-    const timing = planMarch(placed.at, npc, troops, now, lessonBonus(advanced, "march_speed"));
-    const march: Omit<MarchState, "outcome"> = { id, target: { npcId: npc.id, level: npc.level, x: npc.x, y: npc.y }, from: placed.at, troops, ...timing };
+    const speed = lessonBonus(advanced, "march_speed") + (heroes === null ? 0 : heroStat(snapshotHeroes(advanced.heroes, heroes), "speed"));
+    const timing = planMarch(placed.at, npc, troops, now, speed, tacticWaitMs(tactic ?? undefined));
+    const march: Omit<MarchState, "outcome"> = { id, target: { npcId: npc.id, level: npc.level, x: npc.x, y: npc.y }, from: placed.at, troops, ...timing, ...(tactic === null ? {} : { tactic }) };
     this.insertMarchRow(march, viewer.accountId, this.randomU32(), null);
     const result = await this.commitMarch(viewer.accountId, stored, march, now, heroes);
     return { value: result, events: result.ok ? [...events, MAP_CHANGED] : events };
@@ -690,6 +710,7 @@ export class MapService {
       due("SELECT MIN(depart_at) + ? AS due FROM marches WHERE phase = 'pending' AND rally_id IS NULL", PENDING_TIMEOUT_MS),
       due("SELECT MIN(leave_site_at) AS due FROM marches WHERE site_id IS NOT NULL AND phase IN ('outbound', 'at_site')"),
       due("SELECT MIN(arrive_at) AS due FROM rallies WHERE status = 'open'"),
+      due("SELECT MIN(held_until) AS due FROM liberations WHERE until_at IS NULL"),
       due("SELECT MIN(return_at) AS due FROM rallies WHERE status = 'done'"),
       due("SELECT MIN(respawn_at) AS due FROM npcs WHERE region_id IS NULL AND respawn_at IS NOT NULL"),
     ].filter((t): t is number => t !== null);
@@ -736,10 +757,10 @@ export class MapService {
 
   private insertMarchRow(m: Omit<MarchState, "outcome">, accountId: string, seed: number, rallyId: string | null, leaveSiteAt: number | null = null): void {
     this.deps.sql.exec(
-      `INSERT INTO marches (id, account_id, npc_id, npc_level, from_x, from_y, to_x, to_y, troops, seed, depart_at, arrive_at, return_at, phase, rally_id, site_id, leave_site_at, aid)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?)`,
+      `INSERT INTO marches (id, account_id, npc_id, npc_level, from_x, from_y, to_x, to_y, troops, seed, depart_at, arrive_at, return_at, phase, rally_id, site_id, leave_site_at, aid, tactic)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?, ?, ?)`,
       m.id, accountId, m.target.npcId, m.target.level, m.from.x, m.from.y, m.target.x, m.target.y, JSON.stringify(m.troops), seed, m.departAt, m.arriveAt, m.returnAt, rallyId,
-      m.siteId ?? null, leaveSiteAt, m.aid === undefined ? null : JSON.stringify(m.aid),
+      m.siteId ?? null, leaveSiteAt, m.aid === undefined ? null : JSON.stringify(m.aid), m.tactic ?? null,
     );
   }
 
@@ -1000,13 +1021,17 @@ export class MapService {
     const troops = parseTroops(row.troops);
     const npc = this.rows<NpcRow>("SELECT id, level, x, y, region_id FROM npcs WHERE id = ? AND respawn_at IS NULL", row.npc_id)[0];
     const owner = await loadBase(this.deps.db, row.account_id);
-    const modifier = combineModifiers(heroBattleModifier(parseMarchHeroes(row.heroes)), owner === null ? NO_BATTLE_MODIFIER : veteranModifier(owner.state, troops.infantry));
+    const tactic = row.tactic ?? undefined;
+    const posture = postureOf(row.npc_id, npcLevel(row.npc_level)?.kind ?? "patrol");
+    const heroes = combineModifiers(heroBattleModifier(parseMarchHeroes(row.heroes), tactic), tacticModifier(tactic, posture));
+    const modifier = combineModifiers(heroes, owner === null ? NO_BATTLE_MODIFIER : veteranModifier(owner.state, troops.infantry));
     const { outcome, battle } = npc === undefined ? { outcome: targetGone(troops), battle: null } : fightNpc(troops, npc.level, row.seed, modifier);
-    const report = this.reportFor(row, troops, outcome, battle, row.seed);
+    const report: BattleReport = { ...this.reportFor(row, troops, outcome, battle, row.seed), ...(tactic === undefined || battle === null ? {} : { tactic, posture }) };
     const delivered = await this.deliverOutcome(row.account_id, row.id, outcome, report, row.arrive_at);
     // The battle is deterministic, so if we crash before this point a retry writes the same result.
     if (npc !== undefined && outcome.result === "victory") {
       this.deps.sql.exec("UPDATE npcs SET respawn_at = ? WHERE id = ?", row.arrive_at + NPC_RESPAWN_MS, npc.id);
+      this.holdRegion(npc, row.arrive_at);
       if (delivered) await this.creditProtection(row.account_id, npc, row.arrive_at);
     }
     this.deps.sql.exec("UPDATE marches SET phase = 'returning' WHERE id = ?", row.id);
@@ -1082,10 +1107,11 @@ export class MapService {
   }
 
   private liberationViews(): LiberationView[] {
-    return this.rows<{ region: number; alliance_id: string | null; from_at: number; until_at: number | null }>("SELECT region, alliance_id, from_at, until_at FROM liberations ORDER BY from_at, region").map((l) => ({
+    return this.rows<{ region: number; alliance_id: string | null; from_at: number; until_at: number | null; held_until: number | null }>("SELECT region, alliance_id, from_at, until_at, held_until FROM liberations ORDER BY from_at, region").map((l) => ({
       region: l.region,
       from: l.from_at,
       until: l.until_at,
+      heldUntil: l.until_at === null ? l.held_until : null,
       alliance: l.alliance_id === null ? null : (this.rows<{ alliance_tag: string }>("SELECT alliance_tag FROM map_players WHERE alliance_id = ? AND alliance_tag IS NOT NULL LIMIT 1", l.alliance_id)[0]?.alliance_tag ?? null),
     }));
   }
@@ -1106,8 +1132,8 @@ export class MapService {
     // The captured zone joins the alliance's territory, around the stronghold's tile (D1; idempotent).
     await openZone(this.deps.db, server, allianceId, region, npc.x, npc.y, t);
     this.deps.sql.exec(
-      "INSERT INTO liberations (region, alliance_id, from_at, until_at) SELECT ?, ?, ?, NULL WHERE NOT EXISTS (SELECT 1 FROM liberations WHERE region = ? AND until_at IS NULL)",
-      region, allianceId, t, region,
+      "INSERT INTO liberations (region, alliance_id, from_at, until_at, held_until) SELECT ?, ?, ?, NULL, ? WHERE NOT EXISTS (SELECT 1 FROM liberations WHERE region = ? AND until_at IS NULL)",
+      region, allianceId, t, t + LIBERATION_HOLD_MS, region,
     );
     this.deps.sql.exec("UPDATE npcs SET respawn_at = ? WHERE id = ?", STRONGHOLD_DOWN, npc.id);
   }
@@ -1118,17 +1144,57 @@ export class MapService {
    * An alliance that ends calls this with no `regions`; an HQ move passes the zones it cut off.
    */
   async releaseZones(allianceId: string, regions: readonly number[] | null, t: number): Promise<MapOp<number>> {
-    const server = String(this.meta("name") ?? "");
     const held = this.rows<{ region: number }>("SELECT region FROM liberations WHERE alliance_id = ? AND until_at IS NULL ORDER BY region", allianceId)
       .map((r) => r.region)
       .filter((r) => regions === null || regions.includes(r));
-    for (const region of held) {
-      await closeLiberation(this.deps.db, server, region, t);
-      await dropZoneStatement(this.deps.db, server, region).run();
-      this.deps.sql.exec("UPDATE liberations SET until_at = ? WHERE region = ? AND until_at IS NULL", t, region);
-      this.deps.sql.exec("UPDATE npcs SET respawn_at = NULL WHERE region_id = ? AND respawn_at = ?", region, STRONGHOLD_DOWN);
-    }
+    for (const region of held) await this.closeRegion(region, t);
     return { value: held.length, events: held.length > 0 ? [MAP_CHANGED] : [] };
+  }
+
+  /** Ends a region's liberation at `t`. D1 first, then the map; both are idempotent. */
+  private async closeRegion(region: number, t: number): Promise<void> {
+    const server = String(this.meta("name") ?? "");
+    await closeLiberation(this.deps.db, server, region, t);
+    await dropZoneStatement(this.deps.db, server, region).run();
+    this.deps.sql.exec("UPDATE liberations SET until_at = ? WHERE region = ? AND until_at IS NULL", t, region);
+    this.deps.sql.exec("UPDATE npcs SET respawn_at = NULL WHERE region_id = ? AND respawn_at = ?", region, STRONGHOLD_DOWN);
+  }
+
+  /** A victory at `at` inside a free region keeps the army away longer (LIBERATION_HOLD_PER_WIN_MS, up to LIBERATION_HOLD_MS ahead). */
+  private holdRegion(where: MapPoint, at: number): void {
+    const region = regionAt(Number(this.meta("terrain_seed")), where.x, where.y);
+    this.deps.sql.exec(
+      "UPDATE liberations SET held_until = MIN(MAX(held_until, ?) + ?, ?) WHERE region = ? AND until_at IS NULL AND held_until IS NOT NULL",
+      at, LIBERATION_HOLD_PER_WIN_MS, at + LIBERATION_HOLD_MS, region,
+    );
+  }
+
+  /** The army takes back the regions nobody fought for. A region freed before it struck back starts its time now. */
+  private async settleRegions(t: number): Promise<MapEvent[]> {
+    this.deps.sql.exec("UPDATE liberations SET held_until = ? WHERE until_at IS NULL AND held_until IS NULL", t + LIBERATION_HOLD_MS);
+    const lost = this.rows<{ region: number }>("SELECT region FROM liberations WHERE until_at IS NULL AND held_until <= ? ORDER BY region", t);
+    for (const { region } of lost) await this.closeRegion(region, t);
+    return lost.length > 0 ? [MAP_CHANGED] : [];
+  }
+
+  /**
+   * Carries the viewer's camp to a free place nearby (an army sweep is coming, src/sweep.ts in the rules). Marches already out keep the
+   * way they were given and come home to the new place.
+   */
+  moveBase(viewer: MapViewer, now: number): MapOp<MapPoint> {
+    const { at } = this.ensureBase(viewer, now);
+    const seed = Number(this.meta("terrain_seed"));
+    const taken = this.takenTiles();
+    const free = (x: number, y: number): boolean => baseSiteOk(seed, x, y) && taken.every((p) => Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) > PLACEMENT_SPACING);
+    const near: MapPoint[] = [];
+    for (let y = at.y - MOVE_REACH; y <= at.y + MOVE_REACH; y++) {
+      for (let x = at.x - MOVE_REACH; x <= at.x + MOVE_REACH; x++) {
+        if (Math.max(Math.abs(x - at.x), Math.abs(y - at.y)) >= MOVE_LEAST && free(x, y)) near.push({ x, y });
+      }
+    }
+    const to = near.length > 0 ? near[Math.floor(this.deps.random() * near.length)]! : this.freeTile(taken);
+    this.deps.sql.exec("UPDATE map_bases SET x = ?, y = ? WHERE account_id = ?", to.x, to.y, viewer.accountId);
+    return { value: to, events: [MAP_CHANGED] };
   }
 
   /** One level-4 stronghold per region, at the tile `strongholdTile` picks. Idempotent. */

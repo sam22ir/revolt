@@ -245,6 +245,186 @@
       "passives": [6,6]
     },
     {
+      "hero": "mountain_nurse",
+      "level": 1,
+      "command": 40,
+      "passives": [15,4]
+    },
+    {
+      "hero": "mountain_nurse",
+      "level": 2,
+      "command": 41,
+      "passives": [15,4]
+    },
+    {
+      "hero": "mountain_nurse",
+      "level": 3,
+      "command": 42,
+      "passives": [16,4]
+    },
+    {
+      "hero": "mountain_nurse",
+      "level": 4,
+      "command": 44,
+      "passives": [16,4]
+    },
+    {
+      "hero": "mountain_nurse",
+      "level": 5,
+      "command": 45,
+      "passives": [17,4]
+    },
+    {
+      "hero": "mountain_nurse",
+      "level": 6,
+      "command": 46,
+      "passives": [17,5]
+    },
+    {
+      "hero": "mountain_nurse",
+      "level": 7,
+      "command": 47,
+      "passives": [18,5]
+    },
+    {
+      "hero": "mountain_nurse",
+      "level": 8,
+      "command": 48,
+      "passives": [18,5]
+    },
+    {
+      "hero": "mountain_nurse",
+      "level": 9,
+      "command": 50,
+      "passives": [19,5]
+    },
+    {
+      "hero": "mountain_nurse",
+      "level": 10,
+      "command": 51,
+      "passives": [19,5]
+    },
+    {
+      "hero": "city_messenger",
+      "level": 1,
+      "command": 30,
+      "passives": [8,10]
+    },
+    {
+      "hero": "city_messenger",
+      "level": 2,
+      "command": 31,
+      "passives": [8,10]
+    },
+    {
+      "hero": "city_messenger",
+      "level": 3,
+      "command": 32,
+      "passives": [8,11]
+    },
+    {
+      "hero": "city_messenger",
+      "level": 4,
+      "command": 33,
+      "passives": [9,11]
+    },
+    {
+      "hero": "city_messenger",
+      "level": 5,
+      "command": 34,
+      "passives": [9,11]
+    },
+    {
+      "hero": "city_messenger",
+      "level": 6,
+      "command": 35,
+      "passives": [9,12]
+    },
+    {
+      "hero": "city_messenger",
+      "level": 7,
+      "command": 35,
+      "passives": [9,12]
+    },
+    {
+      "hero": "city_messenger",
+      "level": 8,
+      "command": 36,
+      "passives": [10,12]
+    },
+    {
+      "hero": "city_messenger",
+      "level": 9,
+      "command": 37,
+      "passives": [10,12]
+    },
+    {
+      "hero": "city_messenger",
+      "level": 10,
+      "command": 38,
+      "passives": [10,13]
+    },
+    {
+      "hero": "shepherd_lookout",
+      "level": 1,
+      "command": 25,
+      "passives": [8,6]
+    },
+    {
+      "hero": "shepherd_lookout",
+      "level": 2,
+      "command": 26,
+      "passives": [8,6]
+    },
+    {
+      "hero": "shepherd_lookout",
+      "level": 3,
+      "command": 27,
+      "passives": [8,6]
+    },
+    {
+      "hero": "shepherd_lookout",
+      "level": 4,
+      "command": 27,
+      "passives": [9,7]
+    },
+    {
+      "hero": "shepherd_lookout",
+      "level": 5,
+      "command": 28,
+      "passives": [9,7]
+    },
+    {
+      "hero": "shepherd_lookout",
+      "level": 6,
+      "command": 29,
+      "passives": [9,7]
+    },
+    {
+      "hero": "shepherd_lookout",
+      "level": 7,
+      "command": 30,
+      "passives": [9,7]
+    },
+    {
+      "hero": "shepherd_lookout",
+      "level": 8,
+      "command": 30,
+      "passives": [10,7]
+    },
+    {
+      "hero": "shepherd_lookout",
+      "level": 9,
+      "command": 31,
+      "passives": [10,7]
+    },
+    {
+      "hero": "shepherd_lookout",
+      "level": 10,
+      "command": 32,
+      "passives": [10,8]
+    },
+    {
       "hero": "iron_quartermaster",
       "level": 1,
       "command": 25,
@@ -305,6 +485,126 @@
       "passives": [10,6]
     },
     {
+      "hero": "border_smuggler",
+      "level": 1,
+      "command": 50,
+      "passives": [12,15]
+    },
+    {
+      "hero": "border_smuggler",
+      "level": 2,
+      "command": 52,
+      "passives": [12,15]
+    },
+    {
+      "hero": "border_smuggler",
+      "level": 3,
+      "command": 53,
+      "passives": [13,16]
+    },
+    {
+      "hero": "border_smuggler",
+      "level": 4,
+      "command": 55,
+      "passives": [13,16]
+    },
+    {
+      "hero": "border_smuggler",
+      "level": 5,
+      "command": 56,
+      "passives": [13,17]
+    },
+    {
+      "hero": "border_smuggler",
+      "level": 6,
+      "command": 57,
+      "passives": [14,17]
+    },
+    {
+      "hero": "border_smuggler",
+      "level": 7,
+      "command": 59,
+      "passives": [14,18]
+    },
+    {
+      "hero": "border_smuggler",
+      "level": 8,
+      "command": 61,
+      "passives": [15,18]
+    },
+    {
+      "hero": "border_smuggler",
+      "level": 9,
+      "command": 62,
+      "passives": [15,19]
+    },
+    {
+      "hero": "border_smuggler",
+      "level": 10,
+      "command": 64,
+      "passives": [15,19]
+    },
+    {
+      "hero": "radio_operator",
+      "level": 1,
+      "command": 35,
+      "passives": [6,10]
+    },
+    {
+      "hero": "radio_operator",
+      "level": 2,
+      "command": 36,
+      "passives": [6,10]
+    },
+    {
+      "hero": "radio_operator",
+      "level": 3,
+      "command": 37,
+      "passives": [6,11]
+    },
+    {
+      "hero": "radio_operator",
+      "level": 4,
+      "command": 38,
+      "passives": [7,11]
+    },
+    {
+      "hero": "radio_operator",
+      "level": 5,
+      "command": 39,
+      "passives": [7,11]
+    },
+    {
+      "hero": "radio_operator",
+      "level": 6,
+      "command": 40,
+      "passives": [7,12]
+    },
+    {
+      "hero": "radio_operator",
+      "level": 7,
+      "command": 41,
+      "passives": [7,12]
+    },
+    {
+      "hero": "radio_operator",
+      "level": 8,
+      "command": 42,
+      "passives": [7,12]
+    },
+    {
+      "hero": "radio_operator",
+      "level": 9,
+      "command": 43,
+      "passives": [7,12]
+    },
+    {
+      "hero": "radio_operator",
+      "level": 10,
+      "command": 44,
+      "passives": [8,13]
+    },
+    {
       "hero": "hill_commander",
       "level": 1,
       "command": 35,
@@ -363,6 +663,66 @@
       "level": 10,
       "command": 44,
       "passives": [13,13]
+    },
+    {
+      "hero": "line_breaker",
+      "level": 1,
+      "command": 50,
+      "passives": [8,15]
+    },
+    {
+      "hero": "line_breaker",
+      "level": 2,
+      "command": 52,
+      "passives": [8,15]
+    },
+    {
+      "hero": "line_breaker",
+      "level": 3,
+      "command": 53,
+      "passives": [8,16]
+    },
+    {
+      "hero": "line_breaker",
+      "level": 4,
+      "command": 55,
+      "passives": [9,16]
+    },
+    {
+      "hero": "line_breaker",
+      "level": 5,
+      "command": 56,
+      "passives": [9,17]
+    },
+    {
+      "hero": "line_breaker",
+      "level": 6,
+      "command": 57,
+      "passives": [9,17]
+    },
+    {
+      "hero": "line_breaker",
+      "level": 7,
+      "command": 59,
+      "passives": [9,18]
+    },
+    {
+      "hero": "line_breaker",
+      "level": 8,
+      "command": 61,
+      "passives": [10,18]
+    },
+    {
+      "hero": "line_breaker",
+      "level": 9,
+      "command": 62,
+      "passives": [10,19]
+    },
+    {
+      "hero": "line_breaker",
+      "level": 10,
+      "command": 64,
+      "passives": [10,19]
     },
     {
       "hero": "trail_scout",
@@ -630,7 +990,47 @@
           "cap": 2
         },
         {
+          "id": "mountain_nurse",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "city_messenger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
           "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "radio_operator",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -644,6 +1044,14 @@
           "level_up": null,
           "next_shards": null,
           "cap": 2
+        },
+        {
+          "id": "line_breaker",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
         }
       ]
     },
@@ -652,7 +1060,7 @@
       "hall": 1,
       "scenario": "level1_no_shards",
       "owned": {
-        "hill_commander": {
+        "city_messenger": {
           "level": 1,
           "shards": 0
         }
@@ -660,7 +1068,7 @@
       "marching": [],
       "cards": [
         {
-          "id": "hill_commander",
+          "id": "city_messenger",
           "owned": {
             "level": 1,
             "shards": 0
@@ -687,7 +1095,55 @@
           "cap": 2
         },
         {
+          "id": "mountain_nurse",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
           "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "radio_operator",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "hill_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "line_breaker",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -701,7 +1157,7 @@
       "hall": 1,
       "scenario": "level1_two_shards",
       "owned": {
-        "hill_commander": {
+        "city_messenger": {
           "level": 1,
           "shards": 2
         },
@@ -724,7 +1180,7 @@
           "cap": 2
         },
         {
-          "id": "hill_commander",
+          "id": "city_messenger",
           "owned": {
             "level": 1,
             "shards": 2
@@ -743,7 +1199,55 @@
           "cap": 2
         },
         {
+          "id": "mountain_nurse",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
           "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "radio_operator",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "hill_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "line_breaker",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -784,7 +1288,47 @@
           "cap": 2
         },
         {
+          "id": "mountain_nurse",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "city_messenger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
           "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "radio_operator",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -798,6 +1342,14 @@
           "level_up": null,
           "next_shards": null,
           "cap": 2
+        },
+        {
+          "id": "line_breaker",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
         }
       ]
     },
@@ -806,7 +1358,7 @@
       "hall": 1,
       "scenario": "level4_cap_edge",
       "owned": {
-        "iron_quartermaster": {
+        "mountain_nurse": {
           "level": 4,
           "shards": 99
         }
@@ -814,7 +1366,7 @@
       "marching": [],
       "cards": [
         {
-          "id": "iron_quartermaster",
+          "id": "mountain_nurse",
           "owned": {
             "level": 4,
             "shards": 99
@@ -841,7 +1393,55 @@
           "cap": 2
         },
         {
+          "id": "city_messenger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "radio_operator",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
           "id": "hill_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "line_breaker",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -855,7 +1455,7 @@
       "hall": 1,
       "scenario": "level10",
       "owned": {
-        "hill_commander": {
+        "city_messenger": {
           "level": 10,
           "shards": 5
         }
@@ -863,7 +1463,7 @@
       "marching": [],
       "cards": [
         {
-          "id": "hill_commander",
+          "id": "city_messenger",
           "owned": {
             "level": 10,
             "shards": 5
@@ -890,7 +1490,55 @@
           "cap": 2
         },
         {
+          "id": "mountain_nurse",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
           "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "radio_operator",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "hill_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "line_breaker",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -904,7 +1552,7 @@
       "hall": 1,
       "scenario": "busy_lead_and_deputy",
       "owned": {
-        "hill_commander": {
+        "city_messenger": {
           "level": 1,
           "shards": 9
         },
@@ -917,7 +1565,7 @@
           "shards": 0
         }
       },
-      "marching": ["hill_commander","dock_foreman"],
+      "marching": ["city_messenger","dock_foreman"],
       "cards": [
         {
           "id": "mountain_guide",
@@ -942,7 +1590,7 @@
           "cap": 2
         },
         {
-          "id": "hill_commander",
+          "id": "city_messenger",
           "owned": {
             "level": 1,
             "shards": 9
@@ -953,7 +1601,55 @@
           "cap": 2
         },
         {
+          "id": "mountain_nurse",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
           "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "radio_operator",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "hill_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "line_breaker",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -986,7 +1682,47 @@
           "cap": 4
         },
         {
+          "id": "mountain_nurse",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "city_messenger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
           "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "radio_operator",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -1000,6 +1736,14 @@
           "level_up": null,
           "next_shards": null,
           "cap": 4
+        },
+        {
+          "id": "line_breaker",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
         }
       ]
     },
@@ -1008,7 +1752,7 @@
       "hall": 2,
       "scenario": "level1_no_shards",
       "owned": {
-        "hill_commander": {
+        "city_messenger": {
           "level": 1,
           "shards": 0
         }
@@ -1016,7 +1760,7 @@
       "marching": [],
       "cards": [
         {
-          "id": "hill_commander",
+          "id": "city_messenger",
           "owned": {
             "level": 1,
             "shards": 0
@@ -1043,7 +1787,55 @@
           "cap": 4
         },
         {
+          "id": "mountain_nurse",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
           "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "radio_operator",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "hill_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "line_breaker",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -1057,7 +1849,7 @@
       "hall": 2,
       "scenario": "level1_two_shards",
       "owned": {
-        "hill_commander": {
+        "city_messenger": {
           "level": 1,
           "shards": 2
         },
@@ -1080,7 +1872,7 @@
           "cap": 4
         },
         {
-          "id": "hill_commander",
+          "id": "city_messenger",
           "owned": {
             "level": 1,
             "shards": 2
@@ -1099,7 +1891,55 @@
           "cap": 4
         },
         {
+          "id": "mountain_nurse",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
           "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "radio_operator",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "hill_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "line_breaker",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -1140,7 +1980,47 @@
           "cap": 4
         },
         {
+          "id": "mountain_nurse",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "city_messenger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
           "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "radio_operator",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -1154,6 +2034,14 @@
           "level_up": null,
           "next_shards": null,
           "cap": 4
+        },
+        {
+          "id": "line_breaker",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
         }
       ]
     },
@@ -1162,7 +2050,7 @@
       "hall": 2,
       "scenario": "level4_cap_edge",
       "owned": {
-        "iron_quartermaster": {
+        "mountain_nurse": {
           "level": 4,
           "shards": 99
         }
@@ -1170,7 +2058,7 @@
       "marching": [],
       "cards": [
         {
-          "id": "iron_quartermaster",
+          "id": "mountain_nurse",
           "owned": {
             "level": 4,
             "shards": 99
@@ -1197,7 +2085,55 @@
           "cap": 4
         },
         {
+          "id": "city_messenger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "radio_operator",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
           "id": "hill_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "line_breaker",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -1211,7 +2147,7 @@
       "hall": 2,
       "scenario": "level10",
       "owned": {
-        "hill_commander": {
+        "city_messenger": {
           "level": 10,
           "shards": 5
         }
@@ -1219,7 +2155,7 @@
       "marching": [],
       "cards": [
         {
-          "id": "hill_commander",
+          "id": "city_messenger",
           "owned": {
             "level": 10,
             "shards": 5
@@ -1246,7 +2182,55 @@
           "cap": 4
         },
         {
+          "id": "mountain_nurse",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
           "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "radio_operator",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "hill_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "line_breaker",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -1260,7 +2244,7 @@
       "hall": 2,
       "scenario": "busy_lead_and_deputy",
       "owned": {
-        "hill_commander": {
+        "city_messenger": {
           "level": 1,
           "shards": 9
         },
@@ -1273,7 +2257,7 @@
           "shards": 0
         }
       },
-      "marching": ["hill_commander","dock_foreman"],
+      "marching": ["city_messenger","dock_foreman"],
       "cards": [
         {
           "id": "mountain_guide",
@@ -1298,7 +2282,7 @@
           "cap": 4
         },
         {
-          "id": "hill_commander",
+          "id": "city_messenger",
           "owned": {
             "level": 1,
             "shards": 9
@@ -1309,7 +2293,55 @@
           "cap": 4
         },
         {
+          "id": "mountain_nurse",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
           "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "radio_operator",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "hill_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "line_breaker",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -1342,7 +2374,47 @@
           "cap": 10
         },
         {
+          "id": "mountain_nurse",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "city_messenger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
           "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "radio_operator",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -1356,6 +2428,14 @@
           "level_up": null,
           "next_shards": null,
           "cap": 10
+        },
+        {
+          "id": "line_breaker",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
         }
       ]
     },
@@ -1364,7 +2444,7 @@
       "hall": 5,
       "scenario": "level1_no_shards",
       "owned": {
-        "hill_commander": {
+        "city_messenger": {
           "level": 1,
           "shards": 0
         }
@@ -1372,7 +2452,7 @@
       "marching": [],
       "cards": [
         {
-          "id": "hill_commander",
+          "id": "city_messenger",
           "owned": {
             "level": 1,
             "shards": 0
@@ -1399,7 +2479,55 @@
           "cap": 10
         },
         {
+          "id": "mountain_nurse",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
           "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "radio_operator",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "hill_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "line_breaker",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -1413,7 +2541,7 @@
       "hall": 5,
       "scenario": "level1_two_shards",
       "owned": {
-        "hill_commander": {
+        "city_messenger": {
           "level": 1,
           "shards": 2
         },
@@ -1436,7 +2564,7 @@
           "cap": 10
         },
         {
-          "id": "hill_commander",
+          "id": "city_messenger",
           "owned": {
             "level": 1,
             "shards": 2
@@ -1455,7 +2583,55 @@
           "cap": 10
         },
         {
+          "id": "mountain_nurse",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
           "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "radio_operator",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "hill_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "line_breaker",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -1496,7 +2672,47 @@
           "cap": 10
         },
         {
+          "id": "mountain_nurse",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "city_messenger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
           "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "radio_operator",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -1510,6 +2726,14 @@
           "level_up": null,
           "next_shards": null,
           "cap": 10
+        },
+        {
+          "id": "line_breaker",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
         }
       ]
     },
@@ -1518,7 +2742,7 @@
       "hall": 5,
       "scenario": "level4_cap_edge",
       "owned": {
-        "iron_quartermaster": {
+        "mountain_nurse": {
           "level": 4,
           "shards": 99
         }
@@ -1526,7 +2750,7 @@
       "marching": [],
       "cards": [
         {
-          "id": "iron_quartermaster",
+          "id": "mountain_nurse",
           "owned": {
             "level": 4,
             "shards": 99
@@ -1553,7 +2777,55 @@
           "cap": 10
         },
         {
+          "id": "city_messenger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "radio_operator",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
           "id": "hill_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "line_breaker",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -1567,7 +2839,7 @@
       "hall": 5,
       "scenario": "level10",
       "owned": {
-        "hill_commander": {
+        "city_messenger": {
           "level": 10,
           "shards": 5
         }
@@ -1575,7 +2847,7 @@
       "marching": [],
       "cards": [
         {
-          "id": "hill_commander",
+          "id": "city_messenger",
           "owned": {
             "level": 10,
             "shards": 5
@@ -1602,7 +2874,55 @@
           "cap": 10
         },
         {
+          "id": "mountain_nurse",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
           "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "radio_operator",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "hill_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "line_breaker",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -1616,7 +2936,7 @@
       "hall": 5,
       "scenario": "busy_lead_and_deputy",
       "owned": {
-        "hill_commander": {
+        "city_messenger": {
           "level": 1,
           "shards": 9
         },
@@ -1629,7 +2949,7 @@
           "shards": 0
         }
       },
-      "marching": ["hill_commander","dock_foreman"],
+      "marching": ["city_messenger","dock_foreman"],
       "cards": [
         {
           "id": "mountain_guide",
@@ -1654,7 +2974,7 @@
           "cap": 10
         },
         {
-          "id": "hill_commander",
+          "id": "city_messenger",
           "owned": {
             "level": 1,
             "shards": 9
@@ -1665,7 +2985,55 @@
           "cap": 10
         },
         {
+          "id": "mountain_nurse",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "shepherd_lookout",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
           "id": "iron_quartermaster",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "border_smuggler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "radio_operator",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "hill_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "line_breaker",
           "owned": null,
           "busy": false,
           "level_up": null,

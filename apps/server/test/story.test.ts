@@ -72,7 +72,21 @@ describe("story_claim", () => {
     expect(home.story.victories).toBe(1);
     const last = await say(t, { type: "story_claim" });
     expect(last.ok).toBe(true);
-    expect(last.state.story.chapter).toBe(chaptersFor().filter((c) => c.era === undefined).length);
+    expect(last.state.story.chapter).toBe(3);
+    // The rest of the way to 1962: each chapter waits for its goals, then is claimed. The goals themselves are arranged.
+    const total = chaptersFor().filter((c) => c.era === undefined).length;
+    expect(total).toBe(10);
+    expect(await say(t, { type: "story_claim" })).toMatchObject({ ok: false, reason: "objectives_unmet" });
+    await editBase(server, g.res.account.id, (s) => {
+      Object.assign(s.levels, { hq: 6, watchtower: 4 });
+      s.troops.infantry = 200;
+      s.story.victories = 40;
+      s.heroes.owned = { mountain_guide: { level: 3, shards: 0 }, dock_foreman: { level: 1, shards: 0 } };
+      s.villages = Object.fromEntries(["a", "b", "c", "d", "e"].map((v) => [v, { trust: 1, at: server.now, taught: 0, helpedDay: 1 }]));
+      s.lessons = ["hidden_paths", "repair_work"];
+      s.sweep = { settledWindow: 1e6, calmUntil: 0, order: null, survived: 3, beaten: 0 };
+    });
+    for (let i = 3; i < total; i++) expect((await say(t, { type: "story_claim" })).state.story.chapter).toBe(i + 1);
     expect(await say(t, { type: "story_claim" })).toMatchObject({ ok: false, reason: "story_complete" });
   });
 

@@ -2,6 +2,8 @@ import { describe, expect, test } from "vitest";
 import { ZERO_TROOPS } from "../src/index.ts";
 import { NO_WORLD } from "../src/index.ts";
 import {
+  heroesFor,
+  LESSON_IDS,
   advance,
   createBaseState,
   BUILDING_IDS,
@@ -153,13 +155,13 @@ describe("modern chapters", () => {
   const first = chapters.length;
   const done = (from: BaseState = base()): BaseState => ({ ...from, story: { ...from.story, chapter: first } });
 
-  test("they wait for the jump: before it the campaign is complete, after it chapter 4 is current", () => {
-    expect(modernChapters.map((c) => c.id)).toEqual(["ch4", "ch5", "ch6"]);
+  test("they wait for the jump: before it the campaign is complete, after it the first modern one is current", () => {
+    expect(modernChapters.map((c) => c.id)).toEqual(["after1", "after2", "after3"]);
     const s = done();
     expect(currentChapter(s)).toBeNull();
     expect(chapterStatus(s)).toBe("complete");
     expect(claimChapter(s, T0, NO_WORLD)).toMatchObject({ ok: false, reason: "story_complete" });
-    expect(currentChapter(s, "algeria", "modern")?.id).toBe("ch4");
+    expect(currentChapter(s, "algeria", "modern")?.id).toBe("after1");
     expect(chapterStatus(s, "algeria", "modern")).toBe("in_progress");
   });
 
@@ -235,6 +237,10 @@ function withReady(index: number, from: BaseState = base()): BaseState {
     if (o.kind === "hero_recruited") s = withHeroes(s, { mountain_guide: { level: Math.max(1, s.heroes.owned.mountain_guide?.level ?? 0), shards: s.heroes.owned.mountain_guide?.shards ?? 0 } });
     if (o.kind === "hero_level") s = withHeroes(s, { mountain_guide: { level: Math.max(o.level, s.heroes.owned.mountain_guide?.level ?? 0), shards: s.heroes.owned.mountain_guide?.shards ?? 0 } });
     if (o.kind === "victories") s = { ...s, story: { ...s.story, victories: Math.max(o.count, s.story.victories) } };
+    if (o.kind === "villages_helped") s = { ...s, villages: Object.fromEntries(Array.from({ length: o.count }, (_, i) => [`v${i}`, { trust: 1, at: T0, taught: 0, helpedDay: 1 }])) };
+    if (o.kind === "heroes_owned") s = withHeroes(s, Object.fromEntries(heroesFor().slice(0, o.count).map((id) => [id, s.heroes.owned[id] ?? { level: 1, shards: 0 }])));
+    if (o.kind === "lessons_studied") s = { ...s, lessons: LESSON_IDS.slice(0, o.count) };
+    if (o.kind === "sweeps_survived") s = { ...s, sweep: { settledWindow: 0, calmUntil: 0, order: null, survived: o.count, beaten: 0 } };
   }
   return s;
 }

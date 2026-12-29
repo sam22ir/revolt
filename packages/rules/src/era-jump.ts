@@ -55,4 +55,6 @@ export const veteranModifier = (state: Pick<BaseState, "eraJump">, infantrySent:
 export const combineModifiers = (a: BattleModifier, b: BattleModifier): BattleModifier => ({
   attack: { infantry: a.attack.infantry * b.attack.infantry, sniper: a.attack.sniper * b.attack.sniper, tank: a.attack.tank * b.attack.tank, truck: a.attack.truck * b.attack.truck },
   damageTaken: a.damageTaken * b.damageTaken,
+  ...(a.care === undefined && b.care === undefined ? {} : { care: (a.care ?? 0) + (b.care ?? 0) }),
+  ...(a.carry === undefined && b.carry === undefined ? {} : { carry: (a.carry ?? 0) + (b.carry ?? 0) }),
 });

@@ -5,7 +5,7 @@ extends RefCounted
 ## who, the summary (CampSummary) and `pick`, which the caller counts up per tap so tapping again gives the next line.
 
 ## Who says which lines is in each figure's figure.json ("talk"). How many lines each pool has: camp.talk.<pool>.one, .two, ...
-const COUNT := {"worker": 3, "drill": 3, "wounded": 3, "rest": 3, "watch": 2, "fields": 2, "carry": 3}
+const COUNT := {"worker": 3, "drill": 3, "wounded": 3, "rest": 3, "watch": 2, "fields": 2, "carry": 3, "water": 2, "child": 2}
 const NUMBERS: Array[String] = ["one", "two", "three"]
 
 ## Whether tapping this kind gives a line (tents, piles and the fire do not talk).

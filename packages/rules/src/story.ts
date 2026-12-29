@@ -76,6 +76,18 @@ export const objectiveProgress = (state: BaseState, o: Objective): ObjectiveProg
       have = Object.values(state.villages).filter((v) => v.helpedDay >= 0).length;
       need = o.count;
       break;
+    case "heroes_owned":
+      have = Object.keys(state.heroes.owned).length;
+      need = o.count;
+      break;
+    case "lessons_studied":
+      have = state.lessons.length;
+      need = o.count;
+      break;
+    case "sweeps_survived":
+      have = state.sweep?.survived ?? 0;
+      need = o.count;
+      break;
   }
   return { done: have >= need, have: Math.min(have, need), need };
 };

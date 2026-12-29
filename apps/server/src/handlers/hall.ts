@@ -1,6 +1,6 @@
-import { eraTimeline, HALL_BOARDS, type HallEntryView, type HallResponse } from "@revolt/rules";
+import { HALL_BOARDS, type HallEntryView, type HallResponse } from "@revolt/rules";
 import { badgesOf, freezeHall, hallFrozenAt, loadHall } from "../db/hall.ts";
-import { serverOpenedAt } from "../db/servers.ts";
+import { serverTimeline } from "../era.ts";
 import { json } from "../http.ts";
 import { authenticate, type Ctx } from "./context.ts";
 
@@ -12,7 +12,7 @@ import { authenticate, type Ctx } from "./context.ts";
 export const getHall = async (ctx: Ctx): Promise<Response> => {
   const { account } = await authenticate(ctx);
   const db = ctx.env.DB;
-  const timeline = eraTimeline(await serverOpenedAt(db, account.server), ctx.now);
+  const timeline = await serverTimeline(ctx.env, account.server, ctx.now);
   const myBadges = await badgesOf(db, account.id);
   if (timeline.era !== "modern") return json({ open: false, frozenAt: null, boards: {}, myBadges, now: ctx.now } satisfies HallResponse);
   let frozenAt = await hallFrozenAt(db, account.server);

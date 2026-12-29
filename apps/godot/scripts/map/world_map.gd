@@ -39,6 +39,7 @@ var _in_front := FrontierView.new(FrontierView.Side.FRONT)
 var _haze := FrontierHaze.new()
 var _objects := MapOverlay.new()
 var _markers := MarchMarkers.new()
+var _life := MapLife.new()
 var _art: GroundArt
 var _plan: Dictionary = {}
 ## True while `build` is running (it yields); a live snapshot that arrives meanwhile waits in `_pending`.
@@ -107,6 +108,8 @@ func _ready() -> void:
 	add_child(_in_front)
 	add_child(_haze)
 	add_child(_objects)
+	_life.setup(self)
+	add_child(_life)
 	_markers.setup(self)
 	add_child(_markers)
 
@@ -136,6 +139,10 @@ func set_helped_villages(ids: Dictionary) -> void:
 
 func markers() -> MarchMarkers:
 	return _markers
+
+## The people on the roads, the sentries and the flags of the freed regions.
+func life() -> MapLife:
+	return _life
 
 func prop_layer() -> PropLayer:
 	return _props
@@ -229,6 +236,7 @@ func build(snap: Dictionary) -> void:
 	var flags := Geography.with_oasis_front(geo["flags"], geo["oases"], size)
 	lap.call("geography")
 	_flags = flags
+	_life.set_roads(geo["roads"])
 	_route_grid = null
 	# The three fields are independent pure functions of the seed: run them side by side off the main thread.
 	var fertility_task := _background(GroundMath.fertility_grid.bind(terrain_seed, size))
@@ -450,6 +458,7 @@ func refresh_props() -> void:
 ## lower neighbour (x, y+1) are checked once per tile.
 func _build_seams() -> void:
 	_ground.set_regions(size, _regions, liberated)
+	_life.set_free(_regions, size, liberated)
 	seam_points = PackedVector2Array()
 	seam_liberated = []
 	liberated_tiles = PackedInt32Array()

@@ -1,8 +1,8 @@
 class_name SettingsPage
 extends PageFrame
 ## The Settings page: who is playing (avatar, name, level and power, Change name, "Link Google" marked as later), the language as three buttons,
-## the sound switches, then help, privacy, a button to watch the opening movie again and the version. It opens from the player chip and the tab bar. Sound has no audio behind it
-## yet, so the switches only keep their own state; help and privacy are only named until they have somewhere to go.
+## the sound switches, then help, privacy, a button to watch the opening movie again and the version. It opens from the player chip and the tab bar. The switches are kept on the device
+## (SoundSettings) and turn GameSound's buses on and off; help and privacy are only named until they have somewhere to go.
 
 signal language_selected(lang: String)
 signal sound_toggled(kind: String, on: bool)
@@ -18,7 +18,7 @@ signal opening_requested
 signal sign_out_confirmed
 
 const LANGS: Array[String] = ["en", "ar", "fr"]
-const SOUNDS: Array[String] = ["music", "effects"]
+const SOUNDS: Array[String] = ["music", "effects", "voices"]
 const ABOUT := {"settings.help": "help", "settings.privacy": "lock"}
 
 var _guest := UiKit.label("", UiKit.TITLE, HudTheme.TEXT, true)
@@ -36,7 +36,7 @@ var _version: Label
 var _lang_buttons := {}
 var _sound_labels := {}
 var _sound_switches := {}
-var _sound_on := {"music": true, "effects": true}
+var _sound_on := {"music": SoundSettings.is_on("music"), "effects": SoundSettings.is_on("effects"), "voices": SoundSettings.is_on("voices")}
 var _about_labels := {}
 var _opening := Button.new()
 var _crash_switch := GameSwitch.new()
@@ -127,6 +127,10 @@ func _language_section() -> Control:
 
 func _sound_section() -> Control:
 	var inner := _section("settings.sound", "effects")
+	# Side by side, each name over its switch, so the page still fits a phone without scrolling.
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", roundi(HudTheme.px(10)))
+	inner.add_child(line)
 	for kind in SOUNDS:
 		var toggle := GameSwitch.new()
 		toggle.pressed.connect(func() -> void:
@@ -134,7 +138,16 @@ func _sound_section() -> Control:
 			_style_toggle(kind, true)
 			sound_toggled.emit(kind, _sound_on[kind]))
 		_sound_switches[kind] = toggle
-		_sound_labels[kind] = _line(inner, kind, toggle)
+		var column := VBoxContainer.new()
+		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		column.add_theme_constant_override("separation", roundi(HudTheme.px(4)))
+		var label := UiKit.label("", UiKit.BODY, HudTheme.TEXT)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		toggle.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		column.add_child(label)
+		column.add_child(toggle)
+		line.add_child(column)
+		_sound_labels[kind] = label
 	return inner.get_parent()
 
 func _style_toggle(kind: String, slide := false) -> void:
@@ -232,8 +245,8 @@ func _set_chips() -> void:
 
 ## Highlights the active language and translates every text again.
 func set_language(lang: String) -> void:
-	if _lang_buttons.has(lang):
-		(_lang_buttons[lang] as Button).set_pressed_no_signal(true)
+	for id: String in _lang_buttons:
+		(_lang_buttons[id] as Button).set_pressed_no_signal(id == lang)
 	refresh()
 
 func refresh() -> void:

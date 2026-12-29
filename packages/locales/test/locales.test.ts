@@ -17,6 +17,17 @@ import {
   HELP_KINDS,
   HERO_DRAW_BLOCK_REASONS,
   HERO_IDS,
+  HERO_STATS,
+  DAILY_MISSION_IDS,
+  FORT_BLOCK_REASONS,
+  FORT_PART_IDS,
+  POSTURES,
+  SWEEP_BLOCK_REASONS,
+  SWEEP_CHOICES,
+  TACTICS,
+  TALE_BLOCK_REASONS,
+  TALES,
+  WEEKLY_GOAL_IDS,
   HERO_LEVEL_BLOCK_REASONS,
   HERO_LOADOUT_BLOCK_REASONS,
   HERO_RARITIES,
@@ -139,13 +150,13 @@ RA.push(["NPC names stay an army or institution, never a people", () => {
 describe("heroes and story", () => {
   const at = (locale: object, k: string): unknown => k.split(".").reduce<unknown>((o, p) => (o as Record<string, unknown>)[p], locale);
   const all = new Set(keys(en));
-  const OBJECTIVE_KEYS = ["building_level", "troops_owned", "hero_recruited", "hero_recruited_named", "hero_level", "hero_level_named", "victories", "troop_owned", "era_victories", "villages_helped"];
+  const OBJECTIVE_KEYS = ["building_level", "troops_owned", "hero_recruited", "hero_recruited_named", "hero_level", "hero_level_named", "victories", "troop_owned", "era_victories", "villages_helped", "heroes_owned", "lessons_studied", "sweeps_survived"];
 
   test("every hero, rarity, skill kind, hero and story refusal has a key", () => {
     for (const id of HERO_IDS) for (const part of ["name", "desc"]) expect(all.has(`hero.${id}.${part}`), `${id}.${part}`).toBe(true);
     for (const r of HERO_RARITIES) expect(all.has(`rarity.${r}`), r).toBe(true);
     for (const id of SKILL_IDS) for (const part of ["name", "desc"]) expect(all.has(`skill.${id}.${part}`), `${id}.${part}`).toBe(true);
-    for (const k of ["command", "passive", "attack_pct", "defense_pct", "unlocksAt"]) expect(all.has(`hero.skill.${k}`), k).toBe(true);
+    for (const k of ["command", "passive", "unlocksAt", ...HERO_STATS.map((x) => `${x}_pct`)]) expect(all.has(`hero.skill.${k}`), k).toBe(true);
     for (const r of [...HERO_DRAW_BLOCK_REASONS, ...HERO_LEVEL_BLOCK_REASONS, ...HERO_LOADOUT_BLOCK_REASONS, ...STORY_BLOCK_REASONS]) expect(all.has(`reason.${r}`), r).toBe(true);
     expect(all.has("building.hero_hall.name")).toBe(true);
     for (const k of OBJECTIVE_KEYS) expect(all.has(`story.objective.${k}`), k).toBe(true);
@@ -158,6 +169,20 @@ describe("heroes and story", () => {
         for (let n = 1; n <= c.scenes; n++) expect(all.has(`story.${bg}.${c.id}.scene${n}`), `${bg}.${c.id}.scene${n}`).toBe(true);
       }
     }
+  });
+
+  test("every camp story, choice and outcome has words, and so has every battle plan, sweep order and fort part", () => {
+    for (const [id, t] of Object.entries(TALES)) {
+      for (const k of ["title", "text"]) expect(all.has(`tale.${id}.${k}`), `${id}.${k}`).toBe(true);
+      for (const o of t.options) for (const k of ["choice", ...o.outcomes.map((x) => x.id)]) expect(all.has(`tale.${id}.${o.id}.${k}`), `${id}.${o.id}.${k}`).toBe(true);
+      expect(all.has(`people.${t.who}.name`), t.who).toBe(true);
+    }
+    for (const t of TACTICS) expect(all.has(`tactic.${t}.name`), t).toBe(true);
+    for (const p of POSTURES) expect(all.has(`posture.${p}`), p).toBe(true);
+    for (const c of SWEEP_CHOICES) for (const k of ["name", "desc", "done"]) expect(all.has(`sweep.${c}.${k}`), c).toBe(true);
+    for (const p of FORT_PART_IDS) expect(all.has(`fort.part.${p}`), p).toBe(true);
+    for (const r of [...SWEEP_BLOCK_REASONS, ...TALE_BLOCK_REASONS, ...FORT_BLOCK_REASONS]) expect(all.has(`reason.${r}`), r).toBe(true);
+    for (const id of [...DAILY_MISSION_IDS, ...WEEKLY_GOAL_IDS]) expect(all.has(`mission.${id}`), id).toBe(true);
   });
 
   test("no story text exists that the chapter data does not use, so nothing unreviewed slips in", () => {

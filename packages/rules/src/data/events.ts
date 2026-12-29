@@ -83,7 +83,8 @@ export const EVENTS: Readonly<Record<EventId, EventDef>> = {
     backgrounds: ["algeria"],
     pointsPerLevel: 12,
     cleanBonus: 6,
-    needsReview: true,
+    // Its words name no event, place or person, so there is nothing for a historian to check.
+    needsReview: false,
     tiers: [
       { score: 100, reward: { resources: res(500, 500, 500) } },
       { score: 500, reward: { resources: res(1500, 1500, 1500), shards: 4, speedupTokens: 3 } },

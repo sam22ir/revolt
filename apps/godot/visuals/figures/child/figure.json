@@ -1,0 +1,27 @@
+{
+	"about": "A village child, going to the stream or carrying bread.",
+	"size": 0.7,
+	"wears": {
+		"coat": "teal",
+		"trousers": "earth",
+		"scarf": "cream",
+		"head": "cap",
+		"cap": "cream",
+		"hem": "short",
+		"carries": "basket"
+	},
+	"clips": {
+		"walk": {
+			"motion": "Walking_B",
+			"frames": 12,
+			"ways": [
+				1,
+				3,
+				5,
+				7
+			]
+		}
+	},
+	"shadow": 13,
+	"talk": "child"
+}

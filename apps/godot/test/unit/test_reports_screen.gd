@@ -193,7 +193,7 @@ func test_the_toast_shows_the_report_and_tapping_it_opens_that_report() -> void:
 	assert_false(toast.visible)
 	toast.show_report(_report("a", 1, "defeat"))
 	assert_true(toast.visible)
-	assert_has(_texts(toast), Loc.t("report.newReport"))
+	assert_has(_texts(toast), Loc.t("battle.watch"))
 	assert_has(_texts(toast), Loc.t("march.result.defeat"))
 	assert_has(_texts(toast), Loc.t("march.entry", {"name": ReportsScreen.target_name(String(ReportsModel.row(_report("a", 1, "defeat"))["target_kind"])), "level": Fmt.amount("en", ReportsModel.row(_report("a", 1, "defeat"))["level"])}))
 	watch_signals(toast)

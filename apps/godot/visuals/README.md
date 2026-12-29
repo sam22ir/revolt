@@ -29,10 +29,12 @@ per direction.
   - `frames`: more is smoother and takes more memory. `fps`: how fast (a walk needs none: its steps follow the distance walked).
   - `ways`: the directions to render, 0 right, 2 away, 4 left, 6 towards you. Leave it out for all eight. Someone who never turns needs one or two.
   - `ease` (0 to 1 for `legs`, `shins`, `arms`): how much calmer than the clip the limbs move. `calm` under 1 quietens the whole clip.
+- **lazy**: `true` for someone seen only now and then (the battle, a homecoming): loaded when first drawn.
+- **wears** also takes `dress` with `border` and `apron`, `cloak`, `satchel`; `head` also `shawl`; `carries` also `jar`, `basket`; `size` beside it for a child.
 - **talk**: whose lines it says when tapped (`CampTalk.COUNT`), or leave it out.
 
 `sheets.json` and the `.webp` files are written by the renderer: don't edit them. A test fails when they are out of date, when one figure
-takes more than 11 MB, or when all of them take more than 48 MB.
+takes more than 11 MB, or when all of them take more than 72 MB.
 
 **Where it stands** is in `scripts/base/camp_layout.gd` (`WALKERS`, `STANDING`), or `camp_cast.gd` when it depends on the player's game.
 

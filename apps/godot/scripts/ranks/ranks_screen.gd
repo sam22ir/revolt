@@ -34,6 +34,7 @@ func _ready() -> void:
 	visibility_changed.connect(func() -> void:
 		if is_visible_in_tree():
 			_close_card()
+			refresh()
 			load_current())
 	refresh()
 
@@ -146,9 +147,13 @@ func load_current() -> void:
 
 ## Draws the texts again (a language change, an answer).
 func refresh() -> void:
+	var tabs := RanksModel.tabs_of(_session.era if _session != null else {})
+	if not tabs.has(_tab):
+		_tab = RanksModel.TAB_PLAYERS
 	var hall := _tab == RanksModel.TAB_HALL
 	set_title(Loc.t("ranks.title"), Loc.t("settings.back"))
 	for id: String in _tab_buttons:
+		_tab_buttons[id].visible = tabs.has(id)
 		_tab_buttons[id].text = Loc.t("ranks.tab." + id)
 		_tab_buttons[id].set_pressed_no_signal(id == _tab)
 	for id: String in _board_buttons:

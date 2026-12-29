@@ -1,6 +1,12 @@
 extends GutTest
 ## RanksModel: the boards of each tab, the rows and pinned place read from the server's reply, cards, and the Hall.
 
+## A server that never answers: the tabs are drawn from the session's era alone.
+class FakeApi:
+	extends Api
+	func get_json(_path: String) -> Dictionary:
+		return {"ok": false, "error": "offline"}
+
 func _entry(rank: int, name: String, card: Dictionary, badge := 0, mine := false) -> Dictionary:
 	return {"rank": rank, "name": name, "score": 100 - rank, "mine": mine, "badge": badge, "card": card}
 
@@ -9,6 +15,26 @@ func test_tabs_hold_their_boards() -> void:
 	assert_eq(RanksModel.boards_of("alliances"), ["alliance", "territory"] as Array[String])
 	assert_eq(RanksModel.tab_of("territory"), "alliances")
 	assert_eq(RanksModel.tab_of("regions"), "players")
+
+func test_the_hall_tab_waits_for_a_jump_date() -> void:
+	var hidden := {"era": "liberation", "openedAt": null, "noticeAt": null, "transitionAt": null, "noticeActive": false}
+	assert_eq(RanksModel.tabs_of(hidden), ["players", "alliances"] as Array[String])
+	assert_eq(RanksModel.tabs_of({}), ["players", "alliances"] as Array[String])
+	assert_eq(RanksModel.tabs_of({"era": "liberation", "transitionAt": 5}), RanksModel.TABS)
+	assert_eq(RanksModel.TABS.size(), 3, "the constant list is untouched")
+
+func test_the_screen_shows_no_hall_while_the_modern_era_is_hidden() -> void:
+	var session := Session.new(FakeApi.new(), Clock.new())
+	var screen := RanksScreen.new()
+	screen.setup(session)
+	add_child_autofree(screen)
+	screen.show_hall()
+	assert_eq(screen.current_tab(), "players")
+	assert_false(screen._tab_buttons["hall"].visible)
+	session.era = {"era": "modern", "transitionAt": 5}
+	screen.show_hall()
+	assert_eq(screen.current_tab(), "hall")
+	assert_true(screen._tab_buttons["hall"].visible)
 
 func test_rows_drop_malformed_entries() -> void:
 	var good := _entry(1, "Lina", {"kind": "player", "power": 5, "regions": 1, "alliance": ""}, 1, true)

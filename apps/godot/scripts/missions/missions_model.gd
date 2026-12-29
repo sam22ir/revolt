@@ -15,12 +15,13 @@ static func row_state(m: Dictionary) -> String:
 		return "claimed"
 	return "claim" if bool(m.get("done", false)) else "progress"
 
-## How many rewards wait for a tap: daily missions done and not claimed, and the current quest if its goal is met.
+## How many rewards wait for a tap: daily missions and weekly goals done and not claimed, and the current quest if its goal is met.
 static func claimable(view: Dictionary) -> int:
 	if not is_view(view):
 		return 0
 	var n := 0
-	for m: Variant in view["daily"]:
+	var all: Array = view["daily"] + (view["weekly"] if view.get("weekly") is Array else [])
+	for m: Variant in all:
 		if m is Dictionary and row_state(m) == "claim":
 			n += 1
 	var q: Variant = view.get("quest")
@@ -51,6 +52,16 @@ static func daily_rows(view: Dictionary) -> Array:
 	if not is_view(view):
 		return []
 	return (view["daily"] as Array).filter(func(m: Variant) -> bool: return m is Dictionary).map(func(m: Dictionary) -> Dictionary: return row(m, "mission"))
+
+## This week's goals as rows ([] from a server that has none).
+static func weekly_rows(view: Dictionary) -> Array:
+	if not is_view(view) or not view.get("weekly") is Array:
+		return []
+	return (view["weekly"] as Array).filter(func(m: Variant) -> bool: return m is Dictionary).map(func(m: Dictionary) -> Dictionary: return row(m, "mission"))
+
+## Milliseconds until the weekly goals change, never below 0.
+static func week_reset_in(view: Dictionary, now: int) -> int:
+	return maxi(0, int(view.get("weekResetsAt", now)) - now) if is_view(view) else 0
 
 ## The current quest's row with its place in the chain, or {} once the chain is finished (or before the server has said).
 static func quest_row(view: Dictionary) -> Dictionary:

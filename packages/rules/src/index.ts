@@ -80,12 +80,12 @@ export {
 } from "./base-state.ts";
 export { carryCapacity, counterFactor, resolveBattle, takeLoot, type BattleResult, type BattleRound } from "./battle.ts";
 export { BUILDING_IDS, type BuildingId } from "./building-id.ts";
-export { heroBattleModifier, checkLoadout, heroesOnMarch, parseHeroLoadout, HERO_LOADOUT_BLOCK_REASONS, loadoutIds, MAX_DEPUTIES, snapshotHeroes, type HeroLoadout, type HeroLoadoutBlockReason } from "./hero-loadout.ts";
+export { heroBattleModifier, heroStat, checkLoadout, heroesOnMarch, parseHeroLoadout, HERO_LOADOUT_BLOCK_REASONS, loadoutIds, MAX_DEPUTIES, snapshotHeroes, type HeroLoadout, type HeroLoadoutBlockReason } from "./hero-loadout.ts";
 export { drawHero, HERO_DRAW_BLOCK_REASONS, isPityDraw, recruitHero, type HeroDraw, type HeroDrawBlockReason, type HeroRecruitResult } from "./hero-draw.ts";
 export { heroLevelCap, HERO_LEVEL_BLOCK_REASONS, levelUpHero, shardsToNextLevel, type HeroLevelBlockReason, type HeroLevelResult } from "./hero-level.ts";
 export { EMPTY_HERO_ROSTER, type HeroEntry, type HeroRoster } from "./hero-roster.ts";
 export { HERO_IDS, HERO_RARITIES, SKILL_IDS, type HeroId, type HeroRarity, type HeroSpecialty, type SkillId } from "./hero-id.ts";
-export { HEROES, type HeroDef, type SkillDef } from "./data/heroes.ts";
+export { HERO_STATS, HEROES, type HeroDef, type HeroStat, type SkillDef } from "./data/heroes.ts";
 export * from "./data/hero-progression.ts";
 export { NO_BATTLE_MODIFIER, type BattleModifier } from "./battle.ts";
 export { BUILDINGS, MAX_BUILDING_LEVEL, type BuildingDef, type BuildingLevel } from "./data/buildings.ts";
@@ -219,6 +219,8 @@ export {
   type MapSnapshot,
   type DailyMissionView,
   type MissionsView,
+  type FortView,
+  type WeeklyGoalView,
   type QuestView,
   type EventsResponse,
   type EventView,
@@ -328,11 +330,16 @@ export {
   type SpeedUpResult,
   type StoreBlockReason,
 } from "./store.ts";
-export { LIBERATION_BONUS_CAP, LIBERATION_BONUS_PER_REGION } from "./data/liberation.ts";
+export { LIBERATION_BONUS_CAP, LIBERATION_BONUS_PER_REGION, LIBERATION_HOLD_MS, LIBERATION_HOLD_PER_WIN_MS } from "./data/liberation.ts";
 export { liberatedCount, liberatedRegions, multiplierBreakpoints, NO_WORLD, productionMultiplier, strongholdTile, type Liberation, type TakenTile, type World } from "./liberation.ts";
 
 export {
   DAILY_MISSION_IDS,
+  DAILY_SLOTS,
+  isWeeklyGoalId,
+  WEEKLY_GOAL_IDS,
+  WEEKLY_GOALS,
+  type WeeklyGoalId,
   FINAL_PUSH_MISSION_IDS,
   REGULAR_DAILY_MISSION_IDS,
   DAILY_MISSIONS,
@@ -355,7 +362,13 @@ export {
   questChain,
   currentQuest,
   dailyClaimKey,
+  dailyIdsFor,
   dailyMissions,
+  daysOfWeek,
+  missionWeek,
+  weeklyClaimKey,
+  weeklyGoals,
+  type WeeklyGoalStatus,
   goalProgress,
   goalTarget,
   metricKey,
@@ -421,6 +434,16 @@ export * from "./data/raids.ts";
 export { raidableStores, raidPlanFor, settleRaids, shieldEnd, stringSeed, upcomingRaid, type RaidContext, type RaidPlan, type RaidSettled } from "./raid.ts";
 export type { RaidLedger } from "./base-state.ts";
 
+export * from "./data/tactics.ts";
+export { postureOf, tacticMatch, tacticModifier, tacticWaitMs } from "./tactics.ts";
+export * from "./data/sweeps.ts";
+export * from "./sweep-state.ts";
+export * from "./sweep.ts";
+export * from "./data/tales.ts";
+export type { TaleAnswer } from "./tale-state.ts";
+export * from "./tale.ts";
+export * from "./data/fort.ts";
+export * from "./fort.ts";
 export * from "./guide.ts";
 export * from "./guide-raid.ts";
 export { GUIDE_BUILDS, GUIDE_COST, GUIDE_RAID_FORCE, GUIDE_RAID_REWARD, GUIDE_RAID_SEED, GUIDE_RECRUITS } from "./data/guide.ts";

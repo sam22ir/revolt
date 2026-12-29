@@ -80,6 +80,36 @@ static func skill_lines(card: Dictionary) -> Array:
 		out.append({"slot": "passive", "id": p["id"], "stat": p["stat"], "pct": skill_pct(float(p["value"]), level)})
 	return out
 
+## What a skill does, in the player's words.
+static func skill_text(line: Dictionary, specialty: String) -> String:
+	return Loc.t("hero.skill.%s_pct" % line["stat"], {"troop": Loc.t("troop.%s.name" % specialty), "pct": Fmt.amount(Fmt.lang(), line["pct"])})
+
+## A hero's job in a few words: what they do when they lead.
+static func job_text(id: String, level: int) -> String:
+	var def: Dictionary = Balance.data()["heroes"][id]
+	return skill_text({"stat": def["command"]["stat"], "pct": skill_pct(float(def["command"]["value"]), level)}, String(def["specialty"]))
+
+## The icon that says what a skill is for.
+const STAT_ICONS := {"attack": "power", "defense": "alliance", "speed": "marches", "carry": "storage", "care": "wounded", "assault": "hammer", "ambush": "search", "night": "hourglass"}
+
+## The sum of one skill over a loadout ({lead, deputies} or null), as `heroStat` in the rules: a fraction, 0.36 for 36%.
+static func loadout_stat(state: Dictionary, loadout: Variant, stat: String) -> float:
+	if not loadout is Dictionary:
+		return 0.0
+	var owned: Dictionary = state.get("heroes", {}).get("owned", {})
+	var ids: Array = [loadout["lead"]]
+	ids.append_array(loadout["deputies"])
+	var total := 0.0
+	for i in ids.size():
+		var def: Dictionary = Balance.data()["heroes"][ids[i]]
+		var level := int(owned[ids[i]]["level"]) if owned.has(ids[i]) else 1
+		var skills: Array = [def["command"]] if i == 0 else []
+		skills.append_array(def["passives"])
+		for skill: Dictionary in skills:
+			if skill["stat"] == stat:
+				total += float(skill["value"]) * (1.0 + float(progression()["levelEffectStep"]) * float(level - 1))
+	return total
+
 ## "" when a recruit draw may be made, else the reason (`recruitBlock`, golden cases in data/heroes-fixtures.json): hero_hall_level, then
 ## insufficient. `amounts` are the resources accrued to now, as the counters show them.
 static func recruit_block(state: Dictionary, amounts: Dictionary) -> String:

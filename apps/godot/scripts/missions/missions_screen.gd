@@ -15,7 +15,7 @@ var _key := ""
 var _now := 0
 
 func _init() -> void:
-	super("victory")
+	super("goals")
 
 func _ready() -> void:
 	back_pressed.connect(func() -> void: closed.emit())
@@ -45,7 +45,7 @@ func refresh() -> void:
 
 func _signature(view: Dictionary) -> String:
 	var minutes := MissionsModel.reset_in(view, _now) / 60000
-	return "|".join([TranslationServer.get_locale(), Loc.background_id, JSON.stringify(view.get("daily", [])), JSON.stringify(view.get("quest")), str(minutes)])
+	return "|".join([TranslationServer.get_locale(), Loc.background_id, JSON.stringify(view.get("daily", [])), JSON.stringify(view.get("quest")), JSON.stringify(view.get("weekly")), str(minutes)])
 
 func _render() -> void:
 	if _session == null or not is_visible_in_tree():
@@ -63,8 +63,13 @@ func _render() -> void:
 		body.add_child(EmptyState.new("victory", Loc.t("missions.loading" if _session.online else "missions.offline")))
 		return
 	var quest := MissionsModel.quest_row(view)
-	body.add_child(_quest_card(quest, view) if not quest.is_empty() else _done_card())
-	body.add_child(_daily_card(view))
+	# The first steps, once done, make room.
+	if not quest.is_empty():
+		body.add_child(_quest_card(quest, view))
+	body.add_child(_goals_card("clock", Loc.t("missions.daily"), "missions.resets", MissionsModel.reset_in(view, _now), view["daily"], MissionsModel.daily_rows(view)))
+	var weekly := MissionsModel.weekly_rows(view)
+	if not weekly.is_empty():
+		body.add_child(_goals_card("hourglass", Loc.t("missions.weekly"), "missions.weekResets", MissionsModel.week_reset_in(view, _now), view["weekly"], weekly))
 
 func _line(text: String, size: float, colour: Color) -> Label:
 	var label := UiKit.label(text, size, colour, false, true)
@@ -90,26 +95,43 @@ func _quest_card(r: Dictionary, view: Dictionary) -> Control:
 	_add_claim(v, r, "quest", MissionsModel.reward_items(view["quest"].get("reward"), 0))
 	return card
 
-func _done_card() -> Control:
-	var card := UiKit.section("upgrade", Loc.t("missions.quests"))
-	UiKit.card_body(card).add_child(_line(Loc.t("missions.allDone"), UiKit.BODY, HudTheme.TEXT_SECOND))
-	return card
+## What each kind of goal is about, by the word in its id.
+const ICONS := {"build": "hammer", "train": "train", "fight": "victory", "help": "hourglass", "tactic": "search", "harvest": "food", "village": "support", "hero": "heroes"}
 
-func _daily_card(view: Dictionary) -> Control:
-	var card := UiKit.section("clock", Loc.t("missions.daily"))
-	UiKit.section_value(card, Loc.t("missions.resets", {"time": Fmt.duration(MissionsModel.reset_in(view, _now))}))
+static func icon_of(id: String) -> String:
+	for word: String in ICONS:
+		if id.ends_with(word):
+			return ICONS[word]
+	return "victory"
+
+func _goals_card(icon_name: String, title: String, reset_key: String, left_ms: int, missions: Array, rows: Array) -> Control:
+	var card := UiKit.section(icon_name, title)
 	var v := UiKit.card_body(card)
-	var daily: Array = view["daily"]
-	var rows := MissionsModel.daily_rows(view)
+	v.add_child(_line(Loc.t(reset_key, {"time": Fmt.duration(left_ms)}), UiKit.SMALL, HudTheme.TEXT_SECOND))
 	for i in rows.size():
 		if i > 0:
 			v.add_child(UiKit.divider())
 		var r: Dictionary = rows[i]
 		var colour := HudTheme.TEXT_SECOND if r["state"] == "claimed" else HudTheme.TEXT
-		v.add_child(_line(goal_text(r), UiKit.BODY, colour))
-		_add_progress(v, r)
-		var m: Dictionary = daily[i]
-		v.add_child(_rewards(m.get("reward"), int(m.get("passXp", 0))))
+		var m: Dictionary = missions[i]
+		var goal := HBoxContainer.new()
+		goal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		goal.add_theme_constant_override("separation", roundi(HudTheme.px(10)))
+		var icon := HudIcon.new(icon_of(String(r["id"])), 42.0)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		icon.set_dimmed(r["state"] == "claimed")
+		goal.add_child(icon)
+		var words := VBoxContainer.new()
+		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words.add_theme_constant_override("separation", roundi(HudTheme.px(3)))
+		words.add_child(_line(goal_text(r), UiKit.BODY, colour))
+		# A collected goal is one short line: what is left to do stands out.
+		if r["state"] != "claimed":
+			_add_progress(words, r)
+			words.add_child(_rewards(m.get("reward"), int(m.get("passXp", 0))))
+		goal.add_child(words)
+		v.add_child(goal)
 		_add_claim(v, r, "daily", MissionsModel.reward_items(m.get("reward"), int(m.get("passXp", 0))))
 	return card
 

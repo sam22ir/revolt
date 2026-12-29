@@ -1,6 +1,10 @@
 import type { BackgroundId } from "./background.ts";
 import type { BaseState } from "./base-state.ts";
 import {
+  DAILY_SLOTS,
+  WEEKLY_GOAL_IDS,
+  WEEKLY_GOALS,
+  type WeeklyGoalId,
   FINAL_PUSH_MISSION_IDS,
   REGULAR_DAILY_MISSION_IDS,
   DAILY_MISSIONS,
@@ -60,22 +64,57 @@ export interface DailyMissionStatus {
   readonly claimed: boolean;
 }
 
+/** The four missions of `day`: one of each slot, taking turns so that no slot repeats two days running. */
+export const dailyIdsFor = (day: number): readonly DailyMissionId[] => DAILY_SLOTS.map((slot, i) => slot[Math.abs(day + (i >> 1)) % 2]!);
+
 /** Today's missions from the day's metric sums and the ids already claimed today; the final-push ones join in the last day before the era jump (`finalPush`). */
-export const dailyMissions = (sums: Readonly<Partial<Record<MissionMetric, number>>>, claimed: ReadonlySet<DailyMissionId>, finalPush = false): DailyMissionStatus[] =>
-  [...REGULAR_DAILY_MISSION_IDS, ...(finalPush ? FINAL_PUSH_MISSION_IDS : [])].map((id) => {
+export const dailyMissions = (
+  sums: Readonly<Partial<Record<MissionMetric, number>>>,
+  claimed: ReadonlySet<DailyMissionId>,
+  finalPush = false,
+  offered: readonly DailyMissionId[] = REGULAR_DAILY_MISSION_IDS,
+): DailyMissionStatus[] =>
+  [...offered, ...(finalPush ? FINAL_PUSH_MISSION_IDS : [])].map((id) => {
     const def = DAILY_MISSIONS[id];
     const raw = Math.max(0, Math.floor(sums[def.metric] ?? 0));
     return { id, metric: def.metric, target: def.target, progress: Math.min(raw, def.target), done: raw >= def.target, claimed: claimed.has(id) };
   });
 
-/** Why a daily mission cannot be claimed now, or null when it can. */
-export const checkDailyClaim = (missions: readonly DailyMissionStatus[], id: unknown): MissionBlockReason | null => {
+/** Why a daily mission (or a weekly goal) cannot be claimed now, or null when it can. */
+export const checkDailyClaim = (missions: readonly (DailyMissionStatus | WeeklyGoalStatus)[], id: unknown): MissionBlockReason | null => {
   const m = missions.find((x) => x.id === id);
   if (m === undefined) return "unknown_mission";
   if (m.claimed) return "already_claimed";
   if (!m.done) return "not_done";
   return null;
 };
+
+// --- Weekly goals ----------------------------------------------------------------------------------------------
+
+/** Mission weeks start on Sunday: day 0 (1 Jan 1970) was a Thursday. */
+export const missionWeek = (day: number): number => Math.floor((day + 4) / 7);
+
+/** The seven mission days of `week`. */
+export const daysOfWeek = (week: number): readonly number[] => Array.from({ length: 7 }, (_, i) => week * 7 - 4 + i);
+
+export const weeklyClaimKey = (week: number, id: WeeklyGoalId): string => `weekly:${week}:${id}`;
+
+export interface WeeklyGoalStatus {
+  readonly id: WeeklyGoalId;
+  readonly metric: MissionMetric;
+  readonly target: number;
+  readonly progress: number;
+  readonly done: boolean;
+  readonly claimed: boolean;
+}
+
+/** The week's goals from its metric sums and the ids already claimed. */
+export const weeklyGoals = (sums: Readonly<Partial<Record<MissionMetric, number>>>, claimed: ReadonlySet<WeeklyGoalId>): WeeklyGoalStatus[] =>
+  WEEKLY_GOAL_IDS.map((id) => {
+    const def = WEEKLY_GOALS[id];
+    const raw = Math.max(0, Math.floor(sums[def.metric] ?? 0));
+    return { id, metric: def.metric, target: def.target, progress: Math.min(raw, def.target), done: raw >= def.target, claimed: claimed.has(id) };
+  });
 
 // --- Beginner quests -------------------------------------------------------------------------------------------
 

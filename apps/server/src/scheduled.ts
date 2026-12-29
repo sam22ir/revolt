@@ -1,6 +1,5 @@
-import { eraTimeline } from "@revolt/rules";
 import { freezeHall, hallFrozenAt } from "./db/hall.ts";
-import { serverOpenedAt } from "./db/servers.ts";
+import { serverTimeline } from "./era.ts";
 import { CLEANUP_MAX_ACCOUNTS, missingAlliances, runCleanup } from "./cleanup.ts";
 import { pruneLive } from "./db/live-prune.ts";
 import type { Deps, Env } from "./env.ts";
@@ -32,8 +31,7 @@ export const scheduled = async (scheduledTime: number, env: Env, deps: Pick<Deps
   // Servers that have left the colonial era get their Hall of Heroes frozen even if nobody opened it.
   for (const { server } of servers.results) {
     try {
-      const opened = await serverOpenedAt(env.DB, server);
-      if (eraTimeline(opened, scheduledTime).era === "modern" && (await hallFrozenAt(env.DB, server)) === null) await freezeHall(env.DB, server, scheduledTime);
+      if ((await serverTimeline(env, server, scheduledTime)).era === "modern" && (await hallFrozenAt(env.DB, server)) === null) await freezeHall(env.DB, server, scheduledTime);
     } catch (e) {
       console.error(`cleanup: hall freeze failed for ${server}`, e);
     }

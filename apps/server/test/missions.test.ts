@@ -1,4 +1,4 @@
-import { DAILY_MISSIONS, metricKey, missionDay, missionDayStart, passSeasonAt, QUEST_IDS, questChain, QUESTS, storageCap } from "@revolt/rules";
+import { dailyIdsFor, DAILY_MISSIONS, type DailyMissionId, metricKey, missionDay, missionDayStart, passSeasonAt, QUEST_IDS, questChain, QUESTS, storageCap } from "@revolt/rules";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { create as createAlliance, join, player as allianceMember } from "./alliance-helpers.ts";
 import { HOUR, startServer, type Server } from "./harness.ts";
@@ -13,6 +13,10 @@ beforeEach(async () => {
 afterEach(() => server.dispose());
 
 const today = (): number => missionDay(server.now, "algeria");
+/** Moves to a day that offers `id`: the missions take turns. */
+const onDayOf = (id: DailyMissionId): void => {
+  while (!dailyIdsFor(today()).includes(id)) server.now += 24 * HOUR;
+};
 const daily = async (token: string, id: string) => ((await get(server, token, "/v1/missions")).daily as { id: string; progress: number; done: boolean; claimed: boolean }[]).find((m) => m.id === id)!;
 const seedTicks = async (accountId: string, metric: string, points: number): Promise<void> => {
   await server.env.DB
@@ -27,11 +31,12 @@ describe("daily missions", () => {
     const v = await get(server, f.token, "/v1/missions");
     expect(v.day).toBe(today());
     expect(v.resetsAt).toBe(missionDayStart(today() + 1, "algeria"));
-    expect(v.daily.map((m: { id: string }) => m.id)).toEqual(["daily_build", "daily_train", "daily_fight", "daily_help"]);
+    expect(v.daily.map((m: { id: string }) => m.id)).toEqual([...dailyIdsFor(today())]);
     for (const m of v.daily) expect(m).toMatchObject({ progress: 0, done: false, claimed: false });
   });
 
   test("upgrades and training count, once per accepted intent; refusals count nothing", async () => {
+    onDayOf("daily_build");
     const f = await fighter(server);
     await editBase(server, f.id, (s) => {
       s.resources = { food: 5000, materiel: 5000, funds: 5000, support: 0 };
@@ -40,11 +45,14 @@ describe("daily missions", () => {
     // The queue is busy: refused, so nothing is counted.
     expect((await (await intent(server, f.token, { type: "upgrade", building: "farm" })).json()).ok).toBe(false);
     expect((await daily(f.token, "daily_build")).progress).toBe(1);
+    // Training has its turn the day after.
+    onDayOf("daily_train");
     expect((await (await intent(server, f.token, { type: "train", troop: "infantry", count: 7 })).json()).ok).toBe(true);
     expect((await daily(f.token, "daily_train")).progress).toBe(7);
   });
 
   test("an NPC victory counts once, even if the report is delivered again", async () => {
+    onDayOf("daily_fight");
     const f = await fighter(server);
     const { report } = await winBattle(server, f);
     expect(report.result).toBe("victory");
@@ -55,6 +63,7 @@ describe("daily missions", () => {
   });
 
   test("giving help counts", async () => {
+    onDayOf("daily_help");
     const leader = await allianceMember(server);
     const helper = await allianceMember(server);
     const a = await createAlliance(server, leader);
@@ -69,6 +78,7 @@ describe("daily missions", () => {
   });
 
   test("a done mission pays once, with its pass XP; not done and unknown are refused", async () => {
+    onDayOf("daily_build");
     const f = await fighter(server);
     expect(await post(server, f.token, "/v1/missions/claim", { mission: "daily_build" })).toMatchObject({ ok: false, reason: "not_done" });
     expect(await post(server, f.token, "/v1/missions/claim", { mission: "nope" })).toMatchObject({ ok: false, reason: "unknown_mission" });
@@ -88,17 +98,21 @@ describe("daily missions", () => {
   });
 
   test("a token mission pays into the wallet", async () => {
+    onDayOf("daily_help");
     const f = await fighter(server);
     await seedTicks(f.id, "helps_given", 3);
     expect((await post(server, f.token, "/v1/missions/claim", { mission: "daily_help" })).ok).toBe(true);
     expect((await get(server, f.token, "/v1/store")).wallet.speedupTokens).toBe(DAILY_MISSIONS.daily_help.reward.speedupTokens);
   });
 
-  test("the next day starts from zero and can be claimed again", async () => {
+  test("the next time it comes round a mission starts from zero and can be claimed again", async () => {
+    onDayOf("daily_build");
     const f = await fighter(server);
     await seedTicks(f.id, "upgrades_started", 2);
     expect((await post(server, f.token, "/v1/missions/claim", { mission: "daily_build" })).ok).toBe(true);
     server.now = missionDayStart(today() + 1, "algeria");
+    expect(await post(server, f.token, "/v1/missions/claim", { mission: "daily_build" })).toMatchObject({ ok: false, reason: "unknown_mission" });
+    onDayOf("daily_build");
     expect(await daily(f.token, "daily_build")).toMatchObject({ progress: 0, claimed: false });
     await seedTicks(f.id, "upgrades_started", 2);
     expect((await post(server, f.token, "/v1/missions/claim", { mission: "daily_build" })).ok).toBe(true);

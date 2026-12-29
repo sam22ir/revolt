@@ -28,6 +28,8 @@ export interface Env {
   readonly FCM_SERVICE_ACCOUNT?: string;
   /** Bearer token for the era preview tool (`wrangler secret put ADMIN_TOKEN`). Unset: the admin routes answer 404. */
   readonly ADMIN_TOKEN?: string;
+  /** "1" lets servers reach the modern era (src/era.ts). Anything else hides it: every server stays in the colonial era. */
+  readonly MODERN_ERA?: string;
 }
 
 export const DEFAULT_GUEST_LIMIT_PER_HOUR = 30;

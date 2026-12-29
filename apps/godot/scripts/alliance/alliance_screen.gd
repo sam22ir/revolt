@@ -1,13 +1,13 @@
 class_name AllianceScreen
 extends PageFrame
-## The Alliance page. Without an alliance: search and join, or found one. In one, four tabs: Members (and Leave), Chat, Help and Rallies.
+## The Alliance page. Without an alliance: search and join, or found one. In one, six tabs: Members (and Leave), Chat, Help, Rallies, Fort and Buildings.
 ## It draws what the Session holds and sends the player's intents through it; the server decides (names, tags, texts, who may leave).
 ## The joined view keeps its tabs and the chat's input in place and scrolls inside each tab. Fills the area between the HUD and the tab
 ## bar and is hidden on the other screens.
 
 const MUTED := HudTheme.TEXT_SECOND
 const GOLD := HudTheme.GOLD
-const TAB_ICONS := {"members": "support", "chat": "chat", "help": "hourglass", "rallies": "marches", "buildings": "base"}
+const TAB_ICONS := {"members": "support", "chat": "chat", "help": "hourglass", "rallies": "marches", "fort": "npc_fortified_line", "buildings": "base"}
 const HELP_ICONS := {"upgrade": "upgrade", "training": "train"}
 const FILLED := Color("7d9a3a")
 ## A rank's badge.
@@ -71,10 +71,13 @@ var _chat_panel := VBoxContainer.new()
 var _help_scroll := ScrollContainer.new()
 var _rallies_scroll := ScrollContainer.new()
 var _rallies_rows := VBoxContainer.new()
-var _rallies_empty := EmptyState.new("marches")
+var _rallies_empty := EmptyState.new("marches", "", "", "scenes/fort")
 var _buildings_panel := AllianceBuildingsPanel.new()
 ## The sheet for one building action (start, donate, send workers); it covers the page.
 var _sheet := AllianceBuildingSheet.new()
+var _fort_scroll := ScrollContainer.new()
+var fort := FortPanel.new()
+var _live: LiveService
 var _rallies_key := ""
 ## rally id to its countdown label, while the Rallies tab shows it.
 var _rally_timers := {}
@@ -141,6 +144,11 @@ func setup(session: Session) -> void:
 	session.alliance_refreshed.connect(_render_state)
 	session.chat_changed.connect(_on_chat_changed)
 
+## The great fort's tab reads and claims through the live service.
+func setup_live(live: LiveService) -> void:
+	_live = live
+	fort.setup(live)
+
 func _on_chat_changed() -> void:
 	_update_chat_badge()
 	_render_chat()
@@ -188,6 +196,7 @@ func _field(input: LineEdit, most := 0) -> void:
 
 func _build_browse() -> void:
 	var box := _scroll_list(_browse_scroll)
+	box.add_child(Picture.banner("story/algeria/ch3", 150.0, "", ""))
 	var find := UiKit.section("alliance")
 	UiKit.card_body(find).get_child(0).visible = false
 	UiKit.card_body(find).get_child(1).visible = false
@@ -237,6 +246,8 @@ func _build_joined() -> void:
 	_joined.add_child(_help_scroll)
 	_build_rallies()
 	_joined.add_child(_rallies_scroll)
+	_scroll_list(_fort_scroll).add_child(fort)
+	_joined.add_child(_fort_scroll)
 	_joined.add_child(_buildings_panel)
 
 ## A tab: its icon over its name, on a game button that is amber when chosen.
@@ -298,6 +309,8 @@ func tick(now_ms: int, rallies := []) -> void:
 		return
 	if _tab == "rallies":
 		_tick_rallies(rallies, now_ms)
+	if _tab == "fort":
+		fort.tick(now_ms)
 	if _tab != "help":
 		return
 	var open := HelpModel.open_requests(_session.help, now_ms)
@@ -470,6 +483,11 @@ func _apply_tab() -> void:
 	_help_scroll.visible = _tab == "help"
 	_rallies_scroll.visible = _tab == "rallies"
 	_buildings_panel.visible = _tab == "buildings"
+	var opens_fort := _tab == "fort" and not _fort_scroll.visible
+	_fort_scroll.visible = _tab == "fort"
+	if opens_fort and _live != null:
+		_live.load_fort()
+	fort.render()
 	_rallies_key = ""
 	_help_key = ""
 	for t: String in _tab_buttons:
@@ -495,10 +513,11 @@ func _retranslate() -> void:
 	_tag_label.text = Loc.t("alliance.tagLabel")
 	_create_button.text = Loc.t("alliance.create")
 	for id: String in TAB_ICONS:
-		_tab_labels[id].text = Loc.t("alliance.tab." + id)
+		_tab_labels[id].text = Loc.t("fort.tab" if id == "fort" else "alliance.tab." + id)
 		_fit_tab_label(_tab_labels[id])
 	_rallies_key = ""
 	_help_key = ""
+	fort.refresh()
 	UiKit.set_warning(_status, Loc.t("chat.reconnecting"))
 	_chat_input.placeholder_text = Loc.t("chat.placeholder")
 	_send_button.text = Loc.t("chat.send")

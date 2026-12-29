@@ -9,7 +9,10 @@ import type { HeroId } from "./hero-id.ts";
 import type { HelpKind } from "./help.ts";
 import type { CosmeticId, CosmeticSlot } from "./data/cosmetics.ts";
 import type { EventId } from "./data/events.ts";
-import type { DailyMissionId, MissionMetric, QuestGoal, QuestId } from "./data/missions.ts";
+import type { DailyMissionId, MissionMetric, QuestGoal, QuestId, WeeklyGoalId } from "./data/missions.ts";
+import type { FortPartId } from "./data/fort.ts";
+import type { Posture, Tactic } from "./data/tactics.ts";
+import type { SweepChoice } from "./sweep-state.ts";
 import type { Reward } from "./reward.ts";
 import type { ProductKind, ProductSku } from "./data/store.ts";
 import type { LeaderboardId } from "./leaderboard.ts";
@@ -62,6 +65,8 @@ export interface MapNpcView extends MapPoint {
 export interface LiberationView extends Liberation {
   /** Tag of the credited alliance; null if it is no longer known. */
   readonly alliance: string | null;
+  /** When the army takes it back unless the movement keeps fighting there. Null once it is lost; absent from older servers. */
+  readonly heldUntil?: number | null;
 }
 
 export const MARCH_PHASES = ["outbound", "returning"] as const;
@@ -168,6 +173,14 @@ export interface BattleReport {
    * that were home, `defenders` the Legion force, `loot` the supplies taken from the beaten raid, and `stolen` what the Legion took.
    */
   readonly raid?: { readonly stolen: Resources };
+  /**
+   * Set on an army sweep of the player's camp (src/sweep.ts), told from the defender's side like a raid. `result` is `target_gone`
+   * when the camp hid and nobody fought; `stolen` is what was lost with the camp's place, or left behind when hiding.
+   */
+  readonly sweep?: { readonly choice: SweepChoice; readonly stolen: Resources };
+  /** How the march fought and how the target stood. Absent on rallies, raids and older reports. */
+  readonly tactic?: Tactic;
+  readonly posture?: Posture;
 }
 
 /** Server → client messages on the map WebSocket. */
@@ -405,6 +418,30 @@ export interface DailyMissionView {
   readonly passXp: number;
 }
 
+export interface WeeklyGoalView {
+  readonly id: WeeklyGoalId;
+  readonly metric: MissionMetric;
+  readonly target: number;
+  readonly progress: number;
+  readonly done: boolean;
+  readonly claimed: boolean;
+  readonly reward: Reward;
+  readonly passXp: number;
+}
+
+/** The alliance's great fort of the week (src/fort.ts), as one member sees it. */
+export interface FortView {
+  readonly week: number;
+  readonly endsAt: number;
+  /** Damage by the whole alliance, and by the viewer. */
+  readonly damage: number;
+  readonly mine: number;
+  readonly parts: readonly { readonly id: FortPartId; readonly at: number; readonly fallen: boolean; readonly claimed: boolean; readonly reward: Reward }[];
+  /** The members who hit it hardest, best first. */
+  readonly top: readonly { readonly name: string; readonly damage: number; readonly mine: boolean }[];
+  readonly now: number;
+}
+
 export interface QuestView {
   readonly id: QuestId;
   /** What the quest asks, so the client can name the building in its text. */
@@ -421,6 +458,9 @@ export interface QuestView {
 /** GET /v1/missions: today's daily missions and the current beginner quest (null once the chain is finished). */
 export interface MissionsView {
   readonly day: number;
+  /** This week's three goals, and when they reset. Optional so older clients still read the view. */
+  readonly weekly?: readonly WeeklyGoalView[];
+  readonly weekResetsAt?: number;
   /** Epoch ms of the next daily reset. */
   readonly resetsAt: number;
   readonly daily: readonly DailyMissionView[];

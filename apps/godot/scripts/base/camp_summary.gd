@@ -7,7 +7,10 @@ extends RefCounted
 ## - `upgrading`: the building being upgraded, "" for none; `training`: whether troops are training.
 ## - `wounded`: all wounded troops; `piles`: resource -> "near" or "full" (HudModel.chips(), so piles and HUD chips agree).
 ## - `food_low`: food under CampLayout.FOOD_LOW of its cap; `support_fill`: support over its cap, 0 to 1.
-## - `marches`: [{depart, back}] server ms (a march still gathering for a rally has not left).
+## - `marches`: [{depart, back, id, lead, result, lost}] server ms (a march still gathering for a rally has not left); `lead` is the hero in
+##   front ("" for none), `result` how its battle went ("" until then) and `lost` how many of ours did not live through it.
+## - `built`: the ids of the buildings that stand. The base screen adds what the server's state does not say: `people` (the camp's own people
+##   live here), `story` ("news" or "ready") with `story_since`, and `home` (the column that just came in, CampEvents).
 ## - `troops`: troop id -> how many the player owns (the modern town drives that many tanks and trucks, ModernTraffic).
 ## - `hq`: the HQ level; `looks`: the look each building shows.
 ## `state` is the server's base state (training, wounded, marches), `queue` the running upgrade or null, `amounts` accrued to now.
@@ -33,7 +36,7 @@ static func build(levels: Dictionary, queue: Variant, state: Dictionary, amounts
 	if list is Array:
 		for m: Variant in list:
 			if m is Dictionary and m.has("departAt") and m.has("returnAt"):
-				marches.append({"depart": int(m["departAt"]), "back": int(m["returnAt"])})
+				marches.append(_march(m))
 	var troops := {}
 	var owned: Variant = state.get("troops")
 	if owned is Dictionary:
@@ -43,6 +46,7 @@ static func build(levels: Dictionary, queue: Variant, state: Dictionary, amounts
 	for id: String in CampLayout.buildings():
 		looks[id] = CampArt.look_for(int(levels.get(id, 1)))
 	return {
+		"built": CampLayout.buildings().filter(func(id: String) -> bool: return CampLayout.built(levels, id)),
 		"upgrading": "" if queue == null else String(queue["building"]),
 		"training": state.get("training") != null,
 		"wounded": wounded,
@@ -53,4 +57,20 @@ static func build(levels: Dictionary, queue: Variant, state: Dictionary, amounts
 		"support_fill": support_fill,
 		"looks": looks,
 		"troops": troops,
+	}
+
+static func _march(m: Dictionary) -> Dictionary:
+	var heroes: Variant = m.get("heroes")
+	var outcome: Variant = m.get("outcome")
+	var lost := 0
+	if outcome is Dictionary and outcome.get("lost") is Dictionary:
+		for troop: String in outcome["lost"]:
+			lost += int(outcome["lost"][troop])
+	return {
+		"depart": int(m["departAt"]),
+		"back": int(m["returnAt"]),
+		"id": String(m.get("id", "%s" % m["departAt"])),
+		"lead": String(heroes.get("lead", "")) if heroes is Dictionary else "",
+		"result": String(outcome.get("result", "")) if outcome is Dictionary else "",
+		"lost": lost,
 	}

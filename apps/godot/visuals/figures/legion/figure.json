@@ -1,0 +1,44 @@
+{
+	"about": "One of the Ash Legion in the battle picture: ash-red coats, no insignia, no face.",
+	"wears": {
+		"coat": "ash",
+		"trousers": "dark_wool",
+		"scarf": "ash",
+		"head": "cap",
+		"cap": "ash",
+		"hem": "long",
+		"carries": "pack"
+	},
+	"clips": {
+		"walk": {
+			"motion": "Running_A",
+			"ease": {
+				"legs": 0.25,
+				"shins": 0.35
+			},
+			"frames": 8,
+			"ways": [
+				0,
+				4
+			]
+		},
+		"push": {
+			"motion": "Block_Attack",
+			"frames": 8,
+			"fps": 11,
+			"ways": [
+				4
+			]
+		},
+		"fall": {
+			"motion": "Lie_Down",
+			"frames": 8,
+			"fps": 10,
+			"ways": [
+				4
+			]
+		}
+	},
+	"shadow": 17,
+	"lazy": true
+}

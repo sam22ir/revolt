@@ -7,6 +7,10 @@ extends Node
 
 ## The hero hall sheet asked for the Heroes screen.
 signal heroes_requested
+## Kaddour was tapped while he had news of the story.
+signal story_requested
+## Someone who waits with a camp story was tapped.
+signal tale_requested
 ## The building card (sheet) opened or closed: the guide's card steps aside while a sheet is up.
 signal sheet_changed(open: bool)
 
@@ -28,6 +32,13 @@ var live: CampLiveView
 
 var _session: Session
 var _built := false
+## What the story has for the player now ("", "news" or "ready", set by the shell) and since when, on the server's clock.
+var story := ""
+var _story_since := 0
+## Who waits with today's camp story ("" for nobody), set by the shell.
+var tale := ""
+## Set by the shell while the guided opening runs: the camp keeps its painted day and nobody speaks up.
+var opening := false
 
 func setup(session: Session) -> void:
 	_session = session
@@ -40,6 +51,8 @@ func _ready() -> void:
 	layer.add_child(view)
 	view.building_tapped.connect(select)
 	view.ground_tapped.connect(deselect)
+	view.story_tapped.connect(func() -> void: story_requested.emit())
+	view.tale_tapped.connect(func() -> void: tale_requested.emit())
 	panel.upgrade_pressed.connect(_on_upgrade_pressed)
 	panel.train_pressed.connect(_on_train_pressed)
 	panel.training.help_pressed.connect(_on_training_help_pressed)
@@ -110,6 +123,7 @@ func _set_card_open(open: bool) -> void:
 	if card_layer.visible == open:
 		return
 	card_layer.visible = open
+	GameSound.play("open" if open else "close")
 	sheet_changed.emit(open)
 
 func _on_ring_action(kind: String) -> void:
@@ -134,7 +148,8 @@ func update(now_ms: int, resources: Dictionary) -> void:
 		return
 	var queue: Variant = _session.queue()
 	view.background = _session.background
-	view.set_state(_session.levels, queue, now_ms, CampSummary.build(_session.levels, queue, _session.state, resources))
+	view.quiet = opening
+	view.set_state(_session.levels, queue, now_ms, _summary(queue, now_ms, resources))
 	if ring.visible:
 		var anchors := view.ring_anchors(ring.shown_id)
 		ring.place(anchors[0], anchors[1], _band_top, _band_bottom)
@@ -226,3 +241,30 @@ func _on_speedup_pressed(kind: String, row: SpeedupRow) -> void:
 	row.set_pending(false)
 	if not verdict["ok"] and verdict["reason"] != "":
 		row.show_note(String(verdict["reason"]))
+
+## The camp's summary, with what only this screen knows: whether the camp's own people live here (the Algerian camp of the first era) and what
+## the story has for the player.
+func _summary(queue: Variant, now_ms: int, resources: Dictionary) -> Dictionary:
+	var summary := CampSummary.build(_session.levels, queue, _session.state, resources)
+	if CampArt.modern or live != null or not (_session.background in ["", "algeria"]) or opening:
+		return summary
+	summary["people"] = true
+	if story == "":
+		_story_since = now_ms
+	else:
+		summary["story"] = story
+		summary["story_since"] = _story_since
+	summary["tale"] = tale
+	return summary
+
+## What the camp sounds like now (SoundModel.beds' `scene`).
+func sound_scene(now_ms: int) -> Dictionary:
+	var out := {"night": 0.0, "people": 1.0, "fire": CampLayout.built(_session.levels, "farm") and not CampArt.modern}
+	if not CampArt.modern and not opening:
+		out["night"] = CampDay.light(now_ms)["night"]
+	var queue: Variant = _session.queue()
+	if queue != null:
+		out["hammer_at"] = CampLayout.plot_centre(String(queue["building"]))
+	for f: Dictionary in view.column_figures():
+		out["column_at"] = f["at"]
+	return out

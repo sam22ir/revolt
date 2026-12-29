@@ -62,9 +62,10 @@ func rows() -> Array:
 
 func _row(id: String, level: int, taken: bool, here: bool) -> ListRow:
 	var def: Dictionary = Balance.data()["heroes"][id]
-	var row := ListRow.new("hero_" + id, not taken)
+	var row := ListRow.new("", not taken)
+	row.set_face(HeroPortrait.new(id, def["rarity"], 64.0, level))
 	row.title.text = Loc.t("hero.%s.name" % id)
-	row.subtitle.text = "%s · %s" % [Loc.t("panel.level", {"level": Fmt.amount(Fmt.lang(), level)}), Loc.t("troop.%s.name" % def["specialty"])]
+	row.subtitle.text = "%s · %s" % [Loc.t("panel.level", {"level": Fmt.amount(Fmt.lang(), level)}), HeroesModel.job_text(id, level)]
 	row.set_rim(HeroPortrait.FRAMES[def["rarity"]])
 	row.modulate.a = 0.45 if taken else 1.0
 	if here:

@@ -1,0 +1,30 @@
+{
+	"about": "Someone of the camp with a bowed head and folded hands.",
+	"wears": {
+		"coat": "wool",
+		"trousers": "dark_wool",
+		"scarf": "cream",
+		"head": "cheche",
+		"hem": "long",
+		"carries": "bow"
+	},
+	"clips": {
+		"idle": {
+			"motion": "Idle",
+			"ease": {
+				"legs": 0.9,
+				"shins": 0.9,
+				"arms": 0.9
+			},
+			"calm": 0.5,
+			"frames": 6,
+			"fps": 3,
+			"ways": [
+				1,
+				3
+			]
+		}
+	},
+	"shadow": 17,
+	"lazy": true
+}

@@ -74,7 +74,7 @@ test("a rally on a colonial stronghold needs an HQ and a spot that touches the a
 }, LONG);
 
 test("trucks sent to work burn fuel and need it in the modern era", async () => {
-  await rows(MANY_GUESTS, {
+  await rows({ ...MANY_GUESTS, MODERN_ERA: "1" }, {
     "the modern era's worker trucks pay fuel like a march; without it nothing leaves": async (s, ex) => {
       const t = await team(s, 2, "Trucks", "TR");
       const [leader, member] = [t.leader, t.members[0]!];

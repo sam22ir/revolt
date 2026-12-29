@@ -14,6 +14,7 @@ SKIN, BOOT = ck.rgb("9c6f50"), ck.rgb("40322a")
 # The words a figure.json may use for its colours; a hex code ("8b7458") works too.
 CLOTH = {
     "wool": "7a6650", "dark_wool": "59493a", "linen": "cbbd9f", "olive": "74704f", "khaki": "8a7a58", "sand": "b9a67f",
+    "ash": "5a3b36", "brick": "a5482f", "white": "e6dfcd", "ochre": "b98a3e", "teal": "4d6f68", "plum": "6d4452",
     "earth": "8b7458", "straw": "d0ac6a", "cream": "d8ccb0", "rust": "8c4a36", "slate": "5d6468", "indigo": "46536b",
 }
 FLAME, EMBER, ASH = ck.rgb("f0a03c"), ck.rgb("f7d27a"), ck.rgb("6e6258")
@@ -95,6 +96,61 @@ def trunk(k, j, spec, coat):
     return up, fore, across
 
 
+def skirt(k, j, spec, fore, across):
+    """A dress: from the waist to the ankles, wide enough for the step she takes, with a border at the hem."""
+    ink, col = k.ink(), colour(spec.get("dress", "brick"))
+    hips = V(j["hips"])
+    feet = [V(j["ankle_l"]), V(j["ankle_r"])]
+    knees = [V(j["knee_l"]), V(j["knee_r"])]
+    mid_f, mid_k = (feet[0] + feet[1]) / 2, (knees[0] + knees[1]) / 2
+    step_f = abs((feet[0] - feet[1]).dot(fore)) / 2
+    step_k = abs((knees[0] - knees[1]).dot(fore)) / 2
+    floor = max(2.0, min(feet[0].z, feet[1].z) - 1.0)
+    rows = [(hips + Vector((0, 0, 7)), 7.2, 8.4), (hips, 8.0, 9.2), (mid_k, 8.2 + step_k, 10.2),
+            (Vector((mid_f.x, mid_f.y, floor + 3.4)), 8.8 + step_f * 0.9, 11.4), (Vector((mid_f.x, mid_f.y, floor)), 9.0 + step_f * 0.9, 11.6)]
+    sides, pts, faces, hem, front = 20, [], [], [], []
+    for at, deep, wide in rows:
+        for i in range(sides):
+            a = math.tau * i / sides
+            fold = 1.0 + 0.035 * math.sin(a * 5)
+            pts.append(at + fore * math.cos(a) * deep * fold + across * math.sin(a) * wide * fold)
+    for r in range(len(rows) - 1):
+        for i in range(sides):
+            n = (i + 1) % sides
+            ahead = "apron" in spec and r < 3 and (i < 3 or i >= sides - 3)
+            (hem if r == len(rows) - 2 else front if ahead else faces).append([r * sides + i, r * sides + n, (r + 1) * sides + n, (r + 1) * sides + i])
+    first = len(k.faces)
+    k.mesh(pts, faces, col, ink, 0.45)
+    k.mesh(pts, hem, colour(spec.get("border", "ochre")), ink, 0.3)
+    if front:
+        k.mesh(pts, front, colour(spec["apron"]), k.ink(), 0.3)
+    k.smooth.update(range(first, len(k.faces)))
+
+
+def cloak(k, j, spec, up, fore, across):
+    """A burnous: a wide wool cloak from the shoulders to the shins, open in front, its hood down the back."""
+    col, ink = colour(spec["cloak"]), k.ink()
+    chest, hips = V(j["chest"]), V(j["hips"])
+    rows = [(chest + up * 5.5, 4.6, 6.0), (chest + up * 1.5, 8.2, 11.6), (chest - up * 8, 10.2, 13.0), (hips, 11.6, 13.6),
+            (hips - Vector((0, 0, 13)) - fore * 1.0, 13.0, 14.6), (hips - Vector((0, 0, 24)) - fore * 1.6, 13.6, 15.2)]
+    sides, pts, faces = 22, [], []
+    for r, (at, deep, wide) in enumerate(rows):
+        gap = 0.0 if r == 0 else 0.30 + 0.05 * r
+        for i in range(sides + 1):
+            a = gap + (math.tau - 2 * gap) * i / sides
+            fold = 1.0 + (0.03 * math.sin(a * 7) if r > 2 else 0.0)
+            pts.append(at + fore * math.cos(a) * deep * fold + across * math.sin(a) * wide * fold)
+    w = sides + 1
+    for r in range(len(rows) - 1):
+        for i in range(sides):
+            faces.append([r * w + i, r * w + i + 1, (r + 1) * w + i + 1, (r + 1) * w + i])
+    first = len(k.faces)
+    k.mesh(pts, faces, col, ink, 0.5)
+    k.smooth.update(range(first, len(k.faces)))
+    if spec.get("head") != "hood":
+        oval(k, chest - fore * 8.6 + up * 1.0, (6.5, 11.0, 14.0), k.shade(col, -0.05), up, None, 0.4)
+
+
 def head(k, j, spec, fore):
     at, chest = V(j["head"]), V(j["chest"])
     up = (at - chest).normalized()
@@ -105,6 +161,15 @@ def head(k, j, spec, fore):
     if wear == "cheche":
         oval(k, at + up * 4.6 - fore * 0.6, (15.0, 14.8, 8.8), scarf, up + fore * 0.12)
         oval(k, at + up * 7.6 - fore * 0.8, (11.6, 11.4, 6.2), k.shade(scarf, 0.05), up)
+    elif wear == "shawl":
+        # A woman's headscarf: close round the head, its folds on the shoulders and down the back.
+        oval(k, at + up * 1.8 - fore * 1.4, (14.6, 14.2, 15.8), scarf, up)
+        oval(k, at + up * 0.4 + fore * 3.6, (8.2, 8.8, 10.4), SKIN, up)
+        oval(k, at - up * 6.2 - fore * 1.0, (14.6, 17.0, 9.0), scarf, up)
+        oval(k, at - up * 12.0 - fore * 6.4, (5.0, 13.0, 17.0), k.shade(scarf, -0.04), up)
+        if spec.get("band"):
+            oval(k, at + up * 5.4 - fore * 0.6, (14.4, 14.0, 4.2), colour(spec["band"]), up + fore * 0.15)
+        return
     elif wear == "cap":
         oval(k, at + up * 4.8 - fore * 0.4, (13.4, 13.0, 8.6), colour(spec.get("cap", "khaki")), up)
         oval(k, at + up * 3.2 + fore * 6.4, (6.6, 9.6, 1.8), colour(spec.get("cap", "khaki")), up)
@@ -162,16 +227,40 @@ def person(k, spec, j, t):
         put("l", j["hand_r"] + shaft * 9)
     elif carries == "sling":
         put("l", chest + fore * 7.5 - left * 3 - up * 11)
+    elif carries == "jar":
+        put("l", chest + left * 12.5 + up * 13 + fore * 1.5, bend=(0.2, 1.0, -0.2))
+    elif carries == "basket":
+        put("l", hips + left * 13 + fore * 5 + np.array((0, 0, 9.0)))
+    elif carries == "bow":
+        # Hands folded in front, for a minute's silence.
+        put("l", hips + fore * 9.5 + left * 1.5 + np.array((0, 0, 4.0)))
+        put("r", hips + fore * 9.5 - left * 1.5 + np.array((0, 0, 4.0)))
+        j["head"] = chest + fp.unit(up + fore * 0.75) * fp.NECK
 
     for side in "lr":
-        limb(k, j["hip_" + side], j["knee_" + side], j["ankle_" + side], 4.4, trousers)
+        # Under a dress only the feet show.
+        if "dress" not in spec:
+            limb(k, j["hip_" + side], j["knee_" + side], j["ankle_" + side], 4.4, trousers)
         ankle, toe = V(j["ankle_" + side]), V(j["toe_" + side])
-        k.rod(V(j["knee_" + side]).lerp(ankle, 0.62), ankle, 3.9, 3.7, BOOT, None, 12, 0.2)
+        if "dress" not in spec:
+            k.rod(V(j["knee_" + side]).lerp(ankle, 0.62), ankle, 3.9, 3.7, BOOT, None, 12, 0.2)
         oval(k, ankle.lerp(toe, 0.42) - Vector((0, 0, 0.4)), (6.6, 6.0, 12.0), BOOT, toe - ankle)
     trunk_up, trunk_fore, across = trunk(k, j, spec, coat)
+    if "dress" in spec:
+        skirt(k, j, spec, trunk_fore, across)
     for side in "lr":
         limb(k, V(j["shoulder_" + side]) - trunk_up * 1.0, j["elbow_" + side], j["hand_" + side], 3.6, coat, SKIN)
     head(k, j, spec, trunk_fore)
+    if "cloak" in spec:
+        cloak(k, j, spec, trunk_up, trunk_fore, across)
+    if "apron" in spec and "dress" not in spec:
+        at = V(hips) + trunk_fore * 8.6
+        k.mesh([at + trunk_up * 7 + across * 6, at + trunk_up * 7 - across * 6, at - Vector((0, 0, 21)) + trunk_fore * 1.6 - across * 7.4,
+                at - Vector((0, 0, 21)) + trunk_fore * 1.6 + across * 7.4], [[0, 1, 2, 3]], colour(spec["apron"]), None, 0.3)
+    if spec.get("satchel"):
+        bag = V(hips) - across * 10.5 + trunk_up * 1.0
+        oval(k, bag, (10.5, 4.6, 9.5), colour(spec["satchel"]), trunk_up, None, 0.4)
+        k.rod(bag + trunk_up * 4, V(chest) + across * 7.0 + trunk_up * 4, 1.0, 1.0, BOOT, ck.THIN, 6)
 
     if carries == "crate":
         keep = k.frame
@@ -199,6 +288,16 @@ def person(k, spec, j, t):
         back = V(j["shoulder_r"]) + trunk_up * 4 - across * 0.5
         axis = (back - hand).normalized()
         k.rod(hand - axis * 7, hand + axis * 50, 1.6, 1.5, ck.WOOD, None, 8)
+    elif carries == "jar":
+        # A clay water jar on the shoulder.
+        at = V(chest) + across * 11.5 + trunk_up * 8.5
+        clay = ck.rgb("b06a44")
+        oval(k, at, (12.5, 12.5, 16.5), clay, trunk_up + across * 0.25, None, 0.5)
+        k.rod(at + trunk_up * 6.5, at + trunk_up * 11.5, 2.8, 3.8, clay, None, 12, 0.4)
+    elif carries == "basket":
+        at = V(j["hand_l"]) - Vector((0, 0, 4.5))
+        oval(k, at, (13, 11, 8), colour("straw"), None, None, 0.8)
+        oval(k, at + Vector((0, 0, 3.0)), (11, 9, 4), colour(spec.get("goods", "white")), None, None, 0.4)
     elif carries == "hammer":
         # The tool stands out of the fist, square to the forearm, in the plane the arm swings in.
         hand = V(j["hand_r"])

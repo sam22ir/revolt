@@ -4,7 +4,8 @@ import { NO_BATTLE_MODIFIER } from "./battle.ts";
 import { HEROES } from "./data/heroes.ts";
 import { HERO_LEVEL_EFFECT_STEP, HERO_MIN_DAMAGE_TAKEN } from "./data/hero-progression.ts";
 import { HERO_IDS, type HeroId } from "./hero-id.ts";
-import type { SkillDef } from "./data/heroes.ts";
+import type { HeroStat, SkillDef } from "./data/heroes.ts";
+import type { Tactic } from "./data/tactics.ts";
 import type { HeroRoster } from "./hero-roster.ts";
 import type { TroopId } from "./troop-id.ts";
 
@@ -62,23 +63,32 @@ export const snapshotHeroes = (roster: HeroRoster, loadout: HeroLoadout): MarchH
 
 const scaled = (skill: SkillDef, level: number): number => skill.value * (1 + HERO_LEVEL_EFFECT_STEP * (level - 1));
 
+/** The skills that count for a march: everything the lead knows, and the deputies' passives, each at the hero's level. */
+const activeSkills = (heroes: MarchHeroes): { readonly skill: SkillDef; readonly hero: HeroId; readonly value: number }[] =>
+  loadoutIds(heroes).flatMap((id, i) => {
+    const def = HEROES[id];
+    const level = heroes.levels[id] ?? 1;
+    return (i === 0 ? [def.command, ...def.passives] : [...def.passives]).map((skill) => ({ skill, hero: id, value: scaled(skill, level) }));
+  });
+
+/** The heroes' total for one stat, e.g. 0.36 for a march 36% faster. */
+export const heroStat = (heroes: MarchHeroes | undefined, stat: HeroStat): number =>
+  heroes === undefined ? 0 : activeSkills(heroes).reduce((n, s) => (s.skill.stat === stat ? n + s.value : n), 0);
+
 /**
- * The battle modifier for a march's heroes. `attack` raises only the damage of a hero's
- * specialty troops; `damageTaken` cuts what the whole force loses, floored at `HERO_MIN_DAMAGE_TAKEN`.
- * Pure: the same heroes and levels give the same numbers on client and server.
+ * The battle modifier for a march's heroes. `attack` raises only the damage of a hero's specialty troops, and so do the skills
+ * of the `tactic` the march fights with; `damageTaken` cuts what the whole force loses, floored at `HERO_MIN_DAMAGE_TAKEN`.
+ * Pure: the same heroes, levels and tactic give the same numbers on client and server.
  */
-export const heroBattleModifier = (heroes: MarchHeroes | undefined): BattleModifier => {
+export const heroBattleModifier = (heroes: MarchHeroes | undefined, tactic?: Tactic): BattleModifier => {
   if (heroes === undefined) return NO_BATTLE_MODIFIER;
   const attack: Record<TroopId, number> = { infantry: 1, sniper: 1, tank: 1, truck: 1 };
   let reduction = 0;
-  for (const [i, id] of loadoutIds(heroes).entries()) {
-    const def = HEROES[id];
-    const level = heroes.levels[id] ?? 1;
-    const skills = i === 0 ? [def.command, ...def.passives] : [...def.passives];
-    for (const skill of skills) {
-      if (skill.stat === "attack") attack[def.specialty] += scaled(skill, level);
-      else reduction += scaled(skill, level);
-    }
+  for (const { skill, hero, value } of activeSkills(heroes)) {
+    if (skill.stat === "attack" || (tactic !== undefined && skill.stat === tactic)) attack[HEROES[hero].specialty] += value;
+    else if (skill.stat === "defense") reduction += value;
   }
-  return { attack, damageTaken: Math.max(HERO_MIN_DAMAGE_TAKEN, 1 - reduction) };
+  const care = heroStat(heroes, "care");
+  const carry = heroStat(heroes, "carry");
+  return { attack, damageTaken: Math.max(HERO_MIN_DAMAGE_TAKEN, 1 - reduction), ...(care > 0 ? { care } : {}), ...(carry > 0 ? { carry } : {}) };
 };

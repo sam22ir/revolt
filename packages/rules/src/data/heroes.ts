@@ -1,9 +1,16 @@
 import type { HeroId, HeroRarity, HeroSpecialty, SkillId } from "../hero-id.ts";
 
-/** What a skill does. `attack` raises damage of the hero's specialty troops; `defense` cuts damage taken by the whole force. */
+/**
+ * What a skill does. `attack` raises damage of the hero's specialty troops; `defense` cuts damage taken by the whole force;
+ * `speed` shortens the way there and back; `carry` brings more home; `care` turns a share of the lost into wounded; the
+ * three tactics (`assault`, `ambush`, `night`) raise damage only when the march fights that way (data/tactics.ts).
+ */
+export const HERO_STATS = ["attack", "defense", "speed", "carry", "care", "assault", "ambush", "night"] as const;
+export type HeroStat = (typeof HERO_STATS)[number];
+
 export interface SkillDef {
   readonly id: SkillId;
-  readonly stat: "attack" | "defense";
+  readonly stat: HeroStat;
   /** Fraction at level 1, e.g. 0.15 is +15% attack or 15% less damage taken. */
   readonly value: number;
 }
@@ -17,7 +24,7 @@ export interface HeroDef {
   readonly passives: readonly [SkillDef, SkillDef];
 }
 
-// Placeholder roster: two common, one rare, one legendary (GDD §4.4). Ids and numbers only.
+// Algeria's ten (GDD §4.4), each with a job of their own: five common, three rare, two legendary. Invented roles, no real people.
 export const HEROES: Readonly<Record<HeroId, HeroDef>> = {
   mountain_guide: {
     rarity: "common",
@@ -53,6 +60,60 @@ export const HEROES: Readonly<Record<HeroId, HeroDef>> = {
     passives: [
       { id: "iron_line", stat: "defense", value: 0.1 },
       { id: "veteran_drill", stat: "attack", value: 0.1 },
+    ],
+  },
+  mountain_nurse: {
+    rarity: "common",
+    specialty: "infantry",
+    command: { id: "steady_care", stat: "care", value: 0.4 },
+    passives: [
+      { id: "clean_bandages", stat: "care", value: 0.15 },
+      { id: "kind_word", stat: "defense", value: 0.04 },
+    ],
+  },
+  city_messenger: {
+    rarity: "common",
+    specialty: "infantry",
+    command: { id: "swift_steps", stat: "speed", value: 0.3 },
+    passives: [
+      { id: "hidden_letter", stat: "night", value: 0.08 },
+      { id: "city_eyes", stat: "speed", value: 0.1 },
+    ],
+  },
+  shepherd_lookout: {
+    rarity: "common",
+    specialty: "infantry",
+    command: { id: "high_watch", stat: "ambush", value: 0.25 },
+    passives: [
+      { id: "whistle_code", stat: "ambush", value: 0.08 },
+      { id: "goat_paths", stat: "speed", value: 0.06 },
+    ],
+  },
+  border_smuggler: {
+    rarity: "rare",
+    specialty: "infantry",
+    command: { id: "loaded_mules", stat: "carry", value: 0.5 },
+    passives: [
+      { id: "secret_trails", stat: "speed", value: 0.12 },
+      { id: "good_price", stat: "carry", value: 0.15 },
+    ],
+  },
+  radio_operator: {
+    rarity: "rare",
+    specialty: "infantry",
+    command: { id: "listening_post", stat: "night", value: 0.35 },
+    passives: [
+      { id: "false_orders", stat: "defense", value: 0.06 },
+      { id: "quiet_signal", stat: "night", value: 0.1 },
+    ],
+  },
+  line_breaker: {
+    rarity: "legendary",
+    specialty: "infantry",
+    command: { id: "cut_the_wire", stat: "assault", value: 0.5 },
+    passives: [
+      { id: "steel_nerves", stat: "defense", value: 0.08 },
+      { id: "open_the_way", stat: "assault", value: 0.15 },
     ],
   },
   // Vietnam's roster (M6): the same shape and balance as the Algeria roster, role for role. Roles only, no real people.

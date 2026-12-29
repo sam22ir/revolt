@@ -1,6 +1,7 @@
 import type { Deps, Env } from "./env.ts";
 import { errorResponse, HttpError, withCors } from "./http.ts";
 import type { Ctx } from "./handlers/context.ts";
+import { getFort, postFortClaim } from "./handlers/fort.ts";
 import { postEraPreview } from "./handlers/admin.ts";
 import { postPushRegister } from "./handlers/push.ts";
 import { postGoogle } from "./handlers/google.ts";
@@ -59,6 +60,8 @@ const ROUTES: Record<string, Handler> = {
   "POST /v1/alliance/building/start": postBuildStart,
   "POST /v1/alliance/building/donate": postBuildDonate,
   "POST /v1/alliance/building/workers": postBuildWorkers,
+  "GET /v1/alliance/fort": getFort,
+  "POST /v1/alliance/fort/claim": postFortClaim,
   "POST /v1/help/request": postHelpRequest,
   "POST /v1/help/give": postHelpGive,
   "GET /v1/events": getEvents,

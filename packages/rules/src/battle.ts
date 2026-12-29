@@ -30,6 +30,10 @@ export interface BattleResult {
 export interface BattleModifier {
   readonly attack: Readonly<Record<TroopId, number>>;
   readonly damageTaken: number;
+  /** Share of the fallen saved: they come home wounded instead of lost (0 when absent). */
+  readonly care?: number;
+  /** Extra share every survivor carries home (0 when absent). */
+  readonly carry?: number;
 }
 
 export const NO_BATTLE_MODIFIER: BattleModifier = {
@@ -103,7 +107,8 @@ export const resolveBattle = (
     rounds.push({ attackerKilled, defenderKilled });
   }
   const killed = subtractTroops(attacker, a);
-  const attackerLost = mapTroops((id) => Math.floor(killed[id] * LOST_SHARE));
+  const care = Math.min(1, Math.max(0, attackerModifier.care ?? 0));
+  const attackerLost = mapTroops((id) => Math.floor(killed[id] * LOST_SHARE * (1 - care)));
   const victory = totalTroops(d) === 0 && totalTroops(a) > 0;
   return {
     victory,
@@ -112,6 +117,6 @@ export const resolveBattle = (
     attackerLost,
     attackerSurvivors: a,
     defenderKilled: subtractTroops(defender, d),
-    loot: victory ? takeLoot(available, carryCapacity(a)) : ZERO_RESOURCES,
+    loot: victory ? takeLoot(available, carryCapacity(a, attackerModifier.carry ?? 0)) : ZERO_RESOURCES,
   };
 };

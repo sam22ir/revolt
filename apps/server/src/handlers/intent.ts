@@ -5,7 +5,6 @@ import {
   canPerform,
   claimChapter,
   ERA_BUILDINGS,
-  eraTimeline,
   eraTrainsTroop,
   HERO_IDS,
   isHelpKind,
@@ -32,11 +31,18 @@ import {
   type TroopId,
   type Troops,
   type World,
+  answerTale,
+  isSweepChoice,
+  isTactic,
+  missionDay,
+  orderSweep,
+  type SweepChoice,
+  type Tactic,
 } from "@revolt/rules";
 import type { Account } from "../db/accounts.ts";
 import { loadBase, saveBase } from "../db/bases.ts";
 import { loadWorld } from "../db/liberations.ts";
-import { serverOpenedAt } from "../db/servers.ts";
+import { serverTimeline } from "../era.ts";
 import { writeTicks } from "../db/missions.ts";
 import { speedUpIntent } from "./speedup.ts";
 import { guideIntent } from "./guide.ts";
@@ -49,7 +55,9 @@ import { zoneAttackRefusal } from "./alliance-zones.ts";
 export type Intent =
   | { readonly type: "upgrade"; readonly building: BuildingId }
   | { readonly type: "train"; readonly troop: TroopId; readonly count: number }
-  | { readonly type: "march"; readonly target: string; readonly troops: Troops; readonly heroes: HeroLoadout | null }
+  | { readonly type: "march"; readonly target: string; readonly troops: Troops; readonly heroes: HeroLoadout | null; readonly tactic: Tactic | null }
+  | { readonly type: "sweep_order"; readonly choice: SweepChoice }
+  | { readonly type: "tale_answer"; readonly option: string }
   | { readonly type: "rally_start"; readonly target: string; readonly troops: Troops; readonly gather: number }
   | { readonly type: "rally_join"; readonly rally: string; readonly troops: Troops }
   | { readonly type: "harvest_start"; readonly site: string; readonly troops: Troops }
@@ -76,6 +84,8 @@ export const parseIntent = (body: Record<string, unknown>): Intent => {
     return { type, troop: body.troop as TroopId, count: body.count };
   }
   if (type === "story_claim") return { type };
+  if (type === "sweep_order" && isSweepChoice(body.choice)) return { type, choice: body.choice };
+  if (type === "tale_answer" && typeof body.option === "string" && body.option.length > 0 && body.option.length <= MAX_TARGET_ID) return { type, option: body.option };
   if (type === "guide_loot" && isGuideLootId(body.item)) return { type, item: body.item };
   if (type === "guide_next" && (GUIDE_NEXT_STEPS as readonly unknown[]).includes(body.step)) return { type, step: body.step as (typeof GUIDE_NEXT_STEPS)[number] };
   if (type === "guide_skip") return { type };
@@ -85,7 +95,9 @@ export const parseIntent = (body: Record<string, unknown>): Intent => {
     // Heroes are optional: absent or null means the march takes none; anything else must parse.
     const rawHeroes = body.heroes ?? null;
     const heroes = rawHeroes === null ? null : parseHeroLoadout(rawHeroes);
-    if (troops !== null && (rawHeroes === null || heroes !== null)) return { type, target: body.target, troops, heroes };
+    // So is the tactic: older clients send none and fight as they always did.
+    const tactic = body.tactic ?? null;
+    if (troops !== null && (rawHeroes === null || heroes !== null) && (tactic === null || isTactic(tactic))) return { type, target: body.target, troops, heroes, tactic };
   }
   if (type === "rally_start" && typeof body.target === "string" && body.target.length > 0 && body.target.length <= MAX_TARGET_ID && typeof body.gather === "number") {
     const troops = parseTroops(body.troops);
@@ -168,7 +180,7 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
   switch (intent.type) {
     case "upgrade": {
       // A building of the modern era (the well, the oil depot) is refused until the server has made the jump.
-      const era = eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now).era;
+      const era = (await serverTimeline(ctx.env, account.server, ctx.now)).era;
       return changeBase(
         ctx,
         account,
@@ -181,7 +193,7 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
     }
     case "train": {
       // The era is the server's, not the base's: a modern type is refused until the server has made the jump.
-      const era = eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now).era;
+      const era = (await serverTimeline(ctx.env, account.server, ctx.now)).era;
       return changeBase(
         ctx,
         account,
@@ -205,10 +217,10 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
         return { ok: true, state: r.state, extra: { draw: { heroId, rarity, duplicate, forced } } };
       });
     case "hero_level":
-      return changeBase(ctx, account, (s) => levelUpHero(s, intent.hero));
+      return changeBase(ctx, account, (s) => levelUpHero(s, intent.hero), (next) => [missionTick(backgroundOfServer(account.server), ctx.now, "hero_levels", `hero:${intent.hero}:${next.heroes.owned[intent.hero]?.level ?? 0}`, 1)]);
     case "story_claim": {
       // Modern chapters wait for the server's jump.
-      const era = eraTimeline(await serverOpenedAt(ctx.env.DB, account.server), ctx.now).era;
+      const era = (await serverTimeline(ctx.env, account.server, ctx.now)).era;
       return changeBase(ctx, account, (s, w) => claimChapter(s, ctx.now, w, backgroundOfServer(account.server), era));
     }
     case "speedup":
@@ -217,9 +229,22 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
     case "guide_next":
     case "guide_skip":
       return guideIntent(ctx, account, intent);
+    case "sweep_order": {
+      const res = await changeBase(ctx, account, (s, w) => orderSweep(s, intent.choice, { now: ctx.now, world: w, accountId: account.id }));
+      // The camp is paid for and packed: now it goes. If the map cannot be reached the order still stands, and the camp stays put.
+      if (intent.choice === "move" && ((await res.clone().json()) as { ok?: boolean }).ok === true) {
+        const { viewer } = await viewerFor(ctx, account);
+        await ctx.deps.map(ctx.env, account.server).moveBase(viewer, ctx.now).catch((e: unknown) => ctx.deps.crash.capture(e, { where: "move_base" }));
+      }
+      return res;
+    }
+    case "tale_answer": {
+      const background = backgroundOfServer(account.server);
+      return changeBase(ctx, account, (s, w) => answerTale(s, intent.option, { accountId: account.id, day: missionDay(ctx.now, background), now: ctx.now, world: w, background }));
+    }
     case "march": {
       const { viewer } = await viewerFor(ctx, account);
-      const r = await ctx.deps.map(ctx.env, account.server).sendMarch(viewer, intent.target, intent.troops, intent.heroes, ctx.now);
+      const r = await ctx.deps.map(ctx.env, account.server).sendMarch(viewer, intent.target, intent.troops, intent.heroes, ctx.now, intent.tactic);
       if ("error" in r) throw new HttpError(r.error);
       return json({ ...r, now: ctx.now });
     }
@@ -245,12 +270,16 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
       const { viewer } = await viewerFor(ctx, account);
       const r = await ctx.deps.map(ctx.env, account.server).startHarvest(viewer, intent.site, intent.troops, ctx.now);
       if ("error" in r) throw new HttpError(r.error);
+      const sent = r.ok ? r.state.marches.at(-1) : undefined;
+      if (sent !== undefined) await countTicks(ctx, account, [missionTick(backgroundOfServer(account.server), ctx.now, "harvests_started", `harvest:${sent.id}`, 1)]);
       return json({ ...r, now: ctx.now });
     }
     case "aid": {
       const { viewer } = await viewerFor(ctx, account);
       const r = await ctx.deps.map(ctx.env, account.server).sendAid(viewer, intent.village, intent.troops, ctx.now);
       if ("error" in r) throw new HttpError(r.error);
+      const sent = r.ok ? r.state.marches.at(-1) : undefined;
+      if (sent !== undefined) await countTicks(ctx, account, [missionTick(backgroundOfServer(account.server), ctx.now, "village_visits", `aid:${sent.id}`, 1)]);
       return json({ ...r, now: ctx.now });
     }
     case "harvest_recall": {

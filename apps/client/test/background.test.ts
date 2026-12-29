@@ -97,7 +97,7 @@ describe("hero view by background", () => {
     const s = createBaseState(T0);
     expect(heroCards(s, "vietnam").map((c) => c.id).sort()).toEqual([...heroesFor("vietnam")].sort());
     expect(heroCards(s, "algeria").map((c) => c.id).sort()).toEqual([...heroesFor("algeria")].sort());
-    expect(heroCards(s)).toHaveLength(4);
+    expect(heroCards(s)).toHaveLength(10);
     const owned: BaseState = { ...s, heroes: { ...s.heroes, owned: { mountain_guide: { level: 1, shards: 0 }, trail_scout: { level: 1, shards: 0 } } } };
     expect(availableHeroes(owned, "vietnam")).toEqual(["trail_scout"]);
     expect(availableHeroes(owned, "algeria")).toEqual(["mountain_guide"]);

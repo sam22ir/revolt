@@ -129,6 +129,8 @@ func is_pending() -> bool:
 
 ## Why the server turned the upgrade down (a `reason.*` code); shown under the button until the model changes.
 func set_notice(code: String) -> void:
+	if code != "":
+		GameSound.play("no")
 	_notice = code
 	_notice_key = String(_model.get("key", ""))
 	_key = ""

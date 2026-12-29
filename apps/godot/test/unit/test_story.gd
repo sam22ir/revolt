@@ -29,21 +29,21 @@ func _state(chapter := 0, hq := 1, extra := {}) -> Dictionary:
 
 func test_the_chapters_come_from_the_exported_table_with_the_default_for_an_unknown_background() -> void:
 	var algeria := StoryModel.chapters("algeria")
-	assert_eq(algeria.size(), 6, "three first-era chapters and three modern ones")
+	assert_eq(algeria.size(), 13, "ten first-era chapters and three modern ones")
 	assert_eq(algeria[0]["id"], "ch1")
 	assert_eq(StoryModel.chapters(""), algeria)
 	assert_eq(StoryModel.chapters("nowhere"), algeria)
 	assert_eq(StoryModel.chapters("vietnam").size(), 3)
 
 func test_modern_chapters_wait_for_the_jump() -> void:
-	var done := _state(3)
+	var done := _state(10)
 	Loc.era_id = ""
-	assert_eq(StoryModel.current(done, "algeria"), {}, "first era: the campaign is complete after chapter 3")
+	assert_eq(StoryModel.current(done, "algeria"), {}, "first era: the campaign is complete after chapter 10")
 	assert_eq(StoryModel.status(done, "algeria"), "complete")
 	Loc.era_id = "modern"
-	assert_eq(StoryModel.current(done, "algeria")["id"], "ch4")
+	assert_eq(StoryModel.current(done, "algeria")["id"], "after1")
 	assert_eq(StoryModel.status(done, "algeria"), "in_progress")
-	assert_eq(StoryModel.current(_state(6), "algeria"), {}, "all six claimed")
+	assert_eq(StoryModel.current(_state(13), "algeria"), {}, "all thirteen claimed")
 	Loc.era_id = ""
 
 func test_modern_objectives_read_troops_victories_since_the_jump_and_villages() -> void:
@@ -81,8 +81,8 @@ func test_status_follows_the_current_chapter() -> void:
 	assert_eq(StoryModel.status(_state(0, 1), "algeria"), "in_progress")
 	assert_eq(StoryModel.status(_state(0, 2), "algeria"), "ready")
 	assert_true(StoryModel.claimable(_state(0, 2), "algeria"))
-	assert_eq(StoryModel.status(_state(3, 9), "algeria"), "complete")
-	assert_true(StoryModel.current(_state(3), "algeria").is_empty())
+	assert_eq(StoryModel.status(_state(10, 9), "algeria"), "complete")
+	assert_true(StoryModel.current(_state(10), "algeria").is_empty())
 	assert_false(StoryModel.claimable({}, "algeria"), "no base yet")
 
 func test_a_missing_or_bad_story_field_counts_as_the_first_chapter() -> void:
@@ -181,9 +181,9 @@ func test_claim_offers_the_reward_instead_of_claiming_straight_away() -> void:
 
 func test_claimed_chapters_open_again_for_reading_and_back_returns() -> void:
 	var screen: StoryScreen = _screen(_state(1, 2))[1]
-	var ch1 := screen.chapter_heading(0, StoryModel.chapters("algeria")[0])
-	assert_has(_texts(screen), Loc.t("story.completed"))
-	_button(screen, ch1).pressed.emit()
+	assert_has(_texts(screen), Loc.t("album.title"))
+	assert_has(_texts(screen), Loc.t("album.fought"))
+	(screen.find_children("*", "AlbumView", true, false)[0] as AlbumView).page_opened.emit(0)
 	assert_true(screen.is_replaying())
 	assert_has(_texts(screen), Loc.t("story.algeria.ch1.scene1"))
 	assert_null(_button(screen, Loc.t("story.claim")), "no claim while reading again")
@@ -195,7 +195,7 @@ func test_claimed_chapters_open_again_for_reading_and_back_returns() -> void:
 	assert_signal_emitted(screen, "closed")
 
 func test_a_finished_campaign_says_so() -> void:
-	var screen: StoryScreen = _screen(_state(3, 9))[1]
+	var screen: StoryScreen = _screen(_state(10, 9))[1]
 	assert_has(_texts(screen), Loc.t("story.complete"))
 	assert_null(_button(screen, Loc.t("story.claim")))
 

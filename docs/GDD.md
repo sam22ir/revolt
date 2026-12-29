@@ -104,12 +104,17 @@ collect resources → spend on buildings / troops / research
 
 - **Liberation era: infantry only** (decided 2026-11-28, for historical accuracy). Infantry fight and carry the loot home;
   there is no counter triangle and no porters. Saved scouts, heavy troops and porters were folded into infantry one for one.
-- **Modern era (planned, see the era plan):** combat units infantry, snipers and tanks (snipers > infantry, tanks > snipers,
+- **The modern era is hidden until the colonial era is finished** (decided 2026-12-28). Every server stays in the liberation era
+  with no countdown, jump, raids, modern troops, buildings, missions or chapters, and no Hall of Heroes tab. The code and art stay.
+  One switch opens it: the `MODERN_ERA` var of the server (`apps/server/wrangler.jsonc`, read by `apps/server/src/era.ts`).
+  Before setting it to `"1"`: servers older than 14 days would jump at once with no countdown, so give them a new date first.
+  To work on it meanwhile: `pnpm dev:mock --var MODERN_ERA:1`, or the admin's private preview server, which always has it.
+- **Modern era (built, hidden; see the era plan):** combat units infantry, snipers and tanks (snipers > infantry, tanks > snipers,
   infantry > tanks); internal and external transport trucks are logistics and take over carrying. Air defense, aircraft and
   helicopters come later. Troop tables stay keyed by mechanical id so each era adds its own types.
-- **Server eras (foundation in place):** each server records when it opened (`servers` table). `eraTimeline` in
+- **Server eras (when the modern era is open):** each server records when it opened (`servers` table). `eraTimeline` in
   `packages/rules` gives the era from that date: liberation until day 14, a notice from day 11, then modern.
-  `GET /v1/state` returns it as `era`; the client reads it (`EraModel`) but nothing visible changes yet.
+  `GET /v1/state` returns it as `era`; the client reads it (`EraModel`) and changes its look at the jump.
 - Tiers 1–5 unlocked by barracks level and research.
 - Training costs resources and time; troops have food upkeep.
 - Losses in battle are mostly **wounded** (go to the infirmary), with a small share lost.
@@ -119,6 +124,8 @@ collect resources → spend on buildings / troops / research
 - Heroes are **inspired by** real roles and people, not named real figures (for now). Real figures may appear in story missions only after historian review.
 - Each hero has: rarity, level, 1 command skill + 2–3 passives, and a troop-type specialty.
 - Heroes lead marches; a march = 1 lead hero + up to 2 deputies + troops.
+- **Ten for Algeria (29 Dec 2026)**, each with a job of their own: attack, care (the fallen come home wounded), speed, carry, or one battle plan (§4.6). Vietnam keeps
+  its four until Algeria is finished. Portraits are painted (`art/heroes`); nobody real is shown.
 - Hero duplicates/shards for upgrades, obtained mostly through play; recruitment draws exist but have published odds and a pity counter.
 
 ### 4.5 World map
@@ -126,12 +133,21 @@ collect resources → spend on buildings / troops / research
 - Tile grid with coordinates, one map per server (one server = one background, see §5).
 - Map contents: player bases, NPC targets with levels (outposts, patrols, convoys, fortified positions), resource sites, alliance HQs, region borders.
 - Regions start under colonial control; alliances liberate them by clearing NPC strongholds, and liberated regions give server-wide bonuses.
+- **The army comes back (29 Dec 2026):** a freed region is held for four days; every victory in it adds eight hours. When nobody fights there it is lost again and can be
+  freed again. A freed region flies a flag, its land greens and no patrol walks its roads; the tile sheet says how long it holds.
+- People, mules and (on land still held) patrols walk the roads, and a sentry walks round every colonial post. All cosmetic, worked out from the time (`MapLifeModel`).
 - Moving across the map uses **marches** with travel time based on distance and troop speed.
 
 ### 4.6 Marches and battles
 
 - A march is sent to a target, travels, resolves a battle on arrival, then returns.
 - Battles are resolved by a **deterministic** simulation in the shared rules package (seeded random), so the server and client agree and replays are possible.
+- A report can be watched as a short fight (about ten seconds, `scripts/battle`): the same numbers, no weapon, wound or face shown, and what it cost in plain words.
+- **Battle plans (29 Dec 2026):** a target is on the road, resting or dug in, as the lookouts see. A march goes as an ambush, a night attack (a minute's wait for the dark)
+  or an assault; each beats one posture (+30% attack, 25% less damage), is even with another and is met by the third (−15%, +15%). Numbers in `data/tactics.ts`.
+- **Army sweeps (29 Dec 2026):** from command post level 3 the army may come for the camp, at most once a day, seen two hours ahead (more with a higher watchtower). The
+  player orders a defence among the camp's own rocks, hiding in the caves (nobody is hurt, some stores are lost) or moving the camp (a price, a new place on the map, three
+  quiet days). No order means hiding. Fighters are never lost by not looking. Numbers in `data/sweeps.ts`.
 - Every battle produces a battle report: forces, losses, hero performance, loot.
 
 ### 4.7 Alliances
@@ -139,12 +155,19 @@ collect resources → spend on buildings / troops / research
 - Create/join, ranks (leader, officers, members), alliance chat, alliance HQ on the map.
 - Help: members tap to shorten each other's timers.
 - Rallies: several members join one march against a large NPC target.
+- **The great fort (29 Dec 2026):** one fort a week for the whole alliance. Every battle a member wins wears it down by the target's level (half more with the right plan), and
+  each of its three parts pays every member who struck that week.
 - Alliance tech and alliance gifts.
 
 ### 4.8 Missions and story
 
 - **Story missions:** a chapter-based campaign per background, told with short illustrated scenes (text first; voice narration deferred).
-- **Daily/weekly missions:** routine goals for rewards.
+- **Ten chapters for Algeria (29 Dec 2026)**, from autumn 1954 to 5 July 1962, each with a painting. The Album under the story keeps the lived ones with the camp's own numbers;
+  after the tenth the last day plays (`FinaleScene`). The chapters await historian review (`docs/story-review-algeria.md`).
+- **Daily/weekly missions:** the daily ones change with the day; three weekly goals start each Sunday.
+- **Camp stories (29 Dec 2026):** once a day one of the camp's people comes with something small (a lost mule, a wedding, a deserter) and two ways to answer. Twelve stories,
+  invented, with no real event or person in them (`data/tales.ts`).
+- **How it is told (27 Dec 2026):** a chapter begins when Ammi Kaddour walks out to the player with news, and ends when he calls them back. The Story page keeps every chapter for reading.
 - Every story chapter is reviewed against the sensitivity rules (§6).
 - **Planned: the camp moves.** Real camps moved often to stay hidden; a story chapter moves the player's camp to a new site (new ground rendered in Blender, a short scene of the column leaving). Needs its own chapter text and historian review. See `docs/camp-life-plan.md`.
 
@@ -152,11 +175,17 @@ collect resources → spend on buildings / troops / research
 
 - The camp shows the player's game state with zero extra taps: workers at an upgrading building, fighters drilling while troops train, wounded resting, piles at full producers, columns leaving and coming back, cold chimneys when food runs low.
 - The camp grows: tents with the HQ level, more people round the fire with support.
-- Later, tapping a figure gives one short everyday line. All cosmetic, worked out from `(state, now)`. Plan: `docs/camp-life-plan.md`.
+- **The camp's own people (27 Dec 2026):** five invented people live in it, each with a name, a trade and a voice in Darija: Khalti Yamina the cook, Ammi Kaddour
+  the old guide, Zohra the nurse, Rabah the messenger and Ammi Salah the carpenter. They come as the camp is built, follow the time of day, and speak up about what
+  happens: a building started or done, a column leaving, the wounded, food running low. A column that comes home is cheered; when some did not come back, the camp
+  stands in silence. The village (women carrying water, children) comes by day; children have no part in anything military.
+- **The day:** a camp day lasts 24 minutes, the same for everyone, mostly in the sun; evening, then a night with lanterns, windows and the fire.
+- Tapping any other figure gives one short everyday line. All cosmetic, worked out from `(state, now)`. Plan: `docs/camp-life-plan.md`.
 
 ### 4.9 Events and leaderboards
 
 - Timed server-wide events: e.g. a "supply route" event, convoy hunts, a seasonal historical campaign (Vietnam: the siege campaign).
+- The Events page (29 Dec 2026) holds the running events and the season's pass; its button on the camp carries a dot when a reward waits.
 - Leaderboards: player power, regions liberated, alliance ranking, event score.
 
 ### 4.11 First session (first 10 and 30 minutes)
@@ -194,6 +223,7 @@ Balance: 0→1 builds cost a little and take seconds (instead of free and instan
 
 - **One server per background.** An Algeria server contains only Algerian-background players; same for Vietnam. Players of different backgrounds never fight each other.
 - **The main loop is PvE** against the colonial NPC empire, which all players on a server face together.
+- While the modern day is hidden no server moves on, so everyone joins the newest one instead of opening another (`stayTogether`).
 - **PvP exists only inside a server**, and only in clearly fictional modes:
   - *Training exercises* — opt-in sparring with no permanent losses.
   - *Contested neutral zones* — marked map areas where alliances compete for resource sites. No base burning outside these zones.
@@ -220,7 +250,7 @@ These are hard rules for all content:
 - **Sources (decided 2 Dec 2026):** the camp, then soldiers, then the world map move to live 3D in Godot (fixed orthographic camera, 30 degrees down, 45 round). Models are Blender-scripted (tools/blender); materials are hand-painted swatches made with gpt-image-2 and packed into one shared atlas (tools/iso); one toon and ink shader. Check the image model's commercial-use terms and Google Play's AI-content disclosure before release. Plan: docs/camp-3d-plan.md.
 - **Budget:** under $500 in year one. Use generated art, free asset packs (Kenney.nl) and code-drawn placeholders. Hire artists only if the budget grows; the first hires would be a building/unit artist, then a hero portrait artist.
 - Each background gets its own camp painting and palette, with its own traced tap areas and 3D building blocks.
-- **Audio:** free/CC music and SFX packs. The opening movie's bed is synthesised in-repo and its narration (en, ar) is ElevenLabs text to speech, an old deep storyteller voice (§4.12, `audio/vo/README.md`); the game has no other sound yet. Story-mission narration stays deferred until there is budget.
+- **Audio:** free/CC music and SFX packs. The opening movie's bed is synthesised in-repo and its narration (en, ar) is ElevenLabs text to speech, an old deep storyteller voice (§4.12, `audio/vo/README.md`). Music (a gasba-like flute and a bendir) and interface sounds are composed in code; the camp's sounds and its people's Darija lines are ElevenLabs (`apps/godot/audio/README.md`). Story-mission narration stays deferred until there is budget.
 
 ---
 

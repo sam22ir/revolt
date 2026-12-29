@@ -291,7 +291,8 @@ void fragment() {
 				gold = max(gold, other.g);
 			}
 		}
-		colour = mix(colour, colour * vec3(1.05, 0.97, 0.80), own.g * 0.30);
+		// Freed land greens again: what is grass is deeper, what is sand is warmer for it.
+		colour = mix(colour, colour * vec3(0.90, 1.07, 0.74) + vec3(0.0, 0.015, 0.0), own.g * 0.62);
 		float band = 1.0 - smoothstep(0.0, 0.16, d);
 		colour *= 1.0 - band * 0.10;
 		float dash = step(0.42, fract((t.x + t.y) * 2.2));

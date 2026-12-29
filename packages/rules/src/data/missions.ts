@@ -13,13 +13,31 @@ import type { TroopId } from "../troop-id.ts";
 // --- Daily missions --------------------------------------------------------------------------------------------
 
 /** What the server counts toward daily missions. Each count is a row per source (an intent, a battle, a help), never a counter. */
-export const MISSION_METRICS = ["upgrades_started", "troops_trained", "npc_victories", "helps_given"] as const;
+export const MISSION_METRICS = [
+  "upgrades_started",
+  "troops_trained",
+  "npc_victories",
+  "helps_given",
+  "strong_tactics",
+  "harvests_started",
+  "village_visits",
+  "hero_levels",
+] as const;
 export type MissionMetric = (typeof MISSION_METRICS)[number];
 
 /** The ordinary dailies, then the "final push" ones that open only in the last day before the era jump. */
 export const REGULAR_DAILY_MISSION_IDS = ["daily_build", "daily_train", "daily_fight", "daily_help"] as const;
+/** The dailies that take turns with the ordinary ones (`dailyIdsFor`), so two days running are not the same. */
+export const TURN_DAILY_MISSION_IDS = ["daily_tactic", "daily_harvest", "daily_village", "daily_hero"] as const;
+/** Each day offers one mission of each slot: work at home, a fight, a trip out, something for others or for a hero. */
+export const DAILY_SLOTS: readonly (readonly [DailyMissionId, DailyMissionId])[] = [
+  ["daily_build", "daily_train"],
+  ["daily_fight", "daily_tactic"],
+  ["daily_harvest", "daily_village"],
+  ["daily_help", "daily_hero"],
+];
 export const FINAL_PUSH_MISSION_IDS = ["push_build", "push_train", "push_fight"] as const;
-export const DAILY_MISSION_IDS = [...REGULAR_DAILY_MISSION_IDS, ...FINAL_PUSH_MISSION_IDS] as const;
+export const DAILY_MISSION_IDS = [...REGULAR_DAILY_MISSION_IDS, ...TURN_DAILY_MISSION_IDS, ...FINAL_PUSH_MISSION_IDS] as const;
 export type DailyMissionId = (typeof DAILY_MISSION_IDS)[number];
 
 export const isDailyMissionId = (v: unknown): v is DailyMissionId => DAILY_MISSION_IDS.some((id) => id === v);
@@ -40,10 +58,26 @@ export const DAILY_MISSIONS: Readonly<Record<DailyMissionId, DailyMissionDef>> =
   daily_train: { metric: "troops_trained", target: 20, reward: { resources: res(300, 200, 100) }, passXp: 30 },
   daily_fight: { metric: "npc_victories", target: 3, reward: { resources: res(200, 300, 200), shards: 1 }, passXp: 40 },
   daily_help: { metric: "helps_given", target: 3, reward: { speedupTokens: 1 }, passXp: 30 },
+  daily_tactic: { metric: "strong_tactics", target: 2, reward: { resources: res(300, 300, 200), shards: 1 }, passXp: 40 },
+  daily_harvest: { metric: "harvests_started", target: 2, reward: { resources: res(200, 200, 200) }, passXp: 30 },
+  daily_village: { metric: "village_visits", target: 1, reward: { resources: { ...res(200, 100, 100), support: 20 } }, passXp: 30 },
+  daily_hero: { metric: "hero_levels", target: 1, reward: { resources: res(200, 200, 200), speedupTokens: 1 }, passXp: 30 },
   // Final push (last 24 h before the era jump): bigger targets, bigger rewards.
   push_build: { metric: "upgrades_started", target: 3, reward: { resources: res(500, 500, 500), speedupTokens: 1 }, passXp: 60 },
   push_train: { metric: "troops_trained", target: 40, reward: { resources: res(600, 300, 300), speedupTokens: 1 }, passXp: 60 },
   push_fight: { metric: "npc_victories", target: 5, reward: { resources: res(300, 600, 300), shards: 2 }, passXp: 70 },
+};
+
+/** The week's three goals: the same metrics, summed over seven mission days. */
+export const WEEKLY_GOAL_IDS = ["weekly_fight", "weekly_build", "weekly_village"] as const;
+export type WeeklyGoalId = (typeof WEEKLY_GOAL_IDS)[number];
+
+export const isWeeklyGoalId = (v: unknown): v is WeeklyGoalId => WEEKLY_GOAL_IDS.some((id) => id === v);
+
+export const WEEKLY_GOALS: Readonly<Record<WeeklyGoalId, DailyMissionDef>> = {
+  weekly_fight: { metric: "npc_victories", target: 20, reward: { resources: res(1500, 1500, 1000), shards: 6 }, passXp: 150 },
+  weekly_build: { metric: "upgrades_started", target: 10, reward: { resources: res(1200, 1200, 1500), speedupTokens: 3 }, passXp: 120 },
+  weekly_village: { metric: "village_visits", target: 5, reward: { resources: { ...res(1000, 800, 800), support: 100 }, shards: 4 }, passXp: 120 },
 };
 
 /**

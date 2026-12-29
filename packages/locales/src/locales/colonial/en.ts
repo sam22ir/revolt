@@ -1,0 +1,301 @@
+/** Words of the colonial era's daily life: battle plans, army sweeps, camp stories, the great fort, the album and the last day. */
+export const colonialEn = {
+  tactic: {
+    title: "Battle plan",
+    assault: {
+      name: "Assault",
+      desc: "Head on, with everything. Breaks walls, but a camp hears you coming.",
+    },
+    ambush: {
+      name: "Ambush",
+      desc: "Wait by the road. Deadly on the move, useless against walls.",
+    },
+    night: {
+      name: "Night attack",
+      desc: "Wait for the dark (+1 min). They sleep; but moving men are awake.",
+    },
+    match: {
+      strong: "Their weak spot",
+      even: "Even fight",
+      weak: "They are ready for this",
+    },
+    strongEffect: "Attack +{{attack}}%, damage taken −{{defense}}%",
+    weakEffect: "Attack −{{attack}}%, damage taken +{{defense}}%",
+    foughtAs: "{{tactic}} · {{match}}",
+  },
+  posture: {
+    seen: "What the lookouts see",
+    moving: "On the road",
+    camped: "Resting in camp",
+    dug_in: "Dug in behind walls",
+  },
+  sweep: {
+    banner: "Army sweep in {{time}}",
+    bannerOrder: "{{order}} · {{time}}",
+    title: "The army is coming",
+    intro: "The lookouts have seen a column on the valley road. It will reach the camp in {{time}}.",
+    force: "Soldiers coming",
+    home: "Your fighters at home",
+    defend: {
+      name: "Defend the camp",
+      desc: "Fight among your own rocks. Win and you take their supplies; lose and they search your stores.",
+      done: "We stand and fight",
+    },
+    hide: {
+      name: "Hide in the caves",
+      desc: "Nobody is hurt. What cannot be carried in time is lost.",
+      done: "We hide in the caves",
+    },
+    move: {
+      name: "Move the camp",
+      desc: "Pack everything and go tonight. The camp changes place on the map, and they search the wrong mountain for {{days}} days.",
+      done: "The camp has moved",
+    },
+    loses: "You would lose",
+    ifLost: "If you lose",
+    costs: "Costs",
+    nothing: "Nothing",
+    noOrder: "Give no order and the camp hides.",
+    chosen: "Your order",
+    choose: "Choose",
+    odds: {
+      good: "Your fighters can hold them",
+      even: "It would be close",
+      bad: "Too many for you",
+    },
+    later: "Decide later",
+    movedTitle: "The camp has moved",
+    movedBody: "By dawn there is nothing on the old mountain but cold ashes. They will search it for days.",
+    report: {
+      held: "The camp held",
+      lost: "They broke into the camp",
+      hid: "They found nobody",
+      title: "Army sweep",
+      force: "The army",
+      garrison: "Your camp",
+      left: "Lost",
+      won: "Taken from them",
+      hidBody: "They searched the mountain all day and left with empty hands. You lost only what you could not carry.",
+    },
+  },
+  fort: {
+    tab: "Fort",
+    title: "The great fort",
+    intro: "One fort, one week, the whole alliance. Every battle any of you wins wears it down; the right battle plan hits harder.",
+    ends: "The army repairs it in {{time}}",
+    damage: "Worn down: {{have}} / {{need}}",
+    mine: "Your part: {{count}}",
+    part: {
+      wire: "The wire is cut",
+      gate: "The gate falls",
+      tower: "The tower falls",
+    },
+    at: "At {{count}}",
+    claim: "Claim",
+    claimed: "Claimed",
+    top: "Who hits hardest",
+    nobody: "Nobody has struck yet this week. Be the first.",
+    failed: "Could not load the fort. Try again in a moment.",
+    down: "The fort has fallen!",
+  },
+  region: {
+    free: "Free region",
+    heldFor: "The army returns in {{time}}. Every victory here holds it longer.",
+    danger: "About to be lost: {{time}}",
+  },
+  album: {
+    title: "Album",
+    open: "Open the album",
+    intro: "What your camp has lived through.",
+    locked: "Not lived yet",
+    fought: "Battles won",
+    sweeps: "Sweeps survived",
+    tales: "Camp stories",
+    heroes: "Heroes",
+    villages: "Villages helped",
+    hint: "Tap a picture to read it again.",
+  },
+  finale: {
+    date: "5 July 1962",
+    line1: "The first morning.",
+    line2: "Your camp won {{victories}} battles and came through {{sweeps}} sweeps.",
+    line3: "To those who did not see it.",
+    close: "Long live the free",
+  },
+  tale: {
+    last_flour: {
+      title: "The last flour",
+      text: "A widow walked two days to reach us, with three little ones. She asks for flour. We have some, not much.",
+      share: {
+        choice: "Fill her sack",
+        thanks: "She kissed the bread before she took it. The whole valley will hear of this.",
+        join: "Her brothers came this morning. “Whoever feeds our sister, we stand with them.”",
+      },
+      keep: {
+        choice: "We must keep it",
+        quiet: "She understood. She even left us some dried figs. I did not sleep well.",
+      },
+    },
+    lost_mule: {
+      title: "The lost mule",
+      text: "The grey mule broke her rope in the night, with the load still on her back! I can go and look, but I need bread for the road.",
+      search: {
+        choice: "Go, take some bread",
+        found: "Found her! Eating somebody’s barley, as calm as a judge. The load is all here.",
+        cave: "She led me to a cave. Somebody hid crates there long ago, and coins in a jar!",
+      },
+      leave: {
+        choice: "Let her go",
+        back: "She came back alone at noon. Half the load, and no shame at all.",
+        gone: "Gone. Some farmer has a new friend today.",
+      },
+    },
+    two_brothers: {
+      title: "Two brothers",
+      text: "Two brothers want to join. Their mother has only these two. She stands at the bend of the road and says nothing.",
+      both: {
+        choice: "Take them both",
+        brave: "They came with eight cousins. Their mother went home alone. We will bring her bread every week.",
+      },
+      one: {
+        choice: "One stays with her",
+        mother: "The young one cried with anger. The mother took my hand and could not speak. Three neighbours came in his place.",
+      },
+    },
+    school_wall: {
+      title: "Four walls",
+      text: "The children are writing with charcoal on a stone. Give me some wood and I will make them four walls and a door.",
+      build: {
+        choice: "Build it",
+        lesson: "Listen… hear that? They are reading all together. Nobody in the camp speaks loud now, in the mornings.",
+        teacher: "A teacher heard of it in town. He arrived with a box of books and his savings.",
+      },
+      later: {
+        choice: "The wood is for the camp",
+        shade: "I hung an old tent cloth between two trees. They have shade, at least.",
+      },
+    },
+    spring_dry: {
+      title: "The dry spring",
+      text: "The spring gives only drops now. Kaddour says there is water under the fig tree. We would have to dig.",
+      dig: {
+        choice: "Dig",
+        water: "Water! Cold and sweet! The garden is already drinking.",
+        stone: "Only stone. But everybody dug, side by side, and laughed at Kaddour until night.",
+      },
+      carry: {
+        choice: "Carry it from the river",
+        tired: "Forty trips. My back knows every stone of that path. But the pot is full.",
+      },
+    },
+    old_rifle: {
+      title: "Grandfather’s rifle",
+      text: "An old man offers the rifle his grandfather carried against the first soldiers. It is older than me, imagine.",
+      accept: {
+        choice: "Take the rifle",
+        works: "Oiled and cleaned, she sings like the first day. Salah took the pattern of every piece.",
+        rust: "Rust, all rust. We hung it over the door. Everyone who enters touches it.",
+      },
+      honour: {
+        choice: "Keep it, and eat with us",
+        tells: "He stayed until the fire died, telling how it was. The young ones did not move. Neither did I.",
+      },
+    },
+    wedding: {
+      title: "A wedding in the mountain",
+      text: "The nurse’s helper and a boy from the second group want to marry. Here, now. They say: who knows about spring?",
+      feast: {
+        choice: "A real feast!",
+        dance: "Couscous for everyone, and the women sang so well the sentries forgot the cold.",
+        guests: "Three villages came, by night, by different paths. Some of the guests did not go home.",
+      },
+      small: {
+        choice: "Tea and dates",
+        tea: "Tea, dates, one candle. She said it was the most beautiful wedding in Algeria. Perhaps it was.",
+      },
+    },
+    deserter: {
+      title: "The one who ran",
+      text: "A soldier from the other side is at the lower path. A conscript, twenty years old. No weapon. He says he will not do it any more.",
+      listen: {
+        choice: "Feed him, hear him",
+        map: "He drew us the whole post on the back of a letter. Doors, hours, everything. His hand was shaking.",
+        letter: "He wrote to his mother and then to a newspaper. We found him a path to the sea.",
+      },
+      send: {
+        choice: "Show him the road north",
+        dawn: "He walked away at dawn. He turned round once and put his hand on his heart.",
+      },
+    },
+    letter_home: {
+      title: "A letter home",
+      text: "The fighters wrote to their families. Twenty letters! I can carry them, but the bus and the watchmen cost money.",
+      carry: {
+        choice: "Take the money, go",
+        answer: "Twenty letters went, twenty-three came back. One is for a man who cannot read. I read it to him. We both cried.",
+        parcel: "They gave me so much food I looked like a mule! Honey, dates, and socks. So many socks.",
+      },
+      wait: {
+        choice: "Too dangerous now",
+        sigh: "I keep them in my bag, dry and safe. I know them all by weight.",
+      },
+    },
+    night_singer: {
+      title: "The night singer",
+      text: "One of the young ones sings at night, by the fire. Beautiful, my child. But a voice travels far in these mountains.",
+      sing: {
+        choice: "Let him sing",
+        warm: "Nobody was cold last night. Nobody.",
+        heard: "Someone did hear. Five men from the next valley, following the song.",
+      },
+      hush: {
+        choice: "Softly, for tonight",
+        safe: "He whispers it now. We lean in close to hear. It is even better.",
+      },
+    },
+    snow_road: {
+      title: "Snow on the pass",
+      text: "The pass is closed by snow. Give the men a good meal and we will open it with our shovels before noon.",
+      clear: {
+        choice: "Eat, then dig",
+        traders: "First through were the traders of the south. They paid well, and in good mood!",
+        doctor: "A doctor was waiting on the other side since yesterday, with his bag on his knees.",
+      },
+      wait: {
+        choice: "The sun will do it",
+        melt: "It did, in four days. We made skis for the children out of old crates.",
+      },
+    },
+    stolen_sheep: {
+      title: "Whose sheep?",
+      text: "Two shepherds, one sheep, and both swear it is theirs. They want you to judge. The sheep has no opinion.",
+      judge: {
+        choice: "Let the sheep choose",
+        fair: "It walked straight to the old one and sat on his feet. Even the other laughed.",
+        grumble: "It ran away from both. They left arguing, but together.",
+      },
+      replace: {
+        choice: "Buy a second sheep",
+        both_glad: "Two shepherds, two sheep, one lunch for everybody. That is how a mountain stays one mountain.",
+      },
+    },
+  },
+  taleUi: {
+    waiting: "{{name}} wants to talk to you",
+    free: "Costs nothing",
+    result: "What came of it",
+    gained: "You receive",
+    fighters: "{{count}} fighters join you",
+    nothing: "Nothing more",
+    close: "Good",
+  },
+  livePage: {
+    title: "Events & Pass",
+    open: "Events",
+    running: "Running now",
+    ended: "Ended: your reward is waiting",
+    points: "{{count}} points",
+    claimAll: "Claim everything ({{count}})",
+    seasonOf: "Season {{n}}",
+  },
+} as const;

@@ -28,7 +28,8 @@ static func lines(view: Dictionary) -> Array:
 	return out
 
 ## What to ask the server for: the target's level, the troops chosen and the heroes picked; null when nobody is chosen (no request).
-static func request(level: int, counts: Dictionary, loadout: Variant) -> Variant:
+## `target` and `tactic` let the forecast count the battle plan.
+static func request(level: int, counts: Dictionary, loadout: Variant, target := "", tactic := "") -> Variant:
 	var troops := {}
 	var any := false
 	for id: String in Balance.data()["troopIds"]:
@@ -39,4 +40,7 @@ static func request(level: int, counts: Dictionary, loadout: Variant) -> Variant
 	var body := {"level": level, "troops": troops}
 	if loadout != null:
 		body["heroes"] = loadout
+	if target != "" and tactic != "":
+		body["target"] = target
+		body["tactic"] = tactic
 	return body

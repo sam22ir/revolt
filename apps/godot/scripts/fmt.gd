@@ -27,6 +27,11 @@ static func duration(ms: float) -> String:
 	var total := int(ceil(maxf(0.0, ms) / 1000.0))
 	if total == 0:
 		return Loc.t("time.done")
+	# From two days on, days say more than a hundred hours.
+	if total >= 48 * 3600:
+		var d := total / 86400
+		var rest := (total % 86400) / 3600
+		return Loc.t("time.d", {"count": d}) + (" " + Loc.t("time.h", {"count": rest}) if rest > 0 else "")
 	var h := total / 3600
 	var m := (total % 3600) / 60
 	var s := total % 60

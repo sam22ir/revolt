@@ -7,6 +7,7 @@ import { takeGuestSlot } from "../db/guest-rate.ts";
 import { recordServerOpened, serverForNewAccount } from "../db/servers.ts";
 import { insertSession } from "../db/sessions.ts";
 import { guestLimitPerHour } from "../env.ts";
+import { modernEraOpen } from "../era.ts";
 import { HttpError, json, readJson } from "../http.ts";
 import { accountView, type Ctx } from "./context.ts";
 
@@ -23,7 +24,7 @@ export const createGuest = async (ctx: Ctx): Promise<Response> => {
   const body = await readJson(ctx.req);
   const background = body.background === undefined ? DEFAULT_BACKGROUND : body.background;
   if (!isBackgroundId(background)) throw new HttpError("bad_request");
-  const server = await serverForNewAccount(ctx.env.DB, background, ctx.now);
+  const server = await serverForNewAccount(ctx.env.DB, background, ctx.now, !modernEraOpen(ctx.env, background));
   return newGuest(ctx, background, server, body);
 };
 

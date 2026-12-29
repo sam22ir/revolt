@@ -30,7 +30,7 @@ func test_every_fixture_card_matches_the_client() -> void:
 
 func test_skill_percentages_match_the_card_text() -> void:
 	var rows: Array = _fixtures()["skill_pcts"]
-	assert_eq(rows.size(), 8 * 10)
+	assert_eq(rows.size(), 14 * 10)
 	for r: Dictionary in rows:
 		var card := {"def": Balance.data()["heroes"][r["hero"]], "owned": {"level": int(r["level"]), "shards": 0}}
 		var lines := HeroesModel.skill_lines(card)

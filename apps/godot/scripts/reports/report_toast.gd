@@ -88,14 +88,17 @@ func refresh() -> void:
 	var result := String(row["result"])
 	var colour: Color = ReportsScreen.RESULT_COLOURS.get(result, HudTheme.DISABLED)
 	_icon.set_icon(ReportsScreen.RESULT_ICONS.get(result, "reports"))
-	_news.text = Loc.t("report.newReport")
+	_news.text = Loc.t("battle.watch" if BattleModel.can_show(_report) else "report.newReport")
 	var kind := String(row["target_kind"])
 	var target := ReportsScreen.target_name(kind)
+	var swept := String(row["sweep"])
+	if swept != "":
+		target = Loc.t("sweep.report.title")
 	_target.text = target if kind == "" else Loc.t("march.entry", {"name": target, "level": Fmt.amount(Fmt.lang(), row["level"])})
 	for child in _badge_place.get_children():
 		_badge_place.remove_child(child)
 		child.queue_free()
-	_badge_place.add_child(UiKit.badge(Loc.t("march.result." + result), colour))
+	_badge_place.add_child(UiKit.badge(ReportsScreen.result_word(result, swept), colour))
 	_chevron.flip_h = Fmt.lang() == "ar"
 	_box.frame_tint = colour.lightened(0.45)
 	_down.frame_tint = _box.frame_tint

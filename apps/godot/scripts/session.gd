@@ -66,6 +66,13 @@ var liberations: Array = []
 var era: Dictionary = {}
 ## The Ash Legion raid warning ({warnAt, arriveAt, force}), or {} when none is announced (RaidModel).
 var raid: Dictionary = {}
+## The army sweep on its way ({warnAt, arriveAt, force, choice, moveCost, hideLoss, defeatLoss}), or {} (SweepModel).
+var sweep: Dictionary = {}
+## The camp story that waits for an answer today ({id, day}), or {} (TaleModel).
+var tale: Dictionary = {}
+var _sweep_asked := 0
+var _sweep_pending := false
+var _tale_pending := false
 ## The guided opening: {stage, loot}, or {} when the reply carried none (see GuideModel).
 var guide: Dictionary = {}
 var reports: Array = []
@@ -154,6 +161,11 @@ func apply(reply: Dictionary) -> void:
 		var s: Dictionary = reply["state"]
 		state = s
 		raid = RaidModel.parse(reply.get("raid"))
+		# As with the guide, only a reply that speaks of them changes them; an intent's answer is followed by a fetch (see send_intent).
+		if reply.has("sweep"):
+			sweep = SweepModel.parse(reply.get("sweep"))
+		if reply.has("tale"):
+			tale = TaleModel.parse(reply.get("tale"))
 		# Only a reply that carries the guide sets it: a build or a march answers with the base alone, and must not end the opening.
 		if reply.has("guide"):
 			guide = GuideModel.parse(reply.get("guide"))
@@ -180,6 +192,7 @@ func tick() -> void:
 	_watch_job("training", state.get("training"))
 	_watch_job("healing", state.get("healing"))
 	_watch_job("study", state.get("study"))
+	_watch_sweep()
 
 ## Asks the server for the base now and then even when nothing else would, so a phone left open on the camp learns by itself that
 ## the server made the jump (EraModel.poll_interval_ms: every minute, every few seconds around the jump).
@@ -194,6 +207,19 @@ func _poll_era() -> void:
 		return
 	_era_polled_ticks = now_ticks
 	refresh()
+
+## The army has arrived: the server settles it when the base is read, so the base is asked for once, and then the report it left.
+func _watch_sweep() -> void:
+	if sweep.is_empty() or _sweep_asked == int(sweep["arriveAt"]) or clock.now_ms(ticks.call()) < int(sweep["arriveAt"]) + COMPLETION_MARGIN_MS:
+		return
+	_sweep_asked = int(sweep["arriveAt"])
+	var held: Array = reports.map(func(r: Dictionary) -> String: return String(r["id"]))
+	await refresh()
+	await load_reports()
+	for r: Dictionary in reports:
+		if r.get("sweep") is Dictionary and not held.has(String(r["id"])):
+			report_received.emit(r)
+			return
 
 func _watch_job(kind: String, job: Variant) -> void:
 	if job == null:
@@ -435,14 +461,35 @@ func claim_story() -> Dictionary:
 	_story_pending = false
 	return verdict
 
+## What to do when the army comes: "defend", "hide" or "move" (the intent `sweep_order`; moving costs resources and happens at once).
+func order_sweep(choice: String) -> Dictionary:
+	if _sweep_pending:
+		return {"ok": false, "reason": ""}
+	_sweep_pending = true
+	var verdict: Dictionary = await send_intent({"type": "sweep_order", "choice": choice})
+	_sweep_pending = false
+	return verdict
+
+## Answers today's camp story with one of its two options (the intent `tale_answer`); what came of it is in the new base (TaleModel.told).
+func answer_tale(option: String) -> Dictionary:
+	if _tale_pending:
+		return {"ok": false, "reason": ""}
+	_tale_pending = true
+	var verdict: Dictionary = await send_intent({"type": "tale_answer", "option": option})
+	_tale_pending = false
+	return verdict
+
 ## Sends a march at an NPC target (the intent `march`): `troops` are counts per troop id, `loadout` is {lead, deputies} or null. Returns
 ## the verdict like an intent; "" as the reason means nothing was sent (a march is already out). The base in the answer is applied, a
 ## refusal included, so the troops at home and the marches list are the server's.
-func march(npc_id: String, troops: Dictionary, loadout: Variant) -> Dictionary:
+func march(npc_id: String, troops: Dictionary, loadout: Variant, tactic := "") -> Dictionary:
 	if _march_pending:
 		return {"ok": false, "reason": ""}
 	_march_pending = true
-	var verdict: Dictionary = await send_intent({"type": "march", "target": npc_id, "troops": troops, "heroes": loadout})
+	var intent := {"type": "march", "target": npc_id, "troops": troops, "heroes": loadout}
+	if tactic != "":
+		intent["tactic"] = tactic
+	var verdict: Dictionary = await send_intent(intent)
 	_march_pending = false
 	return verdict
 

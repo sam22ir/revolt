@@ -1,0 +1,27 @@
+{
+	"about": "A woman of the village carrying water up from the stream in a clay jar.",
+	"wears": {
+		"coat": "plum",
+		"dress": "plum",
+		"border": "ochre",
+		"trousers": "earth",
+		"scarf": "ochre",
+		"head": "shawl",
+		"hem": "none",
+		"carries": "jar"
+	},
+	"clips": {
+		"walk": {
+			"motion": "Walking_A",
+			"frames": 12,
+			"ways": [
+				1,
+				3,
+				5,
+				7
+			]
+		}
+	},
+	"shadow": 20,
+	"talk": "water"
+}
