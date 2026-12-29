@@ -16,7 +16,8 @@ var _up := HudTheme.card(9.0, 8.0)
 var _down := HudTheme.card(9.0, 8.0)
 
 ## `tappable` false: a row to read, whose own buttons take the taps (the whole-card tap would lie over them).
-func _init(icon_name := "", tappable := true) -> void:
+## `icon_size` smaller for a long list of people, where the names matter and the faces are alike.
+func _init(icon_name := "", tappable := true, icon_size := ICON) -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS # a panel holds its drags otherwise, and the list would not scroll
 	_down.fill_tint = Color(0.7, 0.68, 0.66)
 	add_theme_stylebox_override("panel", _up)
@@ -24,7 +25,7 @@ func _init(icon_name := "", tappable := true) -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", roundi(HudTheme.px(10)))
 	if icon_name != "":
-		var icon := HudIcon.new(icon_name, ICON)
+		var icon := HudIcon.new(icon_name, icon_size)
 		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(icon)
 	_row = row

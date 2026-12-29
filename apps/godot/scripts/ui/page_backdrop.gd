@@ -1,16 +1,13 @@
 class_name PageBackdrop
 extends Control
-## What a full page stands on: a plain wall, and on it a cloth panel in a frame of lashed poles with a soft warm light
-## from above. The page's content stays `MARGIN` mockup px from the edges, clear of the frame.
+## What a full page stands on: a plain dark wall with a soft warm light from above. No frame round it: the cards on it are the shapes to
+## read, and every px of a phone's width is theirs. The page's content stays `MARGIN` mockup px from the edges.
 
-const MARGIN := 20.0
-## Where a scrolling area starts, in viewport px: just inside the frame's rim, so nothing scrolls over it.
-const RIM := 34
-## The wall showing round the panel, in viewport px.
-const WALL := 6.0
+const MARGIN := 12.0
+## The cloth, darkened, so the cards on it stand out.
+const TINT := Color(0.80, 0.77, 0.76)
 
-var _wall: Texture2D = load(HudTheme.KIT + "fill_board.webp")
-var _panel := HudTheme.framed("frame_sheet", HudTheme.SHEET_EDGE, "cloth", 0.0, 0.0)
+var _wall: Texture2D = load(HudTheme.KIT + "fill_cloth.webp")
 var _light := _make_light()
 
 func _init() -> void:
@@ -21,17 +18,8 @@ func _init() -> void:
 
 func _draw() -> void:
 	var all := Rect2(Vector2.ZERO, size)
-	draw_texture_rect(_wall, all, true)
-	var page := all.grow(-WALL)
-	# The panel without its frame and the light on it, then the frame over them.
-	var cloth := FrameBox.new()
-	cloth.fill = _panel.fill
-	draw_style_box(cloth, page)
-	draw_texture_rect(_light, page, false)
-	var frame := FrameBox.new()
-	frame.frame = _panel.frame
-	frame.edge = _panel.edge
-	draw_style_box(frame, page)
+	draw_texture_rect(_wall, all, true, TINT)
+	draw_texture_rect(_light, all, false)
 
 ## Warm in the upper middle, dark toward the corners.
 static func _make_light() -> GradientTexture2D:

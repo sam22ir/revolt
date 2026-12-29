@@ -1,8 +1,8 @@
 class_name SettingsPage
 extends PageFrame
 ## The Settings page: who is playing (avatar, name, level and power, Change name, "Link Google" marked as later), the language as three buttons,
-## the sound switches, then help, privacy, a button to watch the opening movie again and the version. It opens from the player chip and the tab bar. The switches are kept on the device
-## (SoundSettings) and turn GameSound's buses on and off; help and privacy are only named until they have somewhere to go.
+## the sound switches, then the crash reports switch, a button to watch the opening movie again and the version. It opens from the player chip and the tab bar. The switches are kept on the device
+## (SoundSettings) and turn GameSound's buses on and off.
 
 signal language_selected(lang: String)
 signal sound_toggled(kind: String, on: bool)
@@ -19,7 +19,6 @@ signal sign_out_confirmed
 
 const LANGS: Array[String] = ["en", "ar", "fr"]
 const SOUNDS: Array[String] = ["music", "effects", "voices"]
-const ABOUT := {"settings.help": "help", "settings.privacy": "lock"}
 
 var _guest := UiKit.label("", UiKit.TITLE, HudTheme.TEXT, true)
 var _guest_note := UiKit.label("", UiKit.SMALL, HudTheme.TEXT_SECOND, false, true)
@@ -37,7 +36,7 @@ var _lang_buttons := {}
 var _sound_labels := {}
 var _sound_switches := {}
 var _sound_on := {"music": SoundSettings.is_on("music"), "effects": SoundSettings.is_on("effects"), "voices": SoundSettings.is_on("voices")}
-var _about_labels := {}
+var _analytics: Label
 var _opening := Button.new()
 var _crash_switch := GameSwitch.new()
 var _crash_on := false
@@ -94,6 +93,7 @@ func _account_section() -> Control:
 	actions.add_theme_constant_override("v_separation", roundi(HudTheme.px(8)))
 	for b: Button in [_rename, _link]:
 		b.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		actions.add_child(b)
 	_link.disabled = true
 	# The button opens the account sheet (sign in, switch account, sign out); the sheet's own button starts the Google sign-in.
@@ -156,17 +156,10 @@ func _style_toggle(kind: String, slide := false) -> void:
 
 func _about_section() -> Control:
 	var inner := _section("settings.about", "info")
-	# The two names share a line, and the version sits at the end of the heading, so the page fits a phone without scrolling.
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", roundi(HudTheme.px(28)))
-	# Privacy carries the crash reports switch: turning it on first says what is sent (settings.analyticsNote).
-	for key: String in ABOUT:
-		var half := VBoxContainer.new()
-		var privacy: bool = key == "settings.privacy"
-		half.size_flags_horizontal = Control.SIZE_EXPAND_FILL if privacy else Control.SIZE_FILL
-		_about_labels[key] = _line(half, ABOUT[key], _crash_switch if privacy else null)
-		row.add_child(half)
-	inner.add_child(row)
+	# The switch says itself what it turns on; turning it on first says what is sent (settings.analyticsNote).
+	_analytics = _line(inner, "lock", _crash_switch)
+	_analytics.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_crash_switch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_opening.focus_mode = Control.FOCUS_NONE
 	_opening.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY))
 	_opening.icon = HudIcon.load_texture("music")
@@ -268,8 +261,7 @@ func refresh() -> void:
 	for kind: String in _sound_labels:
 		(_sound_labels[kind] as Label).text = Loc.t("settings." + kind)
 		_style_toggle(kind)
-	for key: String in _about_labels:
-		(_about_labels[key] as Label).text = Loc.t(key)
+	_analytics.text = Loc.t("settings.analytics")
 	_opening.text = Loc.t("settings.opening")
 	_style_crash()
 	var version := String(ProjectSettings.get_setting("application/config/version", ""))

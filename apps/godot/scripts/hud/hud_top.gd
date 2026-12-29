@@ -15,13 +15,18 @@ var chip := PlayerChip.new()
 var pill := QueuePill.new()
 var marches := MarchesStrip.new()
 
-## The board's whole height, in viewport px: the camp and the pages are fitted under it, so it must not change.
+## The board's whole height over the camp and the map, in viewport px: they are fitted under it, so it must not change there.
 const HEIGHT := 272.0
+## On a page only the resources stay: the page's own content needs the room.
+const SLIM_HEIGHT := 128.0
+
+var _header := PanelContainer.new()
+var _strip := HBoxContainer.new()
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layout_direction = Control.LAYOUT_DIRECTION_LOCALE
-	var header := PanelContainer.new()
+	var header := _header
 	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	header.custom_minimum_size.y = HEIGHT
 	var board := HudTheme.slice("topboard", 44.0, 8.0, 6.0)
@@ -49,7 +54,7 @@ func _init() -> void:
 		(row if HudTop.shown_in_era(id, "") else modern_row).add_child(cell)
 		cells[id] = cell
 	rows.add_child(modern_row)
-	var strip := HBoxContainer.new()
+	var strip := _strip
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	strip.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
 	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -80,3 +85,14 @@ func set_resources(chips: Array) -> void:
 ## The strip shows the builders on the base and the marches on the map.
 func show_context(screen: String) -> void:
 	marches.visible = screen == "map"
+	set_slim(screen != "map" and screen != "base")
+
+## Slim: the resources alone, over a page.
+func set_slim(slim: bool) -> void:
+	_strip.visible = not slim
+	_header.custom_minimum_size.y = SLIM_HEIGHT if slim else HEIGHT
+	# At once, so what is fitted under the bar does not wait a frame.
+	size.y = 0.0
+
+func is_slim() -> bool:
+	return not _strip.visible
