@@ -3,7 +3,7 @@
   blender -b -P tools/blender/camp_render.py -- preview <out.png> <x,y,w,h> [scale] [id:look,...]   a look at part of the camp
   blender -b -P tools/blender/camp_render.py -- ground                                             art/camp/ground/<col>_<row>.webp
   blender -b -P tools/blender/camp_render.py -- looks [id:look ...]                                art/camp/buildings/, cards/, data/camp-art.json
-  ... -- stills [name ...] | guide [name ...]   art/camp/still/, art/guide/
+  ... -- plots [id ...] | stills [name ...]                                                       art/camp/plots/, art/camp/still/
 
 The world map's art has its own script, world_render.py.
 
@@ -410,6 +410,50 @@ def make_looks(args):
         print("SCAFFOLD", name, flush=True)
 
 
+def place_outline(body, rect):
+    """The tap outline of a place: the hull of what is on it and of the ground it took."""
+    pts = np.argwhere(body[::4, ::4, 3] > 0.6)[:, ::-1] * 4 / OUT + np.array(rect[:2])
+    return [[round(float(v), 1) for v in p] for p in hull(pts.tolist())]
+
+
+def make_plots(args):
+    """The places of the buildings before the buildings (camp_plots.py): each dug into the land and dressed, and only what differs from the
+    bare camp kept. Run it after `ground again`. art/camp/plots/<id>.webp, "<id>_plot" in data/camp-art.json."""
+    import camp_houses
+    import camp_plots
+    import camp_valley
+    s, mat = setup(), material()
+    camp_plots.dig(camp_valley.land())
+    ground(mat)
+    for name in args or camp_plots.NAMES:
+        kit = camp_plots.kit(camp_valley.land(), name)
+        w, l = camp_plots.size(name)
+        f = camp_houses.frame(name)
+        foot = [painting_px(f @ Vector((x, y, 0))) for x, y in ((-w, 0), (0, 0), (0, l), (-w, l))]
+        obj = add("plot", kit, mat)
+        x, y, rw, rh = bounds(kit, 46)
+        rect = (x, y, rw, rh)
+        img, ids = shoot(s, rect, FINE)
+        bpy.data.objects.remove(obj)
+        whole = camp_ink.shrink(over(img, sky(rect, FINE)), SHRINK)[..., :3]
+        things = camp_ink.near((ids > 0.5) & (ids < 0.8), 3) <= 3
+        cover = camp_ink.shrink(np.dstack([img[..., :3] * 0, things.astype(np.float32)]), SHRINK)[..., 3]
+        change = camp_ink.blur(np.abs(whole - ground_crop(rect)).max(-1).astype(np.float32), 2)
+        a = camp_ink.smooth(0.022, 0.06, camp_ink.blur((change > 0.03).astype(np.float32), 3) * 0.05 + change)
+        # Nothing far from the building's foot: the same grass there may have been drawn a hair differently.
+        yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+        px, py = xx / OUT + x, yy / OUT + y
+        out = np.full(a.shape, -1e9)
+        for (ax, ay), (bx, by) in zip(foot, foot[1:] + foot[:1]):
+            n = math.hypot(bx - ax, by - ay)
+            out = np.maximum(out, ((bx - ax) * (py - ay) - (by - ay) * (px - ax)) / n)
+        a = a * (1 - camp_ink.smooth(24, 44, out))
+        body, body_rect = trim(np.dstack([whole, np.maximum(cover, a)]).astype(np.float32), rect)
+        webp(os.path.join(ART, "plots", name + ".webp"), body, 92)
+        manifest(name + "_plot", {"body": body_rect, "outline": place_outline(body, body_rect)})
+        print("PLOT", name, body_rect, flush=True)
+
+
 def sprite(s, mat, kit, rect, scale, shrink, weight=1.0, fade=False):
     """A kit on its own, with its shade on flat ground, as one picture with alpha."""
     flat = ck.Kit(1)
@@ -447,35 +491,10 @@ def make_stills(args):
         print("STILL", name, flush=True)
 
 
-def make_guide(args):
-    """The guided opening's picture from Blender: the small house the opening starts with (art/guide/hq_house.webp), its
-    centre (the ground origin, in the picture's px) and size in data/guide-art.json. Pieces are at OUT px per painting px."""
-    import guide_pieces as gp
-    s, mat = setup(), material()
-    out = os.path.join(os.getcwd(), "art", "guide")
-    path = os.path.join(os.getcwd(), "data", "guide-art.json")
-    data = json.load(open(path)) if os.path.exists(path) else {}
-    data["px_per_painting_px"] = OUT
-    for name in args or list(gp.PIECES):
-        kit = ck.Kit(sum(map(ord, name)), ck.BODY)
-        gp.PIECES[name](kit)
-        kit.frame = None
-        rect = bounds(kit, 10)
-        img = sprite(s, mat, kit, rect, FINE, SHRINK, 0.5)
-        full = np.argwhere(img[..., 3] > 0.01)
-        (y0, x0), (y1, x1) = full.min(0), full.max(0) + 1
-        centre = [(ck.CENTRE[0] - rect[0]) * OUT - int(x0), (ck.CENTRE[1] - rect[1]) * OUT - int(y0)]
-        webp(os.path.join(out, name + ".webp"), img[y0:y1, x0:x1], 92)
-        data[name] = {"centre": centre, "size": [int(x1 - x0), int(y1 - y0)]}
-        print("GUIDE", name, flush=True)
-    json.dump(data, open(path, "w"), indent=1, sort_keys=True)
-
-
-
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
     t = time.time()
-    {"preview": preview, "ground": make_ground, "water": make_water, "looks": make_looks, "stills": make_stills, "guide": make_guide}[args[0]](args[1:])
+    {"preview": preview, "ground": make_ground, "water": make_water, "looks": make_looks, "plots": make_plots, "stills": make_stills}[args[0]](args[1:])
     print("DONE %.0fs" % (time.time() - t))
 
 
