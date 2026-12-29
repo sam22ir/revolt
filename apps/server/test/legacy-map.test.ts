@@ -74,6 +74,7 @@ describe("a map from before the ladder", () => {
        VALUES ('m1', 'acc', 'p000', 1, 1, 1, 0, 0, '{}', 0, ?, ?, ?, 'outbound')`,
       T0, T0 + 1000, T0 + 2000,
     );
+    sql.exec("DELETE FROM meta WHERE key = 'upkeep'");
     new MapService(deps);
     const count = (level: number): number => sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM npcs WHERE level = ? AND region_id IS NULL", level)[0]!.n;
     NPC_COUNT_BY_LEVEL.forEach((want, i) => expect(count(i + 1), `level ${i + 1}`).toBe(want));
