@@ -159,6 +159,8 @@ func _frame_step(guide: Dictionary, levels: Dictionary) -> void:
 			# The building and the arrow over it, both in sight.
 			points.append(CampLayout.plot_centre(key))
 			points.append(_tip_over(key) - Vector2(0, ARROW_H + BOB))
+			# And its name, under it.
+			points.append(CampLayout.label_at(key, 1) + Vector2(0, 34))
 	if key == "" or key == _framed_for or points.is_empty():
 		return
 	if _world.frame_points(points, CARD_PX):
@@ -229,7 +231,7 @@ func _arrow_shape() -> Node2D:
 ## The point just over the building's top, in the painted camp's world units.
 func _tip_over(id: String) -> Vector2:
 	var box := Rect2(CampLayout.plot_centre(id), Vector2.ZERO)
-	for p in _world.outline_of(id) if int(_levels.get(id, 0)) > 0 else CampLayout.unbuilt_outline(id):
+	for p in _world.outline_of(id):
 		box = box.expand(p)
 	return Vector2(box.get_center().x, box.position.y - POINT_LIFT)
 
@@ -305,7 +307,7 @@ func _cheer(figure: Node2D) -> void:
 ## both drawn as children so they move with the picture.
 func _grade(pic: Sprite2D) -> void:
 	pic.modulate = Color(0.97, 0.92, 0.82)
-	var px := GuideArt.px_per_world()
+	var px := GuideArt.PX_PER_WORLD
 	var skirt := _soft(56.0 * px, Color(0.62, 0.48, 0.30, 0.45))
 	skirt.scale = Vector2(1.0, 0.36)
 	skirt.z_index = -2

@@ -88,12 +88,22 @@ static func shade(id: String, look: int) -> Texture2D:
 static func shade_rect(id: String, look: int) -> Rect2:
 	return _rect(_look(id, look)["shade"])
 
-## The empty plot a building at level 0 stands on (art/camp/still/plot.webp, rendered with the camp's other pictures by
-## tools/blender/camp_still.py; the same for every era).
-const PLOT := "res://art/camp/still/plot.webp"
+## A building's place before the building (level 0): its own piece of the camp's ground, dug and lived on (tools/blender/camp_plots.py). The
+## modern town has none and shows one plain plot for the buildings that come with it.
+const PLAIN_PLOT := "res://art/camp/still/plot.webp"
 
-static func plot() -> Texture2D:
-	return load(PLOT)
+static func has_place() -> bool:
+	return not modern
+
+static func place(id: String) -> Texture2D:
+	return load(DIR + "plots/%s.webp" % id if has_place() else PLAIN_PLOT)
+
+static func place_rect(id: String) -> Rect2:
+	return _rect(_entry(id + "_plot")["body"])
+
+## The line round everything on the place, for taps.
+static func place_outline(id: String) -> PackedVector2Array:
+	return _points(_entry(id + "_plot")["outline"])
 
 static func scaffold(id: String) -> Texture2D:
 	return load(DIR + "buildings/%s_scaffold.webp" % id)

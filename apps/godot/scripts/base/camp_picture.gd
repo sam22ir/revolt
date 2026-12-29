@@ -28,8 +28,6 @@ var _tiles: Array[Texture2D] = []
 ## What stands on each building's place, by id: {key, node, shade, shade_rect}; `key` says what it was made for.
 var _standing := {}
 var _puff: GradientTexture2D
-var _plot: Texture2D
-var _house: Texture2D
 var _people := [[], []]
 
 ## Loads the ground and the figures. Called once.
@@ -82,24 +80,9 @@ func set_state(levels: Dictionary, upgrading: String, now_ms: int, summary: Dict
 func look(id: String) -> int:
 	return CampArt.look_for(int(_levels.get(id, 1)))
 
-## Whether the building stands (level 1 and up); at level 0 it is an empty plot, or the plain house for the HQ.
+## Whether the building stands (level 1 and up); at level 0 its place is there, without it.
 func built(id: String) -> bool:
 	return CampLayout.built(_levels, id)
-
-## The picture of an unbuilt building's plot or house, and where it stands in world units.
-func _unbuilt_rect(id: String) -> Rect2:
-	if CampLayout.unbuilt_picture(id) == "house":
-		return GuideArt.piece_rect("hq_house", CampLayout.house_point(id))
-	return CampLayout.plot_rect(id)
-
-func _unbuilt_texture(id: String) -> Texture2D:
-	if CampLayout.unbuilt_picture(id) == "house":
-		if _house == null:
-			_house = GuideArt.texture("hq_house")
-		return _house
-	if _plot == null:
-		_plot = CampArt.plot()
-	return _plot
 
 ## Everyone at the time set, as [those behind a building, those in front of all]. A building at level 0 has no walls to hide behind.
 func sorted_figures() -> Array:
@@ -135,7 +118,7 @@ static func _picture(tex: Texture2D, rect: Rect2) -> Sprite2D:
 	s.scale = rect.size / tex.get_size()
 	return s
 
-## Puts on a building's place what it shows now: its look (or its plot), and scaffolding while it is upgraded. Only when that changed.
+## Puts on a building's place what it shows now: its look (or its place before it), and scaffolding while it is upgraded. Only when that changed.
 func _stand(id: String) -> void:
 	var up := built(id)
 	var n := look(id)
@@ -146,11 +129,10 @@ func _stand(id: String) -> void:
 	for old in place.get_children():
 		place.remove_child(old)
 		old.queue_free()
-	var node := _building(id, n) if up else _picture(_unbuilt_texture(id), _unbuilt_rect(id))
+	var node := _building(id, n) if up else _picture(CampArt.place(id), CampLayout.plot_rect(id))
 	place.add_child(node)
 	if id == _upgrading:
-		# An unbuilt HQ is the plain house: its scaffold covers the house's footprint, not the building body's.
-		place.add_child(_picture(CampArt.scaffold(id), CampArt.scaffold_rect(id) if up else _unbuilt_rect(id)))
+		place.add_child(_picture(CampArt.scaffold(id), CampArt.scaffold_rect(id)))
 	_standing[id] = {"key": key, "node": node, "shade": CampArt.shade(id, n) if up else null, "shade_rect": CampArt.shade_rect(id, n) if up else Rect2()}
 	_show_reveal()
 

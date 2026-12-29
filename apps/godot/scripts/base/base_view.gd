@@ -295,17 +295,11 @@ func _label_at(id: String) -> Vector2:
 		return CampLayout.label_at(id, look(id))
 	return _local(live.anchor_screen(id))
 
-## The line round building `id` as it stands now, or round the ground it will stand on, in world units.
+## The line round building `id` as it stands now, or round what is on its place before it, in world units.
 func outline_of(id: String) -> PackedVector2Array:
 	if CampLayout.built(_levels, id):
 		return CampArt.outline(id, look(id))
-	var ground := CampLayout.foot(id)
-	if CampLayout.unbuilt_picture(id) == "house":
-		# The old house stands a little aside of the command post's ground.
-		var aside := CampLayout.house_point(id) - CampLayout.plot_centre(id)
-		for i in ground.size():
-			ground[i] += aside
-	return ground
+	return CampLayout.unbuilt_outline(id)
 
 func set_selected(id: String) -> void:
 	selected = id
