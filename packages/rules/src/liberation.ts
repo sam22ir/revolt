@@ -1,9 +1,10 @@
 import { ZONE_CLEARANCE } from "./data/zones.ts";
 import { zoneAt } from "./zones.ts";
 import { LIBERATION_BONUS_CAP, LIBERATION_BONUS_PER_REGION } from "./data/liberation.ts";
-import { MAP_SIZE } from "./data/map.ts";
+import { MAP_SIZE, REGION_CELL, STRONGHOLD_SPAN } from "./data/map.ts";
 import { regionAt, regionSite, type RegionId } from "./regions.ts";
 import { terrainAt } from "./terrain.ts";
+import { dryGround } from "./water.ts";
 
 /**
  * A region held by the movement from `from` until `until` (null while it is still held), epoch ms.
@@ -52,23 +53,37 @@ export interface TakenTile {
 }
 
 /**
- * The tile for a region's stronghold: the nearest tile to the region's site that lies inside the
- * region, is not a mountain nor near a contested zone, and keeps `spacing` tiles from everything in `taken` (relaxed to "not on
- * the same tile" if the region is crowded). A pure function of the seed and the taken tiles; null only
- * if the region owns no usable tile.
+ * The middle tile for a region's fortress: the nearest to the region's site that lies inside the region, whose whole ground
+ * (STRONGHOLD_SPAN tiles wide) is off the mountains, out of the water and clear of the contested zones, and that keeps `spacing` tiles
+ * from everything in `taken`. A crowded or rugged region relaxes this step by step: less room round it, then rougher ground, then any
+ * tile of its own. A pure function of the seed and the taken tiles; null only if the region owns no usable tile.
  */
 export const strongholdTile = (seed: number, region: RegionId, taken: readonly TakenTile[], spacing: number, size: number = MAP_SIZE): TakenTile | null => {
   const site = regionSite(seed, region, size);
   const sx = Math.floor(site.x);
   const sy = Math.floor(site.y);
-  const usable = (x: number, y: number, gap: number): boolean =>
-    x >= 0 && y >= 0 && x < size && y < size && regionAt(seed, x, y, size) === region && terrainAt(seed, x, y) !== "mountain" &&
-    zoneAt(seed, x, y, size, ZONE_CLEARANCE) === null && taken.every((p) => Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) > gap);
-  for (const gap of spacing > 0 ? [spacing, 0] : [0]) {
-    for (let r = 0; r < size; r++) {
+  const half = Math.floor(STRONGHOLD_SPAN / 2);
+  const reach = Math.ceil(REGION_CELL * 1.5);
+  const own = (x: number, y: number): boolean =>
+    x >= 0 && y >= 0 && x < size && y < size && regionAt(seed, x, y, size) === region && terrainAt(seed, x, y) !== "mountain" && zoneAt(seed, x, y, size, ZONE_CLEARANCE) === null;
+  const level = (x: number, y: number): boolean => {
+    for (let ty = y - half; ty <= y + half; ty++) for (let tx = x - half; tx <= x + half; tx++) if (tx < 1 || ty < 1 || tx >= size - 1 || ty >= size - 1 || terrainAt(seed, tx, ty) === "mountain") return false;
+    return true;
+  };
+  const dry = (x: number, y: number): boolean => dryGround(seed, x - half, y - half, STRONGHOLD_SPAN, 1, size);
+  const clear = (x: number, y: number, gap: number): boolean => taken.every((p) => Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) > gap);
+  const tries: ((x: number, y: number) => boolean)[] = [
+    (x, y) => clear(x, y, spacing) && dry(x, y) && level(x, y),
+    (x, y) => clear(x, y, half) && dry(x, y) && level(x, y),
+    (x, y) => clear(x, y, half) && dry(x, y),
+    (x, y) => clear(x, y, 0) && dryGround(seed, x, y, 1, 1, size),
+    (x, y) => clear(x, y, 0),
+  ];
+  for (const fits of tries) {
+    for (let r = 0; r < reach; r++) {
       for (let y = sy - r; y <= sy + r; y++) {
         for (let x = sx - r; x <= sx + r; x++) {
-          if (Math.max(Math.abs(x - sx), Math.abs(y - sy)) === r && usable(x, y, gap)) return { x, y };
+          if (Math.max(Math.abs(x - sx), Math.abs(y - sy)) === r && own(x, y) && fits(x, y)) return { x, y };
         }
       }
     }

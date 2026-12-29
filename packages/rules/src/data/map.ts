@@ -22,6 +22,18 @@ export const PLACEMENT_SPACING = 2;
 /** Tiles along each map edge where no base or alliance HQ goes, so none stands against the frontier fence. */
 export const BASE_EDGE_MARGIN = 3;
 
+/** A camp stands on this many tiles by this many, its own tile being the first of them. */
+export const BASE_SPAN = 2;
+
+/** Dry tiles between a base, alliance HQ or target and the nearest river or pool, so nothing stands in the water. */
+export const BASE_WATER_CLEARANCE = 1;
+
+/** A region's fortress stands on this many tiles by this many, its own tile being the middle one. */
+export const STRONGHOLD_SPAN = 5;
+
+/** Tiles kept free between a region's fortress (from its middle tile) and anything else. */
+export const STRONGHOLD_SPACING = 5;
+
 /** Tiles between a base or alliance HQ and the nearest mountain, so the rock never hides it. */
 export const BASE_MOUNTAIN_CLEARANCE = 1;
 

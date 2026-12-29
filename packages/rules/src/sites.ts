@@ -18,6 +18,7 @@ import { regionsOf } from "./regions.ts";
 import { hash32 } from "./rng.ts";
 import { terrainAt } from "./terrain.ts";
 import type { Troops } from "./troops.ts";
+import { isDry, stepAside } from "./water.ts";
 import { zonesOf } from "./zones.ts";
 
 /**
@@ -96,13 +97,18 @@ const placeSitesNow = (seed: number, geography: Geography): readonly MapSite[] =
   }
   picks.sort((a, b) => a.y - b.y || a.x - b.x);
 
+  // Numbered first, then those against the water step aside, so a site's id never depends on it.
+  const free = new Set(candidates.map((c) => c.y * size + c.x));
+  const dry = stepAside(geography, picks, SITE_MIN_SPACING, (x, y) => free.has(y * size + x));
   const perKind = new Map<SiteKind, number>();
-  const open = picks.map((p, scan): MapSite => {
+  const open = picks.flatMap((_, scan): MapSite[] => {
     const kind = OPEN_SITE_KINDS[scan % OPEN_SITE_KINDS.length]!;
     const index = perKind.get(kind) ?? 0;
     perKind.set(kind, index + 1);
+    const p = dry[scan] ?? null;
+    if (p === null) return [];
     const nearest = centres.reduce((best, c) => Math.min(best, Math.hypot(p.x - c.site.x, p.y - c.site.y)), Number.POSITIVE_INFINITY);
-    return { id: `${kind}:${index}`, kind, level: levelFor(nearest), x: p.x, y: p.y, zone: null };
+    return [{ id: `${kind}:${index}`, kind, level: levelFor(nearest), x: p.x, y: p.y, zone: null }];
   });
   return [...open, ...zones.flatMap((z) => zoneSites(seed, geography, z))];
 };
@@ -114,7 +120,7 @@ const zoneSites = (seed: number, geography: Geography, zone: { readonly id: numb
   for (let y = zone.y - zone.radius; y <= zone.y + zone.radius; y++)
     for (let x = zone.x - zone.radius; x <= zone.x + zone.radius; x++) {
       if (x < 0 || y < 0 || x >= size || y >= size || Math.hypot(zone.x - x, zone.y - y) > zone.radius - 1) continue;
-      if (((geography.flags[y * size + x] ?? 0) & BLOCKED_FLAGS) !== 0 || terrainAt(seed, x, y) === "mountain") continue;
+      if (((geography.flags[y * size + x] ?? 0) & BLOCKED_FLAGS) !== 0 || terrainAt(seed, x, y) === "mountain" || !isDry(geography, x, y, 1, 1)) continue;
       candidates.push({ x, y, order: hash32(seed, ORDER_SALT + 1, x, y) });
     }
   candidates.sort((a, b) => a.order - b.order || a.y - b.y || a.x - b.x);

@@ -58,8 +58,8 @@ export const EVENTS: Readonly<Record<EventId, EventDef>> = {
     needsReview: false,
     tiers: [
       { score: 50, reward: { resources: res(300, 300, 300) } },
-      { score: 200, reward: { resources: res(800, 800, 800), speedupTokens: 2 } },
-      { score: 600, reward: { resources: res(1500, 1500, 1500), shards: 4, speedupTokens: 3 } },
+      { score: 200, reward: { resources: res(800, 800, 800), items: { any_15: 2, any_5: 2 } } },
+      { score: 600, reward: { resources: res(1500, 1500, 1500), shards: 4, items: { any_60: 1, any_15: 2 } } },
     ],
   },
   convoy_hunt: {
@@ -72,8 +72,8 @@ export const EVENTS: Readonly<Record<EventId, EventDef>> = {
     needsReview: false,
     tiers: [
       { score: 40, reward: { resources: res(200, 200, 200) } },
-      { score: 150, reward: { resources: res(600, 600, 600), speedupTokens: 1 } },
-      { score: 400, reward: { shards: 3, speedupTokens: 2, cosmetic: "outfit_scarf" } },
+      { score: 150, reward: { resources: res(600, 600, 600), items: { any_15: 1, any_5: 1 } } },
+      { score: 400, reward: { shards: 3, items: { any_15: 2, any_5: 2 }, cosmetic: "outfit_scarf" } },
     ],
   },
   seasonal_campaign: {
@@ -87,8 +87,8 @@ export const EVENTS: Readonly<Record<EventId, EventDef>> = {
     needsReview: false,
     tiers: [
       { score: 100, reward: { resources: res(500, 500, 500) } },
-      { score: 500, reward: { resources: res(1500, 1500, 1500), shards: 4, speedupTokens: 3 } },
-      { score: 1500, reward: { shards: 8, speedupTokens: 5, cosmetic: "skin_sand" } },
+      { score: 500, reward: { resources: res(1500, 1500, 1500), shards: 4, items: { any_60: 1, any_15: 2 } } },
+      { score: 1500, reward: { shards: 8, items: { any_60: 2, any_15: 4 }, cosmetic: "skin_sand" } },
     ],
   },
   // PLACEHOLDER. Same shape as the first country's campaign so the pipeline can be tested.
@@ -102,8 +102,8 @@ export const EVENTS: Readonly<Record<EventId, EventDef>> = {
     needsReview: true,
     tiers: [
       { score: 100, reward: { resources: res(500, 500, 500) } },
-      { score: 500, reward: { resources: res(1500, 1500, 1500), shards: 4, speedupTokens: 3 } },
-      { score: 1500, reward: { shards: 8, speedupTokens: 5, cosmetic: "banner_dawn" } },
+      { score: 500, reward: { resources: res(1500, 1500, 1500), shards: 4, items: { any_60: 1, any_15: 2 } } },
+      { score: 1500, reward: { shards: 8, items: { any_60: 2, any_15: 4 }, cosmetic: "banner_dawn" } },
     ],
   },
 };

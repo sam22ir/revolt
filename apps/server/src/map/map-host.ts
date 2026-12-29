@@ -33,7 +33,7 @@ export class MapHost {
 
   run<T>(now: number, op: (s: MapService) => MapOp<T> | Promise<MapOp<T>>): Promise<T> {
     const work = async (): Promise<T> => {
-      const settled = await this.service.settle(now);
+      const settled = await this.service.settle(now, this.watchers());
       const r = await op(this.service);
       this.deliver([...settled, ...r.events], now);
       await this.reschedule(now);
@@ -44,6 +44,11 @@ export class MapHost {
     return p;
   }
 
+  /** Who has the map open right now: the neighbours only stir for them. */
+  private watchers(): string[] {
+    return [...new Set([...this.ports.sockets()].map((s) => s.accountId))];
+  }
+
   /** The alarm: resolve whatever is due at game time `now`. */
   wake(now: number): Promise<void> {
     return this.run(now, () => ({ value: undefined, events: [] }));
@@ -52,6 +57,9 @@ export class MapHost {
   private deliver(events: readonly MapEvent[], now: number): void {
     if (events.length === 0) return;
     const mapChanged = events.some((e) => e.type === "map_changed");
+    // Several small changes become one message; none at all when the whole map goes anyway.
+    const stirred = events.filter((e) => e.type === "neighbours_changed");
+    let small: string | null = null;
     // Made on the first socket: with no one connected there is nothing to write.
     let writeMap: ((viewerId: string) => string) | null = null;
     for (const socket of this.ports.sockets()) {
@@ -70,6 +78,15 @@ export class MapHost {
       if (mapChanged) {
         writeMap ??= this.service.snapshotWriter(now);
         send(`{"type":"map","snapshot":${writeMap(socket.accountId)}}`);
+      } else if (stirred.length > 0) {
+        small ??= JSON.stringify({
+          type: "neighbours",
+          neighbours: this.service.neighboursView(now),
+          gone: stirred.flatMap((e) => e.gone),
+          npcs: this.service.npcViews(stirred.flatMap((e) => e.added)),
+          now,
+        } satisfies MapServerMessage);
+        send(small);
       }
       // De-duplicate base_changed: one re-fetch is enough.
       const seen = new Set<string>();
@@ -83,7 +100,7 @@ export class MapHost {
   }
 
   private async reschedule(now: number): Promise<void> {
-    const due = this.service.nextDueAt();
+    const due = this.service.nextDueAt(this.watchers());
     await this.ports.setAlarm(due === null ? null : this.ports.realNow() + Math.max(MIN_ALARM_DELAY_MS, due - now));
   }
 }

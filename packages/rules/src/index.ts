@@ -89,8 +89,9 @@ export { HERO_STATS, HEROES, type HeroDef, type HeroStat, type SkillDef } from "
 export * from "./data/hero-progression.ts";
 export { NO_BATTLE_MODIFIER, type BattleModifier } from "./battle.ts";
 export { BUILDINGS, MAX_BUILDING_LEVEL, type BuildingDef, type BuildingLevel } from "./data/buildings.ts";
-export { BASE_EDGE_MARGIN, BASE_MOUNTAIN_CLEARANCE, MAP_SIZE, MARCH_RESCUE_GRACE_MS, MAX_MARCHES, NPC_COUNT_BY_LEVEL, PLACEMENT_SPACING, REGION_CELL } from "./data/map.ts";
+export { BASE_EDGE_MARGIN, BASE_MOUNTAIN_CLEARANCE, MAP_SIZE, MARCH_RESCUE_GRACE_MS, MAX_MARCHES, NPC_COUNT_BY_LEVEL, PLACEMENT_SPACING, REGION_CELL, BASE_SPAN, STRONGHOLD_SPACING, STRONGHOLD_SPAN } from "./data/map.ts";
 export { baseSiteOk } from "./base-site.ts";
+export { dryGround, isDry } from "./water.ts";
 export { MAX_TARGET_LEVEL, STRONGHOLD_LEVEL, NPC_KINDS, NPC_LEVELS, NPC_RESPAWN_MS, type NpcKind, type NpcLevelDef } from "./data/npcs.ts";
 export { STORAGE_CAPS } from "./data/storage.ts";
 export { DEVELOPED_LEVELS, DEVELOPED_RESOURCES, DEVELOPED_TROOPS, NEW_BASE_LEVELS, NEW_BASE_RESOURCES, NEW_BASE_TROOPS } from "./data/start.ts";
@@ -214,6 +215,9 @@ export {
   type MapZoneView,
   type LiberationView,
   type MapNpcView,
+  type NeighbourMarchView,
+  type NeighbourView,
+  type NeighboursView,
   type MapServerMessage,
   type MapGeographyWire,
   type MapSnapshot,
@@ -453,3 +457,23 @@ export { builderCount, freeBuilder, isUpgrading, upgradeJobs } from "./builders.
 export { SECOND_BUILDER_HQ } from "./data/builders.ts";
 export { BEST_MARGIN, BEST_WIN_RATE, bestHeroes, bestMarch, bestTactic, neededFighters, type BestMarch } from "./best-march.ts";
 export { CAMP_LOOK_FROM, campLook } from "./camp-look.ts";
+export { ITEM_IDS, ITEMS, isItemId, MAX_ITEM_HELD, SPEED_KINDS, SPEED_WORKS_ON, type ItemId, type SpeedItemDef, type SpeedKind } from "./data/items.ts";
+export { addItems, bestItems, ITEM_BLOCK_REASONS, itemCount, parseItemCounts, useItems, type ItemBlockReason, type ItemCounts, type UseItemsResult } from "./items.ts";
+export { isJobKind, JOB_KINDS, runningJob, shortenJob, type JobKind, type RunningJob } from "./jobs.ts";
+export { CRATE_EVERY_MS, CRATES, DAILY_GIFTS, FORTRESS_PARCEL, MAX_PARCELS, PARCEL_FROM, thanksFor, WELCOME_PARCEL, type ParcelFrom } from "./data/gifts.ts";
+export { addParcel, GIFT_BLOCK_REASONS, giftsOf, giftsView, giftsWaiting, openGift, type GiftBlockReason, type GiftLedger, type GiftPick, type GiftResult, type GiftsView, type Parcel } from "./gifts.ts";
+export * from "./data/neighbours.ts";
+export {
+  befriend,
+  callLevel,
+  grownAt,
+  helpsGiven,
+  neighbourCount,
+  neighbourFighters,
+  neighbourLevel,
+  neighbourLook,
+  neighbourParty,
+  neighbourTarget,
+  standing,
+  tilesApart,
+} from "./neighbours.ts";

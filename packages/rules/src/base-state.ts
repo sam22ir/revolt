@@ -11,6 +11,8 @@ import type { SweepLedger } from "./sweep-state.ts";
 import type { TaleAnswer } from "./tale-state.ts";
 import type { LessonId, NeedKind } from "./data/villages.ts";
 import type { VillageTrust } from "./villages.ts";
+import type { GiftLedger } from "./gifts.ts";
+import type { ItemCounts } from "./items.ts";
 
 export interface UpgradeJob {
   readonly building: BuildingId;
@@ -125,6 +127,12 @@ export interface BaseState {
   readonly tale?: TaleAnswer;
   /** Levels of the ladder beaten at least once (src/ladder.ts), ascending. Absent until the first. */
   readonly beaten?: readonly number[];
+  /** Speed-ups in the bag (src/items.ts). Absent until the first. */
+  readonly items?: ItemCounts;
+  /** Gifts taken and parcels waiting (src/gifts.ts). Absent until the first is taken or comes. */
+  readonly gifts?: GiftLedger;
+  /** How often the player came to the aid of each computer-run alliance (src/neighbours.ts), by its number. Absent until the first time. */
+  readonly friends?: Readonly<Record<string, number>>;
   readonly resources: Resources;
   readonly levels: Readonly<Record<BuildingId, number>>;
   /** What the first builders are at. */

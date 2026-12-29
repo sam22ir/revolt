@@ -9,6 +9,8 @@ import { isTactic } from "./data/tactics.ts";
 import { isTaleId } from "./data/tales.ts";
 import { isSweepChoice } from "./sweep-state.ts";
 import { isHeroEntry } from "./hero-roster.ts";
+import { PARCEL_FROM } from "./data/gifts.ts";
+import { isItemId } from "./data/items.ts";
 import { isLessonId, MAX_TRUST_LEVEL, NEED_KINDS, TRUST_MAX } from "./data/villages.ts";
 
 const isFiniteNumber = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
@@ -64,6 +66,16 @@ const isHeroes = (h: unknown): boolean =>
     h.deputies.every(isHeroIdValue) &&
     isRecord(h.levels) &&
     Object.values(h.levels).every((l) => isFiniteNumber(l) && Number.isInteger(l) && l >= 1));
+
+const isCounts = (v: unknown, key: (k: string) => boolean): boolean =>
+  v === undefined || (isRecord(v) && Object.entries(v).every(([k, n]) => key(k) && isFiniteNumber(n) && Number.isInteger(n) && n >= 0));
+
+const isParcel = (p: unknown): boolean =>
+  isRecord(p) && typeof p.id === "string" && PARCEL_FROM.some((f) => f === p.from) && isFiniteNumber(p.at) && isRecord(p.reward) && (p.camp === undefined || isFiniteNumber(p.camp)) && (p.ally === undefined || isFiniteNumber(p.ally));
+
+const isGifts = (v: unknown): boolean =>
+  v === undefined ||
+  (isRecord(v) && isFiniteNumber(v.day) && isFiniteNumber(v.days) && isFiniteNumber(v.crateAt) && isFiniteNumber(v.crates) && Array.isArray(v.parcels) && v.parcels.every(isParcel));
 
 const isStory = (v: unknown): boolean =>
   isRecord(v) &&
@@ -136,6 +148,9 @@ export const isBaseState = (v: unknown): v is BaseState => {
     isSweep(v.sweep) &&
     isTale(v.tale) &&
     (v.beaten === undefined || (Array.isArray(v.beaten) && v.beaten.every(isFiniteNumber))) &&
+    isCounts(v.items, isItemId) &&
+    isGifts(v.gifts) &&
+    isCounts(v.friends, (k) => /^\d$/.test(k)) &&
     isQueue(v.queue) &&
     (v.queue2 === undefined || isQueue(v.queue2)) &&
     isTroops(v.troops) &&

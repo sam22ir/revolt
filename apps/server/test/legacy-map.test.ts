@@ -1,4 +1,4 @@
-import { MAP_SIZE, NPC_COUNT_BY_LEVEL, STRONGHOLD_LEVEL, regionsOf } from "@revolt/rules";
+import { baseSiteOk, MAP_SIZE, NPC_COUNT_BY_LEVEL, STRONGHOLD_LEVEL, regionsOf } from "@revolt/rules";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, test } from "vitest";
 import { MapService } from "../src/map/map-service.ts";
@@ -16,7 +16,9 @@ describe("a map created before strongholds", () => {
     sqlite.exec("INSERT INTO meta (key, value) VALUES ('terrain_seed', 42)");
     // Made at today's size, so it is migrated, not started afresh (that has its own test).
     sqlite.exec(`INSERT INTO meta (key, value) VALUES ('map_size', ${MAP_SIZE})`);
-    sqlite.exec("INSERT INTO npcs VALUES ('old-l1', 1, 3, 3, NULL), ('old-l4a', 4, 20, 20, NULL), ('old-l4b', 4, 40, 40, 123)");
+    // Three places a target may stand, near the map's corner and off the fortresses' ground.
+    const spots = Array.from({ length: 60 }, (_, i) => ({ x: 4 + i, y: 5 })).filter((p) => baseSiteOk(42, p.x, p.y)).filter((_, i) => i % 5 === 0).slice(0, 3).map((p) => `${p.x}, ${p.y}`);
+    sqlite.exec(`INSERT INTO npcs VALUES ('old-l1', 1, ${spots[0]}, NULL), ('old-l4a', 4, ${spots[1]}, NULL), ('old-l4b', 4, ${spots[2]}, 123), ('wet', 1, 0, 0, NULL)`);
     const sql: MapSql = { exec: (q, ...b) => sqlite.prepare(q).all(...b) as never };
     const { db, close } = sqliteDb();
     // Only what the rally's settle reads: the participant's base is gone, so there is nothing to write back.
@@ -27,6 +29,7 @@ describe("a map created before strongholds", () => {
     const rows = sql.exec<{ id: string; level: number; region_id: number | null }>("SELECT id, level, region_id FROM npcs");
     // Level 4 was the strongholds' for a while; since the ladder it is a patrol's again.
     for (const id of ["old-l1", "old-l4a", "old-l4b"]) expect(rows.some((r) => r.id === id), id).toBe(true);
+    expect(rows.some((r) => r.id === "wet"), "a target where none may stand is gone").toBe(false);
     const strongholds = rows.filter((r) => r.level === STRONGHOLD_LEVEL);
     expect(strongholds.map((r) => r.region_id).sort((a, b) => (a ?? 0) - (b ?? 0))).toEqual(regionsOf(42).map((r) => r.id));
 

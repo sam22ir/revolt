@@ -39,6 +39,13 @@ import {
   orderSweep,
   type SweepChoice,
   type Tactic,
+  isJobKind,
+  openGift,
+  parseItemCounts,
+  useItems,
+  type GiftPick,
+  type ItemCounts,
+  type JobKind,
 } from "@revolt/rules";
 import type { Account } from "../db/accounts.ts";
 import { loadBase, saveBase } from "../db/bases.ts";
@@ -70,6 +77,8 @@ export type Intent =
   | { readonly type: "hero_level"; readonly hero: HeroId }
   | { readonly type: "story_claim" }
   | { readonly type: "speedup"; readonly job: HelpKind; readonly tokens: number }
+  | { readonly type: "use_items"; readonly job: JobKind; readonly items: ItemCounts }
+  | { readonly type: "open_gift"; readonly pick: GiftPick }
   | GuideIntent;
 
 const MAX_TARGET_ID = 64;
@@ -91,6 +100,12 @@ export const parseIntent = (body: Record<string, unknown>): Intent => {
   if (type === "guide_next" && (GUIDE_NEXT_STEPS as readonly unknown[]).includes(body.step)) return { type, step: body.step as (typeof GUIDE_NEXT_STEPS)[number] };
   if (type === "guide_skip") return { type };
   if (type === "speedup" && isHelpKind(body.job) && typeof body.tokens === "number") return { type, job: body.job, tokens: body.tokens };
+  if (type === "use_items" && isJobKind(body.job)) {
+    const items = parseItemCounts(body.items);
+    if (items !== null) return { type, job: body.job, items };
+  }
+  if (type === "open_gift" && (body.gift === "daily" || body.gift === "crate")) return { type, pick: { gift: body.gift } };
+  if (type === "open_gift" && body.gift === "parcel" && typeof body.id === "string" && body.id.length > 0 && body.id.length <= MAX_TARGET_ID) return { type, pick: { gift: "parcel", id: body.id } };
   if (type === "march" && typeof body.target === "string" && body.target.length > 0 && body.target.length <= MAX_TARGET_ID) {
     const troops = parseTroops(body.troops);
     // Heroes are optional: absent or null means the march takes none; anything else must parse.
@@ -226,6 +241,18 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
     }
     case "speedup":
       return speedUpIntent(ctx, account, intent.job, intent.tokens);
+    case "use_items":
+      return changeBase(ctx, account, (s, w) => {
+        const r = useItems(s, intent.job, intent.items, ctx.now, w);
+        return r.ok ? { ok: true, state: r.state, extra: { appliedMs: r.appliedMs, used: r.used } } : r;
+      });
+    case "open_gift": {
+      const background = backgroundOfServer(account.server);
+      return changeBase(ctx, account, (s, w) => {
+        const r = openGift(s, intent.pick, { day: missionDay(ctx.now, background), now: ctx.now, world: w, background });
+        return r.ok ? { ok: true, state: r.state, extra: { reward: r.reward } } : r;
+      });
+    }
     case "guide_loot":
     case "guide_next":
     case "guide_skip":

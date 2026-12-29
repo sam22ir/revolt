@@ -105,9 +105,9 @@ describe("claiming rewards", () => {
     expect(r.reward).toEqual(tier);
     const cap = storageCap(before.levels.hq);
     expect(r.state.resources.food).toBe(Math.min(cap.food, before.resources.food + (tier.resources?.food ?? 0)));
-    expect((await get(server, f.token, "/v1/store")).wallet.speedupTokens).toBe(tier.speedupTokens);
+    expect((await getState(server, f.token)).items).toEqual(tier.items);
     expect(await post(server, f.token, "/v1/events/claim", { event: KEY })).toMatchObject({ ok: false, reason: "already_claimed" });
-    expect((await get(server, f.token, "/v1/store")).wallet.speedupTokens).toBe(tier.speedupTokens);
+    expect((await getState(server, f.token)).items).toEqual(tier.items);
   });
 
   test("two claims at once pay once", async () => {
@@ -120,7 +120,7 @@ describe("claiming rewards", () => {
     const results = await Promise.all([1, 2, 3].map(() => post(server, f.token, "/v1/events/claim", { event: KEY })));
     expect(results.filter((r) => r.ok)).toHaveLength(1);
     expect(results.filter((r) => !r.ok).every((r) => r.reason === "already_claimed" || r.error === "conflict")).toBe(true);
-    expect((await get(server, f.token, "/v1/store")).wallet.speedupTokens).toBe(EVENTS.supply_route.tiers[2]!.reward.speedupTokens);
+    expect((await getState(server, f.token)).items).toEqual(EVENTS.supply_route.tiers[2]!.reward.items);
     expect((await getState(server, f.token)).heroes.owned.mountain_guide.shards).toBe(EVENTS.supply_route.tiers[2]!.reward.shards);
   });
 
@@ -145,7 +145,7 @@ describe("claiming rewards", () => {
     expect(r.ok).toBe(true);
     const gain = EVENTS.supply_route.tiers[1]!.reward;
     expect(r.state.resources.materiel).toBe(Math.min(storageCap(before.levels.hq).materiel, before.resources.materiel + (gain.resources?.materiel ?? 0)));
-    expect((await get(server, f.token, "/v1/store")).wallet.speedupTokens).toBe(gain.speedupTokens);
+    expect((await getState(server, f.token)).items).toEqual(gain.items);
   });
 
   test("no reward below the first tier, nothing after the grace, nothing for an unknown or foreign event", async () => {
