@@ -5,11 +5,11 @@ extends PanelContainer
 
 signal pressed
 
-const PORTRAIT := 142.0
+const PORTRAIT := 88.0
 
 var hero := ""
-var _up := HudTheme.card(8.0, 9.0)
-var _down := HudTheme.card(8.0, 9.0)
+var _up := HudTheme.card(6.0, 9.0)
+var _down := HudTheme.card(6.0, 9.0)
 
 ## `card` is one of HeroesModel.cards.
 func _init(card: Dictionary) -> void:
@@ -22,10 +22,13 @@ func _init(card: Dictionary) -> void:
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override("separation", roundi(HudTheme.px(4)))
 	add_child(column)
-	var name_label := UiKit.label(Loc.t("hero.%s.name" % hero), UiKit.BODY + 1.0, HudTheme.BUTTON_TEXT, true)
+	var name_label := UiKit.label(Loc.t("hero.%s.name" % hero), UiKit.SMALL + 0.5, HudTheme.BUTTON_TEXT, true, true)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.clip_text = true
-	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# Two lines for every name, so the tiles of a row line up whether theirs is long or short.
+	name_label.max_lines_visible = 2
+	name_label.custom_minimum_size.y = HudTheme.px(37)
+	name_label.add_theme_constant_override("line_spacing", -roundi(HudTheme.px(2)))
 	var owned: Variant = card["owned"]
 	var portrait := HeroPortrait.new(hero, card["def"]["rarity"], PORTRAIT, int(owned["level"]) if owned is Dictionary else 0)
 	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -36,8 +39,11 @@ func _init(card: Dictionary) -> void:
 	# What they are for; the frame's colour says how rare they are.
 	var job := UiKit.label(HeroesModel.job_text(hero, int(owned["level"]) if owned is Dictionary else 1), UiKit.SMALL, HudTheme.GOLD if owned is Dictionary else HudTheme.TEXT_SECOND, true)
 	job.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	job.clip_text = true
-	job.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	job.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	job.max_lines_visible = 2
+	job.custom_minimum_size.y = HudTheme.px(35)
+	job.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	job.add_theme_constant_override("line_spacing", -roundi(HudTheme.px(2)))
 	column.add_child(job)
 	column.add_child(_foot(card))
 	_add_tap()
@@ -68,7 +74,7 @@ static func shard_bar(owned: Dictionary, need: int) -> SegmentBar:
 
 ## An arrow on the portrait's top corner: there is a level to take.
 func _add_ready(portrait: Control) -> void:
-	var arrow := HudIcon.new("upgrade", 30.0)
+	var arrow := HudIcon.new("upgrade", 26.0)
 	arrow.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	arrow.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	arrow.offset_right = HudTheme.px(7)
