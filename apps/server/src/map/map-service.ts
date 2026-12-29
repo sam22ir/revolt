@@ -167,6 +167,8 @@ const MOVE_LEAST = 5;
 const MOVE_REACH = 12;
 /** Tiles round a fortress's middle where nothing else is put. */
 const FORTRESS_CLEAR = STRONGHOLD_SPACING - 1;
+/** Raise it when the upkeep of a map (`upkeep`) or the ground rules it checks (`baseSiteOk`, the terrain) change, so every map has it done once more. */
+const UPKEEP = 1;
 /** `respawn_at` of a cleared stronghold: never reached by the clock. */
 const STRONGHOLD_DOWN = Number.MAX_SAFE_INTEGER;
 
@@ -305,6 +307,8 @@ export class MapService {
   private sitesCache: readonly MapSite[] | null = null;
   private geographyCache: Geography | null = null;
   private villagesCache: readonly MapVillage[] | null = null;
+  /** Where the fortresses stand. They only move in `upkeep`. */
+  private fortsCache: readonly MapPoint[] | null = null;
   private readonly neighbours: Neighbours | null;
 
   constructor(private readonly deps: MapServiceDeps) {
@@ -350,10 +354,25 @@ export class MapService {
             take: (region, npcId, ally, t) => this.liberate(region, this.rows<NpcRow>("SELECT * FROM npcs WHERE id = ?", npcId)[0]!, null, t, ally),
           })
         : null;
-    deps.sql.exec("DELETE FROM npcs WHERE level = ? AND region_id IS NULL AND camp_id IS NULL", STRONGHOLD_LEVEL);
+    // The few targets that are fortresses, raiders or down are found without reading all of them.
+    deps.sql.exec("CREATE INDEX IF NOT EXISTS npcs_region ON npcs(region_id) WHERE region_id IS NOT NULL");
+    deps.sql.exec("CREATE INDEX IF NOT EXISTS npcs_camp ON npcs(camp_id) WHERE camp_id IS NOT NULL");
+    deps.sql.exec("CREATE INDEX IF NOT EXISTS npcs_down ON npcs(respawn_at) WHERE respawn_at IS NOT NULL");
+    deps.sql.exec("CREATE INDEX IF NOT EXISTS npcs_x ON npcs(x)");
+    this.upkeep();
+  }
+
+  /**
+   * Brings a map made by older code or older numbers up to date: once, not at every start. The Durable Object sleeps between two beats of the
+   * neighbours, so this runs every few seconds while somebody looks at the map, and Cloudflare counts each row it reads (free: 5 million a day).
+   */
+  private upkeep(): void {
+    const wanted = JSON.stringify([UPKEEP, MAP_SIZE, STRONGHOLD_LEVEL, NPC_COUNT_BY_LEVEL]);
+    if (this.meta("upkeep") === wanted) return;
+    this.deps.sql.exec("DELETE FROM npcs WHERE level = ? AND region_id IS NULL AND camp_id IS NULL", STRONGHOLD_LEVEL);
     // Strongholds were level 4 before the ladder of fifteen levels.
-    deps.sql.exec("UPDATE npcs SET level = ? WHERE region_id IS NOT NULL AND level <> ?", STRONGHOLD_LEVEL, STRONGHOLD_LEVEL);
-    this.thinNpcs();
+    this.deps.sql.exec("UPDATE npcs SET level = ? WHERE region_id IS NOT NULL AND level <> ?", STRONGHOLD_LEVEL, STRONGHOLD_LEVEL);
+    const thin = this.thinNpcs();
     // A map made at another size (or before sizes were stored, with a world in it) starts again: a new seed and an empty world.
     const madeAt = this.meta("map_size");
     const hasWorld = this.rows("SELECT 1 FROM map_bases UNION ALL SELECT 1 FROM npcs LIMIT 1").length > 0;
@@ -362,9 +381,11 @@ export class MapService {
     if (this.meta("terrain_seed") === null) this.setMeta("terrain_seed", this.randomU32());
     this.moveStrongholds();
     this.ensureStrongholds();
-    this.clearGround();
+    const clear = this.clearGround();
     this.fillNpcs();
     this.moveMisplaced();
+    // Something a player marches on had to stay: look again at the next start.
+    if (thin && clear) this.setMeta("upkeep", wanted);
   }
 
   /**
@@ -401,6 +422,7 @@ export class MapService {
     this.setMeta("close_liberations", 1);
     this.sitesCache = null;
     this.geographyCache = null;
+    this.fortsCache = null;
   }
 
   /** The server name shown in snapshots; remembered from the first call that names it. */
@@ -507,18 +529,18 @@ export class MapService {
 
   /** The targets standing now: all of them, or only those of `ids`. */
   npcViews(ids: readonly string[] | null = null): MapNpcView[] {
-    const wanted = ids === null ? null : new Set(ids);
-    return this.rows<NpcRow>("SELECT id, level, x, y, region_id, camp_id, until FROM npcs WHERE respawn_at IS NULL ORDER BY id")
-      .filter((n) => wanted === null || wanted.has(n.id))
-      .map((n) => ({
-        id: n.id,
-        kind: npcLevel(n.level)?.kind ?? "patrol",
-        level: n.level,
-        x: n.x,
-        y: n.y,
-        region: n.region_id,
-        ...(n.camp_id == null || n.until == null ? {} : { camp: n.camp_id, until: n.until }),
-      }));
+    const query = "SELECT id, level, x, y, region_id, camp_id, until FROM npcs WHERE respawn_at IS NULL";
+    // A few are looked up one by one: reading the whole list for them would be paid at every beat of the neighbours.
+    const found = ids === null ? this.rows<NpcRow>(`${query} ORDER BY id`) : [...new Set(ids)].sort().flatMap((id) => this.rows<NpcRow>(`${query} AND id = ?`, id));
+    return found.map((n) => ({
+      id: n.id,
+      kind: npcLevel(n.level)?.kind ?? "patrol",
+      level: n.level,
+      x: n.x,
+      y: n.y,
+      region: n.region_id,
+      ...(n.camp_id == null || n.until == null ? {} : { camp: n.camp_id, until: n.until }),
+    }));
   }
 
   neighboursView(now: number): NeighboursView {
@@ -1323,6 +1345,7 @@ export class MapService {
     const have = new Set(this.rows<{ region_id: number }>("SELECT region_id FROM npcs WHERE region_id IS NOT NULL").map((r) => r.region_id));
     const missing = regionsOf(seed).filter((r) => !have.has(r.id));
     if (missing.length === 0) return;
+    this.fortsCache = null;
     const taken = this.besideFortress();
     for (const { id } of missing) {
       const at = strongholdTile(seed, id, taken, STRONGHOLD_SPACING);
@@ -1341,20 +1364,23 @@ export class MapService {
     this.deps.sql.exec(
       "DELETE FROM npcs WHERE region_id IS NOT NULL AND respawn_at IS NULL AND id NOT IN (SELECT npc_id FROM marches) AND id NOT IN (SELECT npc_id FROM rallies WHERE status = 'open')",
     );
+    this.fortsCache = null;
     this.setMeta("fortress_ground", 1);
   }
 
-  /** Roaming targets that stand in the water, or on a fortress's ground, go; others take their place elsewhere. One somebody is marching on stays. */
-  private clearGround(): void {
+  /** Roaming targets that stand in the water, or on a fortress's ground, go; others take their place elsewhere. One somebody is marching on stays, and the answer is false. */
+  private clearGround(): boolean {
     const seed = Number(this.meta("terrain_seed"));
-    for (const n of this.rows<NpcRow>("SELECT id, level, x, y, region_id FROM npcs WHERE region_id IS NULL AND camp_id IS NULL AND id NOT IN (SELECT npc_id FROM marches) AND id NOT IN (SELECT npc_id FROM rallies)")) {
-      if (!baseSiteOk(seed, n.x, n.y) || this.underFortress(n.x, n.y)) this.deps.sql.exec("DELETE FROM npcs WHERE id = ?", n.id);
-    }
+    const wanted = new Set(this.rows<{ npc_id: string }>("SELECT npc_id FROM marches UNION SELECT npc_id FROM rallies").map((r) => r.npc_id));
+    const bad = this.rows<NpcRow>("SELECT id, level, x, y, region_id FROM npcs WHERE region_id IS NULL AND camp_id IS NULL").filter((n) => !baseSiteOk(seed, n.x, n.y) || this.underFortress(n.x, n.y));
+    for (const n of bad) if (!wanted.has(n.id)) this.deps.sql.exec("DELETE FROM npcs WHERE id = ?", n.id);
+    return bad.every((n) => !wanted.has(n.id));
   }
 
   /** Whether (x, y) is on or against the ground of a region's fortress. */
   private underFortress(x: number, y: number): boolean {
-    return this.rows("SELECT 1 FROM npcs WHERE region_id IS NOT NULL AND x BETWEEN ? AND ? AND y BETWEEN ? AND ? LIMIT 1", x - FORTRESS_CLEAR, x + FORTRESS_CLEAR, y - FORTRESS_CLEAR, y + FORTRESS_CLEAR).length > 0;
+    this.fortsCache ??= this.rows<MapPoint>("SELECT x, y FROM npcs WHERE region_id IS NOT NULL");
+    return this.fortsCache.some((f) => Math.abs(f.x - x) <= FORTRESS_CLEAR && Math.abs(f.y - y) <= FORTRESS_CLEAR);
   }
 
   /** A free place `least` to `reach` tiles from `at` (anywhere on the map without `at`), or null. */
@@ -1372,11 +1398,12 @@ export class MapService {
 
   /**
    * A map filled under older counts holds more targets of the first levels than NPC_COUNT_BY_LEVEL wants: the surplus leaves, so the higher
-   * levels have room. One that somebody is marching on stays; it goes the next time the map loads, or when it is beaten.
+   * levels have room. One that somebody is marching on stays; it goes the next time the map loads, or when it is beaten, and the answer is false.
    */
-  private thinNpcs(): void {
+  private thinNpcs(): boolean {
+    const count = this.countByLevel();
     NPC_COUNT_BY_LEVEL.forEach((target, i) => {
-      const have = this.rows<{ n: number }>("SELECT COUNT(*) AS n FROM npcs WHERE level = ? AND region_id IS NULL AND camp_id IS NULL", i + 1)[0]?.n ?? 0;
+      const have = count.get(i + 1) ?? 0;
       if (have <= target) return;
       this.deps.sql.exec(
         `DELETE FROM npcs WHERE id IN (SELECT id FROM npcs WHERE level = ? AND region_id IS NULL AND camp_id IS NULL
@@ -1384,6 +1411,13 @@ export class MapService {
         i + 1, have - target,
       );
     });
+    const left = this.countByLevel();
+    return NPC_COUNT_BY_LEVEL.every((target, i) => (left.get(i + 1) ?? 0) <= target);
+  }
+
+  /** How many roaming targets there are of each level: one read of the list, not one for each level. */
+  private countByLevel(): Map<number, number> {
+    return new Map(this.rows<{ level: number; n: number }>("SELECT level, COUNT(*) AS n FROM npcs WHERE region_id IS NULL AND camp_id IS NULL GROUP BY level").map((r) => [r.level, r.n]));
   }
 
   /** Tops up live roaming NPCs to the target count per level, on free tiles. Returns the ids of the new ones. */
@@ -1391,9 +1425,10 @@ export class MapService {
     const added: string[] = [];
     // One list for the whole fill (a full map places hundreds), kept up to date as targets go down.
     const taken = this.takenTiles();
+    const count = this.countByLevel();
     NPC_COUNT_BY_LEVEL.forEach((target, i) => {
       const level = i + 1;
-      const have = this.rows<{ n: number }>("SELECT COUNT(*) AS n FROM npcs WHERE level = ? AND region_id IS NULL AND camp_id IS NULL", level)[0]?.n ?? 0;
+      const have = count.get(level) ?? 0;
       for (let k = have; k < target; k++) {
         const at = this.freeTile(taken);
         taken.push(at);

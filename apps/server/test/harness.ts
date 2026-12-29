@@ -33,7 +33,7 @@ const MIGRATIONS = readdirSync(MIGRATIONS_DIR)
   .map((f) => readFileSync(new URL(f, MIGRATIONS_DIR), "utf8"));
 
 /** D1's exec() splits on newlines, so apply the migrations, in order, statement by statement. */
-const migrate = async (db: Db): Promise<void> => {
+export const migrate = async (db: Db): Promise<void> => {
   const stmts = MIGRATIONS.join(";\n")
     .replace(/--.*$/gm, "")
     .split(";")

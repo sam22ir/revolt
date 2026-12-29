@@ -377,6 +377,8 @@ test("a base or HQ placed before the edge and mountain rule moves once, and a go
   const good = first.ensureBase({ accountId: "good", handle: "G", allianceId: null, allianceTag: null }, T0).at;
   sql.exec("INSERT INTO map_bases (account_id, tag, x, y, created_at) VALUES ('edge', 'E', ?, 1, ?)", MAP_SIZE - 1, T0);
   sql.exec("INSERT INTO alliance_hqs (alliance_id, tag, x, y, moved_at) VALUES ('al', 'TAG', 0, 0, ?)", T0);
+  // A map from before the rule has not been put in order since.
+  sql.exec("DELETE FROM meta WHERE key = 'upkeep'");
   new MapService(deps);
   const at = (q: string): MapPoint => sql.exec<MapPoint>(q)[0]!;
   expect(at("SELECT x, y FROM map_bases WHERE account_id = 'good'")).toEqual(good);
@@ -400,7 +402,7 @@ test("a map made before sizes were stored, or at another size, starts afresh and
   new MapService(deps);
   expect(sql.exec("SELECT account_id FROM map_bases")).toHaveLength(1);
   // An old map with no size stored.
-  sql.exec("DELETE FROM meta WHERE key = 'map_size'");
+  sql.exec("DELETE FROM meta WHERE key IN ('map_size', 'upkeep')");
   const fresh = new MapService(deps);
   expect(sql.exec("SELECT account_id FROM map_bases")).toEqual([]);
   expect(sql.exec<{ value: number }>("SELECT value FROM meta WHERE key = 'terrain_seed'")[0]!.value).not.toBe(oldSeed);
@@ -410,6 +412,7 @@ test("a map made before sizes were stored, or at another size, starts afresh and
   expect(await db.prepare("SELECT until_at FROM liberations WHERE server = 'algeria-1'").all()).toMatchObject({ results: [{ until_at: T0 + 1000 }] });
   // Another size stored: the same.
   sql.exec("UPDATE meta SET value = 64 WHERE key = 'map_size'");
+  sql.exec("DELETE FROM meta WHERE key = 'upkeep'");
   new MapService(deps).ensureBase({ accountId: "new", handle: "NEW", allianceId: null, allianceTag: null }, T0);
   new MapService(deps);
   expect(sql.exec<{ account_id: string }>("SELECT account_id FROM map_bases").map((r) => r.account_id)).toEqual(["new"]);

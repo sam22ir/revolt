@@ -301,10 +301,13 @@ export class Neighbours {
     const due = this.rows<Camp>("SELECT * FROM neighbours WHERE next_at <= ? ORDER BY next_at, id", t);
     if (due.length === 0) return;
     const busy = new Set(this.rows<{ camp: string }>("SELECT camp FROM neighbour_marches").map((m) => m.camp));
-    const posts = this.rows<MapPoint & { id: string; level: number }>(
-      `SELECT id, level, x, y FROM npcs WHERE respawn_at IS NULL AND region_id IS NULL AND camp_id IS NULL AND id NOT IN (SELECT npc_id FROM marches)
-         AND id NOT IN (SELECT npc_id FROM rallies) AND id NOT IN (SELECT npc_id FROM neighbour_marches) ORDER BY id`,
-    );
+    const taken = new Set(this.rows<{ npc_id: string }>("SELECT npc_id FROM marches UNION SELECT npc_id FROM rallies UNION SELECT npc_id FROM neighbour_marches").map((m) => m.npc_id));
+    // Only the strip of land a camp hunts in is read (index on x): this runs at every beat while somebody looks.
+    const posts = (c: MapPoint): (MapPoint & { id: string; level: number })[] =>
+      this.rows<MapPoint & { id: string; level: number }>(
+        "SELECT id, level, x, y FROM npcs WHERE x BETWEEN ? AND ? AND y BETWEEN ? AND ? AND respawn_at IS NULL AND region_id IS NULL AND camp_id IS NULL",
+        c.x - NEIGHBOUR_HUNT, c.x + NEIGHBOUR_HUNT, c.y - NEIGHBOUR_HUNT, c.y + NEIGHBOUR_HUNT,
+      ).filter((p) => !taken.has(p.id));
     const aimed = new Set<string>();
     for (const c of due) {
       const [lo, hi] = NEIGHBOUR_REST_MS;
@@ -314,7 +317,7 @@ export class Neighbours {
       if (overslept || busy.has(c.id) || c.hurt_until > t) continue;
       const level = neighbourLevel(grownAt(c.grown, c.since, t));
       const best = neighbourTarget(level);
-      const target = posts
+      const target = posts(c)
         .filter((p) => !aimed.has(p.id) && p.level <= best && tilesApart(p, c) <= NEIGHBOUR_HUNT)
         .sort((a, b) => b.level - a.level || tilesApart(a, c) - tilesApart(b, c) || (a.id < b.id ? -1 : 1))
         .slice(0, 4);
