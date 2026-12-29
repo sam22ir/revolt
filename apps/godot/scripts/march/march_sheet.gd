@@ -13,7 +13,7 @@ signal closed
 signal sent
 
 const MEDALLION := 44.0
-const SLOT := 84.0
+const SLOT := 70.0
 ## The width of a count's field, in mockup px.
 const FIELD := 56.0
 
@@ -50,6 +50,7 @@ var _bonus: Label
 var _travel: Label
 var _carry: Label
 var _reason: PanelContainer
+var _figures: Control
 var _submit: Button
 ## The watchtower's forecast: its card's lines, what was last asked (a JSON key), and the wait before asking.
 var _forecast_box: VBoxContainer
@@ -172,9 +173,7 @@ func _target_card() -> Control:
 	row.add_theme_constant_override("separation", roundi(HudTheme.px(11)))
 	var harvest := _mode == "harvest"
 	var kind := String(_npc["kind"])
-	var icon := HudIcon.new(SitesModel.kind_resource(kind) if harvest else "npc_" + kind, 56.0)
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(icon)
+	row.add_child(PlacePicture.of_site(_npc, 66.0) if harvest else PlacePicture.of_npc(kind, 66.0))
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -183,8 +182,15 @@ func _target_card() -> Control:
 	words.add_child(UiKit.label(Loc.t("march.target", {"name": Loc.t(name_key % kind), "level": Fmt.amount(lang, int(_npc["level"]))}), UiKit.BODY + 2.0, HudTheme.TEXT, true, true))
 	var def: Variant = null if harvest else TileModel.npc_def(int(_npc["level"]))
 	if def != null:
-		words.add_child(UiKit.label(Loc.t("map.defenders"), UiKit.SMALL, HudTheme.TEXT_SECOND))
-		words.add_child(TilePanel.troop_chips(def["defenders"]))
+		var defence := HBoxContainer.new()
+		defence.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
+		var word := UiKit.label(Loc.t("map.defenders"), UiKit.SMALL, HudTheme.TEXT_SECOND)
+		word.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		defence.add_child(word)
+		var troops := TilePanel.troop_chips(def["defenders"])
+		troops.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		defence.add_child(troops)
+		words.add_child(defence)
 	row.add_child(words)
 	UiKit.card_body(card).add_child(row)
 	return card
@@ -343,9 +349,14 @@ func _build_footer() -> void:
 	figures.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
 	_travel = _figure(figures, "clock", Loc.t("march.travel"))
 	_carry = _figure(figures, "storage", Loc.t("march.carry"))
-	_footer_box.add_child(figures)
+	# Why it cannot go takes the figures' place, so the footer keeps its height and the rows do not move under the finger.
+	var line := MarginContainer.new()
+	line.add_child(figures)
 	_reason = UiKit.warning("")
-	_footer_box.add_child(_reason)
+	_reason.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(_reason)
+	_figures = figures
+	_footer_box.add_child(line)
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
 	var cancel := Button.new()
@@ -541,9 +552,9 @@ func _refresh() -> void:
 	var why := _server_reason if _server_reason != "" else String(p["reason"])
 	var why_vars := {"count": Fmt.amount(lang, int(Balance.data()["villages"]["laborTroops"])), "level": Fmt.amount(lang, int(Balance.data()["villages"]["careInfirmaryLevel"]))}
 	UiKit.set_warning(_reason, Loc.t("reason." + why, why_vars) if why != "" else "")
-	# Its room is kept, so the rows do not move under the finger that makes the march possible.
 	# A sheet nobody has touched yet does not scold.
 	_reason.modulate.a = 1.0 if why != "" and why != "no_troops" else 0.0
+	_figures.modulate.a = 1.0 - _reason.modulate.a
 	_submit.text = Loc.t("march.sending" if _sending else {"march": "march.send", "rally_start": "rally.start", "rally_join": "rally.join", "harvest": "harvest.send", "aid": "aid.send"}[_mode])
 	_submit.disabled = _sending or p["reason"] != ""
 
@@ -585,10 +596,13 @@ func _fill_slots(state: Dictionary, free: Array) -> void:
 		if id != "":
 			face = HeroPortrait.new(id, Balance.data()["heroes"][id]["rarity"], SLOT, levels[slot])
 		else:
-			face = HudIcon.new("avatar", 1.0)
-			(face as HudIcon).set_dimmed(true)
+			# An empty place asks to be filled.
+			var plus := UiKit.label("+", 34.0, HudTheme.TEXT_SECOND if free.is_empty() else HudTheme.RING, true)
+			plus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			plus.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			face = plus
 		face.custom_minimum_size = Vector2.ZERO
-		face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 0 if id != "" else roundi(HudTheme.px(14)))
+		face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 0)
 		tap.add_child(face)
 		tap.disabled = free.is_empty()
 		(tap.get_meta("name") as Label).text = Loc.t("hero.%s.name" % id) if id != "" else Loc.t("march.heroNone")

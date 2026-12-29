@@ -22,6 +22,9 @@ const LACKING := Color("f0795c")
 const DISABLED := Color("4a4538")
 const SHADOW := Color(0, 0, 0, 0.35)
 
+## The cards on a page, a little lighter than the board.
+const CARD_TINT := Color(1.08, 1.06, 1.05)
+
 const RADIUS := 10.0
 const BORDER := 1.0
 const ROUND_BUTTON := 44.0
@@ -102,13 +105,13 @@ static func make_round(button: Button, piece := "round") -> void:
 		button.add_theme_stylebox_override(state, round_face(piece, true))
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 
-## The big cards and the pages' panel: a plain board in four rough poles lashed with rope.
+## What opens over the camp or the map: dark cloth in four rough poles lashed with rope. Cards on it are lighter, as on a page.
 static func sheet(margin_x := 15.0, margin_y := 15.0) -> FrameBox:
-	return framed("frame_sheet", SHEET_EDGE, "board", margin_x, margin_y)
+	return framed("frame_sheet", SHEET_EDGE, "cloth", margin_x, margin_y, Color(0.92, 0.9, 0.9))
 
-## A section: plain cloth.
+## A section on a page: a lighter board than the page behind it, so it is seen as one thing.
 static func card(margin_x := 13.0, margin_y := 12.0) -> FrameBox:
-	var box := framed("frame_card", 48.0, "cloth", margin_x, margin_y)
+	var box := framed("frame_card", 48.0, "board", margin_x, margin_y, CARD_TINT)
 	# Its corners are rounder.
 	box.inset = 8.0
 	return box
@@ -121,7 +124,7 @@ static func panel(margin_x := 10.0, margin_y := 6.0, warm := false) -> FrameBox:
 static func inset(margin_x := 8.0, margin_y := 4.0) -> FrameBox:
 	return framed("frame_inset", 22.0, "cloth", margin_x, margin_y, Color(0.45, 0.42, 0.4))
 
-static func pill(margin_x := 8.0, margin_y := 4.0) -> StyleBoxTexture:
+static func pill(margin_x := 7.0, margin_y := 3.0) -> StyleBoxTexture:
 	return slice("pill", 38.0, margin_x, margin_y)
 
 ## The plate of a name over the painting, in viewport px.

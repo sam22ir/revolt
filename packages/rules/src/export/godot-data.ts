@@ -47,7 +47,7 @@ import { terrainAt, valueNoise, type TerrainId } from "../terrain.ts";
 import { NPC_LEVELS, NPC_RESPAWN_MS } from "../data/npcs.ts";
 import { NIGHT_WAIT_MS, POSTURE_WEIGHTS, POSTURES, TACTIC_EFFECT, TACTIC_MATCH, TACTICS } from "../data/tactics.ts";
 import { TALES } from "../data/tales.ts";
-import { SWEEP_MIN_HQ, SWEEP_MOVED_CALM_MS } from "../data/sweeps.ts";
+import { SWEEP_MIN_HQ, SWEEP_MOVED_CALM_MS, SWEEP_WARNING_MS, SWEEP_WARNING_PER_TOWER_MS } from "../data/sweeps.ts";
 import { SWEEP_CHOICES } from "../sweep-state.ts";
 import { PASS_TIERS, PASS_TIER_COUNT, PASS_XP_PER_TIER } from "../data/battle-pass.ts";
 import { DEVELOPED_LEVELS, DEVELOPED_RESOURCES, DEVELOPED_TROOPS, NEW_BASE_LEVELS, NEW_BASE_RESOURCES, NEW_BASE_TROOPS } from "../data/start.ts";
@@ -127,7 +127,7 @@ export const buildGodotBalance = (): unknown => ({
   tactics: { ids: [...TACTICS], postures: [...POSTURES], postureWeights: POSTURE_WEIGHTS, match: TACTIC_MATCH, effect: TACTIC_EFFECT, nightWaitMs: NIGHT_WAIT_MS },
   heroStats: [...HERO_STATS],
   tales: TALES,
-  sweeps: { minHq: SWEEP_MIN_HQ, choices: [...SWEEP_CHOICES], movedCalmMs: SWEEP_MOVED_CALM_MS },
+  sweeps: { minHq: SWEEP_MIN_HQ, choices: [...SWEEP_CHOICES], movedCalmMs: SWEEP_MOVED_CALM_MS, warnMs: SWEEP_WARNING_MS, warnPerTowerMs: SWEEP_WARNING_PER_TOWER_MS },
   passXpPerTier: PASS_XP_PER_TIER,
   passTierCount: PASS_TIER_COUNT,
   passTiers: PASS_TIERS,

@@ -1,6 +1,6 @@
 class_name GuideRaidModel
 extends RefCounted
-## The first Ash Legion raid of the guided opening, as the server fought it (`guide_next` on the raid step answers `raid`:
+## The first raid of the guided opening, a colonial patrol,, as the server fought it (`guide_next` on the raid step answers `raid`:
 ## {held, battle}). Pure: the picture plays what the server decided. The raiders, the rounds and the kills all come from the
 ## battle, so a base that did not hold is shown as not holding. Nothing here is random.
 
@@ -74,13 +74,22 @@ static func fallen(raid: Dictionary) -> int:
 static func raiders(raid: Dictionary) -> int:
 	return fallen(raid) + _count(battle(raid).get("attackerSurvivors"))
 
+## The raid as a battle report, for BattleScene: `home` infantry stood against the raiders; `wounded` of those put out of the fight came home.
+static func report(raid: Dictionary, home: int, wounded: int) -> Dictionary:
+	var out_of_fight := _defenders_killed(raid)
+	return {
+		"id": "", "result": "victory" if held(raid) else "defeat", "rounds": _rounds(raid).size(),
+		"sent": {"infantry": home}, "defenders": {"infantry": raiders(raid)}, "defendersKilled": {"infantry": fallen(raid)},
+		"lost": {"infantry": maxi(0, out_of_fight - wounded)}, "wounded": {"infantry": mini(wounded, out_of_fight)},
+	}
+
 ## The line the card shows once the outcome is known.
 static func outcome_key(raid: Dictionary) -> String:
 	return "guide.raid.won" if held(raid) else "guide.raid.lost"
 
 ## The line under the outcome.
 static func outcome_reason_key(raid: Dictionary) -> String:
-	return "guide.raid.settler" if held(raid) else "guide.raid.lostSettler"
+	return "guide.raid.wonLine" if held(raid) else "guide.raid.lostLine"
 
 ## The beats in time order. Each is {at: seconds, kind, index}:
 ## - "enemy_walks": raider `index` steps toward the wall (every raider walks in first, one after the other);

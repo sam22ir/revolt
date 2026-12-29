@@ -12,7 +12,8 @@ const FILLED := Color("7d9a3a")
 const BUTTON_STYLE := "green"
 
 var _box := VBoxContainer.new()
-var _intro := UiKit.label("", UiKit.BODY, MUTED, false, true)
+var _intro_note := UiKit.note("", "base")
+var _intro := _intro_note.get_child(0).get_child(1) as Label
 var _level := UiKit.label("", UiKit.BODY, HudTheme.TEXT, false, true)
 var _next := UiKit.label("", UiKit.SMALL, MUTED, false, true)
 var _slots := UiKit.label("", UiKit.SMALL, MUTED, false, true)
@@ -32,7 +33,7 @@ func _init() -> void:
 	_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_box.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
 	add_child(_box)
-	_box.add_child(_intro)
+	_box.add_child(_intro_note)
 	_box.add_child(_level)
 	_box.add_child(_next)
 	_box.add_child(_slots)
@@ -54,7 +55,7 @@ func render(alliance: Dictionary, era: String) -> void:
 	var has_hq: bool = alliance.get("hq") is Dictionary
 	var leader := String(alliance.get("myRank", "")) == "leader"
 	_intro.text = Loc.t("alliance.buildings.noHq") if not has_hq else ""
-	_intro.visible = not has_hq
+	_intro_note.visible = not has_hq
 	_render_level(alliance)
 	_build_card.visible = has_hq and leader
 	if _build_card.visible:

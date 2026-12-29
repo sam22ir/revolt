@@ -106,8 +106,9 @@ static func icon_of(id: String) -> String:
 
 func _goals_card(icon_name: String, title: String, reset_key: String, left_ms: int, missions: Array, rows: Array) -> Control:
 	var card := UiKit.section(icon_name, title)
+	UiKit.section_end(card, UiKit.time_chip(Fmt.duration(left_ms)))
+	UiKit.section_head(card).tooltip_text = Loc.t(reset_key, {"time": Fmt.duration(left_ms)})
 	var v := UiKit.card_body(card)
-	v.add_child(_line(Loc.t(reset_key, {"time": Fmt.duration(left_ms)}), UiKit.SMALL, HudTheme.TEXT_SECOND))
 	for i in rows.size():
 		if i > 0:
 			v.add_child(UiKit.divider())
@@ -132,7 +133,11 @@ func _goals_card(icon_name: String, title: String, reset_key: String, left_ms: i
 			words.add_child(_rewards(m.get("reward"), int(m.get("passXp", 0))))
 		goal.add_child(words)
 		v.add_child(goal)
-		_add_claim(v, r, "daily", MissionsModel.reward_items(m.get("reward"), int(m.get("passXp", 0))))
+		if r["state"] == "claimed":
+			var done := UiKit.badge(Loc.t("missions.claimed"), Color("305561"))
+			goal.add_child(done)
+		else:
+			_add_claim(v, r, "daily", MissionsModel.reward_items(m.get("reward"), int(m.get("passXp", 0))))
 	return card
 
 func _add_progress(v: VBoxContainer, r: Dictionary) -> void:
@@ -150,21 +155,21 @@ func _add_progress(v: VBoxContainer, r: Dictionary) -> void:
 	row.add_child(UiKit.label(Loc.t("missions.progress", {"have": Fmt.amount(lang, r["progress"]), "need": Fmt.amount(lang, r["target"])}), UiKit.SMALL, HudTheme.TEXT_SECOND))
 	v.add_child(row)
 
-## The reward as chips: resources with their icons, then shards, tokens and pass XP.
+## The reward on a quiet line: resources with their icons, then shards, tokens and pass XP.
 func _rewards(reward: Variant, pass_xp: int) -> Control:
 	var lang := Fmt.lang()
-	var chips: Array = []
+	var parts: Array = []
 	for item: Dictionary in MissionsModel.reward_items(reward, pass_xp):
 		match item["kind"]:
 			"resource":
-				chips.append(UiKit.cost_chip(String(item["id"]), Fmt.amount(lang, item["amount"]), false))
+				parts.append([String(item["id"]), Fmt.amount(lang, item["amount"])])
 			"shards":
-				chips.append(UiKit.stat_chip("heroes", Fmt.amount(lang, item["amount"])))
+				parts.append(["heroes", Fmt.amount(lang, item["amount"])])
 			"tokens":
-				chips.append(UiKit.stat_chip("clock", Loc.t("reward.tokens", {"count": Fmt.amount(lang, item["amount"])})))
+				parts.append(["hourglass", Fmt.amount(lang, item["amount"])])
 			"pass_xp":
-				chips.append(UiKit.stat_chip("power", Loc.t("missions.passXp", {"count": Fmt.amount(lang, item["amount"])})))
-	return UiKit.chips(chips)
+				parts.append(["banner", Loc.t("missions.xpShort", {"count": Fmt.amount(lang, item["amount"])})])
+	return UiKit.amounts(parts)
 
 func _add_claim(v: VBoxContainer, r: Dictionary, kind: String, items: Array) -> void:
 	if r["state"] == "claimed":

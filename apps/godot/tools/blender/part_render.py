@@ -3,7 +3,7 @@
   blender -b -P tools/blender/part_render.py -- flag
 
 flag: a plain red cloth on no pole, blown to the screen's right, FRAMES frames of one wave in one row. No emblem: the camp is fictional
-(GDD §6), as in the opening movie (cine_shots.flag).
+(GDD §6), as in the opening movie.
 """
 
 import math

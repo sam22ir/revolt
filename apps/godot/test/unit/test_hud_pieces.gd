@@ -68,6 +68,18 @@ func test_the_top_bar_keeps_its_height_whatever_it_shows() -> void:
 	assert_eq(top.get_combined_minimum_size().y, HudTop.HEIGHT)
 	assert_lt(top.marches.size.x, top.pill.size.x, "the marches make room for the running upgrade")
 
+func test_over_a_page_only_the_resources_stay_and_the_bar_keeps_its_width() -> void:
+	var top: HudTop = add_child_autofree(HudTop.new())
+	top.size.x = 1080.0
+	await wait_process_frames(2)
+	top.show_context("heroes")
+	await wait_process_frames(2)
+	assert_true(top.is_slim())
+	assert_eq(top.size, Vector2(1080.0, HudTop.SLIM_HEIGHT))
+	top.show_context("base")
+	await wait_process_frames(2)
+	assert_eq(top.size, Vector2(1080.0, HudTop.HEIGHT))
+
 func test_the_running_upgrade_reads_in_full_beside_the_marches_and_with_the_help_button() -> void:
 	for lang in ["en", "ar"]:
 		TranslationServer.set_locale(lang)

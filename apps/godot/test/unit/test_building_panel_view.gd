@@ -85,11 +85,22 @@ func test_infantry_is_the_only_troop_and_submits_its_count() -> void:
 	var training: TrainingView = add_child_autofree(TrainingView.new())
 	training.update_context(_context("en"))
 	assert_true(_tile(training, "infantry").is_selected())
+	assert_false(training._tile_row.visible, "one troop is no choice: its picture stands beside its name instead")
+	assert_true(training._medallion.visible)
 	assert_true(training._cost_chips["materiel"].visible, "infantry cost materiel")
 	watch_signals(training)
 	training._stepper.set_value(5)
 	training._on_submit()
 	assert_signal_emitted_with_parameters(training, "train_pressed", ["infantry", 5])
+
+func test_a_fixed_order_leaves_nothing_to_set() -> void:
+	var training: TrainingView = add_child_autofree(TrainingView.new())
+	training.fixed_count = 10
+	training.update_context(_context("en"))
+	assert_false(training._stepper.visible)
+	watch_signals(training)
+	training._on_submit()
+	assert_signal_emitted_with_parameters(training, "train_pressed", ["infantry", 10])
 
 func test_a_running_batch_hides_the_order_and_the_order_comes_back_after_it() -> void:
 	var training: TrainingView = add_child_autofree(TrainingView.new())

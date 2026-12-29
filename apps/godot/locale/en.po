@@ -8,7 +8,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 msgid "app.title"
-msgstr "revolt (prototype)"
+msgstr "revolt"
 
 msgid "resource.food"
 msgstr "Provisions"
@@ -97,6 +97,15 @@ msgstr "Stores and pumps fuel for tanks and trucks. Higher levels pump more."
 msgid "panel.level"
 msgstr "Level {level}"
 
+msgid "panel.build"
+msgstr "Build"
+
+msgid "panel.buildIt"
+msgstr "Build it"
+
+msgid "panel.notBuilt"
+msgstr "Not built yet"
+
 msgid "panel.production"
 msgstr "Production"
 
@@ -138,6 +147,21 @@ msgstr "Fewer"
 
 msgid "panel.max"
 msgstr "Max"
+
+msgid "effect.batch"
+msgstr "Troops per batch"
+
+msgid "effect.nurse"
+msgstr "Nursed per batch"
+
+msgid "effect.heroCap"
+msgstr "Hero level limit"
+
+msgid "effect.warning"
+msgstr "Sweep warning"
+
+msgid "effect.lessons"
+msgstr "Lessons up to tier"
 
 msgid "reason.no_sweep"
 msgstr "There is no sweep in sight"
@@ -1802,10 +1826,10 @@ msgid "heroes.hallNote"
 msgstr "Recruit and train heroes here."
 
 msgid "heroes.odds"
-msgstr "Odds per draw: common {common}%, rare {rare}%, legendary {legendary}%."
+msgstr "Common {common}% · rare {rare}% · legendary {legendary}%"
 
 msgid "heroes.pity"
-msgstr "A rare or better hero is guaranteed within {count} draws. Draws left, the guaranteed one included: {left}."
+msgstr "A rare or better hero within {count} draws at most · {left} left"
 
 msgid "story.title"
 msgstr "Story"
@@ -2503,95 +2527,89 @@ msgstr "Signing in…"
 msgid "onboarding.failed"
 msgstr "Sign-in did not work. You can try again, or tap Play to start as a guest. ({detail})"
 
-msgid "intro.title"
-msgstr "Welcome, commander"
-
-msgid "intro.body"
-msgstr "Your camp is small, but it can grow. Build and upgrade from the camp, train troops, and send them out to take villages and free the land. Your next goal is always in Missions, the round button at the bottom corner of the camp. Tap it whenever you wonder what to do next."
-
-msgid "intro.ok"
-msgstr "Let us begin"
-
 msgid "guide.skip"
 msgstr "Skip"
 
 msgid "guide.progress"
-msgstr "Step {step} of {total}"
-
-msgid "guide.loot.crates"
-msgstr "Crates"
-
-msgid "guide.loot.sacks"
-msgstr "Sacks"
-
-msgid "guide.loot.strongbox"
-msgstr "Strongbox"
+msgstr "{step} / {total}"
 
 msgid "guide.step.loot.title"
-msgstr "Gather what is around you"
+msgstr "Gather the supplies"
 
 msgid "guide.step.loot.reason"
-msgstr "Tap each pile around the camp. Every pile gives the camp what it needs to start."
+msgstr "Welcome, my child. The villages sent what they could. Tap each pile."
 
 msgid "guide.step.hq.title"
-msgstr "Make the house your command post"
+msgstr "Build the command post"
 
 msgid "guide.step.hq.reason"
-msgstr "Tap the house to build the command post. Everything else is built from there."
+msgstr "This old house will do. Tap it: from here you will lead."
 
-msgid "guide.step.supplies.title"
-msgstr "Feed the camp and arm it"
+msgid "guide.step.farm.title"
+msgstr "Build the farm"
 
-msgid "guide.step.supplies.reason"
-msgstr "Build a farm for food and an armory for weapons. Tap an empty plot to build."
+msgid "guide.step.farm.reason"
+msgstr "No one climbs a mountain hungry. Let us grow our own bread."
+
+msgid "guide.step.armory.title"
+msgstr "Build the armory"
+
+msgid "guide.step.armory.reason"
+msgstr "The little we have must stay dry and hidden. Build a store for it."
 
 msgid "guide.step.barracks.title"
-msgstr "Raise the barracks"
+msgstr "Build the barracks"
 
 msgid "guide.step.barracks.reason"
-msgstr "Soldiers train here. Tap the empty plot by the yard and build the barracks."
+msgstr "Young people are coming up from the villages. Give them a roof."
 
 msgid "guide.step.train.title"
-msgstr "Raise soldiers"
+msgstr "Train 10 infantry"
 
 msgid "guide.step.train.reason"
-msgstr "Train 10 infantry at the barracks to defend the wall."
+msgstr "Ten arrived tonight. Tap the barracks and get them ready."
 
 msgid "guide.step.wall.title"
-msgstr "Build the sandbag wall"
+msgstr "Build the watchtower"
 
 msgid "guide.step.wall.reason"
-msgstr "Build the lookout post. Once the supplies are safe, the wall keeps the raiders out."
+msgstr "While they train, raise the tower. Who sees early, survives."
 
 msgid "guide.step.raid.title"
-msgstr "Defend the wall"
+msgstr "A colonial patrol is coming"
 
 msgid "guide.step.raid.reason"
-msgstr "The Ash Legion, a militia of The Iron Crown, is coming to the wall. Hold it with your infantry."
+msgstr "Six soldiers found our path. We stand together at the pass and send them back."
+
+msgid "guide.building"
+msgstr "The builders are at work. Only a few seconds."
 
 msgid "guide.action.defend"
-msgstr "Fight the raid"
+msgstr "To the pass!"
 
-msgid "guide.raid.title"
-msgstr "Ash Legion raid"
-
-msgid "guide.raid.from"
-msgstr "Militia of The Iron Crown"
+msgid "guide.action.next"
+msgstr "Continue"
 
 msgid "guide.raid.won"
-msgstr "Enemies defeated, we are safe now."
+msgstr "The camp held!"
 
-msgid "guide.raid.settler"
-msgstr "Thank you, commander. The camp is safe now."
+msgid "guide.raid.wonLine"
+msgstr "They turned back. Tonight the mountain is ours."
 
 msgid "guide.raid.raiding"
-msgstr "The Ash Legion is raiding the camp!"
+msgstr "The patrol is at the pass!"
 
 msgid "guide.raid.lost"
-msgstr "They broke through, but the camp still stands. We’ll be ready next time."
+msgstr "The camp still stands"
 
-msgid "guide.raid.lostSettler"
-msgstr "The losses hurt, but the camp will recover. Train more infantry to hold the wall next time."
+msgid "guide.raid.lostLine"
+msgstr "They got through, but we are still here. We learn, and we go on."
+
+msgid "guide.after.line"
+msgstr "You have a camp now, and people who trust you. What to do next is always written in Missions. The farm comes first, so everyone eats."
+
+msgid "guide.after.button"
+msgstr "Show me the missions"
 
 msgid "era.countdown"
 msgstr "Liberation in {time}"
@@ -3076,6 +3094,9 @@ msgstr "Connecting to the server…"
 msgid "sync.retrying"
 msgstr "Can't reach the server. Retrying…"
 
+msgid "sync.retry"
+msgstr "Try again"
+
 msgid "sync.offline"
 msgstr "Offline — reconnecting…"
 
@@ -3390,6 +3411,9 @@ msgstr "Claimed"
 
 msgid "missions.passXp"
 msgstr "+{count} pass XP"
+
+msgid "missions.xpShort"
+msgstr "+{count} XP"
 
 msgid "missions.allDone"
 msgstr "You have finished every first step. Daily missions come back each day."

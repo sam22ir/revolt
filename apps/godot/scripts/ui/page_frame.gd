@@ -1,7 +1,7 @@
 class_name PageFrame
 extends Control
-## A full page of the kit: the backdrop, a title band (back button at the start edge, the page's icon, its title) and a scrolling body
-## inside the pole frame. Put sections in `body`.
+## A full page of the kit: the backdrop, a title row (back button at the start edge, the page's icon, its title, and `trailing` at the end)
+## over a groove, and a scrolling body. Put sections in `body`.
 
 signal back_pressed
 
@@ -9,6 +9,8 @@ var body := VBoxContainer.new()
 var scroll := ScrollContainer.new()
 ## The page under the band, for what must not scroll with the body (tabs, a pinned input).
 var column := VBoxContainer.new()
+## The end of the title row: a number or a small button that belongs to the whole page.
+var trailing := HBoxContainer.new()
 var _back := Button.new()
 var _back_icon := HudIcon.new("back", 22.0)
 var _title := UiKit.label("", UiKit.TITLE + 2.0, HudTheme.TEXT, true)
@@ -21,6 +23,9 @@ func _init(icon_name := "") -> void:
 	add_child(PageBackdrop.new())
 	var page := column
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, roundi(HudTheme.px(PageBackdrop.MARGIN - 2.0)))
+	page.offset_top = HudTheme.px(7)
+	# Clear of the tab bar's raised tab, so nothing pinned at the foot is covered.
+	page.offset_bottom = -HudTheme.px(NavTab.RISE)
 	page.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
 	add_child(page)
 	page.add_child(_title_band(icon_name))
@@ -32,14 +37,13 @@ func _init(icon_name := "") -> void:
 	scroll.add_child(body)
 
 func _title_band(icon_name: String) -> Control:
-	var band := PanelContainer.new()
-	var box := HudTheme.framed("frame_card", 48.0, "board", 8.0, 7.0)
-	box.inset = 8.0
-	band.add_theme_stylebox_override("panel", box)
+	var band := VBoxContainer.new()
+	band.add_theme_constant_override("separation", roundi(HudTheme.px(5)))
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", roundi(HudTheme.px(10)))
+	row.add_theme_constant_override("separation", roundi(HudTheme.px(9)))
 	band.add_child(row)
-	_back.custom_minimum_size = Vector2.ONE * HudTheme.px(UiKit.TAP + 2.0)
+	band.add_child(UiKit.divider())
+	_back.custom_minimum_size = Vector2.ONE * HudTheme.px(UiKit.TAP)
 	_back.focus_mode = Control.FOCUS_NONE
 	HudTheme.dress(_back, "wood")
 	_back.pressed.connect(func() -> void: back_pressed.emit())
@@ -49,7 +53,7 @@ func _title_band(icon_name: String) -> Control:
 	_back.add_child(_back_icon)
 	row.add_child(_back)
 	if icon_name != "":
-		var icon := HudIcon.new(icon_name, 36.0)
+		var icon := HudIcon.new(icon_name, 34.0)
 		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(icon)
 	var words := VBoxContainer.new()
@@ -64,6 +68,10 @@ func _title_band(icon_name: String) -> Control:
 	words.add_child(_title)
 	words.add_child(_subtitle)
 	row.add_child(words)
+	trailing.alignment = BoxContainer.ALIGNMENT_END
+	trailing.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	trailing.add_theme_constant_override("separation", roundi(HudTheme.px(6)))
+	row.add_child(trailing)
 	return band
 
 ## A quieter line under the title; "" for none.

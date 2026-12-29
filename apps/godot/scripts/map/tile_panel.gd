@@ -122,11 +122,17 @@ func _render(info: Dictionary, own_alliance_name: String) -> void:
 	if info["kind"] == "site":
 		_body.add_child(_site_chips(info["site"], v["lines"]))
 	if info["kind"] == "village":
-		for line: String in v["lines"]:
-			_body.add_child(UiKit.label(line, UiKit.BODY, HudTheme.TEXT_SECOND, false, true))
+		_body.add_child(_village_card(info["village"], v["lines"]))
 	if v["defenders"] is Dictionary:
-		_body.add_child(UiKit.label(Loc.t("map.defenders"), UiKit.SMALL, HudTheme.RING, true))
-		_body.add_child(troop_chips(v["defenders"]))
+		var defence := HBoxContainer.new()
+		defence.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
+		var word := UiKit.label(Loc.t("map.defenders"), UiKit.SMALL + 1.0, HudTheme.RING, true)
+		word.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		defence.add_child(word)
+		var troops := troop_chips(v["defenders"])
+		troops.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		defence.add_child(troops)
+		_body.add_child(defence)
 		if not v["rally_only"] and info["kind"] == "npc" and not Loc.era_id == "modern":
 			_body.add_child(_lookouts(info["npc"]))
 	if v["rally_only"]:
@@ -143,9 +149,13 @@ func _render(info: Dictionary, own_alliance_name: String) -> void:
 func _head(info: Dictionary, v: Dictionary) -> Control:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", roundi(HudTheme.px(11)))
-	var icon := HudIcon.new(icon_of(info), ICON)
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	head.add_child(icon)
+	var picture := PlacePicture.of_tile(info)
+	if picture != null:
+		head.add_child(picture)
+	else:
+		var icon := HudIcon.new(icon_of(info), ICON)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		head.add_child(icon)
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -157,16 +167,7 @@ func _head(info: Dictionary, v: Dictionary) -> Control:
 		facts.push_front(UiKit.badge(Loc.t("panel.level", {"level": Fmt.amount(Fmt.lang(), v["level"])}), Color("575148")))
 	words.add_child(UiKit.chips(facts))
 	head.add_child(words)
-	var close := Button.new()
-	close.text = "×"
-	close.tooltip_text = Loc.t("panel.close")
-	close.focus_mode = Control.FOCUS_NONE
-	close.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BIG + 2.0))
-	close.custom_minimum_size = Vector2.ONE * HudTheme.px(UiKit.TAP)
-	close.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	HudTheme.make_round(close, "round_red")
-	close.pressed.connect(func() -> void: closed.emit())
-	head.add_child(close)
+	head.add_child(UiKit.close_button(func() -> void: closed.emit()))
 	return head
 
 ## What stands for the thing on a tile.
@@ -193,6 +194,37 @@ func _about(v: Dictionary) -> Array:
 		out.append(String(v["desc"]))
 	if String(v["alliance_name"]) != "":
 		out.append("%s: %s" % [Loc.t("map.allianceName"), String(v["alliance_name"])])
+	return out
+
+## What a village needs today and what it teaches: a card with the need first, since that is what the button answers.
+func _village_card(village: Dictionary, lines: Array) -> Control:
+	var card := UiKit.card()
+	var v := UiKit.card_body(card)
+	var t := VillageModel.trust(_state, String(village["id"]), _now)
+	var level := VillageModel.level_of(t)
+	var icons := village_icons(village, VillageModel.helped_today(_state, village), lines.size())
+	for i in range(1, lines.size()):
+		v.add_child(UiKit.fact(icons[i], String(lines[i]), HudTheme.TEXT if i < 3 else HudTheme.TEXT_SECOND))
+	v.add_child(UiKit.divider())
+	v.add_child(UiKit.label(String(lines[0]), UiKit.SMALL, HudTheme.TEXT_SECOND))
+	# One step per level of trust, the one being earned part full.
+	var bar := SegmentBar.new(float(VillageModel.max_level()), [[float(level) + (VillageModel.level_progress(t) if level < VillageModel.max_level() else 0.0), Color("7d9a3a")]])
+	v.add_child(bar)
+	return card
+
+## An icon for each of a village's lines (TileModel): its trust, the need and how to answer it, then what it teaches.
+static func village_icons(village: Dictionary, helped: bool, count: int) -> Array[String]:
+	var need := String(VillageModel.NEED_ICONS.get(String(village["need"]), "info"))
+	var out: Array[String] = ["support"]
+	if helped:
+		out.append("victory")
+	else:
+		out.append_array([need, "marches"] as Array[String])
+		if village["need"] == "protection":
+			out.append("search")
+	out.append("book")
+	while out.size() < count:
+		out.append("clock")
 	return out
 
 ## A site's lines (what it yields, how fast, who holds it) as chips.

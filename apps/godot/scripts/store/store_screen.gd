@@ -60,14 +60,14 @@ func _render() -> void:
 	for child in body.get_children():
 		body.remove_child(child)
 		child.queue_free()
-	body.add_child(_fair_card())
 	if not StoreModel.is_view(view):
 		body.add_child(EmptyState.new("funds", Loc.t("live.loading" if _session.online else "live.offlineEmpty")))
 		return
 	if not StoreModel.can_buy(view, selling):
-		body.add_child(UiKit.warning(Loc.t("live.store.unavailable")))
+		body.add_child(UiKit.note(Loc.t("live.store.unavailable"), "lock"))
 	body.add_child(_offers_card(view, selling))
 	body.add_child(_wardrobe_card(view))
+	body.add_child(_fair_card())
 
 func _fair_card() -> Control:
 	var card := UiKit.card()
@@ -103,8 +103,12 @@ func _offer_row(r: Dictionary, lang: String) -> Control:
 	var row := HBoxContainer.new()
 	row.name = "Offer_" + String(r["sku"])
 	row.add_theme_constant_override("separation", roundi(HudTheme.px(10)))
+	var icon := HudIcon.new(icon_of(String(r["sku"])), 46.0)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(icon)
 	var text := VBoxContainer.new()
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	text.add_child(UiKit.label(Loc.t("product.%s.name" % r["sku"]), UiKit.BODY + 2.0, HudTheme.TEXT, true, true))
 	text.add_child(UiKit.label(Loc.t("product.%s.desc" % r["sku"], {"count": Fmt.amount(lang, r["tokens"])}), UiKit.SMALL, HudTheme.TEXT_SECOND, false, true))
 	row.add_child(text)
@@ -112,6 +116,11 @@ func _offer_row(r: Dictionary, lang: String) -> Control:
 	side.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var price := UiKit.label(StoreModel.price_text(lang, r["cents"]), UiKit.BODY, HudTheme.TEXT, true)
 	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# While nothing can be bought the price stands alone: a column of grey buttons would only say no again and again.
+	if not r["owned"] and not r["enabled"]:
+		price.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY + 2.0))
+		price.add_theme_color_override("font_color", HudTheme.GOLD)
+		price.custom_minimum_size.x = HudTheme.px(60)
 	side.add_child(price)
 	var buy := UiKit.primary_button(Loc.t("live.store.owned" if r["owned"] else "live.store.buy"))
 	buy.name = "Buy"
@@ -121,9 +130,21 @@ func _offer_row(r: Dictionary, lang: String) -> Control:
 	buy.pressed.connect(func() -> void:
 		buy.disabled = true
 		buy_requested.emit(sku))
-	side.add_child(buy)
+	if r["owned"] or r["enabled"]:
+		side.add_child(buy)
+	else:
+		buy.free()
 	row.add_child(side)
 	return row
+
+## What an offer is, by the word in its sku.
+const ICONS := {"pass": "banner", "bundle": "storage", "supply": "storage", "speed": "hourglass", "token": "hourglass", "banner": "marches", "column": "support", "coat": "avatar", "camp": "base", "base": "base", "march": "support", "hero": "avatar"}
+
+static func icon_of(sku: String) -> String:
+	for word: String in ICONS:
+		if sku.contains(word):
+			return ICONS[word]
+	return "funds"
 
 func _wardrobe_card(view: Dictionary) -> Control:
 	var card := UiKit.section("heroes", Loc.t("live.store.wardrobe"))

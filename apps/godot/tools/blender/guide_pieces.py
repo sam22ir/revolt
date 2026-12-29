@@ -1,5 +1,5 @@
-"""The guided opening's one Blender picture: the small house the opening starts with, which becomes the command post. It stands on
-the same building-site pad as the empty plots (camp_still.site), so the two read as one set. The wall is the painted sandbag row
+"""The old house the opening starts with, which becomes the command post: `hut` is the standing room of the ruin in camp_plots.py, and
+`hq_house` puts one on a building-site pad (camp_still.site) for the live 3D camp (camp_live_export.py). The wall is the painted sandbag row
 already on the base, the piles are the camp's own stills, and the raiders are the camp's porter sheet recoloured in the game, so
 nothing else is modelled here. Built in painting px at the camp's origin.
 """

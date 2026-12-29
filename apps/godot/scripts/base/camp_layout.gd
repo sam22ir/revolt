@@ -28,13 +28,11 @@ static func world() -> Vector2:
 
 static func max_zoom() -> float:
 	return MAX_ZOOM_MODERN if CampArt.modern else MAX_ZOOM
-## The empty plot of a building at level 0 (art/camp/still/plot.webp, 534 x 354 px, the "plot" still of camp_still.py): the picture is
+## The modern town's plain plot (CampArt.PLAIN_PLOT, 534 x 354 px, the "plot" still of camp_still.py): the picture is
 ## PLOT_WIDTH_OF_FOOT foot spans wide, its height is PLOT_ASPECT of its width, and its ground centre sits at PLOT_CENTRE_AT of it.
 const PLOT_WIDTH_OF_FOOT := 1.6
 const PLOT_ASPECT := 236.0 / 356.0
 const PLOT_CENTRE_AT := Vector2(0.5, 0.57)
-## The HQ at level 0 is the plain house (art/guide/hq_house.webp): its footprint sits this far from the building's point.
-const HOUSE_NUDGE := Vector2(70, 40)
 ## A name goes this far below the building's front corner.
 const LABEL_DROP := 14.0
 
@@ -103,7 +101,7 @@ const WORKER_STEP := 4.0
 const MAX_CAST := 30
 
 ## The building whose outline holds `world`, or "" for empty ground. `looks` is the look each building shows (none: the first).
-## A building at level 0 (`levels`, none: all built) is tapped on its plot (unbuilt_outline), not on its walls.
+## A building at level 0 (`levels`, none: all built) is tapped on what is on its place (unbuilt_outline), not on its walls.
 static func building_at(world: Vector2, looks: Dictionary = {}, levels: Dictionary = {}) -> String:
 	# The nearest (drawn last) wins where outlines overlap.
 	var ids := buildings()
@@ -117,11 +115,6 @@ static func building_at(world: Vector2, looks: Dictionary = {}, levels: Dictiona
 ## Whether the building is built (level 1 and up). A building missing from `levels` is built, as the base screen shows it.
 static func built(levels: Dictionary, id: String) -> bool:
 	return int(levels.get(id, 1)) >= 1
-
-## What a building at level 0 shows: the HQ is the plain house (the same house the guided opening turned into the command post),
-## every other building an empty plot.
-static func unbuilt_picture(id: String) -> String:
-	return "house" if id == "hq" else "plot"
 
 ## The top middle of the building's name plate.
 static func label_at(id: String, look: int) -> Vector2:
@@ -183,21 +176,24 @@ static func plot_centre(id: String) -> Vector2:
 	var base := CampArt.base(id, 1)
 	return (base[0] + base[2]) * 0.5
 
-## The empty plot's picture rect, in world units.
+## The picture of a building's place before the building, in world units.
 static func plot_rect(id: String) -> Rect2:
+	if CampArt.has_place():
+		return CampArt.place_rect(id)
 	var base := CampArt.base(id, 1)
 	var width := (base[2].x - base[0].x) * PLOT_WIDTH_OF_FOOT
 	var size := Vector2(width, width * PLOT_ASPECT)
 	return Rect2(plot_centre(id) - size * PLOT_CENTRE_AT, size)
 
-## The point the HQ house's footprint centres on, in world units.
-static func house_point(id: String) -> Vector2:
-	return point_of(id, 1) + HOUSE_NUDGE
+## A point in the middle of what is on the place, sure to take a tap.
+static func tap_point(id: String) -> Vector2:
+	var sum := Vector2.ZERO
+	var outline := unbuilt_outline(id)
+	for p in outline:
+		sum += p
+	return sum / outline.size()
 
-## The tap area of a building at level 0: its plot's foot, or for the HQ its house's footprint (the house picture's rect).
+## The tap area of a building at level 0: everything on its place.
 static func unbuilt_outline(id: String) -> PackedVector2Array:
-	if unbuilt_picture(id) == "house":
-		var r := GuideArt.piece_rect("hq_house", house_point(id))
-		return PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
-	return foot(id)
+	return CampArt.place_outline(id) if CampArt.has_place() else foot(id)
 

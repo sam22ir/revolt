@@ -101,12 +101,11 @@ func _build_skip() -> void:
 	row.offset_right = -HudTheme.px(16)
 	row.offset_top = HudTheme.px(48)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_skip.flat = true
 	_skip.focus_mode = Control.FOCUS_NONE
-	_skip.custom_minimum_size = Vector2(HudTheme.px(UiKit.TAP + 20), HudTheme.px(UiKit.TAP))
+	_skip.custom_minimum_size = Vector2(HudTheme.px(UiKit.TAP + 32), HudTheme.px(38))
 	_skip.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY))
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-		_skip.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		_skip.add_theme_stylebox_override(state, HudTheme.flat(Color(0.03, 0.02, 0.01, 0.5), 18.0))
 	_skip.add_theme_color_override("font_color", CREAM)
 	_skip.add_theme_color_override("font_hover_color", CREAM)
 	_skip.add_theme_color_override("font_pressed_color", HudTheme.GOLD)

@@ -67,7 +67,7 @@ static func passed(guide: Dictionary, step: String) -> bool:
 	return STEPS.find(stage(guide)) > STEPS.find(step)
 
 ## Whether the base meets a build step (the port of `REQUIRED` in guide.ts). A step with no check (loot, raid) always passes.
-## `levels` are the building levels (a missing building counts as level 0), `infantry` the infantry the base holds.
+## `levels` are the building levels (a missing building counts as level 0), `infantry` the infantry at home and on the way (infantry_coming).
 static func requirement_met(step: String, levels: Dictionary, infantry: int) -> bool:
 	match step:
 		"hq":
@@ -100,12 +100,25 @@ static func target(guide: Dictionary, levels: Dictionary) -> String:
 			return "watchtower"
 	return ""
 
-## The locale key of the current step's title and reason.
-static func title_key(guide: Dictionary) -> String:
-	return "guide.step.%s.title" % stage(guide)
+## What the card is about: the step, or for the supplies the building that is next, so one card asks for one thing.
+static func subject(guide: Dictionary, levels: Dictionary) -> String:
+	return target(guide, levels) if stage(guide) == "supplies" else stage(guide)
 
-static func reason_key(guide: Dictionary) -> String:
-	return "guide.step.%s.reason" % stage(guide)
+## The locale key of the current card's title and reason.
+static func title_key(guide: Dictionary, levels: Dictionary = {}) -> String:
+	return "guide.step.%s.title" % subject(guide, levels)
+
+static func reason_key(guide: Dictionary, levels: Dictionary = {}) -> String:
+	return "guide.step.%s.reason" % subject(guide, levels)
+
+## The infantry at home and the infantry in the running batch: the train step counts both (guide.ts).
+static func infantry_coming(state: Dictionary) -> int:
+	var home: Variant = state.get("troops")
+	var batch: Variant = state.get("training")
+	var n := int(home.get("infantry", 0)) if home is Dictionary else 0
+	if batch is Dictionary and batch.get("troop") == "infantry":
+		n += int(batch.get("count", 0))
+	return n
 
 ## The locale key of the button on the card, or "" when the step is done by tapping the scene or a plot. Only the raid has one.
 static func action_key(guide: Dictionary) -> String:

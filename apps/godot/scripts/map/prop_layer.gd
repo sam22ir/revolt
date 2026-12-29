@@ -1,9 +1,9 @@
 class_name PropLayer
 extends Node2D
-## Trees, rocks, peaks and scrub as one batch, in painter's order (ground-props.ts placeTileProps): each prop's atlas
-## anchor lands on tileCenter(x + dx, y + dy), scaled PROP_SCALE[kind] * plan.scale; drawing order follows x + y + dx + dy,
-## ties by plan order. Tiles in `occupied` (the ring around bases, NPCs and HQs) show no props: every prop is built once and those are
-## hidden, so a new base or target only changes a few sprites (a full rebuild takes a quarter of a second on a 192-tile map).
+## Everything that grows and stands on the land (LandPlan's props) as one batch, in painter's order: each picture's foot lands on its place,
+## raised by its terrace's height; drawing order follows the place on the grid, ties by plan order. Tiles in `occupied` (the ring around
+## bases, NPCs and HQs) show no props: every prop is built once and those are hidden, so a new base or target only changes a few sprites (a
+## full rebuild takes a quarter of a second on a 192-tile map).
 
 var _batch: SpriteBatch
 ## The sprites of the last build in drawing order (kept for tests; a headless renderer stores no MultiMesh data).
@@ -26,30 +26,24 @@ var _next_lists: Array = []
 var _next_heads := PackedInt32Array()
 var _occupied := {}
 
-## Draw items for `props` (GroundPlan props, or a chunk of them): {key, order, tile, sprite}, sorted in painter's order. `order` breaks
+## Draw items for `props` (LandPlan props, or a chunk of them): {key, order, tile, sprite}, sorted in painter's order. `order` breaks
 ## ties by tile and by the prop's place in its tile, so items from different chunks merge into the same order a whole-map build has.
-static func items_for(size: int, props: Array, art: GroundArt) -> Array:
+static func items_for(_size: int, props: Array, art: WorldArt) -> Array:
 	var items: Array = []
 	var seen := {}
 	for p: Dictionary in props:
 		var i: int = p["i"]
 		var nth: int = seen.get(i, 0)
 		seen[i] = nth + 1
-		# A mirrored prop outside the map names its own tile (Frontier).
-		var x: int = p.get("x", i % size)
-		var y: int = p.get("y", i / size)
-		var kind: String = p["kind"]
-		var frames: Variant = p["frames"]
-		var count: int = art.atlases[kind]["frames"].size()
-		var local := int(floor(float(p["pick"]) * count)) if frames == null else int(frames[int(floor(float(p["pick"]) * frames.size()))])
+		var at: Vector2 = p["at"]
 		items.append({
-			"key": x + y + float(p["dx"]) + float(p["dy"]),
-			"order": (y * size + x) * 16 + nth,
+			"key": at.x + at.y,
+			"order": i * 16 + nth,
 			"tile": i,
 			"sprite": {
-				"frame": int(art.prop_first_frame[kind]) + local,
-				"pos": Iso.tile_to_world(x + float(p["dx"]) + 0.5, y + float(p["dy"]) + 0.5),
-				"scale": float(GroundArt.PROP_SCALE[kind]) * float(p["scale"]),
+				"frame": art.frame_of(p["group"], p["pick"]),
+				"pos": Iso.tile_to_world(at.x, at.y) - Vector2(0.0, p["lift"]),
+				"scale": art.scale * float(p["scale"]),
 				"flip": p["flip"],
 				"alpha": 1.0,
 			},
@@ -84,8 +78,8 @@ static func _merge_next(lists: Array, at: PackedInt32Array) -> Variant:
 	at[best] += 1
 	return lists[best][at[best] - 1]
 
-## `props`: GroundPlan.build()["props"]; `occupied`: {tile index: true}. Everything at once (tests, map shots, the frontier).
-func build(size: int, props: Array, art: GroundArt, occupied: Dictionary) -> void:
+## `props`: LandPlan's; `occupied`: {tile index: true}. Everything at once (tests, map shots, the frontier).
+func build(size: int, props: Array, art: WorldArt, occupied: Dictionary) -> void:
 	_cancel_next()
 	var items := items_for(size, props, art)
 	var sprites: Array = []
@@ -93,7 +87,7 @@ func build(size: int, props: Array, art: GroundArt, occupied: Dictionary) -> voi
 	for it: Dictionary in items:
 		sprites.append(it["sprite"])
 		tiles.append(it["tile"])
-	var batch := SpriteBatch.new(art.props_atlas)
+	var batch := SpriteBatch.new(art.atlas)
 	batch.begin(sprites.size())
 	batch.fill(sprites, 0, sprites.size())
 	_swap(batch, sprites, tiles, occupied)
@@ -101,7 +95,7 @@ func build(size: int, props: Array, art: GroundArt, occupied: Dictionary) -> voi
 ## Shows these sorted item lists (the loaded chunks): they are merged into painter's order and placed in a new batch FILL_BUDGET_MS a
 ## frame in the background, and it replaces the shown one when full, so moving the window never stalls a frame. A newer call starts
 ## the fill again.
-func show_items(lists: Array, art: GroundArt, occupied: Dictionary) -> void:
+func show_items(lists: Array, art: WorldArt, occupied: Dictionary) -> void:
 	_cancel_next()
 	_occupied = occupied
 	_next_lists = lists
@@ -112,7 +106,7 @@ func show_items(lists: Array, art: GroundArt, occupied: Dictionary) -> void:
 		_next_total += l.size()
 	_next_sprites = []
 	_next_tiles = PackedInt32Array()
-	_next = SpriteBatch.new(art.props_atlas)
+	_next = SpriteBatch.new(art.atlas)
 	_next.begin(_next_total)
 	_next_at = 0
 	set_process(true)

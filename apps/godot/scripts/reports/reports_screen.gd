@@ -119,13 +119,11 @@ func _row(report: Dictionary) -> ListRow:
 	row.title.text = Loc.t("sweep.report.title") if swept else (Loc.t("raid.reportTitle") if raid else target_name(kind))
 	var time := ReportTime.format(lang, int(m["at"]), _offset_min)
 	row.subtitle.text = time if kind == "" or raid else "%s · %s" % [Loc.t("panel.level", {"level": Fmt.amount(lang, m["level"])}), time]
-	for item: Dictionary in ReportsModel.detail(report)["loot"]:
-		var loot := HBoxContainer.new()
-		loot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		loot.add_theme_constant_override("separation", roundi(HudTheme.px(3)))
-		loot.add_child(HudIcon.new(item["id"], 19.0))
-		loot.add_child(UiKit.label(Fmt.amount(lang, item["amount"]), UiKit.SMALL, HudTheme.TEXT, true))
-		row.extra.add_child(loot)
+	var loot: Array = (ReportsModel.detail(report)["loot"] as Array).map(func(item: Dictionary) -> Array: return [item["id"], Fmt.amount(lang, item["amount"])])
+	if not loot.is_empty():
+		var line := UiKit.amounts(loot)
+		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.extra.add_child(line)
 	row.trailing.add_child(UiKit.badge(result_word(result, String(m["sweep"])), RESULT_COLOURS.get(result, HudTheme.DISABLED)))
 	var id := String(m["id"])
 	row.pressed.connect(func() -> void: open_report(id))

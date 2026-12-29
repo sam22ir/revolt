@@ -11,7 +11,7 @@
     "preview:lan": "pnpm --filter @revolt/client build && pnpm --filter @revolt/client preview",
     "art:process": "node scripts/process-art.mjs",
     "art:terrain": "node scripts/process-terrain.mjs",
-    "art:guide": "cd apps/godot && blender -b -P tools/blender/camp_render.py -- guide",
+    "art:plots": "cd apps/godot && blender -b -P tools/blender/camp_render.py -- plots",
     "art:figure": "cd apps/godot && blender -b -P tools/blender/figure_render.py --",
     "art:buildings": "cd apps/godot && blender -b -P tools/blender/building_scenes.py --",
     "godot:export": "node scripts/export-godot.mjs",

@@ -46,6 +46,7 @@ func _init() -> void:
 	box.add_child(_google_note)
 	box.add_child(_button(_sign_out, "red"))
 	box.add_child(_sign_out_note)
+	_error.visible = false
 	box.add_child(_error)
 	box.add_child(_button(_close, "wood"))
 	card.add_child(box)
@@ -66,6 +67,7 @@ func open(account: Dictionary, google_available: bool) -> void:
 	_account = account
 	_google_available = google_available
 	_error.text = ""
+	_error.visible = _error.text != ""
 	visible = true
 	refresh()
 
@@ -108,11 +110,13 @@ func set_busy() -> void:
 	_google.text = "…"
 	_google.disabled = true
 	_error.text = ""
+	_error.visible = _error.text != ""
 
 ## The last attempt failed: the localized sentence, and the technical detail under it.
 func show_error(detail: String) -> void:
 	refresh()
 	_error.text = "%s\n%s" % [Loc.t("settings.googleFailed"), detail.left(90)] if detail != "" else Loc.t("settings.googleFailed")
+	_error.visible = _error.text != ""
 
 func google_button() -> Button:
 	return _google

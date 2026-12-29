@@ -65,6 +65,7 @@ func _build() -> void:
 	_boards.add_theme_constant_override("separation", roundi(HudTheme.px(5)))
 	for id in RanksModel.PLAYER_BOARDS + RanksModel.ALLIANCE_BOARDS:
 		_board_buttons[id] = _choice(id, _select_board.bind(id))
+		_dress_quiet(_board_buttons[id])
 		_boards.add_child(_board_buttons[id])
 	# The tabs and board choices stay put above the scrolling list; the pinned place stays under it.
 	column.add_child(_tabs)
@@ -110,6 +111,15 @@ func _choice(id: String, on_press: Callable) -> Button:
 	HudTheme.dress(b, "wood", "amber")
 	b.pressed.connect(on_press)
 	return b
+
+## The second choice is a quieter one: flat words in a dark tray, the chosen one lit, so it does not look like a second row of tabs.
+func _dress_quiet(b: Button) -> void:
+	for state in ["normal", "hover"]:
+		b.add_theme_stylebox_override(state, HudTheme.flat(Color(0, 0, 0, 0.26), 8.0))
+	for state in ["pressed", "hover_pressed"]:
+		b.add_theme_stylebox_override(state, HudTheme.flat(Color(HudTheme.GOLD, 0.16), 8.0, Color(HudTheme.GOLD, 0.75), 1.2))
+	b.add_theme_color_override("font_pressed_color", HudTheme.GOLD)
+	b.add_theme_color_override("font_hover_pressed_color", HudTheme.GOLD)
 
 func _select_tab(id: String) -> void:
 	_tab = id
@@ -176,8 +186,17 @@ func _render_board() -> void:
 	var rows := RanksModel.rows(data)
 	var place := RanksModel.my_place(data)
 	_pinned_label.text = Loc.t("ranks.pinned", {"rank": Fmt.amount(Fmt.lang(), place["rank"])}) + "  ·  " + Fmt.amount(Fmt.lang(), place["score"]) if place["rank"] > 0 else Loc.t("live.board.unranked")
+	# No place to pin while there is no list to have a place in.
+	_pinned.visible = not rows.is_empty()
 	if rows.is_empty():
-		body.add_child(_note(Loc.t("live.offlineEmpty" if _failed else ("live.loading" if _loading else "live.board.empty"))))
+		if _loading:
+			body.add_child(EmptyState.new("hourglass", Loc.t("live.loading")))
+			return
+		var empty := EmptyState.new("trophy", Loc.t("live.offlineEmpty" if _failed else "live.board.empty"), Loc.t("sync.retry") if _failed else "")
+		empty.pressed.connect(func() -> void:
+			load_current()
+			refresh())
+		body.add_child(empty)
 		return
 	for r: Dictionary in rows:
 		body.add_child(_row(r))
@@ -191,7 +210,8 @@ func _note(text: String) -> Label:
 func _row(r: Dictionary) -> ListRow:
 	var row := ListRow.new("", true)
 	var alliances := RanksModel.is_alliance_board(_board)
-	row.title.text = "%s  %s" % [Fmt.amount(Fmt.lang(), r["rank"]), r["name"]]
+	row.title.text = String(r["name"])
+	row.set_face(_place(int(r["rank"])))
 	var sub := Fmt.amount(Fmt.lang(), r["score"])
 	if alliances:
 		sub += "  ·  " + Loc.t("ranks.members", {"count": Fmt.amount(Fmt.lang(), r["card"].get("members", 0))})
@@ -209,6 +229,20 @@ func _row(r: Dictionary) -> ListRow:
 		row.trailing.add_child(UiKit.badge(Loc.t(RanksModel.badge_key(int(r["badge"]))), RanksModel.badge_colour(int(r["badge"])).darkened(0.35)))
 	row.pressed.connect(_open_card.bind(r))
 	return row
+
+## The place as a round medal: gold, silver and bronze for the first three, plain after them.
+func _place(rank: int) -> Control:
+	var medal := PanelContainer.new()
+	medal.name = "Place"
+	medal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	medal.custom_minimum_size = Vector2.ONE * HudTheme.px(38)
+	var tint: Color = {1: Color("b8862b"), 2: Color("8d8a83"), 3: Color("9a5f34")}.get(rank, Color("33251a"))
+	medal.add_theme_stylebox_override("panel", HudTheme.round_style(tint, HudTheme.RING if rank <= 3 else HudTheme.BRASS, 38.0, 1.4))
+	var number := UiKit.label(Fmt.amount(Fmt.lang(), rank), UiKit.BODY if rank < 100 else UiKit.SMALL, HudTheme.BUTTON_TEXT, true)
+	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	medal.add_child(number)
+	return medal
 
 func _render_hall() -> void:
 	var intro := _note(Loc.t("ranks.hall.intro"))

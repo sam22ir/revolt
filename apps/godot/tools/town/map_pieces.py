@@ -196,17 +196,12 @@ def alliance_hq():
     return p.render(PAVED, 330, "alliance_hq_modern")
 
 
-def frontier_tower():
-    p = Piece(1.2).add(sprite("guard_tower"), 0, 5, 150).add(sprite("comm_tower"), 85, 25, 70)
-    return p.render(EARTH, 220, "frontier_tower_modern")
-
-
 def main():
     wanted = set(sys.argv[1:])
     entries = {}
     makers = {
         "base_modern": base, "outpost_modern": outpost, "fortified_line_modern": fortified_line, "patrol_modern": patrol,
-        "convoy_modern": convoy, "alliance_hq_modern": alliance_hq, "frontier_tower_modern": frontier_tower,
+        "convoy_modern": convoy, "alliance_hq_modern": alliance_hq,
     }
     for name, fn in makers.items():
         if not wanted or name in wanted:

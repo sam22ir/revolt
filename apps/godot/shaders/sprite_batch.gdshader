@@ -5,7 +5,4 @@ shader_type canvas_item;
 void vertex() {
 	UV = INSTANCE_CUSTOM.xy + UV * INSTANCE_CUSTOM.zw;
 }
-
-void fragment() {
-	COLOR *= texture(TEXTURE, UV);
-}
+// No fragment step: COLOR already holds the instance's colour times the picture; multiplying it again would darken everything.

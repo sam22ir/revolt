@@ -42,7 +42,7 @@ docs/             GDD and design notes
 
 ## Generated data
 
-- `pnpm godot:export` (`scripts/export-godot.mjs`) writes `apps/godot/data/*.json` (balance and golden fixtures from `packages/reference`), `apps/godot/locale/*.po` and `art/buildings-manifest.json`. `pnpm art:process` / `pnpm art:terrain` write the art and its manifests into `apps/godot/art/`. Never edit those files by hand; change the source and re-export.
+- `pnpm godot:export` (`scripts/export-godot.mjs`) writes `apps/godot/data/*.json` (balance and golden fixtures from `packages/reference`), `apps/godot/locale/*.po` and `art/buildings-manifest.json`. `pnpm art:process` writes art and its manifest into `apps/godot/art/`. The world map's art is rendered by `apps/godot/tools/blender/world_render.py`; read `docs/world-map.md` before touching the map. Never edit those files by hand; change the source and re-export.
 - Run it after any change to `packages/rules` data, the locales or the art manifests. Vitest freshness tests fail when the committed files are stale.
 - `apps/godot/data/captured-*.json` are real mock-server replies saved by hand, not generated.
 

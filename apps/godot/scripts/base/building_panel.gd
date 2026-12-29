@@ -223,49 +223,59 @@ func _header(id: String, lang: String, level: int) -> HBoxContainer:
 	var title := UiKit.label(Loc.t("building.%s.name" % id, {}, _background), UiKit.TITLE, INK, true)
 	title.name = "Title"
 	names.add_child(title)
-	names.add_child(UiKit.label(Loc.t("panel.level", {"level": Fmt.amount(lang, level)}), UiKit.SMALL, HudTheme.RING))
+	names.add_child(UiKit.label(Loc.t("panel.level", {"level": Fmt.amount(lang, level)}) if level > 0 else Loc.t("panel.notBuilt"), UiKit.SMALL, HudTheme.RING))
 	head.add_child(names)
-	var close_button := Button.new()
-	close_button.text = "×"
-	close_button.add_theme_font_size_override("font_size", HudTheme.font(UiKit.TITLE + 6.0))
-	close_button.tooltip_text = Loc.t("panel.close")
-	close_button.custom_minimum_size = Vector2.ONE * HudTheme.px(CLOSE_SIZE)
-	close_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	HudTheme.make_round(close_button, "round_red")
-	close_button.pressed.connect(func() -> void:
+	head.add_child(UiKit.close_button(func() -> void:
 		close()
-		closed.emit())
-	head.add_child(close_button)
+		closed.emit()))
 	return head
 
 ## A card with what the building does now (while upgrading or at the maximum level), if it produces or stores anything.
 func _add_stats_card(m: Dictionary, lang: String) -> void:
-	if m["production"] == null and m["storage"] == null:
+	if m["production"] == null and m["storage"] == null and m.get("effect") == null:
 		return
 	var c := UiKit.card()
 	_add_stats(UiKit.card_body(c), m, lang, null)
 	_body.add_child(c)
 
+## A figure now and after: what does not change is not shown as if it did, and what is not built yet has no "now".
+static func _add_stat(body: VBoxContainer, icon: HudIcon, text: String, now: String, later: String, built: bool) -> void:
+	if later == "" or built:
+		body.add_child(UiKit.stat_row(icon, text, now, later if later != now else ""))
+	elif later != now:
+		body.add_child(UiKit.stat_row(icon, text, later, ""))
+	else:
+		icon.free()
+
 ## Production and storage rows; with `next`, each shows now → next.
 func _add_stats(body: VBoxContainer, m: Dictionary, lang: String, next: Variant) -> void:
+	var built := int(m["level"]) > 0
 	if m["production"] != null:
 		var res: String = m["production"]["resource"]
 		var now := Loc.t("panel.perHour", {"amount": "+" + Fmt.amount(lang, m["production"]["perHour"])})
 		var later := "" if next == null or next["production"] == null else Loc.t("panel.perHour", {"amount": "+" + Fmt.amount(lang, next["production"])})
-		body.add_child(UiKit.stat_row(HudIcon.new(res, 24.0), Loc.t("panel.production"), now, later))
+		_add_stat(body, HudIcon.new(res, 24.0), Loc.t("panel.production"), now, later, built)
 	if m["storage"] != null:
 		var later := "" if next == null or next["storage"] == null else Fmt.amount(lang, next["storage"])
-		body.add_child(UiKit.stat_row(HudIcon.new("storage", 26.0), Loc.t("panel.storage"), Fmt.amount(lang, m["storage"]), later))
+		_add_stat(body, HudIcon.new("storage", 26.0), Loc.t("panel.storage"), Fmt.amount(lang, m["storage"]), later, built)
+
+	var gives: Variant = m.get("effect")
+	if gives != null:
+		var shown := func(v: Variant) -> String: return Fmt.duration(float(v)) if gives["kind"] == "time" else Fmt.amount(lang, v)
+		var later: String = "" if next == null else shown.call(gives["next"])
+		_add_stat(body, HudIcon.new(gives["icon"], 26.0), Loc.t(gives["key"]), shown.call(gives["now"]), later, built)
 
 func _build_next(m: Dictionary, lang: String, id: String) -> void:
 	var n: Dictionary = m["next"]
-	var c := UiKit.card(Loc.t("panel.nextLevel", {"level": Fmt.amount(lang, n["toLevel"])}))
+	# How long it takes belongs to the title: the chips under it are what is paid.
+	var first := int(n["toLevel"]) == 1
+	var c := UiKit.section("hammer" if first else "upgrade", Loc.t("panel.buildIt") if first else Loc.t("panel.nextLevel", {"level": Fmt.amount(lang, n["toLevel"])}))
+	UiKit.section_end(c, UiKit.time_chip(Fmt.duration(float(n["durationMs"]))))
 	var body := UiKit.card_body(c)
 	_add_stats(body, m, lang, n)
 	var items: Array = []
 	for cost: Dictionary in n["cost"]:
 		items.append(UiKit.cost_chip(cost["id"], Fmt.amount(lang, cost["amount"]), cost["lacking"]))
-	items.append(UiKit.time_chip(Fmt.duration(float(n["durationMs"]))))
 	body.add_child(UiKit.chips(items))
 	# The check's own reason, or the one the server just gave (it can know better: a stale view, a queue started elsewhere).
 	var reason := _notice if _notice != "" else (String(n["reason"]) if not n["ok"] else "")
@@ -273,7 +283,7 @@ func _build_next(m: Dictionary, lang: String, id: String) -> void:
 		var key := "reason." + reason
 		var text := Loc.t(key, {"level": Fmt.amount(lang, n["toLevel"])})
 		body.add_child(UiKit.warning(text if text != key else Loc.t("reason.unreachable")))
-	var button := UiKit.primary_button(Loc.t("panel.upgrade"))
+	var button := UiKit.primary_button(Loc.t("panel.build" if first else "panel.upgrade"))
 	button.disabled = not n["ok"] or _pending
 	button.pressed.connect(func() -> void: upgrade_pressed.emit(id))
 	body.add_child(button)

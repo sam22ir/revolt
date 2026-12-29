@@ -300,16 +300,14 @@ func _help_screen(requests: Array) -> Array:
 	pair[0].select_tab("help")
 	return pair
 
-func test_the_help_tab_lists_open_requests_and_disables_the_ones_you_cannot_give() -> void:
+func test_the_help_tab_lists_open_requests_with_a_button_only_where_you_can_give() -> void:
 	var pair := await _help_screen([_help_request("a"), _help_request("b", 100_000, true), _help_request("c", 100_000, false, true), _help_request("gone", 10)])
 	var screen: AllianceScreen = pair[0]
 	screen.tick(1000)
 	assert_eq(screen._help_rows.get_child_count(), 3, "the ended request is not listed")
 	var gives := _buttons(screen._help_rows, Loc.t("help.give"))
-	assert_eq(gives.size(), 3)
+	assert_eq(gives.size(), 1, "only the request that can still be answered has a button")
 	assert_false(gives[0].disabled)
-	assert_true(gives[1].disabled, "your own request")
-	assert_true(gives[2].disabled, "already helped")
 
 func test_an_empty_help_tab_says_so() -> void:
 	var pair := await _help_screen([])
@@ -335,7 +333,7 @@ func test_rows_are_rebuilt_when_a_request_is_helped_or_ends() -> void:
 	assert_eq(screen._help_rows.get_child_count(), 1, "the one that ended is gone")
 	pair[1].help = [_help_request("a", 100_000, false, true, 1)]
 	screen.tick(61_000)
-	assert_true(_buttons(screen._help_rows, Loc.t("help.give"))[0].disabled, "helped now")
+	assert_eq(_buttons(screen._help_rows, Loc.t("help.give")).size(), 0, "helped now")
 
 func _rally(id: String, extra := {}) -> Dictionary:
 	var r := {"id": id, "leader": "Ali <b>{x}</b>", "target": {"npcId": "n1", "kind": "patrol", "level": 1, "x": 5, "y": 6}, "gatherUntil": 10000.0,

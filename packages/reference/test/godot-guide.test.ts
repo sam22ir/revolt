@@ -15,21 +15,23 @@ const NOW = 1_800_000_000_000;
 const STEPS: GuideStep[] = ["hq", "supplies", "barracks", "train", "wall"];
 const CHECKED = ["hq", "farm", "armory", "barracks", "watchtower"] as const;
 const INFANTRY = [0, GUIDE_RECRUITS - 1, GUIDE_RECRUITS];
+/** Infantry in the running batch: none, or the recruits. */
+const TRAINING = [0, GUIDE_RECRUITS];
 
-const baseWith = (levels: Record<string, number>, infantry: number): BaseState => {
+const baseWith = (levels: Record<string, number>, infantry: number, training: number): BaseState => {
   const base = createBaseState(NOW);
-  return { ...base, levels: { ...base.levels, ...levels }, troops: { ...base.troops, infantry } } as BaseState;
+  return { ...base, levels: { ...base.levels, ...levels }, troops: { ...base.troops, infantry }, training: training > 0 ? { troop: "infantry", count: training, startedAt: NOW, endsAt: NOW + 60_000 } : null } as BaseState;
 };
 
 const buildFixtures = (): unknown => ({
   recruits: GUIDE_RECRUITS,
   cases: STEPS.flatMap((step) =>
     levelCombos().flatMap((levels) =>
-      INFANTRY.map((infantry) => {
+      INFANTRY.flatMap((infantry) => TRAINING.map((training) => {
         // The guide is on `step` (the one a real account is on when it sends guide_next for it).
-        const r = applyGuideIntent(baseWith(levels, infantry), { stage: step, loot: [...GUIDE_LOOT_IDS] }, { type: "guide_next", step }, NOW, NO_WORLD);
-        return { step, levels, infantry, ok: r.ok, reason: r.ok ? "" : r.reason };
-      }),
+        const r = applyGuideIntent(baseWith(levels, infantry, training), { stage: step, loot: [...GUIDE_LOOT_IDS] }, { type: "guide_next", step }, NOW, NO_WORLD);
+        return { step, levels, infantry, training, ok: r.ok, reason: r.ok ? "" : r.reason };
+      })),
     ),
   ),
 });

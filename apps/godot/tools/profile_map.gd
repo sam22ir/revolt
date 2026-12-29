@@ -12,7 +12,7 @@ func _initialize() -> void:
 	var lap := func(name: String) -> void:
 		print("%-14s %6d ms" % [name, Time.get_ticks_msec() - t[0]])
 		t[0] = Time.get_ticks_msec()
-	var art := GroundArt.load_art()
+	var art := WorldArt.load_art()
 	lap.call("art")
 	var grid := MapGrid.compute(seed, size, cell)
 	lap.call("grid")
@@ -26,17 +26,29 @@ func _initialize() -> void:
 	var rocks := GroundMath.cluster_mask(seed, size, "rocks")
 	var grove := GroundMath.cluster_mask(seed, size, "grove")
 	lap.call("fields")
-	var plan := GroundPlan.build(seed, size, grid["terrain"], flags, fertility, rocks, grove, art.decal_frames_by_kind(), true)
-	lap.call("ground plan")
+	fertility = GroundField.with_latitude(fertility, size)
 	var land := GroundField.land(size, grid["height"], grid["terrain"], fertility, rocks, grove, flags)
 	lap.call("land field")
+	var ground := LandPlan.Ground.new()
+	ground.size = size
+	ground.terrain = grid["terrain"]
+	ground.flags = flags
+	ground.fertility = fertility
+	ground.rocks = rocks
+	ground.grove = grove
+	ground.relief = LandRelief.Sampler.new(land, size)
+	lap.call("relief")
+	MapPicture.of(ground)
+	lap.call("picture")
+	var props := LandPlan.props_in(ground, 0, 0, size, size)
+	lap.call("land plan")
 	var features := GroundField.features(size, FeatureShape.wadi_paths(geo["wadis"]), FeatureShape.road_paths(geo["roads"]), geo["oases"])
 	lap.call("feature field")
 	var layer := PropLayer.new()
 	root.add_child(layer)
-	layer.build(size, plan["props"], art, {})
+	layer.build(size, props, art, {})
 	lap.call("prop layer")
 	layer.set_occupied({100: true, 5000: true, 9000: true})
 	lap.call("prop hide")
-	print("props ", plan["props"].size(), " decals ", plan["decals"].size(), " roads ", geo["roads"].size(), " land ", land.get_size(), " route ", route.region)
+	print("props ", props.size(), " roads ", geo["roads"].size(), " land ", land.get_size(), " route ", route.region)
 	quit()

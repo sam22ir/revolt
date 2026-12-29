@@ -93,7 +93,7 @@ func test_the_requirements_match_the_golden_fixtures_of_the_rules() -> void:
 	var cases: Array = parsed["cases"]
 	assert_gt(cases.size(), 0)
 	for c: Dictionary in cases:
-		var ok := GuideModel.requirement_met(String(c["step"]), c["levels"], int(c["infantry"]))
+		var ok := GuideModel.requirement_met(String(c["step"]), c["levels"], int(c["infantry"]) + int(c["training"]))
 		assert_eq(ok, bool(c["ok"]), "%s with %s and %d infantry" % [c["step"], c["levels"], int(c["infantry"])])
 
 func test_every_step_has_its_title_and_reason_in_every_language() -> void:
@@ -105,8 +105,6 @@ func test_every_step_has_its_title_and_reason_in_every_language() -> void:
 			assert_ne(Loc.t(GuideModel.reason_key(g)), GuideModel.reason_key(g), "%s reason for %s" % [lang, step])
 		var key := GuideModel.action_key(_guide("raid"))
 		assert_ne(Loc.t(key), key, "%s action for the raid" % lang)
-		for item: String in GuideModel.LOOT:
-			assert_ne(Loc.t("guide.loot.%s" % item), "guide.loot.%s" % item, "%s loot name for %s" % [lang, item])
 
 func test_the_card_has_an_action_only_on_the_raid() -> void:
 	for step: String in GuideModel.STEPS:

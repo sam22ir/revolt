@@ -65,13 +65,18 @@ static func section_title(c: PanelContainer) -> Label:
 
 ## A value at the end of a section's heading.
 static func section_value(c: PanelContainer, text: String) -> Label:
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	section_head(c).add_child(spacer)
 	var value := label(text, SMALL, HudTheme.TEXT_SECOND)
-	value.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	section_head(c).add_child(value)
+	section_end(c, value)
 	return value
+
+## Anything at the end of a section's heading (a chip, a number).
+static func section_end(c: PanelContainer, thing: Control) -> void:
+	var title := section_title(c)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.clip_text = true
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	thing.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	section_head(c).add_child(thing)
 
 ## A small solid badge with a word on it (a result), in `colour`.
 static func badge(text: String, colour: Color) -> PanelContainer:
@@ -116,8 +121,9 @@ static func card_body(c: PanelContainer) -> VBoxContainer:
 
 ## A resource amount as an icon and a number; a lacking one is in LACKING.
 static func cost_chip(resource_id: String, amount: String, lacking: bool) -> PanelContainer:
-	var icon := HudIcon.new(resource_id, 24.0)
-	return _chip(icon, label(amount, BODY, HudTheme.LACKING if lacking else HudTheme.TEXT, true))
+	# Small enough that the four costs of a building stand on one line.
+	var icon := HudIcon.new(resource_id, 18.0)
+	return _chip(icon, label(amount, SMALL + 0.5, HudTheme.LACKING if lacking else HudTheme.TEXT, true))
 
 ## Changes a cost or time chip in place (for chips that follow a count every frame).
 static func set_chip(chip: PanelContainer, text: String, lacking := false) -> void:
@@ -143,12 +149,65 @@ static func _chip(icon: Control, value: Label) -> PanelContainer:
 	var box := HudTheme.pill()
 	chip.add_theme_stylebox_override("panel", box)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", roundi(HudTheme.px(5)))
+	row.add_theme_constant_override("separation", roundi(HudTheme.px(4)))
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(icon)
 	row.add_child(value)
 	chip.add_child(row)
 	return chip
+
+## Amounts on one quiet line, each an icon and its number with nothing round them: rewards and loot in a list, where a row of pills would
+## shout louder than what they are for. `items` are [icon name, text].
+static func amounts(items: Array) -> HFlowContainer:
+	var flow := chips([])
+	flow.add_theme_constant_override("h_separation", roundi(HudTheme.px(7)))
+	flow.add_theme_constant_override("v_separation", roundi(HudTheme.px(3)))
+	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for item: Array in items:
+		var one := HBoxContainer.new()
+		one.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		one.add_theme_constant_override("separation", roundi(HudTheme.px(3)))
+		var icon := HudIcon.new(String(item[0]), 18.0)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		one.add_child(icon)
+		one.add_child(label(String(item[1]), SMALL + 0.5, HudTheme.TEXT, true))
+		flow.add_child(one)
+	return flow
+
+## A plain fact with an icon before it, on its own line: what a sheet says in a sentence.
+static func fact(icon_name: String, text: String, colour := HudTheme.TEXT) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
+	var icon := HudIcon.new(icon_name, 24.0)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(icon)
+	var words := label(text, BODY, colour, false, true)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(words)
+	return row
+
+## A calm note: something to know, not something wrong (that is `warning`).
+static func note(text: String, icon_name := "info") -> PanelContainer:
+	var c := PanelContainer.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_theme_stylebox_override("panel", HudTheme.flat(Color(0, 0, 0, 0.24), 8.0))
+	c.add_child(fact(icon_name, text, HudTheme.TEXT_SECOND))
+	return c
+
+## The round red × of a sheet.
+static func close_button(on_press: Callable) -> Button:
+	var b := Button.new()
+	b.text = "×"
+	b.tooltip_text = Loc.t("panel.close")
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", HudTheme.font(BIG + 2.0))
+	b.custom_minimum_size = Vector2.ONE * HudTheme.px(TAP)
+	b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	HudTheme.make_round(b, "round_red")
+	b.pressed.connect(on_press)
+	return b
 
 ## A row of chips that wraps on narrow screens.
 static func chips(items: Array) -> HFlowContainer:

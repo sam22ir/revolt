@@ -10,7 +10,6 @@ const BASE_OTHER := Color("9fb0d0")
 const NPC_HOSTILE := Color("c2412d")
 const OUTLINE := Color(1.0, 0.95, 0.72)
 const NPC_SIZE := 1.45
-const NPC_GROUND := Color(0.35, 0.12, 0.08, 0.28)
 const BADGE_FILL := Color("2b2219")
 const BADGE_RING := Color("c8964a")
 const BADGE_RING_FORTIFIED := Color("d0573a")
@@ -46,10 +45,11 @@ const BADGE_MIN_WIDTH := 44.0
 const NAME_PATTERN := "^[^\\x00-\\x1f\\x7f]{1,12}$"
 const TAG_PATTERN := "^[A-Z0-9]{2,4}$"
 
-enum Mode { SEAMS, OBJECTS }
+enum Mode { SEAMS, OBJECTS, BADGES }
 
 var map: WorldMap
-## SEAMS draws the liberation wash and region borders (under the props); OBJECTS draws bases, NPCs and HQs (above them).
+## SEAMS draws the liberation wash and region borders (under the props); OBJECTS draws bases, NPCs and HQs (above them);
+## BADGES their levels, needs and names, over the people who stand by them.
 var mode := Mode.OBJECTS
 ## How many times the overlay has been drawn (used by tests to prove the draw code ran).
 var draw_count := 0
@@ -78,6 +78,10 @@ func _draw() -> void:
 		# The ground draws the borders and the liberated wash now (map_ground.gdshader).
 		return
 	var snap := map.snapshot
+	if mode == Mode.BADGES:
+		for p: Array in places_in_order(snap):
+			(p[3] as Callable).call(p[2])
+		return
 	for t: Vector2i in zone_tiles:
 		draw_colored_polygon(Iso.footprint(t.x, t.y, 1, 1), ZONE_FILL)
 	for t: Vector2i in spot_tiles:
@@ -85,39 +89,48 @@ func _draw() -> void:
 		draw_colored_polygon(lit, SPOT_FILL)
 		# A rim per tile: the lit set is the ground's own colour under a tint, so its edge is what the eye finds.
 		draw_polyline(PackedVector2Array([lit[0], lit[1], lit[2], lit[3], lit[0]]), SPOT_EDGE, 1.5)
-	# Villages and sites first: they are scenery under the camps, NPCs and HQs.
-	for v: Dictionary in VillageModel.villages(snap):
-		_draw_village(v)
-	for site: Dictionary in SitesModel.sites(snap):
-		_draw_site(site)
-	for b: Dictionary in snap["bases"]:
-		_draw_base(b)
-	for n: Dictionary in snap["npcs"]:
-		_draw_npc(n)
-	for h: Dictionary in snap["hqs"]:
-		_draw_hq(h)
+	# From the back of the map to the front, so what stands nearer covers what is behind it.
+	for p: Array in places_in_order(snap):
+		(p[1] as Callable).call(p[2])
 	for b: Variant in zone_buildings:
 		if b is Dictionary:
 			_draw_alliance_building(b)
 	_draw_ghost()
 	_draw_selection(snap)
 
+## Every place of the snapshot as [depth, how to draw it, it, how to draw its badge], the farthest first.
+func places_in_order(snap: Dictionary) -> Array:
+	var out: Array = []
+	for kind: Array in [
+		[VillageModel.villages(snap), _draw_village, _badge_village, 1.0],
+		[SitesModel.sites(snap), _draw_site, _badge_site, 1.0],
+		[snap["bases"], _draw_base, _badge_base, float(BASE_SPAN)],
+		[snap["npcs"], _draw_npc, _badge_npc, 1.0],
+		[snap["hqs"], _draw_hq, _badge_hq, 1.0],
+	]:
+		for t: Dictionary in kind[0]:
+			out.append([float(t["x"]) + float(t["y"]) + float(kind[3]), kind[1], t, kind[2]])
+	out.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	return out
+
 func _draw_base(b: Dictionary) -> void:
-	var x := int(b["x"])
-	var y := int(b["y"])
-	var corners := Iso.footprint(x, y, BASE_SPAN, BASE_SPAN)
-	var relation := _relation(b)
-	var mine := relation == "mine"
-	# Soft contact shadow plus an owner-coloured glow (stacked shrinking diamonds) so the art melts into the ground.
+	var corners := Iso.footprint(int(b["x"]), int(b["y"]), BASE_SPAN, BASE_SPAN)
 	var centre := (corners[0] + corners[2]) * 0.5
-	var tint := _relation_color(relation)
+	# An owner-coloured glow on the ground round it, so whose camp it is shows from afar.
+	var tint := _relation_color(_relation(b))
 	for step in 4:
-		var k := 1.12 - 0.12 * step
-		draw_colored_polygon(_scaled(corners, centre, k), Color(0.12, 0.08, 0.04, 0.10))
-	for step in 3:
-		draw_colored_polygon(_scaled(corners, centre, 0.95 - 0.12 * step), Color(tint, 0.16))
+		draw_colored_polygon(_oval(centre, Vector2(112.0, 60.0) * (1.0 - 0.07 * step)), Color(tint, 0.13))
 	_draw_piece(MapArt.npc_piece("base"), centre)
-	_draw_badge(b, corners[2] + Vector2(0, 2), tint)
+
+func _badge_base(b: Dictionary) -> void:
+	var corners := Iso.footprint(int(b["x"]), int(b["y"]), BASE_SPAN, BASE_SPAN)
+	_draw_badge(b, corners[2] + Vector2(0, 4), _relation_color(_relation(b)))
+
+static func _oval(centre: Vector2, half: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in 32:
+		out.append(centre + Vector2.from_angle(TAU * i / 32.0) * half)
+	return out
 
 ## A rounded name plate under the base in the owner colour. Canvas text stays short ASCII (rule 6): a handle in
 ## another script gets a plain coloured plate with no text.
@@ -178,17 +191,17 @@ static func _scaled(points: PackedVector2Array, about: Vector2, k: float) -> Pac
 
 func _draw_npc(n: Dictionary) -> void:
 	var c := Iso.tile_center(int(n["x"]), int(n["y"]))
-	var kind := String(n["kind"])
-	var half_w := Iso.TILE_W * 0.5 * NPC_SIZE
-	var half_h := Iso.TILE_H * 0.5 * NPC_SIZE
-	var diamond := PackedVector2Array([c + Vector2(0, -half_h), c + Vector2(half_w, 0), c + Vector2(0, half_h), c + Vector2(-half_w, 0)])
-	draw_colored_polygon(diamond, NPC_GROUND)
-	draw_polyline(PackedVector2Array([diamond[0], diamond[1], diamond[2], diamond[3], diamond[0]]), Color(NPC_HOSTILE, 0.7), 2.0)
-	var piece := MapArt.npc_piece(kind)
+	var piece := MapArt.npc_piece(String(n["kind"]))
+	var strong := String(n["kind"]) == "fortified_line"
+	for step in 3:
+		draw_colored_polygon(_oval(c, (Vector2(80.0, 42.0) if strong else Vector2(62.0, 33.0)) * (1.0 - 0.08 * step)), Color(NPC_HOSTILE, 0.10))
 	if MapArt.has(piece):
 		_draw_piece(piece, c)
-	var ring := BADGE_RING_FORTIFIED if kind == "fortified_line" else BADGE_RING
-	_draw_level_badge(c + Vector2(half_w * 0.62, -half_h * 0.7), 11.0, str(int(n["level"])), ring, 16)
+
+func _badge_npc(n: Dictionary) -> void:
+	var c := Iso.tile_center(int(n["x"]), int(n["y"]))
+	var strong := String(n["kind"]) == "fortified_line"
+	_draw_level_badge(c + (Vector2(50.0, -34.0) if strong else Vector2(40.0, -26.0)), 13.0, str(int(n["level"])), BADGE_RING_FORTIFIED if strong else NPC_HOSTILE, 18)
 
 ## A piece's picture with its footprint's centre at `centre`.
 func _draw_piece(name: String, centre: Vector2, tint := Color.WHITE) -> void:
@@ -203,16 +216,18 @@ func _draw_level_badge(at: Vector2, radius: float, text: String, ring: Color, fo
 const VILLAGE_BADGE_RADIUS := 15.0
 const VILLAGE_BADGE_RING := Color("e0b43c")
 
-## A village (docs/villages-plan.md): its picture, and over it a round badge with the icon of today's need, unless the player already
-## answered it today. Never a target: no level, no hostile colour.
+## A village (docs/villages-plan.md): its picture, and over everything a round badge with the icon of today's need, unless the player
+## already answered it today. Never a target: no level, no hostile colour.
 func _draw_village(v: Dictionary) -> void:
 	var c := Iso.tile_center(int(v["x"]), int(v["y"]))
 	var piece := MapArt.era_piece("village_" + String(v["kind"]))
 	if MapArt.has(piece):
 		_draw_piece(piece, c)
+
+func _badge_village(v: Dictionary) -> void:
 	if map.helped_villages.has(String(v["id"])):
 		return
-	var at := c + Vector2(0, -Iso.TILE_H * 1.6)
+	var at := Iso.tile_center(int(v["x"]), int(v["y"])) + Vector2(0, -Iso.TILE_H * 1.75)
 	draw_circle(at, VILLAGE_BADGE_RADIUS, BADGE_FILL)
 	draw_arc(at, VILLAGE_BADGE_RADIUS, 0.0, TAU, 24, VILLAGE_BADGE_RING, 2.5)
 	var icon := HudIcon.load_texture(String(VillageModel.NEED_ICONS.get(String(v["need"]), "info")))
@@ -236,7 +251,11 @@ func _draw_site(site: Dictionary) -> void:
 		draw_polyline(PackedVector2Array([diamond[0], diamond[1], diamond[2], diamond[3], diamond[0]]), SITE_FLAG_MINE, 3.0)
 	if state != "free":
 		_draw_site_flag(c + Vector2(0, -half_h), SITE_FLAG_MINE if state == "mine" else SITE_FLAG_OTHER)
-	_draw_level_badge(c + Vector2(half_w * 0.62, -half_h * 0.7), SITE_BADGE_RADIUS, SitesModel.label(site), SITE_FLAG_MINE if state == "mine" else BADGE_RING, SITE_BADGE_FONT)
+
+func _badge_site(site: Dictionary) -> void:
+	var c := Iso.tile_center(int(site["x"]), int(site["y"]))
+	var state := SitesModel.state_of(site)
+	_draw_level_badge(c + Vector2(40.0, -22.0), SITE_BADGE_RADIUS, SitesModel.label(site), SITE_FLAG_MINE if state == "mine" else BADGE_RING, SITE_BADGE_FONT)
 
 ## A short pole with a pennant at the site's top corner.
 func _draw_site_flag(base: Vector2, color: Color) -> void:
@@ -247,10 +266,13 @@ func _draw_site_flag(base: Vector2, color: Color) -> void:
 func _draw_hq(h: Dictionary) -> void:
 	var c := Iso.tile_center(int(h["x"]), int(h["y"]))
 	var color := HQ_OWN if h["mine"] else HQ_OTHER
-	var r := 0.62 * Iso.TILE_H
-	draw_circle(c, r, Color(color, 0.35))
-	draw_arc(c, r, 0.0, TAU, 28, color, 4.0 if h["mine"] else 3.0)
+	for step in 3:
+		draw_colored_polygon(_oval(c, Vector2(86.0, 46.0) * (1.0 - 0.07 * step)), Color(color, 0.16))
 	_draw_piece(MapArt.era_piece("alliance_hq"), c)
+
+func _badge_hq(h: Dictionary) -> void:
+	var c := Iso.tile_center(int(h["x"]), int(h["y"]))
+	var r := 0.62 * Iso.TILE_H
 	var tag := String(h["tag"])
 	if _tag_re.search(tag) != null:
 		_draw_text(tag, c + Vector2(0, -r - 22), 16, Color("fff8e6"))

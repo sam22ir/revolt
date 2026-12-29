@@ -1,19 +1,27 @@
 class_name Minimap
 extends Control
-## A small overview of the whole map in its own orientation (apps/client ui/minimap.ts): regions still held or liberated, region
-## borders, targets, camps, alliance HQs and the player's base, and an outline of what the camera shows. Never mirrored in Arabic,
+## A small painting of the whole country in its own orientation, between the sea and the desert (MapPicture): region borders with the
+## liberated ones lit, targets, camps, alliance HQs and the player's base, and an outline of what the camera shows. Never mirrored in Arabic,
 ## since the map does not flip either. A tap jumps the camera to the tile under it.
 
 signal jump(tile: Vector2i)
 
 ## Width in mockup px; the diamond is half as tall.
 const WIDTH := 150.0
-const HELD := Color("74604a")
-const LIBERATED := Color("e0b040")
+const HELD := Color("c3ad62")
+## Held land is a little duller; a liberated region is bright, inside a gold border.
+const HELD_SHADE := Color(0.86, 0.82, 0.80)
+const LIBERATED_LIGHT := Color(1.08, 1.12, 0.92)
+const LIBERATED := Color("f2c14a")
 const BORDER := Color("3a2a1e")
+const SEA := Color("2f7384")
+const SEA_FAR := Color("1f5468")
+const DESERT := Color("dfae6c")
+const DESERT_FAR := Color("c18f55")
+const COAST := Color("f0e2bd")
 const PAPER := Color("f4ead6")
-const NPC := Color("b4583a")
-const NPC_STRONG := Color("6e1a14")
+const NPC := Color("e2603a")
+const NPC_STRONG := Color("c02418")
 const OTHER_BASE := Color("a7b6c2")
 const ALLY := Color("2f9e8f")
 const HQ_OTHER := Color("6a55a8")
@@ -36,8 +44,8 @@ func width_px() -> float:
 	return custom_minimum_size.x
 
 ## New map data: rebakes the regions only when the map or the liberated set changed. `regions` is the region id per tile
-## (WorldMap.region_grid); empty computes it here, which is slower.
-func set_snapshot(snap: Dictionary, now_ms: int, regions := PackedInt32Array()) -> void:
+## (WorldMap.region_grid); empty computes it here, which is slower. `picture` is the land, one px a tile (WorldMap.land_picture).
+func set_snapshot(snap: Dictionary, now_ms: int, regions := PackedInt32Array(), picture: Image = null) -> void:
 	_snap = snap
 	if snap.is_empty():
 		return
@@ -45,10 +53,10 @@ func set_snapshot(snap: Dictionary, now_ms: int, regions := PackedInt32Array()) 
 	var size := int(snap["size"])
 	var held := Balance.liberated_regions(snap.get("liberations", []), now_ms).keys()
 	held.sort()
-	var key := "%d|%d|%s" % [seed, size, held]
+	var key := "%d|%d|%s|%s" % [seed, size, held, picture != null]
 	if key != _base_key:
 		_base_key = key
-		_bake(seed, size, held, regions)
+		_bake(seed, size, held, regions, picture)
 	queue_redraw()
 
 ## Where the camera looks, as the four corners of the free band in tile coordinates.
@@ -60,7 +68,7 @@ func set_view(corners: Array) -> void:
 const TEXELS := 4
 
 ## The regions in tile space (TEXELS per tile, one rectangle per tile and per border), drawn as the diamond by _draw's transform.
-func _bake(seed: int, size: int, liberated: Array, regions: PackedInt32Array) -> void:
+func _bake(seed: int, size: int, liberated: Array, regions: PackedInt32Array, picture: Image = null) -> void:
 	if regions.size() == size * size:
 		_regions = regions
 	else:
@@ -73,7 +81,7 @@ func _bake(seed: int, size: int, liberated: Array, regions: PackedInt32Array) ->
 	for y in size:
 		for x in size:
 			var id := _regions[y * size + x]
-			image.fill_rect(Rect2i(x * TEXELS, y * TEXELS, TEXELS, TEXELS), LIBERATED if liberated.has(id) else HELD)
+			image.fill_rect(Rect2i(x * TEXELS, y * TEXELS, TEXELS, TEXELS), (picture.get_pixel(x, y) if picture != null else HELD) * (LIBERATED_LIGHT if liberated.has(id) else HELD_SHADE))
 	for y in size:
 		for x in size:
 			var id := _regions[y * size + x]
@@ -85,8 +93,11 @@ func _bake(seed: int, size: int, liberated: Array, regions: PackedInt32Array) ->
 				var other := _regions[ny * size + nx]
 				if other == id:
 					continue
-				var c := PAPER if liberated.has(id) or liberated.has(other) else BORDER
-				c.a = 0.8
+				var free := liberated.has(id) or liberated.has(other)
+				var c := LIBERATED if free else BORDER
+				if not free:
+					# A thin line: the land under it still shows.
+					c = image.get_pixel(nx * TEXELS, ny * TEXELS).lerp(BORDER, 0.45)
 				if step.x == 1:
 					image.fill_rect(Rect2i(nx * TEXELS - 1, y * TEXELS, 2, TEXELS), c)
 				else:
@@ -98,19 +109,27 @@ func _draw() -> void:
 		return
 	var w := width_px()
 	var size := int(_snap["size"])
+	# The sea over the two upper edges, the desert under the two lower ones.
+	var top := PackedColorArray([SEA_FAR, SEA_FAR, SEA, SEA])
+	draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(w, 0.0), Vector2(w, w / 4.0), Vector2(0.0, w / 4.0)]), top)
+	draw_polygon(PackedVector2Array([Vector2(0.0, w / 4.0), Vector2(w, w / 4.0), Vector2(w, w / 2.0), Vector2(0.0, w / 2.0)]), PackedColorArray([DESERT, DESERT, DESERT_FAR, DESERT_FAR]))
 	# Tile space to the diamond: x grows down-right, y down-left, the top corner at the middle of the top edge.
 	draw_set_transform_matrix(Transform2D(Vector2(w / (2.0 * size), w / (4.0 * size)), Vector2(-w / (2.0 * size), w / (4.0 * size)), Vector2(w / 2.0, 0.0)))
 	draw_texture_rect(_texture, Rect2(0, 0, size, size), false)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
-	var rim := PackedVector2Array([Vector2(w / 2.0, 0.0), Vector2(w, w / 4.0), Vector2(w / 2.0, w / 2.0), Vector2(0.0, w / 4.0), Vector2(w / 2.0, 0.0)])
-	draw_polyline(rim, Color(0.15, 0.1, 0.07, 0.95), HudTheme.px(2.5), true)
-	draw_polyline(rim, HudTheme.BRASS, HudTheme.px(1.0), true)
+	draw_polyline(PackedVector2Array([Vector2(0.0, w / 4.0), Vector2(w / 2.0, 0.0), Vector2(w, w / 4.0)]), COAST, HudTheme.px(1.0), true)
+	var frame := Rect2(0.0, 0.0, w, w / 2.0)
+	draw_rect(frame, Color(0.15, 0.1, 0.07, 0.95), false, HudTheme.px(3.0))
+	draw_rect(frame, HudTheme.BRASS, false, HudTheme.px(1.2))
 	var at := func(x: int, y: int) -> Vector2: return MinimapMath.tile_to_minimap(size, x + 0.5, y + 0.5, w)
 	# Dots shrink on a bigger map, so hundreds of targets do not cover it.
 	var r := w / 132.0 * 0.75 * clampf(sqrt(64.0 / maxf(size, 1)), 0.5, 1.0)
 	for n: Dictionary in _snap.get("npcs", []):
 		var strong := int(n["level"]) >= int(Balance.data()["npcLevels"].size()) or String(n.get("kind", "")) == "fortified_line"
-		draw_circle(at.call(int(n["x"]), int(n["y"])), (2.4 if strong else 1.5) * r, NPC_STRONG if strong else NPC)
+		var p: Vector2 = at.call(int(n["x"]), int(n["y"]))
+		if strong:
+			draw_circle(p, 2.4 * r, Color(0.12, 0.05, 0.03, 0.75))
+		draw_circle(p, (1.7 if strong else 0.95) * r, NPC_STRONG if strong else NPC)
 	var mine: Dictionary = {}
 	for b: Dictionary in _snap.get("bases", []):
 		if b.get("mine", false):

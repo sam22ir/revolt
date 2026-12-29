@@ -3427,7 +3427,9 @@
   "sweeps": {
     "minHq": 3,
     "choices": ["defend","hide","move"],
-    "movedCalmMs": 259200000
+    "movedCalmMs": 259200000,
+    "warnMs": 7200000,
+    "warnPerTowerMs": 1200000
   },
   "passXpPerTier": 100,
   "passTierCount": 30,

@@ -2,9 +2,8 @@
 //   ground/<terrain>-<n>.jpg : 3x3 sheets of flat diamond tiles -> one atlas per terrain (20 variants), diamond-masked with a feathered edge
 //   props/<kind>-<n>.jpg     : 3x3 sheets of separate objects  -> one atlas per kind, background removed
 //   DECAL_PICKS              : flat surfaces from the ground sheets -> decals.webp, wide feather, tagged by kind (`--decals` rebuilds only this)
-// Writes apps/godot/art/terrain-manifest.json and apps/godot/art/terrain/decals.webp (Godot draws its own props into the
-// manifest's frames, apps/godot/tools/blender/map_pieces.py); while the legacy Phaser client exists, every atlas also goes to
-// apps/client/public/art/terrain/. Run: pnpm art:terrain
+// Only the legacy Phaser client draws these: Godot's map has its own art (apps/godot/tools/blender/world_render.py). Writes
+// apps/client/public/art/terrain/ and the frames' manifest, apps/godot/art/terrain-manifest.json. Run: pnpm art:terrain
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -14,9 +13,6 @@ import { createRequire } from "node:module";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sharp = createRequire(join(root, "package.json"))("sharp");
 const SRC = join(root, "art/raw/terrain");
-const GODOT = join(root, "apps/godot/art/terrain");
-/** The atlases Godot draws; the ground-*.webp and props-*.webp ones are registered in the manifest but never drawn there. */
-const GODOT_ATLASES = new Set(["decals"]);
 /** The legacy Phaser client's copy of every atlas; skipped once apps/client is gone. */
 const PHASER = existsSync(join(root, "apps/client")) ? join(root, "apps/client/public/art/terrain") : null;
 
@@ -191,7 +187,6 @@ const writeAtlas = async (name, frames, atlasW) => {
   const webp = await sharp({ create: { width: atlasW, height, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
     .composite(composites).webp({ quality: 78, alphaQuality: 90, effort: 5 }).toBuffer();
   if (PHASER !== null) await writeFile(join(PHASER, `${name}.webp`), webp);
-  if (GODOT_ATLASES.has(name)) await writeFile(join(GODOT, `${name}.webp`), webp);
   return { w: atlasW, h: height, frames: rects.map((r, i) => ({ ...r, ...(frames[i].meta ?? {}) })) };
 };
 
@@ -221,7 +216,6 @@ const MANIFEST = join(root, "apps/godot/art/terrain-manifest.json");
 // `--decals` rebuilds only decals.webp and its manifest entry, leaving the ground and prop atlases as they are.
 const DECALS_ONLY = process.argv.includes("--decals");
 
-await mkdir(GODOT, { recursive: true });
 if (PHASER !== null) await mkdir(PHASER, { recursive: true });
 const manifest = DECALS_ONLY ? JSON.parse(await readFile(MANIFEST, "utf8")) : { ground: {}, props: {} };
 

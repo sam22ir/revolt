@@ -71,9 +71,9 @@ func test_a_held_wall_ends_on_holds_and_a_broken_one_on_breaks() -> void:
 
 func test_the_card_says_what_the_server_decided() -> void:
 	assert_eq(GuideRaidModel.outcome_key(_raid(true, [1], 5)), "guide.raid.won")
-	assert_eq(GuideRaidModel.outcome_reason_key(_raid(true, [1], 5)), "guide.raid.settler")
+	assert_eq(GuideRaidModel.outcome_reason_key(_raid(true, [1], 5)), "guide.raid.wonLine")
 	assert_eq(GuideRaidModel.outcome_key(_raid(false, [3], 0)), "guide.raid.lost", "no 'safe now' when the wall did not hold")
-	assert_eq(GuideRaidModel.outcome_reason_key(_raid(false, [3], 0)), "guide.raid.lostSettler")
+	assert_eq(GuideRaidModel.outcome_reason_key(_raid(false, [3], 0)), "guide.raid.lostLine")
 
 func test_the_picture_lasts_as_long_as_its_last_beat() -> void:
 	var raid := _raid(true, [1], 5)
@@ -104,3 +104,14 @@ func test_no_home_soldier_falls_when_the_battle_costs_none() -> void:
 
 func test_the_raid_with_no_home_soldiers_has_no_home_falls() -> void:
 	assert_eq(GuideRaidModel.home_fallen(_raid(false, [6], 0, [0]), 0), 0)
+
+func test_the_raid_reads_as_a_battle_report_the_scene_can_play() -> void:
+	var raid := _raid(true, [2, 4], 0)
+	raid["battle"]["rounds"][0]["defenderKilled"] = {"infantry": 3}
+	var report := GuideRaidModel.report(raid, 10, 2)
+	assert_true(BattleModel.can_show(report))
+	var plan := BattleModel.plan(report)
+	assert_true(plan["win"])
+	assert_eq(plan["defeated"], 6)
+	assert_eq([plan["lost"], plan["wounded"]], [1, 2], "one of the three did not come back")
+	assert_false(BattleModel.plan(GuideRaidModel.report(_raid(false, [1], 5), 10, 8))["win"])

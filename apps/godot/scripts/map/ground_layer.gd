@@ -1,19 +1,15 @@
 class_name GroundLayer
 extends Node2D
-## The ground: the inked surface (GroundSurface) and the frontier's raked strip round it (GroundFrame). Props, region seams and
-## objects are separate layers above (see WorldMap).
+## The ground (GroundSurface). Props, region seams and objects are separate layers above (see WorldMap).
 
 var _surface := GroundSurface.new()
-var _frame := GroundFrame.new()
 
 func _ready() -> void:
 	add_child(_surface)
-	add_child(_frame)
 
 ## `land` and `features` are GroundField's pictures of the map.
 func build(size: int, land: Image, features: Image) -> void:
 	_surface.setup(size, land, features)
-	_frame.setup(size)
 
 func update_features(features: Image) -> void:
 	_surface.update_features(features)

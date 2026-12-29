@@ -133,6 +133,20 @@ describe("guide steps check the base, they grant nothing", () => {
     expect(applyGuideIntent(built("watchtower"), wall, { type: "guide_next", step: "wall" }, now, world)).toMatchObject({ ok: true, guide: { stage: "raid" } });
   });
 
+  test("recruits still in training pass the train step, and stand ready when the tower does", () => {
+    const onTheWay: BaseState = { ...built("barracks", "watchtower"), training: { troop: "infantry", count: GUIDE_RECRUITS, startedAt: now, endsAt: now + 60_000 } };
+    const r = run(onTheWay, { stage: "train", loot: [...ALL_LOOT] }, [{ type: "guide_next", step: "train" }]);
+    expect(r.guide.stage).toBe("wall");
+    expect(r.base.troops.infantry).toBe(0);
+    const ready = run(r.base, r.guide, [{ type: "guide_next", step: "wall" }]);
+    expect(ready.guide.stage).toBe("raid");
+    expect(ready.base.troops.infantry).toBe(GUIDE_RECRUITS);
+    expect(ready.base.training).toBeNull();
+    // Too few on the way is still too few.
+    const few: BaseState = { ...onTheWay, training: { ...onTheWay.training!, count: GUIDE_RECRUITS - 1 } };
+    expect(applyGuideIntent(few, { stage: "train", loot: [...ALL_LOOT] }, { type: "guide_next", step: "train" }, now, world)).toEqual({ ok: false, reason: "requirement_unmet" });
+  });
+
   test("a step's check runs on the base at `now`: a finished build counts", () => {
     const b = { ...fresh(), queue: { building: "hq" as const, toLevel: 1, startedAt: T0, endsAt: T0 + 5_000 }, resources: { food: 0, materiel: 50, funds: 50, support: 0, water: 0, fuel: 0 } };
     expect(applyGuideIntent(b, { stage: "hq", loot: [...ALL_LOOT] }, { type: "guide_next", step: "hq" }, T0 + 1_000, world)).toEqual({ ok: false, reason: "requirement_unmet" });

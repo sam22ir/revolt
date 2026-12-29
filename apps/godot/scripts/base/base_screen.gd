@@ -39,6 +39,9 @@ var _story_since := 0
 var tale := ""
 ## Set by the shell while the guided opening runs: the camp keeps its painted day and nobody speaks up.
 var opening := false
+## The building the opening points at now ("" for none), and how its card opens. A tap on it goes straight to the card; the others wait.
+var opening_target := ""
+var opening_mode := "upgrade"
 
 func setup(session: Session) -> void:
 	_session = session
@@ -99,10 +102,14 @@ func set_active(active: bool) -> void:
 
 ## A tapped building: outlined, with its round buttons over it. The card opens from a button.
 func select(id: String) -> void:
+	if opening:
+		if id == opening_target:
+			open_card(id, opening_mode)
+		return
 	view.set_selected(id)
 	panel.close()
 	_set_card_open(false)
-	ring.show_for(id)
+	ring.show_for(id, int(_session.levels.get(id, 0)) > 0)
 
 ## Opens building `id`'s card on `mode` ("upgrade", "info" or "train"); the ring makes way for it.
 func open_card(id: String, mode := "upgrade") -> void:
@@ -194,6 +201,8 @@ func _on_upgrade_pressed(id: String) -> void:
 	panel.set_pending(false)
 	if not verdict["ok"]:
 		panel.set_notice(String(verdict["reason"]))
+	elif opening:
+		deselect() # the camp is the thing to watch now
 
 ## The training intent: the same flow as an upgrade (one request at a time; a refusal's reason is shown under the button).
 func _on_train_pressed(troop: String, count: int) -> void:
@@ -205,6 +214,8 @@ func _on_train_pressed(troop: String, count: int) -> void:
 	panel.set_pending(false)
 	panel.training.set_pending(false)
 	panel.training.set_notice("" if verdict["ok"] else String(verdict["reason"]))
+	if verdict["ok"] and opening:
+		deselect()
 
 ## The heal intent: one request at a time; a refusal's reason is shown under the button.
 func _on_heal_pressed() -> void:

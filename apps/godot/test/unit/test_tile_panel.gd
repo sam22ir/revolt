@@ -191,13 +191,13 @@ func test_a_refusal_shows_under_the_button_and_goes_with_the_next_tile() -> void
 	texts = panel.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
 	assert_false(texts.has(Loc.t("reason.tile_taken")))
 
-func test_every_kind_has_its_icon_and_fits_a_phone() -> void:
+func test_every_kind_has_its_picture_and_fits_a_phone() -> void:
 	var name := "The Very Long Alliance N"
 	var snap := _snap_with_rallies([_rally("a", "n1"), _rally("b", "n1")])
 	snap["bases"].append({"tag": "BBBB", "x": 3, "y": 3, "mine": false, "alliance": name})
 	snap["hqs"] = [{"tag": "WLF", "x": 4, "y": 4, "mine": true}]
 	snap["sites"] = [{"id": "farmland:0", "kind": "farmland", "level": 3, "x": 5, "y": 5, "occupied": false, "mine": false}]
-	var want := {Vector2i(2, 2): "base", Vector2i(3, 3): "avatar", Vector2i(4, 4): "alliance", Vector2i(8, 8): "npc_patrol", Vector2i(11, 8): "npc_fortified_line", Vector2i(5, 5): "food", Vector2i(20, 20): "map"}
+	var want := {Vector2i(2, 2): MapArt.npc_piece("base"), Vector2i(3, 3): MapArt.npc_piece("base"), Vector2i(4, 4): MapArt.era_piece("alliance_hq"), Vector2i(8, 8): MapArt.npc_piece("patrol"), Vector2i(11, 8): MapArt.npc_piece("fortified_line"), Vector2i(5, 5): MapArt.site("farmland", 3), Vector2i(20, 20): "map"}
 	for lang in ["en", "ar"]:
 		TranslationServer.set_locale(lang)
 		for tile: Vector2i in want:
@@ -208,7 +208,9 @@ func test_every_kind_has_its_icon_and_fits_a_phone() -> void:
 			panel.show_notice("tile_taken")
 			panel.update_view(snap, "plain", name, "leader", 0.0)
 			await wait_process_frames(3)
-			assert_eq((panel.find_children("*", "HudIcon", true, false) + panel.find_children("*", "TextureRect", true, false))[0].get("icon_name"), want[tile])
+			# The picture of the place itself, as it stands on the map; empty land has only the map's own icon.
+			var first: Control = panel.find_children("*", "TextureRect", true, false)[0]
+			assert_eq(first.get("icon_name") if first is HudIcon else (first.get_parent() as PlacePicture).piece, want[tile])
 			assert_lte(panel.get_combined_minimum_size().x, 1048.0, "%s %s" % [lang, tile])
 			assert_lte(panel.size.y, 1400.0, "it stays under the top bar: %s %s" % [lang, tile])
 
@@ -216,7 +218,7 @@ func test_a_target_lists_its_defenders_without_the_ones_there_are_none_of() -> v
 	var panel: TilePanel = add_child_autofree(TilePanel.new())
 	panel.show_tile(Vector2i(8, 8))
 	panel.update_view(_snap(), "plain", "")
-	var icons: Array = panel.find_children("*", "TextureRect", true, false).map(func(i: HudIcon) -> String: return i.icon_name)
+	var icons: Array = panel.find_children("*", "TextureRect", true, false).filter(func(t: TextureRect) -> bool: return t is HudIcon).map(func(i: HudIcon) -> String: return i.icon_name)
 	assert_has(icons, "troop_infantry")
 	assert_does_not_have(icons, "troop_heavy")
 

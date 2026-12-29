@@ -10,7 +10,7 @@ const ROOT := "camp_live/"
 ## level 0, and its look's model from level 1 up.
 static func building_model(id: String, level: int) -> String:
 	if level < 1:
-		return ROOT + ("house/hq" if CampLayout.unbuilt_picture(id) == "house" else "plots/" + id)
+		return ROOT + ("house/hq" if id == "hq" else "plots/" + id)
 	return "%sbuildings/%s_%d" % [ROOT, id, CampArt.look_for(level)]
 
 ## The scaffold that stands round a building being upgraded (phase 4): the one built for the look it shows now, or for the first look

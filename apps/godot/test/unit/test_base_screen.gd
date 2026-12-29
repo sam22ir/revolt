@@ -339,3 +339,9 @@ func test_a_second_press_before_the_answer_sends_nothing() -> void:
 	screen.panel.upgrade_pressed.emit("farm")
 	await wait_until(func() -> bool: return not screen.panel.is_pending(), 5.0)
 	assert_eq(api.posted.size(), 1, "one intent for three presses")
+
+func test_a_building_name_steps_aside_from_a_round_button_or_hides() -> void:
+	var button: Array[Rect2] = [Rect2(900, 100, 180, 200)]
+	assert_eq(BaseView.plate_step(Rect2(100, 150, 300, 50), button), 0.0, "clear already")
+	assert_eq(BaseView.plate_step(Rect2(700, 150, 300, 50), button), -100.0 - BaseView.PLATE_GAP)
+	assert_null(BaseView.plate_step(Rect2(850, 150, 220, 50), button), "it would go too far")

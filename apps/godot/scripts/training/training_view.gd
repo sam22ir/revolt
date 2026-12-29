@@ -1,7 +1,7 @@
 class_name TrainingView
 extends VBoxContainer
 ## The barracks training card inside the building card: the batch in progress (bar, countdown, help and speed-up), four troop tiles
-## to choose from, the chosen troop's role and how many are at home and wounded, then the order: a count, the cost (lacking
+## to choose from, the chosen troop's role and how many are at home and wounded, then the order (with one troop in the era the tiles give way to its picture): a count, the cost (lacking
 ## resources in red), the time, and the Train button with the reason it is blocked. While a batch runs the order is hidden, because
 ## the barracks trains one batch at a time. It renders TrainingModel.view and sends the intent through `train_pressed`; the server
 ## decides. One instance lives as long as the panel, so the chosen troop and count survive the card being rebuilt; everything is
@@ -14,6 +14,8 @@ signal help_pressed
 const HELP_NOTE_S := 4.0
 
 var _troop := "infantry"
+## A count the order is held to, with nothing to set (the guided opening's ten recruits); 0 leaves it to the player.
+var fixed_count := 0
 var _pending := false
 var _blocked := false
 var _text_key := ""
@@ -32,6 +34,9 @@ var _help_button := Button.new()
 var _help_note := UiKit.label("", UiKit.BODY, HudTheme.LACKING, false, true)
 var _help_note_timer := Timer.new()
 var _tiles: Dictionary = {}
+## The row of tiles, hidden while the era has a single troop: there is nothing to choose, and the order fits the phone.
+var _tile_row: HBoxContainer
+var _medallion := UiKit.troop_medallion("infantry", 50.0)
 var _title := UiKit.label("", UiKit.BODY, HudTheme.RING, true)
 var _role := UiKit.label("", UiKit.BODY, HudTheme.TEXT_SECOND, false, true)
 var _home_chip := UiKit.stat_chip("base", "")
@@ -96,14 +101,26 @@ func _build_tiles() -> void:
 		tile.pressed.connect(choose.bind(id))
 		row.add_child(tile)
 		_tiles[id] = tile
+	_tile_row = row
 	add_child(row)
 
 func _build_order() -> void:
 	var c := UiKit.card()
 	var body := UiKit.card_body(c)
-	body.add_child(_title)
+	# The lone troop's picture stands beside its name; with several, the chosen tile above already shows it.
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", roundi(HudTheme.px(10)))
+	_medallion.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(_medallion)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	words.add_theme_constant_override("separation", roundi(HudTheme.px(4)))
+	words.add_child(_title)
+	words.add_child(UiKit.chips([_home_chip, _wounded_chip]))
+	head.add_child(words)
+	body.add_child(head)
 	body.add_child(_role)
-	body.add_child(UiKit.chips([_home_chip, _wounded_chip]))
 	add_child(c)
 	_order.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
 	_stepper.changed.connect(func(_value: int) -> void: _notice_code = "")
@@ -137,8 +154,10 @@ func update_context(ctx: Dictionary) -> void:
 		_job_key = job_key
 		_notice_code = ""
 	var lang := String(ctx["lang"])
+	_stepper.visible = fixed_count == 0
+	_limit.visible = fixed_count == 0
 	var m := TrainingModel.view(int(ctx["barracks"]), ctx["troops"], ctx["wounded"], ctx["training"], ctx["amounts"], int(ctx["now_ms"]),
-		_troop, _stepper.value, bool(ctx.get("can_help", false)))
+		_troop, count(), bool(ctx.get("can_help", false)))
 	_update_job(m["job"], lang)
 	if ctx.has("speedup"):
 		speedup.update_view(ctx["speedup"])
@@ -149,6 +168,8 @@ func update_context(ctx: Dictionary) -> void:
 	for row: Dictionary in m["rows"]:
 		(_tiles[row["id"]] as TroopTile).update_row(row, lang)
 		(_tiles[row["id"]] as TroopTile).visible = allowed.has(row["id"])
+	_tile_row.visible = allowed.size() > 1
+	_medallion.visible = allowed.size() <= 1
 	if not allowed.has(_troop):
 		_troop = "infantry"
 	_title.text = Loc.t("troop.%s.name" % _troop)
@@ -165,6 +186,11 @@ func update_context(ctx: Dictionary) -> void:
 	if reason != "":
 		UiKit.set_warning(_warning, Loc.t("reason." + reason))
 	_submit.disabled = _blocked or _pending
+	_submit.text = Loc.t("train.start") if fixed_count == 0 else "%s · %s" % [Loc.t("train.start"), Fmt.amount(lang, fixed_count)]
+
+## How many the order is for.
+func count() -> int:
+	return fixed_count if fixed_count > 0 else _stepper.value
 
 ## Chooses a troop (a tap on its tile).
 func choose(troop: String) -> void:
@@ -196,7 +222,7 @@ func _retranslate() -> void:
 func _on_submit() -> void:
 	if _blocked or _pending:
 		return
-	train_pressed.emit(_troop, _stepper.value)
+	train_pressed.emit(_troop, count())
 
 func _update_costs(m: Dictionary, lang: String) -> void:
 	for id: String in _cost_chips:

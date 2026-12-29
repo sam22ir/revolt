@@ -1,15 +1,17 @@
 class_name CinematicModel
 extends RefCounted
-## The opening movie, as data and pure functions (no nodes): six painted shots rendered from the camp's own Blender model
-## (tools/blender/cine_shots.py -> art/cinematic/<id>.webp), each with a slow camera move, a line of subtitle and a few lights and
-## particles tied to points in the picture (data/cinematic-art.json, written by the same script). The story is a fictional hidden camp
+## The opening movie, as data and pure functions (no nodes): six painted shots (art/cinematic/<id>.webp, see its
+## README), each with a slow camera move, a line of subtitle and a few lights and particles tied to points in the picture
+## (data/cinematic-art.json). The story is a fictional hidden camp
 ## at dawn: nameless fighters, no faces, no real event or person (GDD §6). `CinematicScene` plays it; `ShotLayer` draws a shot.
 ## Everything here is a function of the time since the movie began, so the same time always gives the same picture.
 
 const PLATE_DIR := "res://art/cinematic/"
 const ANCHORS_PATH := "res://data/cinematic-art.json"
 ## The plates' size in pixels; every plate has it.
-const PLATE_SIZE := Vector2(1296, 2304)
+const PLATE_SIZE := Vector2(1536, 2304)
+## Where the launch screen looks on the camp's picture (a fraction of it): the houses, the tower and the flag on the narrowest phone.
+const REST_AT := Vector2(0.55, 0.5)
 ## A shot melts into the next one over this many seconds, ending where the next shot's own time starts.
 const FADE := 0.9
 ## From black at the very start, and into the launch screen at the very end.
@@ -34,25 +36,25 @@ const GOLD := Color(1.0, 0.82, 0.55)
 ## anchor: a point of cinematic-art.json, radius in plate pixels, color, strength, flicker}.
 const SHOTS := [
 	{"id": "night", "secs": 6.2, "line": "cinematic.line.night",
-		"from": {"zoom": 1.0, "at": Vector2(0.5, 0.5)}, "to": {"zoom": 1.3, "at": Vector2(0.48, 0.53)},
-		"fx": [{"kind": "glow", "anchor": "fire", "radius": 90.0, "color": WARM, "strength": 0.6, "flicker": 0.45},
-			{"kind": "glow", "anchor": "lamp", "radius": 70.0, "color": LAMP, "strength": 0.5, "flicker": 0.2}]},
+		"from": {"zoom": 1.0, "at": Vector2(0.5, 0.5)}, "to": {"zoom": 1.4, "at": Vector2(0.57, 0.5)},
+		"fx": [{"kind": "glow", "anchor": "fire", "radius": 110.0, "color": WARM, "strength": 0.6, "flicker": 0.45},
+			{"kind": "glow", "anchor": "moon", "radius": 260.0, "color": Color(0.8, 0.86, 1.0), "strength": 0.16, "flicker": 0.05}]},
 	{"id": "fire", "secs": 6.4, "line": "cinematic.line.fire",
-		"from": {"zoom": 1.0, "at": Vector2(0.5, 0.5)}, "to": {"zoom": 1.38, "at": Vector2(0.5, 0.63)},
-		"fx": [{"kind": "glow", "anchor": "fire", "radius": 520.0, "color": WARM, "strength": 0.42, "flicker": 0.5},
+		"from": {"zoom": 1.0, "at": Vector2(0.5, 0.5)}, "to": {"zoom": 1.25, "at": Vector2(0.54, 0.54)},
+		"fx": [{"kind": "glow", "anchor": "fire", "radius": 520.0, "color": WARM, "strength": 0.3, "flicker": 0.5},
 			{"kind": "embers", "anchor": "fire", "radius": 40.0}]},
 	{"id": "map", "secs": 6.6, "line": "cinematic.line.map",
-		"from": {"zoom": 1.45, "at": Vector2(0.36, 0.34)}, "to": {"zoom": 1.1, "at": Vector2(0.5, 0.56)},
-		"fx": [{"kind": "glow", "anchor": "lamp", "radius": 380.0, "color": LAMP, "strength": 0.4, "flicker": 0.15}]},
+		"from": {"zoom": 1.35, "at": Vector2(0.3, 0.3)}, "to": {"zoom": 1.08, "at": Vector2(0.56, 0.5)},
+		"fx": [{"kind": "glow", "anchor": "lamp", "radius": 380.0, "color": LAMP, "strength": 0.35, "flicker": 0.15}]},
 	{"id": "column", "secs": 7.0, "line": "cinematic.line.column",
-		"from": {"zoom": 1.45, "at": Vector2(0.66, 0.5)}, "to": {"zoom": 1.45, "at": Vector2(0.34, 0.5)},
-		"fx": [{"kind": "glow", "anchor": "sun", "radius": 900.0, "color": GOLD, "strength": 0.3, "flicker": 0.1},
+		"from": {"zoom": 1.2, "at": Vector2(0.74, 0.5)}, "to": {"zoom": 1.2, "at": Vector2(0.28, 0.5)},
+		"fx": [{"kind": "glow", "anchor": "sun", "radius": 620.0, "color": GOLD, "strength": 0.25, "flicker": 0.1},
 			{"kind": "motes"}]},
 	{"id": "house", "secs": 6.9, "line": "cinematic.line.house",
-		"from": {"zoom": 1.0, "at": Vector2(0.5, 0.55)}, "to": {"zoom": 1.3, "at": Vector2(0.55, 0.38)},
+		"from": {"zoom": 1.0, "at": Vector2(0.45, 0.55)}, "to": {"zoom": 1.22, "at": Vector2(0.64, 0.4)},
 		"fx": [{"kind": "smoke", "anchor": "smoke", "radius": 14.0}, {"kind": "motes"}]},
 	{"id": "camp", "secs": 6.9, "line": "cinematic.line.camp",
-		"from": {"zoom": 1.35, "at": Vector2(0.45, 0.38)}, "to": {"zoom": 1.0, "at": Vector2(0.5, 0.5)},
+		"from": {"zoom": 1.35, "at": Vector2(0.62, 0.42)}, "to": {"zoom": 1.0, "at": REST_AT},
 		"fx": [{"kind": "smoke", "anchor": "smoke_hq", "radius": 12.0}, {"kind": "motes"}]},
 ]
 
@@ -98,7 +100,7 @@ static func line_key(i: int) -> String:
 static func fx(i: int) -> Array:
 	return SHOTS[i]["fx"]
 
-## A point of picture `id` in plate pixels (written by the Blender script), or (-1, -1) when the shot has no such point.
+## A point of picture `id` in plate pixels, or (-1, -1) when the shot has no such point.
 static func anchor(id: String, name: String) -> Vector2:
 	if _anchors.is_empty():
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(ANCHORS_PATH))
@@ -120,7 +122,7 @@ static func view(i: int, local: float) -> Dictionary:
 
 ## The slow drift of the launch screen's key art (the camp shot at rest, starting where the movie's last shot ends).
 static func rest_view(seconds: float) -> Dictionary:
-	return {"zoom": 1.0 + 0.04 * (0.5 - 0.5 * cos(seconds * 0.18)), "at": Vector2(0.5 + 0.012 * sin(seconds * 0.11), 0.5)}
+	return {"zoom": 1.0 + 0.04 * (0.5 - 0.5 * cos(seconds * 0.18)), "at": REST_AT + Vector2(0.012 * sin(seconds * 0.11), 0.0)}
 
 ## Pixels on the screen per plate pixel when the plate covers `viewport` and is zoomed by `zoom`.
 static func scale_for(viewport: Vector2, zoom: float) -> float:

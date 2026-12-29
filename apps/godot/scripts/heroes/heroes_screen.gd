@@ -7,7 +7,7 @@ extends PageFrame
 
 signal closed
 
-const COLUMNS := 2
+const COLUMNS := 3
 
 var _session: Session
 var _body := body
@@ -144,12 +144,8 @@ func _recruit_card() -> Control:
 	var lang := Fmt.lang()
 	var card := UiKit.section("support", Loc.t("heroes.recruit"))
 	var v := UiKit.card_body(card)
-	var gap := Control.new()
-	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UiKit.section_head(card).add_child(gap)
 	for item: Dictionary in HeroesModel.recruit_cost(_amounts):
-		UiKit.section_head(card).add_child(UiKit.cost_chip(String(item["id"]), Fmt.amount(lang, item["amount"]), item["lacking"]))
+		UiKit.section_end(card, UiKit.cost_chip(String(item["id"]), Fmt.amount(lang, item["amount"]), item["lacking"]))
 	if _recruit_note is Dictionary and _recruit_note["kind"] == "drawn":
 		v.add_child(_drawn_row(_recruit_note))
 	var block := HeroesModel.recruit_block(_session.state, _amounts)
@@ -164,15 +160,14 @@ func _recruit_card() -> Control:
 		why = String(_recruit_note["reason"])
 	if why != "":
 		v.add_child(UiKit.warning(Loc.t("reason." + why, {"level": Fmt.amount(lang, HeroesModel.progression()["drawMinHall"])})))
+	# The guarantee first, since it moves with every draw; then the published odds as a bar with its legend.
+	var pity := int(_session.state.get("heroes", {}).get("pity", 0))
+	var run := int(HeroesModel.progression()["pityDraws"])
+	v.add_child(_line(Loc.t("heroes.pity", {"count": Fmt.amount(lang, run), "left": Fmt.amount(lang, HeroesModel.pity_left(pity))}), UiKit.SMALL, HudTheme.TEXT))
 	var odds := HeroesModel.odds_percent()
 	var parts := ["common", "rare", "legendary"].map(func(r: String) -> Array: return [odds[r], HeroPortrait.FRAMES[r]])
 	v.add_child(SegmentBar.new(100.0, parts))
 	v.add_child(_line(Loc.t("heroes.odds", {"common": Fmt.amount(lang, odds["common"]), "rare": Fmt.amount(lang, odds["rare"]), "legendary": Fmt.amount(lang, odds["legendary"])}), UiKit.SMALL, HudTheme.TEXT_SECOND))
-	var pity := int(_session.state.get("heroes", {}).get("pity", 0))
-	var run := int(HeroesModel.progression()["pityDraws"])
-	var left := HeroesModel.pity_left(pity)
-	v.add_child(SegmentBar.new(float(run), [[run - left, Color("4f86ad")]]))
-	v.add_child(_line(Loc.t("heroes.pity", {"count": Fmt.amount(lang, run), "left": Fmt.amount(lang, left)}), UiKit.SMALL, HudTheme.TEXT_SECOND))
 	return card
 
 ## Who the last draw brought, by their portrait.
@@ -220,7 +215,7 @@ func _portrait_card(c: Dictionary) -> Control:
 	var lang := Fmt.lang()
 	var owned: Variant = c["owned"]
 	var card := UiKit.card()
-	var picture := Picture.new("heroes/" + String(c["id"]), 300.0)
+	var picture := Picture.new("heroes/" + String(c["id"]), 236.0)
 	picture.focus = Vector2(0.5, 0.2)
 	picture.shade = 0.85
 	picture.rim = HeroPortrait.FRAMES[c["def"]["rarity"]]

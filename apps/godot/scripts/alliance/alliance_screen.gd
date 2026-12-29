@@ -286,10 +286,11 @@ func _tab_button(id: String, group: ButtonGroup) -> Button:
 func _fit_tab_label(label: Label) -> void:
 	if label.size.x <= 0.0:
 		return
+	var room := label.size.x - HudTheme.px(8) # clear of the tab's rounded edge
 	var font := label.get_theme_font("font")
 	var px := HudTheme.font(UiKit.SMALL)
 	var least := px * 0.7
-	while px > least and font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(px)).x > label.size.x:
+	while px > least and font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(px)).x > room:
 		px -= 1.0
 	var size_px := roundi(px)
 	if label.get_theme_font_size("font_size") != size_px:
@@ -343,16 +344,18 @@ func _rebuild_help(open: Array) -> void:
 		row.extra.add_child(time)
 		if bool(r.get("mine", false)) or bool(r.get("helped", false)):
 			row.trailing.add_child(UiKit.badge(Loc.t("help.yours" if r.get("mine", false) else "help.helped"), ReportsScreen.RESULT_COLOURS["victory"]))
-		var give := _row_button(Loc.t("help.give"))
-		give.disabled = not HelpModel.can_give(r)
-		give.pressed.connect(_on_give.bind(give, String(r["id"])))
-		row.trailing.add_child(give)
+		# One's own request, or one already answered, says so and needs no dead button beside it.
+		if HelpModel.can_give(r):
+			var give := _row_button(Loc.t("help.give"))
+			give.pressed.connect(_on_give.bind(give, String(r["id"])))
+			row.trailing.add_child(give)
 		_help_rows.add_child(row)
 
 ## A bar of how many of `most` there are.
 func _meter(count: int, most: int) -> SegmentBar:
 	var bar := SegmentBar.new(float(most), [[count, FILLED]])
-	bar.custom_minimum_size.x = HudTheme.px(120)
+	bar.custom_minimum_size.x = HudTheme.px(110)
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return bar
 
 ## A row's own green button.
@@ -636,7 +639,7 @@ func _member(m: Dictionary, my_rank: String) -> Control:
 	var actions := AllianceModel.member_actions(my_rank, m)
 	var group := VBoxContainer.new()
 	group.add_theme_constant_override("separation", roundi(HudTheme.px(3)))
-	var row := ListRow.new("avatar", not actions.is_empty())
+	var row := ListRow.new("avatar", not actions.is_empty(), 40.0)
 	row.title.text = handle
 	row.title.add_theme_color_override("font_color", GOLD if me else HudTheme.BUTTON_TEXT)
 	row.subtitle.text = Loc.t("alliance.you") if me else ""
