@@ -144,6 +144,13 @@ func markers() -> MarchMarkers:
 func life() -> MapLife:
 	return _life
 
+## The time of day over the map: `tint` falls on the land and all that stands on it; the lamps and the levels and names keep their own light.
+func set_light(tint: Color) -> void:
+	modulate = tint
+	var own := Color(1.0 / maxf(tint.r, 0.1), 1.0 / maxf(tint.g, 0.1), 1.0 / maxf(tint.b, 0.1))
+	_badges.modulate = own
+	_lights.modulate = own
+
 ## The lamps lit after dark.
 func lights() -> MapLights:
 	return _lights
@@ -261,7 +268,7 @@ func build(snap: Dictionary) -> void:
 	_loaded = {}
 	_queue = []
 	_working = -1
-	var land: Image = await _background_result(_background(GroundField.land.bind(size, grid["height"], _terrain, fertility, rocks, grove, flags)))
+	var land: Image = await _background_result(_background(GroundField.land.bind(size, grid["height"], _terrain, fertility, rocks, grove, _levelled(flags, snap))))
 	_land = LandPlan.Ground.new()
 	_land.size = size
 	_land.terrain = _terrain
@@ -306,6 +313,18 @@ func build(snap: Dictionary) -> void:
 		var next := _pending
 		_pending = {}
 		await apply_snapshot(next)
+
+## The landmarks with the ground round every village and resource site marked clear, so the land lies level there: no hill's bank runs through
+## a village and no mountain rises in front of it. Those places never move, unlike camps and posts.
+static func _levelled(flags: PackedByteArray, snap: Dictionary) -> PackedByteArray:
+	var out := flags.duplicate()
+	var n := int(snap["size"])
+	for places: Array in [VillageModel.villages(snap), SitesModel.sites(snap)]:
+		for t: Dictionary in places:
+			for y in range(maxi(int(t["y"]) - 1, 0), mini(int(t["y"]) + 2, n)):
+				for x in range(maxi(int(t["x"]) - 1, 0), mini(int(t["x"]) + 2, n)):
+					out[y * n + x] |= Geography.GEO_ROAD
+	return out
 
 ## Windowed maps: the camera shows `view` (world px) at `view_zoom`. Loads the chunks round it when it has moved past those loaded, and
 ## draws their props (filled in the background). Nothing loads while props are hidden (zoomed far out).

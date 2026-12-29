@@ -1476,7 +1476,7 @@ func _process(_delta: float) -> void:
 		_map.life().tick(now, _map_view_rect(), _camera.view_zoom)
 		# The same evening falls over the map as over the camp, a little lighter so the roads are still read.
 		var light := CampDay.light(now)
-		_map.modulate = Color.WHITE.lerp(light["tint"], 0.7)
+		_map.set_light(Color.WHITE.lerp(light["tint"], 0.7))
 		_map.lights().tick(now, _map_view_rect(), light["night"])
 		# The minimap takes the snapshot once a second: its dots follow the map, its regions rebake only on a liberation.
 		if Time.get_ticks_msec() - _minimap_ms > 1000:

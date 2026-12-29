@@ -46,13 +46,13 @@ func _draw() -> void:
 		return
 	var snap := map.snapshot
 	for b: Dictionary in snap["bases"]:
-		_lamp(Iso.tile_to_world(float(b["x"]) + 1.0, float(b["y"]) + 1.0), 230.0, 0.62)
+		_lamp(Iso.tile_to_world(float(b["x"]) + 1.0, float(b["y"]) + 1.0), 300.0, 0.62)
 	for v: Dictionary in VillageModel.villages(snap):
-		_lamp(Iso.tile_center(int(v["x"]), int(v["y"])), 170.0, 0.52)
+		_lamp(Iso.tile_center(int(v["x"]), int(v["y"])), 230.0, 0.55)
 	for h: Dictionary in snap["hqs"]:
-		_lamp(Iso.tile_center(int(h["x"]), int(h["y"])), 180.0, 0.55)
+		_lamp(Iso.tile_center(int(h["x"]), int(h["y"])), 240.0, 0.55)
 	for n: Dictionary in snap["npcs"]:
-		_lamp(Iso.tile_center(int(n["x"]), int(n["y"])), 110.0, 0.36)
+		_lamp(Iso.tile_center(int(n["x"]), int(n["y"])), 130.0, 0.34)
 
 func _lamp(at: Vector2, wide: float, strength: float) -> void:
 	if not _view.has_point(at):

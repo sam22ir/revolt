@@ -451,5 +451,6 @@ void fragment() {
 	float cloud = texture(noise_tex, (world + TIME * vec2(11.0, 5.5)) / vec2(2600.0, 1300.0) + 0.5).g;
 	colour *= 1.0 - 0.10 * smoothstep(0.56, 0.70, cloud);
 	colour *= 1.0 + (n_wide.b - 0.5) * 0.12;
-	COLOR = vec4(colour, 1.0);
+	// Times what the map is tinted by: evening and night fall over the land as over the trees.
+	COLOR = vec4(colour * COLOR.rgb, 1.0);
 }
