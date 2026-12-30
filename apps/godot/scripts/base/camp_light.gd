@@ -8,6 +8,8 @@ const FIRE_REACH := 120.0
 const WINDOW_REACH := 46.0
 ## The mask is this much smaller than the camp: lamplight has no edges.
 const MASK_SCALE := 0.25
+## The light reaches this far above the camp, over the land that shows behind the top bar (CampPicture).
+const ABOVE := 320.0
 
 var _dark := Sprite2D.new()
 var _glow := Sprite2D.new()
@@ -18,6 +20,7 @@ func _init() -> void:
 	for part: Sprite2D in [_dark, _glow]:
 		part.centered = false
 		part.scale = Vector2.ONE / MASK_SCALE
+		part.position.y = -ABOVE
 		part.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		var m := ShaderMaterial.new()
 		m.shader = load("res://visuals/parts/night.gdshader" if part == _dark else "res://visuals/parts/glow.gdshader")
@@ -59,7 +62,7 @@ func _make_mask(levels: Dictionary, summary: Dictionary) -> void:
 	if key == _made_for:
 		return
 	_made_for = key
-	var size := Vector2i(CampLayout.world() * MASK_SCALE)
+	var size := Vector2i((CampLayout.world() + Vector2(0.0, ABOVE)) * MASK_SCALE)
 	var mask := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 	mask.fill(Color.BLACK)
 	var discs := {}
@@ -68,7 +71,7 @@ func _make_mask(levels: Dictionary, summary: Dictionary) -> void:
 		if not discs.has(reach):
 			discs[reach] = _disc(reach)
 		var disc: Image = discs[reach]
-		mask.blend_rect(disc, Rect2i(Vector2i.ZERO, disc.get_size()), Vector2i((lamp[0] as Vector2) * MASK_SCALE) - disc.get_size() / 2)
+		mask.blend_rect(disc, Rect2i(Vector2i.ZERO, disc.get_size()), Vector2i(((lamp[0] as Vector2) + Vector2(0.0, ABOVE)) * MASK_SCALE) - disc.get_size() / 2)
 	var tex := ImageTexture.create_from_image(mask)
 	_dark.texture = tex
 	_glow.texture = tex
