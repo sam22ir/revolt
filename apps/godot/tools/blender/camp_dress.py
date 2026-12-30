@@ -517,6 +517,8 @@ class _On:
 def kit(land):
     k = ck.Kit(12)
     dress(land, k)
+    # Ink ids from 0.5 to 0.8 are the buildings' own (camp_render.py cuts them out of the picture by it): nothing of the ground may have one.
+    k.inks = [v - 0.35 if 0.499 < v < 0.801 else v for v in k.inks]
     return k
 
 
