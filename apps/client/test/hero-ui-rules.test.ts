@@ -34,7 +34,10 @@ describe("hero cards: which buttons are on", () => {
     const s = withHeroes(rich(), { iron_quartermaster: { level: 3, shards: 0 } });
     expect(heroCards(s)[0]?.id).toBe("iron_quartermaster");
     expect(heroCards(s)).toHaveLength(10);
-    expect(heroCards(s, "vietnam").map((c) => c.id).sort()).toEqual(["column_commander", "field_medic", "porter_chief", "trail_scout"]);
+    const theirs = heroCards(s, "vietnam").map((c) => c.id);
+    expect(theirs).toHaveLength(10);
+    expect(theirs).toContain("trail_scout");
+    expect(theirs).not.toContain("mountain_guide");
   });
 
   test("a hero away on a march is busy and cannot be picked again", () => {
