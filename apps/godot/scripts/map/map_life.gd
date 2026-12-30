@@ -81,6 +81,7 @@ func _draw() -> void:
 		_draw_roads(seen)
 		_draw_camps(seen)
 		_draw_builders(seen)
+		_draw_lantern_raid(seen)
 	# Far out the chart has its own flags (WarMap).
 	if not WarMap.is_far(_zoom):
 		_draw_flags(_view.grow(260.0))
@@ -142,6 +143,32 @@ func _draw_camps(seen: Rect2) -> void:
 			var offset := (s["offset"] as Vector2) * 1.9
 			if offset.y > 0.0:
 				_figure("guard", at + offset, s["heading"], 0.9)
+
+## The lantern the army is coming for: rings of red run out from it to where a victory still helps, and the time it has left.
+func _draw_lantern_raid(seen: Rect2) -> void:
+	var raid := map.lantern_raid
+	if raid.is_empty() or float(raid["at"]) <= _now:
+		return
+	var at := Iso.tile_center(int(raid["x"]), int(raid["y"]))
+	var far := float((Balance.data()["lantern"] as Dictionary)["watchRadius"]) * Iso.TILE_W * 0.7
+	if not seen.grow(far).has_point(at):
+		return
+	var held: bool = raid["held"]
+	var colour := Color("8fc25a") if held else Color("e2553d")
+	for i in (1 if held else 3):
+		var t := fposmod(_now / 3600.0 + i / 3.0, 1.0) if not held else 1.0
+		draw_polyline(_ring(at, lerpf(60.0, far, t)), Color(colour, (1.0 - t) * 0.75 if not held else 0.5), 5.0, true)
+	draw_polyline(_ring(at, far), Color(colour, 0.35), 3.0, true)
+	var icon := HudIcon.load_texture("alarm")
+	if icon != null and not held:
+		var hop := absf(sin(_now / 260.0)) * 7.0
+		draw_texture_rect(icon, Rect2(at + Vector2(-19.0, -138.0 - hop), Vector2.ONE * 38.0), false)
+
+static func _ring(at: Vector2, wide: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in 49:
+		out.append(at + Vector2(cos(TAU * i / 48.0), sin(TAU * i / 48.0) * 0.5) * wide)
+	return out
 
 ## Workers at the buildings of the player's alliance that are being built, and a bar of how far they are once all of them are there.
 func _draw_builders(seen: Rect2) -> void:

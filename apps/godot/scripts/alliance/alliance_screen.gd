@@ -25,6 +25,8 @@ signal home_requested
 signal rally_join_requested(rally: Dictionary)
 ## The build sheet asked to pick a building's spot on the map (the shell takes the player to the map and back).
 signal pick_map_requested(building: String)
+## Show a tile of the map (a lantern, or where the army is going).
+signal look_requested(tile: Vector2i)
 ## The leader wants to choose the headquarters' place: the shell opens the map.
 signal place_hq_requested
 ## Chests to open: the shell shows what is in them and awaits `collect`.
@@ -169,6 +171,9 @@ func setup(session: Session) -> void:
 	_friend_sheet.setup(session)
 	_village.action_requested.connect(_on_building_action)
 	_village.lesson_given.connect(func(id: String) -> void: _tell(await _session.give_lesson(id)))
+	_village.first_marked.connect(func(id: String) -> void: _tell(await _session.mark_first_lesson(id)))
+	_village.bought.connect(func(id: String) -> void: _tell(await _session.buy_with_sparks(id)))
+	_village.look_requested.connect(func(tile: Vector2i) -> void: look_requested.emit(tile))
 	# What the player holds decides whether they can give.
 	session.state_changed.connect(func() -> void:
 		if _village.is_visible_in_tree():
@@ -429,6 +434,8 @@ func _on_card(button: Button, card: Dictionary) -> void:
 			button.disabled = true
 			for kind: String in String(card["what"]).split(","):
 				_tell(await _session.request_help(kind))
+		"raid":
+			show_buildings(String(card["what"]))
 		"build":
 			open_building(String(card["what"]))
 		"raise":
@@ -756,7 +763,7 @@ func _render_companions(a: Dictionary) -> void:
 func _render_buildings() -> void:
 	if _session == null or not _session.alliance is Dictionary:
 		return
-	_village.render(_session.alliance, EraModel.era_of(_session.era), _session.resources, int(_session.levels.get("hq", 1)))
+	_village.render(_session.alliance, EraModel.era_of(_session.era), _session.resources, int(_session.levels.get("hq", 1)), _session.state, _session.clock.now_ms(Time.get_ticks_msec()))
 
 ## A building row asked for a sheet: "build" places the building's ghost on the map; donate or workers opens that sheet.
 func _on_building_action(kind: String, building: String) -> void:

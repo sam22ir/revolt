@@ -108,6 +108,7 @@ import { closeLiberation, openLiberation } from "../db/liberations.ts";
 import { dropZoneStatement, openZone } from "../db/alliance-zones.ts";
 import { rallyWinStatements } from "../db/alliance-buildings.ts";
 import { chestStatement } from "../db/alliance-together.ts";
+import { lanternWinStatement } from "../db/alliance-lanterns.ts";
 import { insertReport } from "../db/reports.ts";
 import type { MapSql } from "./map-sql.ts";
 import { Neighbours } from "./neighbours.ts";
@@ -141,6 +142,7 @@ export interface MapViewer {
 /** An alliance's headquarters, and the alliance level the map draws it at. */
 export interface HqPlace extends MapPoint {
   readonly level: number;
+  readonly rallyPlaces: number;
 }
 
 export type SendMarchReason = MarchBlockReason | "target_gone" | AllianceBlockReason | HarvestBlockReason | AidBlockReason;
@@ -361,6 +363,7 @@ export class MapService {
     // A map created before command posts worked: how much harder a rally hits.
     // A map created before the alliance village: how far the alliance has come, so its hall is drawn as large as it is.
     if (!has("alliance_hqs", "level")) deps.sql.exec("ALTER TABLE alliance_hqs ADD COLUMN level INTEGER NOT NULL DEFAULT 1");
+    if (!has("alliance_hqs", "rally_places")) deps.sql.exec(`ALTER TABLE alliance_hqs ADD COLUMN rally_places INTEGER NOT NULL DEFAULT ${RALLY_MAX_PARTICIPANTS}`);
     if (!has("rallies", "force")) deps.sql.exec("ALTER TABLE rallies ADD COLUMN force REAL");
     this.neighbours =
       deps.neighbours === true
@@ -680,7 +683,7 @@ export class MapService {
     if (rally === undefined) return refuse("rally_gone");
     if (rally.status !== "open" || now >= rally.gather_until) return refuse("rally_closed");
     const count = this.rows<{ n: number }>("SELECT COUNT(*) AS n FROM marches WHERE rally_id = ?", rallyId)[0]?.n ?? 0;
-    if (count >= RALLY_MAX_PARTICIPANTS) return refuse("rally_full");
+    if (count >= this.rallyPlaces(viewer.allianceId)) return refuse("rally_full");
     if (this.rows("SELECT 1 FROM marches WHERE rally_id = ? AND account_id = ?", rallyId, viewer.accountId).length > 0) return refuse("already_in_rally");
     const reason = checkMarch(advanced, troops);
     if (reason !== null) return refuse(reason);
@@ -788,12 +791,18 @@ export class MapService {
   }
 
   hqOf(allianceId: string): HqPlace | null {
-    const r = this.rows<HqPlace>("SELECT x, y, level FROM alliance_hqs WHERE alliance_id = ?", allianceId)[0];
-    return r === undefined ? null : { x: r.x, y: r.y, level: r.level };
+    const r = this.rows<HqPlace>("SELECT x, y, level, rally_places AS rallyPlaces FROM alliance_hqs WHERE alliance_id = ?", allianceId)[0];
+    return r === undefined ? null : { x: r.x, y: r.y, level: r.level, rallyPlaces: r.rallyPlaces };
   }
 
-  /** The alliance has come to `level`: everyone sees its headquarters so. */
-  setHqLevel(allianceId: string, level: number): MapOp<null> {
+  /** How many may march in one of the alliance's rallies. */
+  private rallyPlaces(allianceId: string): number {
+    return this.hqOf(allianceId)?.rallyPlaces ?? RALLY_MAX_PARTICIPANTS;
+  }
+
+  /** The alliance has come to `level`: everyone sees its headquarters so. `rallyPlaces` is how many its lessons let march together. */
+  setHqLevel(allianceId: string, level: number, rallyPlaces: number): MapOp<null> {
+    this.deps.sql.exec("UPDATE alliance_hqs SET rally_places = ? WHERE alliance_id = ? AND rally_places != ?", rallyPlaces, allianceId, rallyPlaces);
     const changed = this.rows("UPDATE alliance_hqs SET level = ? WHERE alliance_id = ? AND level != ? RETURNING alliance_id", level, allianceId, level).length > 0;
     return { value: null, events: changed ? [MAP_CHANGED] : [] };
   }
@@ -885,7 +894,7 @@ export class MapService {
         arriveAt: r.arrive_at,
         returnAt: r.return_at,
         participants: members.length,
-        maxParticipants: RALLY_MAX_PARTICIPANTS,
+        maxParticipants: this.rallyPlaces(allianceId),
         joined: members.some((m) => m.account_id === viewerId),
         ...(r.friends === null ? {} : { friends: { camps: friendsOf(r).length, fighters: friendsOf(r).reduce((n, f) => n + f.infantry, 0) } }),
       };
@@ -1172,9 +1181,10 @@ export class MapService {
       this.deps.sql.exec("UPDATE npcs SET respawn_at = ? WHERE id = ?", row.arrive_at + NPC_RESPAWN_MS, npc.id);
       this.holdRegion(npc, row.arrive_at);
       if (delivered !== null) await this.creditProtection(row.account_id, npc, row.arrive_at);
-      if (npc.level >= CHEST_FROM_LEVEL) {
-        const winner = this.rows<{ handle: string; alliance_id: string | null }>("SELECT handle, alliance_id FROM map_players WHERE account_id = ?", row.account_id)[0];
-        if (winner !== undefined && winner.alliance_id !== null) await this.leaveChest(winner.alliance_id, "post", row.id, npc.level, winner.handle, row.arrive_at);
+      const winner = this.rows<{ handle: string; alliance_id: string | null }>("SELECT handle, alliance_id FROM map_players WHERE account_id = ?", row.account_id)[0];
+      if (winner !== undefined && winner.alliance_id !== null) {
+        await this.watchLanterns(winner.alliance_id, row.id, npc, row.arrive_at);
+        if (npc.level >= CHEST_FROM_LEVEL) await this.leaveChest(winner.alliance_id, "post", row.id, npc.level, winner.handle, row.arrive_at);
       }
     }
     this.deps.sql.exec("UPDATE marches SET phase = 'returning' WHERE id = ?", row.id);
@@ -1210,12 +1220,18 @@ export class MapService {
         } else this.deps.sql.exec("UPDATE npcs SET respawn_at = ? WHERE id = ?", rally.arrive_at + NPC_RESPAWN_MS, npc.id);
         // A won rally adds donation points to its alliance's treasury (D1; idempotent per rally).
         await this.deps.db.batch(rallyWinStatements(this.deps.db, String(this.meta("name") ?? ""), rally.alliance_id, rally.id, ALLIANCE_RALLY_WIN_POINTS, t));
+        await this.watchLanterns(rally.alliance_id, rally.id, npc, rally.arrive_at);
         await this.leaveChest(rally.alliance_id, npc.region_id === null ? "rally" : "fortress", rally.id, npc.level, rally.leader_handle, rally.arrive_at);
       }
     }
     this.deps.sql.exec("UPDATE marches SET phase = 'returning' WHERE rally_id = ? AND phase = 'outbound'", rally.id);
     this.deps.sql.exec("UPDATE rallies SET status = 'done' WHERE id = ?", rally.id);
     return events;
+  }
+
+  /** A victory near a lantern post of the winner's alliance helps to hold it (D1; idempotent per win). */
+  private async watchLanterns(allianceId: string, id: string, at: MapPoint, now: number): Promise<void> {
+    await this.deps.db.batch([lanternWinStatement(this.deps.db, { id, allianceId, x: at.x, y: at.y, at: now })]);
   }
 
   /** A chest for every member of the winner's alliance (D1; idempotent per win). */

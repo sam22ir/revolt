@@ -35,10 +35,15 @@ export const loadPerks = async (db: Db, accountId: string): Promise<AlliancePerk
 const pointsOf = (rows: readonly { lesson: string; points: number }[]): LessonPoints =>
   Object.fromEntries(rows.filter((r) => isAllianceLessonId(r.lesson)).map((r) => [r.lesson, r.points]));
 
+/** The points given to an alliance's lessons; one nobody gave to is absent. */
+export const loadLessonPoints = async (db: Db, allianceId: string): Promise<LessonPoints> => {
+  const rows = await db.prepare("SELECT lesson, points FROM alliance_lessons WHERE alliance_id = ?").bind(allianceId).all<{ lesson: string; points: number }>();
+  return pointsOf(rows.results);
+};
+
 /** The points of every lesson, those nobody gave to at 0. */
 export const loadLessons = async (db: Db, allianceId: string): Promise<AllianceLessonsView> => {
-  const rows = await db.prepare("SELECT lesson, points FROM alliance_lessons WHERE alliance_id = ?").bind(allianceId).all<{ lesson: string; points: number }>();
-  const points = pointsOf(rows.results);
+  const points = await loadLessonPoints(db, allianceId);
   return Object.fromEntries(ALLIANCE_LESSON_IDS.map((id) => [id, points[id] ?? 0]));
 };
 
@@ -47,7 +52,7 @@ export const lessonStatement = (db: Db, allianceId: string, lesson: AllianceLess
     .prepare("INSERT INTO alliance_lessons (alliance_id, lesson, points) VALUES (?, ?, ?) ON CONFLICT (alliance_id, lesson) DO UPDATE SET points = points + excluded.points")
     .bind(allianceId, lesson, points);
 
-export interface AllianceDay extends AllianceDayView {
+export interface AllianceDay extends Omit<AllianceDayView, "day"> {
   readonly taken: number;
 }
 

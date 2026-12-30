@@ -1,4 +1,4 @@
-import type { AllianceBuildingId } from "../alliance-building-id.ts";
+import { LANTERN_IDS, type AllianceBuildingId, type LanternId } from "../alliance-building-id.ts";
 import type { PerkStat } from "../alliance-perks.ts";
 import type { EraId } from "../era-id.ts";
 import { ZERO_RESOURCES, type Resources } from "../resources.ts";
@@ -17,8 +17,12 @@ export interface AllianceBuildingDef {
   readonly workers: number;
   /** Territory radius in tiles that the finished building projects. */
   readonly radius: number;
-  /** What every member gets, and how much of it at levels 1, 2, 3, ... */
-  readonly perk: { readonly stat: PerkStat; readonly values: readonly number[] };
+  /** Tiles each level after the first adds to the radius. */
+  readonly radiusPerLevel?: number;
+  /** The highest level, when it is not ALLIANCE_BUILDING_MAX_LEVEL. */
+  readonly maxLevel?: number;
+  /** What every member gets, and how much of it at levels 1, 2, 3, ... Null for one that works in another way (academy, lantern posts). */
+  readonly perk: { readonly stat: PerkStat; readonly values: readonly number[] } | null;
 }
 
 export const ALLIANCE_BUILDING_MAX_LEVEL = 5;
@@ -30,7 +34,26 @@ export const ALLIANCE_BUILDING_WORKER_GROWTH: readonly number[] = [1, 1.5, 2, 2.
 /** How long the workers build once all of them are there, for level 1, 2, 3, ... */
 export const ALLIANCE_BUILD_MS: readonly number[] = [5, 10, 20, 40, 60].map((minutes) => minutes * 60_000);
 
+/** A lantern post: cheap, quick, and it carries the alliance's ground with it. A higher one shines further. */
+const LANTERN: AllianceBuildingDef = {
+  era: "liberation",
+  donation: { ...ZERO_RESOURCES, food: 120, materiel: 160, funds: 120, support: 0 },
+  workers: 20,
+  radius: 4,
+  radiusPerLevel: 1,
+  maxLevel: 3,
+  perk: null,
+};
+
 export const ALLIANCE_BUILDINGS: Readonly<Record<AllianceBuildingId, AllianceBuildingDef>> = {
+  ...(Object.fromEntries(LANTERN_IDS.map((id) => [id, LANTERN])) as Record<LanternId, AllianceBuildingDef>),
+  academy: {
+    era: "liberation",
+    donation: { ...ZERO_RESOURCES, food: 350, materiel: 300, funds: 450, support: 30 },
+    workers: 60,
+    radius: 3,
+    perk: null,
+  },
   field_hospital: {
     era: "liberation",
     donation: { ...ZERO_RESOURCES, food: 300, materiel: 200, funds: 200, support: 0 },
@@ -90,21 +113,29 @@ export const ALLIANCE_WORKER_TROOP: Readonly<Record<EraId, TroopId>> = {
 
 /**
  * Alliance levels. Row `i` is level `i + 1`. `donationPoints` is the total the alliance needs to reach that level;
- * `slots` caps the buildings the alliance may have; `hqRadius` is the territory the HQ projects. A building is never raised above
+ * `slots` caps the buildings the alliance may have and `lanterns` its lantern posts; `hqRadius` is the territory the HQ projects; `members`
+ * is how many it may be before the academy's lesson makes room for more. A building is never raised above
  * the alliance's own level.
  */
 export interface AllianceLevelDef {
   readonly slots: number;
   readonly donationPoints: number;
   readonly hqRadius: number;
+  readonly lanterns: number;
+  readonly members: number;
 }
 
 export const ALLIANCE_LEVELS: readonly AllianceLevelDef[] = [
-  { slots: 1, donationPoints: 0, hqRadius: 5 },
-  { slots: 2, donationPoints: 1000, hqRadius: 6 },
-  { slots: 3, donationPoints: 3000, hqRadius: 6 },
-  { slots: 4, donationPoints: 7000, hqRadius: 7 },
-  { slots: 5, donationPoints: 12000, hqRadius: 7 },
+  { slots: 2, donationPoints: 0, hqRadius: 5, lanterns: 1, members: 30 },
+  { slots: 3, donationPoints: 1000, hqRadius: 6, lanterns: 2, members: 30 },
+  { slots: 4, donationPoints: 3000, hqRadius: 6, lanterns: 3, members: 30 },
+  { slots: 5, donationPoints: 7000, hqRadius: 7, lanterns: 4, members: 30 },
+  { slots: 6, donationPoints: 12000, hqRadius: 7, lanterns: 5, members: 30 },
+  { slots: 6, donationPoints: 20000, hqRadius: 8, lanterns: 6, members: 31 },
+  { slots: 6, donationPoints: 32000, hqRadius: 8, lanterns: 7, members: 32 },
+  { slots: 6, donationPoints: 48000, hqRadius: 9, lanterns: 8, members: 33 },
+  { slots: 6, donationPoints: 70000, hqRadius: 9, lanterns: 9, members: 34 },
+  { slots: 6, donationPoints: 100000, hqRadius: 10, lanterns: 10, members: 35 },
 ];
 
 export const ALLIANCE_MAX_LEVEL = ALLIANCE_LEVELS.length;

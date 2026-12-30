@@ -24,8 +24,24 @@ static func ids() -> Array[String]:
 ## A building's balance row (era, donation, workers, radius, perk), or {} for an unknown id.
 static func def_of(building: String) -> Dictionary:
 	var table: Dictionary = Balance.data().get("allianceBuildings", {})
-	var row: Variant = table.get(building, {})
+	var row: Variant = table.get(LANTERN + "_1" if building == LANTERN else building, {})
 	return row if row is Dictionary else {}
+
+const LANTERN := "lantern"
+
+## A lantern post: "lantern" is the next one to place, "lantern_3" one that has its place.
+static func is_lantern(building: String) -> bool:
+	return building.begins_with(LANTERN)
+
+## The name of a building, or of the lantern by its number.
+static func name_of(building: String) -> String:
+	if is_lantern(building) and building != LANTERN:
+		return Loc.t("together.lantern.post", {"count": Fmt.amount(Fmt.lang(), building.trim_prefix(LANTERN + "_").to_int())})
+	return Loc.t("alliance.buildingDef.%s.name" % building)
+
+## The kinds of an era that take a place in the village (all but the lanterns).
+static func village_ids(era: String) -> Array[String]:
+	return ids().filter(func(id: String) -> bool: return era_of(id) == era and not is_lantern(id))
 
 ## The era that offers a building ("liberation" or "modern"), or "" for an unknown id.
 static func era_of(building: String) -> String:
@@ -39,7 +55,7 @@ static func startable(era: String, built: Array) -> Array[String]:
 			taken[String(b.get("building", ""))] = true
 	var out: Array[String] = []
 	for id: String in ids():
-		if era_of(id) == era and not taken.has(id):
+		if era_of(id) == era and not taken.has(id) and not is_lantern(id):
 			out.append(id)
 	return out
 
@@ -152,7 +168,7 @@ static func level_summary(alliance: Dictionary) -> Dictionary:
 		"level": level,
 		"points": int(alliance.get("donationPoints", 0)),
 		"next_points": next,
-		"slots_used": built.size(),
+		"slots_used": built.filter(func(b: Variant) -> bool: return b is Dictionary and not is_lantern(String(b.get("building", "")))).size(),
 		"slots_total": int(alliance.get("buildingSlots", 1)),
 	}
 
@@ -195,6 +211,9 @@ const WAIT_MS := 3.0e10
 ## The next moment after `since` at which something of the village is due (workers arrive, a build is done), or -1.
 static func next_due(alliance: Variant, since: float) -> float:
 	var due := -1.0
+	var raid: Variant = alliance.get("raid") if alliance is Dictionary else null
+	if raid is Dictionary and WireCheck.is_num(raid.get("at")) and float(raid["at"]) > since:
+		due = float(raid["at"])
 	for b: Variant in alliance.get("buildings", []) if alliance is Dictionary and alliance.get("buildings") is Array else []:
 		if not b is Dictionary:
 			continue
@@ -213,17 +232,24 @@ static func news_key(alliance: Variant) -> String:
 	return "|".join(PackedStringArray((alliance["buildings"] as Array).map(func(b: Variant) -> String: return "%s:%s:%d" % [b.get("building"), b.get("status"), int(b.get("level", 0))])))
 
 ## The highest level a building can be raised to.
-static func max_level() -> int:
+static func max_level(building := "") -> int:
+	var own: Variant = def_of(building).get("maxLevel")
+	if WireCheck.is_num(own):
+		return int(own)
 	return int((Balance.data().get("allianceBuildingGrowth", {}) as Dictionary).get("maxLevel", 1))
+
+static func _perk(building: String) -> Dictionary:
+	var perk: Variant = def_of(building).get("perk")
+	return perk if perk is Dictionary else {}
 
 ## What a building gives at `level` (its perk's value), 0 for level 0.
 static func gives(building: String, level: int) -> float:
-	var values: Array = (def_of(building).get("perk", {}) as Dictionary).get("values", [])
+	var values: Array = _perk(building).get("values", [])
 	return 0.0 if level < 1 or values.is_empty() else float(values[mini(level, values.size()) - 1])
 
 ## A building's sentence at `level`: what every member gets from it.
 static func effect_text(building: String, level: int) -> String:
-	return Loc.t("alliance.buildingDef.%s.effect" % building, PerkText.vars(String((def_of(building).get("perk", {}) as Dictionary).get("stat", "")), gives(building, level)))
+	return Loc.t("alliance.buildingDef.%s.effect" % (LANTERN if is_lantern(building) else building), {} if _perk(building).is_empty() else PerkText.vars(String(_perk(building).get("stat", "")), gives(building, level)))
 
 ## The resources and workers level 1 of a building asks.
 static func first_need(building: String) -> Dictionary:
@@ -235,7 +261,7 @@ static func raise_lock(b: Dictionary, alliance_level: int) -> String:
 	if String(b.get("status", "")) != STATUS_DONE:
 		return "busy"
 	var level := int(b.get("level", 1))
-	if level >= max_level():
+	if level >= max_level(String(b.get("building", ""))):
 		return "top"
 	return "alliance" if level >= alliance_level else ""
 

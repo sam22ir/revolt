@@ -105,7 +105,7 @@ func _era() -> String:
 	return EraModel.era_of(_session.era) if _session != null else "liberation"
 
 func _name() -> String:
-	return Loc.t("alliance.buildingDef.%s.name" % _building)
+	return AllianceBuildingsModel.name_of(_building)
 
 func _build_body() -> void:
 	for child in _body.get_children():

@@ -17,6 +17,7 @@ import {
   donationMet,
   ERA_IDS,
   isAllianceBuildingId,
+  LANTERN_IDS,
   mapResources,
   RESOURCE_IDS,
   slotsFor,
@@ -45,8 +46,8 @@ const finish = (s: AllianceBuildings, building: string, now = NOW): AllianceBuil
 test("data: ids, eras, effects and worker troops are consistent", () => {
   {
     const e = ex("the building ids, era 1 first");
-    e([...ALLIANCE_BUILDING_IDS], "ids").toEqual(["field_hospital", "command_post", "training_camp", "shared_store", "lookout_tower", "radio_tower", "supply_depot"]);
-    e(ALLIANCE_BUILDING_IDS.map((id) => ALLIANCE_BUILDINGS[id].era), "eras").toEqual(["liberation", "liberation", "liberation", "liberation", "liberation", "modern", "modern"]);
+    e([...ALLIANCE_BUILDING_IDS], "ids").toEqual(["field_hospital", "command_post", "training_camp", "shared_store", "lookout_tower", "academy", "radio_tower", "supply_depot", ...LANTERN_IDS]);
+    e(ALLIANCE_BUILDING_IDS.filter((id) => ALLIANCE_BUILDINGS[id].era === "modern"), "eras").toEqual(["radio_tower", "supply_depot"]);
     e(isAllianceBuildingId("field_hospital"), "known").toBe(true);
     e(isAllianceBuildingId("farm"), "not an alliance building").toBe(false);
   }
@@ -57,8 +58,10 @@ test("data: ids, eras, effects and worker troops are consistent", () => {
       e(RESOURCE_IDS.every((r) => Number.isFinite(def.donation[r]) && def.donation[r] >= 0), `${id} donation`).toBe(true);
       e(Number.isInteger(def.workers) && def.workers > 0, `${id} workers`).toBe(true);
       e(Number.isInteger(def.radius) && def.radius > 0, `${id} radius`).toBe(true);
-      e(def.perk.values.length, `${id} a value per level`).toBe(ALLIANCE_BUILDING_MAX_LEVEL);
-      e(def.perk.values.every((v, i) => v > 0 && v >= (def.perk.values[i - 1] ?? 0)), `${id} never gives less`).toBe(true);
+      const values = def.perk?.values ?? null;
+      if (values === null) continue;
+      e(values.length, `${id} a value per level`).toBe(ALLIANCE_BUILDING_MAX_LEVEL);
+      e(values.every((v, i) => v > 0 && v >= (values[i - 1] ?? 0)), `${id} never gives less`).toBe(true);
     }
   }
   {
@@ -70,9 +73,9 @@ test("data: ids, eras, effects and worker troops are consistent", () => {
   {
     const e = ex("level table: rising points and slots, level 1 is free");
     e(ALLIANCE_LEVELS[0]?.donationPoints, "level 1 points").toBe(0);
-    e(ALLIANCE_LEVELS.map((l) => l.slots), "slots").toEqual([1, 2, 3, 4, 5]);
+    e(ALLIANCE_LEVELS.map((l) => l.slots), "slots").toEqual([2, 3, 4, 5, 6, 6, 6, 6, 6, 6]);
     e(ALLIANCE_LEVELS.every((l, i) => i === 0 || l.donationPoints > (ALLIANCE_LEVELS[i - 1]?.donationPoints ?? Infinity)), "points rise").toBe(true);
-    e(ALLIANCE_MAX_LEVEL, "max").toBe(5);
+    e(ALLIANCE_MAX_LEVEL, "max").toBe(10);
   }
 });
 
@@ -82,16 +85,16 @@ test("allianceLevelFor and slotsFor: thresholds, bad input clamps", () => {
     e(allianceLevelFor(0), "zero").toBe(1);
     e(allianceLevelFor(999), "just below").toBe(1);
     e(allianceLevelFor(1000), "exact").toBe(2);
-    e(allianceLevelFor(1e9), "huge").toBe(5);
+    e(allianceLevelFor(1e9), "huge").toBe(ALLIANCE_MAX_LEVEL);
     e(allianceLevelFor(-50), "negative").toBe(1);
     e(allianceLevelFor(Number.NaN), "NaN").toBe(1);
   }
   {
     const e = ex("slots clamp to the level table");
-    e(slotsFor(1), "level 1").toBe(1);
-    e(slotsFor(5), "level 5").toBe(5);
-    e(slotsFor(99), "too high").toBe(5);
-    e(slotsFor(0), "too low").toBe(1);
+    e(slotsFor(1), "level 1").toBe(2);
+    e(slotsFor(5), "level 5").toBe(6);
+    e(slotsFor(99), "too high").toBe(6);
+    e(slotsFor(0), "too low").toBe(2);
   }
 });
 
@@ -120,11 +123,11 @@ test("startBuild: leaders only, era, unknown and duplicate kinds, slot cap", () 
     e(startBuild(built, { actor: "leader", era: "liberation", building: "field_hospital", x: 56, y: 50, now: NOW }), "again").toEqual({ ok: false, reason: "already_built" });
   }
   {
-    const e = ex("slot cap: level 1 allows one building");
-    const one = fresh({ builds: [{ building: "field_hospital", x: 53, y: 50, donated: mapResources(() => 0), workers: 0, startedAt: NOW, completedAt: null }] });
+    const e = ex("slot cap: level 1 allows two buildings");
+    const one = fresh({ builds: [{ building: "field_hospital", x: 53, y: 50, donated: mapResources(() => 0), workers: 0, startedAt: NOW, completedAt: null }, { building: "shared_store", x: 47, y: 50, donated: mapResources(() => 0), workers: 0, startedAt: NOW, completedAt: null }] });
     e(startBuild(one, { actor: "leader", era: "liberation", building: "training_camp", x: 53, y: 52, now: NOW }), "slots full").toEqual({ ok: false, reason: "slots_full" });
     const levelTwo = { ...one, donationPoints: 1000 };
-    e(startBuild(levelTwo, { actor: "leader", era: "liberation", building: "training_camp", x: 53, y: 52, now: NOW }).ok, "level 2 allows two").toBe(true);
+    e(startBuild(levelTwo, { actor: "leader", era: "liberation", building: "training_camp", x: 53, y: 52, now: NOW }).ok, "level 2 allows three").toBe(true);
   }
 });
 

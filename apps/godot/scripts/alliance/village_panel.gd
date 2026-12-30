@@ -1,12 +1,17 @@
 class_name VillagePanel
 extends ScrollContainer
-## The Village tab of the alliance page: the village as one picture to tap (VillagePicture), the place that was tapped with what it gives
-## and what it wants, how far the alliance is, and the lessons everyone gives to. It draws what the session holds and asks the screen for
-## every action; the server decides.
+## The Village tab of the alliance page: how far the alliance is, and four parts to choose from. The village is one picture to tap
+## (VillagePicture) with the place that was tapped, what it gives and what it wants; the lanterns, the academy and the shop have panels of
+## their own. It draws what the session holds and asks the screen for every action; the server decides.
 
 ## kind: "build" (choose its place on the map), "donate", "workers", "raise" or "hq" (choose the headquarters' place).
 signal action_requested(kind: String, building: String)
 signal lesson_given(id: String)
+signal first_marked(id: String)
+signal bought(id: String)
+signal look_requested(tile: Vector2i)
+
+const PARTS: Array[String] = ["village", "lanterns", "academy", "shop"]
 
 const MUTED := HudTheme.TEXT_SECOND
 const FILLED := Color("7d9a3a")
@@ -14,6 +19,14 @@ const LEARNED := Color("c79a3a")
 
 var picture := VillagePicture.new()
 var chosen := ""
+var part := "village"
+var lanterns := LanternPanel.new()
+var academy := AcademyPanel.new()
+var shop := ShopPanel.new()
+var _parts := HBoxContainer.new()
+var _dots := {}
+var _state := {}
+var _now := 0.0
 var _alliance := {}
 var _era := "liberation"
 var _held := {}
@@ -24,7 +37,7 @@ var _title := UiKit.label("", UiKit.TITLE, HudTheme.BUTTON_TEXT, true)
 var _next := UiKit.label("", UiKit.SMALL, MUTED, false, true)
 var _level_bar := SegmentBar.new()
 var _place := VBoxContainer.new()
-var _lessons := VBoxContainer.new()
+var _homes := VBoxContainer.new()
 ## What sets the running times of the open card, called with the time now.
 var _running: Array[Callable] = []
 
@@ -41,23 +54,70 @@ func _init() -> void:
 	top.add_child(_title)
 	top.add_child(_level_bar)
 	top.add_child(_next)
-	_box.add_child(head)
-	_box.add_child(picture)
-	_box.add_child(_place)
-	_box.add_child(_lessons)
-	for part: VBoxContainer in [_place, _lessons]:
-		part.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		part.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
+	_parts.add_theme_constant_override("separation", roundi(HudTheme.px(5)))
+	var group := ButtonGroup.new()
+	for id: String in PARTS:
+		_parts.add_child(_part_button(id, group))
+	_box.add_child(_parts)
+	_homes.add_child(head)
+	_homes.add_child(picture)
+	_homes.add_child(_place)
+	for home: VBoxContainer in [_homes, _place]:
+		home.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		home.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
+	for home: Control in [_homes, lanterns, academy, shop]:
+		_box.add_child(home)
+	lanterns.action_requested.connect(func(kind: String, building: String) -> void: action_requested.emit(kind, building))
+	lanterns.look_requested.connect(func(tile: Vector2i) -> void: look_requested.emit(tile))
+	academy.lesson_given.connect(func(id: String) -> void: lesson_given.emit(id))
+	academy.first_marked.connect(func(id: String) -> void: first_marked.emit(id))
+	shop.bought.connect(func(id: String) -> void: bought.emit(id))
+	show_part(part)
 	picture.picked.connect(choose)
 
-## Opens the card of a building (or of its empty place).
+## One of the four parts.
+func _part_button(id: String, group: ButtonGroup) -> Button:
+	var button := Button.new()
+	button.name = id
+	button.text = Loc.t("together.rooms." + id)
+	button.toggle_mode = true
+	button.button_group = group
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_filter = Control.MOUSE_FILTER_PASS
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.clip_text = true
+	button.custom_minimum_size.y = HudTheme.px(UiKit.TAP)
+	HudTheme.dress(button, "wood", "amber")
+	button.pressed.connect(show_part.bind(id))
+	_dots[id] = button
+	return button
+
+func show_part(id: String) -> void:
+	part = id
+	for one: String in _dots:
+		(_dots[one] as Button).set_pressed_no_signal(one == id)
+	_homes.visible = id == "village"
+	lanterns.visible = id == "lanterns"
+	academy.visible = id == "academy"
+	shop.visible = id == "shop"
+	scroll_vertical = 0
+
+## Opens the card of a building (or of its empty place); a lantern's is its row among the others.
 func choose(id: String) -> void:
+	if AllianceBuildingsModel.is_lantern(id):
+		show_part("lanterns")
+		redraw()
+		return
+	show_part("village")
 	chosen = id
 	_key = ""
 	_draw_all()
 
-## Draws the tab from the alliance view. `era` is the server's era now, `held` the resources in store, `hq` the player's command post.
-func render(alliance: Dictionary, era: String, held: Dictionary, hq: int) -> void:
+## Draws the tab from the alliance view. `era` is the server's era now, `held` the resources in store, `hq` the player's command post,
+## `state` the player's camp (its sparks).
+func render(alliance: Dictionary, era: String, held: Dictionary, hq: int, state := {}, now := 0.0) -> void:
+	_state = state
+	_now = maxf(_now, now)
 	_alliance = alliance
 	_era = era
 	_held = held
@@ -71,15 +131,13 @@ func redraw() -> void:
 
 ## The times of the open card, every frame while the tab shows.
 func tick(now: float) -> void:
+	_now = now
+	lanterns.tick(now)
 	for set_time: Callable in _running:
 		set_time.call(now)
 
-## Scrolls down to the lessons.
 func show_lessons() -> void:
-	await get_tree().process_frame
-	await get_tree().process_frame
-	ensure_control_visible(_lessons)
-	scroll_vertical = maxi(scroll_vertical, roundi(_lessons.position.y))
+	show_part("academy")
 
 func _buildings() -> Array:
 	return (_alliance["buildings"] as Array) if _alliance.get("buildings") is Array else []
@@ -92,7 +150,7 @@ func _built(id: String) -> Dictionary:
 
 ## The place shown first: one that is being built, else a standing one, else the first of the era.
 func _first() -> String:
-	var ids := AllianceBuildingsModel.ids().filter(func(id: String) -> bool: return AllianceBuildingsModel.era_of(id) == _era)
+	var ids := AllianceBuildingsModel.village_ids(_era)
 	for want: String in [AllianceBuildingsModel.STATUS_BUILDING, AllianceBuildingsModel.STATUS_DONE]:
 		for id: String in ids:
 			if String(_built(id).get("status", "")) == want:
@@ -105,7 +163,7 @@ func _draw_all() -> void:
 	if chosen == "" or AllianceBuildingsModel.era_of(chosen) != _era:
 		chosen = _first()
 	var pays := AllianceHomeModel.can_pay(AllianceHomeModel.give_cost(_hq), _held)
-	var key := JSON.stringify([Fmt.lang(), _era, chosen, _alliance.get("hq"), _alliance.get("myRank"), _alliance.get("level"), _alliance.get("donationPoints"), _alliance.get("buildingSlots"), _buildings(), _alliance.get("lessons"), _alliance.get("today"), _hq, pays])
+	var key := JSON.stringify([Fmt.lang(), _era, chosen, _alliance.get("hq"), _alliance.get("myRank"), _alliance.get("level"), _alliance.get("donationPoints"), _alliance.get("buildingSlots"), _buildings(), _alliance.get("lessons"), _alliance.get("today"), _hq, pays, _alliance.get("raid"), _alliance.get("firstLesson"), _alliance.get("lanternSlots"), _state.get("sparks")])
 	if key == _key:
 		return
 	_key = key
@@ -119,9 +177,11 @@ func _draw_all() -> void:
 		_place.add_child(_building_card(chosen))
 	else:
 		_place.add_child(_no_hq())
-	_clear(_lessons)
-	if _alliance.get("lessons") is Dictionary:
-		_lessons.add_child(_lessons_card(pays))
+	lanterns.show_alliance(_alliance, _now)
+	academy.show_alliance(_alliance, _held, _hq)
+	shop.show_alliance(_alliance, _state)
+	for id: String in _dots:
+		(_dots[id] as Button).text = Loc.t("together.rooms." + id)
 
 func _draw_level() -> void:
 	var lang := Fmt.lang()
@@ -238,51 +298,6 @@ func _standing(body: VBoxContainer, b: Dictionary, level: int) -> void:
 		body.add_child(_button(Loc.t("together.raise", {"level": Fmt.amount(lang, level + 1)}), "raise", id))
 	else:
 		body.add_child(UiKit.label(Loc.t("together.leaderRaises"), UiKit.SMALL + 0.5, MUTED, false, true))
-
-## The lessons: how far each is, what it gives every member, and Give while the day still allows it.
-func _lessons_card(pays: bool) -> Control:
-	var lang := Fmt.lang()
-	var left := AllianceHomeModel.gives_left(_alliance)
-	var card := UiKit.section("book", Loc.t("together.lessons"))
-	UiKit.section_value(card, Loc.t("together.givesLeft", {"count": Fmt.amount(lang, left), "max": Fmt.amount(lang, int(Balance.data()["allianceGive"]["perDay"]))}))
-	var body := UiKit.card_body(card)
-	body.add_child(UiKit.label(Loc.t("together.lessonsHint"), UiKit.SMALL + 0.5, MUTED, false, true))
-	var cost := AllianceHomeModel.give_cost(_hq)
-	body.add_child(UiKit.chips(cost.keys().map(func(r: String) -> Control: return UiKit.cost_chip(r, Fmt.amount(lang, cost[r]), float(_held.get(r, 0.0)) < float(cost[r])))))
-	for id: String in Balance.data()["allianceLessonIds"]:
-		body.add_child(_lesson_row(AllianceHomeModel.lesson(_alliance, id), left > 0, pays))
-	return card
-
-func _lesson_row(l: Dictionary, may: bool, pays: bool) -> Control:
-	var lang := Fmt.lang()
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", roundi(HudTheme.px(9)))
-	var icon := HudIcon.new(PerkText.icon(l["stat"]), 34.0)
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(icon)
-	var words := VBoxContainer.new()
-	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	words.add_theme_constant_override("separation", roundi(HudTheme.px(1)))
-	words.add_child(UiKit.label("%s · %s" % [Loc.t("together.lesson." + String(l["id"])), Fmt.amount(lang, l["level"])], UiKit.BODY, HudTheme.BUTTON_TEXT, true, true))
-	var done: bool = l["next"] < 0
-	words.add_child(UiKit.label(PerkText.line(l["stat"], l["value"] if int(l["level"]) > 0 else l["then"]), UiKit.SMALL, HudTheme.TEXT if int(l["level"]) > 0 else MUTED, false, true))
-	words.add_child(SegmentBar.new(1.0 if done else float(int(l["next"]) - int(l["from"])), [[1.0 if done else float(int(l["points"]) - int(l["from"])), LEARNED]]))
-	words.add_child(UiKit.label(Loc.t("together.lessonDone") if done else Loc.t("together.lessonLeft", {"count": Fmt.amount(lang, int(l["next"]) - int(l["points"])), "level": Fmt.amount(lang, int(l["level"]) + 1)}), UiKit.SMALL - 0.5, MUTED, false, true))
-	row.add_child(words)
-	if not done:
-		var give := Button.new()
-		give.text = Loc.t("together.give")
-		give.focus_mode = Control.FOCUS_NONE
-		give.mouse_filter = Control.MOUSE_FILTER_PASS
-		give.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		give.custom_minimum_size = Vector2(74.0, UiKit.TAP) * HudTheme.SCALE
-		HudTheme.dress(give, "green")
-		give.disabled = not may or not pays
-		give.pressed.connect(func() -> void:
-			give.disabled = true
-			lesson_given.emit(String(l["id"])))
-		row.add_child(give)
-	return row
 
 func _button(text: String, kind: String, id: String) -> Button:
 	var button := UiKit.primary_button(text)

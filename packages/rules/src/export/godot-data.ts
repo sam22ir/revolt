@@ -37,7 +37,10 @@ import { MAX_DEPUTIES } from "../hero-loadout.ts";
 import { ALLIANCE_RANKS, canPerform } from "../alliance.ts";
 import { HELP_REDUCTION_MS, HELP_SHARE, MAX_HELPS_PER_REQUEST, RALLY_GATHER_OPTIONS_MS, RALLY_SPEED } from "../data/alliance.ts";
 import { ALLIANCE_BUILD_MS, ALLIANCE_BUILDING_COST_GROWTH, ALLIANCE_BUILDING_MAX_LEVEL, ALLIANCE_BUILDING_WORKER_GROWTH, ALLIANCE_BUILDINGS, ALLIANCE_LEVELS, ALLIANCE_WORKER_TROOP } from "../data/alliance-buildings.ts";
-import { ALLIANCE_LESSON_IDS, ALLIANCE_LESSON_LEVELS, ALLIANCE_LESSONS, GIVE_ALLIANCE_POINTS, GIVE_COST_PER_LEVEL, GIVE_POINTS, GIVES_PER_DAY } from "../data/alliance-lessons.ts";
+import { BUILD_CLEARANCE, LANTERN_SPACING } from "../alliance-build.ts";
+import { LANTERN_WATCH_RADIUS } from "../data/lanterns.ts";
+import { SHOP, SHOP_OFFER_IDS, SPARKS_PER_GIVE } from "../data/alliance-shop.ts";
+import { ALLIANCE_LESSON_IDS, ALLIANCE_LESSON_LEVELS, ALLIANCE_LESSONS, GIVE_ALLIANCE_POINTS, GIVE_COST_PER_LEVEL, GIVE_POINTS, GIVES_PER_DAY, FIRST_LESSON_BONUS, LESSON_LEVEL_WITHOUT_ACADEMY } from "../data/alliance-lessons.ts";
 import { CHESTS_PER_DAY, COMPANIONS_MAX, COMPANIONS_UP_TO, GUARD_STAY_MS, GUARDS_PER_CAMP, SEND_PER_LEVEL, TAKE_PER_LEVEL } from "../data/alliance-aid.ts";
 import { SENDABLE } from "../alliance-aid.ts";
 import { BUILD_SPACING } from "../alliance-build.ts";
@@ -121,10 +124,16 @@ export const buildGodotBalance = (): unknown => ({
   allianceBuildingIds: [...ALLIANCE_BUILDING_IDS],
   allianceBuildings: ALLIANCE_BUILDINGS,
   allianceBuildSpacing: BUILD_SPACING,
+  allianceBuildClearance: BUILD_CLEARANCE,
   allianceBuildingGrowth: { maxLevel: ALLIANCE_BUILDING_MAX_LEVEL, cost: ALLIANCE_BUILDING_COST_GROWTH, workers: ALLIANCE_BUILDING_WORKER_GROWTH, ms: ALLIANCE_BUILD_MS },
   allianceLessonIds: [...ALLIANCE_LESSON_IDS],
   allianceLessons: ALLIANCE_LESSONS,
   allianceLessonLevels: ALLIANCE_LESSON_LEVELS,
+  allianceLessonFree: LESSON_LEVEL_WITHOUT_ACADEMY,
+  allianceFirstBonus: FIRST_LESSON_BONUS,
+  lantern: { spacing: LANTERN_SPACING, watchRadius: LANTERN_WATCH_RADIUS, sparksPerGive: SPARKS_PER_GIVE },
+  allianceShop: SHOP,
+  allianceShopIds: [...SHOP_OFFER_IDS],
   allianceGive: { perDay: GIVES_PER_DAY, points: GIVE_POINTS, alliancePoints: GIVE_ALLIANCE_POINTS, costPerLevel: GIVE_COST_PER_LEVEL },
   allianceAid: {
     sendable: [...SENDABLE], sendPerLevel: SEND_PER_LEVEL, takePerLevel: TAKE_PER_LEVEL, guardStayMs: GUARD_STAY_MS, guardsPerCamp: GUARDS_PER_CAMP,

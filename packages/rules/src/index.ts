@@ -17,13 +17,17 @@ export {
   type AllianceRank,
 } from "./alliance.ts";
 export * from "./data/alliance.ts";
-export { ALLIANCE_BUILDING_IDS, isAllianceBuildingId, type AllianceBuildingId } from "./alliance-building-id.ts";
+export * from "./data/lanterns.ts";
+export * from "./data/alliance-shop.ts";
+export { lanternRaidOn, lanternWinsNeeded, nearLantern, strikeLantern, type LanternRaid } from "./lantern-raid.ts";
+export { addSparks, buyFromShop, checkShop, donationSparks, SHOP_BLOCK_REASONS, sparksForDonation, sparksOn, type ShopBlockReason, type SparkLedger } from "./alliance-shop.ts";
+export { ALLIANCE_BUILDING_IDS, isAllianceBuildingId, isLantern, LANTERN_IDS, type AllianceBuildingId, type LanternId } from "./alliance-building-id.ts";
 export * from "./data/alliance-buildings.ts";
 export * from "./data/alliance-lessons.ts";
 export * from "./data/alliance-aid.ts";
-export { allianceLessonLeft, allianceLessonLevel, giveCost } from "./alliance-lessons.ts";
+export { allianceLessonLeft, allianceLessonLevel, allianceStat, giveCost, givePoints, lessonBlock, lessonTop } from "./alliance-lessons.ts";
 export { alliancePerks, isPerkStat, PERK_STATS, samePerks, type AlliancePerks, type LessonPoints, type PerkStat } from "./alliance-perks.ts";
-export { buildNeeds, siteLevel } from "./alliance-site.ts";
+export { buildNeeds, radiusAt, siteLevel, topLevel } from "./alliance-site.ts";
 export {
   FRIEND_BLOCK_REASONS,
   companionCount,
@@ -41,6 +45,13 @@ export {
 export {
   allianceTerritoryOf,
   allianceLevelFor,
+  BUILD_CLEARANCE,
+  clearTiles,
+  LANTERN_KIND,
+  LANTERN_SPACING,
+  lanternCap,
+  memberCap,
+  rallyCap,
   checkZoneAttack,
   claimedTiles,
   workersWanted,
@@ -256,6 +267,7 @@ export {
   type AllianceCardView,
   type AllianceChestView,
   type AllianceDayView,
+  type LanternRaidView,
   type AllianceLessonsView,
   type CompanionView,
   type WorkerMarchView,

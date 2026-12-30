@@ -108,7 +108,7 @@ describe("lessons", () => {
     expect(await give(t.leader)).toMatchObject({ ok: false, reason: "gives_done" });
     expect((await getState(s, t.members[0]!.token)).perks).toEqual({ march_speed: 0.03 });
     s.now += DAY;
-    expect((await give(t.leader)).alliance.today).toEqual({ gives: 1, sent: 0, chests: 0 });
+    expect((await give(t.leader, "herb_gardens")).alliance.today).toMatchObject({ gives: 1, sent: 0, chests: 0 });
     await s.env.DB.prepare("UPDATE alliance_lessons SET points = 18000").run();
     expect(await give(t.leader)).toMatchObject({ ok: false, reason: "lesson_done" });
     await editBase(s, t.leader.id, (st) => void (st.resources.food = 1));

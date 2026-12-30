@@ -19,7 +19,7 @@ export interface MapStub {
   moveBase(map: string, viewer: MapViewer, now: number): Promise<MapPoint>;
   setHq(map: string, viewer: MapViewer, x: number, y: number, now: number): Promise<HqResult>;
   hqOf(map: string, allianceId: string): Promise<HqPlace | null>;
-  setHqLevel(map: string, allianceId: string, level: number, now: number): Promise<void>;
+  setHqLevel(map: string, allianceId: string, level: number, rallyPlaces: number, now: number): Promise<void>;
   companions(map: string, viewer: MapViewer, count: number, now: number): Promise<CompanionView[]>;
   baseOf(map: string, accountId: string): Promise<MapPoint | null>;
   hqAllianceIds(map: string): Promise<string[]>;
@@ -51,7 +51,7 @@ export interface MapApi {
   setHq(viewer: MapViewer, x: number, y: number, now: number): Promise<HqResult>;
   hqOf(allianceId: string): Promise<HqPlace | null>;
   /** Tells the map how far the alliance has come, so its headquarters is drawn so. */
-  setHqLevel(allianceId: string, level: number, now: number): Promise<void>;
+  setHqLevel(allianceId: string, level: number, rallyPlaces: number, now: number): Promise<void>;
   /** The computer-run camps that keep the viewer's alliance company, `count` at most. */
   companions(viewer: MapViewer, count: number, now: number): Promise<CompanionView[]>;
   /** Where a player's camp stands, or null before it has one. */
@@ -83,7 +83,7 @@ export const durableMap = (env: Env, server: string): MapApi => {
     recallHarvest: (v, marchId, now) => stub.recallHarvest(server, v, marchId, now),
     setHq: (v, x, y, now) => stub.setHq(server, v, x, y, now),
     hqOf: (allianceId) => stub.hqOf(server, allianceId),
-    setHqLevel: (allianceId, level, now) => stub.setHqLevel(server, allianceId, level, now),
+    setHqLevel: (allianceId, level, rallyPlaces, now) => stub.setHqLevel(server, allianceId, level, rallyPlaces, now),
     companions: (v, count, now) => stub.companions(server, v, count, now),
     baseOf: (accountId) => stub.baseOf(server, accountId),
     hqAllianceIds: () => stub.hqAllianceIds(server),

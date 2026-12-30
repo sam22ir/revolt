@@ -116,8 +116,8 @@ export class WorldMap extends DurableObject<Env> {
     return this.mapHost().service.hqOf(allianceId);
   }
 
-  async setHqLevel(_map: string, allianceId: string, level: number, now: number): Promise<void> {
-    await this.mapHost().run(now, (s) => s.setHqLevel(allianceId, level));
+  async setHqLevel(_map: string, allianceId: string, level: number, rallyPlaces: number, now: number): Promise<void> {
+    await this.mapHost().run(now, (s) => s.setHqLevel(allianceId, level, rallyPlaces));
   }
 
   async companions(_map: string, viewer: MapViewer, count: number, now: number): Promise<CompanionView[]> {

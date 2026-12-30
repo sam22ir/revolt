@@ -646,6 +646,14 @@ func raise_building(building: String) -> Dictionary:
 func give_lesson(lesson: String) -> Dictionary:
 	return await _build_post("give", "/v1/alliance/give", {"lesson": lesson})
 
+## Marks the lesson everyone gives to first (`POST /v1/alliance/first`; leader and officers); "" takes the mark away.
+func mark_first_lesson(lesson: String) -> Dictionary:
+	return await _build_post("first", "/v1/alliance/first", {"lesson": lesson if lesson != "" else null})
+
+## Buys from the alliance's shop with sparks (`POST /v1/alliance/shop`); the camp in the answer has paid and holds what was bought.
+func buy_with_sparks(offer: String) -> Dictionary:
+	return await _build_post("shop", "/v1/alliance/shop", {"offer": offer})
+
 ## Sends resources to another member (`POST /v1/alliance/send`): they wait with that player's gifts.
 func send_supplies(handle: String, offer: Dictionary) -> Dictionary:
 	return await _build_post("send", "/v1/alliance/send", {"handle": handle, "offer": offer})

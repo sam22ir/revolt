@@ -143,14 +143,15 @@ export type HqMoveResult =
   | { readonly ok: false; readonly reason: TerritoryBlockReason };
 
 /**
- * An HQ move. All alliance buildings are lost. Captured colonial zones are kept only if they still connect to the new HQ's
- * territory (directly or through other kept zones); the rest return. Zones are identified by `id`.
+ * An HQ move. The buildings named are lost. Captured colonial zones are kept only if they still connect to the new HQ's
+ * territory (directly, through other kept zones, or by `ground`: what the buildings that stay still hold together); the rest return. Zones are identified by `id`.
  */
 export const moveHq = (
   hq: TerritoryCentre,
   buildingIds: readonly string[],
   zones: readonly (TerritoryCentre & { readonly id: number })[],
   blocked: ReadonlySet<TileKey> = new Set(),
+  ground: ReadonlySet<TileKey> = new Set(),
   size: number = MAP_SIZE,
 ): HqMoveResult => {
   const spot = checkHqSpot(hq.x, hq.y, blocked, size);
@@ -160,7 +161,7 @@ export const moveHq = (
     ok: true,
     tiles: g.tiles,
     buildingsLost: [...buildingIds],
-    zonesKept: g.reached.map((z) => z.id),
-    zonesReturned: g.unreached.map((z) => z.id),
+    zonesKept: [...g.reached, ...g.unreached.filter((z) => ground.has(tileKey(z.x, z.y)))].map((z) => z.id),
+    zonesReturned: g.unreached.filter((z) => !ground.has(tileKey(z.x, z.y))).map((z) => z.id),
   };
 };

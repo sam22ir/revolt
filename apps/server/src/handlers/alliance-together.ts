@@ -1,11 +1,18 @@
 import {
-  allianceLessonLeft,
   backgroundOfServer,
   canAfford,
   CHESTS_PER_DAY,
   GIVE_ALLIANCE_POINTS,
-  GIVE_POINTS,
+  addSparks,
+  allianceLevelFor,
+  buyFromShop,
+  canPerform,
   giveCost,
+  givePoints,
+  isShopOfferId,
+  lessonBlock,
+  SPARKS_PER_GIVE,
+  type ShopBlockReason,
   GIVES_PER_DAY,
   grantReward,
   isAllianceLessonId,
@@ -21,7 +28,7 @@ import {
   chestFor,
 } from "@revolt/rules";
 import type { Account } from "../db/accounts.ts";
-import { BaseLedger, commitPlanned, pointsStatement } from "../db/alliance-buildings.ts";
+import { BaseLedger, commitPlanned, firstLessonStatement, loadAcademyLevel, loadDonationPoints, loadTreasury, pointsStatement } from "../db/alliance-buildings.ts";
 import { dayStatements, lessonStatement, loadChests, loadDay, loadLessons, openedStatement } from "../db/alliance-together.ts";
 import { findMemberByHandle, findMembership, type Membership } from "../db/alliances.ts";
 import type { DbStatement } from "../db/db.ts";
@@ -32,7 +39,7 @@ import { notifyBuildings, okBody } from "./alliance-view.ts";
 import { authenticate, type Ctx } from "./context.ts";
 import { bestEffort, viewerOf } from "./viewer.ts";
 
-type Reason = AllianceBlockReason | FriendBlockReason | MarchBlockReason;
+type Reason = AllianceBlockReason | FriendBlockReason | MarchBlockReason | ShopBlockReason;
 
 /** What members do for each other: lessons, parcels, guards, chests. Every one changes bases and counts in one batch, or nothing at all. */
 
@@ -89,15 +96,45 @@ export const postGive = async (ctx: Ctx): Promise<Response> => {
   const res = await together(ctx, p, async (ledger) => {
     const [day, lessons] = [await loadDay(db, p.account.id, p.day), await loadLessons(db, p.m.allianceId)];
     if (day.gives >= GIVES_PER_DAY) return "gives_done";
-    if (allianceLessonLeft(lessons[lesson] ?? 0) === null) return "lesson_done";
+    const blocked = lessonBlock(lessons[lesson] ?? 0, await loadAcademyLevel(db, p.m.allianceId));
+    if (blocked !== null) return blocked;
+    const { firstLesson } = await loadTreasury(db, p.m.allianceId);
     const base = await baseOf(ledger, p.account.id);
     const cost = giveCost(base.levels.hq);
     if (!canAfford(base.resources, cost)) return "insufficient";
-    await ledger.change(p.account.id, (s) => ({ ...s, resources: subtractResources(s.resources, cost) }));
-    return [...dayStatements(db, p.account.id, p.day, "gives", day.gives, 1), lessonStatement(db, p.m.allianceId, lesson, GIVE_POINTS), pointsStatement(db, p.m.allianceId, GIVE_ALLIANCE_POINTS)];
+    await ledger.change(p.account.id, (s) => addSparks({ ...s, resources: subtractResources(s.resources, cost) }, SPARKS_PER_GIVE, p.day));
+    return [...dayStatements(db, p.account.id, p.day, "gives", day.gives, 1), lessonStatement(db, p.m.allianceId, lesson, givePoints(lesson === firstLesson)), pointsStatement(db, p.m.allianceId, GIVE_ALLIANCE_POINTS)];
   });
   await notifyBuildings(ctx, p.m.allianceId);
   return res;
+};
+
+/** POST /v1/alliance/first `{ lesson }` — the leader or an officer marks the lesson everyone should give to first, or none (null). */
+export const postFirstLesson = async (ctx: Ctx): Promise<Response> => {
+  const { lesson } = await readJson(ctx.req);
+  if (lesson !== null && !isAllianceLessonId(lesson)) throw new HttpError("bad_request");
+  const p = await member(ctx);
+  if (p instanceof Response) return p;
+  if (!canPerform(p.m.rank, "start_rally")) return refuse(ctx, "no_permission");
+  await ctx.env.DB.batch([firstLessonStatement(ctx.env.DB, p.m.allianceId, lesson)]);
+  await notifyBuildings(ctx, p.m.allianceId);
+  return json(await okBody(ctx, p.account));
+};
+
+/** POST /v1/alliance/shop `{ offer }` — a member spends sparks in the alliance's shop. */
+export const postShop = async (ctx: Ctx): Promise<Response> => {
+  const { offer } = await readJson(ctx.req);
+  if (!isShopOfferId(offer)) throw new HttpError("bad_request");
+  const p = await member(ctx);
+  if (p instanceof Response) return p;
+  const world = await loadWorld(ctx.env.DB, p.account.server);
+  return together(ctx, p, async (ledger) => {
+    const allianceLevel = allianceLevelFor(await loadDonationPoints(ctx.env.DB, p.m.allianceId));
+    const r = buyFromShop(await baseOf(ledger, p.account.id), offer, { allianceLevel, day: p.day, now: ctx.now, world, background: backgroundOfServer(p.account.server) });
+    if (!r.ok) return r.reason;
+    await ledger.change(p.account.id, () => r.state);
+    return [];
+  });
 };
 
 const handleOf = (v: unknown): string => {

@@ -262,6 +262,110 @@ def lookout_2(k):
     wp.oak(k, spot(40, -8), 92, ck.rgb("7d8f4c"))
 
 
+def lamp(k, at, s=1.0):
+    """A great lantern: an iron cage with the light in it, a cap, and a ring to hang it by."""
+    k.lathe(at, [(9 * s, 0, None), (11 * s, 3 * s, ck.DARK), (11 * s, 5 * s, ck.DARK)], ck.DARK, sides=8, tex=0.4)
+    k.lathe(at + UPWARD * 5 * s, [(8 * s, 0, None), (9.5 * s, 9 * s, ck.rgb("ffd873")), (8 * s, 20 * s, ck.rgb("fff0b0"))], ck.rgb("ffe08a"), sides=8, tex=0.1)
+    for i in range(4):
+        a = math.tau * (i + 0.5) / 4
+        p = at + Vector((math.cos(a) * 10.5 * s, math.sin(a) * 10.5 * s, 4 * s))
+        k.rod(p, p + UPWARD * 22 * s, 1.5 * s, 1.5 * s, ck.DARK, None, 5)
+    k.lathe(at + UPWARD * 25 * s, [(13 * s, 0, None), (12 * s, 3 * s, ck.DARK), (4 * s, 11 * s, ck.rgb("8a5a34")), (1, 16 * s, ck.DARK)], ck.rgb("8a5a34"), sides=8, tex=0.5)
+
+
+def lantern_1(k):
+    """A pile of stones, a tall crooked post and the lantern on its arm: one night's work for twenty hands."""
+    earth(k, TILE * 0.30, YARD, 0.06)
+    p = spot(0, 0)
+    for i in range(11):
+        a = i * 2.399
+        r = 15 - (i // 6) * 6
+        k.stone(p + Vector((math.cos(a) * r, math.sin(a) * r, 7 + (i // 6) * 10)), (20, 15, 13), i * 47, k.shade(ck.QUOIN, 0.07), jitter=0.12)
+    top = p + UPWARD * 128
+    k.rod(p, top, 5.2, 4.2, k.shade(ck.rgb("8f6b49"), 0.1))
+    side = spot(17, 0) - p
+    arm = top + side + UPWARD * 6
+    k.rod(top - UPWARD * 6, arm, 3.2, 2.6, ck.rgb("8f6b49"))
+    k.rod(top - UPWARD * 32, arm - side * 0.35 - UPWARD * 3, 2.4, 2.2, ck.rgb("7d5b3c"))
+    k.rod(arm, arm - UPWARD * 8, 1.2, 1.2, ck.DARK, None, 5)
+    lamp(k, arm - UPWARD * 58, 1.25)
+    pennant(k, -9, 6, 74, CLOTHS[0])
+    crates(k, [(13, 9, 0), (16, 6, 0)], 13)
+    dress.bush(k, spot(-17, -5), 15, ck.rgb("8c9a55"), ck.rgb("d8a9b4"))
+
+
+def lantern_2(k):
+    """The post grown into a small tower of stone: a stair round it and a great light under a tiled cap."""
+    earth(k, TILE * 0.42, YARD, 0.05)
+    put(k, 0, 0)
+    r = 25
+    around = lambda rr, n=14: [(math.cos(math.tau * i / n) * rr, math.sin(math.tau * i / n) * rr) for i in range(n)]
+    k.prism(around(r + 9), 0, 16, ck.STONE, None, 1.0, top=ck.QUOIN)
+    k.prism(around(r), 16, 118, ck.rgb("d3b586"), None, 1.0, top=ck.QUOIN)
+    k.prism(around(r + 7), 118, 126, ck.QUOIN, None, 0.9)
+    for i in range(12):
+        a = math.radians(-150 + i * 15)
+        k.obox((math.cos(a) * (r + 6), math.sin(a) * (r + 6), 16 + i * 8), (15, 10, 5), math.degrees(a), ck.QUOIN, None, 0.8)
+    for a in (-60, -30):
+        w = math.radians(a)
+        k.obox((math.cos(w) * r, math.sin(w) * r, 92), (4, 8, 17), a, ck.DARK, None, 0.1)
+    for i in range(4):
+        a = math.tau * (i + 0.5) / 4
+        k.rod(Vector((math.cos(a) * 23, math.sin(a) * 23, 126)), Vector((math.cos(a) * 23, math.sin(a) * 23, 172)), 2.6, 2.4, ck.rgb("8f6b49"))
+    lamp(k, Vector((0, 0, 126)), 1.35)
+    k.lathe(Vector((0, 0, 170)), [(32, 0, None), (31, 4, ck.rgb("a8492f")), (15, 19, ck.rgb("b8573a")), (2, 32, ck.rgb("a8492f"))], ck.rgb("b8573a"), sides=10, tex=0.9)
+    done(k)
+    k.sandbags([spot(-17, 14), spot(0, 21), spot(15, 14)], 3)
+    crates(k, [(23, 3, 0), (26, 0, 0), (24, 1, 1)], 14)
+    flags(k, [(-20, 4)], 96)
+    wp.oak(k, spot(-19, -10), 70, ck.rgb("8a9a55"))
+
+
+def academy_1(k):
+    """A school in the open: benches under an awning before a tiled house, a board, a stack of books."""
+    earth(k, TILE * 0.56, YARD)
+    tiled(k, 10, -11, 190, 116, 86, 46, 0.62)
+    a, b, c, d = spot(-34, 0), spot(-14, 12), spot(-2, 5), spot(-22, -7)
+    for p in (a, b, c, d):
+        k.rod(p, p + UPWARD * 62, 2.8, 2.4)
+    k.prism([(v.x, v.y) for v in (a, b, c, d)], 62, 66, ck.rgb("b9543a"), None, 0.9)
+    for i in range(3):
+        p, q = spot(-28 + i * 6, 0 + i * 3.4), spot(-18 + i * 6, -5 + i * 3.4)
+        k.obox((p + q) / 2 + UPWARD * 11, (11, (p - q).length, 4), 45, k.shade(ck.rgb("a17c55"), 0.08), None, 0.7)
+    p, q = spot(8, 17), spot(20, 11)
+    for v in (p, q):
+        k.rod(v, v + UPWARD * 44, 2.4, 2.2)
+    k.obox((p + q) / 2 + UPWARD * 18, (4, (p - q).length, 28), math.degrees(math.atan2(q.y - p.y, q.x - p.x)) - 90, ck.rgb("39443a"), None, 0.3)
+    for i in range(4):
+        k.obox(spot(30, 7) + UPWARD * (3 + i * 5), (17, 13, 4.6), i * 21, (ck.rgb("a8492f"), ck.rgb("3f6d6a"), ck.rgb("c79a3a"), ck.rgb("7d5b3c"))[i], None, 0.4)
+    wp.oak(k, spot(-38, -8), 100, ck.rgb("7d8f4c"))
+
+
+def academy_2(k):
+    """The house of learning: a domed reading room, two wings and arches round a court with a tree in it."""
+    earth(k, TILE * 0.76, YARD)
+    tiled(k, -22, -14, 200, 108, 92, 44, 0.58)
+    tiled(k, 44, 4, 150, 104, 84, 42, 0.54)
+    put(k, 18, -16)
+    around = lambda rr, n=20: [(math.cos(math.tau * i / n) * rr, math.sin(math.tau * i / n) * rr) for i in range(n)]
+    k.prism(around(50), 0, 92, ck.rgb("e3cda2"), None, 1.0, top=ck.QUOIN)
+    k.prism(around(54), 92, 100, ck.QUOIN, None, 0.9)
+    k.lathe(Vector((0, 0, 100)), [(47, 0, None), (46, 14, ck.rgb("4f8a86")), (37, 34, ck.rgb("5b9a94")), (20, 48, ck.rgb("4f8a86")), (4, 55, ck.rgb("5b9a94")), (2.4, 70, ck.rgb("d9b45a"))], ck.rgb("5b9a94"), sides=22, tex=0.6)
+    for i in range(5):
+        a = math.radians(-105 + i * 30)
+        k.obox((math.cos(a) * 50, math.sin(a) * 50, 40), (5, 13, 40), math.degrees(a), ck.rgb("5a4632"), None, 0.2)
+        k.obox((math.cos(a) * 50.5, math.sin(a) * 50.5, 62), (5, 17, 6), math.degrees(a), ck.QUOIN, None, 0.5)
+    done(k)
+    paving(k, 0, 16, 34, 18)
+    wp.oak(k, spot(0, 15), 84, ck.rgb("8a9a55"))
+    for x, y in ((-26, 14), (-14, 21), (14, 24), (26, 18)):
+        p = spot(x, y)
+        k.obox(p + UPWARD * 9, (12, 30, 5), 45, k.shade(ck.QUOIN, 0.05), None, 0.8)
+    for i in range(4):
+        k.obox(spot(-40, 8) + UPWARD * (3 + i * 5), (17, 13, 4.6), i * 21, (ck.rgb("a8492f"), ck.rgb("3f6d6a"), ck.rgb("c79a3a"), ck.rgb("7d5b3c"))[i], None, 0.4)
+    flags(k, [(-50, 3), (34, 22)], 116)
+
+
 def site(k):
     """Marked ground: the first courses of a wall, poles, planks, stones and lime."""
     earth(k, TILE * 0.50, ck.rgb("d3ae7e"), 0.08)
@@ -285,5 +389,6 @@ ALLIANCE = {
     "alliance_hq_2": alliance_hq_2, "alliance_hq_3": alliance_hq_3, "ally_site": site,
     "ally_field_hospital_1": hospital_1, "ally_field_hospital_2": hospital_2, "ally_training_camp_1": training_1, "ally_training_camp_2": training_2,
     "ally_command_post_1": command_1, "ally_command_post_2": command_2, "ally_shared_store_1": store_1, "ally_shared_store_2": store_2,
+    "ally_academy_1": academy_1, "ally_academy_2": academy_2, "ally_lantern_1": lantern_1, "ally_lantern_2": lantern_2,
     "ally_lookout_tower_1": lookout_1, "ally_lookout_tower_2": lookout_2,
 }

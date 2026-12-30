@@ -42,6 +42,28 @@
    294
   ]
  },
+ "ally_academy_1": {
+  "centre": [
+   163.2,
+   185.8
+  ],
+  "px": 2.308,
+  "size": [
+   303,
+   259
+  ]
+ },
+ "ally_academy_2": {
+  "centre": [
+   200.2,
+   228.0
+  ],
+  "px": 2.308,
+  "size": [
+   415,
+   326
+  ]
+ },
  "ally_command_post_1": {
   "centre": [
    147.4,
@@ -84,6 +106,28 @@
   "size": [
    378,
    260
+  ]
+ },
+ "ally_lantern_1": {
+  "centre": [
+   80.2,
+   145.0
+  ],
+  "px": 2.308,
+  "size": [
+   199,
+   184
+  ]
+ },
+ "ally_lantern_2": {
+  "centre": [
+   112.4,
+   212.2
+  ],
+  "px": 2.308,
+  "size": [
+   226,
+   283
   ]
  },
  "ally_lookout_tower_1": {

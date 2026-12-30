@@ -1,5 +1,6 @@
 import type { Db, DbStatement } from "./db/db.ts";
 import { pruneTogether } from "./db/alliance-together.ts";
+import { pruneLanterns } from "./db/alliance-lanterns.ts";
 import { deleteOldGuestRate } from "./db/guest-rate.ts";
 import { dropOldRequests } from "./db/help.ts";
 
@@ -162,5 +163,6 @@ export const runCleanup = async (db: Db, now: number, max = CLEANUP_MAX_ACCOUNTS
     await db.batch(statements);
   }
   await pruneTogether(db, now);
+  await pruneLanterns(db, now);
   return { guests: ids.length, rateWindows: await deleteOldGuestRate(db, now), helpRequests: await dropOldRequests(db, now) };
 };

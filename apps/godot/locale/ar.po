@@ -418,6 +418,21 @@ msgstr "هذا معسكرك أنت"
 msgid "reason.slots_full"
 msgstr "لا توجد خانة مبانٍ فارغة في تحالفك. ارفع المستوى لإضافة المزيد."
 
+msgid "reason.lanterns_full"
+msgstr "لا فانوس متبقيًا لتحالفك ليضعه"
+
+msgid "reason.alliance_academy"
+msgstr "يجب أن تكبر الأكاديمية قبل أن يتقدم هذا الدرس"
+
+msgid "reason.shop_level"
+msgstr "يجب أن يكبر تحالفك قبل أن يصل هذا إلى المتجر"
+
+msgid "reason.sold_out"
+msgstr "اشتريت كل حصتك منه اليوم"
+
+msgid "reason.too_few_sparks"
+msgstr "شراراتك لا تكفي. أعطِ التحالف لتكسب المزيد"
+
 msgid "reason.no_build"
 msgstr "لم يبدأ بناء هذا المبنى"
 
@@ -1620,6 +1635,18 @@ msgstr "مخزن مشترك"
 
 msgid "alliance.buildingDef.shared_store.effect"
 msgstr "تتسع مخازن كل عضو لـ {percent}% أكثر."
+
+msgid "alliance.buildingDef.lantern.name"
+msgstr "فانوس"
+
+msgid "alliance.buildingDef.lantern.effect"
+msgstr "يضيء الأرض من حوله ويضمها إلى أرضنا."
+
+msgid "alliance.buildingDef.academy.name"
+msgstr "الأكاديمية"
+
+msgid "alliance.buildingDef.academy.effect"
+msgstr "تفتح المستويات العليا من كل درس، مستوى مع كل مستوى لها."
 
 msgid "alliance.buildingDef.lookout_tower.name"
 msgstr "برج المراقبة"
@@ -5374,6 +5401,156 @@ msgstr "أرسلهم"
 msgid "together.done"
 msgstr "تم الإرسال!"
 
+msgid "together.rooms.village"
+msgstr "القرية"
+
+msgid "together.rooms.lanterns"
+msgstr "الفوانيس"
+
+msgid "together.rooms.academy"
+msgstr "الأكاديمية"
+
+msgid "together.rooms.shop"
+msgstr "المتجر"
+
+msgid "together.lantern.title"
+msgstr "فوانيسنا"
+
+msgid "together.lantern.hint"
+msgstr "كل فانوس يضيء الأرض من حوله، وما أُضيء صار لنا. يجب أن يلامس الفانوس التالي تلك الأرض، فتكبر السلسلة خطوة خطوة."
+
+msgid "together.lantern.count"
+msgstr "القائمة: {count} من {max}"
+
+msgid "together.lantern.post"
+msgstr "الفانوس {count}"
+
+msgid "together.lantern.place"
+msgstr "ضع الفانوس التالي"
+
+msgid "together.lantern.full"
+msgstr "لا فانوس آخر الآن. ارفعوا مستوى التحالف، أو ادرسوا «أضواء بعيدة» في الأكاديمية."
+
+msgid "together.lantern.leader"
+msgstr "القائد يضع الفانوس التالي."
+
+msgid "together.lantern.cut"
+msgstr "مطفأ: انقطعت السلسلة إليه"
+
+msgid "together.lantern.lit"
+msgstr "مضاء · المستوى {level}"
+
+msgid "together.lantern.look"
+msgstr "شاهده"
+
+msgid "together.lantern.raise"
+msgstr "ارفع ضوءه"
+
+msgid "together.lantern.raid"
+msgstr "الجيش قادم نحو أحد الفوانيس!"
+
+msgid "together.lantern.raidHint"
+msgstr "اربحوا معارك بالقرب منه قبل وصولهم، فيعودون أدراجهم."
+
+msgid "together.lantern.raidWins"
+msgstr "الانتصارات قربه: {count} من {max}"
+
+msgid "together.lantern.raidIn"
+msgstr "يصلون بعد {time}"
+
+msgid "together.lantern.raidDone"
+msgstr "هذا يكفي! سيجدونه محروسًا."
+
+msgid "together.lantern.none"
+msgstr "لا فانوس بعد. الأول يفتح الطريق."
+
+msgid "together.room.people"
+msgstr "الناس"
+
+msgid "together.room.ground"
+msgstr "الأرض"
+
+msgid "together.room.war"
+msgstr "الحرب"
+
+msgid "together.academyNone"
+msgstr "من دون أكاديمية يقف كل درس عند المستوى {level}. ابنوا واحدة في القرية لتتقدموا."
+
+msgid "together.academyTop"
+msgstr "أكاديميتنا تعلّم حتى المستوى {level}."
+
+msgid "together.needAcademy"
+msgstr "يلزم أكاديمية من المستوى {level}"
+
+msgid "together.first"
+msgstr "أولًا"
+
+msgid "together.markFirst"
+msgstr "اجعله الأول"
+
+msgid "together.unmark"
+msgstr "الأول: يعطي {percent}% أكثر"
+
+msgid "together.sparksEach"
+msgstr "وكل عطاء يكسبك شرارات للمتجر."
+
+msgid "together.shop.title"
+msgstr "متجر التحالف"
+
+msgid "together.shop.hint"
+msgstr "تكسب الشرارات بالعطاء: لدرس أو مبنى أو فانوس. هي لك أينما ذهبت."
+
+msgid "together.shop.have"
+msgstr "شراراتك"
+
+msgid "together.shop.left"
+msgstr "المتبقي اليوم: {count}"
+
+msgid "together.shop.level"
+msgstr "من مستوى التحالف {level}"
+
+msgid "together.shop.gone"
+msgstr "عد غدًا"
+
+msgid "together.shop.offer.supplies"
+msgstr "مؤونة"
+
+msgid "together.shop.offer.quick_quarter"
+msgstr "ربع ساعة"
+
+msgid "together.shop.offer.quick_builders"
+msgstr "ساعة للبنّائين"
+
+msgid "together.shop.offer.hero_letters"
+msgstr "رسائل إلى بطل"
+
+msgid "together.shop.offer.quick_hour"
+msgstr "ساعة لأي عمل"
+
+msgid "together.shop.offer.big_supplies"
+msgstr "قافلة كاملة"
+
+msgid "together.shop.offer.long_night"
+msgstr "ليلة طويلة"
+
+msgid "together.raidCard"
+msgstr "فانوس في خطر"
+
+msgid "together.chestLantern"
+msgstr "الفانوس الذي حميناه"
+
+msgid "together.perk.members"
+msgstr "مكان لأعضاء أكثر: {count}"
+
+msgid "together.perk.lanterns"
+msgstr "فوانيس إضافية: {count}"
+
+msgid "together.perk.build_time"
+msgstr "ما نبنيه معًا يرتفع أسرع بنسبة {percent}%"
+
+msgid "together.perk.rally_size"
+msgstr "أماكن إضافية في كل حشد: {count}"
+
 msgid "together.perk.march_speed"
 msgstr "الأرتال أسرع بنسبة {percent}%"
 
@@ -5415,6 +5592,18 @@ msgstr "تصمد المعسكرات {percent}% أفضل حين يأتي الجي
 
 msgid "together.perk.rally_force"
 msgstr "الحشود أقوى بنسبة {percent}%"
+
+msgid "together.lesson.open_tents"
+msgstr "خيام مفتوحة"
+
+msgid "together.lesson.far_lights"
+msgstr "أضواء بعيدة"
+
+msgid "together.lesson.sure_masons"
+msgstr "بنّاؤون مهرة"
+
+msgid "together.lesson.great_columns"
+msgstr "أرتال كبيرة"
 
 msgid "together.lesson.swift_paths"
 msgstr "دروب سريعة"

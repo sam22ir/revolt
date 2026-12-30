@@ -23,7 +23,7 @@ import {
   postTransfer,
 } from "./handlers/alliance.ts";
 import { postBuildDonate, postBuildRaise, postBuildStart, postBuildWorkers } from "./handlers/alliance-buildings.ts";
-import { postChests, postGive, postGuard, postSend } from "./handlers/alliance-together.ts";
+import { postChests, postFirstLesson, postGive, postShop, postGuard, postSend } from "./handlers/alliance-together.ts";
 import { postHelpAll, postHelpGive, postHelpRequest } from "./handlers/help.ts";
 import { connectMap, getMap, getReports } from "./handlers/map.ts";
 import { getState } from "./handlers/state.ts";
@@ -63,6 +63,8 @@ const ROUTES: Record<string, Handler> = {
   "POST /v1/alliance/building/workers": postBuildWorkers,
   "POST /v1/alliance/building/raise": postBuildRaise,
   "POST /v1/alliance/give": postGive,
+  "POST /v1/alliance/first": postFirstLesson,
+  "POST /v1/alliance/shop": postShop,
   "POST /v1/alliance/send": postSend,
   "POST /v1/alliance/guard": postGuard,
   "POST /v1/alliance/chests": postChests,

@@ -1,7 +1,10 @@
-import { isAllianceBuildingId, type AllianceBuildingId } from "./alliance-building-id.ts";
+import { isAllianceBuildingId, isLantern, LANTERN_IDS, type AllianceBuildingId } from "./alliance-building-id.ts";
 import type { AllianceRank } from "./alliance.ts";
-import { ALLIANCE_BUILDING_MAX_LEVEL, ALLIANCE_BUILDINGS, ALLIANCE_LEVELS, ALLIANCE_MAX_LEVEL } from "./data/alliance-buildings.ts";
-import { buildNeeds, siteLevel } from "./alliance-site.ts";
+import { ALLIANCE_BUILDINGS, ALLIANCE_LEVELS, ALLIANCE_MAX_LEVEL } from "./data/alliance-buildings.ts";
+import { RALLY_MAX_PARTICIPANTS } from "./data/alliance.ts";
+import { allianceStat } from "./alliance-lessons.ts";
+import type { LessonPoints } from "./alliance-perks.ts";
+import { buildNeeds, radiusAt, siteLevel, topLevel } from "./alliance-site.ts";
 import type { EraId } from "./era-id.ts";
 import { RESOURCE_IDS, type ResourceId } from "./resource-id.ts";
 import { ZERO_RESOURCES, type Resources } from "./resources.ts";
@@ -32,6 +35,8 @@ export interface AllianceBuildings {
   readonly builds: readonly AllianceBuildSite[];
   /** Captured colonial zones. Optional: absent means none. They join the territory like finished buildings do. */
   readonly zones?: readonly CapturedZone[];
+  /** Points given to its lessons. Optional: absent means none. */
+  readonly lessons?: LessonPoints;
 }
 
 export const ALLIANCE_BUILD_BLOCK_REASONS = [
@@ -40,6 +45,7 @@ export const ALLIANCE_BUILD_BLOCK_REASONS = [
   "wrong_era",
   "already_built",
   "slots_full",
+  "lanterns_full",
   "no_build",
   "build_done",
   "top_level",
@@ -78,14 +84,24 @@ const clampLevel = (level: number): number => Math.min(ALLIANCE_MAX_LEVEL, Math.
 /** The HQ's territory radius at a level. */
 export const hqRadiusFor = (level: number): number => ALLIANCE_LEVELS[clampLevel(level) - 1]?.hqRadius ?? 0;
 
-/** What the build under way at a site asks: the level after the one it has. */
-export const siteNeeds = (site: AllianceBuildSite): ReturnType<typeof buildNeeds> => buildNeeds(site.building, siteLevel(site) + (site.completedAt === null ? 1 : 0));
+/** How many members an alliance may have: by its level, and what "open tents" adds. */
+export const memberCap = (level: number, lessons: LessonPoints): number => (ALLIANCE_LEVELS[clampLevel(level) - 1]?.members ?? 0) + allianceStat("members", lessons);
+
+/** How many lantern posts it may have standing or being built. */
+export const lanternCap = (level: number, lessons: LessonPoints): number => Math.min(LANTERN_IDS.length, (ALLIANCE_LEVELS[clampLevel(level) - 1]?.lanterns ?? 0) + allianceStat("lanterns", lessons));
+
+/** How many may march in one of its rallies. */
+export const rallyCap = (lessons: LessonPoints): number => RALLY_MAX_PARTICIPANTS + allianceStat("rally_size", lessons);
+
+/** What the build under way at a site asks: the level after the one it has. `lessons` are the alliance's: its masons may be quicker. */
+export const siteNeeds = (site: AllianceBuildSite, lessons: LessonPoints = {}): ReturnType<typeof buildNeeds> =>
+  buildNeeds(site.building, siteLevel(site) + (site.completedAt === null ? 1 : 0), allianceStat("build_time", lessons));
 
 /** A standing building's disc, with the building's radius. */
 const finishedCentres = (state: AllianceBuildings): (MapPoint & { readonly radius: number; readonly building: AllianceBuildingId })[] =>
   state.builds
     .filter((b) => siteLevel(b) > 0)
-    .map((b) => ({ x: b.x, y: b.y, radius: ALLIANCE_BUILDINGS[b.building].radius, building: b.building }));
+    .map((b) => ({ x: b.x, y: b.y, radius: radiusAt(b.building, siteLevel(b)), building: b.building }));
 
 /** The alliance's territory: its HQ, finished linked buildings and captured zones, grown from the HQ through each other. */
 export interface AllianceTerritoryOf {
@@ -126,11 +142,27 @@ export const checkZoneAttack = (state: AllianceBuildings, x: number, y: number, 
 
 /** A building stands on more than its own tile: the next one leaves a tile between them. */
 export const BUILD_SPACING = 2;
-const tooNear = (a: MapPoint, b: MapPoint): boolean => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) < BUILD_SPACING;
+/** Two lantern posts stand at least this far apart, so a chain is worth its length. */
+export const LANTERN_SPACING = 4;
+const apart = (a: MapPoint, b: MapPoint): number => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+
+/** Tiles left free between a building and any camp, post, site, village or headquarters, so none hides another. */
+export const BUILD_CLEARANCE = 1;
+
+/** The tiles round a place `span` tiles wide (its own tile being the first of them) that a building may not take. */
+export const clearTiles = (at: MapPoint, span = 1): TileKey[] => {
+  const out: TileKey[] = [];
+  for (let dy = -BUILD_CLEARANCE; dy < span + BUILD_CLEARANCE; dy++) for (let dx = -BUILD_CLEARANCE; dx < span + BUILD_CLEARANCE; dx++) out.push(tileKey(at.x + dx, at.y + dy));
+  return out;
+};
+
+/** The kind a leader asks for to get the next lantern post: which of LANTERN_IDS it becomes is not theirs to say. */
+export const LANTERN_KIND = "lantern";
 
 /**
  * Start a build. Leaders only. The kind must belong to this era, be unbuilt, fit the level's slot cap, and sit on a spot
- * that is connected to the territory and not held by another alliance or already used by another build.
+ * that is connected to the territory and not held by another alliance or already used by another build. Lantern posts ("lantern") have a
+ * limit of their own and take no slot.
  */
 export const startBuild = (
   state: AllianceBuildings,
@@ -138,16 +170,22 @@ export const startBuild = (
   blocked: ReadonlySet<TileKey> = new Set(),
 ): AllianceBuildResult<{ readonly state: AllianceBuildings; readonly site: AllianceBuildSite }> => {
   if (input.actor !== "leader") return { ok: false, reason: "no_permission" };
-  if (!isAllianceBuildingId(input.building)) return { ok: false, reason: "unknown_building" };
-  const def = ALLIANCE_BUILDINGS[input.building];
+  const level = allianceLevelFor(state.donationPoints);
+  const posts = state.builds.filter((b) => isLantern(b.building));
+  const lantern = input.building === LANTERN_KIND;
+  if (lantern && posts.length >= lanternCap(level, state.lessons ?? {})) return { ok: false, reason: "lanterns_full" };
+  const building = lantern ? LANTERN_IDS.find((id) => !posts.some((b) => b.building === id)) : input.building;
+  if (!isAllianceBuildingId(building) || (!lantern && isLantern(building))) return { ok: false, reason: "unknown_building" };
+  const def = ALLIANCE_BUILDINGS[building];
   if (def.era !== input.era) return { ok: false, reason: "wrong_era" };
-  if (state.builds.some((b) => b.building === input.building)) return { ok: false, reason: "already_built" };
-  if (state.builds.length >= slotsFor(allianceLevelFor(state.donationPoints))) return { ok: false, reason: "slots_full" };
-  if ([state.hq, ...state.builds].some((b) => tooNear(b, input))) return { ok: false, reason: "tile_taken" };
+  if (state.builds.some((b) => b.building === building)) return { ok: false, reason: "already_built" };
+  if (!lantern && state.builds.length - posts.length >= slotsFor(level)) return { ok: false, reason: "slots_full" };
+  if ([state.hq, ...state.builds].some((b) => apart(b, input) < BUILD_SPACING)) return { ok: false, reason: "tile_taken" };
+  if (lantern && posts.some((b) => apart(b, input) < LANTERN_SPACING)) return { ok: false, reason: "tile_taken" };
   const spot = checkBuildingSpot(input.x, input.y, allianceTerritoryOf(state, blocked).tiles, blocked);
   if (!spot.ok) return spot;
   const site: AllianceBuildSite = {
-    building: input.building,
+    building,
     level: 0,
     x: input.x,
     y: input.y,
@@ -168,7 +206,7 @@ export const raiseBuild = (state: AllianceBuildings, input: { readonly actor: Al
   const site = state.builds.find((b) => b.building === input.building);
   if (site === undefined || site.completedAt === null) return { ok: false, reason: site === undefined ? "no_build" : "already_built" };
   const level = siteLevel(site);
-  if (level >= ALLIANCE_BUILDING_MAX_LEVEL) return { ok: false, reason: "top_level" };
+  if (level >= topLevel(site.building)) return { ok: false, reason: "top_level" };
   if (level >= allianceLevelFor(state.donationPoints)) return { ok: false, reason: "alliance_level" };
   const next: AllianceBuildSite = { ...site, level, donated: ZERO_RESOURCES, workers: 0, startedAt: input.now, finishAt: null, completedAt: null };
   return { ok: true, state: { ...state, builds: state.builds.map((b) => (b.building === site.building ? next : b)) }, site: next };
@@ -237,7 +275,7 @@ export const deliverWorkers = (
   if (site.completedAt !== null) return { ok: false, reason: "build_done" };
   if (!donationMet(site)) return { ok: false, reason: "not_ready" };
   if (!isCount(strength)) return { ok: false, reason: "bad_amount" };
-  const need = siteNeeds(site);
+  const need = siteNeeds(site, state.lessons);
   const added = Math.min(strength, Math.max(0, need.workers - site.workers));
   const workers = site.workers + added;
   const manned = workers >= need.workers;

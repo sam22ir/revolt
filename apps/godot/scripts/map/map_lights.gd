@@ -7,6 +7,9 @@ const WARM := Color(1.0, 0.66, 0.30)
 const COLD := Color(0.86, 0.93, 1.0)
 ## The lamp of the lighthouse above the middle of its foot, in map px.
 const LIGHTHOUSE := Vector2(12.0, -112.0)
+## The light of a lantern post and of the tower it grows into, above the middle of their foot, in map px.
+const LANTERN_POST := Vector2(15.0, -52.0)
+const LANTERN_TOWER := Vector2(0.0, -92.0)
 ## Below this much night nothing is lit.
 const FROM := 0.15
 
@@ -59,6 +62,18 @@ func _draw() -> void:
 		_lamp(Iso.tile_center(int(v["x"]), int(v["y"])), 250.0, 0.85)
 	for h: Dictionary in snap["hqs"]:
 		_lamp(Iso.tile_center(int(h["x"]), int(h["y"])), 260.0, 0.85)
+	# A lantern lights the whole of the ground it makes the alliance's; the other buildings have a fire.
+	for a: Dictionary in snap.get("ally", []):
+		var state := AllianceBuildingsModel.marker_state(a)
+		var level := int(a.get("level", 0))
+		if level < 1 or state == AllianceBuildingsModel.MARKER_INACTIVE:
+			continue
+		var c := Iso.tile_center(int(a["x"]), int(a["y"]))
+		if AllianceBuildingsModel.is_lantern(String(a["building"])):
+			_lamp(c + Vector2(0.0, -30.0), 420.0 + 110.0 * level, 0.8)
+			_lamp(c + (LANTERN_POST if level == 1 else LANTERN_TOWER), 84.0, 1.0)
+		else:
+			_lamp(c, 230.0, 0.8)
 	for s: Dictionary in map.sights():
 		var at := Iso.tile_to_world(s["x"], s["y"])
 		match String(s["id"]):

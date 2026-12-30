@@ -40,6 +40,8 @@ Below a view zoom of about 0.27 the map becomes a chart. The shader (`far`) turn
 `WorldMap.set_alliance_zone` lays them into the snapshot as `ally`, so they are places like any other (drawing order, tap, selection, clear ground). The alliance's ground has a line round it.
 `VillagePicture` on the alliance page draws the same pictures as one village.
 Workers on their way are columns like any march (`AllianceBuildingsModel.work_marches`, laid in through `MarchMarkers.set_extra`); while they build, `MapLife` draws three of them at the site, dust and a bar.
+Lantern posts (`ally_lantern_1`, `_2`) light the ground they make the alliance's after dark (`MapLights`); the one the army is coming for has red rings out to where a victory helps
+(`MapLife._draw_lantern_raid`, `WorldMap.lantern_raid`).
 
 ## Mood
 

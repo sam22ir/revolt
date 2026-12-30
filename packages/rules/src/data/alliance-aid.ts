@@ -16,12 +16,13 @@ export const CHEST_KEPT_MS = 24 * 60 * 60_000;
 /** Chests one member opens in a day. */
 export const CHESTS_PER_DAY = 10;
 
-export const CHEST_KINDS = ["post", "rally", "fortress"] as const;
+export const CHEST_KINDS = ["post", "rally", "fortress", "lantern"] as const;
 export type ChestKind = (typeof CHEST_KINDS)[number];
 
 /** What is in a chest for a win of `kind` over a target of `level`. */
 export const chestFor = (kind: ChestKind, level: number): Reward => {
   if (kind === "fortress") return { resources: { food: 800, materiel: 800, funds: 600 }, items: { any_60: 1, any_15: 2 } };
+  if (kind === "lantern") return { resources: { food: 150 * level, materiel: 150 * level, funds: 100 * level }, items: { any_15: 1 } };
   const n = Math.max(1, Math.floor(level));
   return { resources: { food: 40 * n, materiel: 40 * n, funds: 25 * n }, items: kind === "rally" || n >= 10 ? { any_15: 1 } : { any_5: 1 } };
 };
