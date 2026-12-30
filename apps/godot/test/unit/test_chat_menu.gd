@@ -33,7 +33,7 @@ func test_only_others_messages_answer_a_tap() -> void:
 	assert_signal_emitted(bubble, "pressed")
 
 func test_the_server_says_who_is_hidden() -> void:
-	var api := Api.new()
+	var api: Api = autofree(Api.new())
 	var session := Session.new(api, Clock.new())
 	session._take_blocked({"blocked": ["OMAR", 3]})
 	assert_eq(session.blocked, ["OMAR"] as Array[String])
