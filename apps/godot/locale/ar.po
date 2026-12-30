@@ -175,6 +175,21 @@ msgstr "الإنذار قبل التمشيط"
 msgid "effect.lessons"
 msgstr "الدروس حتى الدرجة"
 
+msgid "reason.expedition_out"
+msgstr "لديك بعثة في الخارج. نادِها أولًا."
+
+msgid "reason.no_expedition"
+msgstr "بعثتك ليست هناك."
+
+msgid "reason.expedition_hq"
+msgstr "مركز قيادتك ما زال صغيرًا على إرسال بعثة."
+
+msgid "reason.too_many_fighters"
+msgstr "لا تتسع قواربك لهذا العدد."
+
+msgid "reason.at_sea"
+msgstr "ما زالوا في البحر."
+
 msgid "reason.same_land"
 msgstr "معسكرك هناك أصلًا."
 
@@ -3390,6 +3405,63 @@ msgstr "الشاطئ الساكن"
 
 msgid "background.island.region.r35"
 msgstr "رأس الشمس"
+
+msgid "world.expedition"
+msgstr "أرسل بعثة"
+
+msgid "world.expeditionTitle"
+msgstr "بعثة إلى {land}"
+
+msgid "world.expeditionText"
+msgstr "بضع خيام وراية هناك، ومعسكرك باقٍ في مكانه. يبحر مقاتلوك معها، وينطلقون منها، ويعودون حين تناديهم."
+
+msgid "world.expeditionSail"
+msgstr "يستغرق البحر {time} ذهابًا ومثلها إيابًا."
+
+msgid "world.expeditionNeeds"
+msgstr "يجب أن يبلغ مركز القيادة المستوى {level} أولًا."
+
+msgid "world.expeditionRoom"
+msgstr "تحمل قواربك {count} مقاتلًا على الأكثر."
+
+msgid "world.expeditionCount"
+msgstr "المقاتلون المرسَلون"
+
+msgid "world.expeditionSend"
+msgstr "أرسلهم"
+
+msgid "world.tentsHere"
+msgstr "بعثتك تخيّم هنا: {count} مقاتلًا في الخيام"
+
+msgid "world.tentsSailing"
+msgstr "تصل بعثتك بعد {time}"
+
+msgid "world.tentsBack"
+msgstr "بعثتك في طريق العودة: {time}"
+
+msgid "world.goThere"
+msgstr "اذهب إلى هناك"
+
+msgid "world.callHome"
+msgstr "نادِهم إلى الديار"
+
+msgid "world.tents"
+msgstr "مخيّم بعثتك"
+
+msgid "world.tentsOf"
+msgstr "مخيّم بعثة {name}"
+
+msgid "world.tentsDesc"
+msgstr "يستريح {count} مقاتلًا في هذه الخيام. المس عدوًا قريبًا لترسلهم إليه."
+
+msgid "world.tentsOfDesc"
+msgstr "مقاتلون من {land}، بعيدون عن ديارهم."
+
+msgid "world.sent"
+msgstr "انطلقت القوارب نحو {land}."
+
+msgid "world.called"
+msgstr "طُويت الخيام، وهم يبحرون عائدين."
 
 msgid "world.chart"
 msgstr "العالم"

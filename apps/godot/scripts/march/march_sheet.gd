@@ -556,7 +556,7 @@ func _step_button(text: String, tip: String, kind: String) -> Button:
 	return b
 
 func _home(id: String) -> int:
-	return int(_session.state.get("troops", {}).get(id, 0))
+	return int(_session.field_state().get("troops", {}).get(id, 0))
 
 func _set_count(id: String, value: int, from_field := false) -> void:
 	var next := MarchModel.clamp_count(value, _home(id))
@@ -592,7 +592,7 @@ func _refresh() -> void:
 	if not is_open() or _session == null or _session.state.is_empty() or _rows.is_empty():
 		return
 	var lang := Fmt.lang()
-	var state := _session.state
+	var state := _session.field_state()
 	for id: String in _rows:
 		var row: Dictionary = _rows[id]
 		var most := _home(id)

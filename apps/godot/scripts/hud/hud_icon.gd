@@ -58,7 +58,7 @@ static func load_texture(name_id: String) -> Texture2D:
 static func face_of(name_id: String) -> String:
 	for prefix: String in FACES:
 		if name_id.begins_with(prefix):
-			return FACES[prefix] + name_id.trim_prefix(prefix)
+			return Picture.of_land(FACES[prefix] + name_id.trim_prefix(prefix))
 	return ""
 
 ## The file an icon is drawn from: the modern one while the HUD wears the modern kit (HudTheme.use_era), else the camp's.

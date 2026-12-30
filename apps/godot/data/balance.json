@@ -3569,7 +3569,16 @@
       "food": 150,
       "funds": 150
     },
-    "restMs": 43200000
+    "restMs": 43200000,
+    "expedition": {
+      "minHq": 5,
+      "costPerLevel": {
+        "food": 60,
+        "funds": 60
+      },
+      "roomPerLevel": 30,
+      "sailMs": 1200000
+    }
   },
   "playerName": {
     "min": 3,

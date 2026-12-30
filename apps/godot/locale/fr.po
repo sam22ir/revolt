@@ -175,6 +175,21 @@ msgstr "Alerte de ratissage"
 msgid "effect.lessons"
 msgstr "Leçons jusqu’au rang"
 
+msgid "reason.expedition_out"
+msgstr "Vous avez déjà une expédition au loin. Rappelez-la d'abord."
+
+msgid "reason.no_expedition"
+msgstr "Votre expédition n'est pas là-bas."
+
+msgid "reason.expedition_hq"
+msgstr "Votre poste de commandement est encore trop petit pour une expédition."
+
+msgid "reason.too_many_fighters"
+msgstr "Vos bateaux ne peuvent pas porter autant de combattants."
+
+msgid "reason.at_sea"
+msgstr "Ils sont encore en mer."
+
 msgid "reason.same_land"
 msgstr "Votre camp est déjà là."
 
@@ -3390,6 +3405,63 @@ msgstr "Rive sous le vent"
 
 msgid "background.island.region.r35"
 msgstr "Pointe du soleil"
+
+msgid "world.expedition"
+msgstr "Envoyer une expédition"
+
+msgid "world.expeditionTitle"
+msgstr "Une expédition à {land}"
+
+msgid "world.expeditionText"
+msgstr "Quelques tentes et un drapeau là-bas, pendant que votre camp reste où il est. Vos combattants partent avec elles, marchent depuis elles et rentrent quand vous les appelez."
+
+msgid "world.expeditionSail"
+msgstr "La mer prend {time} dans chaque sens."
+
+msgid "world.expeditionNeeds"
+msgstr "Votre poste de commandement doit d'abord atteindre le niveau {level}."
+
+msgid "world.expeditionRoom"
+msgstr "Vos bateaux portent jusqu'à {count} combattants."
+
+msgid "world.expeditionCount"
+msgstr "Combattants à envoyer"
+
+msgid "world.expeditionSend"
+msgstr "Les envoyer"
+
+msgid "world.tentsHere"
+msgstr "Votre expédition campe ici : {count} combattants dans les tentes"
+
+msgid "world.tentsSailing"
+msgstr "Votre expédition débarque dans {time}"
+
+msgid "world.tentsBack"
+msgstr "Votre expédition rentre par la mer : {time}"
+
+msgid "world.goThere"
+msgstr "Y aller"
+
+msgid "world.callHome"
+msgstr "Les rappeler"
+
+msgid "world.tents"
+msgstr "Votre camp d'expédition"
+
+msgid "world.tentsOf"
+msgstr "Camp d'expédition de {name}"
+
+msgid "world.tentsDesc"
+msgstr "{count} combattants se reposent dans ces tentes. Touchez un ennemi proche pour les envoyer."
+
+msgid "world.tentsOfDesc"
+msgstr "Des combattants de {land}, loin de chez eux."
+
+msgid "world.sent"
+msgstr "Les bateaux sont partis pour {land}."
+
+msgid "world.called"
+msgstr "Les tentes sont pliées. Ils rentrent par la mer."
 
 msgid "world.chart"
 msgstr "Le monde"

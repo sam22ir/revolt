@@ -133,7 +133,7 @@ func _draw_base(b: Dictionary) -> void:
 	var home := String(b.get("home", ""))
 	if home != "":
 		_draw_settled(centre, int(b["x"]) * 31 + int(b["y"]), false)
-	_draw_piece(MapArt.camp_piece(map.look_of(b), home), centre)
+	_draw_piece("outpost" if b.has("tents") and MapArt.has("outpost") else MapArt.camp_piece(map.look_of(b), home), centre)
 	if home != "":
 		_draw_settled(centre, int(b["x"]) * 31 + int(b["y"]), true)
 

@@ -9,7 +9,7 @@ const LINES := ["finale.line1", "finale.line2", "finale.line3"]
 const HOLD_S := 4.2
 const PAPERS := 70
 
-var _picture := Picture.new("story/algeria/ch10")
+var _picture := Picture.new("story/ch10")
 var _date := Picture.outlined("", 34.0, true)
 var _line := Picture.outlined("", 22.0, true)
 var _close := UiKit.primary_button("")
@@ -61,6 +61,8 @@ func is_open() -> bool:
 func open(state: Dictionary) -> void:
 	var lang := Fmt.lang()
 	_numbers = {"victories": Fmt.amount(lang, AlbumModel.numbers(state)[0]["count"]), "sweeps": Fmt.amount(lang, AlbumModel.sweeps(state))}
+	# The player's own land: known by now.
+	_picture.texture = Picture.texture_of("story/ch10")
 	_papers.clear()
 	for i in PAPERS:
 		_papers.append({"x": randf(), "y": randf_range(-1.1, 0.9), "speed": randf_range(0.05, 0.11), "sway": randf() * TAU, "size": randf_range(9.0, 20.0), "kind": i % 3})

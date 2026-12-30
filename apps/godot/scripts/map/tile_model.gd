@@ -48,9 +48,16 @@ static func view(info: Dictionary, x: int, y: int, own_alliance_name: String, ma
 	var out := {
 		"title": "", "level": -1, "coords": Loc.t("map.coords", {"x": Fmt.amount(lang, x), "y": Fmt.amount(lang, y)}),
 		"desc": "", "defenders": null, "rally_only": false, "can_march": false, "alliance_name": "",
-		"lines": [], "harvest_action": "", "recall_march": "", "can_aid": false,
+		"lines": [], "harvest_action": "", "recall_march": "", "can_aid": false, "call_home": false,
 	}
 	match info["kind"]:
+		"own" when info["base"].has("tents"):
+			out["title"] = Loc.t("world.tents")
+			out["desc"] = Loc.t("world.tentsDesc", {"count": Fmt.amount(lang, ExpeditionModel.fighters(ExpeditionModel.of(state)))})
+			out["call_home"] = true
+		"camp" when info["base"].has("tents"):
+			out["title"] = Loc.t("world.tentsOf", {"name": String(info["base"]["tag"])})
+			out["desc"] = Loc.t("world.tentsOfDesc", {"land": LandLook.title(String(info["base"]["home"]))})
 		"own":
 			out["title"] = Loc.t("map.ownCamp")
 			out["desc"] = Loc.t("map.ownCampDesc")

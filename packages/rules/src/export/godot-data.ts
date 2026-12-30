@@ -1,4 +1,4 @@
-import { ABROAD_HEAL, ABROAD_MARCH, ABROAD_PRODUCTION, LAND_MOVE_COST_PER_LEVEL, LAND_MOVE_REST_MS } from "../data/lands.ts";
+import { ABROAD_HEAL, ABROAD_MARCH, ABROAD_PRODUCTION, EXPEDITION_COST_PER_LEVEL, EXPEDITION_MIN_HQ, EXPEDITION_ROOM_PER_LEVEL, LAND_MOVE_COST_PER_LEVEL, LAND_MOVE_REST_MS, SAIL_MS } from "../data/lands.ts";
 import { BACKGROUND_IDS } from "../background.ts";
 /**
  * Plain-data export for the Godot client, which cannot import this package.
@@ -163,7 +163,7 @@ export const buildGodotBalance = (): unknown => ({
     zoneClearance: ZONE_CLEARANCE,
     campLookFrom: CAMP_LOOK_FROM,
   },
-  lands: { ids: [...BACKGROUND_IDS], production: ABROAD_PRODUCTION, march: ABROAD_MARCH, heal: ABROAD_HEAL, costPerLevel: LAND_MOVE_COST_PER_LEVEL, restMs: LAND_MOVE_REST_MS },
+  lands: { ids: [...BACKGROUND_IDS], production: ABROAD_PRODUCTION, march: ABROAD_MARCH, heal: ABROAD_HEAL, costPerLevel: LAND_MOVE_COST_PER_LEVEL, restMs: LAND_MOVE_REST_MS, expedition: { minHq: EXPEDITION_MIN_HQ, costPerLevel: EXPEDITION_COST_PER_LEVEL, roomPerLevel: EXPEDITION_ROOM_PER_LEVEL, sailMs: SAIL_MS } },
   playerName: { min: PLAYER_NAME_MIN, max: PLAYER_NAME_MAX, cooldownMs: NAME_CHANGE_COOLDOWN_MS },
   story: STORY,
   events: EVENTS,

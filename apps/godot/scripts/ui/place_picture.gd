@@ -30,6 +30,8 @@ func _init(name_id: String, size := 76.0, ground := GRASS) -> void:
 static func of_tile(info: Dictionary, size := 76.0) -> PlacePicture:
 	match info["kind"]:
 		"own", "camp":
+			if (info["base"] as Dictionary).has("tents") and MapArt.has("outpost"):
+				return PlacePicture.new("outpost", size)
 			return PlacePicture.new(MapArt.camp_piece(int((info["base"] as Dictionary).get("look", 1)), String((info["base"] as Dictionary).get("home", ""))), size)
 		"neighbour":
 			return PlacePicture.new(MapArt.camp_piece(int(info["neighbour"]["look"])), size)

@@ -154,6 +154,9 @@ static func _static_init() -> void:
 	Loc.era_id = drawn
 	HudTheme.use_era(drawn)
 	CampArt.use_era(drawn)
+	var home := EraSeen.load_seen("camp_home")
+	if home != "":
+		CampArt.use_lands(home, EraSeen.load_seen("camp_ground"))
 
 func _ready() -> void:
 	# The isometric test scene (dev only): `?scene=iso_test` on the web, `--iso-test`, or the revolt/dev/iso_test_on_start setting
@@ -1241,6 +1244,9 @@ func _build_hud() -> void:
 	_world_chart.closed.connect(_world_chart.close)
 	_world_chart.look_requested.connect(_look_at_land)
 	_world_chart.sail_requested.connect(_sail)
+	_world_chart.expedition_requested.connect(_send_expedition)
+	_world_chart.call_home_requested.connect(_call_expedition_home)
+	_tile_panel.call_home_requested.connect(_call_expedition_home)
 	var chart_layer := CanvasLayer.new()
 	chart_layer.layer = 40
 	_world_chart.theme = HudTheme.build()
@@ -1270,7 +1276,9 @@ func _build_hud() -> void:
 	# Send march on a target opens the sheet over the map; a march that left clears the selection with it.
 	_march_sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_march_sheet.setup(_session)
-	_march_sheet.sent.connect(func() -> void: _select_tile(Vector2i(-1, -1)))
+	_march_sheet.sent.connect(func() -> void:
+		_looked_ms = -LOOK_EVERY_MS
+		_select_tile(Vector2i(-1, -1)))
 	_tile_panel.march_requested.connect(_open_march_sheet)
 	_tile_panel.quick_requested.connect(_quick_march)
 	_tile_panel.hq_requested.connect(_place_hq)
@@ -1549,6 +1557,10 @@ func _place_march_tokens() -> void:
 
 ## Where a march of the player's is now, on the map.
 func _look_at_march(id: String) -> void:
+	# A march from the expedition is on that land's map.
+	for m: Dictionary in _own_marches():
+		if String(m["id"]) == id and m.get("expedition") == true and _looking != String(m["land"]):
+			await _look_at_land(String(m["land"]))
 	for m: Dictionary in (_map.snapshot.get("marches", []) as Array) + _map.markers().extra():
 		if String(m["id"]) == id:
 			var at := MarchesModel.position(m, _clock.now_ms(Time.get_ticks_msec()))
@@ -1675,11 +1687,12 @@ func _close_find() -> void:
 
 ## Over the map of another land: whose land it is, and the way back. A tap goes home.
 func _build_look_bar() -> void:
-	_look_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_look_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_look_bar.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_look_bar.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_look_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_look_bar.offset_bottom = -NAV_HEIGHT - HudTheme.px(NavTab.RISE + 196.0)
-	_look_bar.custom_minimum_size.y = HudTheme.px(UiKit.BUTTON)
+	_look_bar.offset_left = 16
+	_look_bar.offset_bottom = -NAV_HEIGHT - HudTheme.px(NavTab.RISE + 8.0)
+	_look_bar.custom_minimum_size = Vector2(HudTheme.px(188), HudTheme.px(UiKit.BUTTON + 18.0))
 	_look_bar.focus_mode = Control.FOCUS_NONE
 	_look_bar.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY + 1.0))
 	_look_bar.add_theme_font_override("font", load(UiKit.BOLD))
@@ -1697,7 +1710,7 @@ func _open_world() -> void:
 		_world_chart.close()
 		_radio.say(Loc.t("reason.unreachable"), _clock.now_ms(Time.get_ticks_msec()))
 		return
-	_world_chart.set_world(reply, int(_session.levels.get("hq", 1)), _amounts_now(), _session.alliance)
+	_world_chart.set_world(reply, int(_session.levels.get("hq", 1)), _amounts_now(), _session.alliance, _session.state)
 
 ## Shows the map of another land of the world. The own land's snapshots are kept aside meanwhile.
 func _look_at_land(land: String) -> void:
@@ -1710,20 +1723,76 @@ func _look_at_land(land: String) -> void:
 	_looking = land
 	_tile_panel.look_only = true
 	_map_tools.looking = true
+	_front(land)
 	_world_chart.close()
-	_look_bar.text = "%s  ·  %s" % [Loc.t("world.looking", {"land": LandLook.title(land)}), Loc.t("world.back")]
+	_look_bar.text = "%s\n%s" % [LandLook.title(land), Loc.t("world.back")]
 	await _show_land(reply["data"])
-	_camera.focus_world(Iso.tile_to_world(_map.size * 0.5, _map.size * 0.5))
+	var tents := _map.own_base_tile()
+	if tents.x >= 0:
+		_look_at_tile(tents, false)
+	else:
+		_camera.focus_world(Iso.tile_to_world(_map.size * 0.5, _map.size * 0.5))
 
 func _back_from_look() -> void:
 	if _looking == "":
 		return
 	_looking = ""
+	_front("")
 	_tile_panel.look_only = false
 	_map_tools.looking = false
 	await _show_land(_own_snapshot)
 	_own_snapshot = {}
 	_go_home()
+
+## Marches leave from the expedition's tents while the map shows the land they stand in.
+func _front(land: String) -> void:
+	var e := ExpeditionModel.of(_session.state)
+	_session.front = land if land != "" and String(e.get("land", "")) == land and ExpeditionModel.phase(e, _clock.now_ms(Time.get_ticks_msec())) == "camped" else ""
+	_tile_panel.from_tents = _session.front != ""
+
+## The map of the land looked at has no live feed: it is asked for again every LOOK_EVERY_MS, and at once after a march is sent there.
+const LOOK_EVERY_MS := 12000
+var _looked_ms := 0
+
+func _keep_looking() -> void:
+	if _looking == "" or _screen != "map" or _asking_land or Time.get_ticks_msec() - _looked_ms < LOOK_EVERY_MS:
+		return
+	var land := _looking
+	_asking_land = true
+	_looked_ms = Time.get_ticks_msec()
+	var reply: Dictionary = await _api.get_json("/v1/map?land=" + land)
+	_asking_land = false
+	if _looking == land and reply["ok"] and reply["data"] is Dictionary:
+		_front(land)
+		await _map.apply_snapshot(reply["data"])
+
+var _asking_land := false
+
+## Fighters sail to camp in another land; the chart shows their boat.
+func _send_expedition(land: String, troops: Dictionary) -> void:
+	var verdict: Dictionary = await _session.send_expedition(land, troops)
+	if not verdict["ok"]:
+		_world_chart.show_refusal(String(verdict["reason"]) if verdict["reason"] != "error" else "unreachable")
+		return
+	GameSound.play("march")
+	await _world_chart.play_voyage(_session.land(), land)
+	_world_chart.close()
+	_radio.say(Loc.t("world.sent", {"land": LandLook.title(land)}), _clock.now_ms(Time.get_ticks_msec()))
+
+func _call_expedition_home() -> void:
+	var verdict: Dictionary = await _session.call_expedition_home()
+	if not verdict["ok"]:
+		var reason := String(verdict["reason"]) if verdict["reason"] != "error" else "unreachable"
+		if _world_chart.is_open():
+			_world_chart.show_refusal(reason)
+		else:
+			_tile_panel.show_notice(reason)
+		return
+	_world_chart.close()
+	_select_tile(Vector2i(-1, -1))
+	_radio.say(Loc.t("world.called"), _clock.now_ms(Time.get_ticks_msec()))
+	if _looking != "":
+		await _back_from_look()
 
 ## Builds the map of a snapshot from another land than the one shown.
 func _show_land(snap: Dictionary) -> void:
@@ -1745,6 +1814,7 @@ func _sail(land: String, to_alliance: bool) -> void:
 	var reply: Dictionary = await _api.get_json("/v1/map")
 	await _world_chart.play_voyage(from, land)
 	_looking = ""
+	_front("")
 	_tile_panel.look_only = false
 	_map_tools.looking = false
 	_world_chart.close()
@@ -1854,7 +1924,7 @@ func _update_coords() -> void:
 	var where := Country.name_of(_map.region_at_tile(clampi(int(t.x), 0, maxi(_map.size - 1, 0)), clampi(int(t.y), 0, maxi(_map.size - 1, 0)))) if _loaded else ""
 	if where != "":
 		_coords.text = "%s\n%s" % [where, _coords.text]
-	_coords.visible = _loaded and _screen == "map" and not _tile_panel.visible and not _find_sheet.visible and not _neighbours_sheet.visible
+	_coords.visible = _loaded and _screen == "map" and _looking == "" and not _tile_panel.visible and not _find_sheet.visible and not _neighbours_sheet.visible
 	_update_map_tools()
 
 func _process(_delta: float) -> void:
@@ -1930,6 +2000,7 @@ func _process(_delta: float) -> void:
 		_uncover_tile()
 	if _find_sheet.visible:
 		_lift_find_sheet()
+	_keep_looking()
 	if _screen == "map" and _loaded:
 		_map.set_helped_villages(VillageModel.helped_ids(_map.snapshot, _session.state))
 		var own_marches := _own_marches()
@@ -1975,7 +2046,7 @@ func _update_radio(now: int, busy: bool) -> void:
 		if key != _worth_key:
 			_worth_key = key
 			_worth = DangerModel.strength(_session.state, _session.background)
-		_tile_panel.home = int(_session.state.get("troops", {}).get("infantry", 0))
+		_tile_panel.home = int(_session.field_state().get("troops", {}).get("infantry", 0))
 		_tile_panel.worth = _worth
 		_map.set_strength(_tile_panel.home, _worth)
 
@@ -2047,13 +2118,14 @@ func _quick_march(npc: Dictionary) -> void:
 	_tile_panel.sending = true
 	var id := String(npc["id"])
 	var best := await _session.scout_best(int(npc["level"]), id)
-	var sure: bool = not best.is_empty() and int(best["needed"]) <= int(_session.state.get("troops", {}).get("infantry", 0))
+	var sure: bool = not best.is_empty() and int(best["needed"]) <= int(_session.field_state().get("troops", {}).get("infantry", 0))
 	var verdict := {"ok": false, "reason": ""}
 	if sure:
 		verdict = await _session.march(id, best["troops"], best["heroes"], String(best["tactic"]))
 	_tile_panel.sending = false
 	if verdict["ok"]:
 		GameSound.play("march")
+		_looked_ms = -LOOK_EVERY_MS
 		_radio.greet_recruits()
 		_radio.say(Loc.t("danger.gone"), _clock.now_ms(Time.get_ticks_msec()), "marches")
 		_select_tile(Vector2i(-1, -1))

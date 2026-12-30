@@ -175,6 +175,21 @@ msgstr "Sweep warning"
 msgid "effect.lessons"
 msgstr "Lessons up to tier"
 
+msgid "reason.expedition_out"
+msgstr "You already have an expedition abroad. Call it home first."
+
+msgid "reason.no_expedition"
+msgstr "Your expedition is not there."
+
+msgid "reason.expedition_hq"
+msgstr "Your command post is still too small for an expedition."
+
+msgid "reason.too_many_fighters"
+msgstr "Your boats cannot carry so many fighters."
+
+msgid "reason.at_sea"
+msgstr "They are still at sea."
+
 msgid "reason.same_land"
 msgstr "Your camp is already there."
 
@@ -3390,6 +3405,63 @@ msgstr "Leeward Shore"
 
 msgid "background.island.region.r35"
 msgstr "Point of the Sun"
+
+msgid "world.expedition"
+msgstr "Send an expedition"
+
+msgid "world.expeditionTitle"
+msgstr "An expedition to {land}"
+
+msgid "world.expeditionText"
+msgstr "A few tents and a flag over there, while your camp stays where it is. Your fighters sail with them, march from them, and come home when you call."
+
+msgid "world.expeditionSail"
+msgstr "The sea takes {time} each way."
+
+msgid "world.expeditionNeeds"
+msgstr "Your command post must reach level {level} first."
+
+msgid "world.expeditionRoom"
+msgstr "Your boats carry up to {count} fighters."
+
+msgid "world.expeditionCount"
+msgstr "Fighters to send"
+
+msgid "world.expeditionSend"
+msgstr "Send them"
+
+msgid "world.tentsHere"
+msgstr "Your expedition camps here: {count} fighters in the tents"
+
+msgid "world.tentsSailing"
+msgstr "Your expedition lands in {time}"
+
+msgid "world.tentsBack"
+msgstr "Your expedition is sailing home: {time}"
+
+msgid "world.goThere"
+msgstr "Go there"
+
+msgid "world.callHome"
+msgstr "Call them home"
+
+msgid "world.tents"
+msgstr "Your expedition camp"
+
+msgid "world.tentsOf"
+msgstr "Expedition camp of {name}"
+
+msgid "world.tentsDesc"
+msgstr "{count} fighters rest in these tents. Tap an enemy nearby to send them."
+
+msgid "world.tentsOfDesc"
+msgstr "Fighters from {land}, far from home."
+
+msgid "world.sent"
+msgstr "The boats have left for {land}."
+
+msgid "world.called"
+msgstr "The tents are down. They are sailing home."
 
 msgid "world.chart"
 msgstr "The world"

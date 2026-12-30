@@ -25,6 +25,8 @@ var _sites: Array = []
 var _summary: Dictionary = {}
 var _now_ms := 0
 var _tiles: Array[Texture2D] = []
+## Whose camp was laid out, and on which land's ground (CampArt.home, CampArt.stands_in).
+var _lands := []
 ## What stands on each building's place, by id: {key, node, shade, shade_rect}; `key` says what it was made for.
 var _standing := {}
 var _puff: GradientTexture2D
@@ -33,9 +35,6 @@ var _people := [[], []]
 ## Loads the ground and the figures. Called once.
 func build() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	for row in CampArt.rows():
-		for col in CampArt.cols():
-			_tiles.append(CampArt.ground_tile(col, row))
 	_puff = CampLife.puff_texture()
 	_ground.draw.connect(_draw_ground)
 	_shades.draw.connect(_draw_shades)
@@ -43,6 +42,24 @@ func build() -> void:
 	_front.draw.connect(func() -> void: _draw_figures(_front, _people[1]))
 	for part: Node2D in [_ground, _shades, _behind, _houses, _front, _light]:
 		add_child(part)
+	_lay_ground()
+	# One place per building, farthest first, so a nearer one is always over the one behind it.
+	for id in CampLayout.buildings():
+		var place := Node2D.new()
+		place.name = id
+		_houses.add_child(place)
+
+## The ground of the land the camp stands in, and its water. Again when the camp has sailed to another land.
+func _lay_ground() -> void:
+	_lands = [CampArt.home, CampArt.stands_in]
+	_tiles.clear()
+	for row in CampArt.rows():
+		for col in CampArt.cols():
+			_tiles.append(CampArt.ground_tile(col, row))
+	for old in _ground.get_children():
+		_ground.remove_child(old)
+		old.queue_free()
+	_water = null
 	var mask := CampArt.water()
 	if mask != null:
 		var stream := _picture(mask, Rect2(Vector2.ZERO, CampLayout.world()))
@@ -51,11 +68,7 @@ func build() -> void:
 		_water.shader = preload("res://visuals/parts/water.gdshader")
 		stream.material = _water
 		_ground.add_child(stream)
-	# One place per building, farthest first, so a nearer one is always over the one behind it.
-	for id in CampLayout.buildings():
-		var place := Node2D.new()
-		place.name = id
-		_houses.add_child(place)
+	_ground.queue_redraw()
 
 ## What to draw: building levels, the buildings being upgraded, the time, and what the camp shows of the
 ## player's game (CampSummary; empty for none).
@@ -64,6 +77,9 @@ func set_state(levels: Dictionary, sites: Array, now_ms: int, summary: Dictionar
 	_sites = sites
 	_summary = summary
 	_now_ms = now_ms
+	if _lands != [CampArt.home, CampArt.stands_in]:
+		_lay_ground()
+		_standing.clear()
 	_people = sorted_figures()
 	for id: String in CampLayout.buildings():
 		_stand(id)
@@ -113,6 +129,13 @@ static func _building(id: String, n: int) -> Node2D:
 	if not CampArt.modern and ResourceLoader.exists(path):
 		var visual := (load(path) as PackedScene).instantiate() as Node2D
 		visual.position = CampArt.base(id, n)[1]
+		if CampArt.home != LandLook.FIRST:
+			# The same building as another land builds it: the moving parts are at the same places, the picture is that land's.
+			var body := (visual as BuildingVisual).body()
+			var box := CampArt.body_rect(id, n)
+			body.texture = CampArt.body(id, n)
+			body.position = box.position - visual.position
+			body.scale = box.size / body.texture.get_size()
 		return visual
 	return _picture(CampArt.body(id, n), CampArt.body_rect(id, n))
 

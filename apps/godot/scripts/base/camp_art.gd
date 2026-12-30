@@ -16,21 +16,39 @@ const ROWS := 4
 ## World units per painting px.
 const WORLD_PER_PX := 0.5
 
+## The places of the pictures, by the file they were read from.
 static var _data: Dictionary = {}
+## The land that built the camp (its buildings) and the land it stands in (its ground, and the places dug into it). Every land has the same
+## valley and the same places (tools/blender/camp_lands.py), so a camp that sailed away keeps its houses on another land's ground.
+static var home := LandLook.FIRST
+static var stands_in := LandLook.FIRST
 ## The modern camp (one look per building, no people) is drawn once the server is in the modern era.
 static var modern := false
-static var DIR := DIR_LIBERATION
-static var DATA_PATH := DATA_LIBERATION
+
+## The folder of a land's camp and the places of its pictures.
+static func dir(land: String) -> String:
+	if modern:
+		return DIR_MODERN
+	return DIR_LIBERATION if land == LandLook.FIRST else "res://art/camp_%s/" % land
+
+static func data_path(land: String) -> String:
+	if modern:
+		return DATA_MODERN
+	return DATA_LIBERATION if land == LandLook.FIRST else "res://data/camp-art-%s.json" % land
+
+## Says whose camp it is and where it stands; true when that changed.
+static func use_lands(of: String, ground: String) -> bool:
+	var to_home := of if ResourceLoader.exists(dir(of) + "buildings/hq_1.webp") else LandLook.FIRST
+	var to_ground := ground if ResourceLoader.exists(dir(ground) + "ground/0_0.webp") else to_home
+	if to_home == home and to_ground == stands_in:
+		return false
+	home = to_home
+	stands_in = to_ground
+	return true
 
 ## Picks the camp's art for the era ("modern" or any other id for the liberation camp).
 static func use_era(era: String) -> void:
-	var now_modern := era == "modern"
-	if now_modern == modern:
-		return
-	modern = now_modern
-	DIR = DIR_MODERN if modern else DIR_LIBERATION
-	DATA_PATH = DATA_MODERN if modern else DATA_LIBERATION
-	_data = {}
+	modern = era == "modern"
 
 ## The look (1 to 4) a building has at `level`.
 static func look_for(level: int) -> int:
@@ -42,10 +60,12 @@ static func look_for(level: int) -> int:
 			look = i + 1
 	return look
 
+## What belongs to the ground (the places before the buildings, the first stores) is the land's the camp stands in; the rest is its home's.
 static func _entry(key: String) -> Dictionary:
-	if _data.is_empty():
-		_data = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
-	return _data[key]
+	var path := data_path(stands_in if key.ends_with("_plot") or key.ends_with("_supply") else home)
+	if not _data.has(path):
+		_data[path] = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return _data[path][key]
 
 static func _look(id: String, look: int) -> Dictionary:
 	return _entry("%s_%d" % [id, look])
@@ -68,22 +88,22 @@ static func rows() -> int:
 
 static func ground_tile(col: int, row: int) -> Texture2D:
 	if modern:
-		return load(DIR + "ground.webp")
-	return load(DIR + "ground/%d_%d.webp" % [col, row])
+		return load(dir(stands_in) + "ground.webp")
+	return load(dir(stands_in) + "ground/%d_%d.webp" % [col, row])
 
 ## Where the painted ground shows water (visuals/parts/water.gdshader moves it), or null for a camp without any.
 static func water() -> Texture2D:
-	var path := DIR + "water.webp"
+	var path := dir(stands_in) + "water.webp"
 	return load(path) if ResourceLoader.exists(path) else null
 
 static func body(id: String, look: int) -> Texture2D:
-	return load(DIR + "buildings/%s_%d.webp" % [id, look])
+	return load(dir(home) + "buildings/%s_%d.webp" % [id, look])
 
 static func body_rect(id: String, look: int) -> Rect2:
 	return _rect(_look(id, look)["body"])
 
 static func shade(id: String, look: int) -> Texture2D:
-	return load(DIR + "buildings/%s_%d_shade.webp" % [id, look])
+	return load(dir(home) + "buildings/%s_%d_shade.webp" % [id, look])
 
 static func shade_rect(id: String, look: int) -> Rect2:
 	return _rect(_look(id, look)["shade"])
@@ -96,7 +116,7 @@ static func has_place() -> bool:
 	return not modern
 
 static func place(id: String) -> Texture2D:
-	return load(DIR + "plots/%s.webp" % id if has_place() else PLAIN_PLOT)
+	return load(dir(stands_in) + "plots/%s.webp" % id if has_place() else PLAIN_PLOT)
 
 static func place_rect(id: String) -> Rect2:
 	return _rect(_entry(id + "_plot")["body"])
@@ -108,7 +128,7 @@ static func place_outline(id: String) -> PackedVector2Array:
 ## What the villages sent, waiting in the camp at the start of the game: small stacks set into the ground where they will be used
 ## (tools/blender/camp_supplies.py), by the guide's own ids (GuideModel.LOOT).
 static func supply(id: String) -> Texture2D:
-	return load(DIR + "supplies/%s.webp" % id)
+	return load(dir(stands_in) + "supplies/%s.webp" % id)
 
 static func supply_rect(id: String) -> Rect2:
 	return _rect(_entry(id + "_supply")["body"])
@@ -118,14 +138,14 @@ static func supply_at(id: String) -> Vector2:
 	return _points([_entry(id + "_supply")["at"]])[0]
 
 static func scaffold(id: String) -> Texture2D:
-	return load(DIR + "buildings/%s_scaffold.webp" % id)
+	return load(dir(home) + "buildings/%s_scaffold.webp" % id)
 
 static func scaffold_rect(id: String) -> Rect2:
 	return _rect(_entry(id + "_scaffold")["body"])
 
 ## A square picture of the building on its ground, for the cards.
 static func card(id: String, look: int) -> Texture2D:
-	return load(DIR + "cards/%s_%d.webp" % [id, look])
+	return load(dir(home) + "cards/%s_%d.webp" % [id, look])
 
 ## The tap outline.
 static func outline(id: String, look: int) -> PackedVector2Array:

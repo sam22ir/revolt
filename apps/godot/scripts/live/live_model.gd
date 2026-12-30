@@ -3,7 +3,7 @@ extends RefCounted
 ## What the Events page shows: the events that run or wait to be claimed (GET /v1/events) and the season's pass (GET /v1/pass) over the exported
 ## `events` and `passTiers` tables. Pure; the server decides scores, tiers and payouts.
 
-const PICTURES := {"supply_route": "scenes/supply_route", "convoy_hunt": "scenes/convoy_hunt", "seasonal_campaign": "story/algeria/ch6"}
+const PICTURES := {"supply_route": "scenes/supply_route", "convoy_hunt": "scenes/convoy_hunt", "seasonal_campaign": "story/ch6"}
 const TRACKS: Array[String] = ["free", "premium"]
 
 static func is_events(v: Variant) -> bool:

@@ -146,6 +146,10 @@ func apply(reply: Dictionary) -> void:
 		Loc.background_id = background
 	if reply.get("account") is Dictionary and reply["account"].get("handle") is String and reply["account"] != account:
 		account = (reply["account"] as Dictionary).duplicate()
+		if CampArt.use_lands(background, land()):
+			EraSeen.save_seen(CampArt.home, "camp_home")
+			EraSeen.save_seen(CampArt.stands_in, "camp_ground")
+			changed = true
 		account_changed.emit()
 	if reply.has("liberations") and _newer_than(reply_now, stamped, _liberations_now):
 		liberations = reply["liberations"]
@@ -441,7 +445,7 @@ func scout(body: Dictionary) -> Dictionary:
 ## The march the lookouts advise against a target (`POST /v1/scout/best`): {tactic, heroes, troops, needed, forecast, watchtower}, or {} when the
 ## server cannot say (an older one has no such answer).
 func scout_best(level: int, target: String) -> Dictionary:
-	var result: Dictionary = await api.post_json("/v1/scout/best", {"level": level, "target": target})
+	var result: Dictionary = await api.post_json("/v1/scout/best", {"level": level, "target": target}.merged({"tents": true} if front != "" else {}))
 	_take(result)
 	return result["data"] if result["ok"] and MarchModel.is_best(result["data"]) else {}
 
@@ -556,6 +560,8 @@ func march(npc_id: String, troops: Dictionary, loadout: Variant, tactic := "") -
 		return {"ok": false, "reason": ""}
 	_march_pending = true
 	var intent := {"type": "march", "target": npc_id, "troops": troops, "heroes": loadout}
+	if front != "":
+		intent["land"] = front
 	if tactic != "":
 		intent["tactic"] = tactic
 	var verdict: Dictionary = await send_intent(intent)
@@ -919,6 +925,20 @@ func load_world() -> Dictionary:
 ## Sails the whole camp to another land of the world, or with `alliance` onto the ground of the player's alliance. Returns {ok, reason}.
 func move_land(land: String, to_alliance := false) -> Dictionary:
 	return _take_verdict(await api.post_json("/v1/land/move", {"alliance": true} if to_alliance else {"land": land}))
+
+## The land the map shows when the player's expedition stands there: marches leave from its tents. "" for the camp's own land.
+var front := ""
+
+## The base whose fighters march now: the camp's, or the expedition's (ExpeditionModel.field_state).
+func field_state() -> Dictionary:
+	return state if front == "" else ExpeditionModel.field_state(state)
+
+## Sends `troops` to camp in another land, and calls them home. Both return {ok, reason}.
+func send_expedition(to_land: String, troops: Dictionary) -> Dictionary:
+	return _take_verdict(await api.post_json("/v1/expedition", {"land": to_land, "troops": troops}))
+
+func call_expedition_home() -> Dictionary:
+	return _take_verdict(await api.post_json("/v1/expedition/home", {}))
 
 ## The land the camp stands in now (LandLook), "" until the server has said.
 func land() -> String:

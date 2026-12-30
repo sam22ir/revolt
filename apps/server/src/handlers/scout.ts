@@ -1,4 +1,4 @@
-import { bestMarch, isTactic, NO_BATTLE_MODIFIER, npcLevel, postureOf, tacticModifier, advance, combineModifiers, lessonBonus, battleOdds, checkLoadout, forecastFor, heroBattleModifier, parseHeroLoadout, parseTroops, snapshotHeroes, veteranModifier, type BestMarchView, type ScoutView } from "@revolt/rules";
+import { expeditionTroops, bestMarch, isTactic, NO_BATTLE_MODIFIER, npcLevel, postureOf, tacticModifier, advance, combineModifiers, lessonBonus, battleOdds, checkLoadout, forecastFor, heroBattleModifier, parseHeroLoadout, parseTroops, snapshotHeroes, veteranModifier, type BestMarchView, type ScoutView } from "@revolt/rules";
 import { loadBase } from "../db/bases.ts";
 import { loadWorld } from "../db/liberations.ts";
 import { HttpError, json, readJson } from "../http.ts";
@@ -45,7 +45,9 @@ export const postScoutBest = async (ctx: Ctx): Promise<Response> => {
   if (typeof b.level !== "number" || kind === undefined || typeof b.target !== "string" || b.target.length > 64) throw new HttpError("bad_request");
   const stored = await loadBase(ctx.env.DB, account.id);
   if (stored === null) throw new HttpError("not_found");
-  const state = advance(stored.state, ctx.now, await loadWorld(ctx.env.DB, account.server));
+  const camp = advance(stored.state, ctx.now, await loadWorld(ctx.env.DB, account.server));
+  // From the expedition camp, only those in its tents can go.
+  const state = b.tents === true ? { ...camp, troops: expeditionTroops(camp) } : camp;
   const best = bestMarch(state, account.home, b.level, postureOf(b.target, kind));
   if (best === null) throw new HttpError("bad_request");
   const tower = state.levels.watchtower;

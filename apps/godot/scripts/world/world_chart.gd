@@ -8,6 +8,8 @@ signal closed
 signal look_requested(land: String)
 ## The whole camp goes: `alliance` onto the alliance's ground, else to `land`.
 signal sail_requested(land: String, alliance: bool)
+signal expedition_requested(land: String, troops: Dictionary)
+signal call_home_requested
 
 const SEA := Color("2c6f7e")
 const SEA_DEEP := Color("1a4657")
@@ -27,6 +29,9 @@ var _alliance := {}
 var _picked := ""
 var _asking := ""
 var _busy := false
+## The base's state (its fighters and its expedition), the clock in ms, and the share of the fighters that will sail.
+var _state := {}
+var _share := 0.5
 var _note := ""
 ## The voyage being shown: {from, to, at (seconds)}, or {}.
 var _voyage := {}
@@ -39,6 +44,11 @@ var _close := UiKit.close_button(func() -> void: closed.emit())
 var _card := PanelContainer.new()
 var _body := VBoxContainer.new()
 var _clock := 0.0
+## How far the sea is moved up, so the card never lies over the land it speaks of.
+var _up := 0.0:
+	set(value):
+		_up = value
+		_ground.queue_redraw()
 
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -108,7 +118,8 @@ func close() -> void:
 	_art = {}
 
 ## The world as the server tells it (GET /v1/world), the camp's stores, and the player's alliance ({} without one).
-func set_world(reply: Dictionary, hq: int, resources: Dictionary, alliance: Variant) -> void:
+func set_world(reply: Dictionary, hq: int, resources: Dictionary, alliance: Variant, state := {}) -> void:
+	_state = state
 	_lands = LandModel.lands(reply)
 	_moved_at = reply.get("movedAt")
 	_now = float(reply.get("now", 0))
@@ -143,6 +154,7 @@ func show_refusal(reason: String) -> void:
 ## The camp has moved: the boat sails across the chart. Returns when it lands.
 func play_voyage(from: String, to: String) -> void:
 	_card.visible = false
+	create_tween().tween_property(self, "_up", 0.0, 0.3)
 	_voyage = {"from": from, "to": to, "at": 0.0}
 	while visible and not _voyage.is_empty() and float(_voyage["at"]) < VOYAGE_S:
 		await get_tree().process_frame
@@ -153,7 +165,7 @@ func centre_of(land: String) -> Vector2:
 
 ## The part of the screen the lands lie in: over the card.
 func _sea() -> Rect2:
-	return Rect2(0.0, HudTheme.px(78), size.x, size.y * 0.57 - HudTheme.px(78))
+	return Rect2(0.0, HudTheme.px(78) - _up, size.x, size.y * 0.57 - HudTheme.px(78))
 
 func _wide(land: String) -> float:
 	return float(LandModel.PLACES[land]["size"]) * minf(size.x, _sea().size.y)
@@ -295,6 +307,9 @@ func _draw_moving() -> void:
 		_name(c, LandLook.title(l["land"]), name_at, UiKit.BIG)
 		if l["here"] and _voyage.is_empty():
 			FlagCloth.draw(c, at + Vector2(-u * 6.0, -wide * 0.05), u * 0.42, _clock * 1000.0, 0.0, null, 170.0)
+		# The expedition's smaller flag, over the land it camps in.
+		if String(ExpeditionModel.of(_state).get("land", "")) == String(l["land"]) and ExpeditionModel.phase(ExpeditionModel.of(_state), _now) == "camped":
+			FlagCloth.draw(c, at + Vector2(wide * 0.30, 0.0), u * 0.27, _clock * 1000.0 + 700.0, 0.0, null, 150.0)
 	if not _voyage.is_empty():
 		_boat(c, _route(_voyage["from"], _voyage["to"]) if _voyage["from"] != _voyage["to"] else PackedVector2Array([centre_of(_voyage["to"]), centre_of(_voyage["to"])]), smoothstep(0.0, 1.0, float(_voyage["at"]) / VOYAGE_S), 1.15, true)
 
@@ -334,12 +349,24 @@ func _render() -> void:
 	_card.visible = not l.is_empty() and _voyage.is_empty()
 	if l.is_empty():
 		return
-	if _asking != "":
+	if _asking == "expedition":
+		_render_expedition(l)
+	elif _asking != "":
 		_render_question(l)
 	else:
 		_render_land(l)
 	if _note != "":
 		_body.add_child(UiKit.warning(Loc.t("reason." + _note)))
+	_make_room.call_deferred()
+
+func _make_room() -> void:
+	await get_tree().process_frame
+	if not visible or _picked == "":
+		return
+	var foot := centre_of(_picked).y + _up + _wide(_picked) * 0.92
+	var to := clampf(foot - (size.y + _card.offset_bottom - _card.get_combined_minimum_size().y), 0.0, size.y * 0.4) if _card.visible else 0.0
+	if absf(to - _up) > 1.0:
+		create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT).tween_property(self, "_up", to, 0.35)
 
 func _render_land(l: Dictionary) -> void:
 	var row := HBoxContainer.new()
@@ -373,12 +400,26 @@ func _render_land(l: Dictionary) -> void:
 		UiKit.stat_chip("victory", Loc.t("world.freed", {"count": Fmt.amount(Fmt.lang(), l["freed"])})),
 		UiKit.stat_chip("alliance", Loc.t("world.alliances", {"count": Fmt.amount(Fmt.lang(), l["alliances"])})),
 	]))
+	var away := ExpeditionModel.of(_state)
+	var tents := String(away.get("land", "")) == String(l["land"])
+	var phase := ExpeditionModel.phase(away, _now) if tents else ""
+	if tents:
+		_body.add_child(UiKit.fact("troop_infantry" if phase == "camped" else "ship", _tents_line(away, phase), HudTheme.GOLD))
 	var buttons := HFlowContainer.new()
 	buttons.add_theme_constant_override("h_separation", roundi(HudTheme.px(8)))
 	buttons.add_theme_constant_override("v_separation", roundi(HudTheme.px(6)))
 	if not l["here"]:
-		_button(buttons, Loc.t("world.look"), "wood", func() -> void: look_requested.emit(l["land"]))
-		_button(buttons, Loc.t("world.move"), "green", func() -> void:
+		_button(buttons, Loc.t("world.goThere") if phase == "camped" else Loc.t("world.look"), "green" if phase == "camped" else "wood", func() -> void: look_requested.emit(l["land"]))
+		if phase == "camped":
+			_button(buttons, Loc.t("world.callHome"), "blue", func() -> void:
+				_busy = true
+				call_home_requested.emit())
+		elif away.is_empty():
+			_button(buttons, Loc.t("world.expedition"), "blue", func() -> void:
+				_asking = "expedition"
+				_note = ""
+				_render())
+		_button(buttons, Loc.t("world.move"), "wood" if phase == "camped" else "green", func() -> void:
 			_asking = "land"
 			_note = ""
 			_render())
@@ -391,6 +432,52 @@ func _render_land(l: Dictionary) -> void:
 		_body.add_child(buttons)
 	else:
 		buttons.free()
+
+func _tents_line(e: Dictionary, phase: String) -> String:
+	if phase == "camped":
+		return Loc.t("world.tentsHere", {"count": Fmt.amount(Fmt.lang(), ExpeditionModel.fighters(e))})
+	return Loc.t("world.tentsSailing" if phase == "sailing" else "world.tentsBack", {"time": Fmt.duration(ExpeditionModel.left(e, _now))})
+
+## Before an expedition sails: what it is, how many go, the price and the time at sea.
+func _render_expedition(l: Dictionary) -> void:
+	var lang := Fmt.lang()
+	var small := _hq < ExpeditionModel.min_hq()
+	_body.add_child(UiKit.label(Loc.t("world.expeditionTitle", {"land": LandLook.title(l["land"])}), UiKit.TITLE, HudTheme.TEXT, true, true))
+	_body.add_child(UiKit.label(Loc.t("world.expeditionText"), UiKit.BODY, HudTheme.TEXT, false, true))
+	var home: Dictionary = _state.get("troops", {})
+	var most := mini(ExpeditionModel.room(_hq), ExpeditionModel.fighters({"troops": home}))
+	var count := ceili(most * _share)
+	var price := ExpeditionModel.cost(_hq)
+	if small:
+		_body.add_child(UiKit.warning(Loc.t("world.expeditionNeeds", {"level": Fmt.amount(lang, ExpeditionModel.min_hq())})))
+	else:
+		_body.add_child(UiKit.chips([UiKit.label(Loc.t("world.expeditionCount"), UiKit.SMALL + 1.0, HudTheme.RING, true), UiKit.stat_chip("troop_infantry", Fmt.amount(lang, count))]))
+		var shares := HBoxContainer.new()
+		shares.add_theme_constant_override("separation", roundi(HudTheme.px(6)))
+		for s: float in [0.25, 0.5, 0.75, 1.0]:
+			_button(shares, Fmt.amount(lang, ceili(most * s)), "blue" if is_equal_approx(s, _share) else "wood", func() -> void:
+				_share = s
+				_render())
+		_body.add_child(shares)
+		_body.add_child(UiKit.fact("info", Loc.t("world.expeditionRoom", {"count": Fmt.amount(lang, ExpeditionModel.room(_hq))}), HudTheme.TEXT_SECOND))
+		var chips: Array = [UiKit.label(Loc.t("world.price"), UiKit.SMALL + 1.0, HudTheme.RING, true)]
+		for id: String in price:
+			chips.append(UiKit.cost_chip(id, Fmt.amount(lang, price[id]), float(_resources.get(id, 0.0)) < float(price[id])))
+		_body.add_child(UiKit.chips(chips))
+		_body.add_child(UiKit.fact("clock", Loc.t("world.expeditionSail", {"time": Fmt.duration(ExpeditionModel.sail_ms())})))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
+	_button(row, Loc.t("world.stay"), "wood", func() -> void:
+		_asking = ""
+		_note = ""
+		_render())
+	var send := _button(row, Loc.t("world.expeditionSend"), "green", func() -> void:
+		_busy = true
+		_note = ""
+		_render()
+		expedition_requested.emit(l["land"], ExpeditionModel.pick(home, count)))
+	send.disabled = _busy or small or count <= 0 or not LandModel.can_pay(price, _resources)
+	_body.add_child(row)
 
 ## The land the alliance's headquarters stands in, or "".
 func _alliance_ground() -> String:

@@ -163,7 +163,7 @@ var lantern_raid := {}
 
 ## The snapshot with the buildings of the player's own alliance in it, so they stand on the map like every other place (MapPlaces).
 func _with_ally(snap: Dictionary) -> Dictionary:
-	var out := snap.duplicate()
+	var out := ExpeditionModel.with_tents(snap).duplicate()
 	out["ally"] = _ally.filter(func(b: Variant) -> bool: return b is Dictionary)
 	return out
 

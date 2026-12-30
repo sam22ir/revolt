@@ -33,7 +33,9 @@ FINE, SHRINK = (1.5, 1) if os.environ.get("DRAFT") else (3, 2)
 OUT = FINE / SHRINK
 # Extra px round each render, so ink lines and soft shadows at its edges are right.
 MARGIN = 12
-ART = os.path.join(os.getcwd(), "art", "camp")
+# LAND=vietnam or LAND=island builds the same camp the way that land builds (camp_lands.py), in its own folder.
+LAND = os.environ.get("LAND", "")
+ART = os.path.join(os.getcwd(), "art", "camp" + ("_" + LAND if LAND else ""))
 
 
 def material():
@@ -179,7 +181,11 @@ def sky(rect, scale):
     img = top * (1 - f) + low * f
     cloud = camp_ink.noise2((sh, sw), 160 * scale, 91, at) * 0.5 + camp_ink.noise2((sh, sw), 60 * scale, 92, at) * 0.3
     img = img + np.clip(cloud - 0.1, 0, 1)[..., None] * 0.14
-    for i, (base, amp, col) in enumerate(((95, 34, (0.62, 0.69, 0.72)), (150, 44, (0.55, 0.60, 0.60)), (235, 60, (0.53, 0.55, 0.49)), (340, 60, (0.58, 0.53, 0.41)))):
+    tones = ((0.62, 0.69, 0.72), (0.55, 0.60, 0.60), (0.53, 0.55, 0.49), (0.58, 0.53, 0.41))
+    if LAND:
+        import camp_lands
+        tones = camp_lands.hills()
+    for i, (base, amp, col) in enumerate(((95, 34, tones[0]), (150, 44, tones[1]), (235, 60, tones[2]), (340, 60, tones[3]))):
         wave = sum(np.interp(px[0], np.arange(-400, 2400, s), np.random.default_rng(300 + i * 7 + j).uniform(-1, 1, len(np.arange(-400, 2400, s)))) * a
                    for j, (s, a) in enumerate(((190, 1.0), (70, 0.35), (24, 0.1))))
         ridge = (base + amp * wave)[None, :]
@@ -253,7 +259,7 @@ def make_ground(args):
             img, ids = shoot(s, rect, FINE)
             img = camp_ink.shrink(over(img, sky(rect, FINE)), SHRINK)
             webp(tile_path(c, r), img[..., :3], 94)
-            np.save(os.path.join(tempfile.gettempdir(), "camp_water_%d_%d.npy" % (c, r)), np.stack([np.abs(ids - i) < 0.0006 for i in (0.031, 0.034)], -1))
+            np.save(os.path.join(tempfile.gettempdir(), "camp_water%s_%d_%d.npy" % (LAND, c, r)), np.stack([np.abs(ids - i) < 0.0006 for i in (0.031, 0.034)], -1))
             print("TILE", c, r, flush=True)
 
 
@@ -262,7 +268,7 @@ def make_water(args):
     falls, one px per world unit. Run it after `ground again`, which leaves the parts."""
     rows = []
     for r in range(ROWS):
-        rows.append(np.concatenate([np.load(os.path.join(tempfile.gettempdir(), "camp_water_%d_%d.npy" % (c, r))) for c in range(COLS)], 1))
+        rows.append(np.concatenate([np.load(os.path.join(tempfile.gettempdir(), "camp_water%s_%d_%d.npy" % (LAND, c, r))) for c in range(COLS)], 1))
     full = np.concatenate(rows).astype(np.float32)
     n = int(FINE * 2)
     h, w = full.shape[0] // n, full.shape[1] // n
@@ -334,7 +340,7 @@ def hull(points):
 
 
 def manifest(key, value):
-    path = os.path.join(os.getcwd(), "data", "camp-art.json")
+    path = os.path.join(os.getcwd(), "data", "camp-art%s.json" % ("-" + LAND if LAND else ""))
     data = json.load(open(path)) if os.path.exists(path) else {}
     data[key] = value
     json.dump(data, open(path, "w"), indent=1, sort_keys=True)
@@ -518,6 +524,9 @@ def make_stills(args):
 def main():
     args = sys.argv[sys.argv.index("--") + 1:]
     t = time.time()
+    if LAND:
+        import camp_lands
+        camp_lands.dress_for(LAND)
     {"preview": preview, "ground": make_ground, "water": make_water, "looks": make_looks, "plots": make_plots, "supplies": make_supplies, "stills": make_stills}[args[0]](args[1:])
     print("DONE %.0fs" % (time.time() - t))
 
