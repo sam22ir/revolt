@@ -48,9 +48,15 @@ import { authenticate, type Ctx } from "./context.ts";
 import { hqOfAlliance, hqsOfServer, notifyBuildings, ok, okWithBase } from "./alliance-view.ts";
 import { viewerFor } from "./viewer.ts";
 
-/** Tiles a build cannot take: every camp, post, resource site, village and headquarters on the map, and the ground close round them. */
+/** The lagoon's tiles: nothing is built on the water. */
+const lagoonTiles = (snap: MapSnapshot): string[] => {
+  const flat = snap.geography?.lagoon ?? [];
+  return Array.from({ length: flat.length / 2 }, (_, i) => tileKey(flat[i * 2]!, flat[i * 2 + 1]!));
+};
+
+/** Tiles a build cannot take: every camp, post, resource site, village and headquarters on the map, the lagoon, and the ground close round them. */
 const occupiedTiles = (snap: MapSnapshot): Set<string> =>
-  new Set([...[...snap.bases, ...(snap.neighbours?.camps ?? [])].flatMap((p) => clearTiles(p, BASE_SPAN)), ...[...snap.npcs, ...snap.hqs, ...(snap.sites ?? []), ...(snap.villages ?? [])].flatMap((p) => clearTiles(p))]);
+  new Set([...lagoonTiles(snap), ...[...snap.bases, ...(snap.neighbours?.camps ?? []), ...(snap.outposts ?? [])].flatMap((p) => clearTiles(p, BASE_SPAN)), ...[...snap.npcs, ...snap.hqs, ...(snap.sites ?? []), ...(snap.villages ?? [])].flatMap((p) => clearTiles(p))]);
 
 type Reason = AllianceBlockReason | AllianceBuildBlockReason;
 

@@ -20,7 +20,7 @@ export interface Fighter {
 export const fighter = async (server: Server, background?: "algeria" | "vietnam"): Promise<Fighter> => {
   // A built base (developed start), as the fights and upgrades in these tests need.
   const { res } = await developedGuest(server, background === undefined ? {} : { background });
-  const f: Fighter = { token: res.token, id: res.account.id, handle: res.account.handle, server: background === "vietnam" ? "vietnam-1" : "algeria-1" };
+  const f: Fighter = { token: res.token, id: res.account.id, handle: res.account.handle, server: "algeria-1" };
   await editBase(server, f.id, (s) => {
     s.troops.infantry = 400;
   });

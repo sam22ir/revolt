@@ -3683,8 +3683,9 @@
         "funds": 60
       },
       "roomPerLevel": 30,
-      "sailMs": 1200000
-    }
+      "tripMs": 1200000
+    },
+    "regions": ["island","island","island","island","island","island","island","island","island","vietnam","vietnam","vietnam","island","island","algeria","vietnam","vietnam","vietnam","island","algeria","algeria","vietnam","vietnam","vietnam","algeria","algeria","algeria","vietnam","vietnam","vietnam","algeria","algeria","algeria","algeria","algeria","algeria"]
   },
   "playerName": {
     "min": 3,

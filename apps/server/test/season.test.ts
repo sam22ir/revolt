@@ -94,8 +94,7 @@ test("the alliances race for the week: ten members count, and last week's prize 
   expect(await get(outsider, "/v1/alliance/contest")).toMatchObject({ contest: null });
   const week = missionWeek(missionDay(s.now, "algeria"));
   await award(a, fortKey(week, one.alliance.id), 350, s.now);
-  // Members in another land count for the same alliance.
-  await award(c, fortKey(week, two.alliance.id), 500, s.now, "island-1");
+  await award(c, fortKey(week, two.alliance.id), 500, s.now);
   const { contest } = await get(a, "/v1/alliance/contest");
   expect(contest.rows.map((r: Json) => [r.rank, r.points, r.mine])).toEqual([[1, 500, false], [2, 350, true]]);
   expect(contest.last).toBeNull();
