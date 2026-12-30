@@ -5341,6 +5341,9 @@ msgstr "Ils montent la garde {hours} heures aux côtés des siens, puis rentrent
 msgid "together.guardAt"
 msgstr "En garde au camp de"
 
+msgid "together.onGuard"
+msgstr "En garde"
+
 msgid "together.guardsHere"
 msgstr "Amis en garde dans votre camp : {count}"
 

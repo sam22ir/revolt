@@ -10,6 +10,14 @@ const BATTLE_FLASH_MS := 5000
 static func is_harvest(m: Dictionary) -> bool:
 	return String(m.get("siteId", "")) != ""
 
+## Fighters lent to a friend's camp (`guard`: whose, and until when): they stand there and walk home, and never fight for the march's sake.
+static func is_guard(m: Dictionary) -> bool:
+	return m.get("guard") is Dictionary
+
+## A march that stays at its goal for a while before it comes home.
+static func stays(m: Dictionary) -> bool:
+	return is_harvest(m) or is_guard(m)
+
 ## When a harvest leaves its site: `leaveSiteAt` from the map snapshot. The base's own march list has none, so it falls back to
 ## returnAt minus the travel leg (arriveAt - departAt), which is exact: the leg is the same both ways and a recall sets returnAt = now + leg.
 static func leave_at(m: Dictionary) -> float:
@@ -20,7 +28,7 @@ static func leave_at(m: Dictionary) -> float:
 ## "gathering" (a rally's march before its departure), "outbound", "fighting" (arrived, no result yet) or "returning" (has a result).
 ## A harvest is "outbound", then "at_site" until it leaves, then "returning" whatever its outcome says.
 static func stage(m: Dictionary, now: float) -> String:
-	if is_harvest(m):
+	if stays(m):
 		if now < float(m["arriveAt"]):
 			return "outbound"
 		return "at_site" if now < leave_at(m) else "returning"
@@ -49,7 +57,7 @@ static func position(m: Dictionary, now: float) -> Dictionary:
 		var f := _fraction(float(m["departAt"]), float(m["arriveAt"]), now)
 		return {"leg": "outbound", "x": fx + (tx - fx) * f, "y": fy + (ty - fy) * f, "f": f}
 	var back_from := float(m["arriveAt"])
-	if is_harvest(m):
+	if stays(m):
 		back_from = leave_at(m)
 		if now < back_from:
 			return {"leg": "at_site", "x": tx, "y": ty, "f": 0.0}
@@ -64,14 +72,14 @@ static func share(m: Dictionary, now: float) -> float:
 		"at_site":
 			return _fraction(float(m["arriveAt"]), leave_at(m), now)
 		"returning":
-			return _fraction(leave_at(m) if is_harvest(m) else float(m["arriveAt"]), float(m["returnAt"]), now)
+			return _fraction(leave_at(m) if stays(m) else float(m["arriveAt"]), float(m["returnAt"]), now)
 		"fighting":
 			return 1.0
 	return 0.0
 
 ## Whether the fight marker shows at the target now. A harvest is no fight.
 static func battle_flash(m: Dictionary, now: float) -> bool:
-	if is_harvest(m):
+	if stays(m):
 		return false
 	return now >= float(m["arriveAt"]) and now < float(m["arriveAt"]) + BATTLE_FLASH_MS
 
@@ -87,6 +95,9 @@ static func rows(marches: Array, now: float) -> Array:
 		var st := stage(m, now)
 		if is_harvest(m):
 			out.append(_harvest_row(m, st, now))
+			continue
+		if is_guard(m):
+			out.append(_guard_row(m, st, now))
 			continue
 		var def: Variant = TileModel.npc_def(int(m["target"]["level"]))
 		var heroes: Array = []
@@ -133,4 +144,12 @@ static func _harvest_row(m: Dictionary, st: String, now: float) -> Dictionary:
 		"id": String(m["id"]), "kind": kind, "level": 0, "heroes": [], "stage": st, "result": "",
 		"time_key": time_key, "ms": ms, "harvest": true, "resource": SitesModel.kind_resource(kind),
 		"recallable": st == "at_site" and now < leave_at(m),
+	}
+
+## A guard's row: whose camp it stands in (`friend`), and the time until it is there or home.
+static func _guard_row(m: Dictionary, st: String, now: float) -> Dictionary:
+	return {
+		"id": String(m["id"]), "kind": "", "level": 0, "heroes": [], "stage": st, "result": "", "friend": String(m["guard"].get("handle", "")),
+		"time_key": "march.arrivesIn" if st == "outbound" else "march.returnsIn", "ms": float(m["arriveAt" if st == "outbound" else "returnAt"]) - now,
+		"harvest": false, "resource": "", "recallable": false,
 	}

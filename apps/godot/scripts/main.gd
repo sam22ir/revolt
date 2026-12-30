@@ -537,6 +537,7 @@ func _on_build_requested(tile: Vector2i) -> void:
 ## Ends a placement (built or cancelled): the map clears its ghost and lights, and the alliance page comes back on the Buildings tab.
 func _end_spot_pick() -> void:
 	var none: Array[Vector2i] = []
+	var built := _spot_building
 	_spot_building = ""
 	_spot_valid = none
 	_ghost_tile = AllianceGhostModel.NO_TILE
@@ -546,7 +547,7 @@ func _end_spot_pick() -> void:
 	_spot_bar.hide_bar()
 	_show_screen("alliance")
 	_home = _spot_home
-	_alliance_screen.show_buildings()
+	_alliance_screen.show_buildings(built)
 
 ## Selects a tile (the outline on the map and the sheet), or clears the selection with (-1, -1).
 func _select_tile(tile: Vector2i) -> void:
@@ -1259,6 +1260,10 @@ func _build_hud() -> void:
 	_march_tokens.recall_requested.connect(func(march_id: String) -> void: _recall_harvest(march_id, false))
 	_alliance_screen.rally_join_requested.connect(func(rally: Dictionary) -> void: _open_march_sheet(RallyModel.npc_of(rally), "rally_join", rally))
 	_alliance_screen.pick_map_requested.connect(_start_spot_pick)
+	_alliance_screen.chests_requested.connect(_offer_reward)
+	_alliance_screen.place_hq_requested.connect(func() -> void:
+		_show_screen("map")
+		_radio.say(Loc.t("together.noHqLeader"), _clock.now_ms(Time.get_ticks_msec())))
 	_spot_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_spot_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_spot_bar.offset_left = 16

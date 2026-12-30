@@ -61,6 +61,7 @@ describe("the alliance's buildings", () => {
     expect(await raise(t.leader)).toMatchObject({ ok: false, reason: "alliance_level" });
     await points(t.allianceId, 1000);
     const r = await raise(t.leader);
+    expect((await getMap(s, (await player(s)).token)).hqs[0]?.level, "everyone sees the hall grow").toBe(2);
     expect(r.alliance.buildings[0]).toMatchObject({ status: "building", level: 1, donationNeed: { food: 600 }, workers: 0, workersNeed: 60, active: true });
     expect(await raise(t.leader)).toMatchObject({ ok: false, reason: "already_built" });
     expect((await getState(s, friend.token)).perks, "works on while it is raised").toEqual({ heal_time: 0.2 });

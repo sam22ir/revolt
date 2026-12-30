@@ -5341,6 +5341,9 @@ msgstr "They stand guard for {hours} hours beside your friend's own, then walk h
 msgid "together.guardAt"
 msgstr "On guard at the camp of"
 
+msgid "together.onGuard"
+msgstr "On guard"
+
 msgid "together.guardsHere"
 msgstr "Friends on guard in your camp: {count}"
 

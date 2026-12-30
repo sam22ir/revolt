@@ -40,7 +40,7 @@ import { loadWorld } from "../db/liberations.ts";
 import type { Account } from "../db/accounts.ts";
 import { HttpError, json, readJson } from "../http.ts";
 import { authenticate, type Ctx } from "./context.ts";
-import { hqOfAlliance, hqsOfServer, notifyBuildings, ok } from "./alliance-view.ts";
+import { hqOfAlliance, hqsOfServer, notifyBuildings, ok, okWithBase } from "./alliance-view.ts";
 import { viewerFor } from "./viewer.ts";
 
 /** Tiles a build cannot take: every base, NPC, resource site, village and HQ on the map (a camp or a base is never built on). */
@@ -180,7 +180,7 @@ export const postBuildDonate = async (ctx: Ctx): Promise<Response> => {
   }, db);
   if (outcome !== null) return refuse(ctx, outcome);
   await notifyBuildings(ctx, m.allianceId);
-  return ok(ctx, account);
+  return okWithBase(ctx, account);
 };
 
 /**
@@ -265,5 +265,5 @@ export const postBuildWorkers = async (ctx: Ctx): Promise<Response> => {
   }, db);
   if (outcome !== null) return refuse(ctx, outcome);
   await notifyBuildings(ctx, m.allianceId);
-  return ok(ctx, account);
+  return okWithBase(ctx, account);
 };

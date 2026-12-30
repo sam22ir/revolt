@@ -2,6 +2,7 @@ import {
   ALLIANCE_LESSON_IDS,
   alliancePerks,
   CHEST_KEPT_MS,
+  chestFor,
   CHEST_KINDS,
   isAllianceBuildingId,
   isAllianceLessonId,
@@ -81,7 +82,7 @@ export const loadChests = async (db: Db, accountId: string, now: number, max: nu
     .all<{ id: string; kind: string; level: number; handle: string; at: number }>();
   return r.results.flatMap((c) => {
     const kind = CHEST_KINDS.find((k) => k === c.kind);
-    return kind === undefined ? [] : [{ ...c, kind }];
+    return kind === undefined ? [] : [{ ...c, kind, reward: chestFor(kind, c.level) }];
   });
 };
 

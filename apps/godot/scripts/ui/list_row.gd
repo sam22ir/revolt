@@ -60,9 +60,13 @@ func _init(icon_name := "", tappable := true, icon_size := ICON) -> void:
 	tap.button_up.connect(func() -> void: add_theme_stylebox_override("panel", _up))
 	add_child(tap)
 
-## Puts a picture of any kind at the row's start, where the icon goes.
+## Puts a picture of any kind at the row's start, where the icon goes; one that was there leaves.
 func set_face(face: Control) -> void:
 	face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if _row.get_child(0) is HudIcon:
+		var icon := _row.get_child(0)
+		_row.remove_child(icon)
+		icon.queue_free()
 	_row.add_child(face)
 	_row.move_child(face, 0)
 

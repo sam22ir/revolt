@@ -43,12 +43,20 @@ static func total(troops: Dictionary) -> int:
 		n += maxi(0, int(troops[id]))
 	return n
 
+## The friends' fighters who stand guard in the camp at `at` (epoch ms), from the base's `guards`.
+static func guards(state: Dictionary, at: float) -> int:
+	var n := 0
+	for g: Variant in state.get("guards", []) if state.get("guards") is Array else []:
+		if g is Dictionary and at >= float(g["from"]) and at < float(g["until"]):
+			n += total(g["troops"])
+	return n
+
 ## "good", "even" or "bad": how a stand in the camp looks, by the numbers and the cover of its own rocks. A guide, not a promise.
 static func odds(sweep: Dictionary, home: Dictionary) -> String:
 	var them := total(sweep.get("force", {}))
 	if them == 0:
 		return "good"
-	var share := float(total(home)) * 1.12 / float(them)
+	var share := float(total(home)) * 1.12 * (1.0 + Balance.lesson_bonus("defence")) / float(them)
 	return "good" if share >= 1.12 else ("even" if share >= 0.9 else "bad")
 
 ## The amounts of a Resources table that are above zero, as [{id, amount}] in the kit's order.

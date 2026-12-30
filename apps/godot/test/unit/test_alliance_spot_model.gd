@@ -51,4 +51,5 @@ func test_blocked_set_holds_hqs_npcs_bases_and_own_builds() -> void:
 	assert_true(blocked.has("9,9"))
 	assert_true(blocked.has("21,21"), "a base covers its 2 by 2 square")
 	assert_true(blocked.has("30,30"))
-	assert_false(blocked.has("5,5"))
+	assert_true(blocked.has("5,5"), "a hall leaves room round it")
+	assert_false(blocked.has("6,6"))

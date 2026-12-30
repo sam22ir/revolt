@@ -5341,6 +5341,9 @@ msgstr "يحرسون {hours} ساعات إلى جانب مقاتلي رفيقك 
 msgid "together.guardAt"
 msgstr "في حراسة معسكر"
 
+msgid "together.onGuard"
+msgstr "في الحراسة"
+
 msgid "together.guardsHere"
 msgstr "رفاق يحرسون معسكرك: {count}"
 

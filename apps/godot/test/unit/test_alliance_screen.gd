@@ -175,7 +175,7 @@ func test_every_view_fits_the_width_of_a_phone() -> void:
 			screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
 			screen.size = Vector2(1080, 1770)
 			await pair[1].refresh_alliance()
-			for tab in ["members", "chat", "help", "rallies"]:
+			for tab in ["members", "chat", "home", "village"]:
 				screen.select_tab(tab)
 				if view != null and tab == "members":
 					screen._open_member = "m1"
@@ -311,8 +311,10 @@ func test_the_help_tab_lists_open_requests_with_a_button_only_where_you_can_give
 
 func test_an_empty_help_tab_says_so() -> void:
 	var pair := await _help_screen([])
+	pair[1].alliance["hq"] = {"x": 1, "y": 1}
 	pair[0].tick(1000)
-	assert_true(pair[0]._help_empty.visible)
+	assert_true(pair[0]._quiet.visible, "nothing wants the player")
+	assert_false(pair[0]._help_head.visible)
 
 func test_the_countdown_changes_every_tick_but_the_button_is_not_replaced() -> void:
 	var pair := await _help_screen([_help_request("a")])
@@ -349,7 +351,7 @@ func test_the_rallies_tab_lists_each_rally_with_its_leader_countdown_and_join() 
 	await pair[1].refresh_alliance()
 	var screen: AllianceScreen = pair[0]
 	screen.select_tab("rallies")
-	assert_true(screen._rallies_scroll.visible)
+	assert_true(screen._home_scroll.visible)
 	var asked: Array = []
 	screen.rally_join_requested.connect(func(r: Dictionary) -> void: asked.append(r["id"]))
 	screen.tick(4000, [_rally("r1")])
@@ -383,8 +385,7 @@ func test_no_rallies_says_so_and_the_countdown_ticks_without_a_rebuild() -> void
 	var screen: AllianceScreen = pair[0]
 	screen.select_tab("rallies")
 	screen.tick(0, [])
-	assert_true(screen._rallies_empty.visible)
-	assert_eq(screen._rallies_empty.text, Loc.t("rally.empty"))
+	assert_false(screen._rallies_head.visible)
 	screen.tick(1000, [_rally("r1")])
 	var first: Node = screen._rallies_rows.get_child(0)
 	screen.tick(2000, [_rally("r1")])

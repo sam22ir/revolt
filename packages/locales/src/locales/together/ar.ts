@@ -54,6 +54,7 @@ export const togetherAr: typeof togetherEn = {
     guardTitle: "مقاتلون لمعسكر رفيق",
     guardHint: "يحرسون {{hours}} ساعات إلى جانب مقاتلي رفيقك ثم يعودون. لا يضيع منهم أحد.",
     guardAt: "في حراسة معسكر",
+    onGuard: "في الحراسة",
     guardsHere: "رفاق يحرسون معسكرك: {{count}}",
     guardsFrom: "أرسلهم",
     done: "تم الإرسال!",

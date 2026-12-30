@@ -10,11 +10,13 @@ static var _data: Dictionary = {}
 ## The lessons the player has studied (the base's `lessons`), set by Session when a base comes in. Every function below that a lesson
 ## changes reads it; with none, each gives exactly the number its golden fixtures expect.
 static var lessons: Array = []
+## What the player's alliance gives (the base's `perks`, alliance-perks.ts), set beside the lessons.
+static var perks: Dictionary = {}
 
-## The sum of `stat` over the lessons studied (`lessonBonus` in effects.ts); 0 with none.
+## The sum of `stat` over the lessons studied and what the alliance gives (`lessonBonus` in effects.ts); 0 with neither.
 static func lesson_bonus(stat: String) -> float:
 	var table: Variant = data().get("lessons", {})
-	var sum := 0.0
+	var sum := float(perks.get(stat, 0.0))
 	for id: Variant in lessons:
 		var def: Variant = table.get(id) if table is Dictionary else null
 		if def is Dictionary and def["stat"] == stat:

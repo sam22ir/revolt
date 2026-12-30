@@ -33,6 +33,13 @@ Below a view zoom of about 0.27 the map becomes a chart. The shader (`far`) turn
   bar, their sheet from the round button over Find (`NeighboursSheet`).
 - **Only what is near is drawn:** `MapOverlay.window` follows the camera. At the start view the map went from about 5,000 draw calls a frame to under 1,000.
 
+## The alliance's village (30 Dec 2026)
+
+`tools/blender/world_alliance.py`: the headquarters in three sizes (`MapArt.hq_piece` by the alliance's level, which the server sends with every headquarters), the five buildings in two looks
+(levels 1-2 and 3-5, `MapArt.ally_piece`) and marked ground for one being built. The player's own alliance's buildings come with the alliance's view, not the map's snapshot:
+`WorldMap.set_alliance_zone` lays them into the snapshot as `ally`, so they are places like any other (drawing order, tap, selection, clear ground). The alliance's ground has a line round it.
+`VillagePicture` on the alliance page draws the same pictures as one village.
+
 ## Mood
 
 `MapDay`: moonlit nights and mist at daybreak. Forts, strongholds and the larger outposts sweep their searchlights, the lighthouse turns. Clouds, blowing sand and mist are in the shader; birds, camp and village smoke, and the desert's caravans are drawn in script, only what the camera sees. The coast has capes and bays (`Coast`, the same line in the shader and in script).

@@ -17,6 +17,8 @@ WORK = os.environ.get("WORK", "/tmp/world-pieces")
 PX = 3
 # The fortresses are so large that fewer do.
 COARSE = {"fortress": 2, "fortress_free": 2}
+# An alliance's buildings stand larger than their scale, so a phone shows which is which.
+LARGER = {"ally": 1.3}
 QUICK = bool(os.environ.get("DRAFT"))
 SHEET = 2048
 
@@ -136,6 +138,6 @@ def pack(args):
         if os.path.exists(os.path.join(WORK, n + ".npz")):
             img, foot = load(n)
             cr.webp(os.path.join(os.getcwd(), "art", "map", n + ".webp"), img.astype(np.float32) / 255, 92)
-            data[n] = {"centre": [round(foot[0], 1), round(foot[1], 1)], "size": [img.shape[1], img.shape[0]], "px": COARSE.get(n, PX)}
+            data[n] = {"centre": [round(foot[0], 1), round(foot[1], 1)], "size": [img.shape[1], img.shape[0]], "px": round(COARSE.get(n, PX) / LARGER.get(n.split("_")[0], 1.0), 3)}
             print("PLACE", n, flush=True)
     json.dump(data, open(path, "w"), indent=1, sort_keys=True)

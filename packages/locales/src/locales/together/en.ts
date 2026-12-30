@@ -53,6 +53,7 @@ export const togetherEn = {
     guardTitle: "Fighters for a friend's camp",
     guardHint: "They stand guard for {{hours}} hours beside your friend's own, then walk home. None of them is lost.",
     guardAt: "On guard at the camp of",
+    onGuard: "On guard",
     guardsHere: "Friends on guard in your camp: {{count}}",
     guardsFrom: "Sent by",
     done: "Sent!",

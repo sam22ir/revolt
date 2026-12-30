@@ -314,6 +314,8 @@ export interface AllianceChestView {
   /** Who won it. */
   readonly handle: string;
   readonly at: number;
+  /** What is in it. */
+  readonly reward: Reward;
 }
 
 /** What the viewer has done for the alliance since the day began. */

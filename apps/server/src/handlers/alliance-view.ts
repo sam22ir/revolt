@@ -5,7 +5,7 @@ import { buildingViews, loadBuildings, loadDonationPoints, loadWorkerMarches, se
 import { json } from "../http.ts";
 import { allianceLevelFor, backgroundOfServer, CHESTS_PER_DAY, companionCount, missionDay, slotsFor, type AllianceView, type CompanionView, type MapPoint } from "@revolt/rules";
 import type { HqPlace } from "../map/map-client.ts";
-import type { Ctx } from "./context.ts";
+import { currentBase, type Ctx } from "./context.ts";
 import { loadChests, loadDay, loadLessons, loadPerks } from "../db/alliance-together.ts";
 import { bestEffort, viewerOf } from "./viewer.ts";
 
@@ -73,3 +73,6 @@ export const okBody = async (ctx: Ctx, account: Account): Promise<{ ok: true; al
 };
 
 export const ok = async (ctx: Ctx, account: Account): Promise<Response> => json(await okBody(ctx, account));
+
+/** As `ok`, with the player's camp after what it paid or sent. */
+export const okWithBase = async (ctx: Ctx, account: Account): Promise<Response> => json({ ...(await okBody(ctx, account)), state: (await currentBase(ctx, account)).state });

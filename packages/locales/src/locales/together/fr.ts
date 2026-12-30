@@ -54,6 +54,7 @@ export const togetherFr: typeof togetherEn = {
     guardTitle: "Des combattants pour le camp d’un ami",
     guardHint: "Ils montent la garde {{hours}} heures aux côtés des siens, puis rentrent. Aucun n’est perdu.",
     guardAt: "En garde au camp de",
+    onGuard: "En garde",
     guardsHere: "Amis en garde dans votre camp : {{count}}",
     guardsFrom: "Envoyés par",
     done: "Envoyé !",

@@ -49,4 +49,7 @@ static func week(g: Dictionary, now: float) -> Array:
 static func from_text(parcel: Dictionary) -> String:
 	if String(parcel["from"]) == "neighbour" and parcel.get("camp") != null:
 		return Loc.t("gifts.from.neighbour", {"camp": NeighbourModel.name_of(int(parcel["camp"]))})
+	if String(parcel["from"]) == "member" and parcel.get("who") is String:
+		# The friend's name is player text: after the words, never in a template.
+		return "%s: %s" % [Loc.t("gifts.from.member"), parcel["who"]]
 	return Loc.t("gifts.from." + String(parcel["from"]))

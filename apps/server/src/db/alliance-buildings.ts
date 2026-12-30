@@ -81,7 +81,7 @@ const parseDonated = (raw: string): Resources => {
 
 const siteOf = (r: BuildRow): AllianceBuildSite | null =>
   isAllianceBuildingId(r.building)
-    ? { building: r.building, x: r.x, y: r.y, donated: parseDonated(r.donated), workers: r.workers, startedAt: r.started_at, completedAt: r.completed_at, level: r.level }
+    ? { building: r.building, x: r.x, y: r.y, donated: parseDonated(r.donated), workers: r.workers, startedAt: r.started_at, completedAt: r.completed_at, level: r.status === "done" ? Math.max(1, r.level) : r.level }
     : null;
 
 const marchOf = (r: MarchRow): WorkerMarch => ({

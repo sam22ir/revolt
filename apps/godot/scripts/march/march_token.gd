@@ -71,7 +71,7 @@ func _middle() -> Vector2:
 func show_march(r: Dictionary, share: float) -> void:
 	id = String(r["id"])
 	var heroes: Array = r["heroes"]
-	var key := "%s|%s|%s" % [r["kind"], heroes, r["harvest"]]
+	var key := "%s|%s|%s|%s" % [r["kind"], heroes, r["harvest"], r.has("friend")]
 	if key != _key:
 		_key = key
 		var face := Picture.texture_of("heroes/" + String(heroes[0])) if not heroes.is_empty() else null
@@ -97,6 +97,8 @@ func show_march(r: Dictionary, share: float) -> void:
 static func icon_of(r: Dictionary) -> String:
 	if r["harvest"]:
 		return SitesModel.kind_resource(String(r["kind"]))
+	if r.has("friend"):
+		return "lend_hand"
 	return "npc_" + String(r["kind"]) if r["kind"] != "" else "marches"
 
 static func tone_of(r: Dictionary) -> String:
