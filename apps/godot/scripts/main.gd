@@ -2139,11 +2139,20 @@ func _setup_google() -> void:
 			_settings.show_link_error(code))
 	_google.id_token_received.connect(_on_google_token)
 	_settings.sign_out_confirmed.connect(_on_sign_out)
+	_settings.delete_confirmed.connect(_on_delete_account)
 
 func _on_sign_out() -> void:
 	if await _session.sign_out():
 		_google.sign_out()
 		get_tree().reload_current_scene.call_deferred()
+
+## The account is deleted on the server first; only then does this phone forget it and start as a new player.
+func _on_delete_account() -> void:
+	if await _session.delete_account():
+		_google.sign_out()
+		get_tree().reload_current_scene.call_deferred()
+	else:
+		_settings.account_sheet().show_delete_failed()
 
 func _on_google_token(id_token: String) -> void:
 	var r := await _session.link_google(id_token)

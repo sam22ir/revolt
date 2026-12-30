@@ -28,6 +28,8 @@ import { postHelpAll, postHelpGive, postHelpRequest } from "./handlers/help.ts";
 import { connectMap, getMap, getReports } from "./handlers/map.ts";
 import { getState } from "./handlers/state.ts";
 import { postName } from "./handlers/name.ts";
+import { postAccountDelete } from "./handlers/account-delete.ts";
+import { postChatBlock, postChatReport } from "./handlers/chat-safety.ts";
 import { getEvents, postEventClaim } from "./handlers/events.ts";
 import { getLeaderboard } from "./handlers/leaderboard.ts";
 import { getHall } from "./handlers/hall.ts";
@@ -42,6 +44,9 @@ const ROUTES: Record<string, Handler> = {
   "POST /v1/guest": createGuest,
   "GET /v1/state": getState,
   "POST /v1/account/name": postName,
+  "POST /v1/account/delete": postAccountDelete,
+  "POST /v1/chat/block": postChatBlock,
+  "POST /v1/chat/report": postChatReport,
   "POST /v1/intent": postIntent,
   "POST /v1/auth/google": postGoogle,
   "POST /v1/logout": postLogout,

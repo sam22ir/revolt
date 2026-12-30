@@ -8,7 +8,7 @@ export const MAX_MESSAGES = 200;
 /** What the server (or the network) said to an alliance action. */
 export type AllianceOutcome = { readonly ok: true } | { readonly ok: false; readonly reason: AllianceBlockReason | "unreachable" };
 
-export type ChatError = "rate_limited" | "bad_text";
+export type ChatError = "rate_limited" | "bad_text" | "muted";
 
 export interface AllianceStore {
   /** The player's alliance, or null (also before the first answer). */

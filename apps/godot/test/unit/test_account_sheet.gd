@@ -57,3 +57,19 @@ func test_the_sheet_signs_in_through_the_settings_link_signal() -> void:
 	page.manage_button().pressed.emit()
 	page.account_sheet().google_button().pressed.emit()
 	assert_signal_emitted(page, "link_pressed")
+
+func test_deleting_asks_first_and_only_yes_deletes() -> void:
+	var sheet: AccountSheet = add_child_autofree(AccountSheet.new())
+	sheet.open({}, true)
+	var deleted := [0]
+	sheet.delete_confirmed.connect(func() -> void: deleted[0] += 1)
+	sheet.delete_button().pressed.emit()
+	assert_true(sheet.sure().visible)
+	sheet.sure().no.pressed.emit()
+	assert_eq([deleted[0], sheet.sure().visible], [0, false])
+	sheet.delete_button().pressed.emit()
+	sheet.sure().yes.pressed.emit()
+	assert_eq([deleted[0], sheet.delete_button().disabled], [1, true])
+	sheet.show_delete_failed()
+	assert_false(sheet.delete_button().disabled)
+	assert_eq(sheet.error_text(), Loc.t("settings.accountDeleteFailed"))

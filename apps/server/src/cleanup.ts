@@ -1,6 +1,7 @@
 import type { Db, DbStatement } from "./db/db.ts";
 import { pruneTogether } from "./db/alliance-together.ts";
 import { pruneLanterns } from "./db/alliance-lanterns.ts";
+import { pruneChatSafety } from "./db/chat-safety.ts";
 import { deleteOldGuestRate } from "./db/guest-rate.ts";
 import { dropOldRequests } from "./db/help.ts";
 
@@ -33,6 +34,12 @@ const findStaleGuests = async (db: Db, now: number, max: number): Promise<{ id: 
 /** The ids that are still unreachable when the batch runs, as a subselect. Every delete below is limited to these. */
 const guardedIds = (ids: string[]): string => `SELECT id FROM accounts WHERE id IN (${ids.map(() => "?").join(", ")}) AND ${UNREACHABLE}`;
 
+/** What no longer matters who signs in: the player asked for this account to go. */
+const releaseStatements = (db: Db, id: string): DbStatement[] => [
+  db.prepare("DELETE FROM sessions WHERE account_id = ?").bind(id),
+  db.prepare("UPDATE accounts SET google_sub = NULL, google_email = NULL WHERE id = ?").bind(id),
+];
+
 const deleteChunk = (db: Db, ids: string[]): DbStatement[] => {
   const guarded = guardedIds(ids);
   const inGuarded = (table: string, column: string): DbStatement => db.prepare(`DELETE FROM ${table} WHERE ${column} IN (${guarded})`).bind(...ids);
@@ -55,6 +62,12 @@ const deleteChunk = (db: Db, ids: string[]): DbStatement[] => {
     inGuarded("badges", "account_id"),
     inGuarded("alliance_days", "account_id"),
     inGuarded("alliance_chests_opened", "account_id"),
+    inGuarded("push_tokens", "account_id"),
+    inGuarded("chat_blocks", "account_id"),
+    inGuarded("chat_blocks", "blocked_id"),
+    inGuarded("chat_reports", "reporter_id"),
+    inGuarded("chat_reports", "author_id"),
+    inGuarded("chat_mutes", "account_id"),
     inGuarded("bases", "account_id"),
     inGuarded("accounts", "id"),
   ];
@@ -138,14 +151,27 @@ export type OnDeleted = (server: string, ids: string[], endedAlliances: string[]
 export const runCleanup = async (db: Db, now: number, max = CLEANUP_MAX_ACCOUNTS, onDeleted?: OnDeleted): Promise<CleanupResult> => {
   const stale = await findStaleGuests(db, now, max);
   const ids = stale.map((s) => s.id);
+  await deleteAccounts(db, stale, [], onDeleted);
+  await pruneTogether(db, now);
+  await pruneLanterns(db, now);
+  await pruneChatSafety(db, now);
+  return { guests: ids.length, rateWindows: await deleteOldGuestRate(db, now), helpRequests: await dropOldRequests(db, now) };
+};
+
+/** One player's account, because they asked: whatever still signs in to it goes first, in the same batch. */
+export const deleteAccount = (db: Db, account: { readonly id: string; readonly server: string }, onDeleted: OnDeleted): Promise<void> => deleteAccounts(db, [account], releaseStatements(db, account.id), onDeleted);
+
+/** Deletes accounts nobody can sign in to (or, after `first`, no longer), with all they have and what that does to their alliances. */
+const deleteAccounts = async (db: Db, gone: readonly { readonly id: string; readonly server: string }[], first: readonly DbStatement[], onDeleted?: OnDeleted): Promise<void> => {
+  const ids = gone.map((s) => s.id);
   if (ids.length > 0) {
     const plan = await planAlliances(db, ids);
     if (onDeleted !== undefined) {
       const byServer = new Map<string, string[]>();
-      for (const s of stale) byServer.set(s.server, [...(byServer.get(s.server) ?? []), s.id]);
+      for (const s of gone) byServer.set(s.server, [...(byServer.get(s.server) ?? []), s.id]);
       for (const [server, list] of byServer) await onDeleted(server, list, plan.ended);
     }
-    const statements: DbStatement[] = [];
+    const statements: DbStatement[] = [...first];
     // A new leader first (the old one is still in the table, so this is guarded by the old one being deleted below).
     for (const s of plan.successors) {
       const guarded = guardedIds([s.leaderId]);
@@ -162,7 +188,4 @@ export const runCleanup = async (db: Db, now: number, max = CLEANUP_MAX_ACCOUNTS
     // One batch is one transaction: a base is never deleted without its account, or the reverse.
     await db.batch(statements);
   }
-  await pruneTogether(db, now);
-  await pruneLanterns(db, now);
-  return { guests: ids.length, rateWindows: await deleteOldGuestRate(db, now), helpRequests: await dropOldRequests(db, now) };
 };

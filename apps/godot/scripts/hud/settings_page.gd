@@ -18,6 +18,7 @@ signal link_pressed
 signal opening_requested
 ## Sign out was confirmed in the account sheet (main.gd ends the session and starts over as a new guest).
 signal sign_out_confirmed
+signal delete_confirmed
 
 const LANGS: Array[String] = ["en", "ar", "fr"]
 const SOUNDS: Array[String] = ["music", "effects", "voices"]
@@ -66,6 +67,7 @@ func _init() -> void:
 	add_child(_signout_dialog)
 	_account_sheet.sign_in_pressed.connect(func() -> void: link_pressed.emit())
 	_account_sheet.sign_out_pressed.connect(_ask_sign_out)
+	_account_sheet.delete_confirmed.connect(func() -> void: delete_confirmed.emit())
 	_signout_dialog.answered.connect(_on_sign_out_answer)
 	_crash_dialog.answered.connect(_on_crash_answer)
 	visible = false

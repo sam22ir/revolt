@@ -399,7 +399,7 @@ export type AllianceServerMessage =
   | { readonly type: "buildings_changed" }
   /** The player is no longer in this alliance; the server closes the socket after this. */
   | { readonly type: "kicked" }
-  | { readonly type: "error"; readonly reason: "rate_limited" | "bad_text" };
+  | { readonly type: "error"; readonly reason: "rate_limited" | "bad_text" | "muted" };
 
 /** Client → server messages on the alliance WebSocket. */
 export type AllianceClientMessage = { readonly type: "chat"; readonly text: string };

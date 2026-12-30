@@ -4,7 +4,7 @@ extends RefCounted
 ## (`messages`), "chat" (`message`), "members_changed", "help_changed", "buildings_changed", "kicked" or "error" (`reason`), or null for anything
 ## malformed or unknown. Malformed entries inside a history are dropped one by one.
 
-const ERROR_REASONS: Array[String] = ["rate_limited", "bad_text"]
+const ERROR_REASONS: Array[String] = ["rate_limited", "bad_text", "muted"]
 
 static func parse(text: String) -> Variant:
 	var msg: Variant = WireCheck.parse_object(text)

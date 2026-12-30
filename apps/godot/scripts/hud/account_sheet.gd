@@ -7,6 +7,8 @@ extends Control
 
 signal sign_in_pressed
 signal sign_out_pressed
+## The player said yes to deleting everything.
+signal delete_confirmed
 signal closed
 
 var _title := UiKit.label("", UiKit.TITLE, HudTheme.TEXT, true)
@@ -17,6 +19,9 @@ var _sign_out := Button.new()
 var _sign_out_note := UiKit.label("", UiKit.SMALL, HudTheme.TEXT_SECOND, false, true)
 var _error := UiKit.label("", UiKit.SMALL, HudTheme.TEXT, false, true)
 var _close := Button.new()
+var _delete := Button.new()
+var _delete_note := UiKit.label("", UiKit.SMALL, HudTheme.TEXT_SECOND, false, true)
+var _sure := KitDialog.new()
 var _account: Dictionary = {}
 var _google_available := false
 
@@ -38,7 +43,7 @@ func _init() -> void:
 	card.add_theme_stylebox_override("panel", HudTheme.sheet(18.0, 18.0))
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", roundi(HudTheme.px(10)))
-	for l: Label in [_status, _google_note, _sign_out_note, _error]:
+	for l: Label in [_status, _google_note, _sign_out_note, _delete_note, _error]:
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_child(_title)
 	box.add_child(_status)
@@ -46,11 +51,25 @@ func _init() -> void:
 	box.add_child(_google_note)
 	box.add_child(_button(_sign_out, "red"))
 	box.add_child(_sign_out_note)
+	box.add_child(UiKit.divider())
+	box.add_child(_button(_delete, "wood"))
+	box.add_child(_delete_note)
 	_error.visible = false
 	box.add_child(_error)
 	box.add_child(_button(_close, "wood"))
 	card.add_child(box)
 	centre.add_child(card)
+	add_child(_sure)
+	_delete.pressed.connect(func() -> void:
+		_sure.message.text = Loc.t("settings.accountDeleteAsk")
+		_sure.yes.text = Loc.t("settings.accountDeleteYes")
+		_sure.no.text = Loc.t("settings.accountDeleteNo")
+		_sure.visible = true)
+	_sure.answered.connect(func(yes: bool) -> void:
+		_sure.visible = false
+		if yes:
+			_delete.disabled = true
+			delete_confirmed.emit())
 	_google.pressed.connect(func() -> void: sign_in_pressed.emit())
 	_sign_out.pressed.connect(func() -> void: sign_out_pressed.emit())
 	_close.pressed.connect(close)
@@ -104,6 +123,9 @@ func refresh() -> void:
 	_sign_out.text = Loc.t("settings.accountSignOut")
 	_google.disabled = not _google_available
 	_close.text = Loc.t("settings.accountClose")
+	_delete.text = Loc.t("settings.accountDelete")
+	_delete.disabled = false
+	_delete_note.text = Loc.t("settings.accountDeleteNote")
 
 ## While a Google sign-in is under way.
 func set_busy() -> void:
@@ -117,6 +139,18 @@ func show_error(detail: String) -> void:
 	refresh()
 	_error.text = "%s\n%s" % [Loc.t("settings.googleFailed"), detail.left(90)] if detail != "" else Loc.t("settings.googleFailed")
 	_error.visible = _error.text != ""
+
+## The server did not confirm: nothing was deleted.
+func show_delete_failed() -> void:
+	refresh()
+	_error.text = Loc.t("settings.accountDeleteFailed")
+	_error.visible = true
+
+func delete_button() -> Button:
+	return _delete
+
+func sure() -> KitDialog:
+	return _sure
 
 func google_button() -> Button:
 	return _google

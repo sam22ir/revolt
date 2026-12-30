@@ -26,6 +26,8 @@ Still to do by hand:
 
 ## Play Console forms
 - Data safety: guest account id, optional Google email, analytics and crash data (only if consented), purchase records.
+- **Player safety (done):** a tap on a chat message reports it or hides its writer; three different reporters in a day silence a player for a day; Settings > Account deletes the account and
+  everything with it. The store form also asks for a web address where deletion can be requested.
 - Privacy policy URL; in-app link to it. Content rating questionnaire (war setting, no depiction of atrocities). Target audience: not for children.
 - Historical content note: GDD §6; the historian review gate (`docs/story-review.md`, chapters and event text) must be passed first.
 - Permissions list, target API level and 64-bit check, store listing text and screenshots in ar, fr, en (screenshots en and ar from CI `screens/`).
@@ -37,3 +39,9 @@ Still to do by hand:
 
 ## Rollback
 Server: redeploy the previous Worker version (migration 0006 only adds tables; old code ignores them). Client: halt the Play rollout and ship the previous build. Never re-use a store transaction id: redemption is idempotent per transaction.
+
+## Numbers
+
+`stats_days` (D1) holds counts for each day, written by the nightly cron from what is stored anyway (`src/db/stats.ts`): `new`, `active`, `back_1` of `from_1`, `back_7` of `from_7`, and
+`guide_<stage>` for where the day's new players are in the opening. No account, name or device. Read them with
+`SELECT day, name, n FROM stats_days ORDER BY day DESC, name`.

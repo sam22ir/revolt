@@ -343,6 +343,7 @@ func refresh_alliance() -> void:
 				_village_seen = maxf(_village_seen, float(result["data"]["now"]))
 			_set_alliance(result["data"].get("alliance"))
 			help = []
+			_take_blocked(result["data"])
 			var requests: Variant = result["data"].get("help")
 			for r: Variant in (requests if requests is Array else []):
 				if HelpModel.is_request(r):
@@ -886,6 +887,36 @@ func link_google(id_token: String) -> Dictionary:
 	else:
 		apply(reply)
 	return {"ok": true, "switched": switched}
+
+## Names of the players this one does not want to read (the server keeps them; GET /v1/alliance brings them).
+var blocked: Array[String] = []
+
+func _take_blocked(data: Variant) -> void:
+	if data is Dictionary and data.get("blocked") is Array:
+		blocked.assign((data["blocked"] as Array).filter(func(h: Variant) -> bool: return h is String))
+
+## Hides a player's messages on this phone and every other of the account, or shows them again (`POST /v1/chat/block`).
+func block_player(handle: String, block: bool) -> Dictionary:
+	return _safety_reply(await api.post_json("/v1/chat/block", {"handle": handle, "block": block}))
+
+## Reports a message of the alliance's chat (`POST /v1/chat/report`); its author is hidden with it.
+func report_message(id: int) -> Dictionary:
+	return _safety_reply(await api.post_json("/v1/chat/report", {"id": id}))
+
+func _safety_reply(result: Dictionary) -> Dictionary:
+	var data: Variant = result["data"]
+	_take_blocked(data)
+	if data is Dictionary and data.has("ok"):
+		return {"ok": bool(data["ok"]), "reason": String(data.get("reason", ""))}
+	return {"ok": false, "reason": "unreachable" if int(result["status"]) == 0 else "error"}
+
+## Deletes the account for good (`POST /v1/account/delete`) and forgets it on this phone. False when the server did not confirm.
+func delete_account() -> bool:
+	var result: Dictionary = await api.post_json("/v1/account/delete", {"confirm": "delete"})
+	if not result["ok"]:
+		return false
+	api.forget_token()
+	return true
 
 ## Signs out of this phone: ends the server session (POST /v1/logout, best effort) and forgets the token, so the next start is a
 ## new guest. Only for a signed-in account: a guest's base cannot be recovered. Returns false for a guest (nothing done).
