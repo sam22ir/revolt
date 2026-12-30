@@ -2,6 +2,14 @@
 
 29 Dec 2026. The map made anew, at the quality of the camp: one painted country between the sea and the desert. **Looks only.** Terrain, regions, roads, rivers, oases, bases, targets and distances come from the same seed and the same rules as before, tile for tile.
 
+## The lands (30 Dec 2026)
+
+`LandLook.current` says which land the map shows; it comes from the snapshot's `map` name. Every land is planted by the same `LandPlan`; its pictures are its own: `art/world/<land>/`, `data/world-art-<land>.json` and
+`art/map/<piece>_<land>.webp`, made with `LAND=vietnam|island` before `tools/blender/world_render.py` (`land_kit.py`, `land_lanrei.py`, `land_isla.py`). Lanrei and Cimarela are islands: sea all round, no desert. A camp from
+another land keeps the look of home among local plants. Expedition tents come as `outposts` and are laid among the camps (`ExpeditionModel.with_tents`). The sea chart is `scripts/world/world_chart.gd`.
+
+The **camp screen** follows the same way: `LAND=... camp_render.py` (`camp_lands.py`) builds the same valley and places in each land's style into `art/camp_<land>/`. `CampArt.home` gives the buildings, `CampArt.stands_in` the ground.
+
 ## What is drawn, from the ground up
 
 1. **The land** (`shaders/map_ground.gdshader`, one quad). Six painted grounds that meet along ragged edges; hills that swell softly out of the ground; mountains in terraces of the camp's layered rock; running rivers, pools, roads, stone bridges where a road crosses a river; region borders; and past the edges the sea (north) and the desert (south). It reads two small pictures made by `GroundField`: `land` (height, terraces, fertility, rocks and groves) and `feature` (distance to roads, rivers, pools).

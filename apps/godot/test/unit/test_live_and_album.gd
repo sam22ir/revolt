@@ -84,8 +84,9 @@ func test_the_album_opens_page_by_page() -> void:
 	assert_false(AlbumModel.finished(state, "algeria"))
 	state["story"]["chapter"] = 10
 	assert_true(AlbumModel.finished(state, "algeria"))
-	assert_false(AlbumModel.finished(state, "vietnam"))
-	assert_eq(AlbumModel.pages(state, "vietnam"), [])
+	for land: String in ["vietnam", "island"]:
+		assert_true(AlbumModel.finished(state, land), "every land has its ten chapters")
+		assert_eq(AlbumModel.pages(state, land).size(), 10, land)
 
 func test_the_last_day_says_the_camps_numbers_and_ends_on_a_tap() -> void:
 	var scene: FinaleScene = add_child_autofree(FinaleScene.new())

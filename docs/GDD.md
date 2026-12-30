@@ -56,22 +56,33 @@ Four mechanical resources, themed per background:
 
 A premium currency (`gems`, themed name TBD) exists for speed-ups and cosmetics only (see §8).
 
-### 2.4 One world, three lands (decided 30 Dec 2026, being built)
+### 2.4 One world, three lands (built 30 Dec 2026; the lands that open are the `LANDS` var of the server)
 
-The player chooses a land when the journey starts, and it is their home for good: Tamoura, Lanrei, or the island. All three lie round one sea on **one map**, so players of all lands meet, and
+The player chooses a land when the journey starts, and it is their home for good: Tamoura, Lanrei, or Cimarela (id `island`). All three lie round one sea on **one map**, so players of all lands meet, and
 they are brothers in one war against the Iron Crown. This replaces "one server per background" (§5) once the map is ready.
 
 - **Camps keep the look of their land** (houses and flag). A camp may move anywhere; on foreign ground what is round its houses changes to suit the land.
 - **Away from home** production is 20% slower, marches 15% slower and healing 15% slower. **On the ground of the player's own alliance, in any land, there is no penalty.** Fighting strength never
   changes. The price is shown before the move, and there is a day of grace when the ground is lost.
-- **Expedition camp:** fighters sail to another land and set up a few tents, from which they fight nearby; one at a time, no levels. The home stays where it is.
+- **Expedition camp** (`rules/expedition.ts`): from command post level 5 fighters sail to another land (20 minutes) and set up a few tents, from which they fight nearby; one at a time, no levels. The home
+  stays where it is. Survivors return to the tents, wounded and spoils go home.
+- **How it is built:** each land of a world is a map of its own (`<land>-<world>`, one Durable Object); alliances, rankings and seasons are shared by the number after the dash (`rules/lands.ts`).
 - **Alliances mix all lands.**
-- **A season** of six to eight weeks ends the war: the regions are freed, then all alliances attack the capital together; independence day, the names of the winners kept for good, and a new
-  season begins.
-- **Three kinds of fighters** in the colonial era (replaces "infantry only", §4.3), a weekly contest between alliances (freeing, never fighting each other), equipment for heroes.
-- Order of work: alliances (done first, the penalty needs their ground), the larger map, fighters and seasons, Lanrei, the island.
 
-### 2.5 Future backgrounds
+### 2.5 Seasons (`rules/season.ts`, `rules/data/season.ts`)
+
+Seven weeks that end the war once, the same dates for every world, the first from Monday 4 January 2027. Points come from every victory (what the target is worth) and every attack on the capital.
+
+- **Weeks 1 to 5: free the regions.** Each region held in any land takes 1% off the capital's walls, up to 30%.
+- **Weeks 6 and 7: the capital.** All alliances against one wall, sized by how many played. A camp attacks every four hours; the garrison stands another way each day, so other fighters and plans
+  suit it; the harm grows with the square root of the strength, so many hands count for more than one large army. Every victory in the country shakes the walls too.
+- **It falls:** a parade for everyone, the name of whoever struck the last blow. It holds: a truce, and the next one. Either way the best ten fighters and alliances are kept for good, and the
+  points are paid by steps.
+- **A new season** finds every region occupied again. Camps, heroes and alliances keep everything.
+
+**The race of the alliances** (`rules/contest.ts`): every week the alliances are ranked by the harm their ten best members did to the great fort. They never fight each other. Prizes for everyone who took part.
+
+### 2.6 Future backgrounds
 
 Other invented countries. Each needs its own server population, so add one only when there are enough players to fill it.
 
@@ -122,6 +133,10 @@ collect resources → spend on buildings / troops / research
 
 ### 4.3 Troops
 
+**Three kinds of fighters** (30 Dec 2026), each at its best against one way an enemy stands (`KIND_AGAINST`): **mountain fighters** (id `infantry`, from the start) surprise camps and are never bad,
+**scouts** (barracks level 3) are fast and catch what is on the road but break against walls, **saboteurs** (level 6) are slow, cost more and open walls and fortresses. Every land has its own names for them.
+Heroes strengthen all three. The lookouts pick the right mix. The modern era folds them into its own infantry.
+
 - **Liberation era: infantry only** (decided 2026-11-28, for historical accuracy). Infantry fight and carry the loot home;
   there is no counter triangle and no porters. Saved scouts, heavy troops and porters were folded into infantry one for one.
 - **The modern era is hidden until the colonial era is finished** (decided 2026-12-28). Every server stays in the liberation era
@@ -147,6 +162,9 @@ collect resources → spend on buildings / troops / research
 - **Ten for Tamoura (29 Dec 2026)**, each with a job of their own: attack, care (the fallen come home wounded), speed, carry, or one battle plan (§4.6). Lanrei keeps
   its four until Tamoura is finished. Portraits are painted (`art/heroes`); nobody real is shown.
 - Hero duplicates/shards for upgrades, obtained mostly through play; recruitment draws exist but have published odds and a pity counter.
+
+**Equipment** (30 Dec 2026, `rules/gear.ts`): five places (dagger: attack, cloak: defence, boots: speed, satchel: carrying, compass: the lost come home wounded), five grades. Pieces are found: about a third of
+the victories leave one, garrisons always do. Three of a kind are sewn into one of the next grade. Never sold.
 
 ### 4.5 World map
 
