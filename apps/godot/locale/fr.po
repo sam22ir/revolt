@@ -4150,6 +4150,15 @@ msgstr "{building} → niveau {level}"
 msgid "time.d"
 msgstr "{count} j"
 
+msgid "time.dOne"
+msgstr "{count} j"
+
+msgid "time.dTwo"
+msgstr "{count} j"
+
+msgid "time.dFew"
+msgstr "{count} j"
+
 msgid "time.h"
 msgstr "{count} h"
 

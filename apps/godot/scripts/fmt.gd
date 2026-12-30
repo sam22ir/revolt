@@ -22,6 +22,11 @@ static func amount(language: String, value: float) -> String:
 		out += digits[i]
 	return ("-" if n < 0 else "") + out
 
+## "3 d". Arabic counts days its own way: one day, two days, three to ten, then the rest.
+static func days(count: int) -> String:
+	var key := "time.dOne" if count == 1 else "time.dTwo" if count == 2 else "time.dFew" if count >= 3 and count <= 10 else "time.d"
+	return Loc.t(key, {"count": amount(lang(), count)})
+
 ## Countdown text such as "1 h 5 min" or "42 s". Rounds up so it never shows 0 early; seconds are left out from an hour on.
 static func duration(ms: float) -> String:
 	var total := int(ceil(maxf(0.0, ms) / 1000.0))
@@ -31,7 +36,7 @@ static func duration(ms: float) -> String:
 	if total >= 48 * 3600:
 		var d := total / 86400
 		var rest := (total % 86400) / 3600
-		return Loc.t("time.d", {"count": d}) + (" " + Loc.t("time.h", {"count": rest}) if rest > 0 else "")
+		return days(d) + (" " + Loc.t("time.h", {"count": rest}) if rest > 0 else "")
 	var h := total / 3600
 	var m := (total % 3600) / 60
 	var s := total % 60

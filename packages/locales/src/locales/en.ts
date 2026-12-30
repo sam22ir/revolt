@@ -936,7 +936,7 @@ export const en = {
     full: { title: "The stores are full", body: "Production has stopped. Put it to use." },
   },
   queue: { free: "one team is free", idle: "Builders idle — tap a building", busy: "{{building}} → level {{level}}" },
-  time: { d: "{{count}} d", h: "{{count}} h", m: "{{count}} min", s: "{{count}} s", done: "Done" },
+  time: { d: "{{count}} d", dOne: "{{count}} d", dTwo: "{{count}} d", dFew: "{{count}} d", h: "{{count}} h", m: "{{count}} min", s: "{{count}} s", done: "Done" },
   bag: {
     title: "Bag",
     empty: "Your bag is empty. Speed-ups and hero shards you earn are kept here.",

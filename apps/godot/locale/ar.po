@@ -4148,7 +4148,16 @@ msgid "queue.busy"
 msgstr "{building} ← المستوى {level}"
 
 msgid "time.d"
-msgstr "{count} يوم"
+msgstr "{count} يومًا"
+
+msgid "time.dOne"
+msgstr "يوم"
+
+msgid "time.dTwo"
+msgstr "يومين"
+
+msgid "time.dFew"
+msgstr "{count} أيام"
 
 msgid "time.h"
 msgstr "{count} سا"

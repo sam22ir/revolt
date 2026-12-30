@@ -69,7 +69,7 @@ static func short_time(ms: float) -> String:
 	var s := ceili(maxf(0.0, ms) / 1000.0)
 	var lang := Fmt.lang()
 	if s >= 48 * 3600:
-		return Loc.t("time.d", {"count": Fmt.amount(lang, ceili(s / 86400.0))})
+		return Fmt.days(ceili(s / 86400.0))
 	if s > 90 * 60:
 		return Loc.t("time.h", {"count": Fmt.amount(lang, ceili(s / 3600.0))})
 	if s >= 60:

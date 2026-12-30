@@ -941,7 +941,7 @@ export const fr: LocaleShape = {
     full: { title: "Les réserves sont pleines", body: "La production s’est arrêtée. Servez-vous-en." },
   },
   queue: { free: "une équipe libre", idle: "Ouvriers libres — touchez un bâtiment", busy: "{{building}} → niveau {{level}}" },
-  time: { d: "{{count}} j", h: "{{count}} h", m: "{{count}} min", s: "{{count}} s", done: "Terminé" },
+  time: { d: "{{count}} j", dOne: "{{count}} j", dTwo: "{{count}} j", dFew: "{{count}} j", h: "{{count}} h", m: "{{count}} min", s: "{{count}} s", done: "Terminé" },
   bag: {
     title: "Sac",
     empty: "Votre sac est vide. Les accélérateurs et les éclats de héros gagnés sont gardés ici.",

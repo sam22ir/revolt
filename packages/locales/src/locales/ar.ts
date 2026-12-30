@@ -938,7 +938,7 @@ export const ar: LocaleShape = {
     full: { title: "امتلأت المخازن", body: "توقف الإنتاج. استعمل ما فيها." },
   },
   queue: { free: "فريق متفرغ", idle: "العمال متفرغون — اضغط على مبنى", busy: "{{building}} ← المستوى {{level}}" },
-  time: { d: "{{count}} يوم", h: "{{count}} سا", m: "{{count}} د", s: "{{count}} ثا", done: "اكتمل" },
+  time: { d: "{{count}} يومًا", dOne: "يوم", dTwo: "يومين", dFew: "{{count}} أيام", h: "{{count}} سا", m: "{{count}} د", s: "{{count}} ثا", done: "اكتمل" },
   bag: {
     title: "الحقيبة",
     empty: "حقيبتك فارغة. تُحفظ هنا التسريعات وشظايا الأبطال التي تكسبها.",
