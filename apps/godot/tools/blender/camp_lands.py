@@ -200,6 +200,53 @@ def dress_for(name):
         plain_canvas(self, corners, sag, rgb(look["canvas"]) if tuple(col) == tuple(ck.CANVAS) else col, n, peak, folds)
     ck.Kit.canvas = canvas
     {"vietnam": lanrei, "island": isla}[name]()
+    import importlib
+    lay_out(importlib.import_module({"vietnam": "camp_plan_lanrei", "island": "camp_plan_isla"}[name]))
+
+
+def lay_out(plan):
+    """This land's own camp: its ground, water, paths, dressing and the places of its buildings, instead of the first camp's."""
+    import camp_houses as houses
+    import camp_supplies as supplies
+    for key in ("LEVELS", "RIDGE", "RICE", "PATHS", "STREAM", "POOLS", "WORN", "ROAD_LINE", "TRACKS", "SEA", "SAND_BELOW", "LUSH"):
+        if hasattr(plan, key):
+            setattr(cv, key, getattr(plan, key))
+    cv.B0 = -2800
+    dress.FALLS, dress.WIDE, dress.SURF, dress.dress = plan.FALLS, plan.WIDE, getattr(plan, "SURF", False), plan.dressing
+    houses.PLACES.clear()
+    houses.PLACES.update(plan.PLACES)
+    supplies.PLACES.clear()
+    supplies.PLACES.update(plan.SUPPLIES)
+    for name, up in getattr(plan, "STILTS", {}).items():
+        houses.BUILD[name] = on_stilts(houses.BUILD[name], name, up)
+
+
+def on_stilts(build, name, up):
+    """A house on posts over the damp ground, with a ladder to its floor."""
+    def raised(k, look):
+        keep, first = k.frame, len(k.verts)
+        k.frame = keep @ Matrix.Translation((0, 0, up))
+        build(k, look)
+        k.frame = keep
+        back = keep.inverted()
+        foot = [back @ v for v in k.verts[first:]]
+        low = [v for v in foot if v.z < up + 30]
+        w, l = -min(v.x for v in low if v.x > -400), max(v.y for v in low)
+        w, l = min(w, houses_size(name)[0]), min(l, houses_size(name)[1])
+        k.box(-w, 0, 0, l, up - 7, up, lk.PLANK, None, 0.8)
+        k.box(-w + 8, -8, 8, l - 8, 0, up - 8, rgb("3a2f26"), None, 0.3)
+        for i in range(int(l / 48) + 2):
+            y = min(l, i * 48)
+            k.rod((0, y, -4), (0, y, up), 5, 4.6, lk.POST, None, 8)
+        for i in range(int(w / 48) + 2):
+            x = -min(w, i * 48)
+            k.rod((x, 0, -4), (x, 0, up), 5, 4.6, lk.POST, None, 8)
+    return raised
+
+
+def houses_size(name):
+    import camp_houses
+    return camp_houses.SCAFFOLD[name][:2]
 
 
 def hills():

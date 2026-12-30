@@ -133,6 +133,8 @@ def surface(name, points, quads, colours, ink, mat):
     return obj
 
 
+WIDE = 13  # how far from the bank the water is at its deepest colour
+SURF = False  # whether waves break on it (the sea)
 FALLS = [
     # From the lip of one reach to the pool of the next, and how wide.
     ((1016, 566, 238), (1006, 846, YARD), 30), ((1082, 1170, YARD), (1086, 1306, ROAD), 28), ((984, 1462, ROAD), (962, 1708, FARM), 32), ((978, 2446, FARM), (984, 2890, -760), 34)]
@@ -152,13 +154,21 @@ def water(land, mat):
     d = near[ii, jj] + land.small[ii, jj] * 3
     foam = cv.smooth(-6.5, -2.0, d) * 0.55
     ripple = cv.smooth(0.24, 0.34, land.small[ii, jj] * np.sin(b * 0.16 + land.mid[ii, jj] * 9))
+    if SURF:
+        # The open sea: longer, calmer strokes than a stream's.
+        ripple = cv.smooth(0.30, 0.42, land.mid[ii, jj] * np.sin(b * 0.052 + land.big[ii, jj] * 7)) * 0.7
     foam = np.maximum(foam, ripple * 0.32)
     for _, foot, width in FALLS:
         c = cv.ub(foot)
         away = np.hypot(land.uu[ii, jj] - c[0], (land.bb[ii, jj] - c[1]) * 0.8) + land.small[ii, jj] * 16 + land.mid[ii, jj] * 8
         here = np.abs(z - foot[2]) < 40
         foam = np.maximum(foam, np.where(here, np.maximum(1 - cv.smooth(width * 0.5, width * 0.72, away), 0.6 * cv.smooth(0.55, 0.9, np.sin(away * 0.3)) * (1 - cv.smooth(width, width * 1.9, away))), 0))
-    t = cv.smooth(0, 13, -d)[:, None]
+    t = cv.smooth(0, WIDE, -d)[:, None]
+    if SURF:
+        # Waves run in along the shore: thin white lines that come closer together near the sand.
+        run = np.sqrt(np.maximum(-d, 0)) * 0.62 + land.big[ii, jj] * 2.6 + land.mid[ii, jj] * 0.9
+        line = cv.smooth(0.90, 0.985, np.sin(run * 2.1)) * (1 - cv.smooth(150, 420, -d)) * cv.smooth(-0.35, 0.1, land.mid[ii, jj] + land.small[ii, jj] * 0.4)
+        foam = np.maximum(np.maximum(foam, line * 0.8), 1 - cv.smooth(4, 13, -d + land.small[ii, jj] * 4))
     col = np.array(cv.WATER) * (1 - t) + np.array(cv.WATER_DEEP) * t
     col = col * (1 - foam[:, None]) + np.array(cv.FOAM) * foam[:, None]
     q = np.stack([own[:-1, :-1], own[:-1, 1:], own[1:, 1:], own[1:, :-1]], -1).reshape(-1, 4)
@@ -320,16 +330,16 @@ def grow(land, k):
     """What grows by itself: tufts and flowers in the grass, stones at the foot of the rock, bushes on the ledges."""
     rng = np.random.default_rng(5)
     n, m = land.shape
-    open_ = (land.flat > 0.9) & (land.water > 10) & (land.bare < 0.12)
+    open_ = (land.field < 0.4) & (land.flat > 0.9) & (land.water > 10) & (land.bare < 0.12)
     ii, jj = np.where(open_ & (land.green > 0.5))
-    for q in rng.choice(len(ii), 2300, replace=False):
+    for q in rng.choice(len(ii), min(len(ii), 2300), replace=False):
         i, j = ii[q], jj[q]
         p = cv.world(land.u[j], land.b[i], float(land.z[i, j]))
         k.tuft(p, float(rng.uniform(8, 15)) * (1.25 if land.wet[i, j] > 0.3 else 1.0))
         g = k.shade(ck.rgb("76863f") if land.green[i, j] > 0.72 else ck.rgb("97924b"), 0.12)
         for f in range(len(k.cols) - 6, len(k.cols)):
             k.cols[f] = g
-    for q in rng.choice(len(ii), 150, replace=False):
+    for q in rng.choice(len(ii), min(len(ii), 150), replace=False):
         i, j = ii[q], jj[q]
         p = cv.world(land.u[j], land.b[i], float(land.z[i, j]))
         for _ in range(4):
@@ -341,21 +351,21 @@ def grow(land, k):
     step = int(34 / cv.STEP_B)
     rise = np.zeros_like(land.z)
     rise[:-step] = land.z[step:] - land.z[:-step]
-    ii, jj = np.where((land.flat > 0.9) & (rise > 34) & (land.water > 14) & (land.bare < 0.3))
-    for q in rng.choice(len(ii), 210, replace=False):
+    ii, jj = np.where((land.field < 0.4) & (land.flat > 0.9) & (rise > 34) & (land.water > 14) & (land.bare < 0.3))
+    for q in rng.choice(len(ii), min(len(ii), 210), replace=False):
         i, j = ii[q], jj[q]
         s = float(rng.choice((10, 14, 20, 30, 44), p=(0.3, 0.3, 0.22, 0.13, 0.05)))
         p = cv.world(land.u[j], land.b[i], float(land.z[i, j]))
         k.rock(p + UPWARD * s * 0.22, (s * 1.5, s * 1.2, s), upright=0.35, col=ck.rgb("c7a076"), cuts=8)
     # Pebbles on bare ground.
     ii, jj = np.where((land.flat > 0.9) & (land.bare > 0.5) & (land.water > 14) & (land.road < 0.2))
-    for q in rng.choice(len(ii), 120, replace=False):
+    for q in rng.choice(len(ii), min(len(ii), 120), replace=False):
         i, j = ii[q], jj[q]
         s = float(rng.uniform(4, 9))
         k.rock(cv.world(land.u[j], land.b[i], float(land.z[i, j]) + s * 0.2), (s * 1.5, s, s), upright=0.3, col=ck.rgb("c4a57f"), cuts=5)
     # Stones along the stream.
-    ii, jj = np.where((land.water > 1) & (land.water < 9) & (land.bare < 0.5))
-    for q in rng.choice(len(ii), 150, replace=False) if len(ii) else ():
+    ii, jj = np.where((land.water > 1) & (land.water < 9) & (land.bare < 0.5) & (land.beach < 0.3))
+    for q in rng.choice(len(ii), min(len(ii), 150), replace=False):
         i, j = ii[q], jj[q]
         s = float(rng.uniform(7, 17))
         k.rock(cv.world(land.u[j], land.b[i], float(land.z[i, j]) + s * 0.25), (s * 1.4, s * 1.1, s * 0.9), upright=0.3, col=ck.rgb("a99c8a"), cuts=7)
@@ -365,7 +375,7 @@ def grow(land, k):
         i, j = ii[q], jj[q]
         bush(k, cv.world(land.u[j], land.b[i], float(land.z[i, j])), float(rng.uniform(7, 15)), ck.rgb("7f8a4e"))
     # Cedars on the mountain.
-    ii, jj = np.where(land.mountain & (land.steep < 1.0) & (land.z > HQ + 60) & (land.z < 1000))
+    ii, jj = np.where(land.mountain & (land.steep < 1.0) & (land.z > cv.RIDGE[0][2] + 60) & (land.z < 1000))
     if len(ii):
         for q in rng.choice(len(ii), min(len(ii), 46), replace=False):
             i, j = ii[q], jj[q]

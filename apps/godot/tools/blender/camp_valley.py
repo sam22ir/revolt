@@ -66,7 +66,17 @@ TRACKS = [([(394, 480, HQ), (420, 440, HQ), (560, 430, HQ), (700, 420, HQ)], 24)
           ([(220, 1340, ROAD), (330, 1480, ROAD), (420, 1600, ROAD)], 26), ([(860, 2062, FARM), (980, 2086, FARM), (1120, 2090, FARM), (1290, 1960, FARM), (1360, 1800, FARM)], 26),
           ([(1040, 980, YARD), (1100, 1040, YARD), (1230, 1030, YARD), (1350, 970, YARD), (1470, 912, YARD)], 22), ([(1120, 560, MID), (1230, 540, MID), (1360, 590, MID), (1440, 570, MID)], 22)]
 
+# The mountain behind: its foot, from left to right and back round, and the height it climbs from.
+RIDGE = [(640, 150, HQ), (760, 120, HQ), (900, 118, HQ), (1010, 150, HQ), (1120, 178, HQ), (1230, 232, HQ), (1320, 300, HQ), (1450, 318, HQ), (1740, 330, HQ), (1740, -900, HQ), (520, -900, HQ)]
+# What only the camps of the far lands have (camp_plan_lanrei.py, camp_plan_isla.py, set by camp_lands.py). A level with a flare above 1 is
+# a soft slope without layers.
+RICE = []  # flooded steps down a slope: (top line, bottom line, their heights, how many)
+SEA = None  # (height, ground px out per px down of the beach): everything lower is under the sea
+LUSH = 0.0  # how much greener the soft slopes are
+SAND_BELOW = None  # level ground under this height is beach
+
 GRASS, GRASS_DRY, MOSS = ck.rgb("8c9150"), ck.rgb("b3a35e"), ck.rgb("6c8046")
+SAND, PADDY, PADDY_DEEP = ck.rgb("ecd9ae"), ck.rgb("b4d2c8"), ck.rgb("86b0a6")
 EARTH, DUST, DAMP = ck.rgb("c29a6b"), ck.rgb("d8b482"), ck.rgb("8a6b48")
 STRATA = [ck.rgb(c) for c in ("c08c62", "a9744f", "cfa679", "b47e57", "d9b88c", "a36d4b", "c79768", "b88459")]
 CAP = ck.rgb("dcc19a")
@@ -149,6 +159,7 @@ class Land:
         z = np.full(self.shape, -960.0, np.float32) + big * 40
         self.level = np.zeros(self.shape, np.int8)
         self.edge = np.full(self.shape, -1e9, np.float32)
+        self.soft = np.zeros(self.shape, bool)
         for i, (height, outline, flare) in enumerate(LEVELS):
             d = self.inside(np.array([ub((x, y, height)) for x, y in outline]))
             wobble = big * 10 + mid * 9 + small * 3
@@ -165,23 +176,26 @@ class Land:
             f = t - k
             face = 0.5 + 0.12 * mid
             stepped = (k + np.where(f < face, 0.88 * f / face, 0.88 + 0.12 * (f - face) / (1 - face)) - shift) * layer
-            drop = np.where(out > 0, np.maximum(stepped, out * 1.5), 0)
+            drop = np.where(out > 0, np.maximum(stepped, out * 1.5), 0) if flare < 1 else np.maximum(-d, 0) / flare
             here = height - drop + np.where(out > 0, 0, big * 2.2 + mid * 0.9)
             top = here > z
+            self.soft = np.where(top, flare >= 1, self.soft)
             self.level = np.where(top, i + 1, self.level)
             self.edge = np.where(top, d, self.edge)
             z = np.maximum(z, here)
         # The mountain behind: it climbs from the command post's back and the lookout's.
-        ridge = self.inside(np.array([ub(p) for p in ((640, 150, HQ), (760, 120, HQ), (900, 118, HQ), (1010, 150, HQ), (1120, 178, HQ), (1230, 232, HQ), (1320, 300, HQ), (1450, 318, HQ),
-                                                     (1740, 330, HQ), (1740, -900, HQ), (520, -900, HQ))]))
+        ridge = self.inside(np.array([ub(p) for p in RIDGE]))
         d = np.maximum(ridge + mid * 16 + big * 26, 0)
         climb = d * 1.15 + big * 40 * smooth(20, 200, d)
         t = climb / 74 + mid * 0.2
         k = np.floor(t)
         climb = (k + smooth(0.15, 0.8, t - k)) * 74
-        up = HQ + np.maximum(climb, 0) * smooth(0, 14, d)
+        up = RIDGE[0][2] + np.maximum(climb, 0) * smooth(0, 14, d)
         self.mountain = (d > 0) & (up > z)
         z = np.where(d > 0, np.maximum(z, up), z)
+        self.beach = np.zeros(self.shape, np.float32)
+        self.field = np.zeros(self.shape, np.float32)
+        z = self.steps(z)
         # Paths: where the land is lower they stand on an embankment, where it is higher they are cut into it.
         self.trodden = np.zeros(self.shape, np.float32)
         for _, points, half, blend in PATHS:
@@ -207,7 +221,37 @@ class Land:
             r = np.hypot((self.uu - c[0]) / w, (self.bb - c[1]) / (2 * h))
             self.cut(z, (r - 1) * min(w, 2 * h) + w * 0.5 + mid * 4, np.full(self.shape, centre[2], np.float32), w * 0.5, depth)
             z = self.z
+        if SEA is not None:
+            near = (z - SEA[0]) * SEA[1] + mid * 7 + small * 2
+            wet = near < self.water
+            self.water, self.water_z = np.where(wet, near, self.water), np.where(wet, SEA[0], self.water_z)
         self.z = z
+
+    def steps(self, z):
+        """Rice terraces: between two lines the slope goes down in flooded steps, each held by a low bank of earth."""
+        self.rice = np.full(self.shape, -1, np.int32)
+        self.rice_at = np.zeros(self.shape, np.float32)
+        self.rice_far = np.zeros(self.shape, np.float32)
+        for top, bottom, high, low, n in RICE:
+            up, _ = self.along([(x, y, high) for x, y in top])
+            down, _ = self.along([(x, y, low) for x, y in bottom])
+            d = self.inside(np.array([ub((x, y, high)) for x, y in top] + [ub((x, y, low)) for x, y in bottom[::-1]]))
+            f = np.clip(up / np.maximum(up + down, 1e-3) + (self.big * 0.35 + self.mid * 0.10) / n, 0.001, 0.999) * n
+            k = np.floor(f)
+            r = f - k
+            tall = (high - low) / n
+            wide = (up + down) / n  # ground px of one step here
+            lip = (1 - r) * wide
+            h = high - tall * (k + 1) + tall * 0 + 5.0 * (1 - smooth(9, 13, lip)) - tall * (1 - smooth(0, 5, lip)) * (k < n - 1) - 5.0 * (1 - smooth(0, 5, lip)) * (k == n - 1)
+            h = np.where(d > 0, h, h + d * 1.4)
+            top_ = h > z
+            z = np.where(d > 0, h, np.maximum(z, h))
+            here = (d > 12) & (lip > 13) & (r * wide > 3)
+            self.rice = np.where(here, k.astype(np.int32), self.rice)
+            self.rice_far = np.where(here, r * wide, self.rice_far)
+            self.field = np.maximum(self.field, smooth(0, 10, d))
+            self.edge = np.where((d > 0) | top_, 20, self.edge)
+        return z
 
     def cut(self, z, near, height, half, depth):
         bed = np.abs(z - height) < 60
@@ -224,14 +268,16 @@ class Land:
         gb, gu = np.gradient(z, STEP_B, STEP_U)
         self.steep = np.hypot(gb, gu)
         flat = np.maximum(1 - smooth(0.5, 1.0, self.steep), smooth(0.35, 0.7, self.wet) * (1 - smooth(1.6, 2.4, self.steep)))
+        flat = np.where(self.soft & (self.steep < 1.35), 1.0, flat)
         big, mid, small = self.big, self.mid, self.small
         worn = np.zeros(self.shape, np.float32)
         for px, py, h, w, d in WORN:
             c = ub((px, py, h))
             r = np.hypot((self.uu - c[0]) / w, (self.bb - c[1]) / (2 * d))
             worn = np.maximum(worn, np.where(np.abs(z - h) < 40, 1 - smooth(0.62, 1.12, r + mid * 0.16 + small * 0.05), 0))
-        near, _ = self.along([(x, y, ROAD) for x, y in ROAD_LINE])
-        on = np.abs(z - ROAD) < 24
+        road = ROAD_LINE[0][2] if len(ROAD_LINE[0]) > 2 else ROAD
+        near, _ = self.along([(p[0], p[1], road) for p in ROAD_LINE])
+        on = np.abs(z - road) < 24
         self.road = np.where(on, 1 - smooth(40, 50, near + small * 4 + mid * 6), 0)
         ruts = np.where(on, np.maximum(1 - smooth(4, 8, np.abs(np.abs(near) - 19 + small * 2)), 0), 0)
         for points, half in TRACKS:
@@ -239,9 +285,10 @@ class Land:
             worn = np.maximum(worn, np.where(np.abs(z - h) < 30, 1 - smooth(half - 6, half + 6, near + small * 5 + mid * 7), 0))
         bare = np.maximum(np.maximum(worn, self.trodden), self.road)
         self.bare = bare
+        rice = self.rice >= 0
         # Grass wherever feet, shade and drought leave it: thick by the water, thin and dry on the high ground.
         green = 0.42 + big * 0.42 + mid * 0.26 + small * 0.1 + self.wet * 0.7 - bare * 1.6
-        green = green - smooth(-4, 14, 14 - self.edge) * 0.32
+        green = green - smooth(-4, 14, 14 - self.edge) * 0.32 * (1 - self.soft) + LUSH * (self.soft | (self.edge > 60)) * (1 - bare)
         self.green = np.clip(green, 0, 1) * flat
 
         def mix(a, c, t):
@@ -253,7 +300,34 @@ class Land:
         col = mix(col, GRASS_DRY, smooth(0.30, 0.38, green) * 0.85)
         col = mix(col, GRASS, smooth(0.50, 0.58, green) * 0.9)
         col = mix(col, MOSS, smooth(0.80, 0.90, green) * 0.85)
-        col = mix(col, DAMP, (1 - smooth(0, 12, self.water)) * 0.85)
+        if SAND_BELOW is not None:
+            beach = 1 - smooth(-10, 14, z - SAND_BELOW + mid * 16 + big * 10)
+            col = mix(col, SAND, beach)
+            col = mix(col, tuple(c * 0.90 for c in SAND), beach * smooth(0.2, 0.34, small * np.sin(self.bb * 0.05 + mid * 5)) * 0.7)
+            self.green, self.beach = self.green * (1 - beach), beach
+            col = mix(col, tuple(c * 0.74 for c in SAND), (1 - smooth(6, 34, self.water)) * beach)
+        if len(RICE):
+            # Low banks across the steps, and what each field holds: a mirror, seedlings, or rice already tall.
+            part = (self.uu + self.rice * 71) / 196 + mid * 0.05
+            across = np.abs(part - np.floor(part) - 0.5) * 196
+            bank = rice & (across < 6)
+            cell = np.floor(part - 0.5).astype(np.int64) * 7 + self.rice * 13
+            kind = np.abs(cell * 2654435761 % 97) % 5
+            kind = np.where(rice & ~bank, kind, -1)
+            self.rice_kind, self.rice_part = kind, across
+            glint = smooth(0.16, 0.3, small * np.sin(self.bb * 0.10 + mid * 6))
+            sheet = np.asarray(PADDY, np.float32) + (np.asarray(PADDY_DEEP, np.float32) - np.asarray(PADDY, np.float32)) * (1 - smooth(4, 34, self.rice_far))[..., None]
+            sheet = mix(sheet, (0.90, 0.95, 0.90), glint * 0.35)
+            col = np.where((kind >= 0)[..., None], sheet, col)
+            earth = (self.field > 0.5) & (kind < 0) & (self.steep < 1.0)
+            col = np.where(earth[..., None], np.asarray(GRASS, np.float32) * (0.98 + 0.10 * small[..., None]), col)
+            self.steep = np.where(self.field > 0.5, np.minimum(self.steep, 0.4 + 0.6 * (self.steep > 1.6)), self.steep)
+            riser = (self.field > 0.5) & (self.steep > 0.9)
+            turf = smooth(-0.25, 0.25, mid + small * 0.5)[..., None]
+            col = np.where(riser[..., None], (np.asarray(ck.rgb("a08a52"), np.float32) * (1 - turf) + np.asarray(MOSS, np.float32) * 1.12 * turf) * (1 + 0.12 * small[..., None]), col)
+            flat = np.where(self.field > 0.5, 1.0, flat)
+            self.green = self.green * (1 - (self.field > 0.4))
+        col = mix(col, DAMP, (1 - smooth(0, 12, self.water)) * 0.85 * (1 if SAND_BELOW is None else 0.3))
         # The rock: its layers' colours. Everything on a face is looked up by height, not by ground depth, so nothing runs down it in
         # streaks: blocks of a slightly different stone between the joints, and a pale cap under the grass.
         row = np.clip(((z + 1000) / STEP_U).astype(int), 0, 700)

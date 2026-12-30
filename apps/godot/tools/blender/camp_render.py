@@ -281,8 +281,18 @@ def make_water(args):
             for t in np.linspace(0, 1, 40):
                 x, y = (x0 + (x1 - x0) * t) / 2, (y0 + (y1 - y0) * t) / 2
                 keep[max(0, int(y) - 34):int(y) + 34, max(0, int(x) - 44):int(x) + 44] = True
+    if LAND:
+        # A far land's water is wherever its land says: a river, or the sea.
+        near = cv.land().water < 16
+        at_y = 1376.0 - (cv.land().bb[near] / 2 + cv.land().water_z[near] * ck.UP)
+        yy, xx = np.rint(at_y / 2).astype(int), np.rint(cv.land().uu[near] / 2).astype(int)
+        ok = (yy >= 0) & (yy < h) & (xx >= 0) & (xx < w)
+        keep[:] = False
+        keep[yy[ok], xx[ok]] = True
+        keep = camp_ink.near(keep, 6) <= 6
     # The spring is hidden in the trees behind the rope bridge: specks of it between the branches would only flicker.
-    keep[:205] = False
+    if not LAND:
+        keep[:205] = False
     small = small * keep[..., None]
     webp(os.path.join(ART, "water.webp"), np.dstack([small, np.zeros((h, w))]).astype(np.float32), 90)
     print("WATER", w, h, flush=True)
