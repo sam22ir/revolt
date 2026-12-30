@@ -93,18 +93,25 @@ func test_the_coast_is_greener_than_the_deserts_edge() -> void:
 	var flat := PackedFloat32Array()
 	flat.resize(100)
 	flat.fill(0.5)
-	var out := GroundField.with_latitude(flat, 10)
-	assert_gt(out[0], 0.6)
-	assert_lt(out[99], 0.4)
+	var none := PackedFloat32Array()
+	none.resize(100)
+	var out := GroundField.with_weather(flat, 10, none)
+	assert_gt(out[0], 0.55)
+	assert_lt(out[99], 0.45)
+	var all := none.duplicate()
+	all.fill(1.0)
+	var wet := GroundField.with_weather(flat, 10, all)
+	assert_almost_eq(wet[0], wet[99], 0.001, "where it rains it rains all over")
+	assert_gt(wet[99], 0.5)
 
 func test_boats_sail_on_the_sea_and_palms_stand_in_the_desert() -> void:
 	var boats := Shores.boats(64)
 	assert_gt(boats.size(), 4)
 	for b: Dictionary in boats:
-		assert_lt(minf(b["at"].x, b["at"].y), -2.0, "off the coast")
+		assert_true(minf(b["at"].x, b["at"].y) < -2.0 or b["at"].x > 66.0, "off the coast")
 	for p: Dictionary in Shores.desert_props(64):
-		assert_gt(maxf(p["at"].x, p["at"].y), 64.0, "past the lower edges")
-		assert_gte(minf(p["at"].x, p["at"].y), 0.0, "never in the sea")
+		assert_gt(p["at"].y, 64.0, "past the last row")
+		assert_between(p["at"].x, 0.0, 66.0, "never in the sea")
 
 func test_the_minimaps_painting_has_a_px_for_every_tile() -> void:
 	var size := 12

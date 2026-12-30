@@ -1,39 +1,54 @@
-class_name RadioDesk
+class_name NewsDesk
 extends Node
-## Keeps what the radio says: it notices what is new in the player's game (a report, a region freed, fighters who finished training, a refusal
-## to explain), puts it in order (RadioModel) and feeds the bar and the log. The shell gives it the time and the game's state every frame.
+## Keeps the news: it notices what is new in the player's game (a report, a region freed, fighters who finished training), puts it in order
+## (NewsModel) and hands it to the messenger, whose slip unrolls for what matters, and to the sheet. The shell gives it the time and the game's state every frame.
 
 signal answered(news: Dictionary)
 
 const FREED_FRESH_MS := 30 * 60 * 1000
+const SLIP_REST_MS := 9000
 
-var log := RadioLog.new()
-var bar := RadioBar.new()
-var sheet := RadioSheet.new()
+var log := NewsLog.new()
+var messenger := Messenger.new()
+var word := Word.new()
+var sheet := NewsSheet.new()
 ## Fighters who have finished training since the player last looked at the barracks.
 var recruits := 0
 var _recruits_at := 0
 var _batch := ""
-var _note := {}
+## Slips that wait for their turn; one at a time, and never two within SLIP_REST_MS.
+var _slips: Array = []
+var _slip_at := 0
+var _settled := false
 var _report := {}
 var _freed := {}
 
 func _init() -> void:
-	log.arrived.connect(func(_n: Dictionary) -> void: pass)
-	bar.log_requested.connect(sheet.open)
-	bar.put_away.connect(log.hear)
-	for from: Signal in [bar.answered, sheet.answered]:
+	log.arrived.connect(func(n: Dictionary) -> void:
+		# What was there when the game opened waits quietly; only an army on its way speaks up.
+		if n["slip"] and (_settled or n["stays"]):
+			_slips.append(n))
+	messenger.opened.connect(open)
+	for from: Signal in [messenger.answered, sheet.answered]:
 		from.connect(func(n: Dictionary) -> void:
-			if not n["stays"]:
-				log.hear(n["id"])
-			answered.emit(n))
+			log.hear(n["id"])
+			if String(n["go"]) == "":
+				open()
+			else:
+				answered.emit(n))
+
+## The sheet with all of it: read from now on.
+func open() -> void:
+	_slips.clear()
+	log.hear_all()
+	sheet.open()
 
 func _ready() -> void:
 	_batch = EraSeen.load_seen("batch")
 
-## A word that explains itself and goes (why the alliance could not be asked).
-func say(text: String, now: int, icon := "info") -> void:
-	_note = {"text": text, "at": now, "icon": icon}
+## A short word about what the player just did, or why it could not be done.
+func say(text: String) -> void:
+	word.say(text)
 
 func report(r: Dictionary, now: int) -> void:
 	_report = {"report": r, "at": now}
@@ -58,7 +73,7 @@ func _watch_training(state: Dictionary, now: int) -> void:
 		recruits = maxi(1, int(_batch.get_slice(":", 1)))
 		_recruits_at = int(_batch.get_slice(":", 0))
 
-## The regions freed a moment ago, as RadioModel takes them.
+## The regions freed a moment ago, as NewsModel takes them.
 func _watch_regions(liberations: Array, now: int) -> Array:
 	var out: Array = []
 	for l: Variant in liberations:
@@ -71,23 +86,34 @@ func _watch_regions(liberations: Array, now: int) -> Array:
 		out.append({"region": int(l["region"]), "name": Country.name_of(int(l["region"])), "at": _freed[key], "until": float(l["heldUntil"]), "tile": Vector2i(int(at["x"]), int(at["y"])) if at is Dictionary else Vector2i(-1, -1)})
 	return out
 
-## Call every frame. `c` as RadioModel.news takes it, without what this desk knows by itself; `shown` is false while something is in the way, and the
-## news waits.
+## Call every frame. `c` as NewsModel.news takes it, without what this desk knows by itself; `shown` is false while something is in the way: the
+## portrait steps aside then, and the slips wait.
 func tick(now: int, shown: bool, state: Dictionary, liberations: Array, c: Dictionary) -> void:
 	_watch_training(state, now)
-	if not shown and not _report.is_empty() and now - int(_report["at"]) < RadioModel.REPORT_MS:
-		_report["at"] = now
 	c["now"] = now
-	c["note"] = _note
 	c["report"] = _report
 	c["recruits"] = recruits
 	c["recruits_at"] = _recruits_at
 	c["freed"] = _watch_regions(liberations, now)
-	log.take(RadioModel.news(c), now)
-	bar.show_news(log.current() if shown else {}, log.waiting())
+	log.take(NewsModel.news(c), now)
+	_settled = _settled or shown
+	messenger.visible = shown
+	if not shown:
+		messenger.fold()
+	else:
+		var danger := log.danger()
+		messenger.show_state(log.waiting(), danger, float(danger.get("until", 0.0)) - now)
+		if not _slips.is_empty() and not messenger.is_unrolled() and now - _slip_at > SLIP_REST_MS:
+			var n: Dictionary = _slips.pop_front()
+			if not log.read.has(n["id"]):
+				_slip_at = now
+				messenger.unroll(n)
+				if n["tone"] == "danger":
+					GameSound.play("alert")
 	if sheet.is_open():
+		log.hear_all()
 		sheet.update_log(log, now)
 
-## News nobody has put away: the radio in the camp hums while there are any.
+## News not read yet.
 func waiting() -> int:
 	return log.waiting()

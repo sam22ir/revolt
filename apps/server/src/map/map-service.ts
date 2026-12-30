@@ -54,6 +54,7 @@ import {
   npcLevel,
   placeSites,
   PLACEMENT_SPACING,
+  isOnMap,
   STRONGHOLD_SPACING,
   addParcel,
   befriend,
@@ -120,6 +121,9 @@ import { lanternWinStatement } from "../db/alliance-lanterns.ts";
 import { insertReport } from "../db/reports.ts";
 import type { MapSql } from "./map-sql.ts";
 import { Neighbours } from "./neighbours.ts";
+
+/** How far from a tapped tile, in tiles, a camp or tents look for free ground. */
+const SETTLE_REACH = 7;
 
 export type MapEvent =
   | { readonly type: "map_changed" }
@@ -552,7 +556,8 @@ export class MapService {
 
   /** Sets the viewer's camp down on the first free one of `tiles`. Null when none of them is. */
   settleAt(viewer: MapViewer, tiles: readonly MapPoint[], now: number): MapOp<PlacedAt | null> {
-    const to = tiles.find(this.openGround(viewer.accountId));
+    const open = this.openGround(viewer.accountId);
+    const to = tiles.find(open) ?? (tiles.length === 1 && tiles[0] !== undefined ? this.nearest(tiles[0], open) : undefined);
     if (to === undefined) return { value: null, events: [] };
     this.touchPlayer(viewer);
     this.deps.sql.exec(
@@ -570,16 +575,27 @@ export class MapService {
     return (p) => baseSiteOk(seed, p.x, p.y) && !this.underFortress(p.x, p.y) && taken.every((t) => Math.max(Math.abs(t.x - p.x), Math.abs(t.y - p.y)) > PLACEMENT_SPACING);
   }
 
+  /** The free ground nearest to a tapped tile, in the same land: the map is full of targets, and a player should not have to look for the gap. */
+  private nearest(p: MapPoint, open: (p: MapPoint) => boolean): MapPoint | undefined {
+    const land = this.landOf(p);
+    const near: MapPoint[] = [];
+    for (let dy = -SETTLE_REACH; dy <= SETTLE_REACH; dy++) for (let dx = -SETTLE_REACH; dx <= SETTLE_REACH; dx++) near.push({ x: p.x + dx, y: p.y + dy });
+    const far = (q: MapPoint): number => Math.hypot(q.x - p.x, q.y - p.y);
+    return near.sort((a, b) => far(a) - far(b)).find((q) => isOnMap(q.x, q.y) && this.landOf(q) === land && open(q));
+  }
+
   private outpostOf(accountId: string): MapPoint | null {
     return this.rows<MapPoint>("SELECT x, y FROM outposts WHERE account_id = ?", accountId)[0] ?? null;
   }
 
-  /** Pitches the tents of the viewer's expedition at `at`. Null when that ground is not free. */
+  /** Pitches the tents of the viewer's expedition at `at`, or on the nearest free ground. Null when there is none near. */
   pitch(viewer: MapViewer, at: MapPoint, now: number): MapOp<PlacedAt | null> {
-    if (!this.openGround("")(at)) return { value: null, events: [] };
+    const open = this.openGround("");
+    const to = open(at) ? at : this.nearest(at, open);
+    if (to === undefined) return { value: null, events: [] };
     this.touchPlayer(viewer);
-    this.deps.sql.exec("INSERT INTO outposts (account_id, x, y, created_at) VALUES (?, ?, ?, ?) ON CONFLICT (account_id) DO UPDATE SET x = excluded.x, y = excluded.y, created_at = excluded.created_at", viewer.accountId, at.x, at.y, now);
-    return { value: this.placed(at), events: [MAP_CHANGED] };
+    this.deps.sql.exec("INSERT INTO outposts (account_id, x, y, created_at) VALUES (?, ?, ?, ?) ON CONFLICT (account_id) DO UPDATE SET x = excluded.x, y = excluded.y, created_at = excluded.created_at", viewer.accountId, to.x, to.y, now);
+    return { value: this.placed(to), events: [MAP_CHANGED] };
   }
 
   /** Takes the tents down: they have left. */
@@ -669,6 +685,7 @@ export class MapService {
       marches: ownable(shared.marches, owners("SELECT account_id AS owner FROM marches WHERE phase != 'pending' ORDER BY depart_at, id")),
       sites: ownable(shared.sites ?? [], (shared.sites ?? []).map((s) => holders.get(s.id) ?? "")),
       hqs: ownable(shared.hqs, owners("SELECT alliance_id AS owner FROM alliance_hqs ORDER BY alliance_id")),
+      outposts: ownable(shared.outposts ?? [], owners("SELECT account_id AS owner FROM outposts ORDER BY created_at, account_id")),
     };
     const alliances = new Map(this.rows<{ account_id: string; alliance_id: string | null }>("SELECT account_id, alliance_id FROM map_players").map((p) => [p.account_id, p.alliance_id]));
     const fixed = new Map(Object.entries(shared).map(([key, value]) => [key, JSON.stringify(value)]));
@@ -677,7 +694,7 @@ export class MapService {
       const parts: string[] = [];
       for (const [key, json] of fixed) {
         let value = json;
-        if (key === "bases" || key === "marches" || key === "sites") value = own[key](viewerId);
+        if (key === "bases" || key === "marches" || key === "sites" || key === "outposts") value = own[key](viewerId);
         else if (key === "hqs" && alliance !== null) value = own.hqs(alliance);
         else if (key === "rallies" && alliance !== null) value = JSON.stringify(this.rallyViews(alliance, viewerId));
         parts.push(`"${key}":${value}`);

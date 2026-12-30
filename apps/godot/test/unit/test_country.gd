@@ -29,13 +29,13 @@ func test_every_region_of_the_country_has_a_name_of_its_own_in_both_languages() 
 	assert_eq(Country.name_of(-1), "")
 	assert_eq(Country.name_of(36), "", "no name where there is no region")
 
-func test_another_land_has_names_of_its_own() -> void:
-	var first := Country.name_of(0)
-	LandLook.current = "vietnam"
+func test_a_region_says_which_land_it_belongs_to() -> void:
+	TranslationServer.set_locale("en")
+	assert_eq(Country.place_of(4), "%s, Cimarela" % Country.name_of(4))
+	assert_eq(Country.place_of(35), "%s, Tamoura" % Country.name_of(35))
+	assert_eq(Country.place_of(-1), "")
 	Loc.background_id = "vietnam"
-	assert_ne(Country.name_of(0), "")
-	assert_ne(Country.name_of(0), first)
-	assert_false(Sights.known())
+	assert_eq(Country.place_of(4), "%s, Cimarela" % Country.name_of(4), "whoever is playing")
 
 func test_the_regions_middles_lie_in_their_regions() -> void:
 	var sites := Country.sites(1954, SIZE, CELL)
@@ -61,10 +61,11 @@ func test_the_coast_has_capes_and_bays_and_never_enters_the_map() -> void:
 func test_boats_stay_off_the_land_that_reaches_out() -> void:
 	var p := Coast.phases(1954)
 	for b: Dictionary in Shores.boats(SIZE, p):
-		var side := 0 if b["at"].y < 0.0 else 1
+		var side := 0 if b["at"].y < 0.0 else (1 if b["at"].x < 0.0 else 3)
 		var along: float = b["at"].x if side == 0 else b["at"].y
+		var off: float = b["at"].x - SIZE if side == 3 else -minf(b["at"].x, b["at"].y)
 		for step: float in [-1.0, 0.0, 1.0]:
-			assert_gt(-minf(b["at"].x, b["at"].y), Coast.out(along + step * ShoreView.REACH, side, p) + 1.0)
+			assert_gt(off, Coast.out(along + step * ShoreView.REACH, side, p) + 1.0)
 
 func test_each_sight_stands_in_its_own_region_on_free_ground() -> void:
 	var flags := PackedByteArray()
@@ -73,10 +74,12 @@ func test_each_sight_stands_in_its_own_region_on_free_ground() -> void:
 	assert_eq(plan.size(), 7)
 	for s: Dictionary in plan:
 		if s["edge"]:
-			assert_lt(float(s["y"]), 1.0, "%s stands on the coast" % s["id"])
+			assert_lt(float(s["x"]), 1.0, "%s stands on the coast" % s["id"])
 			continue
 		var want: Array = Sights.INLAND.filter(func(row: Array) -> bool: return row[0] == s["id"])[0]
-		assert_eq(_regions[int(s["y"]) * SIZE + int(s["x"])], int(want[1]), s["id"])
+		var region := _regions[int(s["y"]) * SIZE + int(s["x"])]
+		assert_has(want[1], region, s["id"])
+		assert_eq(LandLook.of_region(region), LandLook.FIRST, "the sights are Tamoura's")
 		if int(want[2]) != LandPlan.MOUNTAIN:
 			for i in Sights.tiles(s, SIZE):
 				assert_ne(_terrain[i], LandPlan.MOUNTAIN, s["id"])

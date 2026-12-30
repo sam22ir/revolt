@@ -407,6 +407,7 @@ func build(snap: Dictionary) -> void:
 	_land = LandPlan.Ground.new()
 	_land.size = size
 	_land.lands = lands
+	_land.islets = LandField.islets(size, geo["lagoon"])
 	_land.terrain = _terrain
 	_land.flags = flags
 	_land.fertility = fertility

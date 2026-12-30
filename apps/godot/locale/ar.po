@@ -3466,6 +3466,9 @@ msgstr "الشاطئ الساكن"
 msgid "background.island.region.r35"
 msgstr "رأس الشمس"
 
+msgid "world.soon"
+msgstr "خلف الضباب. تُفتح قريبًا."
+
 msgid "world.place"
 msgstr "{region}، {land}"
 
@@ -3510,6 +3513,12 @@ msgstr "انقل المعسكر"
 
 msgid "world.landed"
 msgstr "استقر المعسكر في {region}، {land}."
+
+msgid "world.tentsLeaving"
+msgstr "مقاتلوك في الطريق إلى هنا. يصلون بعد {time}."
+
+msgid "world.tentsBack"
+msgstr "بعثتك تمشي عائدة، وتصل بعد {time}."
 
 msgid "world.fromTents"
 msgstr "ينطلق مقاتلوك من الخيام، فهي أقرب."
@@ -6397,41 +6406,41 @@ msgstr "اختر بنفسك"
 msgid "danger.gone"
 msgstr "إنهم في الطريق"
 
-msgid "radio.title"
-msgstr "المذياع"
+msgid "news.title"
+msgstr "الأخبار"
 
-msgid "radio.now"
-msgstr "على الهواء"
+msgid "news.from"
+msgstr "يحملها {name} من كل الطرق."
 
-msgid "radio.past"
+msgid "news.now"
+msgstr "الآن"
+
+msgid "news.past"
 msgstr "قبل ذلك"
 
-msgid "radio.quiet"
-msgstr "لا شيء على الهواء. الجبل هادئ."
+msgid "news.quiet"
+msgstr "لا جديد. كل شيء هادئ."
 
-msgid "radio.ago"
+msgid "news.ago"
 msgstr "قبل {time}"
 
-msgid "radio.won"
+msgid "news.won"
 msgstr "نصر: {target}"
 
-msgid "radio.lost"
+msgid "news.lost"
 msgstr "صدّونا: {target}"
 
-msgid "radio.gone"
+msgid "news.gone"
 msgstr "لم يكن هناك أحد: {target}"
 
-msgid "radio.freed"
+msgid "news.freed"
 msgstr "{region} حرّة!"
 
-msgid "radio.freedBy"
+msgid "news.freedBy"
 msgstr "تصمد المنطقة {time}"
 
-msgid "radio.recruits"
+msgid "news.recruits"
 msgstr "المقاتلون الجدد جاهزون"
-
-msgid "radio.listen"
-msgstr "استمع"
 
 msgid "campSay.recruits"
 msgstr "نحن جاهزون! إلى أين نذهب؟"

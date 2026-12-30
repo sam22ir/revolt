@@ -44,10 +44,9 @@ var story := ""
 var _story_since := 0
 ## Who waits with today's camp story ("" for nobody), set by the shell.
 var tale := ""
-## What waits in the camp (CampMarks), set by the shell: reports not read, fighters just trained, news on the radio.
+## What waits in the camp (CampMarks), set by the shell: reports not read and fighters just trained.
 var letters := 0
 var recruits := 0
-var news := 0
 ## Set by the shell while the guided opening runs: the camp keeps its painted day and nobody speaks up.
 var opening := false
 ## The building the opening points at now ("" for none), and how its card opens. A tap on it goes straight to the card; the others wait.
@@ -306,7 +305,6 @@ func _summary(queue: Variant, now_ms: int, resources: Dictionary) -> Dictionary:
 	summary["tale"] = tale
 	summary["letters"] = letters
 	summary["recruits"] = recruits
-	summary["news"] = news
 	summary["care"] = int(summary["wounded"]) > 0 and _session.state.get("healing") == null
 	return summary
 

@@ -77,14 +77,26 @@ test("a camp is carried over the border: paid for, poorer for being abroad, and 
   expect(back.state.abroad).toBeUndefined();
 }, LONG);
 
-test("water, mountains and other camps are no place for a camp", async () => {
+test("a camp goes to the free ground nearest to the tapped tile, and nowhere when there is none", async () => {
   const [p, q] = [await player(s), await player(s)];
   await equip(p);
   const snap = await getMap(s, p.token);
   const theirs = await stands(q);
-  const lagoon = geographyOf(snap.terrainSeed, snap.size).lagoon[40]!;
-  for (const at of [theirs, { x: theirs.x + 1, y: theirs.y }, lagoon]) expect(await move(p, at)).toMatchObject({ ok: false, reason: "no_room" });
+  const lagoon = geographyOf(snap.terrainSeed, snap.size).lagoon;
+  const wet = new Set(lagoon.map((t) => `${t.x},${t.y}`));
+  const depth = (t: { x: number; y: number }): number => {
+    let d = 0;
+    while (wet.has(`${t.x + d},${t.y}`) && wet.has(`${t.x - d},${t.y}`) && wet.has(`${t.x},${t.y + d}`) && wet.has(`${t.x},${t.y - d}`)) d++;
+    return d;
+  };
+  const middle = lagoon.reduce((a, b) => (depth(b) > depth(a) ? b : a));
+  expect(await move(p, middle)).toMatchObject({ ok: false, reason: "no_room" });
   expect((await getState(s, p.token)).resources.food, "nothing is paid for a refusal").toBe(5000);
+  const r = await move(p, theirs);
+  expect(r).toMatchObject({ ok: true });
+  expect(r.at).not.toEqual(theirs);
+  expect(Math.max(Math.abs(r.at.x - theirs.x), Math.abs(r.at.y - theirs.y))).toBeLessThanOrEqual(7);
+  expect(await stands(q)).toEqual(theirs);
 }, LONG);
 
 test("a camp that stood here before the map had three lands pays nothing until it moves", async () => {
@@ -147,6 +159,8 @@ test("an expedition: tents far away, a march from them, and home again", async (
   const there = await getMap(s, p.token);
   const tents = there.outposts![0]!;
   expect(there.outposts).toEqual([{ tag: expect.any(String), ...r.state.expedition.at, mine: true, alliance: null, home: "algeria" }]);
+  const { service } = s.map().host;
+  expect(service.snapshotWriter(s.now)(p.id), "the live map says whose they are too").toBe(JSON.stringify(service.snapshot(p.id, s.now)));
   const target = there.npcs.filter((n) => n.level === 1).sort((a, b) => Math.hypot(a.x - tents.x, a.y - tents.y) - Math.hypot(b.x - tents.x, b.y - tents.y))[0]!;
   const march = () => post(s, p, "/v1/intent", { type: "march", target: target.id, troops: troops(100), tents: true });
   expect(await march()).toMatchObject({ ok: false, reason: "no_expedition" });

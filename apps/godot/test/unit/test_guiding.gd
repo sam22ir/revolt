@@ -174,10 +174,8 @@ func test_the_camp_shows_what_waits_and_a_tap_finds_it() -> void:
 	assert_eq(CampMarks.recruits(all, NOW).size(), 5)
 	for m: Dictionary in CampMarks.list(all, NOW):
 		assert_eq(CampMarks.hit(all, NOW, m["at"]), m["what"])
-	assert_eq(CampMarks.hit(all, NOW, CampPlaces.spot("radio")), "radio")
 	assert_eq(CampMarks.hit(all, NOW, CampPlaces.piles()["food"]), "pile:food")
 	assert_eq(CampMarks.hit(_camp(), NOW, CampPlaces.spot("letter")), "", "no letter, no messenger")
-	assert_eq(CampMarks.hit({}, NOW, CampPlaces.spot("radio")), "", "another country's camp has no radio")
 
 func test_rabah_waits_on_the_road_with_a_letter() -> void:
 	var here := func(s: Dictionary) -> Vector2: return CampPeople.figures(s, NOW).filter(func(f: Dictionary) -> bool: return f["id"] == "who:rabah")[0]["at"]
@@ -186,7 +184,7 @@ func test_rabah_waits_on_the_road_with_a_letter() -> void:
 func test_the_words_exist_in_every_language() -> void:
 	for lang in ["en", "ar", "fr"]:
 		TranslationServer.set_locale(lang)
-		for key: String in ["goto.building", "goto.village", "goto.go", "goto.look", "danger.easy", "danger.even", "danger.hard", "danger.need", "danger.quick", "danger.choose", "radio.title", "radio.quiet", "paper.name", "paper.share", "paper.keep"]:
+		for key: String in ["goto.building", "goto.village", "goto.go", "goto.look", "danger.easy", "danger.even", "danger.hard", "danger.need", "danger.quick", "danger.choose", "news.title", "news.quiet", "paper.name", "paper.share", "paper.keep"]:
 			assert_ne(Loc.t(key), key, "%s in %s" % [key, lang])
 
 func test_the_free_regions_line_is_not_on_every_card() -> void:

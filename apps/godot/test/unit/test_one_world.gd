@@ -7,20 +7,22 @@ const NOW := 2.0e12
 func after_each() -> void:
 	TranslationServer.set_locale("en")
 	Loc.background_id = ""
-	LandLook.current = LandLook.FIRST
+	LandLook.set_map(0, PackedInt32Array())
 	CampArt.use_land(LandLook.FIRST)
 
 func _camp() -> Dictionary:
 	return {"troops": {"infantry": 100, "scout": 40, "saboteur": 20}, "heroes": {"owned": {"mountain_guide": {"level": 3, "shards": 0}}, "gear": {"chest": {"cloak_1": 4, "cloak_3": 1}, "worn": {"mountain_guide": {"cloak": 2}}}}}
 
-func test_every_land_has_its_place_on_the_chart_its_words_and_its_pictures() -> void:
+func test_every_land_has_its_regions_its_words_and_its_pictures() -> void:
+	var art := WorldArt.load_art()
 	for land: String in LandModel.ids():
-		assert_true(LandModel.PLACES.has(land), land)
+		assert_true(LandLook.IDS.has(land), land)
+		assert_eq((Balance.data()["lands"]["regions"] as Array).count(land), 12, land)
+		assert_false(art.frames_of("bush", land).is_empty(), land)
 		for lang: String in ["en", "ar"]:
 			TranslationServer.set_locale(lang)
 			assert_ne(LandLook.title(land), "background.%s.name" % land)
 		assert_true(Picture.has("lands/" + land), land)
-		assert_true(ResourceLoader.exists(LandLook.dir(land) + "props.webp"), land)
 		for look in 4:
 			var piece := "base_%d" % (look + 1) if land == LandLook.FIRST else "base_%d_%s" % [look + 1, land]
 			assert_true(MapArt.has(piece), piece)
@@ -32,11 +34,59 @@ func test_every_land_has_its_place_on_the_chart_its_words_and_its_pictures() -> 
 		for hero: String in Balance.data()["heroesByBackground"][land]:
 			assert_true(Picture.has("heroes/" + hero), hero)
 
-func test_a_map_says_which_land_it_is() -> void:
-	assert_eq(LandLook.of_map("algeria-1"), "algeria")
-	assert_eq(LandLook.of_map("vietnam-12"), "vietnam")
-	assert_eq(LandLook.of_map("preview-island-3"), "island")
-	assert_eq(LandLook.of_map(""), "algeria")
+## The whole map's regions: 6 x 6 squares of 32 tiles, straight ones, which is all these tests need.
+func _regions(size: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	out.resize(size * size)
+	for i in out.size():
+		out[i] = (i / size) / 32 * 6 + (i % size) / 32
+	return out
+
+func test_every_tile_lies_in_one_of_the_lands() -> void:
+	LandLook.set_map(192, _regions(192))
+	assert_eq(LandLook.at(40, 40), "island")
+	assert_eq(LandLook.at(150, 100), "vietnam")
+	assert_eq(LandLook.at(20, 180), "algeria")
+	assert_eq(LandLook.at(-9, -9), "island", "the sea past the edge is the nearest land's")
+	assert_eq(LandLook.of_camp({"x": 40, "y": 40}), "island")
+	assert_eq(LandLook.of_camp({"x": 40, "y": 40, "home": "vietnam"}), "vietnam", "a camp far from home keeps its look")
+	LandLook.set_map(64, _regions(64))
+	assert_eq(LandLook.at(40, 40), "algeria", "a small map is all of the first land")
+
+func test_the_lands_melt_into_each_other_and_the_lagoon_has_a_shore() -> void:
+	var lagoon: Array[Vector2i] = []
+	for y in range(20, 45):
+		for x in range(100, 130):
+			lagoon.append(Vector2i(x, y))
+	var field := LandField.build(192, LandLook.grid(192, _regions(192)), lagoon)
+	var lanrei: PackedFloat32Array = field["lanrei"]
+	var cimarela: PackedFloat32Array = field["cimarela"]
+	assert_almost_eq(cimarela[40 * 192 + 40], 1.0, 0.02)
+	assert_almost_eq(lanrei[100 * 192 + 150], 1.0, 0.02)
+	assert_almost_eq(lanrei[180 * 192 + 20] + cimarela[180 * 192 + 20], 0.0, 0.02)
+	assert_between(cimarela[40 * 192 + 95], 0.1, 0.9, "the border is soft")
+	var inside := LandField.shore(192, lagoon)
+	assert_gt(inside[32 * 192 + 115], 5.0)
+	assert_almost_eq(inside[20 * 192 + 115], 0.5, 0.01)
+	assert_almost_eq(inside[19 * 192 + 115], -0.5, 0.01)
+	assert_eq(inside[100 * 192 + 20], -LandField.SHORE)
+	for i: int in LandField.islets(192, lagoon):
+		assert_between(i % 192, 104, 126)
+
+func test_nothing_grows_or_is_built_on_the_lagoon() -> void:
+	var g := LandPlan.Ground.new()
+	g.size = 24
+	for i in 24 * 24:
+		g.flags.append(Geography.GEO_LAGOON if i / 24 > 6 else 0)
+		g.terrain.append(LandPlan.PLAIN)
+		g.fertility.append(0.5)
+		g.rocks.append(0)
+		g.grove.append(0)
+	for x in range(1, 23):
+		for y in range(9, 22):
+			for p: Dictionary in LandPlan.tile_props(g, x, y):
+				assert_true(p["group"] in ["boat", "rocks"], p["group"])
+	assert_false(MapMath.dry_ground(g.flags, 24, 10, 12, 2, 0))
 
 func test_every_land_builds_its_own_camp() -> void:
 	for land: String in LandModel.ids():
@@ -62,7 +112,7 @@ func test_people_walk_clear_of_every_lands_buildings() -> void:
 		for name: String in ["drill", "wounded", "tea", "welcome", "line", "meeting"]:
 			for at in CampPlaces.spots(name):
 				spots["%s %s" % [name, at]] = at
-		for name: String in ["fire", "radio", "letter", "yamina", "zohra", "salah", "kaddour", "kaddour_night"]:
+		for name: String in ["fire", "letter", "yamina", "zohra", "salah", "kaddour", "kaddour_night"]:
 			spots[name] = CampPlaces.spot(name)
 		for pile: String in CampPlaces.piles():
 			spots["pile of " + pile] = CampPlaces.piles()[pile]
@@ -102,24 +152,27 @@ func test_every_land_has_a_camp_of_its_own_shape() -> void:
 				assert_gt(foot, last - 40.0, "%s of %s is drawn in its turn" % [id, land])
 				last = maxf(last, foot)
 
-func test_a_voyage_has_a_price_and_a_rest() -> void:
+func test_moving_has_a_price_and_a_rest() -> void:
 	assert_true(LandModel.can_pay({"food": 10}, {"food": 10.0}))
 	assert_false(LandModel.can_pay({"food": 10}, {}))
 	assert_gt(int(LandModel.cost(6)["food"]), int(LandModel.cost(5)["food"]))
 	assert_eq(LandModel.rest_left(null, NOW), 0.0)
 	assert_gt(LandModel.rest_left(NOW, NOW), 0.0)
 	assert_eq(LandModel.rest_left(NOW - 9.0 * DAY, NOW), 0.0)
-	assert_eq(LandModel.lands({"lands": [{"land": "algeria"}, {"land": "moon"}, 3]}).size(), 1)
-	assert_eq(LandModel.lands(null), [])
 
-func test_an_expedition_sails_camps_and_sails_back() -> void:
-	var e := {"land": "island", "troops": {"infantry": 30, "scout": 5}, "sentAt": NOW, "arriveAt": NOW + 1000.0}
+func test_an_expedition_leaves_camps_and_walks_back() -> void:
+	var e := {"at": {"x": 50, "y": 60}, "troops": {"infantry": 30, "scout": 5}, "sentAt": NOW, "arriveAt": NOW + 1000.0}
 	assert_eq(ExpeditionModel.phase({}, NOW), "")
-	assert_eq(ExpeditionModel.phase(e, NOW), "sailing")
+	assert_eq(ExpeditionModel.phase(e, NOW), "leaving")
 	assert_eq(ExpeditionModel.phase(e, NOW + 1000.0), "camped")
 	assert_eq(ExpeditionModel.phase(e.merged({"homeAt": NOW + 5000.0}), NOW + 1000.0), "returning")
 	assert_eq(ExpeditionModel.left(e, NOW), 1000.0)
 	assert_eq(ExpeditionModel.fighters(e), 35)
+	assert_eq(ExpeditionModel.tile(e, NOW), Vector2i(-1, -1), "nobody marches from tents that are not up")
+	assert_eq(ExpeditionModel.tile(e, NOW + 1000.0), Vector2i(50, 60))
+	assert_true(ExpeditionModel.leaves_from_tents(e, NOW + 1000.0, Vector2i(5, 5), Vector2i(48, 55)))
+	assert_false(ExpeditionModel.leaves_from_tents(e, NOW + 1000.0, Vector2i(5, 5), Vector2i(9, 9)))
+	assert_false(ExpeditionModel.leaves_from_tents(e.merged({"troops": {}}, true), NOW + 1000.0, Vector2i(5, 5), Vector2i(48, 55)))
 	assert_eq(ExpeditionModel.field_state({"troops": {"infantry": 1}, "expedition": e})["troops"], e["troops"])
 
 func test_a_share_of_the_fighters_is_picked_from_every_kind() -> void:
@@ -139,9 +192,11 @@ func test_tents_are_found_like_a_camp() -> void:
 	assert_eq(ExpeditionModel.with_tents({"bases": []}), {"bases": []})
 	var info := TileModel.info(seen.merged({"hqs": [], "npcs": [], "sites": [], "villages": [], "liberations": []}), 4, 5, "plain")
 	assert_eq(info["kind"], "own")
-	var v := TileModel.view(info, 4, 5, "", [], NOW, {"expedition": {"troops": {"infantry": 12}}})
+	var v := TileModel.view(info, 4, 5, "", [], NOW, {"expedition": {"troops": {"infantry": 12}, "arriveAt": NOW - 1.0}})
 	assert_true(v["call_home"])
 	assert_string_contains(v["desc"], "12")
+	var early := TileModel.view(info, 4, 5, "", [], NOW, {"expedition": {"troops": {"infantry": 12}, "arriveAt": NOW + 60000.0}})
+	assert_false(early["call_home"], "they are still walking there")
 
 func test_each_kind_has_its_moment() -> void:
 	assert_eq(KindModel.best("moving"), "scout")

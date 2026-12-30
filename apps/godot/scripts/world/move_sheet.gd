@@ -75,7 +75,7 @@ func _render() -> void:
 		_render_tents()
 	else:
 		_render_camp()
-	offset_top = offset_bottom - get_combined_minimum_size().y
+	offset_top = offset_bottom
 
 func _title() -> String:
 	match mode:

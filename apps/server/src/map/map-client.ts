@@ -60,7 +60,7 @@ export interface MapApi {
   companions(viewer: MapViewer, count: number, now: number): Promise<CompanionView[]>;
   /** The map without a camp being placed for the viewer. With the landmarks. */
   peek(viewerId: string, allianceId: string | null, now: number): Promise<MapSnapshot>;
-  /** Sets the camp down on the first free one of `tiles`, or answers null when none is. */
+  /** Sets the camp down on the first free one of `tiles` (for a single one, else on the free ground nearest to it), or answers null when there is none. */
   settleAt(viewer: MapViewer, tiles: readonly MapPoint[], now: number): Promise<PlacedAt | null>;
   /** Where a player's camp stands, or null before it has one. */
   baseOf(accountId: string): Promise<MapPoint | null>;

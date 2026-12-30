@@ -246,6 +246,7 @@ void fragment() {
 		float road = feat.r * NEAR + outside * 0.12;
 		float bed = feat.g * NEAR + south * 0.30;
 		float pool = feat.b * FAR;
+		green -= country < 0.5 ? 0.10 : 0.0;
 		if (on_top) {
 			// Terraces are out of reach of what runs on the ground below; high meadows, then bare stone.
 			road = 9.0;
@@ -296,6 +297,15 @@ void fragment() {
 		}
 		if (wood > 0.0) {
 			colour = mix(colour, texture(grounds, vec3(uv, slice + FOREST)).rgb, wood);
+		}
+		// Each land's own light: Tamoura gold and dry, Lanrei deep jade, Cimarela lime over red earth.
+		if (country > 1.5) {
+			vec3 earth = mix(colour * vec3(1.16, 0.80, 0.58), colour * vec3(1.03, 1.05, 0.76), max(steppe, max(meadow, wood)));
+			colour = mix(earth, colour, max(stony, desert) * 0.7);
+		} else if (country > 0.5) {
+			colour *= mix(vec3(0.86, 0.90, 0.78), vec3(0.64, 0.93, 0.80), max(steppe, max(meadow, wood)) * (1.0 - stony * 0.6));
+		} else {
+			colour *= mix(vec3(1.05, 1.00, 0.92), vec3(1.10, 0.99, 0.78), max(steppe, max(meadow, wood)));
 		}
 		// A shade just outside the greener patches, so they sit on the sand like turf.
 		float fringe = (smoothstep(0.592, 0.618, green) - meadow) * 0.14 + (smoothstep(0.435, 0.458, green) - steppe) * 0.07;
@@ -420,7 +430,7 @@ void fragment() {
 		colour = mix(colour, strand, beach);
 		float lap = 1.22 + 0.06 * sin(TIME * 0.7 + n_mid.a * 12.0);
 		float wet = smoothstep(lap - 0.012, lap + 0.012, coast);
-		vec3 water = water_at(world * vec2(0.52, 0.62), smoothstep(lap, lap + 3.2, coast), shallow_sea, mix(deep_sea, SEA_DEEP, smoothstep(4.0, 12.0, open_sea) * (1.0 - 0.45 * palms)), 0.8, 1.0, near_view);
+		vec3 water = water_at(world * vec2(0.52, 0.62), smoothstep(lap, lap + 3.2, coast), shallow_sea, mix(mix(deep_sea, shallow_sea, 0.35 * step(open_sea, inland) * palms), SEA_DEEP, smoothstep(4.0, 12.0, open_sea) * (1.0 - 0.45 * palms)), 0.8, 1.0, near_view);
 		// Two lines of surf that come in.
 		for (int i = 0; i < 2; i++) {
 			float at = lap + 0.10 + 0.9 * fract(0.5 * float(i) - TIME * 0.06 + n_wide.a * 2.0);
@@ -511,7 +521,7 @@ void fragment() {
 			float line = abs(fract(c / every) - 0.5) * every;
 			chart = mix(chart, vec3(0.22, 0.36, 0.38), smoothstep(every * 0.5 - px / 60.0, every * 0.5, line + px / 100.0) * (1.0 - smoothstep(3.0, 11.0, c)) * 0.55);
 		} else {
-			chart = mix(PAPER * (0.50 + 0.72 * light), colour * 1.04, 0.46);
+			chart = mix(PAPER * (0.50 + 0.72 * light), colour * 1.04, 0.62);
 			if (outside <= 0.0 && region_n > 0.5) {
 				// The two nearest points decide the region and how far its border is.
 				vec2 tw = t + (n_wide.rg - 0.5) * 5.0;

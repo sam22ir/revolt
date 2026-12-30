@@ -83,7 +83,7 @@ func _bake(seed: int, size: int, liberated: Array, regions: PackedInt32Array, pi
 	for y in size:
 		for x in size:
 			var id := _regions[y * size + x]
-			var land := (picture.get_pixel(x, y) if picture != null else HELD).lerp(PAPER_WASH, 0.38)
+			var land := (picture.get_pixel(x, y) if picture != null else HELD).lerp(PAPER_WASH, 0.20)
 			image.fill_rect(Rect2i(x * TEXELS, y * TEXELS, TEXELS, TEXELS), land.lerp(FREE_WASH if liberated.has(id) else HELD_WASH, 0.55 if liberated.has(id) else 0.30))
 	for y in size:
 		for x in size:

@@ -1,4 +1,4 @@
-/** Words of the guiding UI: the top bar's signs, the radio, how dangerous a target is, ways out of dead ends and the front page. */
+/** Words of the guiding UI: the top bar's signs, the news, how dangerous a target is, ways out of dead ends and the front page. */
 export const guidingEn = {
   sign: { idle: "Ready", help: "Help", level: "Lv {{level}}" },
   goto: {
@@ -18,11 +18,12 @@ export const guidingEn = {
     choose: "Choose",
     gone: "They are on their way",
   },
-  radio: {
-    title: "Radio",
-    now: "On the air",
+  news: {
+    title: "News",
+    from: "{{name}} brings it from every road.",
+    now: "Now",
     past: "Earlier",
-    quiet: "Nothing on the air. The mountain is quiet.",
+    quiet: "Nothing new. All is quiet.",
     ago: "{{time}} ago",
     won: "Won: {{target}}",
     lost: "Lost: {{target}}",
@@ -30,7 +31,6 @@ export const guidingEn = {
     freed: "{{region}} is free!",
     freedBy: "The region holds for {{time}}",
     recruits: "The new fighters are ready",
-    listen: "Listen",
   },
   campSay: {
     recruits: "We are ready! Where do we go?",

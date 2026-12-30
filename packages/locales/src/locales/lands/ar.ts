@@ -123,6 +123,7 @@ export const landsAr: typeof landsFr = {
     },
   },
   world: {
+    soon: "خلف الضباب. تُفتح قريبًا.",
     place: "{{region}}، {{land}}",
     expeditionTitle: "بعثة إلى {{land}}",
     expeditionText: "بضع خيام وراية هنا، ومعسكرك باقٍ في مكانه. يمشي مقاتلوك إلى هنا، وينطلقون من هنا، ويعودون حين تناديهم.",
@@ -138,6 +139,8 @@ export const landsAr: typeof landsFr = {
     restLeft: "ما زال المعسكر يستريح. يمكنه الانتقال بعد {{time}}.",
     go: "انقل المعسكر",
     landed: "استقر المعسكر في {{region}}، {{land}}.",
+    tentsLeaving: "مقاتلوك في الطريق إلى هنا. يصلون بعد {{time}}.",
+    tentsBack: "بعثتك تمشي عائدة، وتصل بعد {{time}}.",
     fromTents: "ينطلق مقاتلوك من الخيام، فهي أقرب.",
     fromCamp: "ينطلق مقاتلوك من المعسكر.",
     leaveFromCamp: "انطلق من المعسكر",

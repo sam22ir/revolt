@@ -105,7 +105,7 @@ func _draw() -> void:
 		if n.get("region") != null and String(n["kind"]) == "fortified_line":
 			under[int(n["region"])] = Iso.tile_center(int(n["x"]), int(n["y"])) + Vector2(0.0, 24.0 * k)
 	var home := Iso.tile_to_world(own.x + 1.0, own.y + 1.0) if own.x >= 0 else Vector2(INF, INF)
-	_lands(k)
+	_lands(k, under)
 	for id in _centres.size():
 		var c: Vector2 = under.get(id, Iso.tile_to_world(_centres[id].x, _centres[id].y))
 		if absf(c.x - home.x) < 62.0 * k and absf(c.y - home.y) < 24.0 * k:
@@ -114,7 +114,7 @@ func _draw() -> void:
 			_region(id, c, k, under_free.has(id))
 
 ## The three lands by name, wide and faint under everything else, as on a school map.
-func _lands(k: float) -> void:
+func _lands(k: float, under: Dictionary) -> void:
 	var sums := {}
 	for id in _centres.size():
 		var land := LandLook.of_region(id) if _centres.size() == 36 else LandLook.FIRST
@@ -128,9 +128,21 @@ func _lands(k: float) -> void:
 		var size := 120
 		var wide := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 		var scale_ := 40.0 * k / size
-		draw_set_transform(Iso.tile_to_world(middle.x, middle.y) + Vector2(-wide * 0.5 * scale_, 14.0 * k), 0.0, Vector2.ONE * scale_)
-		draw_string_outline(FONT, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 18, Color(PAPER, 0.42))
-		draw_string(FONT, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(INK, 0.36))
+		# Between the names of the regions, not over one.
+		var at := Iso.tile_to_world(middle.x, middle.y)
+		var best := INF
+		for down: float in [0.0, -20.0, 20.0, -40.0, 40.0, -60.0, 60.0]:
+			var near := 0.0
+			for id in _centres.size():
+				var name_at: Vector2 = under.get(id, Iso.tile_to_world(_centres[id].x, _centres[id].y))
+				var d := name_at + Vector2(0.0, 6.0 * k) - (at + Vector2(0.0, down * k))
+				near += maxf(0.0, 1.0 - absf(d.y) / (34.0 * k)) * maxf(0.0, 1.0 - absf(d.x) / (150.0 * k))
+			if near + absf(down) * 0.001 < best:
+				best = near + absf(down) * 0.001
+				middle = Vector2(0.0, down * k)
+		draw_set_transform(at + middle + Vector2(-wide * 0.5 * scale_, 14.0 * k), 0.0, Vector2.ONE * scale_)
+		draw_string_outline(FONT, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 18, Color(PAPER, 0.55))
+		draw_string(FONT, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(INK, 0.55))
 	draw_set_transform(Vector2.ZERO)
 
 ## How wide a target's mark is, in CSS px (0: not on the chart).

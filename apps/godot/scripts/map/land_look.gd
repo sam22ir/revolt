@@ -9,8 +9,8 @@ const FIRST := "algeria"
 const IDS: Array[String] = ["algeria", "vietnam", "island"]
 ## The colours of the small map (MapPicture), for a land that has its own.
 const PICTURE := {
-	"vietnam": {"sand": Color("b6b45c"), "steppe": Color("9fae50"), "meadow": Color("7fa045"), "hill": Color("7f9a4c"), "wood": Color("4c7238"), "rock": Color("84857a"), "peak": Color("d2cfc0")},
-	"island": {"sand": Color("e0cf94"), "steppe": Color("bdb95e"), "meadow": Color("95ad4c"), "hill": Color("93a552"), "wood": Color("5f8240"), "rock": Color("a08f72"), "peak": Color("e2d6bb")},
+	"vietnam": {"sand": Color("7f9a5c"), "steppe": Color("5f9450"), "meadow": Color("4a8a48"), "hill": Color("5a8650"), "wood": Color("2f6238"), "rock": Color("84857a"), "peak": Color("d2cfc0")},
+	"island": {"sand": Color("dcc06a"), "steppe": Color("c3c44e"), "meadow": Color("a9bf45"), "hill": Color("a8b048"), "wood": Color("7d963c"), "rock": Color("a08f72"), "peak": Color("e2d6bb")},
 }
 
 ## The regions of the map shown now, per tile, and its size (WorldMap.build).

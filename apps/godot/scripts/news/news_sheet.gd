@@ -1,6 +1,6 @@
-class_name RadioSheet
+class_name NewsSheet
 extends Control
-## The radio's log over the screen: what is on the air now, each piece with its way there, and what was said earlier.
+## The messenger's news over the screen: what waits now, each piece with its way there, and what he brought earlier.
 
 signal answered(news: Dictionary)
 
@@ -36,7 +36,7 @@ func _init() -> void:
 func open() -> void:
 	_key = ""
 	visible = true
-	GameSound.play("radio")
+	GameSound.play("open")
 
 func close() -> void:
 	if visible:
@@ -51,7 +51,7 @@ func _gui_input(event: InputEvent) -> void:
 		close()
 
 ## Call while it is open: draws again when what is on the air changes, and once a minute for the times.
-func update_log(log_: RadioLog, now: int) -> void:
+func update_log(log_: NewsLog, now: int) -> void:
 	var ids := log_.live.map(func(n: Dictionary) -> String: return n["id"])
 	var key := "%s|%s|%d|%d" % [TranslationServer.get_locale(), ids, log_.past.size(), now / 60000]
 	if key == _key:
@@ -64,19 +64,19 @@ func update_log(log_: RadioLog, now: int) -> void:
 	var live := log_.live.filter(func(n: Dictionary) -> bool: return not n.has("note"))
 	var over := log_.over()
 	if live.is_empty() and over.is_empty():
-		var quiet := UiKit.label(Loc.t("radio.quiet"), UiKit.BODY, HudTheme.TEXT_SECOND, false, true)
+		var quiet := UiKit.label(Loc.t("news.quiet"), UiKit.BODY, HudTheme.TEXT_SECOND, false, true)
 		quiet.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		quiet.custom_minimum_size.y = HudTheme.px(90)
 		quiet.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_body.add_child(quiet)
 	if not live.is_empty():
-		_body.add_child(UiKit.label(Loc.t("radio.now"), UiKit.SMALL + 1.0, HudTheme.RING, true))
+		_body.add_child(UiKit.label(Loc.t("news.now"), UiKit.SMALL + 1.0, HudTheme.RING, true))
 		for n: Dictionary in live:
 			_body.add_child(_row(n, "", true))
 	if not over.is_empty():
-		_body.add_child(UiKit.label(Loc.t("radio.past"), UiKit.SMALL + 1.0, HudTheme.TEXT_SECOND, true))
+		_body.add_child(UiKit.label(Loc.t("news.past"), UiKit.SMALL + 1.0, HudTheme.TEXT_SECOND, true))
 		for p: Dictionary in over:
-			_body.add_child(_row(p["news"], Loc.t("radio.ago", {"time": SignModel.short_time(maxf(60000.0, now - int(p["at"])))}), String(p["news"]["go"]) == "report"))
+			_body.add_child(_row(p["news"], Loc.t("news.ago", {"time": SignModel.short_time(maxf(60000.0, now - int(p["at"])))}), String(p["news"]["go"]) == "report"))
 	_fit.call_deferred()
 
 func _fit() -> void:
@@ -85,14 +85,21 @@ func _fit() -> void:
 
 func _head() -> Control:
 	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", roundi(HudTheme.px(11)))
-	var icon := HudIcon.new("radio", 58.0)
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	head.add_child(icon)
-	var title := UiKit.label(Loc.t("radio.title"), UiKit.TITLE + 2.0, HudTheme.TEXT, true)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	head.add_child(title)
+	head.add_theme_constant_override("separation", roundi(HudTheme.px(12)))
+	var face := Picture.new("people/rabah")
+	face.custom_minimum_size = Vector2.ONE * HudTheme.px(62.0)
+	face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	face.focus = Vector2(0.5, 0.22)
+	face.radius = 31.0
+	face.rim = HudTheme.RING
+	head.add_child(face)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	words.add_theme_constant_override("separation", 0)
+	words.add_child(UiKit.label(Loc.t("news.title"), UiKit.TITLE + 2.0, HudTheme.TEXT, true))
+	words.add_child(UiKit.label(Loc.t("news.from", {"name": Loc.t("people.rabah.name")}), UiKit.SMALL + 1.0, HudTheme.TEXT_SECOND, false, true))
+	head.add_child(words)
 	head.add_child(UiKit.close_button(close))
 	return head
 
@@ -101,6 +108,12 @@ func _row(n: Dictionary, when: String, can_go: bool) -> Control:
 	card.add_theme_stylebox_override("panel", HudTheme.card(10.0, 7.0))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", roundi(HudTheme.px(10)))
+	if when == "":
+		# A strip at the reading start says what kind of news it is.
+		var strip := ColorRect.new()
+		strip.color = NewsModel.TONES[n["tone"]]
+		strip.custom_minimum_size.x = HudTheme.px(4)
+		row.add_child(strip)
 	var icon: Control = HudIcon.new(n["icon"], 38.0)
 	if String(n["face"]) != "":
 		icon.free()
@@ -118,7 +131,7 @@ func _row(n: Dictionary, when: String, can_go: bool) -> Control:
 	words.add_child(UiKit.label(n["line"], UiKit.BODY, HudTheme.TEXT if when == "" else HudTheme.TEXT_SECOND, when == "", true))
 	var under := when if when != "" else String(n["detail"])
 	if under != "":
-		words.add_child(UiKit.label(under, UiKit.SMALL, HudTheme.TEXT_SECOND))
+		words.add_child(UiKit.label(under, UiKit.SMALL, HudTheme.TEXT_SECOND, false, true))
 	row.add_child(words)
 	if can_go and String(n["go"]) != "":
 		var go := Button.new()

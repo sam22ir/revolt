@@ -37,6 +37,8 @@ class Ground extends RefCounted:
 	## Each tile's land, as its number in LandLook.IDS: Lanrei and Cimarela plant broad fields where Tamoura has olive groves, and have more
 	## towers of rock. Empty: all of it is Tamoura.
 	var lands := PackedByteArray()
+	## The tiles of the lagoon's islets (LandField.islets).
+	var islets := {}
 	var terrain: PackedInt32Array
 	var flags: PackedByteArray
 	var fertility: PackedFloat32Array
@@ -179,8 +181,13 @@ static func _lagoon(g: Ground, x: int, y: int) -> Array:
 		var n := Vector2i(x, y) + step
 		if n.x < 0 or n.y < 0 or n.x >= g.size or n.y >= g.size or (g.flags[n.y * g.size + n.x] & Geography.GEO_LAGOON) == 0:
 			return []
+	if g.islets.has(y * g.size + x):
+		return [_prop(g, x, y, 10, "palms" if _h(x, y, 1) < 0.45 else ("palm" if _h(x, y, 1) < 0.85 else "rocks"), 0.8, 1.05, 0.2)]
+	for step: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if g.islets.has((y + step.y) * g.size + x + step.x):
+			return []
 	var r := _h(x, y, 1)
-	if r < 0.045:
+	if r < 0.03:
 		return [_prop(g, x, y, 10, "boat", 0.9, 1.05, 0.2)]
 	return [_prop(g, x, y, 10, "rocks", 0.6, 0.95, 0.3)] if r > 0.985 else []
 

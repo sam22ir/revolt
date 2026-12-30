@@ -42,13 +42,12 @@ const FIRST := {
 	"salah": Vector2(80, 876),
 	"kaddour": Vector2(424, 480),
 	"kaddour_night": Vector2(600, 1098),
-	"radio": Vector2(592, 1122),
 	"letter": Vector2(340, 756),
 }
 
 ## The river camp: the road crosses the bamboo bridge to the hall inside the bend.
 const RIVER := {
-	"order": ["hq", "watchtower", "armory", "barracks", "academy", "treasury", "hero_hall", "infirmary", "farm"],
+	"order": ["hq", "academy", "watchtower", "armory", "barracks", "treasury", "hero_hall", "infirmary", "farm"],
 	"routes": {
 		"road": [Vector2(768, 590), Vector2(700, 608), Vector2(635, 641), Vector2(545, 648), Vector2(460, 618), Vector2(390, 611), Vector2(345, 636), Vector2(328, 665), Vector2(325, 714), Vector2(310, 740), Vector2(295, 797), Vector2(298, 860), Vector2(322, 905), Vector2(344, 938), Vector2(368, 968), Vector2(400, 1004), Vector2(446, 1026), Vector2(505, 1034)],
 		"yard": [Vector2(395, 500), Vector2(392, 560), Vector2(400, 600), Vector2(470, 606)],
@@ -62,7 +61,7 @@ const RIVER := {
 	"piles": {"food": Vector2(552, 1148), "materiel": Vector2(732, 578), "funds": Vector2(610, 925)},
 	"tents": [
 		{"hq": 2, "at": Vector2(385, 1110)},
-		{"hq": 4, "at": Vector2(300, 288)},
+		{"hq": 4, "at": Vector2(585, 622)},
 		{"hq": 6, "at": Vector2(215, 700)},
 		{"hq": 8, "at": Vector2(560, 700)},
 	],
@@ -85,7 +84,6 @@ const RIVER := {
 	"salah": Vector2(270, 912),
 	"kaddour": Vector2(120, 660),
 	"kaddour_night": Vector2(520, 1016),
-	"radio": Vector2(506, 980),
 	"letter": Vector2(352, 628),
 }
 
@@ -128,7 +126,6 @@ const COVE := {
 	"salah": Vector2(300, 1120),
 	"kaddour": Vector2(448, 650),
 	"kaddour_night": Vector2(345, 1072),
-	"radio": Vector2(366, 1058),
 	"letter": Vector2(340, 680),
 }
 
@@ -172,7 +169,7 @@ static func tents() -> Array:
 static func spots(name: String) -> Array[Vector2]:
 	return _points(name, _now[name])
 
-## One place: "fire", "radio", "letter", or where one of the five is: "yamina", "zohra", "salah", "kaddour", "kaddour_night".
+## One place: "fire", "letter", or where one of the five is: "yamina", "zohra", "salah", "kaddour", "kaddour_night".
 static func spot(name: String) -> Vector2:
 	return _now[name]
 

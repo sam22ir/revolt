@@ -77,7 +77,7 @@ var _live_button := RoundButton.new("banner", 44.0)
 ## The army sweep: its warning over the tab bar and the page with the three orders.
 var _sweep_sheet := SweepSheet.new()
 ## The camp story that waits: the line under the top bar.
-var _radio := RadioDesk.new()
+var _news := NewsDesk.new()
 ## The newspaper's front page, after a big win; the report it is to be about once the fight has been watched.
 var _paper := PaperScene.new()
 var _paper_due := {}
@@ -675,7 +675,7 @@ func _on_map_message(msg: Dictionary) -> void:
 func _ask_help(kind: String) -> void:
 	var verdict := await _session.request_help(kind)
 	if not verdict["ok"] and verdict["reason"] != "":
-		_radio.say(Loc.t("reason." + String(verdict["reason"])), _clock.now_ms(Time.get_ticks_msec()))
+		_news.say(Loc.t("reason." + String(verdict["reason"])))
 
 func _on_alliance_message(msg: Dictionary) -> void:
 	_session.mark_reachable()
@@ -728,8 +728,8 @@ func _step_back() -> bool:
 		_name_dialog._dismiss()
 	elif _paper.is_open():
 		_paper.close()
-	elif _radio.sheet.is_open():
-		_radio.sheet.close()
+	elif _news.sheet.is_open():
+		_news.sheet.close()
 	elif _finale.is_open():
 		_finale.close()
 	elif _reward_popup.is_open():
@@ -894,7 +894,7 @@ func _show_screen(requested: String) -> void:
 
 ## A report pushed on the map socket: the notice, which opens the report when tapped.
 func _on_new_report(report: Dictionary) -> void:
-	_radio.report(report, _clock.now_ms(Time.get_ticks_msec()))
+	_news.report(report, _clock.now_ms(Time.get_ticks_msec()))
 	if _screen != "reports":
 		_reports_unseen = true
 		_update_dots()
@@ -1022,7 +1022,7 @@ func _refit() -> void:
 	for page: Control in [_live_screen, _sweep_sheet]:
 		page.offset_top = top
 		page.offset_bottom = -NAV_HEIGHT
-	_radio.bar.offset_top = top + TOAST_GAP
+	_news.messenger.place(_top.hanging()[1].end.y, get_viewport().get_visible_rect().size.x, TranslationServer.get_locale().begins_with("ar"))
 	_place_buttons()
 	_march_sheet.offset_top = top
 	_march_sheet.offset_bottom = -NAV_HEIGHT
@@ -1298,7 +1298,7 @@ func _build_hud() -> void:
 	_alliance_screen.chests_requested.connect(_offer_reward)
 	_alliance_screen.place_hq_requested.connect(func() -> void:
 		_show_screen("map")
-		_radio.say(Loc.t("together.noHqLeader"), _clock.now_ms(Time.get_ticks_msec())))
+		_news.say(Loc.t("together.noHqLeader")))
 	_spot_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_spot_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_spot_bar.offset_left = 16
@@ -1313,19 +1313,18 @@ func _build_hud() -> void:
 	_march_tokens.look_requested.connect(_look_at_march)
 	_hud_root.add_child(_march_tokens)
 	_build_offline_badge()
-	# The radio, just under the top bar (`refit` moves it with the bar): everything that wants the player's ear, one line at a time.
-	add_child(_radio)
-	_radio.bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_radio.bar.offset_left = 20
-	_radio.bar.offset_right = -20
-	_radio.bar.grow_vertical = Control.GROW_DIRECTION_END
-	_radio.answered.connect(_on_news)
+	# The messenger, a small portrait under the top bar's corner (`refit` places it), and the word about what the player just did.
+	add_child(_news)
+	_news.answered.connect(_on_news)
+	_news.word.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_news.word.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_news.word.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_news.word.offset_bottom = -NAV_HEIGHT - HudTheme.px(NavTab.RISE + 176.0)
 	_reports_screen.watch_requested.connect(_watch)
 	_reports_screen.front_page_requested.connect(_print_paper)
-	# The marches make room under it while it shows.
-	_radio.bar.visibility_changed.connect(_place_march_tokens)
 	_session.report_received.connect(_on_new_report)
-	_hud_root.add_child(_radio.bar)
+	_hud_root.add_child(_news.messenger)
+	_hud_root.add_child(_news.word)
 
 	_bottom.theme = theme
 	_bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -1396,7 +1395,7 @@ func _build_hud() -> void:
 	_battle.report_requested.connect(_open_report)
 	_battle.report_requested.connect(func(_id: String) -> void: _after_battle())
 	_battle.closed.connect(_after_battle)
-	for over: Control in [_radio.sheet, _paper]:
+	for over: Control in [_news.sheet, _paper]:
 		over.theme = theme
 		_hud_root.add_child(over)
 	_hud_root.move_child(_reward_popup, -1)
@@ -1487,7 +1486,7 @@ func _go_to_building(building: String, mode := "upgrade") -> void:
 	if _screen != "base":
 		_show_screen("base")
 	if building == "barracks" and mode == "train":
-		_radio.greet_recruits()
+		_news.greet_recruits()
 	_base.open_card(building, mode)
 
 ## The one-dot marks: unread chat or an open help request on Alliance, a report not yet opened on Reports.
@@ -1547,12 +1546,11 @@ func _build_offline_badge() -> void:
 	_era_seen = EraSeen.load_seen()
 	_era_welcomed = EraSeen.load_seen("welcomed")
 
-## The player's marches float under the top bar, or under the radio while it speaks.
+## The player's marches float under the top bar.
 func _place_march_tokens() -> void:
 	if _top_box == null:
 		return
-	var gap := TOAST_GAP + (_radio.bar.get_combined_minimum_size().y + TOAST_GAP if _radio.bar.visible else 0.0)
-	_march_tokens.offset_top = _top_box.get_global_rect().end.y + gap
+	_march_tokens.offset_top = _top_box.get_global_rect().end.y + TOAST_GAP
 
 ## Where a march of the player's is now, on the map.
 func _look_at_march(id: String) -> void:
@@ -1722,7 +1720,7 @@ func _send_expedition(tile: Vector2i, troops: Dictionary) -> void:
 	GameSound.play("march")
 	_move_sheet.close()
 	_select_tile(Vector2i(-1, -1))
-	_radio.say(Loc.t("world.sent", {"region": Country.name_of(_map.region_at_tile(tile.x, tile.y))}), _clock.now_ms(Time.get_ticks_msec()), "marches")
+	_news.say(Loc.t("world.sent", {"region": Country.name_of(_map.region_at_tile(tile.x, tile.y))}))
 
 func _call_expedition_home() -> void:
 	var verdict: Dictionary = await _session.call_expedition_home()
@@ -1730,7 +1728,7 @@ func _call_expedition_home() -> void:
 		_tile_panel.show_notice(_said(verdict))
 		return
 	_select_tile(Vector2i(-1, -1))
-	_radio.say(Loc.t("world.called"), _clock.now_ms(Time.get_ticks_msec()), "marches")
+	_news.say(Loc.t("world.called"))
 
 static func _said(verdict: Dictionary) -> String:
 	return "unreachable" if String(verdict["reason"]) in ["error", ""] else String(verdict["reason"])
@@ -1751,7 +1749,7 @@ func _move_camp(tile: Vector2i, to_alliance: bool) -> void:
 	var own := _map.own_base_tile()
 	if own.x >= 0:
 		_look_at_tile(own, false)
-		_radio.say(Loc.t("world.landed", {"region": Country.name_of(_map.region_at_tile(own.x, own.y)), "land": LandLook.title(LandLook.at(own.x, own.y))}), _clock.now_ms(Time.get_ticks_msec()))
+		_news.say(Loc.t("world.landed", {"region": Country.name_of(_map.region_at_tile(own.x, own.y)), "land": LandLook.title(LandLook.at(own.x, own.y))}))
 	_session.refresh()
 	_session.refresh_alliance()
 
@@ -1890,7 +1888,7 @@ func _process(_delta: float) -> void:
 		_gifts_screen.tick(now)
 	if _gifts_button.visible != (_screen == "base" and not _base.opening and not _base.dock.visible and not _session.gifts.is_empty()):
 		_show_home_buttons()
-	_update_radio(now, busy)
+	_update_news(now, busy)
 	if _neighbours_sheet.visible:
 		_neighbours_sheet.update_view(_map.snapshot, _map.own_base_tile(), _session.state, now, _neighbours_sheet.get_parent_control().size.y + _neighbours_sheet.offset_bottom - _top_box.get_global_rect().end.y - HudTheme.px(8))
 	if EraNoticeModel.should_auto_open(_session.era, now, _era_seen) and not _era_notice.visible:
@@ -1957,16 +1955,15 @@ func _process(_delta: float) -> void:
 	if _screen == "base":
 		_base.update(now, amounts)
 
-## What the radio says now, and what waits for the player in the camp.
-func _update_radio(now: int, busy: bool) -> void:
+## What the messenger carries now, and what waits for the player in the camp.
+func _update_news(now: int, busy: bool) -> void:
 	var free := not busy and _loaded and not _base.opening and _screen in ["base", "map"] and not (_base.card_layer.visible or _base.dock.visible or _speed_sheet.is_open() \
-			or _march_sheet.is_open() or _name_dialog.visible or _sweep_sheet.is_open() or _find_sheet.visible or _neighbours_sheet.visible or _tile_panel.visible or _move_sheet.visible or _radio.sheet.is_open())
-	_radio.tick(now, free, _session.state, _map.snapshot.get("liberations", []) if _loaded else [], {
+			or _march_sheet.is_open() or _name_dialog.visible or _sweep_sheet.is_open() or _find_sheet.visible or _neighbours_sheet.visible or _tile_panel.visible or _move_sheet.visible or _news.sheet.is_open())
+	_news.tick(now, free, _session.state, _map.snapshot.get("liberations", []) if _loaded else [], {
 		"sweep": _session.sweep, "raid": _session.raid, "call": _call_near(now), "tale": _base.tale, "story": _base.story != "",
 	})
 	_base.letters = 1 if _reports_unseen else 0
-	_base.recruits = _radio.recruits
-	_base.news = _radio.waiting()
+	_base.recruits = _news.recruits
 	if _tile_panel.visible or _loaded:
 		var key := "%s|%s|%s" % [_session.state.get("heroes"), _session.state.get("marches"), _session.background]
 		if key != _worth_key:
@@ -2009,12 +2006,10 @@ func _on_camp_mark(what: String) -> void:
 		"letter":
 			_show_screen("reports")
 		"recruits":
-			_radio.greet_recruits()
+			_news.greet_recruits()
 			_go_to_building("barracks", "train")
 		"care":
 			_go_to_building("infirmary", "heal")
-		"radio":
-			_radio.sheet.open()
 		_:
 			_open_resource_sheet(what.trim_prefix("pile:"))
 
@@ -2051,8 +2046,8 @@ func _quick_march(npc: Dictionary) -> void:
 	_tile_panel.sending = false
 	if verdict["ok"]:
 		GameSound.play("march")
-		_radio.greet_recruits()
-		_radio.say(Loc.t("danger.gone"), _clock.now_ms(Time.get_ticks_msec()), "marches")
+		_news.greet_recruits()
+		_news.say(Loc.t("danger.gone"))
 		_select_tile(Vector2i(-1, -1))
 	elif _screen == "map":
 		_open_march_sheet(npc)

@@ -20,7 +20,8 @@ static func build(size: int, lands: PackedByteArray, lagoon: Array) -> Dictionar
 		soft.shrink_x2()
 		soft.resize(size, size, Image.INTERPOLATE_CUBIC)
 	var shares := soft.get_data()
-	var inside := shore(size, lagoon)
+	var dry := islets(size, lagoon)
+	var inside := shore(size, lagoon.filter(func(t: Vector2i) -> bool: return not dry.has(t.y * size + t.x)))
 	var lanrei := PackedFloat32Array()
 	var cimarela := PackedFloat32Array()
 	lanrei.resize(size * size)
@@ -34,6 +35,29 @@ static func build(size: int, lands: PackedByteArray, lagoon: Array) -> Dictionar
 		lanrei[i] = shares[i * 2] / 255.0
 		cimarela[i] = shares[i * 2 + 1] / 255.0
 	return {"image": Image.create_from_data(size, size, false, Image.FORMAT_RGB8, out), "lanrei": lanrei, "cimarela": cimarela}
+
+## The islets of the lagoon: a few low mounds of sand with palms, well away from the shore. Only the picture knows them; for the game they are water.
+## {tile index: true}.
+static func islets(size: int, lagoon: Array) -> Dictionary:
+	var wet := {}
+	for t: Vector2i in lagoon:
+		wet[t] = true
+	var out := {}
+	var middles: Array[Vector2i] = []
+	for t: Vector2i in lagoon:
+		if GroundMath.hash01(t.x, t.y, 611) > 0.05 or middles.any(func(m: Vector2i) -> bool: return Vector2(m).distance_to(t) < 7.0):
+			continue
+		var clear := true
+		for step: Vector2i in [Vector2i(5, 0), Vector2i(-5, 0), Vector2i(0, 5), Vector2i(0, -5), Vector2i(3, 3), Vector2i(-3, 3), Vector2i(3, -3), Vector2i(-3, -3)]:
+			clear = clear and wet.has(t + step)
+		if not clear:
+			continue
+		middles.append(t)
+		var wide := 1 + int(GroundMath.hash01(t.x, t.y, 612) * 2.0)
+		for y in 2:
+			for x in wide + 1:
+				out[(t.y + y) * size + t.x + x] = true
+	return out
 
 ## How many tiles inside the lagoon each tile's middle is; below zero outside it, and no more than SHORE either way.
 static func shore(size: int, lagoon: Array) -> PackedFloat32Array:

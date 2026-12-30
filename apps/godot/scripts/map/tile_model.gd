@@ -55,12 +55,19 @@ static func view(info: Dictionary, x: int, y: int, own_alliance_name: String, ma
 			out["title"] = Loc.t("world.tents")
 			out["desc"] = Loc.t("world.tentsDesc", {"count": Fmt.amount(lang, ExpeditionModel.fighters(ExpeditionModel.of(state)))})
 			out["call_home"] = true
+			var e := ExpeditionModel.of(state)
+			if ExpeditionModel.phase(e, now) == "leaving":
+				out["desc"] = Loc.t("world.tentsLeaving", {"time": Fmt.duration(ceilf(ExpeditionModel.left(e, now) / 60000.0) * 60000.0)})
+				out["call_home"] = false
 		"camp" when info["base"].has("tents"):
 			out["title"] = Loc.t("world.tentsOf", {"name": String(info["base"]["tag"])})
 			out["desc"] = Loc.t("world.tentsOfDesc", {"land": LandLook.title(String(info["base"]["home"]))})
 		"own":
 			out["title"] = Loc.t("map.ownCamp")
 			out["desc"] = Loc.t("map.ownCampDesc")
+			var away := ExpeditionModel.of(state)
+			if ExpeditionModel.phase(away, now) == "returning":
+				out["desc"] += "\n" + Loc.t("world.tentsBack", {"time": Fmt.duration(ceilf(ExpeditionModel.left(away, now) / 60000.0) * 60000.0)})
 			out["to_alliance"] = true
 		"camp":
 			var b: Dictionary = info["base"]

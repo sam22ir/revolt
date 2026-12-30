@@ -1,14 +1,13 @@
 class_name CampMarks
 extends RefCounted
 ## What waits for the player in the camp, shown by the camp itself (docs/design/design-system.md, "The camp is the menu"): Rabah stands on the road
-## with a letter when a battle report has come, the fighters just trained stand in line, Zohra calls when someone wounded could be treated, and
-## the old radio by the fire hums when there is news. Each has a small paper tag over it, and a tap on either goes there. Pure.
+## with a letter when a battle report has come, the fighters just trained stand in line and Zohra calls when someone wounded could be treated.
+## Each has a small paper tag over it, and a tap on either goes there. Pure.
 
-const RADIO_SIZE := 46.0
 const TAG := 17.0
 const ABOVE := 64.0
 
-## [{"what" ("letter", "recruits", "care" or "radio"), "icon", "at" (the tag's middle)}] for a CampSummary.
+## [{"what" ("letter", "recruits" or "care"), "icon", "at" (the tag's middle)}] for a CampSummary.
 static func list(summary: Dictionary, now_ms: int) -> Array:
 	var out: Array = []
 	if not summary.get("people", false):
@@ -35,7 +34,7 @@ static func recruits(summary: Dictionary, now_ms: int) -> Array:
 		out.append(f)
 	return out
 
-## What was tapped at `world`: a tag, someone in the line, the radio, or a full pile ("pile:food"); "" for none of them.
+## What was tapped at `world`: a tag, someone in the line, or a full pile ("pile:food"); "" for none of them.
 static func hit(summary: Dictionary, now_ms: int, world: Vector2) -> String:
 	if not summary.get("people", false):
 		return ""
@@ -47,8 +46,6 @@ static func hit(summary: Dictionary, now_ms: int, world: Vector2) -> String:
 	for f: Dictionary in recruits(summary, now_ms):
 		if Rect2(f["at"] - Vector2(18, 56), Vector2(36, 66)).has_point(world):
 			return "recruits"
-	if Rect2(CampPlaces.spot("radio") - Vector2.ONE * RADIO_SIZE * 0.62, Vector2.ONE * RADIO_SIZE * 1.24).has_point(world):
-		return "radio"
 	for id: String in summary.get("piles", {}):
 		if CampPlaces.piles().has(id) and Rect2(CampPlaces.piles()[id] - Vector2(34, 44), Vector2(68, 58)).has_point(world):
 			return "pile:" + id

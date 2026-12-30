@@ -232,6 +232,7 @@ export const landsEn = {
   },
   /** The three lands of the map: moving the camp, an expedition far from it, and what living far from home takes. */
   world: {
+    soon: "Behind the fog. Opening soon.",
     place: "{{region}}, {{land}}",
     expeditionTitle: "An expedition to {{land}}",
     expeditionText: "A few tents and a flag here, while your camp stays where it is. Your fighters walk here, march from here, and come home when you call.",
@@ -247,6 +248,8 @@ export const landsEn = {
     restLeft: "The camp is still resting. It can move again in {{time}}.",
     go: "Move the camp",
     landed: "The camp stands in {{region}}, {{land}}.",
+    tentsLeaving: "Your fighters are on their way here. They arrive in {{time}}.",
+    tentsBack: "Your expedition is walking home and arrives in {{time}}.",
     fromTents: "Your fighters leave from the tents, which are nearer.",
     fromCamp: "Your fighters leave from the camp.",
     leaveFromCamp: "Leave from the camp",

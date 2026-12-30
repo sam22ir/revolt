@@ -3466,6 +3466,9 @@ msgstr "Leeward Shore"
 msgid "background.island.region.r35"
 msgstr "Point of the Sun"
 
+msgid "world.soon"
+msgstr "Behind the fog. Opening soon."
+
 msgid "world.place"
 msgstr "{region}, {land}"
 
@@ -3510,6 +3513,12 @@ msgstr "Move the camp"
 
 msgid "world.landed"
 msgstr "The camp stands in {region}, {land}."
+
+msgid "world.tentsLeaving"
+msgstr "Your fighters are on their way here. They arrive in {time}."
+
+msgid "world.tentsBack"
+msgstr "Your expedition is walking home and arrives in {time}."
 
 msgid "world.fromTents"
 msgstr "Your fighters leave from the tents, which are nearer."
@@ -6397,41 +6406,41 @@ msgstr "Choose"
 msgid "danger.gone"
 msgstr "They are on their way"
 
-msgid "radio.title"
-msgstr "Radio"
+msgid "news.title"
+msgstr "News"
 
-msgid "radio.now"
-msgstr "On the air"
+msgid "news.from"
+msgstr "{name} brings it from every road."
 
-msgid "radio.past"
+msgid "news.now"
+msgstr "Now"
+
+msgid "news.past"
 msgstr "Earlier"
 
-msgid "radio.quiet"
-msgstr "Nothing on the air. The mountain is quiet."
+msgid "news.quiet"
+msgstr "Nothing new. All is quiet."
 
-msgid "radio.ago"
+msgid "news.ago"
 msgstr "{time} ago"
 
-msgid "radio.won"
+msgid "news.won"
 msgstr "Won: {target}"
 
-msgid "radio.lost"
+msgid "news.lost"
 msgstr "Lost: {target}"
 
-msgid "radio.gone"
+msgid "news.gone"
 msgstr "Nobody was there: {target}"
 
-msgid "radio.freed"
+msgid "news.freed"
 msgstr "{region} is free!"
 
-msgid "radio.freedBy"
+msgid "news.freedBy"
 msgstr "The region holds for {time}"
 
-msgid "radio.recruits"
+msgid "news.recruits"
 msgstr "The new fighters are ready"
-
-msgid "radio.listen"
-msgstr "Listen"
 
 msgid "campSay.recruits"
 msgstr "We are ready! Where do we go?"

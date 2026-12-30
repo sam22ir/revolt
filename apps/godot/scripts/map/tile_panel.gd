@@ -137,7 +137,8 @@ func _signature(info: Dictionary, alliance_name: String) -> String:
 		for r: Dictionary in RallyModel.open_at(_rallies, String(info["npc"]["id"]), _now):
 			what.append(RallyModel.row_key(r, _now))
 	if (info.get("base", {}) as Dictionary).has("tents"):
-		what.append("%d|%s" % [ExpeditionModel.fighters(ExpeditionModel.of(_state)), _notice])
+		var e := ExpeditionModel.of(_state)
+		what.append("%d|%s|%s|%d" % [ExpeditionModel.fighters(e), _notice, ExpeditionModel.phase(e, _now), ceili(ExpeditionModel.left(e, _now) / 60000.0)])
 	if info["kind"] in ["empty", "own"]:
 		what.append(str(ground))
 	what.append(str(region_line))

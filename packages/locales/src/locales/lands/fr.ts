@@ -124,6 +124,7 @@ export const landsFr: Widen<typeof landsEn> = {
     },
   },
   world: {
+    soon: "Derrière la brume. Bientôt ouverte.",
     place: "{{region}}, {{land}}",
     expeditionTitle: "Une expédition vers {{land}}",
     expeditionText: "Quelques tentes et un drapeau ici, pendant que votre camp reste où il est. Vos combattants viennent à pied, partent d'ici au combat et rentrent quand vous les appelez.",
@@ -139,6 +140,8 @@ export const landsFr: Widen<typeof landsEn> = {
     restLeft: "Le camp se repose encore. Il pourra repartir dans {{time}}.",
     go: "Déplacer le camp",
     landed: "Le camp est installé : {{region}}, {{land}}.",
+    tentsLeaving: "Vos combattants sont en route. Ils arrivent dans {{time}}.",
+    tentsBack: "Votre expédition rentre à pied et arrive dans {{time}}.",
     fromTents: "Vos combattants partent des tentes, plus proches.",
     fromCamp: "Vos combattants partent du camp.",
     leaveFromCamp: "Partir du camp",
