@@ -40,7 +40,7 @@
     // "1" opens the modern era. Hidden until the colonial era is finished (docs/GDD.md 4.3). Read that before opening it:
     // servers older than 14 days jump at once, with no countdown.
     // The lands players may start in and sail to (GDD §2.4): add "vietnam" and "island" when each is finished.
-    "LANDS": "algeria",
+    "LANDS": "algeria,vietnam,island",
     "MODERN_ERA": "0",
     // Sentry DSN for server errors (src/sentry.ts). Public, so it may live here; the same project as the client
     // (events are tagged service=server). Empty string: nothing is sent.
