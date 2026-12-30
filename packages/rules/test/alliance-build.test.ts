@@ -1,6 +1,7 @@
 import { test } from "vitest";
 import {
   ALLIANCE_BUILDING_IDS,
+  ALLIANCE_BUILDING_MAX_LEVEL,
   ALLIANCE_BUILDINGS,
   ALLIANCE_LEVELS,
   ALLIANCE_MAX_LEVEL,
@@ -9,6 +10,8 @@ import {
   allianceTerritoryOf,
   claimedTiles,
   deliverWorkers,
+  finishBuild,
+  siteNeeds,
   donate,
   donationLeft,
   donationMet,
@@ -36,14 +39,14 @@ const finish = (s: AllianceBuildings, building: string, now = NOW): AllianceBuil
   if (!d.ok) throw new Error(`donate failed: ${d.reason}`);
   const w = deliverWorkers(d.state, building, ALLIANCE_BUILDINGS[building as keyof typeof ALLIANCE_BUILDINGS].workers, now);
   if (!w.ok) throw new Error(`workers failed: ${w.reason}`);
-  return w.state;
+  return finishBuild(w.state, building, Infinity);
 };
 
 test("data: ids, eras, effects and worker troops are consistent", () => {
   {
-    const e = ex("the five building ids, era 1 first");
-    e([...ALLIANCE_BUILDING_IDS], "ids").toEqual(["field_hospital", "command_post", "training_camp", "radio_tower", "supply_depot"]);
-    e(ALLIANCE_BUILDING_IDS.map((id) => ALLIANCE_BUILDINGS[id].era), "eras").toEqual(["liberation", "liberation", "liberation", "modern", "modern"]);
+    const e = ex("the building ids, era 1 first");
+    e([...ALLIANCE_BUILDING_IDS], "ids").toEqual(["field_hospital", "command_post", "training_camp", "shared_store", "lookout_tower", "radio_tower", "supply_depot"]);
+    e(ALLIANCE_BUILDING_IDS.map((id) => ALLIANCE_BUILDINGS[id].era), "eras").toEqual(["liberation", "liberation", "liberation", "liberation", "liberation", "modern", "modern"]);
     e(isAllianceBuildingId("field_hospital"), "known").toBe(true);
     e(isAllianceBuildingId("farm"), "not an alliance building").toBe(false);
   }
@@ -54,7 +57,8 @@ test("data: ids, eras, effects and worker troops are consistent", () => {
       e(RESOURCE_IDS.every((r) => Number.isFinite(def.donation[r]) && def.donation[r] >= 0), `${id} donation`).toBe(true);
       e(Number.isInteger(def.workers) && def.workers > 0, `${id} workers`).toBe(true);
       e(Number.isInteger(def.radius) && def.radius > 0, `${id} radius`).toBe(true);
-      e(Object.values(def.effect).every((v) => Number.isFinite(v)), `${id} effect`).toBe(true);
+      e(def.perk.values.length, `${id} a value per level`).toBe(ALLIANCE_BUILDING_MAX_LEVEL);
+      e(def.perk.values.every((v, i) => v > 0 && v >= (def.perk.values[i - 1] ?? 0)), `${id} never gives less`).toBe(true);
     }
   }
   {
@@ -205,7 +209,7 @@ test("donate: clamped per resource to the need and the donor's stock; points fol
   }
 });
 
-test("deliverWorkers: needs the donation first; adds progress; completes at the need", () => {
+test("deliverWorkers: needs the donation first; adds progress; the last one starts the building", () => {
   const s = startBuild(fresh(), { actor: "leader", era: "liberation", building: "field_hospital", x: 53, y: 50, now: NOW });
   if (!s.ok) throw new Error("setup");
   const need = ALLIANCE_BUILDINGS.field_hospital.workers;
@@ -221,16 +225,23 @@ test("deliverWorkers: needs the donation first; adds progress; completes at the 
     for (const bad of [0, -5, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) e(deliverWorkers(fresh2.state, "field_hospital", bad, NOW), `strength ${bad}`).toEqual({ ok: false, reason: "bad_amount" });
   }
   {
-    const e = ex("partial progress, then completion at now, extra is not kept");
+    const e = ex("partial progress, then the building time runs, extra is not kept");
     const fresh2 = donate(s.state, "field_hospital", ALLIANCE_BUILDINGS.field_hospital.donation, rich);
     if (!fresh2.ok) throw new Error("setup");
     const half = deliverWorkers(fresh2.state, "field_hospital", 10, NOW);
     e(half.ok && half.state.builds[0]?.workers, "half").toBe(10);
-    e(half.ok && half.completed, "not done").toBe(false);
+    e(half.ok && half.manned, "not all there").toBe(false);
+    e(half.ok && half.state.builds[0]?.finishAt, "nobody builds yet").toBeNull();
     const over = deliverWorkers(half.ok ? half.state : fresh2.state, "field_hospital", 1e6, NOW + 5);
     e(over.ok && over.added, "added only what was needed").toBe(need - 10);
-    e(over.ok && over.completed, "completed").toBe(true);
-    e(over.ok && over.state.builds[0]?.completedAt, "completion time").toBe(NOW + 5);
+    e(over.ok && over.manned, "all there").toBe(true);
+    if (!over.ok) throw new Error("setup");
+    const at = NOW + 5 + siteNeeds(s.site).ms;
+    e(over.state.builds[0], "at work").toMatchObject({ finishAt: at, completedAt: null });
+    e(finishBuild(over.state, "field_hospital", at - 1), "not before its time").toBe(over.state);
+    e(finishBuild(over.state, "field_hospital", at + 999).builds[0], "stands since they finished").toMatchObject({ level: 1, completedAt: at, finishAt: null });
+    const late = deliverWorkers(over.state, "field_hospital", 5, NOW + 50);
+    e(late.ok && late.state.builds[0]?.finishAt, "one who comes late changes nothing").toBe(at);
   }
   {
     const e = ex("a finished build takes no more workers");

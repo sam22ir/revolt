@@ -1,14 +1,17 @@
 class_name AllianceScreen
 extends PageFrame
-## The Alliance page. Without an alliance: search and join, or found one. In one, six tabs: Members (and Leave), Chat, Help, Rallies, Fort and Buildings.
+## The Alliance page. Without an alliance: search and join, or found one. In one, four tabs: Home (what wants the player now, rallies, friends' jobs,
+## what every member gets, the great fort), Village (VillagePanel), Members (with what one can send them, and Leave) and Chat.
 ## It draws what the Session holds and sends the player's intents through it; the server decides (names, tags, texts, who may leave).
 ## The joined view keeps its tabs and the chat's input in place and scrolls inside each tab. Fills the area between the HUD and the tab
 ## bar and is hidden on the other screens.
 
 const MUTED := HudTheme.TEXT_SECOND
 const GOLD := HudTheme.GOLD
-const TAB_ICONS := {"members": "support", "chat": "chat", "help": "hourglass", "rallies": "marches", "fort": "npc_fortified_line", "buildings": "base"}
-const HELP_ICONS := {"upgrade": "upgrade", "upgrade2": "upgrade", "training": "train"}
+const TAB_ICONS := {"home": "alliance", "village": "base", "members": "support", "chat": "chat"}
+## Where the parts of the page that were tabs of their own are now.
+const MOVED := {"help": "home", "rallies": "home", "fort": "home", "buildings": "village"}
+const HELP_ICONS := {"upgrade": "upgrade", "upgrade2": "upgrade", "training": "train", "healing": "wounded"}
 const FILLED := Color("7d9a3a")
 ## A rank's badge.
 const RANK_COLOURS := {"leader": Color("8f5f1c"), "officer": Color("305561"), "member": Color("575148")}
@@ -22,6 +25,10 @@ signal home_requested
 signal rally_join_requested(rally: Dictionary)
 ## The build sheet asked to pick a building's spot on the map (the shell takes the player to the map and back).
 signal pick_map_requested(building: String)
+## The leader wants to choose the headquarters' place: the shell opens the map.
+signal place_hq_requested
+## Chests to open: the shell shows what is in them and awaits `collect`.
+signal chests_requested(title: String, items: Array, collect: Callable)
 
 ## Sends a chat line on the alliance socket; false when it is not open (set by the shell).
 var send_chat: Callable = func(_text: String) -> bool: return false
@@ -35,7 +42,7 @@ var _results: Variant = null
 var _searching := false
 ## A confirmation waiting for an answer: {"kind": "kick"|"transfer"|"leave", "handle", "key"}; empty when none.
 var _pending := {}
-var _tab := "members"
+var _tab := "home"
 var _stick := true
 var _alliance_id := ""
 var _note_key := ""
@@ -68,21 +75,32 @@ var _leader_note := UiKit.warning("")
 ## The member whose actions are open, by handle; "" for none.
 var _open_member := ""
 var _chat_panel := VBoxContainer.new()
-var _help_scroll := ScrollContainer.new()
-var _rallies_scroll := ScrollContainer.new()
+var _home_scroll := ScrollContainer.new()
+var _cards_box := VBoxContainer.new()
+var _cards_key := ""
+## The time left of the jobs the cards offer to ask help for, by kind.
+var _card_times := {}
+var _quiet := EmptyState.new("victory")
+var _rallies_head := UiKit.label("", UiKit.BODY + 1.0, HudTheme.RING, true)
+var _help_head := UiKit.label("", UiKit.BODY + 1.0, HudTheme.RING, true)
+var _perks_card := UiKit.section("effects")
+var _perks_rows := VBoxContainer.new()
+var _guards_note := UiKit.note("", "lend_hand")
 var _rallies_rows := VBoxContainer.new()
-var _rallies_empty := EmptyState.new("marches", "", "", "scenes/fort")
-var _buildings_panel := AllianceBuildingsPanel.new()
+var _village := VillagePanel.new()
 ## The sheet for one building action (start, donate, send workers); it covers the page.
 var _sheet := AllianceBuildingSheet.new()
-var _fort_scroll := ScrollContainer.new()
+## The sheet for sending a friend supplies or fighters.
+var _friend_sheet := FriendSheet.new()
+var _companions_card := UiKit.section("neighbours")
+var _companions_rows := VBoxContainer.new()
+var _companions_hint := UiKit.label("", UiKit.SMALL + 0.5, MUTED, false, true)
 var fort := FortPanel.new()
 var _live: LiveService
 var _rallies_key := ""
 ## rally id to its countdown label, while the Rallies tab shows it.
 var _rally_timers := {}
 var _help_rows := VBoxContainer.new()
-var _help_empty := EmptyState.new("hourglass")
 var _help_key := ""
 ## request id to its countdown label, while the Help tab shows it.
 var _countdowns := {}
@@ -106,8 +124,9 @@ func _init() -> void:
 
 ## The phone's back button: closes the open building sheet, if there is one.
 func step_back() -> bool:
-	var was := _sheet.visible
+	var was := _sheet.visible or _friend_sheet.visible
 	_sheet.close()
+	_friend_sheet.close()
 	return was
 
 func _ready() -> void:
@@ -125,6 +144,7 @@ func _ready() -> void:
 	add_child(_confirm_box)
 	_confirm_box.answered.connect(_on_answered)
 	add_child(_sheet)
+	add_child(_friend_sheet)
 	_search_timer.one_shot = true
 	_search_timer.wait_time = AllianceModel.SEARCH_DEBOUNCE_S
 	_search_timer.timeout.connect(_run_search)
@@ -146,7 +166,13 @@ func _on_visibility_changed() -> void:
 func setup(session: Session) -> void:
 	_session = session
 	_sheet.setup(session)
-	_buildings_panel.action_requested.connect(_on_building_action)
+	_friend_sheet.setup(session)
+	_village.action_requested.connect(_on_building_action)
+	_village.lesson_given.connect(func(id: String) -> void: _tell(await _session.give_lesson(id)))
+	# What the player holds decides whether they can give.
+	session.state_changed.connect(func() -> void:
+		if _village.is_visible_in_tree():
+			_render_buildings())
 	session.alliance_refreshed.connect(_render_state)
 	session.chat_changed.connect(_on_chat_changed)
 
@@ -248,13 +274,9 @@ func _build_joined() -> void:
 	_joined.add_child(_members_scroll)
 	_build_chat()
 	_joined.add_child(_chat_panel)
-	_build_help()
-	_joined.add_child(_help_scroll)
-	_build_rallies()
-	_joined.add_child(_rallies_scroll)
-	_scroll_list(_fort_scroll).add_child(fort)
-	_joined.add_child(_fort_scroll)
-	_joined.add_child(_buildings_panel)
+	_build_home()
+	_joined.add_child(_home_scroll)
+	_joined.add_child(_village)
 
 ## A tab: its icon over its name, on a game button that is amber when chosen.
 func _tab_button(id: String, group: ButtonGroup) -> Button:
@@ -302,11 +324,16 @@ func _fit_tab_label(label: Label) -> void:
 	if label.get_theme_font_size("font_size") != size_px:
 		label.add_theme_font_size_override("font_size", size_px)
 
-func _build_help() -> void:
-	var box := _scroll_list(_help_scroll)
-	_help_rows.add_theme_constant_override("separation", roundi(HudTheme.px(6)))
-	box.add_child(_help_rows)
-	box.add_child(_help_empty)
+## Home, from what wants the player now down to what is only good to know.
+func _build_home() -> void:
+	var box := _scroll_list(_home_scroll)
+	for rows: VBoxContainer in [_cards_box, _rallies_rows, _help_rows]:
+		rows.add_theme_constant_override("separation", roundi(HudTheme.px(6)))
+	_quiet.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_perks_rows.add_theme_constant_override("separation", roundi(HudTheme.px(4)))
+	UiKit.card_body(_perks_card).add_child(_perks_rows)
+	for part: Control in [_cards_box, _quiet, _guards_note, _rallies_head, _rallies_rows, _help_head, _help_rows, _perks_card, fort]:
+		box.add_child(part)
 
 ## Called every frame while the screen shows: the Help tab's rows are rebuilt only when what they show changes (the language, or
 ## a request's id, kind, helps, mine, helped, or the open set), and only the countdown texts change per frame, so a Help button is
@@ -314,12 +341,13 @@ func _build_help() -> void:
 func tick(now_ms: int, rallies := []) -> void:
 	if _session == null or not _joined.visible:
 		return
-	if _tab == "rallies":
-		_tick_rallies(rallies, now_ms)
-	if _tab == "fort":
-		fort.tick(now_ms)
-	if _tab != "help":
+	if _tab == "village":
+		_village.tick(now_ms)
+	if _tab != "home":
 		return
+	_tick_cards(now_ms)
+	_tick_rallies(rallies, now_ms)
+	fort.tick(now_ms)
 	var open := HelpModel.open_requests(_session.help, now_ms)
 	var key := Fmt.lang() + "|" + ",".join(open.map(func(r: Dictionary) -> String: return HelpModel.row_key(r)))
 	if key != _help_key:
@@ -330,14 +358,113 @@ func tick(now_ms: int, rallies := []) -> void:
 			if String(r["id"]) == id:
 				(_countdowns[id] as Label).text = Loc.t("help.timeLeft", {"time": Fmt.duration(float(r["endsAt"]) - now_ms)})
 
+## The cards of what wants the player (AllianceHomeModel): made again only when what they say changes, the time of a job in place.
+func _tick_cards(now_ms: float) -> void:
+	if not _session.alliance is Dictionary:
+		return
+	var cards := AllianceHomeModel.cards(_session.alliance, _session.help, _session.state, now_ms)
+	var guards := (_session.state.get("guards", []) as Array).filter(func(g: Dictionary) -> bool: return now_ms >= float(g["from"]) and now_ms < float(g["until"])) if _session.state.get("guards") is Array else []
+	var key := "%s|%s|%s|%s" % [Fmt.lang(), AllianceHomeModel.key_of(cards), _session.alliance.get("perks"), guards.map(func(g: Dictionary) -> String: return String(g["id"]))]
+	if key != _cards_key:
+		_cards_key = key
+		_rebuild_cards(cards)
+		_render_perks()
+		_guards_note.visible = not guards.is_empty()
+		(_guards_note.get_child(0).get_child(1) as Label).text = _guards_text(guards)
+	for card: Dictionary in cards:
+		if _card_times.has(card["what"]) and card["id"] == "ask":
+			(_card_times[card["what"]] as Label).text = card["title"]
+
+## Who stands guard in the player's camp. Their names are player text: after the words, never in a template.
+func _guards_text(guards: Array) -> String:
+	var men := 0
+	var names := PackedStringArray()
+	for g: Dictionary in guards:
+		men += int((g["troops"] as Dictionary).get("infantry", 0))
+		if not names.has(String(g["handle"])):
+			names.append(String(g["handle"]))
+	return "%s\n%s: %s" % [Loc.t("together.guardsHere", {"count": Fmt.amount(Fmt.lang(), men)}), Loc.t("together.guardsFrom"), ("، " if Fmt.lang() == "ar" else ", ").join(names)]
+
+func _rebuild_cards(cards: Array) -> void:
+	_clear(_cards_box)
+	_card_times.clear()
+	_quiet.visible = cards.is_empty()
+	_quiet.text = "%s\n%s" % [Loc.t("together.quiet"), Loc.t("together.quietHint")]
+	for card: Dictionary in cards:
+		var row := ListRow.new(String(card["icon"]), false, 46.0)
+		for label: Label in [row.title, row.subtitle]:
+			label.clip_text = false
+			label.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.title.text = card["title"]
+		row.subtitle.text = card["sub"] if card["names"] == "" else "%s: %s" % [card["sub"], card["names"]]
+		if card["id"] == "ask":
+			_card_times[card["what"]] = row.title
+		if card["id"] in ["build", "raise"]:
+			row.set_face(PlacePicture.new(MapArt.ally_piece(String(card["what"]), _level_of(String(card["what"]))), 46.0))
+		if card["go"] != "":
+			var go := _row_button(card["go"])
+			go.pressed.connect(_on_card.bind(go, card))
+			row.trailing.add_child(go)
+		_cards_box.add_child(row)
+
+## The level the alliance's `building` stands at, 1 at least (for its picture).
+func _level_of(building: String) -> int:
+	for b: Variant in _session.alliance.get("buildings", []):
+		if b is Dictionary and String(b.get("building", "")) == building:
+			return maxi(1, int(b.get("level", 1)))
+	return 1
+
+func _on_card(button: Button, card: Dictionary) -> void:
+	match String(card["id"]):
+		"hq":
+			place_hq_requested.emit()
+		"chests":
+			var chests := AllianceHomeModel.chests_of(_session.alliance)
+			chests_requested.emit(card["title"], AllianceHomeModel.chest_items(chests), _session.open_chests)
+		"help_all":
+			button.disabled = true
+			_tell(await _session.help_everyone())
+		"ask":
+			button.disabled = true
+			for kind: String in String(card["what"]).split(","):
+				_tell(await _session.request_help(kind))
+		"build":
+			open_building(String(card["what"]))
+		"raise":
+			show_buildings(String(card["what"]))
+		"give":
+			select_tab("village")
+			_village.show_lessons()
+
+## A refusal's reason as the page's note; the cards are then made again, so a held button is free.
+func _tell(verdict: Dictionary) -> void:
+	_cards_key = ""
+	_village.redraw()
+	if not verdict["ok"] and String(verdict["reason"]) != "":
+		show_note(String(verdict["reason"]))
+
+## What the alliance gives every member now.
+func _render_perks() -> void:
+	_clear(_perks_rows)
+	var rows := PerkText.rows(_session.alliance.get("perks"))
+	if rows.is_empty():
+		_perks_rows.add_child(UiKit.label(Loc.t("together.perksNone"), UiKit.BODY, MUTED, false, true))
+	for r: Dictionary in rows:
+		_perks_rows.add_child(UiKit.fact(PerkText.icon(r["stat"]), PerkText.line(r["stat"], r["value"])))
+
+static func _clear(box: Node) -> void:
+	for child in box.get_children():
+		box.remove_child(child)
+		child.queue_free()
+
 func _rebuild_help(open: Array) -> void:
 	var lang := Fmt.lang()
 	for child in _help_rows.get_children():
 		_help_rows.remove_child(child)
 		child.queue_free()
 	_countdowns.clear()
-	_help_empty.visible = open.is_empty()
-	_help_empty.text = Loc.t("help.empty")
+	_help_head.visible = not open.is_empty()
 	for r: Dictionary in open:
 		var row := ListRow.new(HELP_ICONS.get(String(r["kind"]), "upgrade"), false)
 		row.title.text = "%s · %s" % [r.get("handle", ""), Loc.t("help.kind." + String(r["kind"]))]
@@ -374,12 +501,6 @@ func _row_button(text: String) -> Button:
 	HudTheme.dress(button, "green")
 	return button
 
-func _build_rallies() -> void:
-	var box := _scroll_list(_rallies_scroll)
-	_rallies_rows.add_theme_constant_override("separation", roundi(HudTheme.px(6)))
-	box.add_child(_rallies_rows)
-	box.add_child(_rallies_empty)
-
 ## The Rallies tab: the alliance's rallies from the map snapshot, rebuilt only when what a row shows changes (the language, a rally's
 ## id, whether it is joined, its participants or whether it still gathers), with the gathering countdown set in place every frame, so a
 ## Join button is never replaced under a finger and is gone the moment the gathering ends.
@@ -398,8 +519,7 @@ func _rebuild_rallies(rallies: Array, now_ms: float) -> void:
 		_rallies_rows.remove_child(child)
 		child.queue_free()
 	_rally_timers.clear()
-	_rallies_empty.visible = rallies.is_empty()
-	_rallies_empty.text = Loc.t("rally.empty")
+	_rallies_head.visible = not rallies.is_empty()
 	for r: Dictionary in rallies:
 		var row := ListRow.new("npc_" + String(r["target"]["kind"]), false)
 		row.title.text = LadderModel.titled(Loc.t("npc.%s.name" % r["target"]["kind"]), String(r["target"]["kind"]), int(r["target"]["level"]))
@@ -442,6 +562,10 @@ func _build_members() -> void:
 	box.add_child(hq)
 	_rows_box.add_theme_constant_override("separation", roundi(HudTheme.px(5)))
 	box.add_child(_rows_box)
+	_companions_rows.add_theme_constant_override("separation", roundi(HudTheme.px(4)))
+	UiKit.card_body(_companions_card).add_child(_companions_hint)
+	UiKit.card_body(_companions_card).add_child(_companions_rows)
+	box.add_child(_companions_card)
 	box.add_child(_leader_note)
 	HudTheme.dress(_leave_button, "red")
 	_leave_button.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -480,9 +604,9 @@ func _build_chat() -> void:
 	row.add_child(_send_button)
 	_chat_panel.add_child(row)
 
-## Shows the Members or the Chat tab. Chat counts as open (lines are seen) only while it is on screen.
+## Shows a tab, by its id or by that of a part that moved into one. Chat counts as open (lines are seen) only while it is on screen.
 func select_tab(id: String) -> void:
-	_tab = id
+	_tab = String(MOVED.get(id, id))
 	_pending = {}
 	_stick = true
 	_apply_tab()
@@ -491,23 +615,22 @@ func _apply_tab() -> void:
 	var joined := _joined.visible
 	_members_scroll.visible = _tab == "members"
 	_chat_panel.visible = _tab == "chat"
-	_help_scroll.visible = _tab == "help"
-	_rallies_scroll.visible = _tab == "rallies"
-	_buildings_panel.visible = _tab == "buildings"
-	var opens_fort := _tab == "fort" and not _fort_scroll.visible
-	_fort_scroll.visible = _tab == "fort"
+	_village.visible = _tab == "village"
+	var opens_fort := _tab == "home" and not _home_scroll.visible
+	_home_scroll.visible = _tab == "home"
 	if opens_fort and _live != null:
 		_live.load_fort()
 	fort.render()
 	_rallies_key = ""
 	_help_key = ""
+	_cards_key = ""
 	for t: String in _tab_buttons:
 		_tab_buttons[t].set_pressed_no_signal(t == _tab)
 	_render_leave()
 	_sync_chat_open()
 	if joined and _tab == "chat":
 		_render_chat()
-	if joined and _tab == "buildings":
+	if joined and _tab == "village":
 		_render_buildings()
 
 func _sync_chat_open() -> void:
@@ -524,10 +647,16 @@ func _retranslate() -> void:
 	_tag_label.text = Loc.t("alliance.tagLabel")
 	_create_button.text = Loc.t("alliance.create")
 	for id: String in TAB_ICONS:
-		_tab_labels[id].text = Loc.t("fort.tab" if id == "fort" else "alliance.tab." + id)
+		_tab_labels[id].text = Loc.t("together.tab." + id)
 		_fit_tab_label(_tab_labels[id])
 	_rallies_key = ""
 	_help_key = ""
+	_cards_key = ""
+	_rallies_head.text = Loc.t("rally.list")
+	_help_head.text = Loc.t("help.list")
+	UiKit.section_title(_perks_card).text = Loc.t("together.perks")
+	UiKit.section_title(_companions_card).text = Loc.t("together.companions")
+	_companions_hint.text = Loc.t("together.companionsHint")
 	fort.refresh()
 	UiKit.set_warning(_status, Loc.t("chat.reconnecting"))
 	_chat_input.placeholder_text = Loc.t("chat.placeholder")
@@ -610,44 +739,64 @@ func _render_members() -> void:
 		child.queue_free()
 	for m: Dictionary in a["members"]:
 		_rows_box.add_child(_member(m, String(a["myRank"])))
+	_render_companions(a)
 	_render_leave()
+
+## The computer-run camps that keep a small alliance company, apart from the players and marked for what they are.
+func _render_companions(a: Dictionary) -> void:
+	_clear(_companions_rows)
+	var camps: Array = a["companions"] if a.get("companions") is Array else []
+	_companions_card.visible = not camps.is_empty()
+	for c: Dictionary in camps:
+		var row := UiKit.stat_row(HudIcon.new("base", 26.0), NeighbourModel.name_of(int(c["name"])), "")
+		row.add_child(UiKit.badge(Loc.t("together.byGame"), RANK_COLOURS["member"]))
+		_companions_rows.add_child(row)
 
 ## The Buildings tab, from the alliance view and the era now (the sheet reads the rest from the session).
 func _render_buildings() -> void:
 	if _session == null or not _session.alliance is Dictionary:
 		return
-	_buildings_panel.render(_session.alliance, EraModel.era_of(_session.era))
+	_village.render(_session.alliance, EraModel.era_of(_session.era), _session.resources, int(_session.levels.get("hq", 1)))
 
 ## A building row asked for a sheet: "build" places the building's ghost on the map; donate or workers opens that sheet.
 func _on_building_action(kind: String, building: String) -> void:
-	if kind == "build":
-		pick_map_requested.emit(building)
-	else:
-		_sheet.open(kind, building)
+	match kind:
+		"build":
+			pick_map_requested.emit(building)
+		"hq":
+			place_hq_requested.emit()
+		"raise":
+			_tell(await _session.raise_building(building))
+		_:
+			_sheet.open(kind, building)
 
-## Shows the Buildings tab (after a build starts on the map, or for a tapped site).
-func show_buildings() -> void:
-	select_tab("buildings")
+## Shows the Village tab (after a build starts on the map), with the card of `building` open.
+func show_buildings(building := "") -> void:
+	select_tab("village")
+	if building != "":
+		_village.choose(building)
 
-## A tapped site on the map: the Buildings tab with the sheet for it. Donation first; workers once the donation is complete.
+## A tapped building on the map: its card in the village, and for one under way the sheet for what it wants now: supplies first, then workers.
 func open_building(building: String) -> void:
-	select_tab("buildings")
-	var kind := "donate"
-	if _session != null and _session.alliance is Dictionary:
-		for b: Variant in _session.alliance.get("buildings", []):
-			if b is Dictionary and String(b.get("building", "")) == building and bool(AllianceBuildingsModel.progress(b)["donation_met"]):
-				kind = "workers"
-	_sheet.open(kind, building)
-
+	show_buildings(building)
+	if _session == null or not _session.alliance is Dictionary:
+		return
+	for b: Variant in _session.alliance.get("buildings", []):
+		if b is Dictionary and String(b.get("building", "")) == building:
+			if AllianceBuildingsModel.can_donate(b):
+				_sheet.open("donate", building)
+			elif AllianceBuildingsModel.can_send_workers(b):
+				_sheet.open("workers", building)
 
 ## A member's row and, under it, what the player may do about them: closed until the row is tapped, so a long list stays short.
 func _member(m: Dictionary, my_rank: String) -> Control:
 	var handle := String(m["handle"])
 	var me: bool = m.get("me", false)
 	var actions := AllianceModel.member_actions(my_rank, m)
+	var sends: Array = [] if me else [["together.send", false], ["together.guard", true]]
 	var group := VBoxContainer.new()
 	group.add_theme_constant_override("separation", roundi(HudTheme.px(3)))
-	var row := ListRow.new("avatar", not actions.is_empty(), 40.0)
+	var row := ListRow.new("avatar", not (actions.is_empty() and sends.is_empty()), 40.0)
 	row.title.text = handle
 	row.title.add_theme_color_override("font_color", GOLD if me else HudTheme.BUTTON_TEXT)
 	row.subtitle.text = Loc.t("alliance.you") if me else ""
@@ -655,12 +804,19 @@ func _member(m: Dictionary, my_rank: String) -> Control:
 	var rank := String(m["rank"])
 	row.trailing.add_child(UiKit.badge(Loc.t("alliance.rank." + rank), RANK_COLOURS.get(rank, HudTheme.DISABLED)))
 	group.add_child(row)
-	if actions.is_empty():
+	if actions.is_empty() and sends.is_empty():
 		return group
 	var strip := HFlowContainer.new()
 	strip.add_theme_constant_override("h_separation", roundi(HudTheme.px(6)))
 	strip.add_theme_constant_override("v_separation", roundi(HudTheme.px(4)))
 	strip.visible = _open_member == handle
+	for send: Array in sends:
+		var button := Button.new()
+		button.text = Loc.t(send[0])
+		button.focus_mode = Control.FOCUS_NONE
+		HudTheme.dress(button, "green")
+		button.pressed.connect(func() -> void: _friend_sheet.open(handle, send[1]))
+		strip.add_child(button)
 	for action: String in actions:
 		var button := Button.new()
 		button.text = Loc.t("alliance.action." + action)

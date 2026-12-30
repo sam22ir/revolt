@@ -1,5 +1,7 @@
 import {
   advance,
+  companionCount,
+  samePerks,
   BUILDING_IDS,
   backgroundOfServer,
   canPerform,
@@ -48,6 +50,8 @@ import {
   type JobKind,
 } from "@revolt/rules";
 import type { Account } from "../db/accounts.ts";
+import { loadPerks } from "../db/alliance-together.ts";
+import { memberCount } from "../db/alliances.ts";
 import { loadBase, saveBase } from "../db/bases.ts";
 import { loadWorld } from "../db/liberations.ts";
 import { serverTimeline } from "../era.ts";
@@ -154,10 +158,12 @@ const changeBase = async (
 ): Promise<Response> => {
   const accountId = account.id;
   const world = await loadWorld(ctx.env.DB, account.server);
+  const perks = await loadPerks(ctx.env.DB, account.id);
   for (let i = 0; i < ATTEMPTS; i++) {
     const stored = await loadBase(ctx.env.DB, account.id);
     if (stored === null) throw new HttpError("not_found");
-    const result = apply(stored.state, world);
+    // The alliance may have changed since the base was last read: what it gives now is what counts.
+    const result = apply(samePerks(stored.state.perks, perks) ? stored.state : { ...stored.state, perks }, world);
     if (!result.ok) return json({ ok: false, reason: result.reason, state: result.state, liberations: world.liberations, now: ctx.now });
     if (await saveBase(ctx.env.DB, accountId, result.state, stored.version, ctx.now)) {
       await syncSnapshot(ctx, account, advance(result.state, ctx.now, world));
@@ -283,7 +289,9 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
       const map = ctx.deps.map(ctx.env, account.server);
       const zone = await zoneAttackRefusal(ctx, account, membership, await map.view(viewer, ctx.now), intent.target);
       if (zone !== null) return refusedIntent(ctx, account, zone);
-      const r = await map.startRally(viewer, intent.target, intent.troops, intent.gather, ctx.now);
+      const force = (await loadPerks(ctx.env.DB, account.id)).rally_force ?? 0;
+      const companions = companionCount(await memberCount(ctx.env.DB, membership.allianceId));
+      const r = await map.startRally({ ...viewer, force, companions }, intent.target, intent.troops, intent.gather, ctx.now);
       if ("error" in r) throw new HttpError(r.error);
       return json({ ...r, now: ctx.now });
     }

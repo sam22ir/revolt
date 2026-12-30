@@ -19,6 +19,25 @@ export {
 export * from "./data/alliance.ts";
 export { ALLIANCE_BUILDING_IDS, isAllianceBuildingId, type AllianceBuildingId } from "./alliance-building-id.ts";
 export * from "./data/alliance-buildings.ts";
+export * from "./data/alliance-lessons.ts";
+export * from "./data/alliance-aid.ts";
+export { allianceLessonLeft, allianceLessonLevel, giveCost } from "./alliance-lessons.ts";
+export { alliancePerks, isPerkStat, PERK_STATS, samePerks, type AlliancePerks, type LessonPoints, type PerkStat } from "./alliance-perks.ts";
+export { buildNeeds, siteLevel } from "./alliance-site.ts";
+export {
+  FRIEND_BLOCK_REASONS,
+  companionCount,
+  guardsAt,
+  guardTroops,
+  SENDABLE,
+  sendGuard,
+  sendLimit,
+  sendResources,
+  takeLimit,
+  walkHome,
+  type FriendBlockReason,
+  type Guard,
+} from "./alliance-aid.ts";
 export {
   allianceTerritoryOf,
   allianceLevelFor,
@@ -27,11 +46,15 @@ export {
   workersWanted,
   ALLIANCE_BUILD_BLOCK_REASONS,
   deliverWorkers,
+  finishBuild,
   donate,
   donationLeft,
   donationMet,
   hqRadiusFor,
   slotsFor,
+  BUILD_SPACING,
+  raiseBuild,
+  siteNeeds,
   startBuild,
   type AllianceBuildBlockReason,
   type AllianceBuildResult,
@@ -59,7 +82,7 @@ export {
 } from "./alliance-territory.ts";
 export * from "./player-name.ts";
 export * from "./data/player-name.ts";
-export { HELP_KINDS, helpableJob, isHelpKind, reduceJob, type HelpKind, type HelpableJob } from "./help.ts";
+export { HELP_KINDS, helpableJob, helpMs, isHelpKind, reduceJob, type HelpKind, type HelpableJob } from "./help.ts";
 export { apportion, isGatherOption, resolveRally, rallyTiming, splitOutcome, type RallyParticipant, type RallyShare } from "./rally.ts";
 export {
   createBaseState,
@@ -101,6 +124,7 @@ export { importM1Save } from "./import-m1.ts";
 export { M1_IMPORT_MAX_LEVEL } from "./data/m1-import.ts";
 export {
   checkMarch,
+  marchesOut,
   checkTransport,
   marchFuelCost,
   MARCH_BLOCK_REASONS,
@@ -147,7 +171,7 @@ export { zoneAt, zonesOf, type Zone } from "./zones.ts";
 export { migrateBaseState } from "./migrate-state.ts";
 export { fightNpc, npcLevel, npcWorth, targetGone } from "./npc-battle.ts";
 export { RESOURCE_IDS, type ResourceId } from "./resource-id.ts";
-export { canAfford, mapResources, ZERO_RESOURCES, type Resources } from "./resources.ts";
+export { canAfford, mapResources, ZERO_RESOURCES, type Resources, subtractResources } from "./resources.ts";
 export { hash32, isSeed, seededRng } from "./rng.ts";
 export { isOnMap, terrainAt, TERRAIN_IDS, valueNoise, type TerrainId } from "./terrain.ts";
 export { fertilityAt, GEO_BANK, GEO_OASIS, GEO_OASIS_RING, GEO_OASIS_SHORE, GEO_ROAD, GEO_WADI, geographyOf, type GeoTile, type Geography } from "./geography.ts";
@@ -183,6 +207,7 @@ export {
   totalTroops,
   ZERO_TROOPS,
   type Troops,
+  mapTroops,
 } from "./troops.ts";
 export {
   checkUpgrade,
@@ -229,6 +254,11 @@ export {
   type EventsResponse,
   type EventView,
   type AllianceCardView,
+  type AllianceChestView,
+  type AllianceDayView,
+  type AllianceLessonsView,
+  type CompanionView,
+  type WorkerMarchView,
   type HallEntryView,
   type HallResponse,
   type LeaderboardEntryView,

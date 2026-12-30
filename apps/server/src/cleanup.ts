@@ -1,4 +1,5 @@
 import type { Db, DbStatement } from "./db/db.ts";
+import { pruneTogether } from "./db/alliance-together.ts";
 import { deleteOldGuestRate } from "./db/guest-rate.ts";
 import { dropOldRequests } from "./db/help.ts";
 
@@ -51,6 +52,8 @@ const deleteChunk = (db: Db, ids: string[]): DbStatement[] => {
     inGuarded("purchases", "account_id"),
     inGuarded("score_snapshots", "account_id"),
     inGuarded("badges", "account_id"),
+    inGuarded("alliance_days", "account_id"),
+    inGuarded("alliance_chests_opened", "account_id"),
     inGuarded("bases", "account_id"),
     inGuarded("accounts", "id"),
   ];
@@ -158,5 +161,6 @@ export const runCleanup = async (db: Db, now: number, max = CLEANUP_MAX_ACCOUNTS
     // One batch is one transaction: a base is never deleted without its account, or the reverse.
     await db.batch(statements);
   }
+  await pruneTogether(db, now);
   return { guests: ids.length, rateWindows: await deleteOldGuestRate(db, now), helpRequests: await dropOldRequests(db, now) };
 };

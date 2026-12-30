@@ -179,6 +179,7 @@ func apply(reply: Dictionary) -> void:
 		if reply.has("guide"):
 			guide = GuideModel.parse(reply.get("guide"))
 		Balance.lessons = s.get("lessons", []) if s.get("lessons") is Array else []
+		Balance.perks = s.get("perks", {}) if s.get("perks") is Dictionary else {}
 		resources = s.get("resources", {})
 		levels = s.get("levels", {})
 		last_updated = int(s.get("lastUpdated", 0))
@@ -207,6 +208,7 @@ func tick() -> void:
 	_watch_job("healing", state.get("healing"))
 	_watch_job("study", state.get("study"))
 	_watch_sweep()
+	_watch_village()
 
 ## Asks the server for the base now and then even when nothing else would, so a phone left open on the camp learns by itself that
 ## the server made the jump (EraModel.poll_interval_ms: every minute, every few seconds around the jump).
@@ -221,6 +223,19 @@ func _poll_era() -> void:
 		return
 	_era_polled_ticks = now_ticks
 	refresh()
+
+## Workers reach a building, or are done with it: the server settles that when the alliance is read, so it is read when the moment comes.
+func _watch_village() -> void:
+	if alliance == null or _alliance_refreshing or not online:
+		return
+	var due := AllianceBuildingsModel.next_due(alliance, _village_seen)
+	if due < 0.0 or clock.now_ms(ticks.call()) < due + COMPLETION_MARGIN_MS:
+		return
+	_village_seen = due
+	refresh_alliance()
+
+## The village as the server last told it, by its clock.
+var _village_seen := 0.0
 
 ## The army has arrived: the server settles it when the base is read, so the base is asked for once, and then the report it left.
 func _watch_sweep() -> void:
@@ -323,12 +338,17 @@ func refresh_alliance() -> void:
 		_take(result)
 		if result["ok"] and result["data"] is Dictionary:
 			alliance_known = true
+			var before := AllianceBuildingsModel.news_key(alliance)
+			if WireCheck.is_num(result["data"].get("now")):
+				_village_seen = maxf(_village_seen, float(result["data"]["now"]))
 			_set_alliance(result["data"].get("alliance"))
 			help = []
 			var requests: Variant = result["data"].get("help")
 			for r: Variant in (requests if requests is Array else []):
 				if HelpModel.is_request(r):
 					help = HelpModel.with_request(help, r)
+			if before != "" and before != AllianceBuildingsModel.news_key(alliance):
+				refresh()
 		if not _alliance_again:
 			break
 	_alliance_refreshing = false
@@ -618,6 +638,49 @@ func donate_to_build(building: String, offer: Dictionary) -> Dictionary:
 func send_workers(building: String, count: int) -> Dictionary:
 	return await _build_post("workers:" + building, "/v1/alliance/building/workers", {"building": building, "count": count})
 
+## Begins the next level of a standing building (the leader only; `POST /v1/alliance/building/raise`).
+func raise_building(building: String) -> Dictionary:
+	return await _build_post("raise:" + building, "/v1/alliance/building/raise", {"building": building})
+
+## Gives one share to an alliance lesson (`POST /v1/alliance/give`); the camp in the answer has paid for it.
+func give_lesson(lesson: String) -> Dictionary:
+	return await _build_post("give", "/v1/alliance/give", {"lesson": lesson})
+
+## Sends resources to another member (`POST /v1/alliance/send`): they wait with that player's gifts.
+func send_supplies(handle: String, offer: Dictionary) -> Dictionary:
+	return await _build_post("send", "/v1/alliance/send", {"handle": handle, "offer": offer})
+
+## Lends fighters to another member's camp (`POST /v1/alliance/guard`).
+func send_guard(handle: String, fighters: int) -> Dictionary:
+	return await _build_post("send", "/v1/alliance/guard", {"handle": handle, "troops": {"infantry": fighters}})
+
+## Opens every chest the members' wins left (`POST /v1/alliance/chests`). `rewards` in the verdict is what was in them.
+func open_chests() -> Dictionary:
+	return await _build_post("chests", "/v1/alliance/chests", {})
+
+## Helps every open request (`POST /v1/help/all`), asking again while some are left: one call answers only so many.
+func help_everyone() -> Dictionary:
+	if _give_pending.has("all"):
+		return {"ok": false, "reason": ""}
+	_give_pending["all"] = true
+	var verdict := {"ok": false, "reason": "error"}
+	for i in 6:
+		var result: Dictionary = await api.post_json("/v1/help/all", {})
+		_take(result)
+		var data: Variant = result["data"]
+		if not data is Dictionary or not data.has("ok"):
+			verdict = {"ok": false, "reason": "unreachable" if int(result["status"]) == 0 else "error"} if i == 0 else verdict
+			break
+		if bool(data["ok"]) or i == 0:
+			verdict = {"ok": bool(data["ok"]), "reason": String(data.get("reason", ""))}
+		if data.get("help") is Array:
+			help = (data["help"] as Array).filter(HelpModel.is_request)
+		if not bool(data["ok"]) or int(data.get("left", 0)) <= 0:
+			break
+	_give_pending.erase("all")
+	alliance_refreshed.emit()
+	return verdict
+
 ## Disbands the alliance (the leader only; `POST /v1/alliance/disband`). Every member leaves; the view clears on success.
 func disband_alliance() -> Dictionary:
 	return await _alliance_post("/v1/alliance/disband", {})
@@ -771,6 +834,8 @@ func _alliance_post(path: String, body: Dictionary) -> Dictionary:
 		var verdict := {"ok": ok, "reason": String(data.get("reason", ""))}
 		if data.get("buildings") is Array:
 			verdict["buildings"] = data["buildings"]
+		if data.get("rewards") is Array:
+			verdict["rewards"] = data["rewards"]
 		return verdict
 	return {"ok": false, "reason": "unreachable" if int(result["status"]) == 0 else "error"}
 

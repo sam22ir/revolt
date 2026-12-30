@@ -175,7 +175,17 @@ collect resources → spend on buildings / troops / research
 - Rallies: several members join one march against a large NPC target.
 - **The great fort (29 Dec 2026):** one fort a week for the whole alliance. Every battle a member wins wears it down by the target's level (half more with the right plan), and
   each of its three parts pays every member who struck that week.
-- Alliance tech and alliance gifts.
+- **The alliance's village (30 Dec 2026):** the headquarters stands on the map and grows with the alliance's level (three sizes); round it members raise five buildings, each once, to level 5
+  at most and never above the alliance's own level. What a building gives reaches every member wherever their camp is: field hospital (healing), training camp (training), command post
+  (rallies), shared store (storage), watchtower (cover against sweeps). Every level is donated and worked for by the members; a building being raised keeps working. A building keeps a tile's
+  room from the next. Workers walk to the site as a column on the map; when the last of them is there they build for 5, 10, 20, 40 or 60 minutes by level, then walk home. They take no march's place. Data in `data/alliance-buildings.ts`.
+- **Lessons:** each member gives five times a day at most; six lessons of five levels count for everyone (`data/alliance-lessons.ts`). Buildings and lessons are added up into `perks`, which the
+  server keeps on each member's base, so the same rules read them as a village's lessons.
+- **Help:** a minute for every hour of the job (never less than a minute), ten helps, healing included, and one button that helps everyone.
+- **What members send each other** (`alliance-aid.ts`): supplies (a parcel in the friend's gifts, within a daily limit for both) and fighters who guard the friend's camp for 8 hours, fight
+  beside its own when the army comes, and always come home whole. They take no march's place.
+- **Chests:** a rally won, a fortress taken, or a post of level 5 or more beaten alone leaves a small chest for every member, kept a day.
+- **Never alone:** an alliance of fewer than five players is kept company by the nearest computer-run camps (4.14), always marked as such: they help at once and march with its rallies.
 
 ### 4.8 Missions and story
 

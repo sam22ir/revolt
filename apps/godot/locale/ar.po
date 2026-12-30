@@ -376,6 +376,45 @@ msgstr "هذا المبنى غير متاح في هذا العصر"
 msgid "reason.already_built"
 msgstr "يملك تحالفك هذا المبنى بالفعل"
 
+msgid "reason.gives_done"
+msgstr "ساهمت بكل ما يمكنك اليوم. عد غدًا"
+
+msgid "reason.lesson_done"
+msgstr "تعلمتم هذا الدرس حتى النهاية"
+
+msgid "reason.chest_gone"
+msgstr "لا صندوق في الانتظار"
+
+msgid "reason.chests_done"
+msgstr "فتحت كل ما يمكنك فتحه من الصناديق اليوم"
+
+msgid "reason.no_help_open"
+msgstr "لا أحد يحتاج إلى مساعدة الآن"
+
+msgid "reason.top_level"
+msgstr "بلغ أعلى مستوى"
+
+msgid "reason.alliance_level"
+msgstr "يجب أن يبلغ التحالف مستوى أعلى أولًا"
+
+msgid "reason.send_limit"
+msgstr "هذا أكثر مما يمكنك إرساله اليوم"
+
+msgid "reason.take_limit"
+msgstr "لا يستطيع رفيقك استلام المزيد اليوم"
+
+msgid "reason.gifts_full"
+msgstr "هدايا رفيقك ممتلئة. عليه أن يفتح بعضها أولًا"
+
+msgid "reason.guards_full"
+msgstr "يحرس المعسكر ما يكفي من الرفاق"
+
+msgid "reason.no_camp"
+msgstr "ليس لرفيقك معسكر على الخريطة بعد"
+
+msgid "reason.own_camp"
+msgstr "هذا معسكرك أنت"
+
 msgid "reason.slots_full"
 msgstr "لا توجد خانة مبانٍ فارغة في تحالفك. ارفع المستوى لإضافة المزيد."
 
@@ -1562,31 +1601,43 @@ msgid "alliance.buildingDef.field_hospital.name"
 msgstr "مستشفى ميداني"
 
 msgid "alliance.buildingDef.field_hospital.effect"
-msgstr "يعالج {percent}% إضافية من الجرحى بعد كل معركة."
+msgstr "يتعافى الجرحى أسرع بنسبة {percent}% في معسكر كل عضو."
 
 msgid "alliance.buildingDef.command_post.name"
 msgstr "مركز القيادة"
 
 msgid "alliance.buildingDef.command_post.effect"
-msgstr "تحمل الحشود {riders} مقاتلين إضافيين وتتجمع أسرع بنسبة {percent}%."
+msgstr "الحشود أقوى بنسبة {percent}%."
 
 msgid "alliance.buildingDef.training_camp.name"
 msgstr "معسكر تدريب"
 
 msgid "alliance.buildingDef.training_camp.effect"
-msgstr "التدريب أسرع بنسبة {percent}% للأعضاء القريبين."
+msgstr "يتدرب المقاتلون أسرع بنسبة {percent}% في معسكر كل عضو."
+
+msgid "alliance.buildingDef.shared_store.name"
+msgstr "مخزن مشترك"
+
+msgid "alliance.buildingDef.shared_store.effect"
+msgstr "تتسع مخازن كل عضو لـ {percent}% أكثر."
+
+msgid "alliance.buildingDef.lookout_tower.name"
+msgstr "برج المراقبة"
+
+msgid "alliance.buildingDef.lookout_tower.effect"
+msgstr "يصمد معسكر كل عضو {percent}% أفضل حين يأتي الجيش."
 
 msgid "alliance.buildingDef.radio_tower.name"
 msgstr "برج اللاسلكي"
 
 msgid "alliance.buildingDef.radio_tower.effect"
-msgstr "يُظهر تحركات جيش الرماد ضمن {tiles} خانة."
+msgstr "يقدّر كشافة كل عضو الأهداف أفضل بـ {count} مستويات."
 
 msgid "alliance.buildingDef.supply_depot.name"
 msgstr "مستودع الإمداد"
 
 msgid "alliance.buildingDef.supply_depot.effect"
-msgstr "يسحب الأعضاء {percent}% من الماء والوقود المشترك من المستودع."
+msgstr "تحمل أرتال كل عضو {percent}% أكثر."
 
 msgid "alliance.hqMoveTitle"
 msgstr "نقل المقر؟"
@@ -1623,6 +1674,9 @@ msgstr "ترقية"
 
 msgid "help.kind.training"
 msgstr "تدريب"
+
+msgid "help.kind.healing"
+msgstr "علاج"
 
 msgid "help.list"
 msgstr "طلبات المساعدة"
@@ -4885,6 +4939,9 @@ msgstr "شكر من {camp}"
 msgid "gifts.from.fortress"
 msgstr "من الحصن الذي استوليتم عليه"
 
+msgid "gifts.from.member"
+msgstr "من رفيق"
+
 msgid "gifts.opened"
 msgstr "لك"
 
@@ -5118,6 +5175,264 @@ msgstr "مطلوب: أحذية جيدة، أي مقاس."
 
 msgid "paper.side.three"
 msgstr "الطقس: صافٍ فوق الممر."
+
+msgid "together.tab.home"
+msgstr "الرئيسية"
+
+msgid "together.tab.village"
+msgstr "القرية"
+
+msgid "together.tab.members"
+msgstr "الأعضاء"
+
+msgid "together.tab.chat"
+msgstr "الدردشة"
+
+msgid "together.waiting"
+msgstr "ينتظرك الآن"
+
+msgid "together.quiet"
+msgstr "كل شيء هادئ"
+
+msgid "together.quietHint"
+msgstr "لا أحد يحتاج إليك الآن."
+
+msgid "together.chests"
+msgstr "صناديق من انتصارات رفاقك: {count}"
+
+msgid "together.chestsFrom"
+msgstr "فاز بها"
+
+msgid "together.chestsOpen"
+msgstr "افتح الكل"
+
+msgid "together.helpAll"
+msgstr "رفاق يحتاجون إلى يد: {count}"
+
+msgid "together.helpAllHint"
+msgstr "ضغطة واحدة تساعدهم جميعًا."
+
+msgid "together.helpAllGo"
+msgstr "ساعد الجميع"
+
+msgid "together.askHint"
+msgstr "يستطيع رفاقك إنهاء هذا أسرع. كل يد تنقص دقيقة عن كل ساعة."
+
+msgid "together.giveTitle"
+msgstr "ساهم في درس"
+
+msgid "together.giveHint"
+msgstr "بقي لك اليوم {count} مساهمات."
+
+msgid "together.giveGo"
+msgstr "اختر"
+
+msgid "together.buildDonate"
+msgstr "ما زال يحتاج إلى مؤن."
+
+msgid "together.buildWorkers"
+msgstr "ما زال يحتاج إلى عمال: {count}."
+
+msgid "together.raiseReady"
+msgstr "يمكن رفعه إلى المستوى {level}."
+
+msgid "together.noHq"
+msgstr "ليس لتحالفك مقر بعد"
+
+msgid "together.noHqLeader"
+msgstr "اختر مكانه على الخريطة، وستكبر قريتكم حوله."
+
+msgid "together.noHqMember"
+msgstr "القائد هو من يختار مكانه على الخريطة."
+
+msgid "together.perks"
+msgstr "ما يناله كل عضو"
+
+msgid "together.perksNone"
+msgstr "لا شيء بعد. ما تبنونه وتتعلمونه معًا يفيد كل معسكر أينما كان."
+
+msgid "together.village"
+msgstr "قريتنا"
+
+msgid "together.levelShort"
+msgstr "المستوى {level}"
+
+msgid "together.raise"
+msgstr "ارفعه إلى المستوى {level}"
+
+msgid "together.raising"
+msgstr "يُرفع إلى المستوى {level}"
+
+msgid "together.building"
+msgstr "قيد البناء"
+
+msgid "together.workersFor"
+msgstr "عمال إلى {building}"
+
+msgid "together.atWork"
+msgstr "يعملون"
+
+msgid "together.doneIn"
+msgstr "ينتهون بعد {time}"
+
+msgid "together.waitMore"
+msgstr "ينتظرون عمالًا آخرين"
+
+msgid "together.comingIn"
+msgstr "في الطريق: {count} · يصلون بعد {time}"
+
+msgid "together.atIt"
+msgstr "العمال يبنون الآن"
+
+msgid "together.takes"
+msgstr "يستغرق البناء {time} بعد وصولهم جميعًا."
+
+msgid "together.next"
+msgstr "المستوى {level}: {effect}"
+
+msgid "together.needAlliance"
+msgstr "يجب أن يبلغ التحالف المستوى {level} أولًا."
+
+msgid "together.leaderRaises"
+msgstr "يستطيع القائد رفعه الآن."
+
+msgid "together.top"
+msgstr "بلغ أعلى مستوى."
+
+msgid "together.empty"
+msgstr "أرض خالية"
+
+msgid "together.emptyHint"
+msgstr "ابلغوا المستوى التالي لتبنوا مبنى آخر."
+
+msgid "together.newBuilding"
+msgstr "مبنى جديد"
+
+msgid "together.place"
+msgstr "ضعه على الخريطة"
+
+msgid "together.lessons"
+msgstr "الدروس"
+
+msgid "together.lessonsHint"
+msgstr "كل واحد يساهم بالقليل كل يوم، وما نتعلمه يفيدنا جميعًا."
+
+msgid "together.givesLeft"
+msgstr "بقي اليوم: {count} من {max}"
+
+msgid "together.lessonLeft"
+msgstr "{count} نقطة أخرى للمستوى {level}"
+
+msgid "together.lessonDone"
+msgstr "تعلمناه حتى النهاية."
+
+msgid "together.give"
+msgstr "ساهم"
+
+msgid "together.companions"
+msgstr "معسكرات تؤنسكم"
+
+msgid "together.companionsHint"
+msgstr "تديرها اللعبة. تمد يدها فورًا وتسير مع حشودكم، وتتنحى كلما انضم لاعبون حقيقيون."
+
+msgid "together.byGame"
+msgstr "حاسوب"
+
+msgid "together.send"
+msgstr "أرسل مؤنًا"
+
+msgid "together.guard"
+msgstr "أرسل مقاتلين"
+
+msgid "together.sendTitle"
+msgstr "مؤن لرفيق"
+
+msgid "together.sendHint"
+msgstr "تنتظر مع هدايا رفيقك، فلا يضيع منها شيء."
+
+msgid "together.sendLeft"
+msgstr "يمكنك إرسال {count} أخرى اليوم."
+
+msgid "together.guardTitle"
+msgstr "مقاتلون لمعسكر رفيق"
+
+msgid "together.guardHint"
+msgstr "يحرسون {hours} ساعات إلى جانب مقاتلي رفيقك ثم يعودون. لا يضيع منهم أحد."
+
+msgid "together.guardAt"
+msgstr "في حراسة معسكر"
+
+msgid "together.onGuard"
+msgstr "في الحراسة"
+
+msgid "together.guardsHere"
+msgstr "رفاق يحرسون معسكرك: {count}"
+
+msgid "together.guardsFrom"
+msgstr "أرسلهم"
+
+msgid "together.done"
+msgstr "تم الإرسال!"
+
+msgid "together.perk.march_speed"
+msgstr "الأرتال أسرع بنسبة {percent}%"
+
+msgid "together.perk.train_cost"
+msgstr "التدريب أرخص بنسبة {percent}%"
+
+msgid "together.perk.train_time"
+msgstr "التدريب أسرع بنسبة {percent}%"
+
+msgid "together.perk.train_batch"
+msgstr "تدرّب الثكنات {percent}% أكثر في المرة"
+
+msgid "together.perk.heal_cost"
+msgstr "العلاج أرخص بنسبة {percent}%"
+
+msgid "together.perk.heal_batch_per_level"
+msgstr "تستقبل العيادة {count} أكثر لكل مستوى"
+
+msgid "together.perk.heal_time"
+msgstr "العلاج أسرع بنسبة {percent}%"
+
+msgid "together.perk.carry"
+msgstr "تحمل الأرتال {percent}% أكثر"
+
+msgid "together.perk.storage"
+msgstr "تتسع المخازن لـ {percent}% أكثر"
+
+msgid "together.perk.forecast_levels"
+msgstr "يقدّر الكشافة الأهداف أفضل بـ {count} مستويات"
+
+msgid "together.perk.help_time"
+msgstr "كل مساعدة تفيد {percent}% أكثر"
+
+msgid "together.perk.support_rate"
+msgstr "ينمو الدعم الشعبي أسرع بنسبة {percent}%"
+
+msgid "together.perk.defence"
+msgstr "تصمد المعسكرات {percent}% أفضل حين يأتي الجيش"
+
+msgid "together.perk.rally_force"
+msgstr "الحشود أقوى بنسبة {percent}%"
+
+msgid "together.lesson.swift_paths"
+msgstr "دروب سريعة"
+
+msgid "together.lesson.full_packs"
+msgstr "أحمال وافرة"
+
+msgid "together.lesson.common_workshops"
+msgstr "ورشات مشتركة"
+
+msgid "together.lesson.herb_gardens"
+msgstr "بساتين الأعشاب"
+
+msgid "together.lesson.many_hands"
+msgstr "أيادٍ كثيرة"
+
+msgid "together.lesson.one_voice"
+msgstr "صوت واحد"
 
 msgid "language.en"
 msgstr "English"

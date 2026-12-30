@@ -63,7 +63,7 @@ static func blocked_set(snapshot: Dictionary, builds: Array) -> Dictionary:
 	var out := {}
 	for h: Variant in snapshot.get("hqs", []):
 		if h is Dictionary:
-			out[key(int(h["x"]), int(h["y"]))] = true
+			_keep_clear(out, h)
 	for n: Variant in snapshot.get("npcs", []):
 		if n is Dictionary:
 			out[key(int(n["x"]), int(n["y"]))] = true
@@ -76,5 +76,12 @@ static func blocked_set(snapshot: Dictionary, builds: Array) -> Dictionary:
 					out[key(int(b["x"]) + dx, int(b["y"]) + dy)] = true
 	for b: Variant in builds:
 		if b is Dictionary:
-			out[key(int(b.get("x", -1)), int(b.get("y", -1)))] = true
+			_keep_clear(out, b)
 	return out
+
+## A hall or a building stands on more than its own tile: the next one leaves room (`allianceBuildSpacing`, the rules' BUILD_SPACING).
+static func _keep_clear(out: Dictionary, at: Dictionary) -> void:
+	var near := int(Balance.data().get("allianceBuildSpacing", 1)) - 1
+	for dy in range(-near, near + 1):
+		for dx in range(-near, near + 1):
+			out[key(int(at.get("x", -1)) + dx, int(at.get("y", -1)) + dy)] = true

@@ -244,6 +244,10 @@ export const transferLeadership = async (db: Db, leaderId: string, targetId: str
   }
 };
 
+/** How many players the alliance has. */
+export const memberCount = async (db: Db, allianceId: string): Promise<number> =>
+  (await db.prepare("SELECT COUNT(*) AS n FROM alliance_members WHERE alliance_id = ?").bind(allianceId).first<{ n: number }>())?.n ?? 0;
+
 /** Ids of the alliance's members. */
 export const memberIds = async (db: Db, allianceId: string): Promise<string[]> => {
   const r = await db.prepare("SELECT account_id FROM alliance_members WHERE alliance_id = ?").bind(allianceId).all<{ account_id: string }>();

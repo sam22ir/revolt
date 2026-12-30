@@ -1,3 +1,4 @@
+import { isPerkStat } from "./alliance-perks.ts";
 import { MARCH_RESULTS, type BaseState } from "./base-state.ts";
 import { BUILDING_IDS } from "./building-id.ts";
 import { MAX_BUILDING_LEVEL } from "./data/buildings.ts";
@@ -71,7 +72,13 @@ const isCounts = (v: unknown, key: (k: string) => boolean): boolean =>
   v === undefined || (isRecord(v) && Object.entries(v).every(([k, n]) => key(k) && isFiniteNumber(n) && Number.isInteger(n) && n >= 0));
 
 const isParcel = (p: unknown): boolean =>
-  isRecord(p) && typeof p.id === "string" && PARCEL_FROM.some((f) => f === p.from) && isFiniteNumber(p.at) && isRecord(p.reward) && (p.camp === undefined || isFiniteNumber(p.camp)) && (p.ally === undefined || isFiniteNumber(p.ally));
+  isRecord(p) && typeof p.id === "string" && PARCEL_FROM.some((f) => f === p.from) && isFiniteNumber(p.at) && isRecord(p.reward) && (p.camp === undefined || isFiniteNumber(p.camp)) && (p.ally === undefined || isFiniteNumber(p.ally)) && (p.who === undefined || typeof p.who === "string");
+
+const isPerks = (v: unknown): boolean => v === undefined || (isRecord(v) && Object.entries(v).every(([k, n]) => isPerkStat(k) && isFiniteNumber(n) && n >= 0 && n <= 10));
+
+const isGuards = (v: unknown): boolean =>
+  v === undefined ||
+  (Array.isArray(v) && v.every((g) => isRecord(g) && typeof g.id === "string" && typeof g.handle === "string" && isTroops(g.troops) && isFiniteNumber(g.from) && isFiniteNumber(g.until)));
 
 const isGifts = (v: unknown): boolean =>
   v === undefined ||
@@ -118,6 +125,8 @@ const isMarch = (m: unknown): boolean =>
   (m.tactic === undefined || isTactic(m.tactic)) &&
   isHeroes(m.heroes) &&
   isAid(m.aid) &&
+  (m.guard === undefined || (isRecord(m.guard) && typeof m.guard.handle === "string" && isFiniteNumber(m.guard.until))) &&
+  (m.work === undefined || (isRecord(m.work) && typeof m.work.building === "string")) &&
   isOutcome(m.outcome);
 
 const isSweep = (v: unknown): boolean =>
@@ -151,6 +160,8 @@ export const isBaseState = (v: unknown): v is BaseState => {
     isCounts(v.items, isItemId) &&
     isGifts(v.gifts) &&
     isCounts(v.friends, (k) => /^\d$/.test(k)) &&
+    isPerks(v.perks) &&
+    isGuards(v.guards) &&
     isQueue(v.queue) &&
     (v.queue2 === undefined || isQueue(v.queue2)) &&
     isTroops(v.troops) &&

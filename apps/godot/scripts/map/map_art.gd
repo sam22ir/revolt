@@ -63,6 +63,16 @@ static func look_of(hq_level: int) -> int:
 static func camp_piece(look: int) -> String:
 	return "base_modern" if CampArt.modern and has("base_modern") else "base_%d" % clampi(look, 1, 4)
 
+## An alliance's headquarters, as large as the alliance has come: levels 1, 2 and 3, then 4 and 5 (tools/blender/world_alliance.py).
+static func hq_piece(level: int) -> String:
+	var sized := "alliance_hq" if level <= 1 else ("alliance_hq_2" if level <= 3 else "alliance_hq_3")
+	return "alliance_hq_modern" if CampArt.modern and has("alliance_hq_modern") else sized
+
+## A building of an alliance's village at `level`: the marked ground at 0, a small one, then the grown one from level 3.
+static func ally_piece(building: String, level: int) -> String:
+	var sized := "ally_%s_%d" % [building, 1 if level <= 2 else 2]
+	return sized if level > 0 and has(sized) else "ally_site"
+
 ## `name`'s modern picture (painted in the town's style, tools/town/map_pieces.py) once the camp is modern and it has one, else `name` itself.
 static func era_piece(name: String) -> String:
 	if CampArt.modern and has(name + "_modern"):

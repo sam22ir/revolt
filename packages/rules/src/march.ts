@@ -57,11 +57,14 @@ export const marchFuelCost = (troops: Troops): number => {
   return fuel;
 };
 
+/** Marches that take up one of the MAX_MARCHES: fighters standing guard at a friend's camp and workers do not. */
+export const marchesOut = (state: Pick<BaseState, "marches">): number => state.marches.filter((m) => m.guard === undefined && m.work === undefined).length;
+
 /** Checks a march against an already-advanced state. `loadout` is the heroes it takes, if any. */
 export const checkMarch = (state: BaseState, troops: Troops, loadout: HeroLoadout | null = null): MarchBlockReason | null => {
   if (!COMBAT_TROOP_IDS.some((id) => troops[id] > 0)) return "no_troops";
   if (!hasTroops(state.troops, troops)) return "not_enough_troops";
-  if (state.marches.length >= MAX_MARCHES) return "too_many_marches";
+  if (marchesOut(state) >= MAX_MARCHES) return "too_many_marches";
   if (state.resources.fuel < marchFuelCost(troops)) return "not_enough_fuel";
   return loadout === null ? null : checkLoadout(state, loadout);
 };

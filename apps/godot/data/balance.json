@@ -2097,7 +2097,7 @@
     "speed": 22,
     "startRanks": ["leader","officer"]
   },
-  "allianceBuildingIds": ["field_hospital","command_post","training_camp","radio_tower","supply_depot"],
+  "allianceBuildingIds": ["field_hospital","command_post","training_camp","shared_store","lookout_tower","radio_tower","supply_depot"],
   "allianceBuildings": {
     "field_hospital": {
       "era": "liberation",
@@ -2111,8 +2111,9 @@
       },
       "workers": 40,
       "radius": 3,
-      "effect": {
-        "healShare": 0.2
+      "perk": {
+        "stat": "heal_time",
+        "values": [0.2,0.25,0.3,0.35,0.4]
       }
     },
     "command_post": {
@@ -2127,9 +2128,9 @@
       },
       "workers": 80,
       "radius": 4,
-      "effect": {
-        "riderCapBonus": 2,
-        "gatherTimeShare": 0.2
+      "perk": {
+        "stat": "rally_force",
+        "values": [0.06,0.09,0.12,0.15,0.2]
       }
     },
     "training_camp": {
@@ -2144,8 +2145,43 @@
       },
       "workers": 50,
       "radius": 3,
-      "effect": {
-        "trainSpeedBonus": 0.1
+      "perk": {
+        "stat": "train_time",
+        "values": [0.1,0.14,0.18,0.22,0.26]
+      }
+    },
+    "shared_store": {
+      "era": "liberation",
+      "donation": {
+        "food": 400,
+        "materiel": 350,
+        "funds": 250,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 60,
+      "radius": 3,
+      "perk": {
+        "stat": "storage",
+        "values": [0.1,0.15,0.2,0.25,0.3]
+      }
+    },
+    "lookout_tower": {
+      "era": "liberation",
+      "donation": {
+        "food": 200,
+        "materiel": 400,
+        "funds": 300,
+        "support": 20,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 50,
+      "radius": 4,
+      "perk": {
+        "stat": "defence",
+        "values": [0.15,0.22,0.3,0.38,0.5]
       }
     },
     "radio_tower": {
@@ -2160,8 +2196,9 @@
       },
       "workers": 60,
       "radius": 4,
-      "effect": {
-        "revealRadius": 10
+      "perk": {
+        "stat": "forecast_levels",
+        "values": [1,1,2,2,3]
       }
     },
     "supply_depot": {
@@ -2176,10 +2213,70 @@
       },
       "workers": 90,
       "radius": 4,
-      "effect": {
-        "supplyShare": 0.1
+      "perk": {
+        "stat": "carry",
+        "values": [0.1,0.14,0.18,0.22,0.26]
       }
     }
+  },
+  "allianceBuildSpacing": 2,
+  "allianceBuildingGrowth": {
+    "maxLevel": 5,
+    "cost": [1,2,3.5,5.5,8],
+    "workers": [1,1.5,2,2.5,3],
+    "ms": [300000,600000,1200000,2400000,3600000]
+  },
+  "allianceLessonIds": ["swift_paths","full_packs","common_workshops","herb_gardens","many_hands","one_voice"],
+  "allianceLessons": {
+    "swift_paths": {
+      "stat": "march_speed",
+      "perLevel": 0.03
+    },
+    "full_packs": {
+      "stat": "carry",
+      "perLevel": 0.04
+    },
+    "common_workshops": {
+      "stat": "train_cost",
+      "perLevel": 0.03
+    },
+    "herb_gardens": {
+      "stat": "heal_cost",
+      "perLevel": 0.04
+    },
+    "many_hands": {
+      "stat": "help_time",
+      "perLevel": 0.1
+    },
+    "one_voice": {
+      "stat": "support_rate",
+      "perLevel": 0.05
+    }
+  },
+  "allianceLessonLevels": [500,1500,4000,9000,18000],
+  "allianceGive": {
+    "perDay": 5,
+    "points": 100,
+    "alliancePoints": 20,
+    "costPerLevel": {
+      "food": 60,
+      "materiel": 60
+    }
+  },
+  "allianceAid": {
+    "sendable": ["food","materiel","funds"],
+    "sendPerLevel": 500,
+    "takePerLevel": 1500,
+    "guardStayMs": 28800000,
+    "guardsPerCamp": 4,
+    "chestsPerDay": 10,
+    "companionsUpTo": 5,
+    "companionsMax": 4
+  },
+  "help": {
+    "reductionMs": 60000,
+    "share": 0.016666666666666666,
+    "max": 10
   },
   "allianceLevels": [
     {

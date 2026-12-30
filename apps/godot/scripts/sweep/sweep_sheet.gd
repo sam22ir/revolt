@@ -72,7 +72,7 @@ func _intro() -> String:
 
 func _signature() -> String:
 	var pay := SweepModel.can_pay(_session.sweep.get("moveCost", {}), _amounts)
-	return JSON.stringify([Fmt.lang(), _session.sweep, _session.state.get("troops", {}), pay, _note, _sending, _gone])
+	return JSON.stringify([Fmt.lang(), _session.sweep, _session.state.get("troops", {}), _session.state.get("guards", []), pay, _note, _sending, _gone])
 
 func _render() -> void:
 	if not visible or _session == null:
@@ -105,7 +105,9 @@ func _render() -> void:
 ## The two sides, face to face, and how a fight would look.
 func _forces(sweep: Dictionary) -> Control:
 	var lang := Fmt.lang()
-	var home: Dictionary = _session.state.get("troops", {})
+	var guards := SweepModel.guards(_session.state, float(sweep.get("arriveAt", 0)))
+	# Friends on guard fight beside the camp's own.
+	var home := {"infantry": SweepModel.total(_session.state.get("troops", {})) + guards}
 	var card := UiKit.card()
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", roundi(HudTheme.px(10)))
@@ -118,6 +120,8 @@ func _forces(sweep: Dictionary) -> Control:
 	var line := UiKit.label(Loc.t("sweep.odds." + odds), UiKit.BODY, {"good": Color("9cc25a"), "even": HudTheme.GOLD, "bad": HudTheme.LACKING}[odds], true, true)
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UiKit.card_body(card).add_child(line)
+	if guards > 0:
+		UiKit.card_body(card).add_child(UiKit.fact("lend_hand", Loc.t("together.guardsHere", {"count": Fmt.amount(lang, guards)})))
 	return card
 
 func _side(icon_name: String, word: String, count: String, colour: Color) -> Control:

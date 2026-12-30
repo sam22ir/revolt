@@ -21,7 +21,7 @@ const levelRow = <T>(rows: readonly T[], level: number): T => {
 export const storageCap = (hqLevel: number): Resources => levelRow(STORAGE_CAPS, Math.max(1, hqLevel));
 
 /** The storage cap of a base: the HQ's, raised by the weavers' storage lessons (rounded down). */
-export const storageCapFor = (state: Pick<BaseState, "levels" | "lessons">): Resources => {
+export const storageCapFor = (state: Pick<BaseState, "levels" | "lessons" | "perks">): Resources => {
   const base = storageCap(state.levels.hq);
   const more = 1 + lessonBonus(state, "storage");
   return mapResources((id) => Math.floor(base[id] * more));
@@ -34,7 +34,7 @@ export const internalTruckBonus = (trucksAtHome: number): number => INTERNAL_TRU
  * Hourly output of a base: the buildings' production, raised by the trucks at home (not popular support), with the
  * messengers' support lesson on popular support.
  */
-export const productionFor = (state: Pick<BaseState, "levels" | "lessons" | "troops">, multiplier: number): Resources => {
+export const productionFor = (state: Pick<BaseState, "levels" | "lessons" | "troops" | "perks">, multiplier: number): Resources => {
   const rate = productionPerHour(state.levels, multiplier);
   const hauled = 1 + internalTruckBonus(state.troops.truck);
   return mapResources((id) => (id === "support" ? rate.support * (1 + lessonBonus(state, "support_rate")) : rate[id] * hauled));

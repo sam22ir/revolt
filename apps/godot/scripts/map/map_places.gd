@@ -18,7 +18,7 @@ static func _camp(kind: String, it: Dictionary, look: int) -> Dictionary:
 	var t := Vector2i(int(it["x"]), int(it["y"]))
 	return _place(kind, it, t, Iso.tile_to_world(t.x + 1.0, t.y + 1.0), MapArt.camp_piece(look), t.x + t.y + float(CAMP_SPAN))
 
-## Every place of the snapshot, the farthest first. `own_look` is how far the player's own camp has come.
+## Every place of the snapshot, the farthest first; `ally` holds the buildings of the player's own alliance (WorldMap.set_alliance_zone). `own_look` is how far the player's own camp has come.
 static func all(snapshot: Dictionary, sights: Array = [], own_look := 1) -> Array:
 	var out: Array = []
 	for v: Dictionary in VillageModel.villages(snapshot):
@@ -34,7 +34,9 @@ static func all(snapshot: Dictionary, sights: Array = [], own_look := 1) -> Arra
 	for l: Dictionary in freed(snapshot):
 		out.append(_one("freed", {"x": l["at"]["x"], "y": l["at"]["y"], "region": l["region"], "liberation": l}, "fortress_free"))
 	for h: Dictionary in snapshot.get("hqs", []):
-		out.append(_one("hq", h, MapArt.era_piece("alliance_hq")))
+		out.append(_one("hq", h, MapArt.hq_piece(int(h.get("level", 1)))))
+	for a: Dictionary in snapshot.get("ally", []):
+		out.append(_one("ally", a, MapArt.ally_piece(String(a["building"]), int(a.get("level", 0)))))
 	for s: Dictionary in sights:
 		out.append(_place("sight", s, Vector2i(int(s["x"]), int(s["y"])), Iso.tile_to_world(s["x"], s["y"]), "sight_" + String(s["id"]), float(s["x"]) + float(s["y"]) + 1.6))
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["depth"] < b["depth"])
@@ -88,6 +90,9 @@ static func ground(place: Dictionary) -> Rect2i:
 			return Rect2i(t, Vector2i(CAMP_SPAN, CAMP_SPAN))
 		"freed":
 			return _fortress(t)
+		"hq":
+			# A great headquarters spreads over the tiles round its own.
+			return Rect2i(t - Vector2i.ONE, Vector2i(3, 3)) if int(place["it"].get("level", 1)) > 3 else Rect2i(t, Vector2i.ONE)
 		"npc":
 			if String(place["it"]["kind"]) == "fortified_line":
 				return _fortress(t)

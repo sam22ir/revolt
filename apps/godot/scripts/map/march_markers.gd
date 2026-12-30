@@ -42,6 +42,8 @@ var _paths_for: Array = []
 ## Every column of the snapshot: the players', then the neighbours' (each with its `ally`).
 var _marches: Array = []
 var _snap_for := {}
+## Columns the server's map does not know: fighters lent to a friend, workers for the alliance's buildings (MarchesModel.off_the_map).
+var _extra: Array = []
 var _view := Rect2()
 ## The player's own marches from the base state, by id: {"figures": int, "result": "victory"|"defeat"|"", "troops": {id: int}}.
 var _own := {}
@@ -66,6 +68,16 @@ func set_own(marches: Array) -> void:
 		if m.get("outcome") is Dictionary:
 			result = String(m["outcome"].get("result", ""))
 		_own[String(m["id"])] = {"figures": figures_for(total), "result": result, "troops": m.get("troops", {}), "lead": lead_of(m)}
+
+## Gives the columns the server's map does not know. The same list again changes nothing.
+func set_extra(marches: Array) -> void:
+	if marches == _extra:
+		return
+	_extra = marches
+	_snap_for = {}
+
+func extra() -> Array:
+	return _extra
 
 ## The hero who leads a march, or "".
 static func lead_of(m: Dictionary) -> String:
@@ -132,7 +144,7 @@ func _gather() -> void:
 		_marches = []
 	elif not is_same(_snap_for, map.snapshot):
 		_snap_for = map.snapshot
-		_marches = (map.snapshot["marches"] as Array) + NeighbourModel.marches(map.snapshot)
+		_marches = (map.snapshot["marches"] as Array) + NeighbourModel.marches(map.snapshot) + _extra
 
 ## The neighbours under attack now, as [the raiders' tile, the camp] pairs.
 func _raided() -> Array:

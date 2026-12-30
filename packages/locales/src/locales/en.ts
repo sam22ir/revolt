@@ -1,5 +1,6 @@
 import { colonialEn } from "./colonial/en.ts";
 import { livingEn } from "./living/en.ts";
+import { togetherEn } from "./together/en.ts";
 import { guidingEn } from "./guiding/en.ts";
 export const en = {
   app: { title: "revolt" },
@@ -123,6 +124,19 @@ export const en = {
     unknown_building: "That building does not exist",
     wrong_era: "That building is not available in this era",
     already_built: "Your alliance already has that building",
+    gives_done: "You gave all you can today. Come back tomorrow",
+    lesson_done: "This lesson is learned to the end",
+    chest_gone: "No chest is waiting",
+    chests_done: "You opened all the chests you can today",
+    no_help_open: "Nobody needs help right now",
+    top_level: "It is as high as it goes",
+    alliance_level: "The alliance must reach a higher level first",
+    send_limit: "That is more than you can send today",
+    take_limit: "Your friend cannot take more today",
+    gifts_full: "Your friend's gifts are full. They must open some first",
+    guards_full: "Enough friends stand guard there already",
+    no_camp: "Your friend has no camp on the map yet",
+    own_camp: "That is your own camp",
     slots_full: "Your alliance has no building slot left. Raise its level for more.",
     no_build: "That building has not been started",
     build_done: "That building is already finished",
@@ -491,11 +505,13 @@ export const en = {
       done: "Finished",
     },
     buildingDef: {
-      field_hospital: { name: "Field hospital", effect: "Heals {{percent}}% more of the wounded after each battle." },
-      command_post: { name: "Command post", effect: "Rallies take {{riders}} more troops and gather {{percent}}% faster." },
-      training_camp: { name: "Training camp", effect: "Training is {{percent}}% faster for members nearby." },
-      radio_tower: { name: "Radio tower", effect: "Shows Ash Legion movements within {{tiles}} tiles." },
-      supply_depot: { name: "Supply depot", effect: "Members draw {{percent}}% of the shared water and fuel from it." },
+      field_hospital: { name: "Field hospital", effect: "The wounded heal {{percent}}% faster in every member's camp." },
+      command_post: { name: "Command post", effect: "Rallies hit {{percent}}% harder." },
+      training_camp: { name: "Training camp", effect: "Fighters train {{percent}}% faster in every member's camp." },
+      shared_store: { name: "Shared store", effect: "Every member's stores hold {{percent}}% more." },
+      lookout_tower: { name: "Watchtower", effect: "Every member's camp holds {{percent}}% better when the army comes." },
+      radio_tower: { name: "Radio tower", effect: "Every member's lookouts judge targets {{count}} levels better." },
+      supply_depot: { name: "Supply depot", effect: "Every member's columns carry {{percent}}% more." },
     },
     hqMoveTitle: "Move the HQ?",
     hqMoveWarning: "Moving the HQ destroys these alliance buildings: {{buildings}}.",
@@ -510,7 +526,7 @@ export const en = {
     notSent: "Not sent: chat is offline.",
   },
   help: {
-    kind: { upgrade: "Upgrade", upgrade2: "Upgrade", training: "Training" },
+    kind: { upgrade: "Upgrade", upgrade2: "Upgrade", training: "Training", healing: "Healing" },
     list: "Help requests",
     empty: "No one needs help right now.",
     progress: "Helped {{count}} of {{max}}",
@@ -1374,6 +1390,7 @@ export const en = {
   ...colonialEn,
   ...livingEn,
   ...guidingEn,
+  ...togetherEn,
   language: { en: "English", fr: "Français", ar: "العربية" },
   skill: {
     steady_care: { name: "Steady care", desc: "Many who would have been lost come home wounded instead." },

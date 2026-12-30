@@ -10,14 +10,14 @@ func _build(id: String, donated := {}, status := "building", workers := 0, on_wa
 	}
 
 func test_the_ids_and_eras_come_from_the_balance_table() -> void:
-	assert_eq(AllianceBuildingsModel.ids(), ["field_hospital", "command_post", "training_camp", "radio_tower", "supply_depot"])
+	assert_eq(AllianceBuildingsModel.ids(), ["field_hospital", "command_post", "training_camp", "shared_store", "lookout_tower", "radio_tower", "supply_depot"])
 	assert_eq(AllianceBuildingsModel.era_of("radio_tower"), "modern")
 	assert_eq(AllianceBuildingsModel.era_of("nope"), "")
 	assert_eq(AllianceBuildingsModel.def_of("nope"), {})
 
 func test_startable_lists_the_era_buildings_not_yet_started() -> void:
-	assert_eq(AllianceBuildingsModel.startable("liberation", []), ["field_hospital", "command_post", "training_camp"])
-	assert_eq(AllianceBuildingsModel.startable("liberation", [{"building": "command_post"}]), ["field_hospital", "training_camp"])
+	assert_eq(AllianceBuildingsModel.startable("liberation", []), ["field_hospital", "command_post", "training_camp", "shared_store", "lookout_tower"])
+	assert_eq(AllianceBuildingsModel.startable("liberation", [{"building": "command_post"}]), ["field_hospital", "training_camp", "shared_store", "lookout_tower"])
 	assert_eq(AllianceBuildingsModel.startable("modern", [{"building": "radio_tower"}]), ["supply_depot"])
 	assert_eq(AllianceBuildingsModel.startable("modern", [{"building": "radio_tower"}, {"building": "supply_depot"}]), [])
 
@@ -73,11 +73,10 @@ func test_marker_state_is_inactive_when_cut_off_else_done_or_building() -> void:
 	assert_eq(AllianceBuildingsModel.marker_state(_build("field_hospital", {}, "building")), "building")
 
 func test_effect_numbers_are_whole_percentages_riders_and_tiles() -> void:
-	assert_eq(AllianceBuildingsModel.effect_vars("field_hospital"), {"percent": 20})
-	assert_eq(AllianceBuildingsModel.effect_vars("command_post"), {"percent": 20, "riders": 2})
-	assert_eq(AllianceBuildingsModel.effect_vars("training_camp"), {"percent": 10})
-	assert_eq(AllianceBuildingsModel.effect_vars("radio_tower"), {"tiles": 10})
-	assert_eq(AllianceBuildingsModel.effect_vars("supply_depot"), {"percent": 10})
+	assert_almost_eq(AllianceBuildingsModel.gives("field_hospital", 1), 0.2, 0.001)
+	assert_almost_eq(AllianceBuildingsModel.gives("field_hospital", 9), 0.4, 0.001, "never past the last level")
+	assert_eq(AllianceBuildingsModel.gives("field_hospital", 0), 0.0)
+	assert_string_contains(AllianceBuildingsModel.effect_text("training_camp", 2), Fmt.amount(Fmt.lang(), 14))
 
 func test_an_hq_move_refusal_names_the_buildings_it_would_lose() -> void:
 	assert_eq(AllianceBuildingsModel.lost_ids({"reason": "buildings_will_be_lost", "buildings": ["field_hospital", "radio_tower"]}), ["field_hospital", "radio_tower"])

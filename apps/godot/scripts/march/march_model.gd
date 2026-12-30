@@ -70,7 +70,7 @@ static func check(state: Dictionary, troops: Dictionary, loadout: Variant) -> St
 	for id: String in Balance.data()["troopIds"]:
 		if int(troops.get(id, 0)) > int(home.get(id, 0)):
 			return "not_enough_troops"
-	if (state.get("marches", []) as Array).size() >= int(Balance.data()["map"]["maxMarches"]):
+	if (state.get("marches", []) as Array).filter(func(m: Dictionary) -> bool: return not m.has("guard")).size() >= int(Balance.data()["map"]["maxMarches"]):
 		return "too_many_marches"
 	if int(state.get("resources", {}).get("fuel", 0)) < fuel_cost(troops):
 		return "not_enough_fuel"

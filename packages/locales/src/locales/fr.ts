@@ -1,5 +1,6 @@
 import { colonialFr } from "./colonial/fr.ts";
 import { livingFr } from "./living/fr.ts";
+import { togetherFr } from "./together/fr.ts";
 import { guidingFr } from "./guiding/fr.ts";
 import type { LocaleShape } from "../locale-shape.ts";
 
@@ -128,6 +129,19 @@ export const fr: LocaleShape = {
     unknown_building: "Ce bâtiment n’existe pas",
     wrong_era: "Ce bâtiment n’est pas disponible à cette époque",
     already_built: "Votre alliance possède déjà ce bâtiment",
+    gives_done: "Vous avez donné tout ce que vous pouviez aujourd’hui. Revenez demain",
+    lesson_done: "Cette leçon est apprise jusqu’au bout",
+    chest_gone: "Aucun coffre n’attend",
+    chests_done: "Vous avez ouvert tous les coffres possibles aujourd’hui",
+    no_help_open: "Personne n’a besoin d’aide pour le moment",
+    top_level: "C’est le niveau le plus haut",
+    alliance_level: "L’alliance doit d’abord atteindre un niveau plus haut",
+    send_limit: "C’est plus que ce que vous pouvez envoyer aujourd’hui",
+    take_limit: "Votre ami ne peut pas recevoir plus aujourd’hui",
+    gifts_full: "Les cadeaux de votre ami débordent. Il doit d’abord en ouvrir",
+    guards_full: "Assez d’amis montent déjà la garde là-bas",
+    no_camp: "Votre ami n’a pas encore de camp sur la carte",
+    own_camp: "C’est votre propre camp",
     slots_full: "Votre alliance n’a plus d’emplacement libre. Montez de niveau pour en ajouter.",
     no_build: "Ce bâtiment n’a pas été commencé",
     build_done: "Ce bâtiment est déjà terminé",
@@ -496,11 +510,13 @@ export const fr: LocaleShape = {
       done: "Terminé",
     },
     buildingDef: {
-      field_hospital: { name: "Hôpital de campagne", effect: "Soigne {{percent}} % de blessés en plus après chaque bataille." },
-      command_post: { name: "Poste de commandement", effect: "Les ralliements prennent {{riders}} troupes de plus et se rassemblent {{percent}} % plus vite." },
-      training_camp: { name: "Camp d'entraînement", effect: "L'entraînement est {{percent}} % plus rapide pour les membres proches." },
-      radio_tower: { name: "Tour radio", effect: "Montre les mouvements de la Légion des cendres dans un rayon de {{tiles}} cases." },
-      supply_depot: { name: "Dépôt de ravitaillement", effect: "Les membres puisent {{percent}} % de l'eau et du carburant communs dans ce dépôt." },
+      field_hospital: { name: "Hôpital de campagne", effect: "Les blessés guérissent {{percent}} % plus vite dans le camp de chaque membre." },
+      command_post: { name: "Poste de commandement", effect: "Les ralliements frappent {{percent}} % plus fort." },
+      training_camp: { name: "Camp d'entraînement", effect: "Les combattants s'entraînent {{percent}} % plus vite dans le camp de chaque membre." },
+      shared_store: { name: "Réserve commune", effect: "Les réserves de chaque membre contiennent {{percent}} % de plus." },
+      lookout_tower: { name: "Tour de guet", effect: "Le camp de chaque membre tient {{percent}} % mieux quand l'armée arrive." },
+      radio_tower: { name: "Tour radio", effect: "Les guetteurs de chaque membre jugent mieux les cibles de {{count}} niveaux." },
+      supply_depot: { name: "Dépôt de ravitaillement", effect: "Les colonnes de chaque membre portent {{percent}} % de plus." },
     },
     hqMoveTitle: "Déplacer le QG ?",
     hqMoveWarning: "Déplacer le QG détruit ces bâtiments de l'alliance : {{buildings}}.",
@@ -515,7 +531,7 @@ export const fr: LocaleShape = {
     notSent: "Non envoyé : la discussion est hors ligne.",
   },
   help: {
-    kind: { upgrade: "Amélioration", upgrade2: "Amélioration", training: "Entraînement" },
+    kind: { upgrade: "Amélioration", upgrade2: "Amélioration", training: "Entraînement", healing: "Soins" },
     list: "Demandes d’aide",
     empty: "Personne n’a besoin d’aide pour le moment.",
     progress: "Aidé {{count}} fois sur {{max}}",
@@ -1379,6 +1395,7 @@ export const fr: LocaleShape = {
   ...colonialFr,
   ...livingFr,
   ...guidingFr,
+  ...togetherFr,
   language: { en: "English", fr: "Français", ar: "العربية" },
   skill: {
     steady_care: { name: "Soins patients", desc: "Beaucoup de ceux qui seraient tombés reviennent blessés." },

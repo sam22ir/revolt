@@ -50,7 +50,7 @@ export const speedUp = (state: BaseState, job: HelpKind, tokens: number, held: n
   const wanted = Math.min(tokens * SPEEDUP_TOKEN_MS, allowance);
   const r = reduceJob(s, job, wanted, now);
   if (!r.changed) return { ok: false, reason: "no_speedup_job", state: s };
-  const after = job === "upgrade" ? r.state.queue : job === "upgrade2" ? r.state.queue2 : r.state.training;
+  const after = job === "upgrade" ? r.state.queue : job === "upgrade2" ? r.state.queue2 : job === "healing" ? r.state.healing : r.state.training;
   const appliedMs = running.endsAt - (after?.endsAt ?? running.endsAt);
   return { ok: true, state: r.state, appliedMs, tokensUsed: Math.min(tokens, Math.ceil(appliedMs / SPEEDUP_TOKEN_MS)) };
 };

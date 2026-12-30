@@ -13,6 +13,8 @@ import type { LessonId, NeedKind } from "./data/villages.ts";
 import type { VillageTrust } from "./villages.ts";
 import type { GiftLedger } from "./gifts.ts";
 import type { ItemCounts } from "./items.ts";
+import type { Guard } from "./alliance-aid.ts";
+import type { AlliancePerks } from "./alliance-perks.ts";
 
 export interface UpgradeJob {
   readonly building: BuildingId;
@@ -102,6 +104,10 @@ export interface MarchState {
    * departure; brought back if the village was already helped that day). `target.npcId` is the village id, `target.level` 0.
    */
   readonly aid?: { readonly village: string; readonly need: NeedKind; readonly day: number; readonly cost: Resources };
+  /** Fighters lent to a friend's camp (src/alliance-aid.ts): whose, and until when they stay. `target.npcId` is `camp:<name>`, `target.level` 0. */
+  readonly guard?: { readonly handle: string; readonly until: number };
+  /** Workers on their way home from a building of the alliance (src/alliance-aid.ts `walkHome`). */
+  readonly work?: { readonly building: string };
   /** How the march fights (data/tactics.ts). Absent on rallies, harvests, aid and older marches. */
   readonly tactic?: Tactic;
   /** Heroes leading the march, if any. Their battle effects use the levels recorded here. */
@@ -133,6 +139,10 @@ export interface BaseState {
   readonly gifts?: GiftLedger;
   /** How often the player came to the aid of each computer-run alliance (src/neighbours.ts), by its number. Absent until the first time. */
   readonly friends?: Readonly<Record<string, number>>;
+  /** What the player's alliance gives them (src/alliance-perks.ts). Kept up to date by the server; absent without one. */
+  readonly perks?: AlliancePerks;
+  /** Fighters friends lent to this camp (src/alliance-aid.ts). Absent until the first. */
+  readonly guards?: readonly Guard[];
   readonly resources: Resources;
   readonly levels: Readonly<Record<BuildingId, number>>;
   /** What the first builders are at. */

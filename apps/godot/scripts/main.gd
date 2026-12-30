@@ -537,6 +537,7 @@ func _on_build_requested(tile: Vector2i) -> void:
 ## Ends a placement (built or cancelled): the map clears its ghost and lights, and the alliance page comes back on the Buildings tab.
 func _end_spot_pick() -> void:
 	var none: Array[Vector2i] = []
+	var built := _spot_building
 	_spot_building = ""
 	_spot_valid = none
 	_ghost_tile = AllianceGhostModel.NO_TILE
@@ -546,7 +547,7 @@ func _end_spot_pick() -> void:
 	_spot_bar.hide_bar()
 	_show_screen("alliance")
 	_home = _spot_home
-	_alliance_screen.show_buildings()
+	_alliance_screen.show_buildings(built)
 
 ## Selects a tile (the outline on the map and the sheet), or clears the selection with (-1, -1).
 func _select_tile(tile: Vector2i) -> void:
@@ -1259,6 +1260,10 @@ func _build_hud() -> void:
 	_march_tokens.recall_requested.connect(func(march_id: String) -> void: _recall_harvest(march_id, false))
 	_alliance_screen.rally_join_requested.connect(func(rally: Dictionary) -> void: _open_march_sheet(RallyModel.npc_of(rally), "rally_join", rally))
 	_alliance_screen.pick_map_requested.connect(_start_spot_pick)
+	_alliance_screen.chests_requested.connect(_offer_reward)
+	_alliance_screen.place_hq_requested.connect(func() -> void:
+		_show_screen("map")
+		_radio.say(Loc.t("together.noHqLeader"), _clock.now_ms(Time.get_ticks_msec())))
 	_spot_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_spot_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_spot_bar.offset_left = 16
@@ -1453,7 +1458,7 @@ func _go_to_building(building: String, mode := "upgrade") -> void:
 ## The one-dot marks: unread chat or an open help request on Alliance, a report not yet opened on Reports.
 func _update_dots() -> void:
 	var now := _clock.now_ms(Time.get_ticks_msec())
-	_bottom.buttons["alliance"].set_dot(HudModel.alliance_dot(_session.unread(), HelpModel.open_requests(_session.help, now).size()))
+	_bottom.buttons["alliance"].set_dot(HudModel.alliance_dot(_session.unread(), HelpModel.open_requests(_session.help, now).size() + (AllianceHomeModel.chests_of(_session.alliance).size() if _session.alliance is Dictionary else 0)))
 	_bottom.buttons["reports"].set_dot(_reports_unseen)
 	_live_button.set_dot(LiveModel.waiting(_live.events, _live.season) > 0)
 	_bottom.buttons["missions"].set_dot(MissionsModel.claimable(_session.missions) > 0)
@@ -1516,11 +1521,26 @@ func _place_march_tokens() -> void:
 
 ## Where a march of the player's is now, on the map.
 func _look_at_march(id: String) -> void:
-	for m: Dictionary in _map.snapshot.get("marches", []):
+	for m: Dictionary in (_map.snapshot.get("marches", []) as Array) + _map.markers().extra():
 		if String(m["id"]) == id:
 			var at := MarchesModel.position(m, _clock.now_ms(Time.get_ticks_msec()))
 			_select_tile(Vector2i(-1, -1))
 			_look_at_tile(Vector2i(int(at["x"]), int(at["y"])), false)
+
+## The player's marches: the camp's own, and their workers out for the alliance.
+func _own_marches() -> Array:
+	return (_session.state.get("marches", []) as Array) + AllianceBuildingsModel.work_marches(_session.alliance).filter(func(m: Dictionary) -> bool: return m["mine"])
+
+## The columns the server's map does not send: the player's guards and workers, and the workers of the other members.
+func _off_map_marches(own: Array) -> Array:
+	var out: Array = []
+	for m: Dictionary in own:
+		if MarchesModel.off_the_map(m):
+			out.append(m.merged({"to": m["target"], "mine": true}, true))
+	for m: Dictionary in AllianceBuildingsModel.work_marches(_session.alliance):
+		if not m["mine"]:
+			out.append(m)
+	return out
 
 ## The player's name in the top bar and in Settings (PlayerNameModel.display).
 func _show_account() -> void:
@@ -1798,7 +1818,9 @@ func _process(_delta: float) -> void:
 		_lift_find_sheet()
 	if _screen == "map" and _loaded:
 		_map.set_helped_villages(VillageModel.helped_ids(_map.snapshot, _session.state))
-		_map.markers().set_own(_session.state.get("marches", []))
+		var own_marches := _own_marches()
+		_map.markers().set_own(own_marches)
+		_map.markers().set_extra(_off_map_marches(own_marches))
 		_map.markers().tick(now, _camera.view_zoom, _map_view_rect())
 		# The same evening falls over the map as over the camp, a little lighter so the roads are still read.
 		var light := CampDay.light(now)
@@ -1816,7 +1838,7 @@ func _process(_delta: float) -> void:
 			_minimap_ms = Time.get_ticks_msec()
 			_map_tools.minimap.set_snapshot(_map.snapshot, now, _map.region_grid(), _map.land_picture())
 			_find_sheet.set_snapshot(_map.snapshot)
-		_march_tokens.update_view(_session.state.get("marches", []), now, _march_sheet.is_open() or _neighbours_sheet.visible or _find_sheet.visible)
+		_march_tokens.update_view(own_marches, now, _march_sheet.is_open() or _neighbours_sheet.visible or _find_sheet.visible)
 	else:
 		_march_tokens.visible = false
 	var askable := ["upgrade", "upgrade2", "training"].filter(func(kind: String) -> bool: return HelpModel.can_ask(_session.alliance, _session.help, kind, now))

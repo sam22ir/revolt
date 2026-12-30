@@ -8,6 +8,8 @@ import type { AllianceRank } from "./alliance.ts";
 import type { HeroId } from "./hero-id.ts";
 import type { HeroLoadout } from "./hero-loadout.ts";
 import type { HelpKind } from "./help.ts";
+import type { AlliancePerks } from "./alliance-perks.ts";
+import type { ChestKind } from "./data/alliance-aid.ts";
 import type { CosmeticId, CosmeticSlot } from "./data/cosmetics.ts";
 import type { EventId } from "./data/events.ts";
 import type { DailyMissionId, MissionMetric, QuestGoal, QuestId, WeeklyGoalId } from "./data/missions.ts";
@@ -38,6 +40,8 @@ export interface MapHqView extends MapPoint {
   /** The alliance's tag (ASCII, the only alliance text drawn on the map canvas). */
   readonly tag: string;
   readonly mine: boolean;
+  /** The alliance's level: its headquarters is drawn as large as it has come. Absent from older servers. */
+  readonly level?: number;
 }
 
 /** A rally gathering or marching. Only the viewer's own alliance sees its rallies; the seed is never sent. */
@@ -268,6 +272,12 @@ export interface AllianceView {
   readonly level?: number;
   readonly donationPoints?: number;
   readonly buildingSlots?: number;
+  readonly lessons?: AllianceLessonsView;
+  readonly companions?: readonly CompanionView[];
+  readonly chests?: readonly AllianceChestView[];
+  readonly today?: AllianceDayView;
+  /** What the alliance gives each member now. */
+  readonly perks?: AlliancePerks;
 }
 
 /** One alliance building as its members see it. */
@@ -283,6 +293,50 @@ export interface AllianceBuildingView extends MapPoint {
   readonly workersOnWay: number;
   /** False while the building is cut off from the HQ (its territory does not count). */
   readonly active: boolean;
+  /** The level it works at now (0 while first built). */
+  readonly level?: number;
+  /** Once all the workers are there: when they will be done, and how long they build in all. */
+  readonly finishAt?: number | null;
+  readonly buildMs?: number;
+  readonly marches?: readonly WorkerMarchView[];
+}
+
+/** Workers on their way to a build, or at work on it since `arriveAt`. */
+export interface WorkerMarchView {
+  readonly id: string;
+  readonly mine: boolean;
+  readonly count: number;
+  readonly from: MapPoint;
+  readonly departAt: number;
+  readonly arriveAt: number;
+}
+
+/** One alliance lesson as its members see it: the points given so far. The level and what is missing follow from them (rules). */
+export type AllianceLessonsView = Readonly<Record<string, number>>;
+
+/** A computer-run camp that keeps a small alliance company: the number of its name, and where it stands. */
+export interface CompanionView extends MapPoint {
+  readonly name: number;
+  readonly level: number;
+}
+
+/** A chest a member's win left for everyone, that the viewer has not opened yet. */
+export interface AllianceChestView {
+  readonly id: string;
+  readonly kind: ChestKind;
+  readonly level: number;
+  /** Who won it. */
+  readonly handle: string;
+  readonly at: number;
+  /** What is in it. */
+  readonly reward: Reward;
+}
+
+/** What the viewer has done for the alliance since the day began. */
+export interface AllianceDayView {
+  readonly gives: number;
+  readonly sent: number;
+  readonly chests: number;
 }
 
 export interface AllianceListItem {

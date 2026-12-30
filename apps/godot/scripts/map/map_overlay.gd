@@ -24,16 +24,13 @@ const SITE_FLAG_MINE := Color("e0b43c")
 const HQ_OWN := Color("2f9e8f")
 const HQ_OTHER := Color("6a55a8")
 const ZONE_FILL := Color(0.18, 0.62, 0.56, 0.22)
+const ZONE_EDGE := Color(0.18, 0.62, 0.56, 0.75)
 ## The tiles a pending alliance building may take (picked on the map).
 const SPOT_FILL := Color(0.86, 0.72, 0.28, 0.45)
 const SPOT_EDGE := Color(1.0, 0.92, 0.5, 0.9)
-const BUILDING_DONE := Color("e0b43c")
 const BUILDING_PENDING := Color("d9cfb0")
-const BUILDING_INACTIVE := Color("7a7770")
+const BUILDING_CUT := Color(0.62, 0.62, 0.64, 0.92)
 ## The ground of a site: sand while it is built (with scaffold lines), gold when finished, grey when cut off.
-const BUILDING_SITE_FILL := Color(0.92, 0.76, 0.42, 0.8)
-const BUILDING_DONE_FILL := Color(0.88, 0.7, 0.24, 0.45)
-const BUILDING_INACTIVE_FILL := Color(0.48, 0.47, 0.44, 0.45)
 const GHOST_HAMMER_ALPHA := 0.6
 const TEXT_SUPERSAMPLE := 4
 const BADGE_FONT := 16
@@ -55,9 +52,9 @@ var mode := Mode.OBJECTS
 var draw_count := 0
 ## The selected target or tile (x, y), or (-1, -1): marked by MapSelection.
 var selected := Vector2i(-1, -1)
-## The viewer's alliance territory (tiles) and its buildings (the view's entries), drawn on the ground under the camps.
+## The viewer's alliance territory (tiles), drawn on the ground under the camps with a line round it.
 var zone_tiles: Array[Vector2i] = []
-var zone_buildings: Array = []
+var _zone_edge := PackedVector2Array()
 var spot_tiles: Array[Vector2i] = []
 ## The ghost of an alliance building being placed: its tile (AllianceGhostModel.NO_TILE for none) and whether the spot is valid.
 var ghost_tile := AllianceGhostModel.NO_TILE
@@ -97,6 +94,8 @@ func _draw() -> void:
 		return
 	for t: Vector2i in zone_tiles:
 		draw_colored_polygon(Iso.footprint(t.x, t.y, 1, 1), ZONE_FILL)
+	if _zone_edge.size() > 1:
+		draw_multiline(_zone_edge, ZONE_EDGE, 2.5)
 	for t: Vector2i in spot_tiles:
 		var lit := Iso.footprint(t.x, t.y, 1, 1)
 		draw_colored_polygon(lit, SPOT_FILL)
@@ -105,16 +104,13 @@ func _draw() -> void:
 	# From the back of the map to the front, so what stands nearer covers what is behind it.
 	for p: Array in places_in_order(snap):
 		(p[0] as Callable).call(p[2])
-	for b: Variant in zone_buildings:
-		if b is Dictionary:
-			_draw_alliance_building(b)
 	_draw_ghost()
 
 ## Every place of the snapshot as [how to draw it, how to draw its badge, it], the farthest first.
 func places_in_order(snap: Dictionary) -> Array:
 	var how := {
 		"village": [_draw_village, _badge_village], "site": [_draw_site, _badge_site], "base": [_draw_base, _badge_base], "neighbour": [_draw_neighbour, _badge_neighbour],
-		"npc": [_draw_npc, _badge_npc], "freed": [_draw_freed, _badge_none], "hq": [_draw_hq, _badge_hq], "sight": [_draw_sight, _badge_none],
+		"npc": [_draw_npc, _badge_npc], "freed": [_draw_freed, _badge_none], "hq": [_draw_hq, _badge_hq], "ally": [_draw_ally, _badge_ally], "sight": [_draw_sight, _badge_none],
 	}
 	var seen := window.grow(PLACE_REACH)
 	return MapPlaces.all(snap, map.sights(), map.own_look).filter(func(p: Dictionary) -> bool: return not window.has_area() or seen.has_point(p["centre"])).map(func(p: Dictionary) -> Array: return how[p["kind"]] + [p["it"]])
@@ -336,47 +332,47 @@ func _draw_site_flag(base: Vector2, color: Color) -> void:
 func _draw_hq(h: Dictionary) -> void:
 	var c := Iso.tile_center(int(h["x"]), int(h["y"]))
 	var color := HQ_OWN if h["mine"] else HQ_OTHER
+	var wide := MapArt.rect(MapArt.hq_piece(int(h.get("level", 1))), Vector2.ZERO).size.x * 0.58
 	for step in 3:
-		draw_colored_polygon(_oval(c, Vector2(86.0, 46.0) * (1.0 - 0.07 * step)), Color(color, 0.16))
-	_draw_piece(MapArt.era_piece("alliance_hq"), c)
+		draw_colored_polygon(_oval(c, Vector2(wide, wide * 0.53) * (1.0 - 0.07 * step)), Color(color, 0.16))
+	_draw_piece(MapArt.hq_piece(int(h.get("level", 1))), c)
 
 func _badge_hq(h: Dictionary) -> void:
 	# Under it, like every camp's: over it, it lay on the plate of the camp behind.
 	var tag := String(h["tag"])
 	if _tag_re.search(tag) != null:
-		_draw_plate("[%s]" % tag, Iso.tile_center(int(h["x"]), int(h["y"])) + Vector2(0.0, Iso.TILE_H * 0.72), HQ_OWN if h["mine"] else HQ_OTHER)
+		_draw_plate("[%s]" % tag, Iso.tile_center(int(h["x"]), int(h["y"])) + Vector2(0.0, maxf(Iso.TILE_H * 0.72, _under(MapArt.hq_piece(int(h.get("level", 1)))))), HQ_OWN if h["mine"] else HQ_OTHER)
 
-## An alliance building's site: its tile on the ground, sand while it is being built (scaffold lines and a hammer over it), gold when finished
-## and grey when cut off from the HQ. Its name and progress are in the tap sheet (no canvas text).
-func _draw_alliance_building(b: Dictionary) -> void:
-	var state := AllianceBuildingsModel.marker_state(b)
-	var corners := Iso.footprint(int(b["x"]), int(b["y"]), 1, 1)
-	var fill := BUILDING_SITE_FILL
-	var edge := BUILDING_PENDING
-	if state == AllianceBuildingsModel.MARKER_DONE:
-		fill = BUILDING_DONE_FILL
-		edge = BUILDING_DONE
-	elif state == AllianceBuildingsModel.MARKER_INACTIVE:
-		fill = BUILDING_INACTIVE_FILL
-		edge = BUILDING_INACTIVE
-	draw_colored_polygon(corners, fill)
-	if state == AllianceBuildingsModel.MARKER_BUILDING:
-		# A dark backing under the bright edge keeps the site readable on sand, grass and rock alike.
-		_outline(corners, BADGE_FILL, 7.0)
-		_outline(corners, OUTLINE, 3.5)
-		# Scaffold lines across the site, and the hammer over its centre.
-		draw_line(corners[0], corners[2], OUTLINE, 2.5)
-		draw_line(corners[1], corners[3], OUTLINE, 2.5)
-		_draw_hammer(Iso.tile_center(int(b["x"]), int(b["y"])), 1.0)
-	else:
-		_outline(corners, edge, 3.0)
+## How far below its middle a piece's picture ends, in world px: where its plate goes.
+func _under(piece: String) -> float:
+	return MapArt.rect(piece, Vector2.ZERO).end.y + 6.0
+
+## A building of the player's own alliance: the marked ground while it is first built, then the building itself, grey while it is cut off
+## from the headquarters.
+func _draw_ally(b: Dictionary) -> void:
+	var c := Iso.tile_center(int(b["x"]), int(b["y"]))
+	var cut := AllianceBuildingsModel.marker_state(b) == AllianceBuildingsModel.MARKER_INACTIVE
+	_draw_piece(MapArt.ally_piece(String(b["building"]), int(b.get("level", 0))), c, BUILDING_CUT if cut else Color.WHITE)
+
+## Its level, and a hammer beside it while it is built or raised.
+func _badge_ally(b: Dictionary) -> void:
+	var c := Iso.tile_center(int(b["x"]), int(b["y"]))
+	var level := int(b.get("level", 0))
+	var low := c + Vector2(0.0, _under(MapArt.ally_piece(String(b["building"]), level)) - 6.0)
+	if AllianceBuildingsModel.marker_state(b) == AllianceBuildingsModel.MARKER_BUILDING:
+		var at := low + Vector2(18.0 if level > 0 else 0.0, 0.0)
+		draw_circle(at, SITE_BADGE_RADIUS + 1.0, BADGE_FILL)
+		draw_arc(at, SITE_BADGE_RADIUS + 1.0, 0.0, TAU, 28, BUILDING_PENDING, 2.6, true)
+		_draw_hammer(at, 1.0, 0.42)
+	if level > 0:
+		_draw_level_badge(low - Vector2(18.0 if String(b.get("status", "")) == AllianceBuildingsModel.STATUS_BUILDING else 0.0, 0.0), SITE_BADGE_RADIUS, str(level), HQ_OWN, SITE_BADGE_FONT)
 
 ## The hammer over a building site at `c`, drawn at `alpha` (the ghost is see-through).
-func _draw_hammer(c: Vector2, alpha: float) -> void:
+func _draw_hammer(c: Vector2, alpha: float, wide := 0.9) -> void:
 	var hammer := HudIcon.load_texture("hammer")
 	if hammer == null:
 		return
-	var size := Vector2.ONE * 0.9 * Iso.TILE_H
+	var size := Vector2.ONE * wide * Iso.TILE_H
 	draw_texture_rect(hammer, Rect2(c - size * 0.5, size), false, Color(1, 1, 1, alpha))
 
 func _outline(corners: PackedVector2Array, colour: Color, width: float) -> void:
@@ -402,13 +398,26 @@ func set_ghost(tile: Vector2i, ok: bool) -> void:
 	ghost_ok = ok
 	queue_redraw()
 
-## Sets the viewer's alliance territory and buildings (from GET /v1/alliance). Empty lists clear them.
-func set_zone(tiles: Array[Vector2i], buildings: Array) -> void:
-	if tiles == zone_tiles and buildings == zone_buildings:
+## Sets the viewer's alliance territory (from GET /v1/alliance). An empty list clears it.
+func set_zone(tiles: Array[Vector2i]) -> void:
+	if tiles == zone_tiles:
 		return
 	zone_tiles = tiles
-	zone_buildings = buildings
+	_zone_edge = zone_edge(tiles)
 	queue_redraw()
+
+## The line round a territory: the sides of its tiles that no other tile of it shares, as pairs of points.
+static func zone_edge(tiles: Array[Vector2i]) -> PackedVector2Array:
+	var held := {}
+	for t: Vector2i in tiles:
+		held[t] = true
+	var out := PackedVector2Array()
+	for t: Vector2i in tiles:
+		for side: Array in [[Vector2i.UP, Vector2i(0, 0), Vector2i(1, 0)], [Vector2i.RIGHT, Vector2i(1, 0), Vector2i(1, 1)], [Vector2i.DOWN, Vector2i(1, 1), Vector2i(0, 1)], [Vector2i.LEFT, Vector2i(0, 1), Vector2i(0, 0)]]:
+			if not held.has(t + side[0]):
+				for end: Vector2i in [t + side[1], t + side[2]]:
+					out.append(Iso.tile_to_world(end.x, end.y))
+	return out
 
 ## Lights the tiles a pending alliance building may take. Empty clears them.
 func set_spot_tiles(tiles: Array[Vector2i]) -> void:

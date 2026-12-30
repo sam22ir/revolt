@@ -145,9 +145,22 @@ func set_spot_tiles(tiles: Array[Vector2i]) -> void:
 func set_ghost(tile: Vector2i, ok: bool) -> void:
 	_objects.set_ghost(tile, ok)
 
-## The viewer's alliance territory and buildings (see MapOverlay.set_zone).
+## The viewer's alliance territory (see MapOverlay.set_zone) and the buildings of its village.
 func set_alliance_zone(tiles: Array[Vector2i], buildings: Array) -> void:
-	_objects.set_zone(tiles, buildings)
+	_objects.set_zone(tiles)
+	if buildings == _ally:
+		return
+	_ally = buildings
+	if not snapshot.is_empty() and not _building:
+		apply_snapshot(snapshot)
+
+var _ally: Array = []
+
+## The snapshot with the buildings of the player's own alliance in it, so they stand on the map like every other place (MapPlaces).
+func _with_ally(snap: Dictionary) -> Dictionary:
+	var out := snap.duplicate()
+	out["ally"] = _ally.filter(func(b: Variant) -> bool: return b is Dictionary)
+	return out
 
 ## Takes the villages helped today; the objects are drawn again only when the set changed.
 func set_helped_villages(ids: Dictionary) -> void:
@@ -327,7 +340,7 @@ func build(snap: Dictionary) -> void:
 	var lap := func(stage: String) -> void:
 		build_times.append([stage, Time.get_ticks_msec() - t[0]])
 		t[0] = Time.get_ticks_msec()
-	snapshot = snap
+	snapshot = _with_ally(snap)
 	size = int(snap["size"])
 	terrain_seed = int(snap["terrainSeed"])
 	liberated = Balance.liberated_regions(snap["liberations"], int(snap["now"]))
@@ -413,6 +426,8 @@ func build(snap: Dictionary) -> void:
 	_building = false
 	if windowed and _last_zoom > 0.0:
 		set_view(_last_view, _last_zoom)
+	if _pending.is_empty() and snapshot["ally"].size() != _ally.size():
+		_pending = snap
 	if not _pending.is_empty():
 		var next := _pending
 		_pending = {}
@@ -532,7 +547,7 @@ func apply_snapshot(snap: Dictionary) -> void:
 		await build(snap)
 		return
 	var occupied_before := occupied_tiles()
-	snapshot = snap
+	snapshot = _with_ally(snap)
 	var now_liberated := Balance.liberated_regions(snap["liberations"], int(snap["now"]))
 	if now_liberated != liberated:
 		liberated = now_liberated

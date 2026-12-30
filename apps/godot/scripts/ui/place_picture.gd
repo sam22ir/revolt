@@ -36,7 +36,7 @@ static func of_tile(info: Dictionary, size := 76.0) -> PlacePicture:
 		"freed":
 			return PlacePicture.new("fortress_free", size)
 		"hq":
-			return PlacePicture.new(MapArt.era_piece("alliance_hq"), size)
+			return PlacePicture.new(MapArt.hq_piece(int(info["hq"].get("level", 1))), size)
 		"npc":
 			return of_npc(String(info["npc"]["kind"]), size, int(info["npc"]["level"]))
 		"site":

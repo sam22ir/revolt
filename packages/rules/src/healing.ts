@@ -24,7 +24,7 @@ export interface HealingLessons {
 
 export const NO_HEALING_LESSONS: HealingLessons = { cost: 0, batchPerLevel: 0, time: 0 };
 
-export const healingLessons = (state: Pick<BaseState, "lessons">): HealingLessons => ({
+export const healingLessons = (state: Pick<BaseState, "lessons" | "perks">): HealingLessons => ({
   cost: lessonBonus(state, "heal_cost"),
   batchPerLevel: lessonBonus(state, "heal_batch_per_level"),
   time: lessonBonus(state, "heal_time"),

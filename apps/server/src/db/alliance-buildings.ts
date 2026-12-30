@@ -1,12 +1,15 @@
 import {
   advance,
   addTroops,
-  ALLIANCE_BUILDINGS,
   allianceTerritoryOf,
   deliverWorkers,
+  finishBuild,
+  walkHome,
   donationMet,
   isAllianceBuildingId,
   mapResources,
+  siteLevel,
+  siteNeeds,
   workersWanted,
   ZERO_TROOPS,
   type AllianceBuildSite,
@@ -21,6 +24,7 @@ import {
 } from "@revolt/rules";
 import { loadBase, saveBaseStatement } from "./bases.ts";
 import { loadServerZones, loadZones } from "./alliance-zones.ts";
+import { endTogetherStatements } from "./alliance-together.ts";
 import type { Db, DbStatement } from "./db.ts";
 
 /** A batch that found its condition changed (an assertion row was inserted): nothing was written, so the caller re-reads. */
@@ -39,6 +43,8 @@ export interface WorkerMarch {
   readonly departAt: number;
   readonly arriveAt: number;
   readonly delivered: boolean;
+  /** The camp they came from; null for those sent before the map showed them. */
+  readonly from: MapPoint | null;
 }
 
 interface BuildRow {
@@ -51,6 +57,8 @@ interface BuildRow {
   readonly workers: number;
   readonly started_at: number;
   readonly completed_at: number | null;
+  readonly level: number;
+  readonly finish_at: number | null;
 }
 
 interface MarchRow {
@@ -63,6 +71,8 @@ interface MarchRow {
   readonly depart_at: number;
   readonly arrive_at: number;
   readonly delivered: number;
+  readonly from_x: number | null;
+  readonly from_y: number | null;
 }
 
 /** The JSON of donated resources, always in the same key order, so a compare-and-set can match it. */
@@ -78,7 +88,7 @@ const parseDonated = (raw: string): Resources => {
 
 const siteOf = (r: BuildRow): AllianceBuildSite | null =>
   isAllianceBuildingId(r.building)
-    ? { building: r.building, x: r.x, y: r.y, donated: parseDonated(r.donated), workers: r.workers, startedAt: r.started_at, completedAt: r.completed_at }
+    ? { building: r.building, x: r.x, y: r.y, donated: parseDonated(r.donated), workers: r.workers, startedAt: r.started_at, completedAt: r.completed_at, level: r.status === "done" ? Math.max(1, r.level) : r.level, finishAt: r.finish_at }
     : null;
 
 const marchOf = (r: MarchRow): WorkerMarch => ({
@@ -91,6 +101,7 @@ const marchOf = (r: MarchRow): WorkerMarch => ({
   departAt: r.depart_at,
   arriveAt: r.arrive_at,
   delivered: r.delivered === 1,
+  from: r.from_x === null || r.from_y === null ? null : { x: r.from_x, y: r.from_y },
 });
 
 /** One alliance's buildings and treasury. `hq` comes from the map (the HQ lives there). */
@@ -139,6 +150,14 @@ export const insertBuildStatement = (db: Db, allianceId: string, server: string,
        VALUES (?, ?, ?, ?, ?, 'building', ?, 0, ?, NULL)`,
     )
     .bind(allianceId, server, site.building, site.x, site.y, donatedJson(site.donated), site.startedAt);
+
+/** A standing building goes back to being built, for its next level; only while it stands as it was read. */
+export const raiseStatements = (db: Db, allianceId: string, site: AllianceBuildSite): DbStatement[] => [
+  db
+    .prepare("UPDATE alliance_buildings SET status = 'building', donated = ?, workers = 0, started_at = ?, finish_at = NULL, completed_at = NULL WHERE alliance_id = ? AND building = ? AND status = 'done' AND level = ?")
+    .bind(donatedJson(site.donated), site.startedAt, allianceId, site.building, siteLevel(site)),
+  assertion(db, "changes() = 1"),
+];
 
 /** Writes a build's donation in a compare-and-set on the donation it had. */
 export const donationStatements = (db: Db, allianceId: string, site: AllianceBuildSite, before: Resources): DbStatement[] => [
@@ -237,9 +256,9 @@ export interface SettlePlan {
 }
 
 /**
- * Works out what the due worker marches change: each arrival adds its strength to its build (the build completes at the
- * arrival that reaches the need); a build that completes sends every other march of its own home; a march whose build is
- * gone sends its troops home. Pure apart from reading the senders' bases.
+ * Works out what is due: each arrival adds its strength to its build; the arrival that reaches the need starts the building, and when the
+ * workers' time is up it stands and every march of its own sets out for home. A march whose build is gone (or that nobody needed) goes
+ * home. Pure apart from reading the senders' bases.
  */
 const planSettle = async (db: Db, world: World, allianceId: string, state: AllianceBuildings, marches: readonly WorkerMarch[], now: number): Promise<SettlePlan> => {
   const ledger = new BaseLedger(db, world, now);
@@ -259,25 +278,30 @@ const planSettle = async (db: Db, world: World, allianceId: string, state: Allia
     s = r.state;
     delivered.push(m.id);
   }
-  const finishedNow = new Set<string>(s.builds.filter((b) => b.completedAt !== null && !finishedBefore.has(b.building)).map((b) => b.building));
+  for (const b of s.builds) s = finishBuild(s, b.building, now);
+  const finishedNow = new Map(s.builds.filter((b) => b.completedAt !== null && !finishedBefore.has(b.building)).map((b) => [b.building as string, b]));
   for (const m of marches) {
-    if (removed.has(m.id) || !finishedNow.has(m.building)) continue;
-    await sendHome(ledger, m);
+    const site = finishedNow.get(m.building);
+    if (removed.has(m.id) || site === undefined || site.completedAt === null) continue;
+    const { from } = m;
+    const finishedAt = site.completedAt;
+    if (from === null) await sendHome(ledger, m);
+    else await ledger.change(m.accountId, (b) => walkHome(b, { id: m.id, building: m.building, site, from, troops: troopsOf(m.troop, m.count), departAt: m.departAt, arriveAt: m.arriveAt, finishedAt, now }));
     removed.add(m.id);
   }
   const statements: DbStatement[] = [];
   let changed = false;
   for (const b of s.builds) {
     const before = state.builds.find((x) => x.building === b.building);
-    if (before === undefined || before.workers === b.workers) continue;
+    if (before === undefined || (before.workers === b.workers && before.completedAt === b.completedAt)) continue;
     changed = true;
     const status = b.completedAt === null ? "building" : "done";
     statements.push(
       db
-        .prepare("UPDATE alliance_buildings SET workers = ?, status = ?, completed_at = ? WHERE alliance_id = ? AND building = ? AND workers = ?")
-        .bind(b.workers, status, b.completedAt, allianceId, b.building, before.workers),
+        .prepare("UPDATE alliance_buildings SET workers = ?, status = ?, completed_at = ?, level = ?, finish_at = ? WHERE alliance_id = ? AND building = ? AND workers = ? AND status = 'building'")
+        .bind(b.workers, status, b.completedAt, siteLevel(b), b.finishAt ?? null, allianceId, b.building, before.workers),
     );
-    statements.push(assertion(db, "SELECT workers = ? FROM alliance_buildings WHERE alliance_id = ? AND building = ?", b.workers, allianceId, b.building));
+    statements.push(assertion(db, "changes() = 1"));
   }
   for (const id of delivered) {
     if (removed.has(id)) continue;
@@ -290,7 +314,7 @@ const planSettle = async (db: Db, world: World, allianceId: string, state: Allia
 };
 
 /**
- * Brings an alliance's builds up to `now`: due worker marches arrive, completed builds send their workers home, and
+ * Brings an alliance's builds up to `now`: due worker marches arrive, builds whose time is up stand and send their workers home, and
  * the changes commit in one batch. Returns true if anything changed. Reads never change state on their own, so this is
  * called by the requests that read or act on the alliance. A batch that lost a race is planned again.
  */
@@ -298,7 +322,7 @@ export const settleBuildings = async (db: Db, world: World, allianceId: string, 
   for (let attempt = 0; attempt < BUILD_ATTEMPTS; attempt++) {
     const state = await loadBuildings(db, allianceId, hq);
     const marches = await loadWorkerMarches(db, allianceId);
-    if (!marches.some((m) => !m.delivered && m.arriveAt <= now)) return false;
+    if (!marches.some((m) => !m.delivered && m.arriveAt <= now) && !state.builds.some((b) => b.completedAt === null && (b.finishAt ?? Infinity) <= now)) return false;
     const plan = await planSettle(db, world, allianceId, state, marches, now);
     if (plan.statements.length === 0) return false;
     try {
@@ -340,6 +364,7 @@ export const endAllianceBuildingsStatements = async (db: Db, world: World, allia
     db.prepare("DELETE FROM alliance_treasury WHERE alliance_id = ?").bind(allianceId),
     db.prepare("DELETE FROM alliance_rally_wins WHERE alliance_id = ?").bind(allianceId),
     db.prepare("DELETE FROM alliance_zones WHERE alliance_id = ?").bind(allianceId),
+    ...endTogetherStatements(db, allianceId),
   ];
 };
 
@@ -359,11 +384,11 @@ export const commitPlanned = async (plan: () => Promise<DbStatement[]>, db: Db):
 };
 
 /** The buildings and the territory as the alliance's members see them. Tiles are the HQ's and the linked buildings'. */
-export const buildingViews = (state: AllianceBuildings, marches: readonly WorkerMarch[]): { buildings: AllianceBuildingView[]; territory: MapPoint[] } => {
+export const buildingViews = (state: AllianceBuildings, marches: readonly WorkerMarch[], viewerId: string): { buildings: AllianceBuildingView[]; territory: MapPoint[] } => {
   const territory = allianceTerritoryOf(state);
   const inactive = new Set(territory.inactive.map((b) => b.building));
   const buildings: AllianceBuildingView[] = state.builds.map((b) => {
-    const def = ALLIANCE_BUILDINGS[b.building];
+    const need = siteNeeds(b);
     const onWay = marches.filter((m) => m.building === b.building && !m.delivered).reduce((n, m) => n + m.count, 0);
     return {
       x: b.x,
@@ -371,11 +396,15 @@ export const buildingViews = (state: AllianceBuildings, marches: readonly Worker
       building: b.building,
       status: b.completedAt === null ? "building" : "done",
       donated: { ...b.donated },
-      donationNeed: { ...def.donation },
+      donationNeed: { ...need.donation },
       workers: b.workers,
-      workersNeed: def.workers,
+      workersNeed: need.workers,
       workersOnWay: onWay,
       active: !inactive.has(b.building),
+      level: siteLevel(b),
+      finishAt: b.finishAt ?? null,
+      buildMs: need.ms,
+      marches: marches.flatMap((m) => (m.building !== b.building || m.from === null ? [] : [{ id: m.id, mine: m.accountId === viewerId, count: m.count, from: m.from, departAt: m.departAt, arriveAt: m.arriveAt }])),
     };
   });
   const tiles = [...territory.tiles].map((k) => {

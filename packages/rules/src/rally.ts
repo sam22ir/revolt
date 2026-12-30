@@ -1,5 +1,6 @@
 import type { MapPoint, MarchOutcome } from "./base-state.ts";
 import { RALLY_GATHER_OPTIONS_MS, RALLY_SPEED } from "./data/alliance.ts";
+import { NO_BATTLE_MODIFIER, type BattleModifier } from "./battle.ts";
 import { fightNpc } from "./npc-battle.ts";
 import { RESOURCE_IDS } from "./resource-id.ts";
 import { mapResources } from "./resources.ts";
@@ -86,9 +87,9 @@ export const splitOutcome = (outcome: MarchOutcome, participants: readonly Rally
   }));
 };
 
-/** One battle for the whole rally against an NPC of `level`, then each participant's share. */
-export const resolveRally = (participants: readonly RallyParticipant[], level: number, seed: number) => {
+/** One battle for the whole rally against an NPC of `level`, then each participant's share. `modifier` is what their alliance's command post gives. */
+export const resolveRally = (participants: readonly RallyParticipant[], level: number, seed: number, modifier: BattleModifier = NO_BATTLE_MODIFIER) => {
   const total = participants.reduce((t, p) => addTroops(t, p.troops), ZERO_TROOPS);
-  const fought = fightNpc(total, level, seed);
+  const fought = fightNpc(total, level, seed, modifier);
   return { total, battle: fought.battle, outcome: fought.outcome, shares: splitOutcome(fought.outcome, participants) };
 };
