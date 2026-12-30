@@ -12,6 +12,15 @@ static var _data: Dictionary = {}
 static var lessons: Array = []
 ## What the player's alliance gives (the base's `perks`, alliance-perks.ts), set beside the lessons.
 static var perks: Dictionary = {}
+## The camp pays the price of living far from home (the base's `abroad`, rules lands.ts).
+static var abroad := false
+
+## What being abroad takes from `stat`, as a share (`abroadLoss`).
+static func abroad_loss(stat: String) -> float:
+	if not abroad:
+		return 0.0
+	var lands: Dictionary = data().get("lands", {})
+	return float(lands.get("march", 0.0)) if stat == "march_speed" else (float(lands.get("heal", 0.0)) if stat == "heal_time" else 0.0)
 
 ## The sum of `stat` over the lessons studied and what the alliance gives (`lessonBonus` in effects.ts); 0 with neither.
 static func lesson_bonus(stat: String) -> float:
@@ -21,7 +30,7 @@ static func lesson_bonus(stat: String) -> float:
 		var def: Variant = table.get(id) if table is Dictionary else null
 		if def is Dictionary and def["stat"] == stat:
 			sum += float(def["value"])
-	return sum
+	return sum - abroad_loss(stat)
 
 static func data() -> Dictionary:
 	if _data.is_empty():
@@ -47,6 +56,9 @@ static func production_per_hour(levels: Dictionary, multiplier: float = 1.0) -> 
 			out[produces] += float(level_row(def["levels"], int(levels.get(building_id, 1)))["ratePerHour"]) * multiplier
 	# The messengers' support lesson (`productionFor`).
 	out["support"] *= 1.0 + lesson_bonus("support_rate")
+	if abroad:
+		for id: String in out:
+			out[id] *= 1.0 - float(data()["lands"]["production"])
 	return out
 
 ## Resource id -> storage cap at the given HQ level, raised by the weavers' storage lessons and rounded down (`storageCapFor`).

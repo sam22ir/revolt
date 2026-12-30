@@ -736,6 +736,7 @@ export const en = {
     pick: {
       title: "Choose your revolution",
       desc: "Each revolution has its own world, its own people to lead and its own story. Players of one never meet players of the other.",
+      begin: "Begin",
       confirm: "Play in {{name}}? This choice is permanent for this account.",
       returning: "I already have an account",
       note: "Already playing on another device? Start here, then sign in with Google from the account panel.",

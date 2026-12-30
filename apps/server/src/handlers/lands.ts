@@ -35,6 +35,9 @@ export const landAsked = (ctx: Ctx, account: Account): string | null => {
   return server === account.server ? null : server;
 };
 
+/** GET /v1/lands — for a player who has no account yet: the lands they may start in. */
+export const getLands = (ctx: Ctx): Promise<Response> => Promise.resolve(json({ open: openLands(ctx.env), now: ctx.now }));
+
 /** GET /v1/world — the lands of the player's world: which are open, how many live there, how much of each is free. */
 export const getWorld = async (ctx: Ctx): Promise<Response> => {
   const { account } = await authenticate(ctx);

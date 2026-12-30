@@ -179,6 +179,7 @@ func apply(reply: Dictionary) -> void:
 		if reply.has("guide"):
 			guide = GuideModel.parse(reply.get("guide"))
 		Balance.lessons = s.get("lessons", []) if s.get("lessons") is Array else []
+		Balance.abroad = s.get("abroad") == true
 		Balance.perks = s.get("perks", {}) if s.get("perks") is Dictionary else {}
 		resources = s.get("resources", {})
 		levels = s.get("levels", {})
@@ -910,7 +911,20 @@ func _safety_reply(result: Dictionary) -> Dictionary:
 		return {"ok": bool(data["ok"]), "reason": String(data.get("reason", ""))}
 	return {"ok": false, "reason": "unreachable" if int(result["status"]) == 0 else "error"}
 
-## Deletes the account for good (`POST /v1/account/delete`) and forgets it on this phone. False when the server did not confirm.
+## The lands of the player's world (GET /v1/world), or {}.
+func load_world() -> Dictionary:
+	var result: Dictionary = await api.get_json("/v1/world")
+	return result["data"] if result["ok"] and result["data"] is Dictionary else {}
+
+## Sails the whole camp to another land of the world, or with `alliance` onto the ground of the player's alliance. Returns {ok, reason}.
+func move_land(land: String, to_alliance := false) -> Dictionary:
+	return _take_verdict(await api.post_json("/v1/land/move", {"alliance": true} if to_alliance else {"land": land}))
+
+## The land the camp stands in now (LandLook), "" until the server has said.
+func land() -> String:
+	return String(account.get("land", background))
+
+## Ends the account for good (POST /v1/account/delete) and forgets it on this phone.
 func delete_account() -> bool:
 	var result: Dictionary = await api.post_json("/v1/account/delete", {"confirm": "delete"})
 	if not result["ok"]:

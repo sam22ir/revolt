@@ -130,6 +130,11 @@ var _march_sheet := MarchSheet.new()
 var _march_tokens := MarchTokens.new()
 var _map_tools := MapTools.new()
 var _find_sheet := FindSheet.new()
+## The chart of the whole world, and the other land shown on the map now ("" for the camp's own) with the own land's last snapshot kept aside.
+var _world_chart := WorldChart.new()
+var _looking := ""
+var _own_snapshot := {}
+var _look_bar := Button.new()
 ## The phone's notifications while the game is closed.
 var _notices := Notices.new()
 ## When the minimap last took the snapshot (it rebakes only when the liberated regions change).
@@ -243,7 +248,7 @@ func _start() -> void:
 		_open_launch().open_loading()
 	elif not await _onboard():
 		return
-	var session := await _retry_start(_api.ensure_session)
+	var session := await _retry_start(_api.ensure_session.bind(_new_land))
 	if not session["ok"]:
 		_end_movie()
 		_close_launch()
@@ -599,7 +604,8 @@ func _show_hq_verdict(tile: Vector2i, verdict: Dictionary) -> void:
 ## The viewer's alliance territory and buildings go on the map (none without an alliance).
 func _update_alliance_zone() -> void:
 	var a: Variant = _session.alliance
-	if a is Dictionary:
+	# Its ground is drawn only on the map of the land it stands in.
+	if a is Dictionary and String(a.get("land", _map.land)) == _map.land:
 		var buildings: Array = a["buildings"] if a.get("buildings") is Array else []
 		_map.set_alliance_zone(AllianceBuildingsModel.territory_tiles(a.get("territory")), buildings, LanternModel.raid(a, _session.clock.now_ms(Time.get_ticks_msec())))
 	else:
@@ -647,11 +653,16 @@ func _on_map_message(msg: Dictionary) -> void:
 			var snap: Dictionary = msg["snapshot"]
 			_session.apply({"now": snap["now"]})
 			_session.set_liberations(snap["liberations"], int(snap["now"]))
+			if _looking != "":
+				_own_snapshot = snap
+				return
 			await _map.apply_snapshot(snap)
 		"neighbours":
 			# Only what the computer-run camps did: laid over the snapshot that is held.
 			_session.apply({"now": msg["now"]})
-			if _loaded and not _map.snapshot.is_empty():
+			if _looking != "":
+				_own_snapshot = NeighbourModel.merged(_own_snapshot, msg)
+			elif _loaded and not _map.snapshot.is_empty():
 				await _map.apply_snapshot(NeighbourModel.merged(_map.snapshot, msg))
 		"report":
 			_session.add_report(msg["report"])
@@ -747,8 +758,12 @@ func _step_back() -> bool:
 		_page_back()
 	elif _base.card_layer.visible or _base.dock.visible:
 		_base.deselect()
+	elif _world_chart.is_open():
+		_world_chart.close()
 	elif _tile_panel.visible:
 		_select_tile(Vector2i(-1, -1))
+	elif _looking != "":
+		_back_from_look()
 	elif _find_sheet.visible:
 		_close_find()
 	elif _neighbours_sheet.visible:
@@ -1220,7 +1235,17 @@ func _build_hud() -> void:
 		_find_sheet.close()
 		_neighbours_sheet.open()
 		_update_coords())
+	_map_tools.world_pressed.connect(_open_world)
 	_hud_root.add_child(_map_tools)
+	_build_look_bar()
+	_world_chart.closed.connect(_world_chart.close)
+	_world_chart.look_requested.connect(_look_at_land)
+	_world_chart.sail_requested.connect(_sail)
+	var chart_layer := CanvasLayer.new()
+	chart_layer.layer = 40
+	_world_chart.theme = HudTheme.build()
+	chart_layer.add_child(_world_chart)
+	add_child(chart_layer)
 	_neighbours_sheet.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_neighbours_sheet.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_neighbours_sheet.offset_left = 16
@@ -1648,6 +1673,91 @@ func _close_find() -> void:
 	_find_sheet.close()
 	_update_coords()
 
+## Over the map of another land: whose land it is, and the way back. A tap goes home.
+func _build_look_bar() -> void:
+	_look_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_look_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_look_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_look_bar.offset_bottom = -NAV_HEIGHT - HudTheme.px(NavTab.RISE + 196.0)
+	_look_bar.custom_minimum_size.y = HudTheme.px(UiKit.BUTTON)
+	_look_bar.focus_mode = Control.FOCUS_NONE
+	_look_bar.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY + 1.0))
+	_look_bar.add_theme_font_override("font", load(UiKit.BOLD))
+	HudTheme.dress(_look_bar, "green")
+	_look_bar.visible = false
+	_look_bar.pressed.connect(_back_from_look)
+	_hud_root.add_child(_look_bar)
+
+## The chart of the world, with what the server knows of its lands now.
+func _open_world() -> void:
+	_select_tile(Vector2i(-1, -1))
+	_world_chart.open()
+	var reply := await _session.load_world()
+	if reply.is_empty():
+		_world_chart.close()
+		_radio.say(Loc.t("reason.unreachable"), _clock.now_ms(Time.get_ticks_msec()))
+		return
+	_world_chart.set_world(reply, int(_session.levels.get("hq", 1)), _amounts_now(), _session.alliance)
+
+## Shows the map of another land of the world. The own land's snapshots are kept aside meanwhile.
+func _look_at_land(land: String) -> void:
+	var reply: Dictionary = await _api.get_json("/v1/map?land=" + land)
+	if not reply["ok"] or not reply["data"] is Dictionary:
+		_world_chart.show_refusal("land_closed")
+		return
+	if _looking == "":
+		_own_snapshot = _map.snapshot
+	_looking = land
+	_tile_panel.look_only = true
+	_map_tools.looking = true
+	_world_chart.close()
+	_look_bar.text = "%s  ·  %s" % [Loc.t("world.looking", {"land": LandLook.title(land)}), Loc.t("world.back")]
+	await _show_land(reply["data"])
+	_camera.focus_world(Iso.tile_to_world(_map.size * 0.5, _map.size * 0.5))
+
+func _back_from_look() -> void:
+	if _looking == "":
+		return
+	_looking = ""
+	_tile_panel.look_only = false
+	_map_tools.looking = false
+	await _show_land(_own_snapshot)
+	_own_snapshot = {}
+	_go_home()
+
+## Builds the map of a snapshot from another land than the one shown.
+func _show_land(snap: Dictionary) -> void:
+	_select_tile(Vector2i(-1, -1))
+	await _map.apply_snapshot(snap)
+	_minimap_ms = -100000
+	_update_alliance_zone()
+	_update_map_view()
+	_update_coords()
+
+## The whole camp sails. The chart shows the voyage; then the map is the new land's and the live feed starts there.
+func _sail(land: String, to_alliance: bool) -> void:
+	var from := _session.land()
+	var verdict: Dictionary = await _session.move_land(land, to_alliance)
+	if not verdict["ok"]:
+		_world_chart.show_refusal(String(verdict["reason"]))
+		return
+	_map_socket.stop()
+	var reply: Dictionary = await _api.get_json("/v1/map")
+	await _world_chart.play_voyage(from, land)
+	_looking = ""
+	_tile_panel.look_only = false
+	_map_tools.looking = false
+	_world_chart.close()
+	_show_screen("map")
+	if reply["ok"]:
+		_session.set_liberations(reply["data"]["liberations"], int(reply["data"]["now"]))
+		await _show_land(reply["data"])
+	_map_socket.start(Time.get_ticks_msec())
+	_go_home()
+	_radio.say(Loc.t("world.landed", {"land": LandLook.title(land)}), _clock.now_ms(Time.get_ticks_msec()))
+	_session.refresh()
+	_session.refresh_alliance()
+
 ## Moves the camera to a tile; `select` also selects it (its sheet opens) and closes the Find sheet.
 func _look_at_tile(tile: Vector2i, select: bool) -> void:
 	if not _loaded:
@@ -1716,6 +1826,7 @@ func _go_home() -> void:
 func _update_map_tools() -> void:
 	var on := _loaded and _screen == "map" and not _tile_panel.visible and not _find_sheet.visible and not _neighbours_sheet.visible and not _march_sheet.is_open()
 	_map_tools.visible = on
+	_look_bar.visible = on and _looking != ""
 	if not on or _top_box == null:
 		return
 	var vp := get_viewport().get_visible_rect().size
@@ -2032,6 +2143,7 @@ func _onboard() -> bool:
 	while true:
 		var event: Array = await _onboard_event
 		if event[0] == "guest":
+			_new_land = await _choose_land()
 			break
 		if event[0] == "failed":
 			if event[1] == "cancelled":
@@ -2061,9 +2173,29 @@ func _onboard() -> bool:
 	_play_movie_once()
 	return true
 
+## The land a new player chose to start in, "" when there was no choice to make.
+var _new_land := ""
+
+## With more than one land open, a new player chooses their revolution; else nothing is asked.
+func _choose_land() -> String:
+	var reply: Dictionary = await _api.get_json("/v1/lands")
+	var lands := LandChoice.open_lands(reply["data"]) if reply["ok"] else []
+	if lands.size() < 2:
+		return ""
+	var choice := LandChoice.new()
+	choice.theme = HudTheme.build()
+	_launch_layer.add_child(choice)
+	choice.open(lands)
+	var land: String = await choice.chosen
+	choice.queue_free()
+	return land
+
 ## A new player's first start: the opening movie plays over the launch screen while the account and the camp load under it. Once per
 ## device (EraSeen "cinematic"), skippable. `_start` waits for it before dissolving the launch screen.
 func _play_movie_once() -> void:
+	# The film tells the first country's story.
+	if _new_land not in ["", LandLook.FIRST]:
+		return
 	if EraSeen.load_seen("cinematic") != "" or _movie_layer != null:
 		return
 	EraSeen.save_seen("1", "cinematic")

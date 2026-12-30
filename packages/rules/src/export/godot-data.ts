@@ -1,3 +1,5 @@
+import { ABROAD_HEAL, ABROAD_MARCH, ABROAD_PRODUCTION, LAND_MOVE_COST_PER_LEVEL, LAND_MOVE_REST_MS } from "../data/lands.ts";
+import { BACKGROUND_IDS } from "../background.ts";
 /**
  * Plain-data export for the Godot client, which cannot import this package.
  * Pure: builds JSON-able objects; `scripts/export-godot.mjs` writes them to `apps/godot/data/`
@@ -161,6 +163,7 @@ export const buildGodotBalance = (): unknown => ({
     zoneClearance: ZONE_CLEARANCE,
     campLookFrom: CAMP_LOOK_FROM,
   },
+  lands: { ids: [...BACKGROUND_IDS], production: ABROAD_PRODUCTION, march: ABROAD_MARCH, heal: ABROAD_HEAL, costPerLevel: LAND_MOVE_COST_PER_LEVEL, restMs: LAND_MOVE_REST_MS },
   playerName: { min: PLAYER_NAME_MIN, max: PLAYER_NAME_MAX, cooldownMs: NAME_CHANGE_COOLDOWN_MS },
   story: STORY,
   events: EVENTS,

@@ -2659,6 +2659,9 @@ msgstr "اختر ثورتك"
 msgid "background.pick.desc"
 msgstr "لكل ثورة عالمها الخاص وناسها الذين تقودهم وحكايتها. لا يلتقي لاعبو إحداهما بلاعبي الأخرى."
 
+msgid "background.pick.begin"
+msgstr "ابدأ"
+
 msgid "background.pick.confirm"
 msgstr "هل تريد اللعب في {name}؟ هذا الاختيار نهائي لهذا الحساب."
 

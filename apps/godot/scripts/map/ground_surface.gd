@@ -5,7 +5,7 @@ extends Node2D
 
 const SHADER: Shader = preload("res://shaders/map_ground.gdshader")
 ## Tiles past the map's edge that are drawn: as far as the camera can ever see.
-const BEYOND := 160.0
+const BEYOND := 340.0
 
 var _size := 0
 var _mat := ShaderMaterial.new()

@@ -2659,6 +2659,9 @@ msgstr "Choisissez votre révolution"
 msgid "background.pick.desc"
 msgstr "Chaque révolution a son propre monde, ses propres gens à mener et sa propre histoire. Les joueurs de l’une ne croisent jamais ceux de l’autre."
 
+msgid "background.pick.begin"
+msgstr "Commencer"
+
 msgid "background.pick.confirm"
 msgstr "Jouer en {name} ? Ce choix est définitif pour ce compte."
 

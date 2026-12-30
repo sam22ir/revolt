@@ -3560,6 +3560,17 @@
     "zoneClearance": 2,
     "campLookFrom": [4,7,10]
   },
+  "lands": {
+    "ids": ["algeria","vietnam","island"],
+    "production": 0.2,
+    "march": 0.15,
+    "heal": 0.15,
+    "costPerLevel": {
+      "food": 150,
+      "funds": 150
+    },
+    "restMs": 43200000
+  },
   "playerName": {
     "min": 3,
     "max": 12,

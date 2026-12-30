@@ -26,6 +26,7 @@ SHEETS = {
     "sheet_7": [["support", "xp"], [None, "crate"]],
     "sheet_8": [["info", "help"], ["language", "troop_heavy"]],
     "sheet_9": [["radio", "newspaper"], ["share", "lend_hand"]],
+    "sheet_10": [["ship", "season", "troop_saboteurs"], ["gear_cloak", "gear_boots", "gear_satchel"], ["gear_compass", "gear_dagger", "contest"]],
 }
 
 

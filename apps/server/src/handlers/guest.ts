@@ -10,6 +10,7 @@ import { guestLimitPerHour } from "../env.ts";
 import { modernEraOpen } from "../era.ts";
 import { HttpError, json, readJson } from "../http.ts";
 import { accountView, type Ctx } from "./context.ts";
+import { openLands } from "./lands.ts";
 
 /**
  * POST /v1/guest — `{ background?, importSave? }` creates a guest account and session for a new device.
@@ -23,7 +24,7 @@ export const createGuest = async (ctx: Ctx): Promise<Response> => {
   if (!(await takeGuestSlot(ctx.env.DB, bucket, ctx.now, guestLimitPerHour(ctx.env)))) throw new HttpError("rate_limited");
   const body = await readJson(ctx.req);
   const background = body.background === undefined ? DEFAULT_BACKGROUND : body.background;
-  if (!isBackgroundId(background)) throw new HttpError("bad_request");
+  if (!isBackgroundId(background) || !openLands(ctx.env).includes(background)) throw new HttpError("bad_request");
   const server = await serverForNewAccount(ctx.env.DB, background, ctx.now, !modernEraOpen(ctx.env, background));
   return newGuest(ctx, background, server, body);
 };

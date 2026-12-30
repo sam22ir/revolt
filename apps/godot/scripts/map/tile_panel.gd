@@ -62,6 +62,8 @@ func tile() -> Vector2i:
 ## The player's own fighters at home and what their heroes are worth (DangerModel.strength); set before update_view.
 var home := 0
 var worth := {}
+## The map shows a land the camp does not stand in: nothing can be sent from here.
+var look_only := false
 ## A quick march is being sent.
 var sending := false
 
@@ -221,6 +223,10 @@ func _render(info: Dictionary, own_alliance_name: String) -> void:
 		_body.add_child(UiKit.warning(Loc.t("rally.needed")))
 	if _notice != "":
 		_body.add_child(UiKit.warning(Loc.t("reason." + _notice)))
+	if look_only:
+		if info["kind"] != "empty":
+			_body.add_child(UiKit.note(Loc.t("world.lookingHint")))
+		return
 	var actions := _actions(info, v)
 	if actions.get_child_count() > 0:
 		_body.add_child(actions)

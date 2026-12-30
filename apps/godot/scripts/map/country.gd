@@ -9,7 +9,7 @@ static func name_of(id: int) -> String:
 	if id < 0:
 		return ""
 	var key := "region.r%d" % id
-	var text := Loc.t(key)
+	var text := Loc.t(key, {}, LandLook.current)
 	return "" if text == key else text
 
 ## The point each region grew from (MapMath.region_site), in tiles, by id: near its middle, and what the far view draws the borders from.

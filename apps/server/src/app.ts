@@ -27,7 +27,7 @@ import { postChests, postFirstLesson, postGive, postShop, postGuard, postSend } 
 import { postHelpAll, postHelpGive, postHelpRequest } from "./handlers/help.ts";
 import { connectMap, getMap, getReports } from "./handlers/map.ts";
 import { getState } from "./handlers/state.ts";
-import { getWorld, postLandMove } from "./handlers/lands.ts";
+import { getLands, getWorld, postLandMove } from "./handlers/lands.ts";
 import { postName } from "./handlers/name.ts";
 import { postAccountDelete } from "./handlers/account-delete.ts";
 import { postChatBlock, postChatReport } from "./handlers/chat-safety.ts";
@@ -52,6 +52,7 @@ const ROUTES: Record<string, Handler> = {
   "POST /v1/auth/google": postGoogle,
   "POST /v1/logout": postLogout,
   "GET /v1/map": getMap,
+  "GET /v1/lands": getLands,
   "GET /v1/world": getWorld,
   "POST /v1/land/move": postLandMove,
   "GET /v1/reports": getReports,

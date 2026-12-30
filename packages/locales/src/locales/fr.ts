@@ -741,6 +741,7 @@ export const fr: LocaleShape = {
     pick: {
       title: "Choisissez votre révolution",
       desc: "Chaque révolution a son propre monde, ses propres gens à mener et sa propre histoire. Les joueurs de l’une ne croisent jamais ceux de l’autre.",
+      begin: "Commencer",
       confirm: "Jouer en {{name}} ? Ce choix est définitif pour ce compte.",
       returning: "J’ai déjà un compte",
       note: "Vous jouez déjà sur un autre appareil ? Commencez ici, puis connectez-vous avec Google depuis le panneau du compte.",
