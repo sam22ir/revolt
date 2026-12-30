@@ -22,10 +22,11 @@ SHEETS = {
     "sheet_3": [["upgrade", "hammer", "builders"], ["train", "storage", "hourglass"], ["clock", "lock", "search"]],
     "sheet_4": [["chat", None, None], [None, "link", "music"], ["effects", "offline", "wounded"]],
     "sheet_5": [["victory", "defeat", "gone"], ["avatar", "back", "chevron"], ["npc_patrol", "npc_convoy", "npc_outpost"]],
-    "sheet_6": [["npc_garrison", "npc_fortified_line", "troop_infantry"], ["troop_scouts", "troop_porters", "neighbours"], ["alarm", "shards", "alliance"]],
+    "sheet_6": [["npc_garrison", "npc_fortified_line", "troop_infantry"], ["troop_scout", "troop_porters", "neighbours"], ["alarm", "shards", "alliance"]],
     "sheet_7": [["support", "xp"], [None, "crate"]],
     "sheet_8": [["info", "help"], ["language", "troop_heavy"]],
     "sheet_9": [["radio", "newspaper"], ["share", "lend_hand"]],
+    "sheet_10": [["ship", "season", "troop_saboteur"], ["gear_cloak", "gear_boots", "gear_satchel"], ["gear_compass", "gear_dagger", "contest"]],
 }
 
 

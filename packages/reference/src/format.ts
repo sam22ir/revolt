@@ -20,7 +20,9 @@ export const formatDuration = (lang: Language, ms: number): string => {
   // From two days on, days say more than a hundred hours.
   if (total >= 48 * 3600) {
     const rest = Math.floor((total % 86400) / 3600);
-    const days = translate(lang, "time.d", { count: Math.floor(total / 86400) });
+    // Arabic has its own word for two days, and for three to ten.
+    const count = Math.floor(total / 86400);
+    const days = translate(lang, count === 2 ? "time.dTwo" : count <= 10 ? "time.dFew" : "time.d", { count: formatAmount(lang, count) });
     return rest > 0 ? `${days} ${translate(lang, "time.h", { count: rest })}` : days;
   }
   const h = Math.floor(total / 3600);

@@ -1,0 +1,141 @@
+{
+	"about": "What the people of this land wear, over the figures of the first (visuals/README.md). Render with LAND=<land>.",
+	"wears": {
+		"child": {
+			"coat": "ochre",
+			"trousers": "linen",
+			"scarf": "cream",
+			"head": "palm"
+		},
+		"crate": {
+			"coat": "cream",
+			"trousers": "earth",
+			"scarf": "brick",
+			"head": "palm"
+		},
+		"crowd": {
+			"coat": "cream",
+			"trousers": "linen",
+			"scarf": "brick",
+			"head": "palm"
+		},
+		"drill": {
+			"coat": "olive",
+			"trousers": "khaki",
+			"scarf": "brick",
+			"head": "cap",
+			"cap": "olive"
+		},
+		"farmer": {
+			"coat": "cream",
+			"trousers": "linen",
+			"scarf": "brick",
+			"head": "palm"
+		},
+		"fighter": {
+			"coat": "olive",
+			"trousers": "khaki",
+			"scarf": "brick",
+			"head": "palm"
+		},
+		"champion": {
+			"coat": "olive",
+			"trousers": "khaki",
+			"scarf": "brick",
+			"head": "palm",
+			"cloak": "brick",
+			"hem": "short"
+		},
+		"guard": {
+			"coat": "olive",
+			"trousers": "khaki",
+			"scarf": "brick",
+			"head": "palm",
+			"hem": "short"
+		},
+		"leader": {
+			"coat": "olive",
+			"trousers": "khaki",
+			"scarf": "cream",
+			"head": "palm",
+			"cloak": "brick"
+		},
+		"mourner": {
+			"coat": "cream",
+			"trousers": "earth",
+			"scarf": "dark_wool",
+			"head": "hair",
+			"hem": "none"
+		},
+		"pack": {
+			"coat": "olive",
+			"trousers": "khaki",
+			"scarf": "brick",
+			"head": "palm"
+		},
+		"sitting": {
+			"coat": "teal",
+			"trousers": "earth",
+			"scarf": "cream",
+			"head": "palm"
+		},
+		"water": {
+			"coat": "teal",
+			"dress": "teal",
+			"border": "cream",
+			"trousers": "earth",
+			"scarf": "brick",
+			"head": "wrap"
+		},
+		"worker": {
+			"coat": "cream",
+			"trousers": "indigo",
+			"scarf": "brick",
+			"head": "hair"
+		},
+		"wounded": {
+			"coat": "olive",
+			"trousers": "khaki",
+			"scarf": "brick"
+		},
+		"yamina": {
+			"coat": "cream",
+			"dress": "brick",
+			"border": "ochre",
+			"trousers": "earth",
+			"scarf": "ochre",
+			"band": "",
+			"head": "wrap",
+			"apron": "white"
+		},
+		"kaddour": {
+			"coat": "cream",
+			"cloak": "",
+			"trousers": "linen",
+			"scarf": "brick",
+			"head": "palm",
+			"hem": "none"
+		},
+		"zohra": {
+			"coat": "white",
+			"dress": "teal",
+			"border": "white",
+			"trousers": "earth",
+			"scarf": "white",
+			"head": "wrap",
+			"hem": "none"
+		},
+		"rabah": {
+			"coat": "teal",
+			"trousers": "khaki",
+			"scarf": "ochre",
+			"head": "hair"
+		},
+		"salah": {
+			"coat": "slate",
+			"trousers": "dark_wool",
+			"scarf": "brick",
+			"head": "palm"
+		}
+	}
+}

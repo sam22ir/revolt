@@ -182,7 +182,7 @@ func update_context(ctx: Dictionary) -> void:
 	var reason: String = m["reason"] if _blocked else _notice_code
 	_warning.visible = reason != ""
 	if reason != "":
-		UiKit.set_warning(_warning, Loc.t("reason." + reason))
+		UiKit.set_warning(_warning, Loc.t("train.needsBarracks", {"level": Fmt.amount(lang, TrainingModel.troop_tier(_troop))}) if reason == "barracks_level" else Loc.t("reason." + reason))
 	_submit.disabled = _blocked or _pending
 	_submit.text = Loc.t("train.start") if fixed_count == 0 else "%s · %s" % [Loc.t("train.start"), Fmt.amount(lang, fixed_count)]
 

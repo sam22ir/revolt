@@ -20,6 +20,7 @@ func test_it_shows_until_the_legion_arrives() -> void:
 	assert_eq(RaidModel.ms_left(RAID, int(RAID["arriveAt"]) + 5), 0)
 
 func test_the_banner_names_the_force_in_en_and_ar() -> void:
+	Loc.era_id = "modern" # raids came with that era, and so did the plain name of its infantry
 	TranslationServer.set_locale("en")
 	var en := RaidModel.banner_text(RAID, NOW)
 	assert_string_contains(en, "Ash Legion")

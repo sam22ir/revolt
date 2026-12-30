@@ -10,7 +10,7 @@ import type { TroopId } from "../troop-id.ts";
  * `reviewed` stays false until a native reader and a sensitivity reader sign the text off (see docs/story-review.md). Chapter text lives in i18n
  * as `story.<background>.<chapterId>.title` and `.scene1` … `.scene<scenes>`; its picture is art/story/<background>/<chapterId>.webp.
  * Objectives use only existing mechanics. The first country's ten chapters go from the first autumn to the day of
- * freedom and name no real country, place, date, party or person. The second country's are still neutral scene-setting.
+ * freedom and name no real country, place, date, party or person. The far lands' ten follow the same steps with stories of their own.
  */
 
 export type Objective =
@@ -56,6 +56,106 @@ const r = (food: number, materiel: number, funds: number, support: number, water
 
 // Placeholder balance for M5. Chapter 1 can be finished from the starting resources, and its reward pays for the first
 // recruit draw (funds), so a new player needs no other source.
+const FAR_CHAPTERS: readonly StoryChapter[] = [
+  {
+    id: "ch1",
+    scenes: 2,
+    objectives: [{ kind: "building_level", building: "hq", level: 2 }],
+    reward: { resources: r(100, 100, 300, 30), shards: 10 },
+    reviewed: false,
+  },
+  {
+    id: "ch2",
+    scenes: 3,
+    objectives: [
+      { kind: "hero_recruited", hero: null },
+      { kind: "troops_owned", count: 20 },
+    ],
+    reward: { resources: r(200, 200, 200, 20), shards: 20 },
+    reviewed: false,
+  },
+  {
+    id: "ch3",
+    scenes: 3,
+    objectives: [
+      { kind: "victories", count: 1 },
+      { kind: "hero_level", hero: null, level: 2 },
+    ],
+    reward: { resources: r(400, 400, 400, 40), shards: 10 },
+    reviewed: false,
+  },
+  {
+    id: "ch4",
+    scenes: 3,
+    objectives: [
+      { kind: "villages_helped", count: 2 },
+      { kind: "troops_owned", count: 60 },
+    ],
+    reward: { resources: r(700, 600, 600, 60), shards: 10 },
+    reviewed: false,
+  },
+  {
+    id: "ch5",
+    scenes: 3,
+    objectives: [
+      { kind: "building_level", building: "hq", level: 4 },
+      { kind: "heroes_owned", count: 2 },
+    ],
+    reward: { resources: r(900, 900, 900, 80), shards: 12 },
+    reviewed: false,
+  },
+  {
+    id: "ch6",
+    scenes: 3,
+    objectives: [
+      { kind: "lessons_studied", count: 2 },
+      { kind: "hero_level", hero: null, level: 3 },
+    ],
+    reward: { resources: r(1200, 1000, 1200, 90), shards: 14 },
+    reviewed: false,
+  },
+  {
+    id: "ch7",
+    scenes: 3,
+    objectives: [
+      { kind: "victories", count: 10 },
+      { kind: "troops_owned", count: 120 },
+    ],
+    reward: { resources: r(1500, 1700, 1300, 100), shards: 16 },
+    reviewed: false,
+  },
+  {
+    id: "ch8",
+    scenes: 3,
+    objectives: [
+      { kind: "sweeps_survived", count: 3 },
+      { kind: "building_level", building: "watchtower", level: 4 },
+    ],
+    reward: { resources: r(2000, 2000, 1800, 120), shards: 18 },
+    reviewed: false,
+  },
+  {
+    id: "ch9",
+    scenes: 3,
+    objectives: [
+      { kind: "villages_helped", count: 5 },
+      { kind: "victories", count: 25 },
+    ],
+    reward: { resources: r(2500, 2200, 2500, 200), shards: 20 },
+    reviewed: false,
+  },
+  {
+    id: "ch10",
+    scenes: 3,
+    objectives: [
+      { kind: "building_level", building: "hq", level: 6 },
+      { kind: "victories", count: 40 },
+    ],
+    reward: { resources: r(4000, 4000, 4000, 400), shards: 30 },
+    reviewed: false,
+  },
+];
+
 export const STORY: Readonly<Record<BackgroundId, readonly StoryChapter[]>> = {
   algeria: [
     {
@@ -191,35 +291,7 @@ export const STORY: Readonly<Record<BackgroundId, readonly StoryChapter[]>> = {
       reviewed: false,
     },
   ],
-  // Placeholder for M6, (GDD §6, docs/story-review.md). Same mechanics and balance as the first country's
-  // chapters; the first hero (a trail scout) is paid for by chapter 1, as the courier is there.
-  vietnam: [
-    {
-      id: "ch1",
-      scenes: 2,
-      objectives: [{ kind: "building_level", building: "hq", level: 2 }],
-      reward: { resources: r(100, 100, 300, 30), shards: 10 },
-      reviewed: false,
-    },
-    {
-      id: "ch2",
-      scenes: 2,
-      objectives: [
-        { kind: "hero_recruited", hero: null },
-        { kind: "troops_owned", count: 20 },
-      ],
-      reward: { resources: r(200, 200, 200, 20), shards: 20 },
-      reviewed: false,
-    },
-    {
-      id: "ch3",
-      scenes: 2,
-      objectives: [
-        { kind: "victories", count: 1 },
-        { kind: "hero_level", hero: null, level: 2 },
-      ],
-      reward: { resources: r(400, 400, 400, 40), shards: 10 },
-      reviewed: false,
-    },
-  ],
+  // The far lands' ten chapters each (GDD §2.4): their own stories in words and pictures, the first country's steps and rewards.
+  vietnam: FAR_CHAPTERS,
+  island: FAR_CHAPTERS,
 };

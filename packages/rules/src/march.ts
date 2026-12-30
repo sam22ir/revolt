@@ -13,6 +13,7 @@ export const MARCH_BLOCK_REASONS = [
   "too_many_marches",
   "not_enough_fuel",
   "rally_only",
+  "no_expedition",
   ...HERO_LOADOUT_BLOCK_REASONS,
 ] as const;
 
@@ -60,10 +61,10 @@ export const marchFuelCost = (troops: Troops): number => {
 /** Marches that take up one of the MAX_MARCHES: fighters standing guard at a friend's camp and workers do not. */
 export const marchesOut = (state: Pick<BaseState, "marches">): number => state.marches.filter((m) => m.guard === undefined && m.work === undefined).length;
 
-/** Checks a march against an already-advanced state. `loadout` is the heroes it takes, if any. */
-export const checkMarch = (state: BaseState, troops: Troops, loadout: HeroLoadout | null = null): MarchBlockReason | null => {
+/** Checks a march against an already-advanced state. `loadout` is the heroes it takes, if any; `from` the fighters it is taken from (the expedition camp's, src/expedition.ts). */
+export const checkMarch = (state: BaseState, troops: Troops, loadout: HeroLoadout | null = null, from: Troops = state.troops): MarchBlockReason | null => {
   if (!COMBAT_TROOP_IDS.some((id) => troops[id] > 0)) return "no_troops";
-  if (!hasTroops(state.troops, troops)) return "not_enough_troops";
+  if (!hasTroops(from, troops)) return "not_enough_troops";
   if (marchesOut(state) >= MAX_MARCHES) return "too_many_marches";
   if (state.resources.fuel < marchFuelCost(troops)) return "not_enough_fuel";
   return loadout === null ? null : checkLoadout(state, loadout);
@@ -92,11 +93,14 @@ export const startMarch = (
   loadout: HeroLoadout | null = null,
 ): MarchStartResult => {
   const s = advance(state, now, world);
-  const reason = checkMarch(s, march.troops, loadout);
+  const tents = march.expedition === true ? s.expedition : undefined;
+  if (march.expedition === true && (tents === undefined || now < tents.arriveAt || tents.homeAt !== undefined)) return { ok: false, reason: "no_expedition", state: s };
+  const reason = checkMarch(s, march.troops, loadout, tents?.troops);
   if (reason !== null) return { ok: false, reason, state: s };
   const heroes = loadout === null ? undefined : snapshotHeroes(s.heroes, loadout);
   const entry: MarchState = { ...march, ...(heroes === undefined ? {} : { heroes }), outcome: null };
-  return { ok: true, state: { ...s, troops: subtractTroops(s.troops, march.troops), resources: { ...s.resources, fuel: s.resources.fuel - marchFuelCost(march.troops) }, marches: [...s.marches, entry] } };
+  const left = tents === undefined ? { troops: subtractTroops(s.troops, march.troops) } : { expedition: { ...tents, troops: subtractTroops(tents.troops, march.troops) } };
+  return { ok: true, state: { ...s, ...left, resources: { ...s.resources, fuel: s.resources.fuel - marchFuelCost(march.troops) }, marches: [...s.marches, entry] } };
 };
 
 /**

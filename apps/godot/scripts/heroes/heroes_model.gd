@@ -82,7 +82,7 @@ static func skill_lines(card: Dictionary) -> Array:
 
 ## What a skill does, in the player's words.
 static func skill_text(line: Dictionary, specialty: String) -> String:
-	return Loc.t("hero.skill.%s_pct" % line["stat"], {"troop": Loc.t("troop.%s.name" % specialty), "pct": Fmt.amount(Fmt.lang(), line["pct"])})
+	return Loc.t("hero.skill.%s_pct" % line["stat"], {"troop": Loc.t("kind.all") if specialty == "infantry" and Loc.era_id != "modern" else Loc.t("troop.%s.name" % specialty), "pct": Fmt.amount(Fmt.lang(), line["pct"])})
 
 ## A hero's job in a few words: what they do when they lead.
 static func job_text(id: String, level: int) -> String:
@@ -108,6 +108,8 @@ static func loadout_stat(state: Dictionary, loadout: Variant, stat: String) -> f
 		for skill: Dictionary in skills:
 			if skill["stat"] == stat:
 				total += float(skill["value"]) * (1.0 + float(progression()["levelEffectStep"]) * float(level - 1))
+	for id: String in ids:
+		total += GearModel.bonus(state, id, stat)
 	return total
 
 ## "" when a recruit draw may be made, else the reason (`recruitBlock`, golden cases in data/heroes-fixtures.json): hero_hall_level, then

@@ -16,6 +16,7 @@ const PORTRAIT := 82.0
 const MARGIN := 14.0
 const ASK_AGAIN_S := 4.0
 
+var _face: Picture
 var _session: Session
 var _scene := GuideScene.new()
 var _card := PanelContainer.new()
@@ -55,17 +56,24 @@ func setup(session: Session) -> void:
 	_action.pressed.connect(_on_action)
 	_skip.pressed.connect(_on_skip)
 	session.state_changed.connect(_refresh)
+	session.account_changed.connect(_put_name)
 	refresh_language()
 
 ## The base view the pictures stand in (its layer pans and zooms with them).
 func attach_world(view: BaseView) -> void:
 	_scene.attach_world(view)
 
+## Whose land this is comes with the first answer: the guide is then its own old guide.
+func _put_name() -> void:
+	_name.text = Loc.t("people.%s.name" % WHO)
+	_face.texture = Picture.texture_of("people/" + WHO)
+	_face.queue_redraw()
+
 func refresh_language() -> void:
 	if _session == null:
 		return
 	_skip.text = Loc.t("guide.skip")
-	_name.text = Loc.t("people.%s.name" % WHO)
+	_put_name()
 	_refresh()
 
 ## The base is the page on screen: the opening's pictures and card show only there.
@@ -105,7 +113,8 @@ func _build_card() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", roundi(HudTheme.px(12)))
 	column.add_child(row)
-	var face := Picture.new("people/" + WHO)
+	_face = Picture.new("people/" + WHO)
+	var face := _face
 	face.custom_minimum_size = Vector2.ONE * HudTheme.px(PORTRAIT)
 	face.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	face.focus = Vector2(0.5, 0.3)

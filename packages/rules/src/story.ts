@@ -8,7 +8,7 @@ import { HERO_IDS } from "./hero-id.ts";
 import { addShardsToOwned } from "./hero-shards.ts";
 import { storageCapFor } from "./production.ts";
 import { mapResources } from "./resources.ts";
-import { totalTroops } from "./troops.ts";
+import { totalTroops, ZERO_TROOPS } from "./troops.ts";
 
 export const STORY_BLOCK_REASONS = ["objectives_unmet", "story_complete"] as const;
 export type StoryBlockReason = (typeof STORY_BLOCK_REASONS)[number];
@@ -34,7 +34,7 @@ export interface ObjectiveProgress {
   readonly need: number;
 }
 
-const ownedTroops = (state: BaseState): number => totalTroops(state.troops) + state.marches.reduce((n, m) => n + totalTroops(m.troops), 0);
+const ownedTroops = (state: BaseState): number => totalTroops(state.troops) + totalTroops(state.expedition?.troops ?? ZERO_TROOPS) + state.marches.reduce((n, m) => n + totalTroops(m.troops), 0);
 
 const bestHeroLevel = (state: BaseState, hero: string | null): number =>
   HERO_IDS.reduce((best, id) => (hero === null || hero === id ? Math.max(best, (state.heroes.owned[id]?.level ?? 0)) : best), 0);
@@ -65,7 +65,7 @@ export const objectiveProgress = (state: BaseState, o: Objective): ObjectiveProg
       need = o.count;
       break;
     case "troop_owned":
-      have = state.troops[o.troop] + state.marches.reduce((n, m) => n + m.troops[o.troop], 0);
+      have = state.troops[o.troop] + (state.expedition?.troops[o.troop] ?? 0) + state.marches.reduce((n, m) => n + m.troops[o.troop], 0);
       need = o.count;
       break;
     case "era_victories":

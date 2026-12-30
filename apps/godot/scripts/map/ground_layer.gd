@@ -7,9 +7,9 @@ var _surface := GroundSurface.new()
 func _ready() -> void:
 	add_child(_surface)
 
-## `land` and `features` are GroundField's pictures of the map.
-func build(size: int, land: Image, features: Image) -> void:
-	_surface.setup(size, land, features)
+## `land` and `features` are GroundField's pictures of the map, `lands` LandField's.
+func build(size: int, land: Image, features: Image, lands: Image) -> void:
+	_surface.setup(size, land, features, lands)
 
 func update_features(features: Image) -> void:
 	_surface.update_features(features)

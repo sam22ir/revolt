@@ -218,6 +218,28 @@
    386
   ]
  },
+ "base_1_island": {
+  "centre": [
+   252.6,
+   309.6
+  ],
+  "px": 3.0,
+  "size": [
+   548,
+   439
+  ]
+ },
+ "base_1_vietnam": {
+  "centre": [
+   263.6,
+   291.4
+  ],
+  "px": 3.0,
+  "size": [
+   541,
+   418
+  ]
+ },
  "base_2": {
   "centre": [
    269.8,
@@ -227,6 +249,28 @@
   "size": [
    571,
    384
+  ]
+ },
+ "base_2_island": {
+  "centre": [
+   304.4,
+   270.8
+  ],
+  "px": 3.0,
+  "size": [
+   658,
+   403
+  ]
+ },
+ "base_2_vietnam": {
+  "centre": [
+   299.0,
+   296.2
+  ],
+  "px": 3.0,
+  "size": [
+   620,
+   426
   ]
  },
  "base_3": {
@@ -240,6 +284,28 @@
    435
   ]
  },
+ "base_3_island": {
+  "centre": [
+   304.8,
+   360.0
+  ],
+  "px": 3.0,
+  "size": [
+   672,
+   495
+  ]
+ },
+ "base_3_vietnam": {
+  "centre": [
+   297.6,
+   302.4
+  ],
+  "px": 3.0,
+  "size": [
+   638,
+   436
+  ]
+ },
  "base_4": {
   "centre": [
    297.6,
@@ -249,6 +315,28 @@
   "size": [
    655,
    518
+  ]
+ },
+ "base_4_island": {
+  "centre": [
+   304.4,
+   380.2
+  ],
+  "px": 3.0,
+  "size": [
+   695,
+   515
+  ]
+ },
+ "base_4_vietnam": {
+  "centre": [
+   309.6,
+   340.8
+  ],
+  "px": 3.0,
+  "size": [
+   664,
+   474
   ]
  },
  "base_modern": {
@@ -304,6 +392,17 @@
    288
   ]
  },
+ "expedition": {
+  "centre": [
+   163.2,
+   104.2
+  ],
+  "px": 3.0,
+  "size": [
+   317,
+   222
+  ]
+ },
  "farmland_1": {
   "centre": [
    116.6,
@@ -315,6 +414,17 @@
    120
   ]
  },
+ "farmland_1_island": {
+  "centre": [
+   136.4,
+   83.6
+  ],
+  "px": 3.0,
+  "size": [
+   272,
+   156
+  ]
+ },
  "farmland_1_modern": {
   "centre": [
    202,
@@ -323,6 +433,17 @@
   "size": [
    405,
    273
+  ]
+ },
+ "farmland_1_vietnam": {
+  "centre": [
+   177.2,
+   91.2
+  ],
+  "px": 3.0,
+  "size": [
+   354,
+   180
   ]
  },
  "farmland_2": {
@@ -336,6 +457,17 @@
    119
   ]
  },
+ "farmland_2_island": {
+  "centre": [
+   135.4,
+   100.8
+  ],
+  "px": 3.0,
+  "size": [
+   282,
+   175
+  ]
+ },
  "farmland_2_modern": {
   "centre": [
    210,
@@ -344,6 +476,17 @@
   "size": [
    421,
    282
+  ]
+ },
+ "farmland_2_vietnam": {
+  "centre": [
+   176.2,
+   97.0
+  ],
+  "px": 3.0,
+  "size": [
+   355,
+   186
   ]
  },
  "farmland_3": {
@@ -357,6 +500,17 @@
    126
   ]
  },
+ "farmland_3_island": {
+  "centre": [
+   133.0,
+   101.8
+  ],
+  "px": 3.0,
+  "size": [
+   284,
+   176
+  ]
+ },
  "farmland_3_modern": {
   "centre": [
    226,
@@ -365,6 +519,17 @@
   "size": [
    453,
    303
+  ]
+ },
+ "farmland_3_vietnam": {
+  "centre": [
+   172.8,
+   102.8
+  ],
+  "px": 3.0,
+  "size": [
+   350,
+   192
   ]
  },
  "fortified_line": {
@@ -680,6 +845,17 @@
    205
   ]
  },
+ "village_healers_island": {
+  "centre": [
+   188.6,
+   216.0
+  ],
+  "px": 3.0,
+  "size": [
+   368,
+   309
+  ]
+ },
  "village_healers_modern": {
   "centre": [
    246,
@@ -687,6 +863,17 @@
   ],
   "size": [
    493,
+   285
+  ]
+ },
+ "village_healers_vietnam": {
+  "centre": [
+   194.0,
+   193.0
+  ],
+  "px": 3.0,
+  "size": [
+   373,
    285
   ]
  },
@@ -701,6 +888,17 @@
    196
   ]
  },
+ "village_messengers_island": {
+  "centre": [
+   189.6,
+   217.0
+  ],
+  "px": 3.0,
+  "size": [
+   367,
+   309
+  ]
+ },
  "village_messengers_modern": {
   "centre": [
    249,
@@ -709,6 +907,17 @@
   "size": [
    496,
    292
+  ]
+ },
+ "village_messengers_vietnam": {
+  "centre": [
+   188.2,
+   167.6
+  ],
+  "px": 3.0,
+  "size": [
+   366,
+   260
   ]
  },
  "village_shepherds": {
@@ -722,6 +931,17 @@
    199
   ]
  },
+ "village_shepherds_island": {
+  "centre": [
+   190.6,
+   218.0
+  ],
+  "px": 3.0,
+  "size": [
+   370,
+   311
+  ]
+ },
  "village_shepherds_modern": {
   "centre": [
    246,
@@ -730,6 +950,17 @@
   "size": [
    493,
    285
+  ]
+ },
+ "village_shepherds_vietnam": {
+  "centre": [
+   190.6,
+   164.2
+  ],
+  "px": 3.0,
+  "size": [
+   370,
+   257
   ]
  },
  "village_smiths": {
@@ -743,6 +974,17 @@
    193
   ]
  },
+ "village_smiths_island": {
+  "centre": [
+   188.6,
+   217.0
+  ],
+  "px": 3.0,
+  "size": [
+   368,
+   308
+  ]
+ },
  "village_smiths_modern": {
   "centre": [
    246,
@@ -751,6 +993,17 @@
   "size": [
    493,
    300
+  ]
+ },
+ "village_smiths_vietnam": {
+  "centre": [
+   188.6,
+   166.6
+  ],
+  "px": 3.0,
+  "size": [
+   368,
+   258
   ]
  },
  "village_weavers": {
@@ -764,6 +1017,17 @@
    193
   ]
  },
+ "village_weavers_island": {
+  "centre": [
+   192.0,
+   213.6
+  ],
+  "px": 3.0,
+  "size": [
+   369,
+   306
+  ]
+ },
  "village_weavers_modern": {
   "centre": [
    246,
@@ -772,6 +1036,17 @@
   "size": [
    493,
    285
+  ]
+ },
+ "village_weavers_vietnam": {
+  "centre": [
+   187.2,
+   146.0
+  ],
+  "px": 3.0,
+  "size": [
+   401,
+   238
   ]
  }
 }

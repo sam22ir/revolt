@@ -85,8 +85,9 @@ func test_every_group_the_land_plan_can_ask_for_has_pictures_inside_the_atlas() 
 	for farm: Dictionary in LandPlan.FARMS:
 		asked.append_array(farm.values())
 	for group: String in asked:
-		assert_true(art.groups.has(group), "no picture for %s" % group)
-		assert_eq(art.frame_of(group, 0.999999), art.groups[group][-1], group)
+		for land: String in LandLook.IDS:
+			assert_false(art.frames_of(group, land).is_empty(), "no picture for %s in %s" % [group, land])
+			assert_eq(art.frame_of(group, 0.999999, land), art.frames_of(group, land)[-1], group)
 	var sheet: Vector2 = art.atlas["size"]
 	assert_lte(sheet.y, 4096.0)
 	for f: Dictionary in art.atlas["frames"]:

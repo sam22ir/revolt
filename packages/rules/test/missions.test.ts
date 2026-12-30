@@ -33,10 +33,8 @@ describe("mission days", () => {
     expect(missionDayStart(d + 1, "algeria")).toBe(midnightUtc - HOUR);
   });
 
-  test("Vietnam resets at local midnight (17:00 UTC the day before)", () => {
-    const start = midnightUtc - 7 * HOUR;
-    expect(missionDay(start, "vietnam")).toBe(missionDay(start - 1, "vietnam") + 1);
-    expect(missionDayStart(missionDay(start, "vietnam"), "vietnam")).toBe(start);
+  test("every land shares one day: they are one world", () => {
+    for (const t of [midnightUtc - HOUR, midnightUtc - HOUR - 1, midnightUtc]) expect(missionDay(t, "vietnam")).toBe(missionDay(t, "algeria"));
   });
 
   test("every moment of a day maps back to that day's start", () => {

@@ -133,7 +133,6 @@ describe("event data", () => {
       d.tiers.forEach((t, i) => i > 0 && expect(t.score).toBeGreaterThan(d.tiers[i - 1]!.score));
       expect(d.backgrounds.length).toBeGreaterThan(0);
     }
-    expect(EVENTS.vietnam_seasonal_placeholder.needsReview).toBe(true);
-    expect(EVENTS.seasonal_campaign.needsReview).toBe(false);
+    for (const id of EVENT_IDS) expect(EVENTS[id].needsReview, id).toBe(false);
   });
 });

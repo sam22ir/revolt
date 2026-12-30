@@ -1,9 +1,9 @@
 import { MAP_SIZE } from "./data/map.ts";
-import { GEO_OASIS, GEO_WADI, geographyOf, type Geography } from "./geography.ts";
+import { GEO_LAGOON, GEO_OASIS, GEO_WADI, geographyOf, type Geography } from "./geography.ts";
 
-const WET = GEO_WADI | GEO_OASIS;
+const WET = GEO_WADI | GEO_OASIS | GEO_LAGOON;
 
-/** Whether no river or pool lies under a square `span` tiles wide whose first corner is (x, y), nor within `reach` tiles round it. */
+/** Whether no river, pool or lagoon lies under a square `span` tiles wide whose first corner is (x, y), nor within `reach` tiles round it. */
 export const isDry = (g: Geography, x: number, y: number, span: number, reach: number): boolean => {
   for (let ty = Math.max(0, y - reach); ty <= Math.min(g.size - 1, y + span - 1 + reach); ty++) {
     for (let tx = Math.max(0, x - reach); tx <= Math.min(g.size - 1, x + span - 1 + reach); tx++) {

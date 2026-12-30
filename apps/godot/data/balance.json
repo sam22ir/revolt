@@ -1,12 +1,12 @@
 {
   "resourceIds": ["food","materiel","funds","support","water","fuel"],
   "buildingIds": ["hq","farm","armory","treasury","barracks","hero_hall","watchtower","infirmary","academy","well","oil_depot"],
-  "troopIds": ["infantry","sniper","tank","truck"],
-  "combatTroopIds": ["infantry","sniper","tank"],
+  "troopIds": ["infantry","scout","saboteur","sniper","tank","truck"],
+  "combatTroopIds": ["infantry","sniper","tank","scout","saboteur"],
   "cosmeticIds": ["skin_olive","skin_sand","skin_slate","banner_plain","banner_stripes","banner_dawn","march_dust","march_lantern","outfit_field","outfit_scarf","outfit_coat"],
   "maxBuildingLevel": 10,
   "eraTroops": {
-    "liberation": ["infantry"],
+    "liberation": ["infantry","scout","saboteur"],
     "modern": ["infantry","sniper","tank","truck"]
   },
   "liberation": {
@@ -1496,6 +1496,8 @@
     },
     "troops": {
       "infantry": 10,
+      "scout": 0,
+      "saboteur": 0,
       "sniper": 0,
       "tank": 0,
       "truck": 0
@@ -1525,6 +1527,8 @@
     },
     "troops": {
       "infantry": 0,
+      "scout": 0,
+      "saboteur": 0,
       "sniper": 0,
       "tank": 0,
       "truck": 0
@@ -1548,6 +1552,42 @@
       "carry": 20,
       "fuelPerMarch": 0,
       "counters": "tank"
+    },
+    "scout": {
+      "tier": 3,
+      "cost": {
+        "food": 22,
+        "materiel": 6,
+        "funds": 6,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "trainSecPerUnit": 6,
+      "attack": 10,
+      "hp": 27,
+      "speed": 34,
+      "carry": 14,
+      "fuelPerMarch": 0,
+      "counters": null
+    },
+    "saboteur": {
+      "tier": 6,
+      "cost": {
+        "food": 20,
+        "materiel": 14,
+        "funds": 8,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "trainSecPerUnit": 8,
+      "attack": 14,
+      "hp": 28,
+      "speed": 20,
+      "carry": 16,
+      "fuelPerMarch": 0,
+      "counters": null
     },
     "sniper": {
       "tier": 1,
@@ -2060,11 +2100,348 @@
           "value": 0.1
         }
       ]
+    },
+    "ferry_woman": {
+      "rarity": "common",
+      "specialty": "infantry",
+      "command": {
+        "id": "still_water",
+        "stat": "speed",
+        "value": 0.3
+      },
+      "passives": [
+        {
+          "id": "river_crossing",
+          "stat": "attack",
+          "value": 0.05
+        },
+        {
+          "id": "goat_paths",
+          "stat": "speed",
+          "value": 0.06
+        }
+      ]
+    },
+    "trap_weaver": {
+      "rarity": "common",
+      "specialty": "infantry",
+      "command": {
+        "id": "split_bamboo",
+        "stat": "ambush",
+        "value": 0.25
+      },
+      "passives": [
+        {
+          "id": "whistle_code",
+          "stat": "ambush",
+          "value": 0.08
+        },
+        {
+          "id": "paddy_cover",
+          "stat": "defense",
+          "value": 0.05
+        }
+      ]
+    },
+    "tunnel_digger": {
+      "rarity": "common",
+      "specialty": "infantry",
+      "command": {
+        "id": "house_below",
+        "stat": "defense",
+        "value": 0.12
+      },
+      "passives": [
+        {
+          "id": "tunnel_sense",
+          "stat": "attack",
+          "value": 0.05
+        },
+        {
+          "id": "clean_bandages",
+          "stat": "care",
+          "value": 0.15
+        }
+      ]
+    },
+    "rice_keeper": {
+      "rarity": "rare",
+      "specialty": "infantry",
+      "command": {
+        "id": "full_baskets",
+        "stat": "carry",
+        "value": 0.5
+      },
+      "passives": [
+        {
+          "id": "good_price",
+          "stat": "carry",
+          "value": 0.15
+        },
+        {
+          "id": "load_sharing",
+          "stat": "defense",
+          "value": 0.08
+        }
+      ]
+    },
+    "night_drummer": {
+      "rarity": "rare",
+      "specialty": "infantry",
+      "command": {
+        "id": "drum_code",
+        "stat": "night",
+        "value": 0.35
+      },
+      "passives": [
+        {
+          "id": "quiet_signal",
+          "stat": "night",
+          "value": 0.1
+        },
+        {
+          "id": "false_orders",
+          "stat": "defense",
+          "value": 0.06
+        }
+      ]
+    },
+    "gun_hauler": {
+      "rarity": "legendary",
+      "specialty": "infantry",
+      "command": {
+        "id": "rope_and_wheel",
+        "stat": "assault",
+        "value": 0.5
+      },
+      "passives": [
+        {
+          "id": "open_the_way",
+          "stat": "assault",
+          "value": 0.15
+        },
+        {
+          "id": "steel_nerves",
+          "stat": "defense",
+          "value": 0.08
+        }
+      ]
+    },
+    "cane_cutter": {
+      "rarity": "common",
+      "specialty": "infantry",
+      "command": {
+        "id": "cane_row",
+        "stat": "attack",
+        "value": 0.15
+      },
+      "passives": [
+        {
+          "id": "steady_hands",
+          "stat": "attack",
+          "value": 0.05
+        },
+        {
+          "id": "union_discipline",
+          "stat": "defense",
+          "value": 0.05
+        }
+      ]
+    },
+    "boat_pilot": {
+      "rarity": "common",
+      "specialty": "infantry",
+      "command": {
+        "id": "open_sea",
+        "stat": "speed",
+        "value": 0.3
+      },
+      "passives": [
+        {
+          "id": "hidden_letter",
+          "stat": "night",
+          "value": 0.08
+        },
+        {
+          "id": "city_eyes",
+          "stat": "speed",
+          "value": 0.1
+        }
+      ]
+    },
+    "herb_healer": {
+      "rarity": "common",
+      "specialty": "infantry",
+      "command": {
+        "id": "healing_leaves",
+        "stat": "care",
+        "value": 0.4
+      },
+      "passives": [
+        {
+          "id": "clean_bandages",
+          "stat": "care",
+          "value": 0.15
+        },
+        {
+          "id": "kind_word",
+          "stat": "defense",
+          "value": 0.04
+        }
+      ]
+    },
+    "drum_maker": {
+      "rarity": "common",
+      "specialty": "infantry",
+      "command": {
+        "id": "hill_drums",
+        "stat": "ambush",
+        "value": 0.25
+      },
+      "passives": [
+        {
+          "id": "whistle_code",
+          "stat": "ambush",
+          "value": 0.08
+        },
+        {
+          "id": "goat_paths",
+          "stat": "speed",
+          "value": 0.06
+        }
+      ]
+    },
+    "night_teacher": {
+      "rarity": "common",
+      "specialty": "infantry",
+      "command": {
+        "id": "lamp_and_chalk",
+        "stat": "defense",
+        "value": 0.12
+      },
+      "passives": [
+        {
+          "id": "local_knowledge",
+          "stat": "attack",
+          "value": 0.05
+        },
+        {
+          "id": "kind_word",
+          "stat": "defense",
+          "value": 0.04
+        }
+      ]
+    },
+    "mill_mechanic": {
+      "rarity": "rare",
+      "specialty": "infantry",
+      "command": {
+        "id": "iron_teeth",
+        "stat": "assault",
+        "value": 0.35
+      },
+      "passives": [
+        {
+          "id": "shield_wall",
+          "stat": "defense",
+          "value": 0.08
+        },
+        {
+          "id": "open_the_way",
+          "stat": "assault",
+          "value": 0.1
+        }
+      ]
+    },
+    "reef_smuggler": {
+      "rarity": "rare",
+      "specialty": "infantry",
+      "command": {
+        "id": "reef_run",
+        "stat": "carry",
+        "value": 0.5
+      },
+      "passives": [
+        {
+          "id": "secret_trails",
+          "stat": "speed",
+          "value": 0.12
+        },
+        {
+          "id": "good_price",
+          "stat": "carry",
+          "value": 0.15
+        }
+      ]
+    },
+    "rooftop_printer": {
+      "rarity": "rare",
+      "specialty": "infantry",
+      "command": {
+        "id": "midnight_press",
+        "stat": "night",
+        "value": 0.35
+      },
+      "passives": [
+        {
+          "id": "quiet_signal",
+          "stat": "night",
+          "value": 0.1
+        },
+        {
+          "id": "false_orders",
+          "stat": "defense",
+          "value": 0.06
+        }
+      ]
+    },
+    "ridge_captain": {
+      "rarity": "legendary",
+      "specialty": "infantry",
+      "command": {
+        "id": "above_the_clouds",
+        "stat": "attack",
+        "value": 0.35
+      },
+      "passives": [
+        {
+          "id": "iron_line",
+          "stat": "defense",
+          "value": 0.1
+        },
+        {
+          "id": "veteran_drill",
+          "stat": "attack",
+          "value": 0.1
+        }
+      ]
+    },
+    "first_ashore": {
+      "rarity": "legendary",
+      "specialty": "infantry",
+      "command": {
+        "id": "through_the_surf",
+        "stat": "assault",
+        "value": 0.5
+      },
+      "passives": [
+        {
+          "id": "steel_nerves",
+          "stat": "defense",
+          "value": 0.08
+        },
+        {
+          "id": "open_the_way",
+          "stat": "assault",
+          "value": 0.15
+        }
+      ]
     }
   },
   "heroesByBackground": {
     "algeria": ["mountain_guide","dock_foreman","mountain_nurse","city_messenger","shepherd_lookout","iron_quartermaster","border_smuggler","radio_operator","hill_commander","line_breaker"],
-    "vietnam": ["trail_scout","field_medic","porter_chief","column_commander"]
+    "vietnam": ["trail_scout","field_medic","ferry_woman","trap_weaver","tunnel_digger","porter_chief","rice_keeper","night_drummer","column_commander","gun_hauler"],
+    "island": ["cane_cutter","boat_pilot","herb_healer","drum_maker","night_teacher","mill_mechanic","reef_smuggler","rooftop_printer","ridge_captain","first_ashore"]
   },
   "defaultBackground": "algeria",
   "heroProgression": {
@@ -2723,6 +3100,8 @@
       "kind": "patrol",
       "defenders": {
         "infantry": 6,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -2754,6 +3133,8 @@
       "kind": "convoy",
       "defenders": {
         "infantry": 16,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -2785,6 +3166,8 @@
       "kind": "outpost",
       "defenders": {
         "infantry": 34,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -2816,6 +3199,8 @@
       "kind": "patrol",
       "defenders": {
         "infantry": 65,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -2847,6 +3232,8 @@
       "kind": "garrison",
       "defenders": {
         "infantry": 125,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -2878,6 +3265,8 @@
       "kind": "convoy",
       "defenders": {
         "infantry": 185,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -2909,6 +3298,8 @@
       "kind": "outpost",
       "defenders": {
         "infantry": 280,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -2940,6 +3331,8 @@
       "kind": "patrol",
       "defenders": {
         "infantry": 420,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -2971,6 +3364,8 @@
       "kind": "convoy",
       "defenders": {
         "infantry": 620,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3002,6 +3397,8 @@
       "kind": "garrison",
       "defenders": {
         "infantry": 1000,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3033,6 +3430,8 @@
       "kind": "outpost",
       "defenders": {
         "infantry": 1350,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3064,6 +3463,8 @@
       "kind": "patrol",
       "defenders": {
         "infantry": 1800,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3095,6 +3496,8 @@
       "kind": "convoy",
       "defenders": {
         "infantry": 2400,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3126,6 +3529,8 @@
       "kind": "outpost",
       "defenders": {
         "infantry": 3200,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3157,6 +3562,8 @@
       "kind": "garrison",
       "defenders": {
         "infantry": 4800,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3188,6 +3595,8 @@
       "kind": "fortified_line",
       "defenders": {
         "infantry": 500,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3222,6 +3631,61 @@
     "strongholdSpan": 5,
     "zoneClearance": 2,
     "campLookFrom": [4,7,10]
+  },
+  "season": {
+    "damage": 10,
+    "wounded": 0.12,
+    "lost": 0.03,
+    "regionShare": 0.01,
+    "regionCap": 0.3
+  },
+  "gear": {
+    "slots": ["dagger","cloak","boots","satchel","compass"],
+    "effect": {
+      "dagger": {
+        "stat": "attack",
+        "values": [0.02,0.04,0.07,0.11,0.16]
+      },
+      "cloak": {
+        "stat": "defense",
+        "values": [0.015,0.03,0.05,0.08,0.12]
+      },
+      "boots": {
+        "stat": "speed",
+        "values": [0.04,0.08,0.13,0.19,0.26]
+      },
+      "satchel": {
+        "stat": "carry",
+        "values": [0.05,0.1,0.17,0.25,0.35]
+      },
+      "compass": {
+        "stat": "care",
+        "values": [0.05,0.1,0.16,0.23,0.32]
+      }
+    },
+    "merge": 3,
+    "maxGrade": 5
+  },
+  "lands": {
+    "ids": ["algeria","vietnam","island"],
+    "production": 0.2,
+    "march": 0.15,
+    "heal": 0.15,
+    "costPerLevel": {
+      "food": 150,
+      "funds": 150
+    },
+    "restMs": 43200000,
+    "expedition": {
+      "minHq": 5,
+      "costPerLevel": {
+        "food": 60,
+        "funds": 60
+      },
+      "roomPerLevel": 30,
+      "tripMs": 1200000
+    },
+    "regions": ["island","island","island","island","island","island","island","island","island","vietnam","vietnam","vietnam","island","island","algeria","vietnam","vietnam","vietnam","island","algeria","algeria","vietnam","vietnam","vietnam","algeria","algeria","algeria","vietnam","vietnam","vietnam","algeria","algeria","algeria","algeria","algeria","algeria"]
   },
   "playerName": {
     "min": 3,
@@ -3604,7 +4068,7 @@
       },
       {
         "id": "ch2",
-        "scenes": 2,
+        "scenes": 3,
         "objectives": [
           {
             "kind": "hero_recruited",
@@ -3630,7 +4094,7 @@
       },
       {
         "id": "ch3",
-        "scenes": 2,
+        "scenes": 3,
         "objectives": [
           {
             "kind": "victories",
@@ -3654,6 +4118,456 @@
           "shards": 10
         },
         "reviewed": false
+      },
+      {
+        "id": "ch4",
+        "scenes": 3,
+        "objectives": [
+          {
+            "kind": "villages_helped",
+            "count": 2
+          },
+          {
+            "kind": "troops_owned",
+            "count": 60
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 700,
+            "materiel": 600,
+            "funds": 600,
+            "support": 60,
+            "water": 0,
+            "fuel": 0
+          },
+          "shards": 10
+        },
+        "reviewed": false
+      },
+      {
+        "id": "ch5",
+        "scenes": 3,
+        "objectives": [
+          {
+            "kind": "building_level",
+            "building": "hq",
+            "level": 4
+          },
+          {
+            "kind": "heroes_owned",
+            "count": 2
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 900,
+            "materiel": 900,
+            "funds": 900,
+            "support": 80,
+            "water": 0,
+            "fuel": 0
+          },
+          "shards": 12
+        },
+        "reviewed": false
+      },
+      {
+        "id": "ch6",
+        "scenes": 3,
+        "objectives": [
+          {
+            "kind": "lessons_studied",
+            "count": 2
+          },
+          {
+            "kind": "hero_level",
+            "hero": null,
+            "level": 3
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 1200,
+            "materiel": 1000,
+            "funds": 1200,
+            "support": 90,
+            "water": 0,
+            "fuel": 0
+          },
+          "shards": 14
+        },
+        "reviewed": false
+      },
+      {
+        "id": "ch7",
+        "scenes": 3,
+        "objectives": [
+          {
+            "kind": "victories",
+            "count": 10
+          },
+          {
+            "kind": "troops_owned",
+            "count": 120
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 1500,
+            "materiel": 1700,
+            "funds": 1300,
+            "support": 100,
+            "water": 0,
+            "fuel": 0
+          },
+          "shards": 16
+        },
+        "reviewed": false
+      },
+      {
+        "id": "ch8",
+        "scenes": 3,
+        "objectives": [
+          {
+            "kind": "sweeps_survived",
+            "count": 3
+          },
+          {
+            "kind": "building_level",
+            "building": "watchtower",
+            "level": 4
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 2000,
+            "materiel": 2000,
+            "funds": 1800,
+            "support": 120,
+            "water": 0,
+            "fuel": 0
+          },
+          "shards": 18
+        },
+        "reviewed": false
+      },
+      {
+        "id": "ch9",
+        "scenes": 3,
+        "objectives": [
+          {
+            "kind": "villages_helped",
+            "count": 5
+          },
+          {
+            "kind": "victories",
+            "count": 25
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 2500,
+            "materiel": 2200,
+            "funds": 2500,
+            "support": 200,
+            "water": 0,
+            "fuel": 0
+          },
+          "shards": 20
+        },
+        "reviewed": false
+      },
+      {
+        "id": "ch10",
+        "scenes": 3,
+        "objectives": [
+          {
+            "kind": "building_level",
+            "building": "hq",
+            "level": 6
+          },
+          {
+            "kind": "victories",
+            "count": 40
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 4000,
+            "materiel": 4000,
+            "funds": 4000,
+            "support": 400,
+            "water": 0,
+            "fuel": 0
+          },
+          "shards": 30
+        },
+        "reviewed": false
+      }
+    ],
+    "island": [
+      {
+        "id": "ch1",
+        "scenes": 2,
+        "objectives": [
+          {
+            "kind": "building_level",
+            "building": "hq",
+            "level": 2
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 100,
+            "materiel": 100,
+            "funds": 300,
+            "support": 30,
+            "water": 0,
+            "fuel": 0
+          },
+          "shards": 10
+        },
+        "reviewed": false
+      },
+      {
+        "id": "ch2",
+        "scenes": 3,
+        "objectives": [
+          {
+            "kind": "hero_recruited",
+            "hero": null
+          },
+          {
+            "kind": "troops_owned",
+            "count": 20
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 200,
+            "materiel": 200,
+            "funds": 200,
+            "support": 20,
+            "water": 0,
+            "fuel": 0
+          },
+          "shards": 20
+        },
+        "reviewed": false
+      },
+      {
+        "id": "ch3",
+        "scenes": 3,
+        "objectives": [
+          {
+            "kind": "victories",
+            "count": 1
+          },
+          {
+            "kind": "hero_level",
+            "hero": null,
+            "level": 2
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 400,
+            "materiel": 400,
+            "funds": 400,
+            "support": 40,
+            "water": 0,
+            "fuel": 0
+          },
+          "shards": 10
+        },
+        "reviewed": false
+      },
+      {
+        "id": "ch4",
+        "scenes": 3,
+        "objectives": [
+          {
+            "kind": "villages_helped",
+            "count": 2
+          },
+          {
+            "kind": "troops_owned",
+            "count": 60
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 700,
+            "materiel": 600,
+            "funds": 600,
+            "support": 60,
+            "water": 0,
+            "fuel": 0
+          },
+          "shards": 10
+        },
+        "reviewed": false
+      },
+      {
+        "id": "ch5",
+        "scenes": 3,
+        "objectives": [
+          {
+            "kind": "building_level",
+            "building": "hq",
+            "level": 4
+          },
+          {
+            "kind": "heroes_owned",
+            "count": 2
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 900,
+            "materiel": 900,
+            "funds": 900,
+            "support": 80,
+            "water": 0,
+            "fuel": 0
+          },
+          "shards": 12
+        },
+        "reviewed": false
+      },
+      {
+        "id": "ch6",
+        "scenes": 3,
+        "objectives": [
+          {
+            "kind": "lessons_studied",
+            "count": 2
+          },
+          {
+            "kind": "hero_level",
+            "hero": null,
+            "level": 3
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 1200,
+            "materiel": 1000,
+            "funds": 1200,
+            "support": 90,
+            "water": 0,
+            "fuel": 0
+          },
+          "shards": 14
+        },
+        "reviewed": false
+      },
+      {
+        "id": "ch7",
+        "scenes": 3,
+        "objectives": [
+          {
+            "kind": "victories",
+            "count": 10
+          },
+          {
+            "kind": "troops_owned",
+            "count": 120
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 1500,
+            "materiel": 1700,
+            "funds": 1300,
+            "support": 100,
+            "water": 0,
+            "fuel": 0
+          },
+          "shards": 16
+        },
+        "reviewed": false
+      },
+      {
+        "id": "ch8",
+        "scenes": 3,
+        "objectives": [
+          {
+            "kind": "sweeps_survived",
+            "count": 3
+          },
+          {
+            "kind": "building_level",
+            "building": "watchtower",
+            "level": 4
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 2000,
+            "materiel": 2000,
+            "funds": 1800,
+            "support": 120,
+            "water": 0,
+            "fuel": 0
+          },
+          "shards": 18
+        },
+        "reviewed": false
+      },
+      {
+        "id": "ch9",
+        "scenes": 3,
+        "objectives": [
+          {
+            "kind": "villages_helped",
+            "count": 5
+          },
+          {
+            "kind": "victories",
+            "count": 25
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 2500,
+            "materiel": 2200,
+            "funds": 2500,
+            "support": 200,
+            "water": 0,
+            "fuel": 0
+          },
+          "shards": 20
+        },
+        "reviewed": false
+      },
+      {
+        "id": "ch10",
+        "scenes": 3,
+        "objectives": [
+          {
+            "kind": "building_level",
+            "building": "hq",
+            "level": 6
+          },
+          {
+            "kind": "victories",
+            "count": 40
+          }
+        ],
+        "reward": {
+          "resources": {
+            "food": 4000,
+            "materiel": 4000,
+            "funds": 4000,
+            "support": 400,
+            "water": 0,
+            "fuel": 0
+          },
+          "shards": 30
+        },
+        "reviewed": false
       }
     ]
   },
@@ -3662,7 +4576,7 @@
       "anchor": 1767571200000,
       "periodMs": 604800000,
       "durationMs": 604800000,
-      "backgrounds": ["algeria","vietnam"],
+      "backgrounds": ["algeria","vietnam","island"],
       "pointsPerLevel": 10,
       "cleanBonus": 5,
       "needsReview": false,
@@ -3712,7 +4626,7 @@
       "anchor": 1767571200000,
       "periodMs": 259200000,
       "durationMs": 172800000,
-      "backgrounds": ["algeria","vietnam"],
+      "backgrounds": ["algeria","vietnam","island"],
       "pointsPerLevel": 15,
       "cleanBonus": 5,
       "needsReview": false,
@@ -3758,7 +4672,7 @@
       "anchor": 1767571200000,
       "periodMs": 2419200000,
       "durationMs": 1814400000,
-      "backgrounds": ["algeria"],
+      "backgrounds": ["algeria","island"],
       "pointsPerLevel": 12,
       "cleanBonus": 6,
       "needsReview": false,
@@ -3808,7 +4722,7 @@
       "backgrounds": ["vietnam"],
       "pointsPerLevel": 12,
       "cleanBonus": 6,
-      "needsReview": true,
+      "needsReview": false,
       "tiers": [
         {
           "score": 100,
@@ -3888,6 +4802,23 @@
       "weak": {
         "attack": 0.85,
         "damageTaken": 1.15
+      }
+    },
+    "kinds": {
+      "infantry": {
+        "moving": 1,
+        "camped": 1.35,
+        "dug_in": 1
+      },
+      "scout": {
+        "moving": 1.6,
+        "camped": 1,
+        "dug_in": 0.7
+      },
+      "saboteur": {
+        "moving": 0.7,
+        "camped": 1,
+        "dug_in": 1.6
       }
     },
     "nightWaitMs": 60000

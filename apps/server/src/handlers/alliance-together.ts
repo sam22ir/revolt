@@ -1,5 +1,4 @@
 import {
-  backgroundOfServer,
   canAfford,
   CHESTS_PER_DAY,
   GIVE_ALLIANCE_POINTS,
@@ -27,7 +26,7 @@ import {
   type MarchBlockReason,
   chestFor,
 } from "@revolt/rules";
-import type { Account } from "../db/accounts.ts";
+import { findAccountById, type Account } from "../db/accounts.ts";
 import { BaseLedger, commitPlanned, firstLessonStatement, loadAcademyLevel, loadDonationPoints, loadTreasury, pointsStatement } from "../db/alliance-buildings.ts";
 import { dayStatements, lessonStatement, loadChests, loadDay, loadLessons, openedStatement } from "../db/alliance-together.ts";
 import { findMemberByHandle, findMembership, type Membership } from "../db/alliances.ts";
@@ -54,7 +53,7 @@ const refuse = (ctx: Ctx, reason: Reason): Response => json({ ok: false, reason,
 const member = async (ctx: Ctx): Promise<Member | Response> => {
   const { account } = await authenticate(ctx);
   const m = await findMembership(ctx.env.DB, account.id);
-  return m === null ? refuse(ctx, "not_member") : { account, m, day: missionDay(ctx.now, backgroundOfServer(account.server)) };
+  return m === null ? refuse(ctx, "not_member") : { account, m, day: missionDay(ctx.now, account.home) };
 };
 
 /** Tells the members' phones that something of theirs changed, so the one it is for reads their camp again. */
@@ -70,7 +69,7 @@ const together = async (ctx: Ctx, p: Member, plan: (ledger: BaseLedger) => Promi
   let refused: Reason | null = null;
   let state: unknown = null;
   await commitPlanned(async () => {
-    const ledger = new BaseLedger(db, world, ctx.now);
+    const ledger = new BaseLedger(db, ctx.now);
     const planned = await plan(ledger);
     refused = Array.isArray(planned) ? null : planned;
     state = await ledger.get(p.account.id);
@@ -130,7 +129,7 @@ export const postShop = async (ctx: Ctx): Promise<Response> => {
   const world = await loadWorld(ctx.env.DB, p.account.server);
   return together(ctx, p, async (ledger) => {
     const allianceLevel = allianceLevelFor(await loadDonationPoints(ctx.env.DB, p.m.allianceId));
-    const r = buyFromShop(await baseOf(ledger, p.account.id), offer, { allianceLevel, day: p.day, now: ctx.now, world, background: backgroundOfServer(p.account.server) });
+    const r = buyFromShop(await baseOf(ledger, p.account.id), offer, { allianceLevel, day: p.day, now: ctx.now, world, background: p.account.home });
     if (!r.ok) return r.reason;
     await ledger.change(p.account.id, () => r.state);
     return [];
@@ -211,7 +210,7 @@ export const postChests = async (ctx: Ctx): Promise<Response> => {
       opened = await loadChests(db, p.account.id, ctx.now, CHESTS_PER_DAY - day.chests);
       if (opened.length === 0) return "chest_gone";
       await baseOf(ledger, p.account.id);
-      await ledger.change(p.account.id, (s) => opened.reduce((b, c) => grantReward(b, chestFor(c.kind, c.level), ctx.now, world, backgroundOfServer(p.account.server)), s));
+      await ledger.change(p.account.id, (s) => opened.reduce((b, c) => grantReward(b, chestFor(c.kind, c.level), ctx.now, world, p.account.home), s));
       // The day's count comes first: a second request at the same moment finds it moved and reads again.
       return [...dayStatements(db, p.account.id, p.day, "chests", day.chests, opened.length), ...opened.map((c) => openedStatement(db, c.id, p.account.id))];
     },

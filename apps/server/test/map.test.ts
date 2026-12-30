@@ -51,7 +51,7 @@ test("map snapshot: placement, visibility, NPCs, strongholds, regions, no leaks"
       const snap = await getMap(s, (await developedGuest(s)).token);
       const g = geographyOf(snap.terrainSeed, snap.size);
       const flat = (path: readonly { x: number; y: number }[]): number[] => path.flatMap((t) => [t.x, t.y]);
-      ex(snap.geography).toEqual({ wadis: g.wadis.map(flat), roads: g.roads.map(flat), oases: flat(g.oases) });
+      ex(snap.geography).toEqual({ wadis: g.wadis.map(flat), roads: g.roads.map(flat), oases: flat(g.oases), lagoon: flat(g.lagoon) });
     },
     "the map lists its contested zones, and each zone's rich sites name their zone": async (s, ex) => {
       const snap = await getMap(s, (await developedGuest(s)).token);

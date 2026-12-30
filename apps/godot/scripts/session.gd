@@ -146,6 +146,9 @@ func apply(reply: Dictionary) -> void:
 		Loc.background_id = background
 	if reply.get("account") is Dictionary and reply["account"].get("handle") is String and reply["account"] != account:
 		account = (reply["account"] as Dictionary).duplicate()
+		if CampArt.use_land(background):
+			EraSeen.save_seen(CampArt.home, "camp_home")
+			changed = true
 		account_changed.emit()
 	if reply.has("liberations") and _newer_than(reply_now, stamped, _liberations_now):
 		liberations = reply["liberations"]
@@ -179,6 +182,7 @@ func apply(reply: Dictionary) -> void:
 		if reply.has("guide"):
 			guide = GuideModel.parse(reply.get("guide"))
 		Balance.lessons = s.get("lessons", []) if s.get("lessons") is Array else []
+		Balance.abroad = s.get("abroad") == true
 		Balance.perks = s.get("perks", {}) if s.get("perks") is Dictionary else {}
 		resources = s.get("resources", {})
 		levels = s.get("levels", {})
@@ -440,7 +444,7 @@ func scout(body: Dictionary) -> Dictionary:
 ## The march the lookouts advise against a target (`POST /v1/scout/best`): {tactic, heroes, troops, needed, forecast, watchtower}, or {} when the
 ## server cannot say (an older one has no such answer).
 func scout_best(level: int, target: String) -> Dictionary:
-	var result: Dictionary = await api.post_json("/v1/scout/best", {"level": level, "target": target})
+	var result: Dictionary = await api.post_json("/v1/scout/best", {"level": level, "target": target}.merged({"tents": true} if from_tents else {}))
 	_take(result)
 	return result["data"] if result["ok"] and MarchModel.is_best(result["data"]) else {}
 
@@ -555,6 +559,8 @@ func march(npc_id: String, troops: Dictionary, loadout: Variant, tactic := "") -
 		return {"ok": false, "reason": ""}
 	_march_pending = true
 	var intent := {"type": "march", "target": npc_id, "troops": troops, "heroes": loadout}
+	if from_tents:
+		intent["tents"] = true
 	if tactic != "":
 		intent["tactic"] = tactic
 	var verdict: Dictionary = await send_intent(intent)
@@ -910,7 +916,29 @@ func _safety_reply(result: Dictionary) -> Dictionary:
 		return {"ok": bool(data["ok"]), "reason": String(data.get("reason", ""))}
 	return {"ok": false, "reason": "unreachable" if int(result["status"]) == 0 else "error"}
 
-## Deletes the account for good (`POST /v1/account/delete`) and forgets it on this phone. False when the server did not confirm.
+## Moves the whole camp to a tile of the map, or with `alliance` onto the ground of the player's alliance. Returns {ok, reason}.
+func move_camp(tile: Vector2i, to_alliance := false) -> Dictionary:
+	return _take_verdict(await api.post_json("/v1/land/move", {"alliance": true} if to_alliance else {"x": tile.x, "y": tile.y}))
+
+## The next march leaves from the expedition's tents (ExpeditionModel.leaves_from_tents), not from the camp.
+var from_tents := false
+
+## The base whose fighters march now: the camp's, or the expedition's (ExpeditionModel.field_state).
+func field_state() -> Dictionary:
+	return ExpeditionModel.field_state(state) if from_tents else state
+
+## Sends `troops` to pitch tents at a tile, and calls them home. Both return {ok, reason}.
+func send_expedition(tile: Vector2i, troops: Dictionary) -> Dictionary:
+	return _take_verdict(await api.post_json("/v1/expedition", {"x": tile.x, "y": tile.y, "troops": troops}))
+
+func call_expedition_home() -> Dictionary:
+	return _take_verdict(await api.post_json("/v1/expedition/home", {}))
+
+## The land the camp stands in now (LandLook), "" until the server has said.
+func land() -> String:
+	return String(account.get("land", background))
+
+## Ends the account for good (POST /v1/account/delete) and forgets it on this phone.
 func delete_account() -> bool:
 	var result: Dictionary = await api.post_json("/v1/account/delete", {"confirm": "delete"})
 	if not result["ok"]:

@@ -207,6 +207,12 @@ func _render_detail(d: Dictionary) -> void:
 		UiKit.card_body(loot).add_child(UiKit.chips((d["loot"] as Array).map(func(item: Dictionary) -> Control:
 			return UiKit.cost_chip(item["id"], Fmt.amount(lang, item["amount"]), false))))
 	body.add_child(loot)
+	if String(d["gear"]) != "":
+		var piece := String(d["gear"]).split("_")
+		var found := UiKit.section("gear_" + piece[0], Loc.t("gear.found"))
+		UiKit.card_body(found).add_child(UiKit.label("%s · %s" % [Loc.t("gear." + piece[0]), Loc.t("gear.grade", {"n": Fmt.amount(lang, int(piece[1]))})], UiKit.BODY + 1.0, HudTheme.GOLD, true))
+		UiKit.card_body(found).add_child(UiKit.label(GearModel.effect_text(piece[0], int(piece[1])), UiKit.BODY, HudTheme.TEXT, false, true))
+		body.add_child(found)
 	if not (d["first_win"] as Array).is_empty():
 		var first := UiKit.section("trophy", Loc.t("report.firstWin", {"level": Fmt.amount(lang, int(d["level"]))}))
 		UiKit.card_body(first).add_child(RewardChips.build(d["first_win"]))
@@ -311,20 +317,22 @@ func _add_theirs(d: Dictionary, lang: String) -> void:
 	for m: Dictionary in d["theirs"]:
 		var standing := int(m["defenders"]) - int(m["defeated"])
 		var parts := [[standing, STANDING], [int(m["defeated"]), LOST]]
-		UiKit.card_body(card).add_child(_troop(m["troop"], int(m["defenders"]), parts, [[Loc.t("report.defendersKilled"), m["defeated"], LOST]], lang))
+		UiKit.card_body(card).add_child(_troop(m["troop"], int(m["defenders"]), parts, [[Loc.t("report.defendersKilled"), m["defeated"], LOST]], lang, true))
 	body.add_child(card)
 
 ## A troop's medallion, its name and count, its bar, and the numbers by their colours.
-func _troop(troop: String, count: int, parts: Array, notes: Array, lang: String) -> Control:
+func _troop(troop: String, count: int, parts: Array, notes: Array, lang: String, enemy := false) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", roundi(HudTheme.px(10)))
-	var medallion := UiKit.troop_medallion(troop, 50.0)
+	# The first era's enemy is a plain army, not our fighters.
+	var plain := enemy and Loc.era_id != "modern"
+	var medallion := HudIcon.new("npc_patrol", 50.0) if plain else UiKit.troop_medallion(troop, 50.0)
 	medallion.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(medallion)
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", roundi(HudTheme.px(2)))
-	column.add_child(UiKit.stat_row(null, Loc.t("troop.%s.name" % troop), Fmt.amount(lang, count)))
+	column.add_child(UiKit.stat_row(null, Loc.t("kind.soldiers") if plain else Loc.t("troop.%s.name" % troop), Fmt.amount(lang, count)))
 	(column.get_child(0).get_child(0) as Label).add_theme_color_override("font_color", HudTheme.TEXT)
 	column.add_child(SegmentBar.new(float(count), parts))
 	# What didn't happen isn't listed; many numbers wrap to a second line.

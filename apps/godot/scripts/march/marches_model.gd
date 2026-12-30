@@ -133,7 +133,7 @@ static func rows(marches: Array, now: float) -> Array:
 			"heroes": heroes, "stage": st,
 			"result": String(m["outcome"]["result"]) if m.get("outcome") is Dictionary else "",
 			"time_key": time_key, "ms": ms, "harvest": false, "resource": "", "recallable": false,
-		})
+		}.merged({"capital": true} if m.get("capital") == true else {}))
 	return out
 
 ## A harvest's row: the site's kind (its name is the title), the resource it brings, no result and no hero line.

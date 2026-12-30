@@ -26,6 +26,7 @@ import { loadBase, saveBaseStatement } from "./bases.ts";
 import { loadServerZones, loadZones } from "./alliance-zones.ts";
 import { endTogetherStatements, loadLessonPoints } from "./alliance-together.ts";
 import type { Db, DbStatement } from "./db.ts";
+import { loadWorld } from "./liberations.ts";
 
 /** A batch that found its condition changed (an assertion row was inserted): nothing was written, so the caller re-reads. */
 export const isAssertFailure = (e: unknown): boolean => e instanceof Error && /CHECK constraint failed/i.test(e.message);
@@ -218,11 +219,27 @@ export const loadDonationPoints = async (db: Db, allianceId: string): Promise<nu
 export class BaseLedger {
   private readonly bases = new Map<string, { state: BaseState; version: number; dirty: boolean }>();
 
+  private readonly worlds = new Map<string, World>();
+
   constructor(
     private readonly db: Db,
-    private readonly world: World,
     private readonly now: number,
   ) {}
+
+  /** The map the account's camp stands on. */
+  async serverOf(accountId: string): Promise<string> {
+    return (await this.db.prepare("SELECT server FROM accounts WHERE id = ?").bind(accountId).first<{ server: string }>())?.server ?? "";
+  }
+
+  /** The freed regions of the map the account's camp stands on. */
+  private async worldFor(accountId: string): Promise<World> {
+    const server = await this.serverOf(accountId);
+    const known = this.worlds.get(server);
+    if (known !== undefined) return known;
+    const world = await loadWorld(this.db, server);
+    this.worlds.set(server, world);
+    return world;
+  }
 
   /** The account's base, brought up to `now`, or null if it has none. */
   async get(accountId: string): Promise<BaseState | null> {
@@ -230,7 +247,7 @@ export class BaseLedger {
     if (cached !== undefined) return cached.state;
     const stored = await loadBase(this.db, accountId);
     if (stored === null) return null;
-    this.bases.set(accountId, { state: advance(stored.state, this.now, this.world), version: stored.version, dirty: false });
+    this.bases.set(accountId, { state: advance(stored.state, this.now, await this.worldFor(accountId)), version: stored.version, dirty: false });
     return this.bases.get(accountId)?.state ?? null;
   }
 
@@ -276,8 +293,8 @@ export interface SettlePlan {
  * workers' time is up it stands and every march of its own sets out for home. A march whose build is gone (or that nobody needed) goes
  * home. Pure apart from reading the senders' bases.
  */
-const planSettle = async (db: Db, world: World, allianceId: string, state: AllianceBuildings, marches: readonly WorkerMarch[], now: number): Promise<SettlePlan> => {
-  const ledger = new BaseLedger(db, world, now);
+const planSettle = async (db: Db, allianceId: string, state: AllianceBuildings, marches: readonly WorkerMarch[], now: number): Promise<SettlePlan> => {
+  const ledger = new BaseLedger(db, now);
   const removed = new Set<string>();
   const delivered: string[] = [];
   let s = state;
@@ -302,7 +319,9 @@ const planSettle = async (db: Db, world: World, allianceId: string, state: Allia
     const { from } = m;
     const finishedAt = site.completedAt;
     if (from === null) await sendHome(ledger, m);
-    else await ledger.change(m.accountId, (b) => walkHome(b, { id: m.id, building: m.building, site, from, troops: troopsOf(m.troop, m.count), departAt: m.departAt, arriveAt: m.arriveAt, finishedAt, now }));
+    else {
+      await ledger.change(m.accountId, (b) => walkHome(b, { id: m.id, building: m.building, site, from, troops: troopsOf(m.troop, m.count), departAt: m.departAt, arriveAt: m.arriveAt, finishedAt, now }));
+    }
     removed.add(m.id);
   }
   const statements: DbStatement[] = [];
@@ -334,12 +353,12 @@ const planSettle = async (db: Db, world: World, allianceId: string, state: Allia
  * the changes commit in one batch. Returns true if anything changed. Reads never change state on their own, so this is
  * called by the requests that read or act on the alliance. A batch that lost a race is planned again.
  */
-export const settleBuildings = async (db: Db, world: World, allianceId: string, hq: MapPoint, now: number): Promise<boolean> => {
+export const settleBuildings = async (db: Db, allianceId: string, hq: MapPoint, now: number): Promise<boolean> => {
   for (let attempt = 0; attempt < BUILD_ATTEMPTS; attempt++) {
     const state = await loadBuildings(db, allianceId, hq);
     const marches = await loadWorkerMarches(db, allianceId);
     if (!marches.some((m) => !m.delivered && m.arriveAt <= now) && !state.builds.some((b) => b.completedAt === null && (b.finishAt ?? Infinity) <= now)) return false;
-    const plan = await planSettle(db, world, allianceId, state, marches, now);
+    const plan = await planSettle(db, allianceId, state, marches, now);
     if (plan.statements.length === 0) return false;
     try {
       await db.batch(plan.statements);
@@ -355,8 +374,8 @@ export const settleBuildings = async (db: Db, world: World, allianceId: string, 
  * Statements that end every build of an alliance: its worker troops go home, its buildings are deleted. Used when the HQ
  * moves (buildings are lost) and when the alliance is disbanded.
  */
-export const dismantleStatements = async (db: Db, world: World, allianceId: string, marches: readonly WorkerMarch[], buildingIds: readonly string[], now: number): Promise<DbStatement[]> => {
-  const ledger = new BaseLedger(db, world, now);
+export const dismantleStatements = async (db: Db, allianceId: string, marches: readonly WorkerMarch[], buildingIds: readonly string[], now: number): Promise<DbStatement[]> => {
+  const ledger = new BaseLedger(db, now);
   const out: DbStatement[] = [];
   for (const m of marches) {
     await sendHome(ledger, m);
@@ -371,11 +390,11 @@ export const dismantleStatements = async (db: Db, world: World, allianceId: stri
  * Statements that end everything an alliance has in buildings: worker troops go home, builds and the treasury are deleted.
  * Run in the same batch as the alliance's own deletion, so a disbanded alliance leaves no rows behind.
  */
-export const endAllianceBuildingsStatements = async (db: Db, world: World, allianceId: string, now: number): Promise<DbStatement[]> => {
+export const endAllianceBuildingsStatements = async (db: Db, allianceId: string, now: number): Promise<DbStatement[]> => {
   const marches = await loadWorkerMarches(db, allianceId);
   const ids = (await db.prepare("SELECT building FROM alliance_buildings WHERE alliance_id = ?").bind(allianceId).all<{ building: string }>()).results.map((r) => r.building);
   return [
-    ...(await dismantleStatements(db, world, allianceId, marches, ids, now)),
+    ...(await dismantleStatements(db, allianceId, marches, ids, now)),
     db.prepare("DELETE FROM alliance_buildings WHERE alliance_id = ?").bind(allianceId),
     db.prepare("DELETE FROM alliance_treasury WHERE alliance_id = ?").bind(allianceId),
     db.prepare("DELETE FROM alliance_rally_wins WHERE alliance_id = ?").bind(allianceId),

@@ -96,6 +96,9 @@ func _play(id: String, db: float) -> void:
 
 ## One of the camp's people says a line. Returns whether there is a recording (the text shows either way).
 static func say(who: String, line: String, db := 0.0) -> bool:
+	# The recordings are the first land's people, in Darija; the others are read.
+	if not Loc.background_id in ["", LandLook.FIRST]:
+		return false
 	var path := VOICE % [who, line]
 	if _box == null or not ResourceLoader.exists(path):
 		return false

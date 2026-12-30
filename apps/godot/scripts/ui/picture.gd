@@ -26,7 +26,17 @@ func _init(picture := "", height := 0.0) -> void:
 	resized.connect(queue_redraw)
 
 static func path_of(picture: String) -> String:
-	return DIR + picture + ".webp"
+	return DIR + of_land(picture) + ".webp"
+
+## The people of the camp and the pictures of the story are each land's own: "people/kaddour" is the old guide of the player's land, and
+## "story/ch3" the third chapter of theirs.
+static func of_land(picture: String) -> String:
+	var land := Loc.background_id if Loc.background_id != "" else LandLook.FIRST
+	if picture.begins_with("people/") and land != LandLook.FIRST:
+		return "people/%s/%s" % [land, picture.trim_prefix("people/")]
+	if picture.begins_with("story/ch"):
+		return "story/%s/%s" % [land, picture.trim_prefix("story/")]
+	return picture
 
 static func has(picture: String) -> bool:
 	return picture != "" and ResourceLoader.exists(path_of(picture))

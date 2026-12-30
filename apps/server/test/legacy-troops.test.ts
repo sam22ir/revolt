@@ -1,3 +1,4 @@
+import { ZERO_TROOPS } from "@revolt/rules";
 import { createBaseState } from "@revolt/rules";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { startServer, T0, type Server, developedGuest } from "./harness.ts";
@@ -17,5 +18,5 @@ test("a base saved with legacy troop types loads with its units folded into infa
     .bind(JSON.stringify(legacy), accountId)
     .run();
   const state = await getState(server, d.token);
-  expect(state.troops).toEqual({ infantry: 11, sniper: 0, tank: 0, truck: 0 });
+  expect(state.troops).toEqual({ ...ZERO_TROOPS, infantry: 11 });
 });

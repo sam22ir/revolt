@@ -48,12 +48,27 @@ static func view(info: Dictionary, x: int, y: int, own_alliance_name: String, ma
 	var out := {
 		"title": "", "level": -1, "coords": Loc.t("map.coords", {"x": Fmt.amount(lang, x), "y": Fmt.amount(lang, y)}),
 		"desc": "", "defenders": null, "rally_only": false, "can_march": false, "alliance_name": "",
-		"lines": [], "harvest_action": "", "recall_march": "", "can_aid": false,
+		"lines": [], "harvest_action": "", "recall_march": "", "can_aid": false, "call_home": false, "to_alliance": false,
 	}
 	match info["kind"]:
+		"own" when info["base"].has("tents"):
+			out["title"] = Loc.t("world.tents")
+			out["desc"] = Loc.t("world.tentsDesc", {"count": Fmt.amount(lang, ExpeditionModel.fighters(ExpeditionModel.of(state)))})
+			out["call_home"] = true
+			var e := ExpeditionModel.of(state)
+			if ExpeditionModel.phase(e, now) == "leaving":
+				out["desc"] = Loc.t("world.tentsLeaving", {"time": Fmt.duration(ceilf(ExpeditionModel.left(e, now) / 60000.0) * 60000.0)})
+				out["call_home"] = false
+		"camp" when info["base"].has("tents"):
+			out["title"] = Loc.t("world.tentsOf", {"name": String(info["base"]["tag"])})
+			out["desc"] = Loc.t("world.tentsOfDesc", {"land": LandLook.title(String(info["base"]["home"]))})
 		"own":
 			out["title"] = Loc.t("map.ownCamp")
 			out["desc"] = Loc.t("map.ownCampDesc")
+			var away := ExpeditionModel.of(state)
+			if ExpeditionModel.phase(away, now) == "returning":
+				out["desc"] += "\n" + Loc.t("world.tentsBack", {"time": Fmt.duration(ceilf(ExpeditionModel.left(away, now) / 60000.0) * 60000.0)})
+			out["to_alliance"] = true
 		"camp":
 			var b: Dictionary = info["base"]
 			out["title"] = _camp_title(String(b["tag"]), b.get("alliance"))
@@ -99,7 +114,7 @@ static func view(info: Dictionary, x: int, y: int, own_alliance_name: String, ma
 			_village_view(out, info["village"], state, now)
 		_:
 			out["title"] = Loc.t("terrain." + String(info["terrain"]))
-			out["desc"] = Loc.t("map.nothingHere")
+			out["desc"] = Loc.t("terrain.lagoonDesc" if info["terrain"] == "lagoon" else "map.nothingHere")
 	return out
 
 ## "Fortress of the Black Ridge", or the plain word where the region has no name.

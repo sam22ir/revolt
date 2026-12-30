@@ -16,15 +16,15 @@ static func _one(kind: String, it: Dictionary, piece: String) -> Dictionary:
 
 static func _camp(kind: String, it: Dictionary, look: int) -> Dictionary:
 	var t := Vector2i(int(it["x"]), int(it["y"]))
-	return _place(kind, it, t, Iso.tile_to_world(t.x + 1.0, t.y + 1.0), MapArt.camp_piece(look), t.x + t.y + float(CAMP_SPAN))
+	return _place(kind, it, t, Iso.tile_to_world(t.x + 1.0, t.y + 1.0), MapArt.camp_piece(look, LandLook.of_camp(it)), t.x + t.y + float(CAMP_SPAN))
 
 ## Every place of the snapshot, the farthest first; `ally` holds the buildings of the player's own alliance (WorldMap.set_alliance_zone). `own_look` is how far the player's own camp has come.
 static func all(snapshot: Dictionary, sights: Array = [], own_look := 1) -> Array:
 	var out: Array = []
 	for v: Dictionary in VillageModel.villages(snapshot):
-		out.append(_one("village", v, MapArt.era_piece("village_" + String(v["kind"]))))
+		out.append(_one("village", v, MapArt.era_piece("village_" + String(v["kind"]), LandLook.under(v))))
 	for s: Dictionary in SitesModel.sites(snapshot):
-		out.append(_one("site", s, MapArt.site(String(s["kind"]), int(s["level"]))))
+		out.append(_one("site", s, MapArt.site(String(s["kind"]), int(s["level"]), LandLook.under(s))))
 	for b: Dictionary in snapshot.get("bases", []):
 		out.append(_camp("base", b, own_look if b["mine"] else int(b.get("look", 1))))
 	for c: Dictionary in NeighbourModel.camps(snapshot):

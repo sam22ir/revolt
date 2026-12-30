@@ -44,10 +44,9 @@ var story := ""
 var _story_since := 0
 ## Who waits with today's camp story ("" for nobody), set by the shell.
 var tale := ""
-## What waits in the camp (CampMarks), set by the shell: reports not read, fighters just trained, news on the radio.
+## What waits in the camp (CampMarks), set by the shell: reports not read and fighters just trained.
 var letters := 0
 var recruits := 0
-var news := 0
 ## Set by the shell while the guided opening runs: the camp keeps its painted day and nobody speaks up.
 var opening := false
 ## The building the opening points at now ("" for none), and how its card opens. A tap on it goes straight to the card; the others wait.
@@ -290,12 +289,12 @@ func _on_training_help_pressed() -> void:
 	if not verdict["ok"] and verdict["reason"] != "":
 		panel.training.show_help_note(String(verdict["reason"]))
 
-## The camp's summary, with what only this screen knows: whether the camp's own people live here (the first country's camp of the first era) and what
+## The camp's summary, with what only this screen knows: whether the camp's own people live here (the first era) and what
 ## the story has for the player.
 func _summary(queue: Variant, now_ms: int, resources: Dictionary) -> Dictionary:
 	var summary := CampSummary.build(_session.levels, queue, _session.state, resources)
 	summary["jobs"] = CampJobs.list(_session.state, now_ms)
-	if CampArt.modern or live != null or not (_session.background in ["", "algeria"]) or opening:
+	if CampArt.modern or live != null or opening:
 		return summary
 	summary["people"] = true
 	if story == "":
@@ -306,7 +305,6 @@ func _summary(queue: Variant, now_ms: int, resources: Dictionary) -> Dictionary:
 	summary["tale"] = tale
 	summary["letters"] = letters
 	summary["recruits"] = recruits
-	summary["news"] = news
 	summary["care"] = int(summary["wounded"]) > 0 and _session.state.get("healing") == null
 	return summary
 

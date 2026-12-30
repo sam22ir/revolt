@@ -152,7 +152,7 @@ func test_a_target_is_easy_even_or_hard_by_who_is_at_home() -> void:
 func test_a_winnable_target_goes_in_one_tap_and_a_hopeless_one_does_not() -> void:
 	for home in [500, 3]:
 		var panel: TilePanel = add_child_autofree(TilePanel.new())
-		panel.home = home
+		panel.home = {"infantry": home}
 		panel.show_tile(Vector2i(8, 8))
 		panel.update_view({"size": 64, "terrainSeed": 1, "bases": [], "hqs": [], "npcs": [{"id": "n1", "kind": "patrol", "level": 4, "x": 8, "y": 8, "region": 1}]}, "plain", "")
 		watch_signals(panel)
@@ -174,19 +174,17 @@ func test_the_camp_shows_what_waits_and_a_tap_finds_it() -> void:
 	assert_eq(CampMarks.recruits(all, NOW).size(), 5)
 	for m: Dictionary in CampMarks.list(all, NOW):
 		assert_eq(CampMarks.hit(all, NOW, m["at"]), m["what"])
-	assert_eq(CampMarks.hit(all, NOW, CampMarks.RADIO), "radio")
-	assert_eq(CampMarks.hit(all, NOW, CampLayout.PILES["food"]), "pile:food")
-	assert_eq(CampMarks.hit(_camp(), NOW, CampMarks.LETTER), "", "no letter, no messenger")
-	assert_eq(CampMarks.hit({}, NOW, CampMarks.RADIO), "", "another country's camp has no radio")
+	assert_eq(CampMarks.hit(all, NOW, CampPlaces.piles()["food"]), "pile:food")
+	assert_eq(CampMarks.hit(_camp(), NOW, CampPlaces.spot("letter")), "", "no letter, no messenger")
 
 func test_rabah_waits_on_the_road_with_a_letter() -> void:
 	var here := func(s: Dictionary) -> Vector2: return CampPeople.figures(s, NOW).filter(func(f: Dictionary) -> bool: return f["id"] == "who:rabah")[0]["at"]
-	assert_eq(here.call(_camp({"letters": 1})), CampMarks.LETTER)
+	assert_eq(here.call(_camp({"letters": 1})), CampPlaces.spot("letter"))
 
 func test_the_words_exist_in_every_language() -> void:
 	for lang in ["en", "ar", "fr"]:
 		TranslationServer.set_locale(lang)
-		for key: String in ["goto.building", "goto.village", "goto.go", "goto.look", "danger.easy", "danger.even", "danger.hard", "danger.need", "danger.quick", "danger.choose", "radio.title", "radio.quiet", "paper.name", "paper.share", "paper.keep"]:
+		for key: String in ["goto.building", "goto.village", "goto.go", "goto.look", "danger.easy", "danger.even", "danger.hard", "danger.need", "danger.quick", "danger.choose", "news.title", "news.quiet", "paper.name", "paper.share", "paper.keep"]:
 			assert_ne(Loc.t(key), key, "%s in %s" % [key, lang])
 
 func test_the_free_regions_line_is_not_on_every_card() -> void:

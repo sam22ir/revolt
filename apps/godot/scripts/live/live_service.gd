@@ -10,6 +10,9 @@ var season: Dictionary = {}
 ## The fort of the week, or {} without an alliance; `fort_known` says whether the server has answered.
 var fort: Dictionary = {}
 var fort_known := false
+## The war's season (SeasonModel), and the race of the alliances ({} without an alliance).
+var war: Dictionary = {}
+var contest: Dictionary = {}
 ## True after a fetch that failed, until one succeeds.
 var failed := false
 var _session: Session
@@ -49,6 +52,38 @@ func load_fort() -> void:
 		fort = data["fort"] if FortModel.is_view(data["fort"]) else {}
 		fort_known = true
 		changed.emit()
+
+func load_war() -> void:
+	var data: Variant = await _fetch("/v1/season")
+	if SeasonModel.is_view(data):
+		war = data
+		changed.emit()
+
+func load_contest() -> void:
+	var data: Variant = await _fetch("/v1/alliance/contest")
+	if data is Dictionary and data.has("contest"):
+		contest = data["contest"] if data["contest"] is Dictionary else {}
+		changed.emit()
+
+## Attacks the capital: {ok, reason, damage, fell}.
+func assault(troops: Dictionary, heroes: Variant, tactic: String) -> Dictionary:
+	var result: Dictionary = await _session.api.post_json("/v1/season/assault", {"troops": troops, "heroes": heroes, "tactic": tactic})
+	var data: Variant = result["data"]
+	if not data is Dictionary or not data.has("ok"):
+		return {"ok": false, "reason": "unreachable"}
+	_session.apply(data)
+	await load_war()
+	return {"ok": bool(data["ok"]), "reason": String(data.get("reason", "")), "damage": int(data.get("damage", 0)), "fell": bool(data.get("fell", false))}
+
+func claim_season() -> Dictionary:
+	var verdict := await _claim("/v1/season/claim", {})
+	await load_war()
+	return verdict
+
+func claim_contest() -> Dictionary:
+	var verdict := await _claim("/v1/alliance/contest/claim", {})
+	await load_contest()
+	return verdict
 
 func _claim(path: String, body: Dictionary) -> Dictionary:
 	var key := path + JSON.stringify(body)

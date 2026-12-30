@@ -1,8 +1,9 @@
 """Renders the world map's art from the models, in the camp's painted look. Run from apps/godot:
 
-  blender -b -P tools/blender/world_render.py -- land [cliff|noise|<ground> ...]   art/world/cliff.webp, grounds.webp
+  blender -b -P tools/blender/world_render.py -- land [cliff|noise|<ground> ...]   tools/blender/world_lands/<land>/cliff.webp, grounds.webp
   blender -b -P tools/blender/world_render.py -- pieces [name ...]                 working files in $WORK (/tmp/world-pieces)
-  blender -b -P tools/blender/world_render.py -- pack                              art/world/props.webp, art/map/<place>.webp, data/world-art.json, map-art.json
+  blender -b -P tools/blender/world_render.py -- pack                              tools/blender/world_lands/<land>/props.webp, art/map/<place>.webp, data/map-art.json
+  then: python3 tools/pack_lands.py                                                the three lands together, for the game
   blender -b -P tools/blender/world_render.py -- look <out.png> <name ...>         some pieces side by side, to look at
 
 Everything is modelled at the camp's own scale, world_land.WORLD camp units to a map px, so its ink is as fine as the camp's.
@@ -21,7 +22,9 @@ import camp_kit as ck  # noqa: E402
 import camp_render as cr  # noqa: E402
 import world_land as wl  # noqa: E402
 
-ART = os.path.join(os.getcwd(), "art", "world")
+import world_pack  # noqa: E402
+
+ART = world_pack.ART
 # Picture px per map px of the pieces, and of the cliff strip.
 PX = 2
 QUICK = bool(os.environ.get("DRAFT"))
@@ -31,6 +34,8 @@ def make_land(args):
     import map_ground as mg
     s, mat = cr.setup(), cr.material()
     os.makedirs(ART, exist_ok=True)
+    if world_pack.land() is not None:
+        wl.dress_for(world_pack.land())
     scale, shrink = (PX / wl.WORLD, 1) if QUICK else (2 * PX / wl.WORLD, 2)
     for name in args or ["cliff", "noise"] + list(wl.COLOURS):
         if name == "cliff":
@@ -45,12 +50,17 @@ def make_land(args):
             f = np.linspace(0, 1, b, dtype=np.float32)[None, :, None]
             img = img[:, :(wl.FACE[0] + blend) * PX]
             img[:, :b] = img[:, -b:] * (1 - f) + img[:, :b] * f
+            if world_pack.land() is not None:
+                # The same layers in this land's stone.
+                stone = np.array(ck.rgb(world_pack.land().CLIFF), np.float32)
+                grey = img @ np.array((0.30, 0.59, 0.11), np.float32)
+                img = np.clip(stone * (grey[..., None] / grey.mean()) * 0.98, 0, 1)
             cr.webp(os.path.join(ART, "cliff.webp"), img[:, :-b], 92)
         elif name == "noise":
             # Four fields that tile, each rough at three sizes.
             camp_ink.PERIOD = 256
             img = np.dstack([sum(camp_ink.noise2((256, 256), size, 700 + c * 10 + i) * a for i, (size, a) in enumerate(((64, .55), (25.6, .3), (9.8, .15)))) for c in range(4)]) * 0.5 + 0.5
-            camp_ink.write(os.path.join(ART, "noise.png"), img)
+            camp_ink.write(os.path.join(os.getcwd(), "art", "world", "noise.png"), img)
         else:
             fine = 1 if QUICK else 2
             camp_ink.PERIOD = mg.PERIOD * fine

@@ -25,7 +25,8 @@ export const MAX_TRUST_LEVEL = TRUST_LEVELS.length;
 /** A village's day starts at local midnight of the background's country (Algeria UTC+1, Vietnam UTC+7; no daylight saving time). */
 export const VILLAGE_DAY_OFFSET_MS: Readonly<Record<BackgroundId, number>> = {
   algeria: 1 * 60 * 60_000,
-  vietnam: 7 * 60 * 60_000,
+  vietnam: 60 * 60_000,
+  island: 60 * 60_000,
 };
 
 /** What a need asks, at the player's current trust level `t` (0 to 3): deliveries grow with trust, the rest stay put. */

@@ -77,7 +77,7 @@ var _live_button := RoundButton.new("banner", 44.0)
 ## The army sweep: its warning over the tab bar and the page with the three orders.
 var _sweep_sheet := SweepSheet.new()
 ## The camp story that waits: the line under the top bar.
-var _radio := RadioDesk.new()
+var _news := NewsDesk.new()
 ## The newspaper's front page, after a big win; the report it is to be about once the fight has been watched.
 var _paper := PaperScene.new()
 var _paper_due := {}
@@ -130,6 +130,8 @@ var _march_sheet := MarchSheet.new()
 var _march_tokens := MarchTokens.new()
 var _map_tools := MapTools.new()
 var _find_sheet := FindSheet.new()
+## The chart of the whole world, and the other land shown on the map now ("" for the camp's own) with the own land's last snapshot kept aside.
+var _move_sheet := MoveSheet.new()
 ## The phone's notifications while the game is closed.
 var _notices := Notices.new()
 ## When the minimap last took the snapshot (it rebakes only when the liberated regions change).
@@ -149,6 +151,9 @@ static func _static_init() -> void:
 	Loc.era_id = drawn
 	HudTheme.use_era(drawn)
 	CampArt.use_era(drawn)
+	var home := EraSeen.load_seen("camp_home")
+	if home != "":
+		CampArt.use_land(home)
 
 func _ready() -> void:
 	# The isometric test scene (dev only): `?scene=iso_test` on the web, `--iso-test`, or the revolt/dev/iso_test_on_start setting
@@ -243,7 +248,7 @@ func _start() -> void:
 		_open_launch().open_loading()
 	elif not await _onboard():
 		return
-	var session := await _retry_start(_api.ensure_session)
+	var session := await _retry_start(_api.ensure_session.bind(_new_land))
 	if not session["ok"]:
 		_end_movie()
 		_close_launch()
@@ -270,6 +275,7 @@ func _start() -> void:
 	_session.load_missions()
 	_live.load_events()
 	_live.load_pass()
+	_live.load_war()
 	_setup_push()
 	# Play purchases need a session: bought-but-unredeemed ones are sent again once billing connects (Billing.reconcile).
 	_setup_billing()
@@ -554,6 +560,9 @@ func _select_tile(tile: Vector2i) -> void:
 	if tile.x >= 0:
 		_find_sheet.close()
 		_neighbours_sheet.close()
+	_other_front = false
+	_session.from_tents = false
+	_move_sheet.close()
 	_map.overlay().set_selected(tile)
 	_tile_panel.show_tile(tile)
 	_uncover = 3 if tile.x >= 0 else 0
@@ -607,13 +616,17 @@ func _update_alliance_zone() -> void:
 
 ## Opens the march sheet for a target the tile sheet showed, from the player's own camp.
 func _open_march_sheet(npc: Dictionary, mode := "march", rally := {}) -> void:
-	var from := _map.own_base_tile()
+	# Only a march of one's own may leave from the tents: a rally gathers at the camps.
+	if mode != "march":
+		_session.from_tents = false
+	var from := _front_tile()
 	if from.x < 0 or _session.state.is_empty():
 		return
 	_march_sheet.open(npc, from, mode, rally)
 
 ## Opens the harvest sheet for a free resource site the tile sheet showed, from the player's own camp.
 func _open_harvest_sheet(site: Dictionary) -> void:
+	_session.from_tents = false
 	var from := _map.own_base_tile()
 	if from.x < 0 or _session.state.is_empty():
 		return
@@ -662,7 +675,7 @@ func _on_map_message(msg: Dictionary) -> void:
 func _ask_help(kind: String) -> void:
 	var verdict := await _session.request_help(kind)
 	if not verdict["ok"] and verdict["reason"] != "":
-		_radio.say(Loc.t("reason." + String(verdict["reason"])), _clock.now_ms(Time.get_ticks_msec()))
+		_news.say(Loc.t("reason." + String(verdict["reason"])))
 
 func _on_alliance_message(msg: Dictionary) -> void:
 	_session.mark_reachable()
@@ -715,8 +728,8 @@ func _step_back() -> bool:
 		_name_dialog._dismiss()
 	elif _paper.is_open():
 		_paper.close()
-	elif _radio.sheet.is_open():
-		_radio.sheet.close()
+	elif _news.sheet.is_open():
+		_news.sheet.close()
 	elif _finale.is_open():
 		_finale.close()
 	elif _reward_popup.is_open():
@@ -747,6 +760,8 @@ func _step_back() -> bool:
 		_page_back()
 	elif _base.card_layer.visible or _base.dock.visible:
 		_base.deselect()
+	elif _move_sheet.visible:
+		_move_sheet.close()
 	elif _tile_panel.visible:
 		_select_tile(Vector2i(-1, -1))
 	elif _find_sheet.visible:
@@ -879,7 +894,7 @@ func _show_screen(requested: String) -> void:
 
 ## A report pushed on the map socket: the notice, which opens the report when tapped.
 func _on_new_report(report: Dictionary) -> void:
-	_radio.report(report, _clock.now_ms(Time.get_ticks_msec()))
+	_news.report(report, _clock.now_ms(Time.get_ticks_msec()))
 	if _screen != "reports":
 		_reports_unseen = true
 		_update_dots()
@@ -1007,7 +1022,7 @@ func _refit() -> void:
 	for page: Control in [_live_screen, _sweep_sheet]:
 		page.offset_top = top
 		page.offset_bottom = -NAV_HEIGHT
-	_radio.bar.offset_top = top + TOAST_GAP
+	_news.messenger.place(_top.hanging()[1].end.y, get_viewport().get_visible_rect().size.x, TranslationServer.get_locale().begins_with("ar"))
 	_place_buttons()
 	_march_sheet.offset_top = top
 	_march_sheet.offset_bottom = -NAV_HEIGHT
@@ -1181,7 +1196,8 @@ func _build_hud() -> void:
 	_live_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_live_screen.visible = false
 	_live_screen.selling = func() -> bool: return StoreModel.can_buy(_session.store, _billing.available())
-	_live_screen.setup(_live)
+	_live_screen.setup(_live, _session)
+	_live_screen.war.parade_requested.connect(func(who: String) -> void: _finale.open_parade(who, _session.state))
 	_session.store_changed.connect(_show_home_buttons)
 	_live_screen.closed.connect(func() -> void: _show_screen(_home))
 	_live_screen.claim_requested.connect(_offer_reward)
@@ -1221,6 +1237,20 @@ func _build_hud() -> void:
 		_neighbours_sheet.open()
 		_update_coords())
 	_hud_root.add_child(_map_tools)
+	_move_sheet.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_move_sheet.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_move_sheet.offset_left = 16
+	_move_sheet.offset_right = -16
+	_move_sheet.offset_bottom = _tile_panel.offset_bottom
+	_move_sheet.closed.connect(_move_sheet.close)
+	_move_sheet.move_requested.connect(_move_camp)
+	_move_sheet.tents_requested.connect(_send_expedition)
+	_hud_root.add_child(_move_sheet)
+	_tile_panel.move_requested.connect(func(t: Vector2i) -> void: _ask_to_move("camp", t))
+	_tile_panel.tents_requested.connect(func(t: Vector2i) -> void: _ask_to_move("tents", t))
+	_tile_panel.alliance_move_requested.connect(func() -> void: _ask_to_move("alliance", Vector2i(-1, -1)))
+	_tile_panel.front_switched.connect(func() -> void: _other_front = not _other_front)
+	_tile_panel.call_home_requested.connect(_call_expedition_home)
 	_neighbours_sheet.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_neighbours_sheet.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_neighbours_sheet.offset_left = 16
@@ -1245,7 +1275,8 @@ func _build_hud() -> void:
 	# Send march on a target opens the sheet over the map; a march that left clears the selection with it.
 	_march_sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_march_sheet.setup(_session)
-	_march_sheet.sent.connect(func() -> void: _select_tile(Vector2i(-1, -1)))
+	_march_sheet.sent.connect(func() -> void:
+		_select_tile(Vector2i(-1, -1)))
 	_tile_panel.march_requested.connect(_open_march_sheet)
 	_tile_panel.quick_requested.connect(_quick_march)
 	_tile_panel.hq_requested.connect(_place_hq)
@@ -1255,6 +1286,7 @@ func _build_hud() -> void:
 	_tile_panel.aid_requested.connect(func(v: Dictionary) -> void:
 		var from := _map.own_base_tile()
 		if from.x >= 0 and not _session.state.is_empty():
+			_session.from_tents = false
 			_march_sheet.open(v, from, "aid"))
 	_tile_panel.recall_requested.connect(func(march_id: String) -> void: _recall_harvest(march_id, true))
 	_march_tokens.recall_requested.connect(func(march_id: String) -> void: _recall_harvest(march_id, false))
@@ -1266,7 +1298,7 @@ func _build_hud() -> void:
 	_alliance_screen.chests_requested.connect(_offer_reward)
 	_alliance_screen.place_hq_requested.connect(func() -> void:
 		_show_screen("map")
-		_radio.say(Loc.t("together.noHqLeader"), _clock.now_ms(Time.get_ticks_msec())))
+		_news.say(Loc.t("together.noHqLeader")))
 	_spot_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_spot_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_spot_bar.offset_left = 16
@@ -1281,19 +1313,18 @@ func _build_hud() -> void:
 	_march_tokens.look_requested.connect(_look_at_march)
 	_hud_root.add_child(_march_tokens)
 	_build_offline_badge()
-	# The radio, just under the top bar (`refit` moves it with the bar): everything that wants the player's ear, one line at a time.
-	add_child(_radio)
-	_radio.bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_radio.bar.offset_left = 20
-	_radio.bar.offset_right = -20
-	_radio.bar.grow_vertical = Control.GROW_DIRECTION_END
-	_radio.answered.connect(_on_news)
+	# The messenger, a small portrait under the top bar's corner (`refit` places it), and the word about what the player just did.
+	add_child(_news)
+	_news.answered.connect(_on_news)
+	_news.word.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_news.word.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_news.word.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_news.word.offset_bottom = -NAV_HEIGHT - HudTheme.px(NavTab.RISE + 176.0)
 	_reports_screen.watch_requested.connect(_watch)
 	_reports_screen.front_page_requested.connect(_print_paper)
-	# The marches make room under it while it shows.
-	_radio.bar.visibility_changed.connect(_place_march_tokens)
 	_session.report_received.connect(_on_new_report)
-	_hud_root.add_child(_radio.bar)
+	_hud_root.add_child(_news.messenger)
+	_hud_root.add_child(_news.word)
 
 	_bottom.theme = theme
 	_bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -1364,7 +1395,7 @@ func _build_hud() -> void:
 	_battle.report_requested.connect(_open_report)
 	_battle.report_requested.connect(func(_id: String) -> void: _after_battle())
 	_battle.closed.connect(_after_battle)
-	for over: Control in [_radio.sheet, _paper]:
+	for over: Control in [_news.sheet, _paper]:
 		over.theme = theme
 		_hud_root.add_child(over)
 	_hud_root.move_child(_reward_popup, -1)
@@ -1455,7 +1486,7 @@ func _go_to_building(building: String, mode := "upgrade") -> void:
 	if _screen != "base":
 		_show_screen("base")
 	if building == "barracks" and mode == "train":
-		_radio.greet_recruits()
+		_news.greet_recruits()
 	_base.open_card(building, mode)
 
 ## The one-dot marks: unread chat or an open help request on Alliance, a report not yet opened on Reports.
@@ -1463,7 +1494,7 @@ func _update_dots() -> void:
 	var now := _clock.now_ms(Time.get_ticks_msec())
 	_bottom.buttons["alliance"].set_dot(HudModel.alliance_dot(_session.unread(), HelpModel.open_requests(_session.help, now).size() + (AllianceHomeModel.chests_of(_session.alliance).size() if _session.alliance is Dictionary else 0)))
 	_bottom.buttons["reports"].set_dot(_reports_unseen)
-	_live_button.set_dot(LiveModel.waiting(_live.events, _live.season) > 0)
+	_live_button.set_dot(LiveModel.waiting(_live.events, _live.season) > 0 or SeasonModel.calls(_live.war, _clock.now_ms(Time.get_ticks_msec())))
 	_bottom.buttons["missions"].set_dot(MissionsModel.claimable(_session.missions) > 0)
 	_gifts_button.set_dot(GiftModel.waiting(_session.gifts, now) > 0)
 	_story_button.set_dot(StoryModel.claimable(_session.state, _session.background))
@@ -1515,12 +1546,11 @@ func _build_offline_badge() -> void:
 	_era_seen = EraSeen.load_seen()
 	_era_welcomed = EraSeen.load_seen("welcomed")
 
-## The player's marches float under the top bar, or under the radio while it speaks.
+## The player's marches float under the top bar.
 func _place_march_tokens() -> void:
 	if _top_box == null:
 		return
-	var gap := TOAST_GAP + (_radio.bar.get_combined_minimum_size().y + TOAST_GAP if _radio.bar.visible else 0.0)
-	_march_tokens.offset_top = _top_box.get_global_rect().end.y + gap
+	_march_tokens.offset_top = _top_box.get_global_rect().end.y + TOAST_GAP
 
 ## Where a march of the player's is now, on the map.
 func _look_at_march(id: String) -> void:
@@ -1648,6 +1678,81 @@ func _close_find() -> void:
 	_find_sheet.close()
 	_update_coords()
 
+## The question before the camp or an expedition goes somewhere.
+func _ask_to_move(what: String, tile: Vector2i) -> void:
+	_tile_panel.visible = false
+	_move_sheet.open(what, {"tile": tile, "land": LandLook.at(tile.x, tile.y), "sheltered": _alliance_ground().has(tile)}, {
+		"state": _session.state, "resources": _amounts_now(), "hq": int(_session.levels.get("hq", 1)), "home": _session.background,
+		"rest": LandModel.rest_left(_session.account.get("landMovedAt"), _clock.now_ms(Time.get_ticks_msec())),
+	})
+
+## The tiles of the player's alliance's ground.
+func _alliance_ground() -> Array:
+	return AllianceBuildingsModel.territory_tiles(_session.alliance.get("territory")) if _session.alliance is Dictionary else []
+
+## The player chose to leave from the farther of camp and tents, for the tile shown.
+var _other_front := false
+
+## Where fighters leave from for the shown target, and what the tile card offers about moving.
+func _update_ground(now: float) -> void:
+	var tile := _tile_panel.tile()
+	var e := ExpeditionModel.of(_session.state)
+	var own := _map.own_base_tile()
+	var two := ExpeditionModel.tile(e, now).x >= 0 and ExpeditionModel.fighters(e) > 0
+	_session.from_tents = two and ExpeditionModel.leaves_from_tents(e, now, own, tile) != _other_front
+	_tile_panel.two_fronts = two
+	_tile_panel.from_tents = _session.from_tents
+	var free := MapMath.base_site_ok(_map.terrain_seed, _map.size, tile.x, tile.y, _map.snapshot.get("zones", []), _map.flags())
+	var has_ground: bool = _session.alliance is Dictionary and _session.alliance.get("hq") is Dictionary
+	var abroad := own.x >= 0 and LandLook.at(own.x, own.y) != _session.background
+	_tile_panel.ground = {"can_move": free, "can_pitch": e.is_empty(), "to_alliance": has_ground and not _alliance_ground().has(own), "abroad": abroad, "sheltered": abroad and _alliance_ground().has(own)}
+
+## The tile marches leave from now: the tents', or the camp's.
+func _front_tile() -> Vector2i:
+	return ExpeditionModel.tile(ExpeditionModel.of(_session.state), _clock.now_ms(Time.get_ticks_msec())) if _session.from_tents else _map.own_base_tile()
+
+## Fighters leave to pitch their tents at `tile`.
+func _send_expedition(tile: Vector2i, troops: Dictionary) -> void:
+	var verdict: Dictionary = await _session.send_expedition(tile, troops)
+	if not verdict["ok"]:
+		_move_sheet.show_refusal(_said(verdict))
+		return
+	GameSound.play("march")
+	_move_sheet.close()
+	_select_tile(Vector2i(-1, -1))
+	_news.say(Loc.t("world.sent", {"region": Country.name_of(_map.region_at_tile(tile.x, tile.y))}))
+
+func _call_expedition_home() -> void:
+	var verdict: Dictionary = await _session.call_expedition_home()
+	if not verdict["ok"]:
+		_tile_panel.show_notice(_said(verdict))
+		return
+	_select_tile(Vector2i(-1, -1))
+	_news.say(Loc.t("world.called"))
+
+static func _said(verdict: Dictionary) -> String:
+	return "unreachable" if String(verdict["reason"]) in ["error", ""] else String(verdict["reason"])
+
+## The whole camp goes to `tile`, or onto its alliance's ground; the camera goes with it.
+func _move_camp(tile: Vector2i, to_alliance: bool) -> void:
+	var verdict: Dictionary = await _session.move_camp(tile, to_alliance)
+	if not verdict["ok"]:
+		_move_sheet.show_refusal(_said(verdict))
+		return
+	GameSound.play("march")
+	_move_sheet.close()
+	_select_tile(Vector2i(-1, -1))
+	var reply: Dictionary = await _api.get_json("/v1/map")
+	if reply["ok"] and reply["data"] is Dictionary:
+		await _map.apply_snapshot(reply["data"])
+		_minimap_ms = -100000
+	var own := _map.own_base_tile()
+	if own.x >= 0:
+		_look_at_tile(own, false)
+		_news.say(Loc.t("world.landed", {"region": Country.name_of(_map.region_at_tile(own.x, own.y)), "land": LandLook.title(LandLook.at(own.x, own.y))}))
+	_session.refresh()
+	_session.refresh_alliance()
+
 ## Moves the camera to a tile; `select` also selects it (its sheet opens) and closes the Find sheet.
 func _look_at_tile(tile: Vector2i, select: bool) -> void:
 	if not _loaded:
@@ -1714,7 +1819,7 @@ func _go_home() -> void:
 
 ## The minimap's view outline and the base arrow follow the camera; the corner hides under a sheet.
 func _update_map_tools() -> void:
-	var on := _loaded and _screen == "map" and not _tile_panel.visible and not _find_sheet.visible and not _neighbours_sheet.visible and not _march_sheet.is_open()
+	var on := _loaded and _screen == "map" and not _tile_panel.visible and not _find_sheet.visible and not _neighbours_sheet.visible and not _move_sheet.visible and not _march_sheet.is_open()
 	_map_tools.visible = on
 	if not on or _top_box == null:
 		return
@@ -1743,7 +1848,7 @@ func _update_coords() -> void:
 	var where := Country.name_of(_map.region_at_tile(clampi(int(t.x), 0, maxi(_map.size - 1, 0)), clampi(int(t.y), 0, maxi(_map.size - 1, 0)))) if _loaded else ""
 	if where != "":
 		_coords.text = "%s\n%s" % [where, _coords.text]
-	_coords.visible = _loaded and _screen == "map" and not _tile_panel.visible and not _find_sheet.visible and not _neighbours_sheet.visible
+	_coords.visible = _loaded and _screen == "map" and not _tile_panel.visible and not _find_sheet.visible and not _neighbours_sheet.visible and not _move_sheet.visible
 	_update_map_tools()
 
 func _process(_delta: float) -> void:
@@ -1783,7 +1888,7 @@ func _process(_delta: float) -> void:
 		_gifts_screen.tick(now)
 	if _gifts_button.visible != (_screen == "base" and not _base.opening and not _base.dock.visible and not _session.gifts.is_empty()):
 		_show_home_buttons()
-	_update_radio(now, busy)
+	_update_news(now, busy)
 	if _neighbours_sheet.visible:
 		_neighbours_sheet.update_view(_map.snapshot, _map.own_base_tile(), _session.state, now, _neighbours_sheet.get_parent_control().size.y + _neighbours_sheet.offset_bottom - _top_box.get_global_rect().end.y - HudTheme.px(8))
 	if EraNoticeModel.should_auto_open(_session.era, now, _era_seen) and not _era_notice.visible:
@@ -1812,7 +1917,8 @@ func _process(_delta: float) -> void:
 		var tile := _tile_panel.tile()
 		_tile_panel.sight = _map.sight_at(tile.x, tile.y)
 		_tile_panel.flags = _map.flags()
-		_tile_panel.region = Country.name_of(_map.region_at_tile(tile.x, tile.y))
+		_update_ground(now)
+		_tile_panel.region = Country.place_of(_map.region_at_tile(tile.x, tile.y))
 		_tile_panel.region_line = MapLifeModel.region_line(_map.snapshot["liberations"], _map.region_at_tile(tile.x, tile.y), now)
 		_tile_panel.update_view(_map.snapshot, _map.terrain_at_tile(tile.x, tile.y), String(_session.alliance["name"]) if _session.alliance is Dictionary else "", String(_session.alliance["myRank"]) if _session.alliance is Dictionary else "", now, _session.state.get("marches", []), _session.state)
 	if _uncover > 0:
@@ -1841,7 +1947,7 @@ func _process(_delta: float) -> void:
 			_minimap_ms = Time.get_ticks_msec()
 			_map_tools.minimap.set_snapshot(_map.snapshot, now, _map.region_grid(), _map.land_picture())
 			_find_sheet.set_snapshot(_map.snapshot)
-		_march_tokens.update_view(own_marches, now, _march_sheet.is_open() or _neighbours_sheet.visible or _find_sheet.visible)
+		_march_tokens.update_view(own_marches, now, _march_sheet.is_open() or _neighbours_sheet.visible or _move_sheet.visible or _find_sheet.visible)
 	else:
 		_march_tokens.visible = false
 	var askable := ["upgrade", "upgrade2", "training"].filter(func(kind: String) -> bool: return HelpModel.can_ask(_session.alliance, _session.help, kind, now))
@@ -1849,22 +1955,21 @@ func _process(_delta: float) -> void:
 	if _screen == "base":
 		_base.update(now, amounts)
 
-## What the radio says now, and what waits for the player in the camp.
-func _update_radio(now: int, busy: bool) -> void:
+## What the messenger carries now, and what waits for the player in the camp.
+func _update_news(now: int, busy: bool) -> void:
 	var free := not busy and _loaded and not _base.opening and _screen in ["base", "map"] and not (_base.card_layer.visible or _base.dock.visible or _speed_sheet.is_open() \
-			or _march_sheet.is_open() or _name_dialog.visible or _sweep_sheet.is_open() or _find_sheet.visible or _neighbours_sheet.visible or _tile_panel.visible or _radio.sheet.is_open())
-	_radio.tick(now, free, _session.state, _map.snapshot.get("liberations", []) if _loaded else [], {
+			or _march_sheet.is_open() or _name_dialog.visible or _sweep_sheet.is_open() or _find_sheet.visible or _neighbours_sheet.visible or _tile_panel.visible or _move_sheet.visible or _news.sheet.is_open())
+	_news.tick(now, free, _session.state, _map.snapshot.get("liberations", []) if _loaded else [], {
 		"sweep": _session.sweep, "raid": _session.raid, "call": _call_near(now), "tale": _base.tale, "story": _base.story != "",
 	})
 	_base.letters = 1 if _reports_unseen else 0
-	_base.recruits = _radio.recruits
-	_base.news = _radio.waiting()
+	_base.recruits = _news.recruits
 	if _tile_panel.visible or _loaded:
 		var key := "%s|%s|%s" % [_session.state.get("heroes"), _session.state.get("marches"), _session.background]
 		if key != _worth_key:
 			_worth_key = key
 			_worth = DangerModel.strength(_session.state, _session.background)
-		_tile_panel.home = int(_session.state.get("troops", {}).get("infantry", 0))
+		_tile_panel.home = _session.field_state().get("troops", {})
 		_tile_panel.worth = _worth
 		_map.set_strength(_tile_panel.home, _worth)
 
@@ -1901,12 +2006,10 @@ func _on_camp_mark(what: String) -> void:
 		"letter":
 			_show_screen("reports")
 		"recruits":
-			_radio.greet_recruits()
+			_news.greet_recruits()
 			_go_to_building("barracks", "train")
 		"care":
 			_go_to_building("infirmary", "heal")
-		"radio":
-			_radio.sheet.open()
 		_:
 			_open_resource_sheet(what.trim_prefix("pile:"))
 
@@ -1936,15 +2039,15 @@ func _quick_march(npc: Dictionary) -> void:
 	_tile_panel.sending = true
 	var id := String(npc["id"])
 	var best := await _session.scout_best(int(npc["level"]), id)
-	var sure: bool = not best.is_empty() and int(best["needed"]) <= int(_session.state.get("troops", {}).get("infantry", 0))
+	var sure: bool = not best.is_empty() and int(best["needed"]) <= KindModel.count(_session.field_state().get("troops", {}))
 	var verdict := {"ok": false, "reason": ""}
 	if sure:
 		verdict = await _session.march(id, best["troops"], best["heroes"], String(best["tactic"]))
 	_tile_panel.sending = false
 	if verdict["ok"]:
 		GameSound.play("march")
-		_radio.greet_recruits()
-		_radio.say(Loc.t("danger.gone"), _clock.now_ms(Time.get_ticks_msec()), "marches")
+		_news.greet_recruits()
+		_news.say(Loc.t("danger.gone"))
 		_select_tile(Vector2i(-1, -1))
 	elif _screen == "map":
 		_open_march_sheet(npc)
@@ -2032,6 +2135,7 @@ func _onboard() -> bool:
 	while true:
 		var event: Array = await _onboard_event
 		if event[0] == "guest":
+			_new_land = await _choose_land()
 			break
 		if event[0] == "failed":
 			if event[1] == "cancelled":
@@ -2061,9 +2165,29 @@ func _onboard() -> bool:
 	_play_movie_once()
 	return true
 
+## The land a new player chose to start in, "" when there was no choice to make.
+var _new_land := ""
+
+## With more than one land open, a new player chooses their revolution; else nothing is asked.
+func _choose_land() -> String:
+	var reply: Dictionary = await _api.get_json("/v1/lands")
+	var lands := LandChoice.open_lands(reply["data"]) if reply["ok"] else []
+	if lands.size() < 2:
+		return ""
+	var choice := LandChoice.new()
+	choice.theme = HudTheme.build()
+	_launch_layer.add_child(choice)
+	choice.open(lands)
+	var land: String = await choice.chosen
+	choice.queue_free()
+	return land
+
 ## A new player's first start: the opening movie plays over the launch screen while the account and the camp load under it. Once per
 ## device (EraSeen "cinematic"), skippable. `_start` waits for it before dissolving the launch screen.
 func _play_movie_once() -> void:
+	# The film tells the first country's story.
+	if _new_land not in ["", LandLook.FIRST]:
+		return
 	if EraSeen.load_seen("cinematic") != "" or _movie_layer != null:
 		return
 	EraSeen.save_seen("1", "cinematic")

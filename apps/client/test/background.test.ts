@@ -70,14 +70,14 @@ describe("background text lookup", () => {
 
   test("t follows the active background, in every language", async () => {
     setActiveBackground("vietnam");
-    expect(t("troop.infantry.name")).toBe("Light infantry");
+    expect(t("troop.infantry.name")).toBe("Bamboo fighters");
     await i18next.changeLanguage("ar");
     expect(t("building.farm.name")).toBe(ar.background.vietnam.building.farm.name);
     await i18next.changeLanguage("fr");
     expect(t("resource.food")).toBe("Riz");
     await i18next.changeLanguage("en");
     setActiveBackground("algeria");
-    expect(t("troop.infantry.name")).toBe("Infantry");
+    expect(t("troop.infantry.name")).toBe("Mountain fighters");
   });
 
   test("art falls back to the shared sprite until a background has its own", () => {

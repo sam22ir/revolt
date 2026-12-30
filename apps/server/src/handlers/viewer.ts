@@ -9,6 +9,7 @@ export const viewerOf = (account: Account, m: Membership | null): MapViewer => (
   handle: account.handle,
   allianceId: m?.allianceId ?? null,
   allianceTag: m?.allianceTag ?? null,
+  home: account.home,
 });
 
 export const viewerFor = async (ctx: Ctx, account: Account): Promise<{ viewer: MapViewer; membership: Membership | null }> => {

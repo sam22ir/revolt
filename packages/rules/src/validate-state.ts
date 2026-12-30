@@ -1,3 +1,5 @@
+import { parseGearId } from "./gear.ts";
+import { isBackgroundId } from "./background.ts";
 import { isPerkStat } from "./alliance-perks.ts";
 import { isShopOfferId } from "./data/alliance-shop.ts";
 import { MARCH_RESULTS, type BaseState } from "./base-state.ts";
@@ -60,6 +62,10 @@ const isOutcome = (o: unknown): boolean =>
 
 const isHeroIdValue = (v: unknown): boolean => HERO_IDS.some((id) => id === v);
 
+/** Who wears what: known heroes, known places, known grades. */
+const isWornBy = (v: unknown): boolean =>
+  isRecord(v) && Object.entries(v).every(([hero, w]) => isHeroIdValue(hero) && isRecord(w) && Object.entries(w).every(([slot, grade]) => parseGearId(`${slot}_${String(grade)}`) !== null && typeof grade === "number"));
+
 const isHeroes = (h: unknown): boolean =>
   h === undefined ||
   (isRecord(h) &&
@@ -67,7 +73,8 @@ const isHeroes = (h: unknown): boolean =>
     Array.isArray(h.deputies) &&
     h.deputies.every(isHeroIdValue) &&
     isRecord(h.levels) &&
-    Object.values(h.levels).every((l) => isFiniteNumber(l) && Number.isInteger(l) && l >= 1));
+    Object.values(h.levels).every((l) => isFiniteNumber(l) && Number.isInteger(l) && l >= 1) &&
+    (h.gear === undefined || isWornBy(h.gear)));
 
 const isCounts = (v: unknown, key: (k: string) => boolean): boolean =>
   v === undefined || (isRecord(v) && Object.entries(v).every(([k, n]) => key(k) && isFiniteNumber(n) && Number.isInteger(n) && n >= 0));
@@ -96,7 +103,8 @@ const isHeroRoster = (r: unknown): boolean =>
   Number.isInteger(r.pity) &&
   r.pity >= 0 &&
   isRecord(r.owned) &&
-  Object.entries(r.owned).every(([id, e]) => isHeroIdValue(id) && isHeroEntry(e));
+  Object.entries(r.owned).every(([id, e]) => isHeroIdValue(id) && isHeroEntry(e)) &&
+  (r.gear === undefined || (isRecord(r.gear) && r.gear.chest !== undefined && isCounts(r.gear.chest, (k) => parseGearId(k) !== null) && isWornBy(r.gear.worn)));
 
 const isTrust = (t: unknown): boolean =>
   isRecord(t) &&
@@ -128,7 +136,13 @@ const isMarch = (m: unknown): boolean =>
   isAid(m.aid) &&
   (m.guard === undefined || (isRecord(m.guard) && typeof m.guard.handle === "string" && isFiniteNumber(m.guard.until))) &&
   (m.work === undefined || (isRecord(m.work) && typeof m.work.building === "string")) &&
+  (m.expedition === undefined || m.expedition === true) &&
+  (m.capital === undefined || m.capital === true) &&
   isOutcome(m.outcome);
+
+const isExpedition = (v: unknown): boolean =>
+  v === undefined ||
+  (isRecord(v) && isPoint(v.at) && isTroops(v.troops) && isFiniteNumber(v.sentAt) && isFiniteNumber(v.arriveAt) && (v.homeAt === undefined || isFiniteNumber(v.homeAt)));
 
 const isSweep = (v: unknown): boolean =>
   v === undefined ||
@@ -167,6 +181,9 @@ export const isBaseState = (v: unknown): v is BaseState => {
     isPerks(v.perks) &&
     isGuards(v.guards) &&
     isSparks(v.sparks) &&
+    (v.abroad === undefined || v.abroad === true) &&
+    isExpedition(v.expedition) &&
+    (v.assaultAt === undefined || isFiniteNumber(v.assaultAt)) &&
     isQueue(v.queue) &&
     (v.queue2 === undefined || isQueue(v.queue2)) &&
     isTroops(v.troops) &&

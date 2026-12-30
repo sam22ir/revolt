@@ -1,3 +1,5 @@
+import { seasonEn } from "./season/en.ts";
+import { landsEn } from "./lands/en.ts";
 import { colonialEn } from "./colonial/en.ts";
 import { livingEn } from "./living/en.ts";
 import { togetherEn } from "./together/en.ts";
@@ -57,6 +59,8 @@ export const en = {
     lessons: "Lessons up to tier",
   },
   reason: {
+    ...landsEn.reason,
+    ...seasonEn.reason,
     no_sweep: "There is no sweep in sight",
     no_tale: "Nobody is waiting for you today",
     unknown_option: "That choice is not possible",
@@ -199,8 +203,12 @@ export const en = {
     daily_cap: "You reached today’s speed-up limit",
   },
   nav: { missions: "Missions", map: "Map", base: "Base", reports: "Reports", alliance: "Alliance", heroes: "Heroes", story: "Story", live: "Live", settings: "Settings", bag: "Bag" },
+  /** How a kind of fighter does against the way a target stands. */
+  kind: { all: "Fighters", soldiers: "Soldiers", strong: "Strong here", weak: "Weak here" },
   troop: {
-    infantry: { name: "Infantry", desc: "Frontline fighters. They march, fight and carry the loot home." },
+    infantry: { name: "Mountain fighters", desc: "Steady everywhere, and at their best surprising an enemy who rests in camp." },
+    scout: { name: "Scouts", desc: "Fast and light. They catch what is on the move, and break against walls." },
+    saboteur: { name: "Saboteurs", desc: "Slow and costly, but walls and fortresses open for them. Weak on the open road." },
     sniper: { name: "Sniper", desc: "Long-range marksmen. Strong against infantry, weak against tanks." },
     tank: { name: "Tank", desc: "Armoured and heavy. Strong against snipers, weak against infantry." },
     truck: { name: "Transport truck", desc: "Carries loot on marches. It does not fight and takes hits with the column." },
@@ -228,7 +236,7 @@ export const en = {
     garrison: { name: "Colonial garrison", desc: "A walled fort with its barracks and its radio. It rules the roads around it. Bring everyone you have." },
     fortified_line: { name: "Region fortress", desc: "The Iron Crown holds a whole region from here. Too strong for one column: it takes an alliance rally." },
   },
-  terrain: { plain: "Plain", hills: "Hills", forest: "Forest", mountain: "Mountain" },
+  terrain: { plain: "Plain", hills: "Hills", forest: "Forest", mountain: "Mountain", lagoon: "Lagoon", lagoonDesc: "Warm, shallow water. Armies walk round it, and nothing can be built on it." },
   search: {
     title: "Find a target",
     go: "Search",
@@ -385,6 +393,8 @@ export const en = {
     unit: "Unit",
     count: "Number to train",
     maxBatch: "Up to {{count}} per batch",
+    atLevel: "Level {{level}}",
+    needsBarracks: "Barracks level {{level}} teaches them.",
     start: "Train",
     inProgress: "Training {{count}} × {{troop}}",
     home: "At home",
@@ -568,6 +578,7 @@ export const en = {
   },
   rarity: { common: "Common", rare: "Rare", legendary: "Legendary" },
   hero: {
+    ...landsEn.hero,
     mountain_guide: { name: "Mountain guide", role: "Knows the trails nobody else does", desc: "A local who knows every ridge path." },
     dock_foreman: { name: "Dock foreman", role: "Turns port workers into a disciplined crowd", desc: "Organises port workers into a disciplined crowd." },
     iron_quartermaster: { name: "Iron quartermaster", role: "Keeps the heavy columns supplied", desc: "Keeps the heavy columns supplied and moving." },
@@ -727,28 +738,13 @@ export const en = {
         scene3: "Strike their camps, stand with the villages, and show every doorway that the revolution did not end with victory. It only changed its work.",
       },
     },
-    vietnam: {
-      ch1: {
-        title: "Preparations",
-        scene1: "The community gathers under the trees after dark. The first task is clear: the command post must grow so that plans can be made and kept in order.",
-        scene2: "Work begins at first light. Everyone has a part to play, however small.",
-      },
-      ch2: {
-        title: "A Trusted Helper",
-        scene1: "Word spreads that a trusted person who knows the paths is ready to help. Someone with the right skills could guide the community's efforts.",
-        scene2: "A first small group is ready to be organized. They will need training, and someone to lead them.",
-      },
-      ch3: {
-        title: "The First Outing",
-        scene1: "The first outing is planned with care. The leader and the group set out to test what they have prepared.",
-        scene2: "Back at camp, the group reflects on what went well, and on what to improve.",
-      },
-    },
+    ...landsEn.story,
   },
   background: {
     pick: {
       title: "Choose your revolution",
       desc: "Each revolution has its own world, its own people to lead and its own story. Players of one never meet players of the other.",
+      begin: "Begin",
       confirm: "Play in {{name}}? This choice is permanent for this account.",
       returning: "I already have an account",
       note: "Already playing on another device? Start here, then sign in with Google from the account panel.",
@@ -806,8 +802,7 @@ export const en = {
       },
     },
     vietnam: {
-      name: "Lanrei",
-      desc: "Dense jungle and highland in a remote base area. Communities build and move under the trees.",
+      ...landsEn.background.vietnam,
       resource: { food: "Rice" },
       building: {
         hq: { name: "Jungle command post", desc: "Sets the level limit for every other building and raises storage." },
@@ -823,14 +818,21 @@ export const en = {
         oil_depot: { name: "Fuel cache", desc: "Hides fuel for the engines. Higher levels hold more." },
       },
       troop: {
-        infantry: { name: "Light infantry", desc: "Frontline fighters. They march, fight and carry the loot home." },
+        infantry: { name: "Bamboo fighters" },
+        scout: { name: "Trail runners" },
+        saboteur: { name: "Tunnel crews" },
         sniper: { name: "Sharpshooter", desc: "Long-range marksmen. Strong against infantry, weak against tanks." },
         tank: { name: "Armoured vehicle", desc: "Armoured and heavy. Strong against snipers, weak against infantry." },
         truck: { name: "Supply truck", desc: "Carries loot on marches. It does not fight and takes hits with the column." },
       },
     },
+    island: landsEn.background.island,
   },
   /** The five who live in the camp (scripts/people in the Godot client). In Arabic they speak Darija, as in the recordings. */
+  world: landsEn.world,
+  season: seasonEn.season,
+  contest: seasonEn.contest,
+  gear: seasonEn.gear,
   people: {
     todo: "Here is what we must do:",
     onIt: "Leave it to us",
@@ -934,7 +936,7 @@ export const en = {
     full: { title: "The stores are full", body: "Production has stopped. Put it to use." },
   },
   queue: { free: "one team is free", idle: "Builders idle — tap a building", busy: "{{building}} → level {{level}}" },
-  time: { d: "{{count}} d", h: "{{count}} h", m: "{{count}} min", s: "{{count}} s", done: "Done" },
+  time: { d: "{{count}} d", dOne: "{{count}} d", dTwo: "{{count}} d", dFew: "{{count}} d", h: "{{count}} h", m: "{{count}} min", s: "{{count}} s", done: "Done" },
   bag: {
     title: "Bag",
     empty: "Your bag is empty. Speed-ups and hero shards you earn are kept here.",
@@ -1381,8 +1383,8 @@ export const en = {
       desc: "Three weeks when every road is watched. Beat colonial targets to earn points for the season’s rewards.",
     },
     vietnam_seasonal_placeholder: {
-      name: "[Draft] Seasonal event",
-      desc: "[Draft] A placeholder for a seasonal campaign. Its name and story come later.",
+      name: "The rain season",
+      desc: "Three weeks of rain, when the army's roads are mud. Beat colonial targets to earn points for the season's rewards.",
     },
   },
   product: {
@@ -1414,6 +1416,7 @@ export const en = {
   ...togetherEn,
   language: { en: "English", fr: "Français", ar: "العربية" },
   skill: {
+    ...landsEn.skill,
     steady_care: { name: "Steady care", desc: "Many who would have been lost come home wounded instead." },
     clean_bandages: { name: "Clean bandages", desc: "More of the fallen are saved." },
     kind_word: { name: "Kind word", desc: "Less damage taken by the whole force." },

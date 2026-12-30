@@ -29,12 +29,12 @@ func test_two_workers_stand_in_front_of_the_building_being_upgraded() -> void:
 
 func test_fighters_drill_while_troops_train() -> void:
 	var s := _sum(LEVELS, null, {"training": {"troop": "infantry", "count": 5, "startedAt": NOW, "endsAt": NOW + 9000}})
-	assert_eq(_count(CampCast.cast(s, NOW), "drill"), CampLayout.DRILL.size())
+	assert_eq(_count(CampCast.cast(s, NOW), "drill"), CampPlaces.spots("drill").size())
 
 func test_the_wounded_rest_by_the_hero_hall_one_per_ten() -> void:
 	assert_eq(_count(CampCast.cast(_sum(LEVELS, null, {"wounded": {"infantry": 1}}), NOW), "wounded"), 1)
 	assert_eq(_count(CampCast.cast(_sum(LEVELS, null, {"wounded": {"infantry": 10, "scouts": 1}}), NOW), "wounded"), 2)
-	assert_eq(_count(CampCast.cast(_sum(LEVELS, null, {"wounded": {"infantry": 500}}), NOW), "wounded"), CampLayout.WOUNDED.size(), "no more than the spots")
+	assert_eq(_count(CampCast.cast(_sum(LEVELS, null, {"wounded": {"infantry": 500}}), NOW), "wounded"), CampPlaces.spots("wounded").size(), "no more than the spots")
 
 func test_a_full_producer_piles_its_stock_and_agrees_with_the_hud() -> void:
 	var cap := Balance.storage_cap(1)
@@ -71,7 +71,7 @@ func test_a_column_keeps_to_the_way_out() -> void:
 func test_tents_go_up_with_the_hq() -> void:
 	assert_eq(_count(CampCast.cast(_sum({"hq": 1}), NOW), "tent"), 0)
 	assert_eq(_count(CampCast.cast(_sum({"hq": 4}), NOW), "tent"), 2)
-	assert_eq(_count(CampCast.cast(_sum({"hq": 10}), NOW), "tent"), CampLayout.TENTS.size())
+	assert_eq(_count(CampCast.cast(_sum({"hq": 10}), NOW), "tent"), CampPlaces.tents().size())
 
 func test_support_brings_people_round_the_fire() -> void:
 	var cap := Balance.storage_cap(1)
@@ -82,8 +82,8 @@ func test_support_brings_people_round_the_fire() -> void:
 	assert_eq(_count(full, "sitting"), CampLayout.FIRE_PEOPLE)
 
 func test_every_spot_is_clear_of_the_buildings() -> void:
-	var spots: Array = CampLayout.DRILL + CampLayout.WOUNDED + CampLayout.PILES.values() + [CampLayout.FIRE]
-	for t: Dictionary in CampLayout.TENTS:
+	var spots: Array = CampPlaces.spots("drill") + CampPlaces.spots("wounded") + CampPlaces.piles().values() + [CampPlaces.spot("fire")]
+	for t: Dictionary in CampPlaces.tents():
 		spots.append_array([t["at"], t["at"] + CampLayout.BY_TENT])
 	for at: Vector2 in spots:
 		assert_eq(CampLayout.building_at(at), "", "%s" % at)

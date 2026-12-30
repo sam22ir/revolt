@@ -14,6 +14,17 @@ const BUDGET_MB := 76.0
 const BUDGET_ONE_MB := 11.0
 
 static var _figures: Dictionary = {}
+## The land whose people are drawn: those it dresses its own way have their sheets in visuals/figures_<land>/ (visuals/README.md).
+static var _land := LandLook.FIRST
+
+static func use_land(land: String) -> void:
+	if land != _land:
+		_land = land
+		_figures = {}
+
+static func _dressed(id: String) -> String:
+	var own := "res://visuals/figures_%s/%s/" % [_land, id]
+	return own if _land != LandLook.FIRST and FileAccess.file_exists(own + "sheets.json") else ROOT + id + "/"
 static var _textures := {}
 
 static func _all() -> Dictionary:
@@ -36,7 +47,8 @@ static func _json(path: String) -> Dictionary:
 ## rendered yet, so a half-made folder is left out instead of breaking the camp.
 static func _read(id: String) -> Dictionary:
 	var figure := _json(ROOT + id + "/figure.json")
-	var sheets := _json(ROOT + id + "/sheets.json")
+	var dir := _dressed(id)
+	var sheets := _json(dir + "sheets.json")
 	var clips := {}
 	for name: String in figure.get("clips", {}):
 		if not sheets.has(name):
@@ -47,7 +59,7 @@ static func _read(id: String) -> Dictionary:
 		for w: Variant in clip.get("ways", range(WAYS)):
 			ways.append(int(w))
 		clips[name] = {
-			"path": String(clip.get("sheet", ROOT + id + "/" + name + ".webp")),
+			"path": String(clip.get("sheet", dir + name + ".webp")),
 			"frames": int(clip["frames"]),
 			"fps": float(clip.get("fps", 12.0)),
 			"stride": float(clip.get("stride", 0.0)),
@@ -149,6 +161,6 @@ static func sheet_paths() -> Array[String]:
 			continue
 		for name: String in clips_of(id):
 			var path := String(clip(id, name)["path"])
-			if path.begins_with(ROOT):
+			if path.begins_with("res://visuals/"):
 				out.append(path)
 	return out

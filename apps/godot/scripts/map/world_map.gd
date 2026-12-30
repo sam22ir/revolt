@@ -161,7 +161,7 @@ var lantern_raid := {}
 
 ## The snapshot with the buildings of the player's own alliance in it, so they stand on the map like every other place (MapPlaces).
 func _with_ally(snap: Dictionary) -> Dictionary:
-	var out := snap.duplicate()
+	var out := ExpeditionModel.with_tents(snap).duplicate()
 	out["ally"] = _ally.filter(func(b: Variant) -> bool: return b is Dictionary)
 	return out
 
@@ -189,6 +189,10 @@ func flags() -> PackedByteArray:
 
 func markers() -> MarchMarkers:
 	return _markers
+
+## The pictures of what grows and stands on this land, or null before the first build.
+func world_art() -> WorldArt:
+	return _art
 
 ## The people on the roads, the sentries and the flags of the freed regions.
 func life() -> MapLife:
@@ -218,13 +222,13 @@ func look_of(b: Dictionary) -> int:
 
 ## How dangerous target `n` is for the player's fighters at home (DangerModel), or "" when nothing says so.
 func danger_of(n: Dictionary) -> String:
-	return String(DangerModel.of(n, _home, _worth).get("tone", "")) if _home >= 0 else ""
+	return String(DangerModel.of(n, _home, _worth).get("tone", "")) if _home != null else ""
 
-var _home := -1
+var _home: Variant = null
 var _worth := {}
 
 ## The fighters at home and what their heroes are worth: the rings round the targets follow them.
-func set_strength(home: int, worth: Dictionary) -> void:
+func set_strength(home: Dictionary, worth: Dictionary) -> void:
 	if home == _home and worth == _worth:
 		return
 	_home = home
@@ -236,6 +240,13 @@ func set_own_look(look: int) -> void:
 	if look != own_look:
 		own_look = look
 		_objects.queue_redraw()
+
+## The land the player's own camp looks like.
+func own_home() -> String:
+	for b: Dictionary in snapshot.get("bases", []):
+		if b["mine"]:
+			return LandLook.of_camp(b)
+	return LandLook.FIRST
 
 ## The alliance tag of the player's own camp, or null.
 func own_alliance() -> Variant:
@@ -288,6 +299,8 @@ func region_at_tile(x: int, y: int) -> int:
 func terrain_at_tile(x: int, y: int) -> String:
 	if x < 0 or y < 0 or x >= size or y >= size:
 		return ""
+	if (_flags[y * size + x] & Geography.GEO_LAGOON) != 0:
+		return "lagoon"
 	return MapGrid.TERRAIN_IDS[_terrain[y * size + x]]
 
 ## Shows or hides one layer ("ground", "props", "objects"). Debug aid: the page URL parameter `?hide=props` uses it (see main.gd).
@@ -351,11 +364,13 @@ func build(snap: Dictionary) -> void:
 	# One frame so the loading text is drawn before the blocking work below.
 	await get_tree().process_frame
 	t[0] = Time.get_ticks_msec()
+	Coast.size = size
 	if _art == null:
 		_art = WorldArt.load_art()
 	var grid := MapGrid.compute(terrain_seed, size, region_cell)
 	_terrain = grid["terrain"]
 	_regions = grid["regions"]
+	LandLook.set_map(size, _regions)
 	lap.call("grid")
 	await get_tree().process_frame
 	t[0] = Time.get_ticks_msec()
@@ -377,20 +392,28 @@ func build(snap: Dictionary) -> void:
 	lap.call("fields")
 	await get_tree().process_frame
 	t[0] = Time.get_ticks_msec()
-	fertility = GroundField.with_latitude(fertility, size)
+	var lands := LandLook.grid(size, _regions)
+	var lands_field: Dictionary = await _background_result(_background(LandField.build.bind(size, lands, geo["lagoon"])))
+	var rain: PackedFloat32Array = lands_field["lanrei"]
+	var palms: PackedFloat32Array = lands_field["cimarela"]
+	for i in rain.size():
+		rain[i] += palms[i]
+	fertility = GroundField.with_weather(fertility, size, rain)
 	_chunk_items = {}
 	_loaded = {}
 	_queue = []
 	_working = -1
-	var land: Image = await _background_result(_background(GroundField.land.bind(size, grid["height"], _terrain, fertility, rocks, grove, _levelled(flags, snap))))
+	var field: Image = await _background_result(_background(GroundField.land.bind(size, grid["height"], _terrain, fertility, rocks, grove, _levelled(flags, snap))))
 	_land = LandPlan.Ground.new()
 	_land.size = size
+	_land.lands = lands
+	_land.islets = LandField.islets(size, geo["lagoon"])
 	_land.terrain = _terrain
 	_land.flags = flags
 	_land.fertility = fertility
 	_land.rocks = rocks
 	_land.grove = grove
-	_land.relief = LandRelief.Sampler.new(land, size)
+	_land.relief = LandRelief.Sampler.new(field, size)
 	lap.call("land field")
 	_picture = await _background_result(_background(MapPicture.of.bind(_land)))
 	lap.call("picture")
@@ -408,12 +431,12 @@ func build(snap: Dictionary) -> void:
 	else:
 		features = GroundField.features(size, FeatureShape.wadi_paths(geo["wadis"]), FeatureShape.road_paths(geo["roads"]), geo["oases"])
 	lap.call("feature field")
-	_ground.build(size, land, features)
+	_ground.build(size, field, features, lands_field["image"])
 	var phases := Coast.phases(terrain_seed)
 	var region_sites := Country.sites(terrain_seed, size, region_cell)
 	_ground.set_country(terrain_seed, region_sites, region_cell)
 	_war.set_centres(Country.centres(_regions, size, region_sites.size()))
-	_sights = Sights.plan(size, region_cell, _regions, _terrain, flags, phases, _held_tiles()) if Sights.known() and not CampArt.modern else []
+	_sights = Sights.plan(size, region_cell, _regions, _terrain, flags, phases, _held_tiles()) if not CampArt.modern else []
 	_sights_shown = Sights.shown(_sights, _held_tiles(), size)
 	_build_seams()
 	lap.call("ground + seams")
@@ -441,6 +464,12 @@ func build(snap: Dictionary) -> void:
 static func _levelled(flags: PackedByteArray, snap: Dictionary) -> PackedByteArray:
 	var out := flags.duplicate()
 	var n := int(snap["size"])
+	# The lagoon lies level, and so does its beach.
+	for i in flags.size():
+		if (flags[i] & Geography.GEO_LAGOON) != 0:
+			for step: int in [0, 1, -1, n, -n]:
+				if i + step >= 0 and i + step < out.size():
+					out[i + step] |= Geography.GEO_ROAD
 	for places: Array in [VillageModel.villages(snap), SitesModel.sites(snap)]:
 		for t: Dictionary in places:
 			for y in range(maxi(int(t["y"]) - 1, 0), mini(int(t["y"]) + 2, n)):

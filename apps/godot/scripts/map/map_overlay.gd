@@ -130,7 +130,29 @@ func _draw_base(b: Dictionary) -> void:
 	var tint := _relation_color(_relation(b))
 	for step in 4:
 		draw_colored_polygon(_oval(centre, Vector2(112.0, 60.0) * (1.0 - 0.07 * step)), Color(tint, 0.13))
-	_draw_piece(MapArt.camp_piece(map.look_of(b)), centre)
+	var abroad := LandLook.of_camp(b) != LandLook.under(b)
+	if abroad:
+		_draw_settled(centre, b, false)
+	_draw_piece("expedition" if b.has("tents") and MapArt.has("expedition") else MapArt.camp_piece(map.look_of(b), LandLook.of_camp(b)), centre)
+	if abroad:
+		_draw_settled(centre, b, true)
+
+## What a camp far from home takes from the land it stands on: that land's trees behind it, and bushes and stones along its front.
+const SETTLED := [["palm", Vector2(-92.0, -26.0), 1.25], ["olive", Vector2(96.0, -18.0), 1.2], ["oleander", Vector2(-74.0, 34.0), 1.1], ["rocks", Vector2(84.0, 30.0), 0.8], ["bush", Vector2(-30.0, 58.0), 1.0]]
+
+func _draw_settled(centre: Vector2, b: Dictionary, front: bool) -> void:
+	var art := map.world_art()
+	if art == null:
+		return
+	var pick := int(b["x"]) * 31 + int(b["y"])
+	var land := LandLook.under(b)
+	for i in SETTLED.size():
+		var at: Vector2 = SETTLED[i][1]
+		if (at.y > 0.0) != front or art.frames_of(SETTLED[i][0], land).is_empty():
+			continue
+		var f: Dictionary = art.atlas["frames"][art.frame_of(SETTLED[i][0], GroundMath.hash01(pick, i, 7), land)]
+		var k: float = art.scale * float(SETTLED[i][2])
+		draw_texture_rect_region(art.atlas["texture"], Rect2(centre + at - Vector2(f["ax"], f["ay"]) * k, Vector2(f["w"], f["h"]) * k), Rect2(f["x"], f["y"], f["w"], f["h"]))
 
 ## A camp the game runs: a player's camp in its alliance's colour, with a second ring on the ground so it is not taken for a player's.
 func _draw_neighbour(c: Dictionary) -> void:
@@ -141,7 +163,7 @@ func _draw_neighbour(c: Dictionary) -> void:
 	draw_set_transform(centre, 0.0, Vector2(1.0, 0.535))
 	draw_arc(Vector2.ZERO, 114.0, 0.0, TAU, 48, Color(tint, 0.75), 3.0, true)
 	draw_set_transform(Vector2.ZERO)
-	_draw_piece(MapArt.camp_piece(int(c["look"])), centre)
+	_draw_piece(MapArt.camp_piece(int(c["look"]), LandLook.under(c)), centre)
 
 func _badge_neighbour(c: Dictionary) -> void:
 	var foot := Iso.tile_to_world(int(c["x"]) + 2.0, int(c["y"]) + 2.0) + Vector2(0.0, 4.0)
@@ -286,7 +308,7 @@ const VILLAGE_BADGE_RING := Color("e0b43c")
 ## already answered it today. Never a target: no level, no hostile colour.
 func _draw_village(v: Dictionary) -> void:
 	var c := Iso.tile_center(int(v["x"]), int(v["y"]))
-	var piece := MapArt.era_piece("village_" + String(v["kind"]))
+	var piece := MapArt.era_piece("village_" + String(v["kind"]), LandLook.under(v))
 	if MapArt.has(piece):
 		_draw_piece(piece, c)
 
@@ -312,7 +334,7 @@ func _draw_site(site: Dictionary) -> void:
 	if state == "mine":
 		for step in 2:
 			draw_colored_polygon(_scaled(diamond, c, 1.25 + 0.2 * step), Color(SITE_FLAG_MINE, 0.18))
-	_draw_piece(MapArt.site(String(site["kind"]), int(site["level"])), c, SITE_TAKEN_TINT if state == "taken" else Color.WHITE)
+	_draw_piece(MapArt.site(String(site["kind"]), int(site["level"]), LandLook.under(site)), c, SITE_TAKEN_TINT if state == "taken" else Color.WHITE)
 	if state == "mine":
 		draw_polyline(PackedVector2Array([diamond[0], diamond[1], diamond[2], diamond[3], diamond[0]]), SITE_FLAG_MINE, 3.0)
 	if state != "free":

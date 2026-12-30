@@ -82,6 +82,8 @@ export const algeriaPack: ArtPack = {
   troops: {
     infantry: "units/troop_infantry",
     // The legacy client has no modern art: it never trains these, and shows the infantry's if it ever meets one.
+    scout: "units/troop_infantry",
+    saboteur: "units/troop_infantry",
     sniper: "units/troop_infantry",
     tank: "units/troop_infantry",
     truck: "units/troop_infantry",

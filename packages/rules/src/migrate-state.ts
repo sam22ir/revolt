@@ -67,6 +67,9 @@ export const migrateBaseState = (v: unknown): unknown => {
     training: v.training === undefined ? null : migrateTraining(v.training),
     healing: v.healing === undefined ? null : migrateTroopsField(v.healing, "troops"),
     marches: Array.isArray(v.marches) ? v.marches.map(migrateMarch) : (v.marches ?? []),
+    // Fighters elsewhere: lent by friends, and camped in another land.
+    ...(Array.isArray(v.guards) ? { guards: v.guards.map((g) => migrateTroopsField(g, "troops")) } : {}),
+    ...(v.expedition === undefined ? {} : { expedition: migrateTroopsField(v.expedition, "troops") }),
     villages: v.villages ?? {},
     lessonsTaught: v.lessonsTaught ?? [],
     lessons: v.lessons ?? [],

@@ -1,3 +1,5 @@
+import { seasonAr } from "./season/ar.ts";
+import { landsAr } from "./lands/ar.ts";
 import { colonialAr } from "./colonial/ar.ts";
 import { livingAr } from "./living/ar.ts";
 import { togetherAr } from "./together/ar.ts";
@@ -59,6 +61,8 @@ export const ar: LocaleShape = {
     lessons: "الدروس حتى الدرجة",
   },
   reason: {
+    ...landsAr.reason,
+    ...seasonAr.reason,
     no_sweep: "لا توجد حملة تمشيط قريبة",
     no_tale: "لا أحد ينتظرك اليوم",
     unknown_option: "هذا الخيار غير ممكن",
@@ -201,8 +205,12 @@ export const ar: LocaleShape = {
     daily_cap: "بلغت حدّ التسريع اليومي",
   },
   nav: { missions: "المهام", map: "الخريطة", base: "القاعدة", reports: "التقارير", alliance: "التحالف", heroes: "الأبطال", story: "القصة", live: "مباشر", settings: "الإعدادات", bag: "الحقيبة" },
+  /** How a kind of fighter does against the way a target stands. */
+  kind: { all: "المقاتلون", soldiers: "جنود", strong: "أقوياء هنا", weak: "ضعفاء هنا" },
   troop: {
-    infantry: { name: "المشاة", desc: "مقاتلو الصفوف الأمامية. يسيرون ويقاتلون ويحملون الغنائم إلى القاعدة." },
+    infantry: { name: "مقاتلو الجبل", desc: "ثابتون في كل مكان، وأشدّ ما يكونون حين يباغتون عدوًا يستريح في معسكره." },
+    scout: { name: "الكشّافة", desc: "سريعون وخفاف. يلحقون بكل ما يتحرك، وتردّهم الأسوار." },
+    saboteur: { name: "فدائيو التخريب", desc: "بطيئون ومكلفون، لكن الأسوار والحصون تنفتح أمامهم. ضعفاء على الطريق المكشوف." },
     sniper: { name: "القناص", desc: "رماة بعيدو المدى. أقوياء ضد المشاة وضعفاء أمام الدبابات." },
     tank: { name: "الدبابة", desc: "مدرعة وثقيلة. قوية ضد القناصين وضعيفة أمام المشاة." },
     truck: { name: "شاحنة النقل", desc: "تحمل الغنائم في الزحف. لا تقاتل وتتلقى الضربات مع الرتل." },
@@ -230,7 +238,7 @@ export const ar: LocaleShape = {
     garrison: { name: "حامية استعمارية", desc: "حصن مسوّر فيه ثكناته وجهاز اللاسلكي، يتحكم في الطرق من حوله. تعالَ بكل من عندك." },
     fortified_line: { name: "حصن المنطقة", desc: "من هنا يمسك التاج الحديدي منطقة كاملة. أقوى من أن تواجهه قوة واحدة: يتطلب حشدًا من التحالف." },
   },
-  terrain: { plain: "سهل", hills: "تلال", forest: "غابة", mountain: "جبل" },
+  terrain: { plain: "سهل", hills: "تلال", forest: "غابة", mountain: "جبل", lagoon: "بحيرة ساحلية", lagoonDesc: "ماء دافئ ضحل. تلتف الجيوش حوله، ولا يُبنى عليه شيء." },
   search: {
     title: "البحث عن هدف",
     go: "بحث",
@@ -387,6 +395,8 @@ export const ar: LocaleShape = {
     unit: "الوحدة",
     count: "العدد المطلوب تدريبه",
     maxBatch: "حتى {{count}} في الدفعة",
+    atLevel: "المستوى {{level}}",
+    needsBarracks: "تعلّمهم الثكنة عند المستوى {{level}}.",
     start: "تدريب",
     inProgress: "تدريب {{count}} × {{troop}}",
     home: "في القاعدة",
@@ -570,6 +580,7 @@ export const ar: LocaleShape = {
   },
   rarity: { common: "عادي", rare: "نادر", legendary: "أسطوري" },
   hero: {
+    ...landsAr.hero,
     mountain_guide: { name: "دليل الجبل", role: "يعرف الدروب التي لا يعرفها غيره", desc: "من أهل المنطقة يعرف كل ممرات الجبل." },
     dock_foreman: { name: "مشرف الميناء", role: "يحوّل عمال الميناء إلى حشد منضبط", desc: "ينظّم عمال الميناء في حشد منضبط." },
     iron_quartermaster: { name: "أمين المؤن الحديدي", role: "يُبقي الأرتال الثقيلة مزوّدة بالمؤن", desc: "يُبقي الأرتال الثقيلة مزوّدة ومتحركة." },
@@ -729,28 +740,13 @@ export const ar: LocaleShape = {
         scene3: "اضرب معسكراتهم، وقف مع القرى، وأرِ كل بيت أن الثورة لم تنتهِ بالنصر، وإنما تغيّر عملها.",
       },
     },
-    vietnam: {
-      ch1: {
-        title: "الاستعدادات",
-        scene1: "يجتمع أهل المكان تحت الأشجار بعد حلول الظلام. المهمة الأولى واضحة: يجب أن يكبر مركز القيادة حتى تُوضع الخطط وتبقى منظمة.",
-        scene2: "يبدأ العمل مع أول الضوء. لكل واحد دور يؤديه، مهما كان صغيرًا.",
-      },
-      ch2: {
-        title: "معين موثوق",
-        scene1: "يشيع الخبر أن شخصًا موثوقًا يعرف الدروب مستعد للمساعدة. صاحب المهارات المناسبة قد يوجّه جهود الجماعة.",
-        scene2: "مجموعة صغيرة أولى جاهزة للتنظيم. ستحتاج إلى تدريب ومن يقودها.",
-      },
-      ch3: {
-        title: "الخروج الأول",
-        scene1: "يُخطَّط للخروج الأول بعناية. يخرج القائد والمجموعة لاختبار ما أعدّوه.",
-        scene2: "بعد العودة إلى المعسكر، تراجع المجموعة ما سار على ما يرام وما يجب تحسينه.",
-      },
-    },
+    ...landsAr.story,
   },
   background: {
     pick: {
       title: "اختر ثورتك",
       desc: "لكل ثورة عالمها الخاص وناسها الذين تقودهم وحكايتها. لا يلتقي لاعبو إحداهما بلاعبي الأخرى.",
+      begin: "ابدأ",
       confirm: "هل تريد اللعب في {{name}}؟ هذا الاختيار نهائي لهذا الحساب.",
       returning: "لدي حساب بالفعل",
       note: "تلعب على جهاز آخر؟ ابدأ من هنا ثم سجّل الدخول عبر Google من لوحة الحساب.",
@@ -808,8 +804,7 @@ export const ar: LocaleShape = {
       },
     },
     vietnam: {
-      name: "لانري",
-      desc: "غابات كثيفة ومرتفعات في منطقة قاعدة نائية. تبني الجماعات وتتحرك تحت الأشجار.",
+      ...landsAr.background.vietnam,
       resource: { food: "الأرز" },
       building: {
         hq: { name: "مركز قيادة الغابة", desc: "يحدد المستوى الأقصى لباقي المباني ويرفع سعة التخزين." },
@@ -825,14 +820,21 @@ export const ar: LocaleShape = {
         oil_depot: { name: "مخبأ الوقود", desc: "يخفي الوقود للمحركات. كلما ارتفع مستواه حفظ أكثر." },
       },
       troop: {
-        infantry: { name: "المشاة الخفيفة", desc: "مقاتلو الصفوف الأمامية. يسيرون ويقاتلون ويحملون الغنائم إلى القاعدة." },
+        infantry: { name: "مقاتلو الخيزران" },
+        scout: { name: "عدّاؤو الدروب" },
+        saboteur: { name: "فرق الأنفاق" },
         sniper: { name: "الرامي المتمرس", desc: "رماة بعيدو المدى. أقوياء ضد المشاة وضعفاء أمام الدبابات." },
         tank: { name: "عربة مدرعة", desc: "مدرعة وثقيلة. قوية ضد القناصين وضعيفة أمام المشاة." },
         truck: { name: "شاحنة المؤن", desc: "تحمل الغنائم في الزحف. لا تقاتل وتتلقى الضربات مع الرتل." },
       },
     },
+    island: landsAr.background.island,
   },
   /** The five who live in the camp (scripts/people in the Godot client). In Arabic they speak Darija, as in the recordings. */
+  world: landsAr.world,
+  season: seasonAr.season,
+  contest: seasonAr.contest,
+  gear: seasonAr.gear,
   people: {
     todo: "هذا ما علينا فعله:",
     onIt: "نحن لها",
@@ -936,7 +938,7 @@ export const ar: LocaleShape = {
     full: { title: "امتلأت المخازن", body: "توقف الإنتاج. استعمل ما فيها." },
   },
   queue: { free: "فريق متفرغ", idle: "العمال متفرغون — اضغط على مبنى", busy: "{{building}} ← المستوى {{level}}" },
-  time: { d: "{{count}} يوم", h: "{{count}} سا", m: "{{count}} د", s: "{{count}} ثا", done: "اكتمل" },
+  time: { d: "{{count}} يومًا", dOne: "يوم", dTwo: "يومين", dFew: "{{count}} أيام", h: "{{count}} سا", m: "{{count}} د", s: "{{count}} ثا", done: "اكتمل" },
   bag: {
     title: "الحقيبة",
     empty: "حقيبتك فارغة. تُحفظ هنا التسريعات وشظايا الأبطال التي تكسبها.",
@@ -1383,8 +1385,8 @@ export const ar: LocaleShape = {
       desc: "ثلاثة أسابيع تُراقَب فيها كل الطرق. انتصر على الأهداف الاستعمارية لتكسب نقاط مكافآت الموسم.",
     },
     vietnam_seasonal_placeholder: {
-      name: "[مسودة] حدث موسمي",
-      desc: "[مسودة] مكان مؤقت لحملة موسمية. اسمها وقصتها يأتيان لاحقًا.",
+      name: "موسم المطر",
+      desc: "ثلاثة أسابيع من المطر تصير فيها طرق الجيش وحلًا. اهزم أهدافًا استعمارية لتجمع نقاطًا وتنال مكافآت الموسم.",
     },
   },
   product: {
@@ -1416,6 +1418,7 @@ export const ar: LocaleShape = {
   ...togetherAr,
   language: { en: "English", fr: "Français", ar: "العربية" },
   skill: {
+    ...landsAr.skill,
     steady_care: { name: "رعاية ثابتة", desc: "كثيرون ممن كانوا سيُفقدون يعودون جرحى فقط." },
     clean_bandages: { name: "ضمادات نظيفة", desc: "يُنقَذ عدد أكبر من المصابين." },
     kind_word: { name: "كلمة طيبة", desc: "يقلل الضرر الذي تتلقاه القوة كلها." },

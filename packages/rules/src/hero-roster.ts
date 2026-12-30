@@ -1,3 +1,4 @@
+import type { Gear } from "./gear.ts";
 import type { HeroId } from "./hero-id.ts";
 
 /** One owned hero: level from 1 up, and shards banked for level-ups. */
@@ -10,6 +11,8 @@ export interface HeroEntry {
 export interface HeroRoster {
   readonly owned: Readonly<Partial<Record<HeroId, HeroEntry>>>;
   readonly pity: number;
+  /** Equipment found in battle: the chest, and what each hero wears (src/gear.ts). Absent until the first piece. */
+  readonly gear?: Gear;
 }
 
 export const EMPTY_HERO_ROSTER: HeroRoster = { owned: {}, pity: 0 };

@@ -72,7 +72,7 @@ func test_an_errand_rests_at_both_ends_and_never_jumps() -> void:
 	var last := Vector2.INF
 	var still := 0
 	for t in range(0, 120000, 100):
-		var f := CampPeople.errand("rabah", CampPeople.RUN, CampPeople.RUN_SPEED, CampPeople.RUN_REST_S, NOW + t)
+		var f := CampPeople.errand("rabah", CampPlaces.spots("run"), CampPeople.RUN_SPEED, CampPeople.RUN_REST_S, NOW + t)
 		if last != Vector2.INF:
 			assert_lt(last.distance_to(f["at"]), 5.0, "at %d" % t)
 			still += 1 if last == f["at"] else 0
@@ -84,7 +84,7 @@ func test_kaddour_walks_up_with_news_and_waits() -> void:
 	s["story"] = "news"
 	s["story_since"] = _at(0.3)
 	assert_eq(_find(CampPeople.figures(s, _at(0.3)), "who:kaddour")["clip"], "walk")
-	assert_eq(_find(CampPeople.figures(s, _at(0.3) + 60000), "who:kaddour")["at"], CampPeople.MEETING[-1])
+	assert_eq(_find(CampPeople.figures(s, _at(0.3) + 60000), "who:kaddour")["at"], CampPlaces.spots("meeting")[-1])
 
 func test_every_line_has_its_words_and_its_voice() -> void:
 	for lang: String in ["en", "ar", "fr"]:
@@ -174,7 +174,7 @@ func _view(summary: Dictionary) -> BaseView:
 
 func test_tapping_one_of_the_five_shows_their_name_and_line() -> void:
 	var view := _view(_sum())
-	assert_true(view.talk_at(CampPeople.YAMINA - Vector2(0, 20)))
+	assert_true(view.talk_at(CampPlaces.spot("yamina") - Vector2(0, 20)))
 	assert_true(view.talk_text().begins_with(Loc.t("people.yamina.name")), view.talk_text())
 
 func test_tapping_kaddour_with_news_asks_for_the_story() -> void:
@@ -183,7 +183,7 @@ func test_tapping_kaddour_with_news_asks_for_the_story() -> void:
 	s["story_since"] = _at(0.3) - 60000
 	var view := _view(s)
 	watch_signals(view)
-	assert_true(view.talk_at(CampPeople.MEETING[-1] - Vector2(0, 20)))
+	assert_true(view.talk_at(CampPlaces.spots("meeting")[-1] - Vector2(0, 20)))
 	assert_signal_emitted(view, "story_tapped")
 
 func test_they_speak_up_by_themselves_unless_the_opening_is_on() -> void:

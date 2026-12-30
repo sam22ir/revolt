@@ -20,11 +20,12 @@ export const guidingAr: typeof guidingEn = {
     choose: "اختر بنفسك",
     gone: "إنهم في الطريق",
   },
-  radio: {
-    title: "المذياع",
-    now: "على الهواء",
+  news: {
+    title: "الأخبار",
+    from: "يحملها {{name}} من كل الطرق.",
+    now: "الآن",
     past: "قبل ذلك",
-    quiet: "لا شيء على الهواء. الجبل هادئ.",
+    quiet: "لا جديد. كل شيء هادئ.",
     ago: "قبل {{time}}",
     won: "نصر: {{target}}",
     lost: "صدّونا: {{target}}",
@@ -32,7 +33,6 @@ export const guidingAr: typeof guidingEn = {
     freed: "{{region}} حرّة!",
     freedBy: "تصمد المنطقة {{time}}",
     recruits: "المقاتلون الجدد جاهزون",
-    listen: "استمع",
   },
   campSay: {
     recruits: "نحن جاهزون! إلى أين نذهب؟",

@@ -15,6 +15,8 @@ export interface Membership {
   readonly allianceId: string;
   readonly allianceName: string;
   readonly allianceTag: string;
+  /** The world map its headquarters and buildings stand on. */
+  readonly allianceServer: string;
   readonly rank: AllianceRank;
   readonly joinedAt: number;
 }
@@ -23,6 +25,7 @@ interface MembershipRow {
   readonly alliance_id: string;
   readonly name: string;
   readonly tag: string;
+  readonly server: string;
   readonly rank: AllianceRank;
   readonly joined_at: number;
 }
@@ -35,12 +38,12 @@ export const isMemberOf = async (db: Db, accountId: string, allianceId: string):
 export const findMembership = async (db: Db, accountId: string): Promise<Membership | null> => {
   const r = await db
     .prepare(
-      `SELECT m.alliance_id, a.name, a.tag, m.rank, m.joined_at FROM alliance_members m
+      `SELECT m.alliance_id, a.name, a.tag, a.server, m.rank, m.joined_at FROM alliance_members m
        JOIN alliances a ON a.id = m.alliance_id WHERE m.account_id = ?`,
     )
     .bind(accountId)
     .first<MembershipRow>();
-  return r === null ? null : { allianceId: r.alliance_id, allianceName: r.name, allianceTag: r.tag, rank: r.rank, joinedAt: r.joined_at };
+  return r === null ? null : { allianceId: r.alliance_id, allianceName: r.name, allianceTag: r.tag, allianceServer: r.server, rank: r.rank, joinedAt: r.joined_at };
 };
 
 const RANK_SORT = "CASE m.rank WHEN 'leader' THEN 0 WHEN 'officer' THEN 1 ELSE 2 END";
@@ -111,7 +114,7 @@ export const createAlliance = async (
 
 /** The alliance on `server` with this id, or null. */
 export const allianceExists = async (db: Db, id: string, server: string): Promise<boolean> =>
-  (await db.prepare("SELECT 1 AS x FROM alliances WHERE id = ? AND server = ?").bind(id, server).first()) !== null;
+  (await db.prepare(`SELECT 1 AS x FROM alliances WHERE id = ? AND server = ?`).bind(id, server).first()) !== null;
 
 /** Joins as a member unless the alliance is full or gone: one guarded statement, so the cap cannot be raced. */
 export const joinAlliance = async (db: Db, accountId: string, allianceId: string, server: string, now: number): Promise<{ ok: true } | { ok: false; reason: AllianceBlockReason }> => {

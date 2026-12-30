@@ -105,12 +105,45 @@ func _draw() -> void:
 		if n.get("region") != null and String(n["kind"]) == "fortified_line":
 			under[int(n["region"])] = Iso.tile_center(int(n["x"]), int(n["y"])) + Vector2(0.0, 24.0 * k)
 	var home := Iso.tile_to_world(own.x + 1.0, own.y + 1.0) if own.x >= 0 else Vector2(INF, INF)
+	_lands(k, under)
 	for id in _centres.size():
 		var c: Vector2 = under.get(id, Iso.tile_to_world(_centres[id].x, _centres[id].y))
 		if absf(c.x - home.x) < 62.0 * k and absf(c.y - home.y) < 24.0 * k:
 			c.y = home.y + 25.0 * k
 		if seen.has_point(c):
 			_region(id, c, k, under_free.has(id))
+
+## The three lands by name, wide and faint under everything else, as on a school map.
+func _lands(k: float, under: Dictionary) -> void:
+	var sums := {}
+	for id in _centres.size():
+		var land := LandLook.of_region(id) if _centres.size() == 36 else LandLook.FIRST
+		var s: Array = sums.get(land, [Vector2.ZERO, 0])
+		sums[land] = [s[0] + _centres[id], int(s[1]) + 1]
+	if sums.size() < 2:
+		return
+	for land: String in sums:
+		var middle: Vector2 = sums[land][0] / float(sums[land][1])
+		var text := LandLook.title(land)
+		var size := 120
+		var wide := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		var scale_ := 40.0 * k / size
+		# Between the names of the regions, not over one.
+		var at := Iso.tile_to_world(middle.x, middle.y)
+		var best := INF
+		for down: float in [0.0, -20.0, 20.0, -40.0, 40.0, -60.0, 60.0]:
+			var near := 0.0
+			for id in _centres.size():
+				var name_at: Vector2 = under.get(id, Iso.tile_to_world(_centres[id].x, _centres[id].y))
+				var d := name_at + Vector2(0.0, 6.0 * k) - (at + Vector2(0.0, down * k))
+				near += maxf(0.0, 1.0 - absf(d.y) / (34.0 * k)) * maxf(0.0, 1.0 - absf(d.x) / (150.0 * k))
+			if near + absf(down) * 0.001 < best:
+				best = near + absf(down) * 0.001
+				middle = Vector2(0.0, down * k)
+		draw_set_transform(at + middle + Vector2(-wide * 0.5 * scale_, 14.0 * k), 0.0, Vector2.ONE * scale_)
+		draw_string_outline(FONT, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 18, Color(PAPER, 0.55))
+		draw_string(FONT, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(INK, 0.55))
+	draw_set_transform(Vector2.ZERO)
 
 ## How wide a target's mark is, in CSS px (0: not on the chart).
 static func fort_px(n: Dictionary) -> float:
@@ -162,7 +195,7 @@ func _own(at: Vector2, k: float) -> void:
 	draw_circle(Vector2.ZERO, (25.0 + 3.0 * beat) * k, Color(OWN_WASH, 0.42))
 	draw_arc(Vector2.ZERO, (25.0 + 3.0 * beat) * k, 0.0, TAU, 40, OWN_WASH, 2.0 * k, true)
 	draw_set_transform(Vector2.ZERO)
-	_mark(MapArt.camp_piece(map.own_look), at, OWN_PX * k)
+	_mark(MapArt.camp_piece(map.own_look, map.own_home()), at, OWN_PX * k)
 	FlagCloth.draw(self, at + Vector2(9.0, 6.0) * k, 0.27 * k, _now, 0.0, null, 190.0)
 
 ## A region's name, and under it whether it is free or held.

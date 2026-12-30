@@ -113,7 +113,8 @@ func open(npc: Dictionary, from: Vector2i, mode := "march", rally := {}) -> void
 	if mode == "harvest":
 		_counts["infantry"] = mini(_home("infantry"), HarvestModel.hands_for(npc))
 	elif mode.begins_with("rally"):
-		_counts["infantry"] = _home("infantry")
+		for id: String in KindModel.ids():
+			_counts[id] = _home(id)
 	_picks = ["", "", ""]
 	_tactic = TacticModel.best(_posture())
 	_server_reason = ""
@@ -191,7 +192,7 @@ func _refresh_best() -> void:
 		return
 	_best_button.disabled = _best.is_empty()
 	var lang := Fmt.lang()
-	var home := _home("infantry")
+	var home := KindModel.count(_session.field_state().get("troops", {}))
 	var weak := not _best.is_empty() and int(_best["needed"]) > home
 	_best_note.text = Loc.t("march.tooStrong", {"count": Fmt.amount(lang, int(_best["needed"])), "home": Fmt.amount(lang, home)}) if weak else Loc.t("march.bestNote")
 	_best_note.add_theme_color_override("font_color", HudTheme.LACKING if weak else HudTheme.TEXT_SECOND)
@@ -229,8 +230,10 @@ func _build() -> void:
 	var troops := UiKit.card()
 	var allowed := EraModel.troops_of(Loc.era_id)
 	for id: String in Balance.data()["troopIds"]:
-		# The first era trains and sends infantry only; the other types appear with the modern era.
 		if not allowed.has(id):
+			continue
+		# A kind the camp never trained is not in the way.
+		if id != "infantry" and Loc.era_id != "modern" and _home(id) == 0:
 			continue
 		if not _rows.is_empty():
 			UiKit.card_body(troops).add_child(UiKit.divider())
@@ -500,6 +503,10 @@ func _troop_row(id: String) -> Control:
 	name_label.clip_text = true
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	top.add_child(name_label)
+	if _mode != "harvest" and KindModel.word(id, _posture()) != "" and Loc.era_id != "modern":
+		var here := KindModel.badge(id, _posture())
+		here.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		top.add_child(here)
 	var home := UiKit.label("", UiKit.SMALL, HudTheme.TEXT_SECOND)
 	home.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(home)
@@ -556,7 +563,7 @@ func _step_button(text: String, tip: String, kind: String) -> Button:
 	return b
 
 func _home(id: String) -> int:
-	return int(_session.state.get("troops", {}).get(id, 0))
+	return int(_session.field_state().get("troops", {}).get(id, 0))
 
 func _set_count(id: String, value: int, from_field := false) -> void:
 	var next := MarchModel.clamp_count(value, _home(id))
@@ -592,7 +599,7 @@ func _refresh() -> void:
 	if not is_open() or _session == null or _session.state.is_empty() or _rows.is_empty():
 		return
 	var lang := Fmt.lang()
-	var state := _session.state
+	var state := _session.field_state()
 	for id: String in _rows:
 		var row: Dictionary = _rows[id]
 		var most := _home(id)

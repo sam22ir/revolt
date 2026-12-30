@@ -3,16 +3,13 @@ extends Node2D
 ## The light of the hour over the camp's picture (CampDay): morning and evening colours, and at night the dark with the lanterns, the fire and the
 ## windows of the buildings that stand. Two quads over the camp, drawn only when there is something to change, so the day costs nothing.
 
-## The lanterns in the painting (tools/blender/camp_dress.py), in world units.
-const LANTERNS: Array[Vector2] = [
-	Vector2(286, 216), Vector2(426, 207), Vector2(156, 201), Vector2(571, 253), Vector2(326, 446), Vector2(456, 481), Vector2(171, 486), Vector2(379, 397),
-	Vector2(266, 817), Vector2(456, 718), Vector2(651, 565), Vector2(126, 691), Vector2(416, 1011), Vector2(536, 1046), Vector2(706, 1011),
-]
 const LANTERN_REACH := 62.0
 const FIRE_REACH := 120.0
 const WINDOW_REACH := 46.0
 ## The mask is this much smaller than the camp: lamplight has no edges.
 const MASK_SCALE := 0.25
+## The light reaches this far above the camp, over the land that shows behind the top bar (CampPicture).
+const ABOVE := 320.0
 
 var _dark := Sprite2D.new()
 var _glow := Sprite2D.new()
@@ -23,6 +20,7 @@ func _init() -> void:
 	for part: Sprite2D in [_dark, _glow]:
 		part.centered = false
 		part.scale = Vector2.ONE / MASK_SCALE
+		part.position.y = -ABOVE
 		part.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		var m := ShaderMaterial.new()
 		m.shader = load("res://visuals/parts/night.gdshader" if part == _dark else "res://visuals/parts/glow.gdshader")
@@ -49,10 +47,10 @@ func show_time(now_ms: int, levels: Dictionary = {}, summary: Dictionary = {}) -
 ## Where the lamps are: the lanterns, the fire, and a window on each front wall of a building that stands.
 static func lamps(levels: Dictionary, summary: Dictionary) -> Array:
 	var out := []
-	for p in LANTERNS:
+	for p in CampPlaces.spots("lanterns"):
 		out.append([p, LANTERN_REACH])
 	if (summary.get("built", []) as Array).has("farm"):
-		out.append([CampLayout.FIRE - Vector2(0, 10), FIRE_REACH])
+		out.append([CampPlaces.spot("fire") - Vector2(0, 10), FIRE_REACH])
 	for id: String in summary.get("built", []):
 		var line := CampArt.base(id, CampArt.look_for(int(levels.get(id, 1))))
 		for side: Vector2 in [line[0], line[2]]:
@@ -64,7 +62,7 @@ func _make_mask(levels: Dictionary, summary: Dictionary) -> void:
 	if key == _made_for:
 		return
 	_made_for = key
-	var size := Vector2i(CampLayout.world() * MASK_SCALE)
+	var size := Vector2i((CampLayout.world() + Vector2(0.0, ABOVE)) * MASK_SCALE)
 	var mask := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
 	mask.fill(Color.BLACK)
 	var discs := {}
@@ -73,7 +71,7 @@ func _make_mask(levels: Dictionary, summary: Dictionary) -> void:
 		if not discs.has(reach):
 			discs[reach] = _disc(reach)
 		var disc: Image = discs[reach]
-		mask.blend_rect(disc, Rect2i(Vector2i.ZERO, disc.get_size()), Vector2i((lamp[0] as Vector2) * MASK_SCALE) - disc.get_size() / 2)
+		mask.blend_rect(disc, Rect2i(Vector2i.ZERO, disc.get_size()), Vector2i(((lamp[0] as Vector2) + Vector2(0.0, ABOVE)) * MASK_SCALE) - disc.get_size() / 2)
 	var tex := ImageTexture.create_from_image(mask)
 	_dark.texture = tex
 	_glow.texture = tex

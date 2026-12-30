@@ -53,7 +53,7 @@ func _draw() -> void:
 		return
 	var snap := map.snapshot
 	for b: Dictionary in snap["bases"]:
-		_lamp(Iso.tile_to_world(float(b["x"]) + 1.0, float(b["y"]) + 1.0) + Vector2(0.0, 6.0), 330.0, 0.95)
+		_lamp(Iso.tile_to_world(float(b["x"]) + 1.0, float(b["y"]) + 1.0) + Vector2(0.0, 6.0), 250.0 if b.has("tents") else 330.0, 0.42 if b.has("tents") else 0.95)
 	for c: Dictionary in NeighbourModel.camps(snap):
 		_lamp(Iso.tile_to_world(float(c["x"]) + 1.0, float(c["y"]) + 1.0) + Vector2(0.0, 6.0), 310.0, 0.85)
 	for l: Dictionary in MapPlaces.freed(snap):

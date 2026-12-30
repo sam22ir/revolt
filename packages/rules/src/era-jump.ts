@@ -4,6 +4,7 @@ import type { BaseState } from "./base-state.ts";
 import { CATCH_UP_PACK, CATCH_UP_WINDOW_MS, ERA_JUMP_PACK, VETERAN_ATTACK_BONUS } from "./data/era-jump.ts";
 import { storageCapFor } from "./production.ts";
 import { mapResources } from "./resources.ts";
+import { mapTroops } from "./troops.ts";
 
 /** What a base records about the jump to the modern era (once): when it was applied, how many veterans it made, whether the bundle came. */
 export interface EraJump {
@@ -53,7 +54,7 @@ export const veteranModifier = (state: Pick<BaseState, "eraJump">, infantrySent:
 
 /** Two modifiers together: attack multiplies per troop type and the damage taken multiplies. */
 export const combineModifiers = (a: BattleModifier, b: BattleModifier): BattleModifier => ({
-  attack: { infantry: a.attack.infantry * b.attack.infantry, sniper: a.attack.sniper * b.attack.sniper, tank: a.attack.tank * b.attack.tank, truck: a.attack.truck * b.attack.truck },
+  attack: mapTroops((id) => a.attack[id] * b.attack[id]),
   damageTaken: a.damageTaken * b.damageTaken,
   ...(a.care === undefined && b.care === undefined ? {} : { care: (a.care ?? 0) + (b.care ?? 0) }),
   ...(a.carry === undefined && b.carry === undefined ? {} : { carry: (a.carry ?? 0) + (b.carry ?? 0) }),

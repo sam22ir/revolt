@@ -79,13 +79,11 @@ describe("scoring from marches", () => {
     expect(keys.some((k) => k.startsWith("vietnam_seasonal_placeholder"))).toBe(false);
   });
 
-  test("Vietnam players score into Vietnam's server, not Algeria's", async () => {
+  test("players of every land score in the same world", async () => {
     const v = await fighter(server, "vietnam");
     await winBattle(server, v);
     const rows = await sql<{ server: string }>(server, "SELECT DISTINCT server FROM live_awards WHERE account_id = ?", v.id);
-    expect(rows).toEqual([{ server: "vietnam-1" }]);
-    const keys = (await sql<{ key: string }>(server, "SELECT key FROM live_awards WHERE account_id = ?", v.id)).map((r) => r.key);
-    expect(keys.some((k) => k.startsWith("seasonal_campaign"))).toBe(false);
+    expect(rows).toEqual([{ server: "algeria-1" }]);
   });
 });
 

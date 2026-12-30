@@ -175,6 +175,54 @@ msgstr "الإنذار قبل التمشيط"
 msgid "effect.lessons"
 msgstr "الدروس حتى الدرجة"
 
+msgid "reason.expedition_out"
+msgstr "لديك بعثة في الخارج. نادِها أولًا."
+
+msgid "reason.no_expedition"
+msgstr "بعثتك ليست هناك."
+
+msgid "reason.expedition_hq"
+msgstr "مركز قيادتك ما زال صغيرًا على إرسال بعثة."
+
+msgid "reason.too_many_fighters"
+msgstr "هذا العدد أكبر من أن تحمله بعثة واحدة."
+
+msgid "reason.marches_out"
+msgstr "أعد الجميع إلى المعسكر أولًا."
+
+msgid "reason.moved_lately"
+msgstr "ما زال المعسكر يستريح من انتقاله الأخير."
+
+msgid "reason.no_room"
+msgstr "لا أرض خالية هناك."
+
+msgid "reason.no_ground"
+msgstr "ليس لتحالفك مقر على الخريطة بعد."
+
+msgid "reason.on_the_way"
+msgstr "ما زالوا في الطريق."
+
+msgid "reason.not_open"
+msgstr "لا يمكن مهاجمة العاصمة الآن."
+
+msgid "reason.resting"
+msgstr "ما زال مقاتلوك يستريحون."
+
+msgid "reason.no_piece"
+msgstr "هذه القطعة ليست في الصندوق."
+
+msgid "reason.too_few"
+msgstr "يلزم ثلاث قطع متشابهة."
+
+msgid "reason.top_grade"
+msgstr "لا يوجد أفضل من هذا."
+
+msgid "reason.nothing_worn"
+msgstr "لا شيء لتنزعه."
+
+msgid "reason.no_prize"
+msgstr "نقاط تحالفك أقل من أن تنال جائزة."
+
 msgid "reason.no_sweep"
 msgstr "لا توجد حملة تمشيط قريبة"
 
@@ -625,11 +673,35 @@ msgstr "الإعدادات"
 msgid "nav.bag"
 msgstr "الحقيبة"
 
+msgid "kind.all"
+msgstr "المقاتلون"
+
+msgid "kind.soldiers"
+msgstr "جنود"
+
+msgid "kind.strong"
+msgstr "أقوياء هنا"
+
+msgid "kind.weak"
+msgstr "ضعفاء هنا"
+
 msgid "troop.infantry.name"
-msgstr "المشاة"
+msgstr "مقاتلو الجبل"
 
 msgid "troop.infantry.desc"
-msgstr "مقاتلو الصفوف الأمامية. يسيرون ويقاتلون ويحملون الغنائم إلى القاعدة."
+msgstr "ثابتون في كل مكان، وأشدّ ما يكونون حين يباغتون عدوًا يستريح في معسكره."
+
+msgid "troop.scout.name"
+msgstr "الكشّافة"
+
+msgid "troop.scout.desc"
+msgstr "سريعون وخفاف. يلحقون بكل ما يتحرك، وتردّهم الأسوار."
+
+msgid "troop.saboteur.name"
+msgstr "فدائيو التخريب"
+
+msgid "troop.saboteur.desc"
+msgstr "بطيئون ومكلفون، لكن الأسوار والحصون تنفتح أمامهم. ضعفاء على الطريق المكشوف."
 
 msgid "troop.sniper.name"
 msgstr "القناص"
@@ -738,6 +810,12 @@ msgstr "غابة"
 
 msgid "terrain.mountain"
 msgstr "جبل"
+
+msgid "terrain.lagoon"
+msgstr "بحيرة ساحلية"
+
+msgid "terrain.lagoonDesc"
+msgstr "ماء دافئ ضحل. تلتف الجيوش حوله، ولا يُبنى عليه شيء."
 
 msgid "search.title"
 msgstr "البحث عن هدف"
@@ -1233,6 +1311,12 @@ msgstr "العدد المطلوب تدريبه"
 
 msgid "train.maxBatch"
 msgstr "حتى {count} في الدفعة"
+
+msgid "train.atLevel"
+msgstr "المستوى {level}"
+
+msgid "train.needsBarracks"
+msgstr "تعلّمهم الثكنة عند المستوى {level}."
 
 msgid "train.start"
 msgstr "تدريب"
@@ -1801,6 +1885,150 @@ msgstr "نادر"
 msgid "rarity.legendary"
 msgstr "أسطوري"
 
+msgid "hero.ferry_woman.name"
+msgstr "صاحبة المَعدِية"
+
+msgid "hero.ferry_woman.role"
+msgstr "لا نهر يتّسع بما يكفي ليوقفها"
+
+msgid "hero.ferry_woman.desc"
+msgstr "عبرت بثلاثة أجيال فوق الماء البنّي، واليوم تعبر بالطابور."
+
+msgid "hero.trap_weaver.name"
+msgstr "ناسج الفخاخ"
+
+msgid "hero.trap_weaver.role"
+msgstr "تنغلق الغابة من خلفه"
+
+msgid "hero.trap_weaver.desc"
+msgstr "يشقّ الخيزران أسرع مما يقطعه غيره. وحيث مرّ، لا يتبعه أحد."
+
+msgid "hero.tunnel_digger.name"
+msgstr "حفّار الأنفاق"
+
+msgid "hero.tunnel_digger.role"
+msgstr "يبني البيت الذي لا يجده أحد"
+
+msgid "hero.tunnel_digger.desc"
+msgstr "يحفر بمعزقة قصيرة وصبر طويل. قرية كاملة تنام تحت قدميه."
+
+msgid "hero.rice_keeper.name"
+msgstr "حارسة الأرز"
+
+msgid "hero.rice_keeper.role"
+msgstr "تعدّ كل حبّة ولا تضيع واحدة"
+
+msgid "hero.rice_keeper.desc"
+msgstr "أخفت أربعة مواسم عن جباة الضرائب. لا يجوع أحد في معسكرها."
+
+msgid "hero.night_drummer.name"
+msgstr "طبّال الليل"
+
+msgid "hero.night_drummer.role"
+msgstr "يكلّم ثلاثة أودية في وقت واحد"
+
+msgid "hero.night_drummer.desc"
+msgstr "ضربة تعني انتظر، وضربتان تعنيان اركض. أما الجيش فلا يسمع إلا الظلام."
+
+msgid "hero.gun_hauler.name"
+msgstr "ساحبة المدافع"
+
+msgid "hero.gun_hauler.role"
+msgstr "تحرّك الجبال، حبلًا بعد حبل"
+
+msgid "hero.gun_hauler.desc"
+msgstr "قالوا إن مدفعًا لن يصعد ذلك المنحدر. فطلبت حبلًا ومئتي صديق."
+
+msgid "hero.cane_cutter.name"
+msgstr "قاطع القصب"
+
+msgid "hero.cane_cutter.role"
+msgstr "أول من يدخل الصف وآخر من يخرج منه"
+
+msgid "hero.cane_cutter.desc"
+msgstr "قطع سكّر الآخرين طوال عمره. وهذا الموسم يشقّ طريقًا."
+
+msgid "hero.boat_pilot.name"
+msgstr "ربّانة القارب"
+
+msgid "hero.boat_pilot.role"
+msgstr "تقود برائحة اليابسة"
+
+msgid "hero.boat_pilot.desc"
+msgstr "تعرف كل شِعب مرجاني من صوته، وتبحر أفضل ما تبحر حين لا يجرؤ غيرها."
+
+msgid "hero.herb_healer.name"
+msgstr "مداوية الأعشاب"
+
+msgid "hero.herb_healer.role"
+msgstr "لكل جرح عندها ورقة"
+
+msgid "hero.herb_healer.desc"
+msgstr "التلال صيدليتها. لم تردّ أحدًا قط."
+
+msgid "hero.drum_maker.name"
+msgstr "صانع الطبول"
+
+msgid "hero.drum_maker.role"
+msgstr "تجيبه التلال حين يعزف"
+
+msgid "hero.drum_maker.desc"
+msgstr "ينحت طبولًا يصل صوتها من قمة إلى قمة. وتظنّها الدوريات عرسًا."
+
+msgid "hero.night_teacher.name"
+msgstr "معلّمة الليل"
+
+msgid "hero.night_teacher.role"
+msgstr "تعلّم بمصباح واحد وبلا خوف"
+
+msgid "hero.night_teacher.desc"
+msgstr "في النهار يقطعون القصب، وفي الليل يتعلمون القراءة. وهي تعلّمهم أن يقفوا معًا."
+
+msgid "hero.mill_mechanic.name"
+msgstr "ميكانيكي المعصرة"
+
+msgid "hero.mill_mechanic.role"
+msgstr "ما يعرف إصلاحه يعرف كيف يوقفه"
+
+msgid "hero.mill_mechanic.desc"
+msgstr "أدار المعصرة الكبيرة ثلاثين سنة. ويعرف أي برغي يمسك كل شيء."
+
+msgid "hero.reef_smuggler.name"
+msgstr "مهرّبة الشِّعاب"
+
+msgid "hero.reef_smuggler.role"
+msgstr "المدّ يعمل لحسابها"
+
+msgid "hero.reef_smuggler.desc"
+msgstr "تبيع زوارق الدورية زيت مصابيحها، وتُنزل صناديقها وهم يملؤون المصابيح."
+
+msgid "hero.rooftop_printer.name"
+msgstr "طابع السطوح"
+
+msgid "hero.rooftop_printer.role"
+msgstr "في الصباح تكون المدينة كلها قد قرأته"
+
+msgid "hero.rooftop_printer.desc"
+msgstr "يطبع فوق السطوح بين حبال الغسيل. حبره لا يجف، ولا أخباره."
+
+msgid "hero.ridge_captain.name"
+msgstr "قائدة القمة"
+
+msgid "hero.ridge_captain.role"
+msgstr "حيث تقف، تصمد القمة"
+
+msgid "hero.ridge_captain.desc"
+msgstr "نزلت من الغيوم مع تسعة آخرين. واليوم امتلأت الغيوم بناسها."
+
+msgid "hero.first_ashore.name"
+msgstr "أول النازلين"
+
+msgid "hero.first_ashore.role"
+msgstr "يقفز قبل أن يلمس القارب الأرض"
+
+msgid "hero.first_ashore.desc"
+msgstr "في أسوأ عاصفة في السنة وجد الشاطئ بقدميه، وسحب الآخرين."
+
 msgid "hero.mountain_guide.name"
 msgstr "دليل الجبل"
 
@@ -2255,37 +2483,247 @@ msgid "story.algeria.after3.scene3"
 msgstr "اضرب معسكراتهم، وقف مع القرى، وأرِ كل بيت أن الثورة لم تنتهِ بالنصر، وإنما تغيّر عملها."
 
 msgid "story.vietnam.ch1.title"
-msgstr "الاستعدادات"
+msgstr "تحت شجرة البانيان"
 
 msgid "story.vietnam.ch1.scene1"
-msgstr "يجتمع أهل المكان تحت الأشجار بعد حلول الظلام. المهمة الأولى واضحة: يجب أن يكبر مركز القيادة حتى تُوضع الخطط وتبقى منظمة."
+msgstr "موسم الحصاد في لانري. يُوزن الأرز، فيأخذ الجابي أكثر من نصفه. وللسنة الثالثة ستأكل عائلات الجذور قبل أن تنبت البذور الجديدة."
 
 msgid "story.vietnam.ch1.scene2"
-msgstr "يبدأ العمل مع أول الضوء. لكل واحد دور يؤديه، مهما كان صغيرًا."
+msgstr "بعد حلول الظلام يأتي الناس واحدًا واحدًا إلى شجرة البانيان العجوز. لا أحد يخطب. يرسم شيخ معسكرًا في التراب: هنا مركز القيادة، وهنا المخزن، وهنا الدرب الذي لا يعرفه أحد. ثم يمسحه بيده."
 
 msgid "story.vietnam.ch2.title"
-msgstr "معين موثوق"
+msgstr "مصابيح على النهر"
 
 msgid "story.vietnam.ch2.scene1"
-msgstr "يشيع الخبر أن شخصًا موثوقًا يعرف الدروب مستعد للمساعدة. صاحب المهارات المناسبة قد يوجّه جهود الجماعة."
+msgstr "في ليلة عيد النهر تطفو مصابيح الورق فوق الأنهار التسعة ككل سنة. لكن كل واحد منها يحمل هذه المرة الرسم الصغير نفسه: قصبة منحنية، غير مكسورة."
 
 msgid "story.vietnam.ch2.scene2"
-msgstr "مجموعة صغيرة أولى جاهزة للتنظيم. ستحتاج إلى تدريب ومن يقودها."
+msgstr "حين يصل آخر مصباح إلى البحر، تكون إحدى عشرة دار جباية قد خلت وصارت دفاترها رمادًا. ويسمّي الناس الحركة باسم الرسم: القصبة."
+
+msgid "story.vietnam.ch2.scene3"
+msgstr "يطلب الحاكم مزيدًا من الجنود. أما القصبة فتطلبك أنت. جِد من يعرف الغابة، واجمع أول من سيمشي خلفه."
 
 msgid "story.vietnam.ch3.title"
-msgstr "الخروج الأول"
+msgstr "المطر الطويل"
 
 msgid "story.vietnam.ch3.scene1"
-msgstr "يُخطَّط للخروج الأول بعناية. يخرج القائد والمجموعة لاختبار ما أعدّوه."
+msgstr "يأتي المطر ولا يتوقف. تغوص شاحنات الجيش حتى أبوابها، وتتعفن أحذيته، وتُظهر خرائطه طرقًا صارت أنهارًا."
 
 msgid "story.vietnam.ch3.scene2"
-msgstr "بعد العودة إلى المعسكر، تراجع المجموعة ما سار على ما يرام وما يجب تحسينه."
+msgstr "ناسك يمشون في هذا الوحل منذ وقفوا على أقدامهم. وهناك رتل عالق تحت الممر، بأرزّه وبنادقه."
+
+msgid "story.vietnam.ch3.scene3"
+msgstr "اضرب، وخذ ما تستطيع حمله، ودع الغابة تنغلق. حين يتوقف المطر سيبحثون عنك حيث لم تعد."
+
+msgid "story.vietnam.ch4.title"
+msgstr "الحصاد المخبّأ"
+
+msgid "story.vietnam.ch4.scene1"
+msgstr "يعود الجباة ومعهم الجنود. وفي كل قرية يجدون الشيء نفسه: سلالًا فارغة، ووجوهًا مهذبة، وأطفالًا لا يعرفون شيئًا."
+
+msgid "story.vietnam.ch4.scene2"
+msgstr "الأرز تحت الأرضيات، وفي طبل المعبد، وفي قاع بركة السمك داخل جرار محكمة. بلد كامل تعلّم أن يخفي عشاءه."
+
+msgid "story.vietnam.ch4.scene3"
+msgstr "القرى تحملك. فاحمل عنها شيئًا: سدًّا تُصلحه، أو طبيبًا لليلة، أو جدارًا بينها وبين الدورية القادمة."
+
+msgid "story.vietnam.ch5.title"
+msgstr "البيت السفلي"
+
+msgid "story.vietnam.ch5.scene1"
+msgstr "تعثر الطائرات على المعسكر مرتين في شهر واحد. فينزل المعسكر إلى الأسفل. في الليل تنتقل سلال التراب الأحمر من يد إلى يد وتُرمى في النهر قبل الفجر."
+
+msgid "story.vietnam.ch5.scene2"
+msgstr "في الأسفل مطبخ يخرج دخانه على بُعد ثلاثة تلال، وعيادة، ومدرسة، وغرفة تُرسم فيها الخرائط. وهناك يولد أطفال."
+
+msgid "story.vietnam.ch5.scene3"
+msgstr "ما يحفره واحد قد يجده واحد. وما يحفره الجميع لا يجده أحد. كبّر معسكرك، ولتمسك المصباحَ أكثر من يد."
+
+msgid "story.vietnam.ch6.title"
+msgstr "مدينة الأبواب التسعة"
+
+msgid "story.vietnam.ch6.scene1"
+msgstr "في العاصمة يفتح سوق الليل كعادته، لكن لا أحد ينادي على بضاعته. ثلاث ليال يشتري عشرة آلاف إنسان ويبيعون دون كلمة."
+
+msgid "story.vietnam.ch6.scene2"
+msgstr "لم يخف جنود الأبواب التسعة من الضجيج قط. لكن هذا الصمت يحرمهم النوم. وخلفه يحمل المعلمون والكتبة وسائقو العربات القصبةَ من شارع إلى شارع."
+
+msgid "story.vietnam.ch6.scene3"
+msgstr "المقاتل الذي لا يقرأ الأمر يمكن أن يخدعه أمر. تعلّم ما تعلّمه القرى، وعلّمه غيرك."
+
+msgid "story.vietnam.ch7.title"
+msgstr "الدرب الطويل"
+
+msgid "story.vietnam.ch7.scene1"
+msgstr "صار هناك درب على ظهر الجبال. ليس على أي خريطة. عرضه عرض دراجة عليها مئتا كيلوغرام من الأرز."
+
+msgid "story.vietnam.ch7.scene2"
+msgstr "أربعون ألف إنسان يدفعون ويحملون ويصلحون. وحين يسقط جسر يحملون ألواحه على أكتافهم حتى تعبر آخر حمولة."
+
+msgid "story.vietnam.ch7.scene3"
+msgstr "ما ينزل عبر الدرب لا يجوز أن يضيع. اربح معاركك، وكونوا كثرة تكفي لربح التالية."
+
+msgid "story.vietnam.ch8.title"
+msgstr "نار من السماء"
+
+msgid "story.vietnam.ch8.scene1"
+msgstr "لا يجد الجيش قلب الغابة، فيحرق الغابة. أسابيع والشمس قطعة نقد حمراء، والطيور تسقط من الدخان."
+
+msgid "story.vietnam.ch8.scene2"
+msgstr "ثم تأتي حملات التمشيط: صف من الجنود من نهر إلى نهر يمشي ببطء. فيستلقي الناس في الماء بين زهور اللوتس ويتنفسون عبر القصب."
+
+msgid "story.vietnam.ch8.scene3"
+msgstr "القصبة تنحني. راقب من فوق الأشجار، واعرف متى تقاتل، ومتى تنزل إلى الأسفل، ومتى تحمل كل شيء قبل الصباح."
+
+msgid "story.vietnam.ch9.title"
+msgstr "وادي الطبول"
+
+msgid "story.vietnam.ch9.scene1"
+msgstr "يبني أفضل جنرالات التاج حصنًا في وادٍ بعيد تحيط به التلال. يقول: فليأتوا ولتتكسر أسنانهم عليه. وهو واثق من شيء واحد: لن يصعد مدفع تلك التلال."
+
+msgid "story.vietnam.ch9.scene2"
+msgstr "من إحدى عشرة ولاية يأتون بالحبال والعصي وقدور الطبخ. يفككون المدافع ويحملونها، وما لا يُحمل يسحبونه، قدر كفّ مع كل ضربة طبل."
+
+msgid "story.vietnam.ch9.scene3"
+msgstr "ذات ليلة تسكت الطبول كلها. يخرج الجنرال ليسمع. وعلى التلال من حوله يُضاء مئتا مصباح دفعة واحدة."
+
+msgid "story.vietnam.ch10.title"
+msgstr "يوم الأنهار"
+
+msgid "story.vietnam.ch10.scene1"
+msgstr "بعد أربعين ليلة يرتفع قماش أبيض فوق الحصن. لا أحد يطلق النار في الهواء. يبدأ أحدهم بالبكاء، ثم يغني أحدهم."
+
+msgid "story.vietnam.ch10.scene2"
+msgstr "تغادر آخر سفينة ميناء الأبواب التسعة مع مدّ المساء. وفي تلك الليلة تعود المصابيح إلى الأنهار، كثيرة حتى لا يُرى الماء، وكل واحد منها يحمل اسمًا."
+
+msgid "story.vietnam.ch10.scene3"
+msgstr "تطبخ العمة ساو الأرز في أكبر قدر في البلاد، ولا أحد يزنه. ويرسم باو العجوز معسكرًا في التراب، ينظر إليه طويلًا، ثم يغرس شجرة في وسطه."
+
+msgid "story.island.ch1.title"
+msgstr "الحصاد المرّ"
+
+msgid "story.island.ch1.scene1"
+msgstr "في سيماريلا السكّر في كل مكان إلا على المائدة. الشركة تملك القصب والمعصرة والدكان والطريق. ويُدفع لقاطعي القصب بورق لا يقبله إلا دكانها."
+
+msgid "story.island.ch1.scene2"
+msgstr "ذات ليلة تُضاء المصابيح في المعصرة القديمة المهجورة منذ سنين. قاطعو قصب ومعلّمة وميكانيكي. ليست لديهم خطة بعد، بل مكان يلتقون فيه. يعلّق أحدهم خريطة للتلال ويقول: نبدأ بسقف."
+
+msgid "story.island.ch2.title"
+msgstr "صدفة منتصف الليل"
+
+msgid "story.island.ch2.scene1"
+msgstr "حين يقترب إعصار ينفخ الصيادون في الصدفة الكبيرة فيعرف الساحل. وفي أهدأ ليلة في السنة يدوّي صوت الصدفة من رأس إلى رأس. ولا عاصفة في السماء."
+
+msgid "story.island.ch2.scene2"
+msgstr "في الصباح دكاكين الشركة مفتوحة فارغة، وعلى كل باب لولب مرسوم بالطبشور. ويبدأ الناس يهمسون بها: الصدفة."
+
+msgid "story.island.ch2.scene3"
+msgstr "يضحك الحاكم ويضاعف الحراسة. وفي التلال تعدّ أصدقاءك على أصابع يديك. جِد من يتبعونه، وأعطهم شيئًا يحملونه."
+
+msgid "story.island.ch3.title"
+msgstr "الإنزال"
+
+msgid "story.island.ch3.scene1"
+msgstr "المنفيون عائدون. خمسون منهم في قارب صُنع لخمسة عشر، معهم بنادق ملفوفة بالمشمّع وطبّاخ لم ير البحر من قبل."
+
+msgid "story.island.ch3.scene2"
+msgstr "تجدهم العاصفة قبل أن يجدهم الشاطئ. ينكسر القارب على الشِّعاب. يخوضون بين أشجار المانغروف والبنادق فوق رؤوسهم، والدوريات صارت على الطريق."
+
+msgid "story.island.ch3.scene3"
+msgstr "يصل أربعة عشر إلى التلال. وفي الليلة نفسها يضربون المركز الذي طاردهم. تقول القائدة: أربعة عشر، أي أكثر من الأمس بأربعة عشر."
+
+msgid "story.island.ch4.title"
+msgstr "مدرسة التلال"
+
+msgid "story.island.ch4.scene1"
+msgstr "يأتي أهل الريف بالقهوة والأخبار وأولادهم. ويطلبون شيئًا واحدًا: علّمونا أن نقرأ ما كنا نوقّع عليه."
+
+msgid "story.island.ch4.scene2"
+msgstr "فصار في كل معسكر مصباح ولوح وعلبة طبشور. تكتب جدة في الثمانين اسمها، تنظر إليه، ثم تكتبه على باب مخزن الشركة."
+
+msgid "story.island.ch4.scene3"
+msgstr "انزل إلى القرى. أصلح سقفًا، واحمل مريضًا، واجلس واستمع. سيكونون جدرانك."
+
+msgid "story.island.ch5.title"
+msgstr "نيران على القمة"
+
+msgid "story.island.ch5.scene1"
+msgstr "في المساء نار واحدة على القمة، ثم خمس، ثم أكثر مما تستطيع الدوريات عدّه. نصفها لا يدفئ أحدًا. والجيش يصدّقها كلها."
+
+msgid "story.island.ch5.scene2"
+msgstr "صار هناك مشغل يصنع الأحذية، وخبّاز، وعيادة تحت سقف من الصفيح، وإذاعة صغيرة تتكلم عشر دقائق كل ليلة وتقول أين ليست هي."
+
+msgid "story.island.ch5.scene3"
+msgstr "المعسكر الذي يكبر يحتاج أكثر من صوت. عزّز مركز القيادة، وجِد من يقود إلى جانبك."
+
+msgid "story.island.ch6.title"
+msgstr "الكرنفال"
+
+msgid "story.island.ch6.scene1"
+msgstr "في الميناء الكرنفال مسموح: يقول الحاكم إن الشعب الذي يرقص لا يفكر. فتنزل عشرة آلاف قناع إلى الخليج."
+
+msgid "story.island.ch6.scene2"
+msgstr "تحت الأقنعة تنتقل الرسائل من يد إلى يد. وفي الطبول أوامر. وفوق السطوح طالب يطبع حتى الفجر. وحين تسقط الأقنعة تقول كل الجدران الكلمة نفسها."
+
+msgid "story.island.ch6.scene3"
+msgstr "تعلّم من المدينة كيف تُرى ولا تُعرف. ثم علّم ذلك في التلال."
+
+msgid "story.island.ch7.title"
+msgstr "لا أحد يقطع"
+
+msgid "story.island.ch7.scene1"
+msgstr "نضج القصب وصار بطول رجلين. تدق الشركة الجرس. فيجلس القاطعون على الطريق، ولا أحد يقطع."
+
+msgid "story.island.ch7.scene2"
+msgstr "يقطع الجنود ما يساوي يومًا ويخسرون ثلاثة أيام بسبب أيديهم. وفي الليل تحترق الحقول الخالية، ويُرى وهجها من البحر."
+
+msgid "story.island.ch7.scene3"
+msgstr "السكّر يدفع ثمن بنادق الحاكم. كل رتل توقفه الآن يساوي عشرة. كونوا كثرة، وكونوا سريعين."
+
+msgid "story.island.ch8.title"
+msgstr "موسم العواصف"
+
+msgid "story.island.ch8.scene1"
+msgstr "تأتي عاصفتان معًا. واحدة من البحر تأخذ السقوف. وواحدة من الثكنات: عشرة آلاف جندي يصعدون كل الأودية معًا."
+
+msgid "story.island.ch8.scene2"
+msgstr "يربط أهل التلال المرضى إلى الأشجار كي لا تأخذهم الريح، ويحملونهم إلى أعلى حين تهدأ. لم ينم الجنود قط في مطر كهذا. أما أنت فنمت."
+
+msgid "story.island.ch8.scene3"
+msgstr "راقب الممرات واختر: أن تصمد، أو أن تختفي، أو أن تنقل المعسكر كله وراء القمة في ليلة واحدة. وحين تصفو السماء، كن ما زلت هناك."
+
+msgid "story.island.ch9.title"
+msgstr "جسر النهرين"
+
+msgid "story.island.ch9.scene1"
+msgstr "كل ما يملكه الحاكم يمر فوق جسر واحد: قطار المدافع، وصناديق الرواتب، والبريد. يقف حيث يلتقي النهران، ويقسم البلاد نصفين."
+
+msgid "story.island.ch9.scene2"
+msgstr "يمشي إليه الميكانيكي وحده بثياب العمل وحقيبة أدواته، ويومئ للحارس كما يفعل منذ ثلاثين سنة. يفكّ برغيًا. ثم آخر."
+
+msgid "story.island.ch9.scene3"
+msgstr "يتوقف القطار على الضفة الخطأ. الطريق إلى العاصمة مفتوح. أحضر كل القرى معك."
+
+msgid "story.island.ch10.title"
+msgstr "الصباح"
+
+msgid "story.island.ch10.scene1"
+msgstr "عند الفجر يجد مدير الميناء مكان سفينة الحاكم خاليًا، وقبعته تطفو حيث كانت. فيجلس على مربط الحبال ويضحك حتى يبكي."
+
+msgid "story.island.ch10.scene2"
+msgstr "ينزلون من التلال في صف طويل، على البغال وفي الشاحنات وعلى الأقدام، والطريق كله ناس. ينفخ أحدهم في الصدفة الكبيرة من فوق الحصن، فتجيبه كل قوارب الخليج."
+
+msgid "story.island.ch10.scene3"
+msgstr "تضع ماما روفينا وعاء سكّر في وسط المائدة، فينظر إليه الجميع قبل أن يجرؤوا. ويقول بالتاسار العجوز: الآن يبدأ الجزء الصعب. ثم يأخذ ملعقتين."
 
 msgid "background.pick.title"
 msgstr "اختر ثورتك"
 
 msgid "background.pick.desc"
 msgstr "لكل ثورة عالمها الخاص وناسها الذين تقودهم وحكايتها. لا يلتقي لاعبو إحداهما بلاعبي الأخرى."
+
+msgid "background.pick.begin"
+msgstr "ابدأ"
 
 msgid "background.pick.confirm"
 msgstr "هل تريد اللعب في {name}؟ هذا الاختيار نهائي لهذا الحساب."
@@ -2456,7 +2894,208 @@ msgid "background.vietnam.name"
 msgstr "لانري"
 
 msgid "background.vietnam.desc"
-msgstr "غابات كثيفة ومرتفعات في منطقة قاعدة نائية. تبني الجماعات وتتحرك تحت الأشجار."
+msgstr "بلاد خضراء من الأرز والخيزران وأبراج الحجر في الضباب. ينحني أهلها كالقصبة ولا ينكسرون."
+
+msgid "background.vietnam.people.yamina.name"
+msgstr "العمة ساو"
+
+msgid "background.vietnam.people.yamina.role"
+msgstr "الطباخة"
+
+msgid "background.vietnam.people.yamina.say.hello1"
+msgstr "تعال كُل، ما زال البخار يتصاعد من الأرز."
+
+msgid "background.vietnam.people.yamina.say.hello2"
+msgstr "من لا يأكل لا يعبر النهر."
+
+msgid "background.vietnam.people.yamina.say.night"
+msgstr "اجلس قرب النار قليلًا، الضباب بارد الليلة."
+
+msgid "background.vietnam.people.yamina.say.low"
+msgstr "صرت أرى قاع جرّة الأرز يا ولدي."
+
+msgid "background.vietnam.people.yamina.say.full"
+msgstr "السلال ممتلئة. حتى الفئران تبتسم."
+
+msgid "background.vietnam.people.yamina.say.feast"
+msgstr "لقد عادوا! أحضروا القدر الكبير!"
+
+msgid "background.vietnam.people.kaddour.name"
+msgstr "باو العجوز"
+
+msgid "background.vietnam.people.kaddour.role"
+msgstr "الدليل العجوز"
+
+msgid "background.vietnam.people.kaddour.say.hello1"
+msgstr "أعرف هذه الغابة ورقة ورقة."
+
+msgid "background.vietnam.people.kaddour.say.hello2"
+msgstr "تنحني القصبة، وتعود العاصفة إلى بيتها."
+
+msgid "background.vietnam.people.kaddour.say.night"
+msgstr "اسمع الضفادع. حين تسكت فهناك من يقترب."
+
+msgid "background.vietnam.people.kaddour.say.story"
+msgstr "تعال يا ولدي، عندي لك خبر."
+
+msgid "background.vietnam.people.kaddour.say.ready"
+msgstr "أدّيت ما عليك. تعال نكمل الحكاية."
+
+msgid "background.vietnam.people.kaddour.say.lost"
+msgstr "سنشعل مصباحًا لكل واحد منهم."
+
+msgid "background.vietnam.people.zohra.name"
+msgstr "ليان"
+
+msgid "background.vietnam.people.zohra.role"
+msgstr "الممرضة"
+
+msgid "background.vietnam.people.zohra.say.hello2"
+msgstr "لا جرحى اليوم. هذا يومي المفضل."
+
+msgid "background.vietnam.people.rabah.name"
+msgstr "تام"
+
+msgid "background.vietnam.people.rabah.role"
+msgstr "الرسول"
+
+msgid "background.vietnam.people.salah.name"
+msgstr "العم دوك"
+
+msgid "background.vietnam.people.salah.role"
+msgstr "النجار"
+
+msgid "background.vietnam.people.salah.say.hello1"
+msgstr "أعطني خيزرانًا وسكينًا أبنِ لك قصرًا."
+
+msgid "background.vietnam.people.salah.say.hello2"
+msgstr "سكيني في مثل عمرك!"
+
+msgid "background.vietnam.battle.wounded"
+msgstr "{count} جرحى في طريقهم إلى ليان."
+
+msgid "background.vietnam.village.shepherds.name"
+msgstr "قرية رعاة الجواميس"
+
+msgid "background.vietnam.village.smiths.name"
+msgstr "قرية الحدادة"
+
+msgid "background.vietnam.village.healers.name"
+msgstr "قرية مداوي اللوتس"
+
+msgid "background.vietnam.village.weavers.name"
+msgstr "قرية نسّاجي الحرير"
+
+msgid "background.vietnam.village.messengers.name"
+msgstr "قرية أصحاب المعديات"
+
+msgid "background.vietnam.region.r0"
+msgstr "مصبّ الأنهار التسعة"
+
+msgid "background.vietnam.region.r1"
+msgstr "شاطئ اللؤلؤ"
+
+msgid "background.vietnam.region.r2"
+msgstr "خليج السلطعون"
+
+msgid "background.vietnam.region.r3"
+msgstr "ميناء الضباب"
+
+msgid "background.vietnam.region.r4"
+msgstr "ساحل السنونو"
+
+msgid "background.vietnam.region.r5"
+msgstr "أشرعة الحجر"
+
+msgid "background.vietnam.region.r6"
+msgstr "حدائق الملح"
+
+msgid "background.vietnam.region.r7"
+msgstr "سهل اللوتس"
+
+msgid "background.vietnam.region.r8"
+msgstr "حقول الجواميس"
+
+msgid "background.vietnam.region.r9"
+msgstr "الدرجات الخضراء"
+
+msgid "background.vietnam.region.r10"
+msgstr "تلال النسّاجين"
+
+msgid "background.vietnam.region.r11"
+msgstr "رأس التيفون"
+
+msgid "background.vietnam.region.r12"
+msgstr "شاطئ المانغروف"
+
+msgid "background.vietnam.region.r13"
+msgstr "مدينة الأبواب التسعة"
+
+msgid "background.vietnam.region.r14"
+msgstr "منعطف النهر البنّي"
+
+msgid "background.vietnam.region.r15"
+msgstr "بلاد البانيان"
+
+msgid "background.vietnam.region.r16"
+msgstr "ألف مدرّج"
+
+msgid "background.vietnam.region.r17"
+msgstr "شِعاب الشرق"
+
+msgid "background.vietnam.region.r18"
+msgstr "أوتاد الصيادين"
+
+msgid "background.vietnam.region.r19"
+msgstr "السوق العائم"
+
+msgid "background.vietnam.region.r20"
+msgstr "بحر الخيزران"
+
+msgid "background.vietnam.region.r21"
+msgstr "ممرّ الغيوم"
+
+msgid "background.vietnam.region.r22"
+msgstr "غابة النمر"
+
+msgid "background.vietnam.region.r23"
+msgstr "ساحل القرفة"
+
+msgid "background.vietnam.region.r24"
+msgstr "شاطئ السلاحف"
+
+msgid "background.vietnam.region.r25"
+msgstr "منحدرات الشاي"
+
+msgid "background.vietnam.region.r26"
+msgstr "غابة الحجر"
+
+msgid "background.vietnam.region.r27"
+msgstr "وادي الطبول"
+
+msgid "background.vietnam.region.r28"
+msgstr "مخاضة الفيلة"
+
+msgid "background.vietnam.region.r29"
+msgstr "خليج جوز الهند"
+
+msgid "background.vietnam.region.r30"
+msgstr "بحيرة القمر"
+
+msgid "background.vietnam.region.r31"
+msgstr "الكهوف الخفية"
+
+msgid "background.vietnam.region.r32"
+msgstr "القلعة القديمة"
+
+msgid "background.vietnam.region.r33"
+msgstr "بلاد الشلالات"
+
+msgid "background.vietnam.region.r34"
+msgstr "جروف الرياح الموسمية"
+
+msgid "background.vietnam.region.r35"
+msgstr "المصباح الأخير"
 
 msgid "background.vietnam.resource.food"
 msgstr "الأرز"
@@ -2528,10 +3167,13 @@ msgid "background.vietnam.building.oil_depot.desc"
 msgstr "يخفي الوقود للمحركات. كلما ارتفع مستواه حفظ أكثر."
 
 msgid "background.vietnam.troop.infantry.name"
-msgstr "المشاة الخفيفة"
+msgstr "مقاتلو الخيزران"
 
-msgid "background.vietnam.troop.infantry.desc"
-msgstr "مقاتلو الصفوف الأمامية. يسيرون ويقاتلون ويحملون الغنائم إلى القاعدة."
+msgid "background.vietnam.troop.scout.name"
+msgstr "عدّاؤو الدروب"
+
+msgid "background.vietnam.troop.saboteur.name"
+msgstr "فرق الأنفاق"
 
 msgid "background.vietnam.troop.sniper.name"
 msgstr "الرامي المتمرس"
@@ -2550,6 +3192,651 @@ msgstr "شاحنة المؤن"
 
 msgid "background.vietnam.troop.truck.desc"
 msgstr "تحمل الغنائم في الزحف. لا تقاتل وتتلقى الضربات مع الرتل."
+
+msgid "background.island.name"
+msgstr "سيماريلا"
+
+msgid "background.island.desc"
+msgstr "ساحل من القصب والطبول وتلال تلامس الغيوم حول بحيرة فيروزية. وصلت ثورتها إلى الشاطئ في عاصفة."
+
+msgid "background.island.troop.infantry.name"
+msgstr "مقاتلو التلال"
+
+msgid "background.island.troop.scout.name"
+msgstr "كشّافة الشعاب"
+
+msgid "background.island.troop.saboteur.name"
+msgstr "فدائيو الليل"
+
+msgid "background.island.resource.food"
+msgstr "المؤونة"
+
+msgid "background.island.building.hq.name"
+msgstr "بيت التلة"
+
+msgid "background.island.building.hq.desc"
+msgstr "يحدد المستوى الأقصى لباقي المباني ويرفع سعة التخزين."
+
+msgid "background.island.building.farm.name"
+msgstr "بساتين الخضار"
+
+msgid "background.island.building.farm.desc"
+msgstr "تنتج المؤونة."
+
+msgid "background.island.building.armory.name"
+msgstr "ورشة المعصرة"
+
+msgid "background.island.building.armory.desc"
+msgstr "تنتج السلاح."
+
+msgid "background.island.building.treasury.name"
+msgstr "الصندوق المشترك"
+
+msgid "background.island.building.treasury.desc"
+msgstr "يجمع الأموال."
+
+msgid "background.island.building.barracks.name"
+msgstr "ساحة التدريب"
+
+msgid "background.island.building.barracks.desc"
+msgstr "تدرّب القوات. المستويات الأعلى تدرّب دفعات أكبر."
+
+msgid "background.island.building.hero_hall.name"
+msgstr "شرفة القادة"
+
+msgid "background.island.building.hero_hall.desc"
+msgstr "تجنّد الأبطال وتدرّبهم. المستويات الأعلى تتيح للأبطال بلوغ مستويات أعلى."
+
+msgid "background.island.building.watchtower.name"
+msgstr "مرقب البحر"
+
+msgid "background.island.building.watchtower.desc"
+msgstr "يراقب الخليج والوادي. كلما ارتفع أخبرك أكثر عن سير المعركة قبل أن تنطلق."
+
+msgid "background.island.building.infirmary.name"
+msgstr "دار المداوين"
+
+msgid "background.island.building.infirmary.desc"
+msgstr "تعيد الجرحى إلى أقدامهم. المستوى الأعلى يعالج عددًا أكبر في وقت واحد."
+
+msgid "background.island.building.academy.name"
+msgstr "مدرسة التلال"
+
+msgid "background.island.building.academy.desc"
+msgstr "هنا تُدرس الدروس التي تعلّمك إياها القرى. المدرسة الأعلى تدرس دروسًا أعمق."
+
+msgid "background.island.people.yamina.name"
+msgstr "ماما روفينا"
+
+msgid "background.island.people.yamina.role"
+msgstr "الطباخة"
+
+msgid "background.island.people.yamina.say.hello1"
+msgstr "تعال كُل، الفاصولياء جاهزة."
+
+msgid "background.island.people.yamina.say.hello2"
+msgstr "لا أحد يصعد تلة ببطن فارغ."
+
+msgid "background.island.people.yamina.say.night"
+msgstr "اجلس قرب النار قليلًا، الريح تشتد."
+
+msgid "background.island.people.yamina.say.low"
+msgstr "أطبخ رائحة الفاصولياء يا ولدي. جِد لنا شيئًا."
+
+msgid "background.island.people.yamina.say.full"
+msgstr "المخزن ممتلئ حتى اضطررت أن أتكئ على الباب لأغلقه."
+
+msgid "background.island.people.yamina.say.feast"
+msgstr "لقد عادوا! القدر الكبير، وليجد أحدكم طبلًا!"
+
+msgid "background.island.people.kaddour.name"
+msgstr "بالتاسار العجوز"
+
+msgid "background.island.people.kaddour.role"
+msgstr "الدليل العجوز"
+
+msgid "background.island.people.kaddour.say.hello1"
+msgstr "أعرف هذه التلال من صوت حذائي عليها."
+
+msgid "background.island.people.kaddour.say.hello2"
+msgstr "على مهل، على مهل، وتصل قبل غيرك."
+
+msgid "background.island.people.kaddour.say.night"
+msgstr "أترى تلك النجمة؟ أعادت من القوارب أكثر مما أعادته أي منارة."
+
+msgid "background.island.people.kaddour.say.story"
+msgstr "تعال يا ولدي، عندي لك خبر."
+
+msgid "background.island.people.kaddour.say.ready"
+msgstr "أدّيت ما عليك. تعال نكمل الحكاية."
+
+msgid "background.island.people.kaddour.say.lost"
+msgstr "سنقول أسماءهم للبحر."
+
+msgid "background.island.people.zohra.name"
+msgstr "ماريسول"
+
+msgid "background.island.people.zohra.role"
+msgstr "الممرضة"
+
+msgid "background.island.people.zohra.say.hello2"
+msgstr "لا جرحى اليوم. لندقّ على الخشب."
+
+msgid "background.island.people.rabah.name"
+msgstr "نيكو"
+
+msgid "background.island.people.rabah.role"
+msgstr "الرسول"
+
+msgid "background.island.people.salah.name"
+msgstr "المعلّم توماس"
+
+msgid "background.island.people.salah.role"
+msgstr "النجار"
+
+msgid "background.island.battle.wounded"
+msgstr "{count} جرحى في طريقهم إلى ماريسول."
+
+msgid "background.island.event.seasonal_campaign.name"
+msgstr "موسم العواصف"
+
+msgid "background.island.event.seasonal_campaign.desc"
+msgstr "ثلاثة أسابيع يُغلق فيها البحر ويبقى الجيش وحده. اهزم أهدافًا استعمارية لتجمع نقاطًا وتنال مكافآت الموسم."
+
+msgid "background.island.village.shepherds.name"
+msgstr "قرية رعاة البقر"
+
+msgid "background.island.village.smiths.name"
+msgstr "قرية عمال المعصرة"
+
+msgid "background.island.village.healers.name"
+msgstr "قرية مداوي الأعشاب"
+
+msgid "background.island.village.weavers.name"
+msgstr "قرية ناسجات السعف"
+
+msgid "background.island.village.messengers.name"
+msgstr "قرية الصيادين"
+
+msgid "background.island.region.r0"
+msgstr "رأس الريح"
+
+msgid "background.island.region.r1"
+msgstr "درجات المرجان"
+
+msgid "background.island.region.r2"
+msgstr "خليج الحصن القديم"
+
+msgid "background.island.region.r3"
+msgstr "شاطئ البجع"
+
+msgid "background.island.region.r4"
+msgstr "شاطئ الأصداف"
+
+msgid "background.island.region.r5"
+msgstr "رأس الإعصار"
+
+msgid "background.island.region.r6"
+msgstr "خليج الصواري"
+
+msgid "background.island.region.r7"
+msgstr "سهل السكّر"
+
+msgid "background.island.region.r8"
+msgstr "النخيل الملكي"
+
+msgid "background.island.region.r9"
+msgstr "بلاد المعاصر"
+
+msgid "background.island.region.r10"
+msgstr "الأرض الحمراء"
+
+msgid "background.island.region.r11"
+msgstr "بحيرة النحام"
+
+msgid "background.island.region.r12"
+msgstr "ميناء الحاكم"
+
+msgid "background.island.region.r13"
+msgstr "بحر القصب"
+
+msgid "background.island.region.r14"
+msgstr "النهران"
+
+msgid "background.island.region.r15"
+msgstr "وادي التبغ"
+
+msgid "background.island.region.r16"
+msgstr "التلال المدوّرة"
+
+msgid "background.island.region.r17"
+msgstr "جزر المانغروف"
+
+msgid "background.island.region.r18"
+msgstr "ساحل الطبول"
+
+msgid "background.island.region.r19"
+msgstr "مدينة الكرنفال"
+
+msgid "background.island.region.r20"
+msgstr "منحدرات البن"
+
+msgid "background.island.region.r21"
+msgstr "قمة الغيوم"
+
+msgid "background.island.region.r22"
+msgstr "القرى الحرة"
+
+msgid "background.island.region.r23"
+msgstr "شِعب الأجراس"
+
+msgid "background.island.region.r24"
+msgstr "خليج المهربين"
+
+msgid "background.island.region.r25"
+msgstr "سهل الماشية"
+
+msgid "background.island.region.r26"
+msgstr "الوادي المخفي"
+
+msgid "background.island.region.r27"
+msgstr "المعسكر العالي"
+
+msgid "background.island.region.r28"
+msgstr "شعاب السرخس"
+
+msgid "background.island.region.r29"
+msgstr "جزر السلاحف"
+
+msgid "background.island.region.r30"
+msgstr "شاطئ الإنزال"
+
+msgid "background.island.region.r31"
+msgstr "طريق النخيل"
+
+msgid "background.island.region.r32"
+msgstr "تلال العسل"
+
+msgid "background.island.region.r33"
+msgstr "الحفرة الزرقاء"
+
+msgid "background.island.region.r34"
+msgstr "الشاطئ الساكن"
+
+msgid "background.island.region.r35"
+msgstr "رأس الشمس"
+
+msgid "world.soon"
+msgstr "خلف الضباب. تُفتح قريبًا."
+
+msgid "world.place"
+msgstr "{region}، {land}"
+
+msgid "world.expeditionTitle"
+msgstr "بعثة إلى {land}"
+
+msgid "world.expeditionText"
+msgstr "بضع خيام وراية هنا، ومعسكرك باقٍ في مكانه. يمشي مقاتلوك إلى هنا، وينطلقون من هنا، ويعودون حين تناديهم."
+
+msgid "world.expeditionTrip"
+msgstr "يستغرق الطريق {time} ذهابًا ومثلها إيابًا."
+
+msgid "world.expeditionNeeds"
+msgstr "يجب أن يبلغ مركز القيادة المستوى {level} أولًا."
+
+msgid "world.expeditionRoom"
+msgstr "أكبر عدد يمكنك إرساله: {count}"
+
+msgid "world.expedition"
+msgstr "انصب خيامًا هنا"
+
+msgid "world.called"
+msgstr "طُويت الخيام، وهم يمشون عائدين."
+
+msgid "world.sent"
+msgstr "انطلق مقاتلوك لينصبوا خيامهم: {region}."
+
+msgid "world.moveTitle"
+msgstr "نقل معسكرك إلى {land}؟"
+
+msgid "world.price"
+msgstr "تكلفة الطريق"
+
+msgid "world.rest"
+msgstr "بعد الانتقال يستريح المعسكر {hours} ساعة قبل أن ينتقل من جديد."
+
+msgid "world.restLeft"
+msgstr "ما زال المعسكر يستريح. يمكنه الانتقال بعد {time}."
+
+msgid "world.go"
+msgstr "انقل المعسكر"
+
+msgid "world.landed"
+msgstr "استقر المعسكر في {region}، {land}."
+
+msgid "world.tentsLeaving"
+msgstr "مقاتلوك في الطريق إلى هنا. يصلون بعد {time}."
+
+msgid "world.tentsBack"
+msgstr "بعثتك تمشي عائدة، وتصل بعد {time}."
+
+msgid "world.fromTents"
+msgstr "ينطلق مقاتلوك من الخيام، فهي أقرب."
+
+msgid "world.fromCamp"
+msgstr "ينطلق مقاتلوك من المعسكر."
+
+msgid "world.leaveFromCamp"
+msgstr "انطلق من المعسكر"
+
+msgid "world.leaveFromTents"
+msgstr "انطلق من الخيام"
+
+msgid "world.expeditionCount"
+msgstr "المقاتلون المرسَلون"
+
+msgid "world.expeditionSend"
+msgstr "أرسلهم"
+
+msgid "world.callHome"
+msgstr "نادِهم إلى الديار"
+
+msgid "world.tents"
+msgstr "مخيّم بعثتك"
+
+msgid "world.tentsOf"
+msgstr "مخيّم بعثة {name}"
+
+msgid "world.tentsDesc"
+msgstr "يستريح {count} مقاتلًا في هذه الخيام. المس عدوًا قريبًا لترسلهم إليه."
+
+msgid "world.tentsOfDesc"
+msgstr "مقاتلون من {land}، بعيدون عن ديارهم."
+
+msgid "world.move"
+msgstr "انقل معسكري إلى هنا"
+
+msgid "world.moveAlliance"
+msgstr "انتقل إلى أرض تحالفي"
+
+msgid "world.moveAllianceTitle"
+msgstr "الانتقال إلى تحالفك؟"
+
+msgid "world.moveText"
+msgstr "ينتقل معسكرك كله: المباني والمقاتلون والأبطال والمخزون. لا تخسر شيئًا."
+
+msgid "world.abroadText"
+msgstr "على أرض غريبة ينتج معسكرك أقل بنسبة {production}%، ويسير أبطأ بنسبة {march}%، ويعالج أبطأ بنسبة {heal}%. لكنه لا يقاتل أضعف أبدًا."
+
+msgid "world.abroadSafe"
+msgstr "داخل أرض تحالفك لا خسارة إطلاقًا، أينما كانت."
+
+msgid "world.homeText"
+msgstr "أنت عائد إلى ديارك: لا تخسر شيئًا هناك."
+
+msgid "world.stay"
+msgstr "ابقَ"
+
+msgid "world.sheltered"
+msgstr "أرض تحالفك تحميك: لا خسارة."
+
+msgid "world.lossNow"
+msgstr "أنت بعيد عن ديارك. انتقل إلى أرض تحالفك أو عد إلى ديارك تنتهِ الخسارة."
+
+msgid "season.tab"
+msgstr "الموسم"
+
+msgid "season.name"
+msgstr "الموسم {n}"
+
+msgid "season.before"
+msgstr "يبدأ الموسم الأول بعد {time}"
+
+msgid "season.beforeText"
+msgstr "سبعة أسابيع وبلد واحد ونهاية واحدة. إلى ذلك الحين كبّر معسكرك واختر أصدقاءك."
+
+msgid "season.regions"
+msgstr "حرّروا البلاد"
+
+msgid "season.regionsText"
+msgstr "كل منطقة تمسكها تحالفاتكم تنزع حجارة من أسوار العاصمة. وبعد خمسة أسابيع يهاجمها الجميع معًا."
+
+msgid "season.capital"
+msgstr "هاجموا العاصمة"
+
+msgid "season.capitalText"
+msgstr "كل التحالفات أمام سور واحد. أرسل مقاتليك كل أربع ساعات. وكل نصر في البلاد يهزّه أيضًا."
+
+msgid "season.free"
+msgstr "البلاد حرّة"
+
+msgid "season.freeText"
+msgstr "الأبواب مفتوحة والطبول لا تسكت. أسماء هذا الموسم محفوظة إلى الأبد."
+
+msgid "season.truce"
+msgstr "صمدت الأسوار"
+
+msgid "season.truceText"
+msgstr "ليس هذه المرة. تذكر البلاد من حاول، والموسم القادم قريب."
+
+msgid "season.stop1"
+msgstr "المناطق"
+
+msgid "season.stop2"
+msgstr "العاصمة"
+
+msgid "season.stop3"
+msgstr "الحرية"
+
+msgid "season.opensIn"
+msgstr "تُفتح العاصمة للهجوم بعد {time}"
+
+msgid "season.closesIn"
+msgstr "ينتهي الهجوم بعد {time}"
+
+msgid "season.nextIn"
+msgstr "يبدأ الموسم القادم بعد {time}"
+
+msgid "season.held"
+msgstr "{count} منطقة محرّرة"
+
+msgid "season.weaker"
+msgstr "الأسوار أضعف بنسبة {pct}%"
+
+msgid "season.walls"
+msgstr "الأسوار: {left} من {all}"
+
+msgid "season.mine"
+msgstr "ضرباتك: {count}"
+
+msgid "season.today"
+msgstr "الحامية اليوم"
+
+msgid "season.attack"
+msgstr "هاجم"
+
+msgid "season.readyIn"
+msgstr "يستريح مقاتلوك {time}"
+
+msgid "season.attackTitle"
+msgstr "الهجوم على العاصمة"
+
+msgid "season.attackText"
+msgstr "يعودون خلال 20 دقيقة، وأغلبهم سالمون."
+
+msgid "season.share"
+msgstr "المقاتلون المرسَلون"
+
+msgid "season.expect"
+msgstr "نحو {count} من الضرر"
+
+msgid "season.loses"
+msgstr "نحو {count} بين جريح ومفقود"
+
+msgid "season.hit"
+msgstr "اهتزّت الأسوار: {count} من الضرر!"
+
+msgid "season.fell"
+msgstr "سقطت العاصمة!"
+
+msgid "season.brokenBy"
+msgstr "الضربة الأخيرة: {name}"
+
+msgid "season.points"
+msgstr "نقاطك"
+
+msgid "season.steps"
+msgstr "المكافآت عند ختام الموسم"
+
+msgid "season.stepAt"
+msgstr "{count} نقطة"
+
+msgid "season.fallBonus"
+msgstr "إن سقطت العاصمة وكنت ممن هاجموها"
+
+msgid "season.how"
+msgstr "تأتي النقاط من كل نصر ومن كل هجوم على العاصمة."
+
+msgid "season.leaders"
+msgstr "في المقدمة"
+
+msgid "season.players"
+msgstr "المقاتلون"
+
+msgid "season.alliances"
+msgstr "التحالفات"
+
+msgid "season.nobody"
+msgstr "لا أحد بعد. كن الأول."
+
+msgid "season.claimTitle"
+msgstr "انتهى الموسم {n}"
+
+msgid "season.claimText"
+msgstr "هذا ما كسبته."
+
+msgid "season.claim"
+msgstr "استلم"
+
+msgid "season.past"
+msgstr "أسماء نحفظها"
+
+msgid "season.pastFell"
+msgstr "سقطت العاصمة"
+
+msgid "season.pastHeld"
+msgstr "صمدت الأسوار"
+
+msgid "season.watch"
+msgstr "شاهد الاستعراض"
+
+msgid "season.line1"
+msgstr "عند الفجر انفتح الباب الكبير من الداخل."
+
+msgid "season.line2"
+msgstr "{name} صاحب الضربة الأخيرة. لن ينساها أحد."
+
+msgid "season.line3"
+msgstr "استريحوا الآن. ثم إلى الموسم القادم."
+
+msgid "contest.title"
+msgstr "سباق التحالفات"
+
+msgid "contest.text"
+msgstr "من يُلحق بالحصن الكبير أكبر ضرر هذا الأسبوع؟ يُحسب أفضل عشرة أعضاء من كل تحالف."
+
+msgid "contest.ends"
+msgstr "ينتهي السباق بعد {time}"
+
+msgid "contest.none"
+msgstr "لم يضرب أي تحالف بعد هذا الأسبوع."
+
+msgid "contest.points"
+msgstr "{count} نقطة"
+
+msgid "contest.least"
+msgstr "تحتاج الجائزة إلى {count} نقطة على الأقل."
+
+msgid "contest.prizes"
+msgstr "جوائز لكل من شارك"
+
+msgid "contest.place1"
+msgstr "الأول"
+
+msgid "contest.place2"
+msgstr "الثاني"
+
+msgid "contest.place3"
+msgstr "الثالث"
+
+msgid "contest.place4"
+msgstr "البقية"
+
+msgid "contest.lastWeek"
+msgstr "أنهيتم الأسبوع الماضي في المركز {rank}"
+
+msgid "contest.claim"
+msgstr "استلم"
+
+msgid "gear.title"
+msgstr "العتاد"
+
+msgid "gear.dagger"
+msgstr "خنجر"
+
+msgid "gear.cloak"
+msgstr "عباءة"
+
+msgid "gear.boots"
+msgstr "حذاء"
+
+msgid "gear.satchel"
+msgstr "حقيبة"
+
+msgid "gear.compass"
+msgstr "بوصلة"
+
+msgid "gear.grade"
+msgstr "الدرجة {n}"
+
+msgid "gear.empty"
+msgstr "لا شيء"
+
+msgid "gear.wear"
+msgstr "البس"
+
+msgid "gear.off"
+msgstr "انزع"
+
+msgid "gear.merge"
+msgstr "اجمع 3 في 1"
+
+msgid "gear.close"
+msgstr "تم"
+
+msgid "gear.attack"
+msgstr "+{pct}% هجوم"
+
+msgid "gear.defense"
+msgstr "{pct}% ضرر أقل"
+
+msgid "gear.speed"
+msgstr "+{pct}% سرعة الزحف"
+
+msgid "gear.carry"
+msgstr "+{pct}% مما يُحمل إلى المعسكر"
+
+msgid "gear.care"
+msgstr "{pct}% من المفقودين يعودون جرحى"
+
+msgid "gear.none"
+msgstr "ليس عندك شيء منها. تترك الانتصارات قطعًا، والحاميات تتركها دائمًا."
+
+msgid "gear.found"
+msgstr "وُجد هناك"
+
+msgid "gear.chest"
+msgstr "في الصندوق: {count}"
 
 msgid "people.todo"
 msgstr "هذا ما علينا فعله:"
@@ -2834,7 +4121,16 @@ msgid "queue.busy"
 msgstr "{building} ← المستوى {level}"
 
 msgid "time.d"
-msgstr "{count} يوم"
+msgstr "{count} يومًا"
+
+msgid "time.dOne"
+msgstr "يوم"
+
+msgid "time.dTwo"
+msgstr "يومين"
+
+msgid "time.dFew"
+msgstr "{count} أيام"
 
 msgid "time.h"
 msgstr "{count} سا"
@@ -3995,10 +5291,10 @@ msgid "event.seasonal_campaign.desc"
 msgstr "ثلاثة أسابيع تُراقَب فيها كل الطرق. انتصر على الأهداف الاستعمارية لتكسب نقاط مكافآت الموسم."
 
 msgid "event.vietnam_seasonal_placeholder.name"
-msgstr "[مسودة] حدث موسمي"
+msgstr "موسم المطر"
 
 msgid "event.vietnam_seasonal_placeholder.desc"
-msgstr "[مسودة] مكان مؤقت لحملة موسمية. اسمها وقصتها يأتيان لاحقًا."
+msgstr "ثلاثة أسابيع من المطر تصير فيها طرق الجيش وحلًا. اهزم أهدافًا استعمارية لتجمع نقاطًا وتنال مكافآت الموسم."
 
 msgid "product.pass_premium.name"
 msgstr "المسار المميّز لتذكرة الموسم"
@@ -5110,41 +6406,41 @@ msgstr "اختر بنفسك"
 msgid "danger.gone"
 msgstr "إنهم في الطريق"
 
-msgid "radio.title"
-msgstr "المذياع"
+msgid "news.title"
+msgstr "الأخبار"
 
-msgid "radio.now"
-msgstr "على الهواء"
+msgid "news.from"
+msgstr "يحملها {name} من كل الطرق."
 
-msgid "radio.past"
+msgid "news.now"
+msgstr "الآن"
+
+msgid "news.past"
 msgstr "قبل ذلك"
 
-msgid "radio.quiet"
-msgstr "لا شيء على الهواء. الجبل هادئ."
+msgid "news.quiet"
+msgstr "لا جديد. كل شيء هادئ."
 
-msgid "radio.ago"
+msgid "news.ago"
 msgstr "قبل {time}"
 
-msgid "radio.won"
+msgid "news.won"
 msgstr "نصر: {target}"
 
-msgid "radio.lost"
+msgid "news.lost"
 msgstr "صدّونا: {target}"
 
-msgid "radio.gone"
+msgid "news.gone"
 msgstr "لم يكن هناك أحد: {target}"
 
-msgid "radio.freed"
+msgid "news.freed"
 msgstr "{region} حرّة!"
 
-msgid "radio.freedBy"
+msgid "news.freedBy"
 msgstr "تصمد المنطقة {time}"
 
-msgid "radio.recruits"
+msgid "news.recruits"
 msgstr "المقاتلون الجدد جاهزون"
-
-msgid "radio.listen"
-msgstr "استمع"
 
 msgid "campSay.recruits"
 msgstr "نحن جاهزون! إلى أين نذهب؟"
@@ -5673,6 +6969,102 @@ msgstr "Français"
 
 msgid "language.ar"
 msgstr "العربية"
+
+msgid "skill.still_water.name"
+msgstr "ماء هادئ"
+
+msgid "skill.still_water.desc"
+msgstr "تسير الحملة أسرع بكثير ما دام هذا البطل يقود."
+
+msgid "skill.split_bamboo.name"
+msgstr "خيزران مشقوق"
+
+msgid "skill.split_bamboo.desc"
+msgstr "تضرب الكمائن بقوة أكبر بكثير ما دام هذا البطل يقود."
+
+msgid "skill.house_below.name"
+msgstr "البيت السفلي"
+
+msgid "skill.house_below.desc"
+msgstr "يقلّ الضرر الذي تتلقاه القوة كلها ما دام هذا البطل يقود."
+
+msgid "skill.full_baskets.name"
+msgstr "سلال ممتلئة"
+
+msgid "skill.full_baskets.desc"
+msgstr "تعود الحملة بغنائم أكثر بكثير ما دام هذا البطل يقود."
+
+msgid "skill.drum_code.name"
+msgstr "شيفرة الطبول"
+
+msgid "skill.drum_code.desc"
+msgstr "تضرب الهجمات الليلية بقوة أكبر بكثير ما دام هذا البطل يقود."
+
+msgid "skill.rope_and_wheel.name"
+msgstr "حبل وعجلة"
+
+msgid "skill.rope_and_wheel.desc"
+msgstr "يضرب الهجوم المباشر بقوة هائلة ما دام هذا البطل يقود."
+
+msgid "skill.cane_row.name"
+msgstr "صف القصب"
+
+msgid "skill.cane_row.desc"
+msgstr "يضرب المقاتلون بقوة أكبر ما دام هذا البطل يقود."
+
+msgid "skill.open_sea.name"
+msgstr "عرض البحر"
+
+msgid "skill.open_sea.desc"
+msgstr "تسير الحملة أسرع بكثير ما دام هذا البطل يقود."
+
+msgid "skill.healing_leaves.name"
+msgstr "أوراق شافية"
+
+msgid "skill.healing_leaves.desc"
+msgstr "كثيرون كنا سنفقدهم يعودون جرحى بدل ذلك."
+
+msgid "skill.hill_drums.name"
+msgstr "طبول التلال"
+
+msgid "skill.hill_drums.desc"
+msgstr "تضرب الكمائن بقوة أكبر بكثير ما دام هذا البطل يقود."
+
+msgid "skill.lamp_and_chalk.name"
+msgstr "مصباح وطبشور"
+
+msgid "skill.lamp_and_chalk.desc"
+msgstr "يقلّ الضرر الذي تتلقاه القوة كلها ما دام هذا البطل يقود."
+
+msgid "skill.iron_teeth.name"
+msgstr "أسنان الحديد"
+
+msgid "skill.iron_teeth.desc"
+msgstr "يضرب الهجوم المباشر بقوة أكبر بكثير ما دام هذا البطل يقود."
+
+msgid "skill.reef_run.name"
+msgstr "ممرّ الشِّعاب"
+
+msgid "skill.reef_run.desc"
+msgstr "تعود الحملة بغنائم أكثر بكثير ما دام هذا البطل يقود."
+
+msgid "skill.midnight_press.name"
+msgstr "مطبعة منتصف الليل"
+
+msgid "skill.midnight_press.desc"
+msgstr "تضرب الهجمات الليلية بقوة أكبر بكثير ما دام هذا البطل يقود."
+
+msgid "skill.above_the_clouds.name"
+msgstr "فوق الغيوم"
+
+msgid "skill.above_the_clouds.desc"
+msgstr "يضرب المقاتلون بقوة هائلة ما دام هذا البطل يقود."
+
+msgid "skill.through_the_surf.name"
+msgstr "عبر الموج"
+
+msgid "skill.through_the_surf.desc"
+msgstr "يضرب الهجوم المباشر بقوة هائلة ما دام هذا البطل يقود."
 
 msgid "skill.steady_care.name"
 msgstr "رعاية ثابتة"

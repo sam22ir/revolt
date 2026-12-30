@@ -1,5 +1,5 @@
 import type { GuideState } from "@revolt/rules";
-import { samePerks, FIRST_ERA, SWEEP_MIN_HQ, nextSweepWarning, settleSweeps, sweepView, type SweepView, advance, applyEraJump, settleRaids, upcomingRaid, type RaidPlan, backgroundOfServer, foldBaseToEra, TROOP_IDS, nextNameChangeAt, type BackgroundId, type BaseState, type World } from "@revolt/rules";
+import { isAbroad, samePerks, FIRST_ERA, SWEEP_MIN_HQ, nextSweepWarning, settleSweeps, sweepView, type SweepView, advance, applyEraJump, settleRaids, upcomingRaid, type RaidPlan, foldBaseToEra, TROOP_IDS, nextNameChangeAt, type BackgroundId, type BaseState, type World } from "@revolt/rules";
 import { bearerToken } from "../auth/tokens.ts";
 import type { Account } from "../db/accounts.ts";
 import { accountCreatedAt, findAccountById } from "../db/accounts.ts";
@@ -29,8 +29,11 @@ export interface AccountView {
   /** Earliest server time the player may change their name (0: any time). */
   readonly nameChangeAt: number;
   readonly google: { readonly email: string | null } | null;
-  /** The revolution this account plays in, fixed at creation. Derived from the account's server; shown to its owner only. */
+  /** The revolution this account plays in, fixed at creation. Shown to its owner only. */
   readonly background: BackgroundId;
+  /** The land the camp stands in now, and when it was last carried to another place. */
+  readonly land: BackgroundId;
+  readonly landMovedAt: number | null;
 }
 
 export const accountView = (a: Account): AccountView => ({
@@ -38,7 +41,9 @@ export const accountView = (a: Account): AccountView => ({
   handle: a.handle,
   nameChosen: a.nameChangedAt !== null,
   nameChangeAt: nextNameChangeAt(a.nameChangedAt),
-  background: backgroundOfServer(a.server),
+  background: a.home,
+  land: a.land,
+  landMovedAt: a.landMovedAt,
   google: a.googleSub === null ? null : { email: a.googleEmail },
 });
 
@@ -100,7 +105,7 @@ export const currentBase = async (ctx: Ctx, account: Account): Promise<{ state: 
     sweep = sweepView(state, sweepCtx);
     sweepNotice = nextSweepWarning(state, sweepCtx);
   }
-  // First-era bases are infantry only: any snipers, tanks or trucks they hold (or queue) become infantry. Only asks the era when there is something to fold.
+  // A first-era base holds no snipers, tanks or trucks, a modern one no scouts or saboteurs: any it has (or trains) become infantry. Only asks the era when there may be something to fold.
   const odd = (t: Record<string, number>): boolean => TROOP_IDS.some((id) => id !== "infantry" && (t[id] ?? 0) > 0);
   if (odd(state.troops) || odd(state.wounded) || (state.training !== null && state.training.troop !== "infantry") || (state.healing !== null && odd(state.healing.troops))) {
     state = foldBaseToEra(state, (await serverTimeline(ctx.env, account.server, ctx.now)).era);
@@ -115,6 +120,15 @@ export const currentBase = async (ctx: Ctx, account: Account): Promise<{ state: 
       state = jumped;
       version += 1;
     }
+  }
+  // Living abroad has its price while the alliance's ground does not hold the camp (src/lands.ts in the rules).
+  const abroad = isAbroad(account, ctx.now);
+  if (abroad !== (state.abroad === true)) {
+    const { abroad: _was, ...rest } = state;
+    const lives: BaseState = abroad ? { ...rest, abroad: true } : rest;
+    if (!(await saveBase(ctx.env.DB, account.id, lives, version, ctx.now))) return currentBase(ctx, account);
+    state = lives;
+    version += 1;
   }
   // What the player's alliance gives lives on the base, so every rule finds it there. Written only when it changed.
   const perks = await loadPerks(ctx.env.DB, account.id);

@@ -1,3 +1,4 @@
+import type { BackgroundId } from "./background.ts";
 import { checkMarch, planMarch } from "./march.ts";
 import type { BaseState, MapPoint, MarchState } from "./base-state.ts";
 import { COMPANIONS_MAX, COMPANIONS_UP_TO, GUARD_STAY_MS, GUARDS_PER_CAMP, SEND_PER_LEVEL, TAKE_PER_LEVEL } from "./data/alliance-aid.ts";
@@ -83,7 +84,7 @@ export const sendGuard = (
   if (reason !== null) return { ok: false, reason };
   const standing = (receiver.guards ?? []).filter((g) => g.until > p.now);
   if (standing.length >= GUARDS_PER_CAMP) return { ok: false, reason: "guards_full" };
-  const { arriveAt } = planMarch(p.from, p.to, troops, p.now, lessonBonus(sender, "march_speed"));
+  const arriveAt = planMarch(p.from, p.to, troops, p.now, lessonBonus(sender, "march_speed")).arriveAt;
   const until = arriveAt + GUARD_STAY_MS;
   const march: MarchState = {
     id: p.id,

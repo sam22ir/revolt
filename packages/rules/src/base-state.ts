@@ -1,3 +1,5 @@
+import type { Worn } from "./gear.ts";
+import type { BackgroundId } from "./background.ts";
 import type { BuildingId } from "./building-id.ts";
 import type { HeroId } from "./hero-id.ts";
 import { EMPTY_HERO_ROSTER, type HeroRoster } from "./hero-roster.ts";
@@ -84,6 +86,8 @@ export interface MarchHeroes {
   readonly lead: HeroId;
   readonly deputies: readonly HeroId[];
   readonly levels: Readonly<Partial<Record<HeroId, number>>>;
+  /** What each wore as they left (src/gear.ts). Absent when nobody wore anything. */
+  readonly gear?: Readonly<Partial<Record<HeroId, Worn>>>;
 }
 
 /** A march as the player's base sees it: troops away, timing, and the outcome once the battle happened. */
@@ -109,6 +113,10 @@ export interface MarchState {
   readonly guard?: { readonly handle: string; readonly until: number };
   /** Workers on their way home from a building of the alliance (src/alliance-aid.ts `walkHome`). */
   readonly work?: { readonly building: string };
+  /** It left from the expedition camp (src/expedition.ts) and comes back to it. */
+  readonly expedition?: true;
+  /** An attack on the capital (src/season.ts): it has no place on the map. */
+  readonly capital?: true;
   /** How the march fights (data/tactics.ts). Absent on rallies, harvests, aid and older marches. */
   readonly tactic?: Tactic;
   /** Heroes leading the march, if any. Their battle effects use the levels recorded here. */
@@ -121,6 +129,15 @@ export interface MarchState {
 export interface RaidLedger {
   readonly settledWindow: number;
   readonly shieldUntil: number;
+}
+
+/** The camp's one expedition (src/expedition.ts): where its tents stand, who is in them, and when they are pitched; `homeAt` once it is called back. */
+export interface Expedition {
+  readonly at: MapPoint;
+  readonly troops: Troops;
+  readonly sentAt: number;
+  readonly arriveAt: number;
+  readonly homeAt?: number;
 }
 
 export interface BaseState {
@@ -142,6 +159,12 @@ export interface BaseState {
   readonly friends?: Readonly<Record<string, number>>;
   /** What the player's alliance gives them (src/alliance-perks.ts). Kept up to date by the server; absent without one. */
   readonly perks?: AlliancePerks;
+  /** The camp stands on foreign ground outside its alliance's (src/lands.ts). Kept up to date by the server; absent at home. */
+  readonly abroad?: true;
+  /** When the camp last sent an attack on the capital (src/season.ts). Absent before the first. */
+  readonly assaultAt?: number;
+  /** Fighters camped far from here. Absent without any. */
+  readonly expedition?: Expedition;
   /** Fighters friends lent to this camp (src/alliance-aid.ts). Absent until the first. */
   readonly guards?: readonly Guard[];
   /** Sparks earned by giving to an alliance, and what they bought today (src/alliance-shop.ts). Absent until the first. */

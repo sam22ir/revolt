@@ -101,6 +101,8 @@ static func icon_of(r: Dictionary) -> String:
 		return "hammer"
 	if r.has("friend"):
 		return "lend_hand"
+	if r.has("capital"):
+		return "npc_fortified_line"
 	return "npc_" + String(r["kind"]) if r["kind"] != "" else "marches"
 
 static func tone_of(r: Dictionary) -> String:

@@ -159,8 +159,16 @@ func _ready() -> void:
 	_render_state()
 
 ## Shown: the views are drawn again and the browse search runs once. Hidden screens do no work (no search, no chat rebuild).
+## The fort of the week and the race on it are on the first tab: asked for each time it comes into view.
+func _ask_for_the_fort() -> void:
+	if _live != null:
+		_live.load_fort()
+		_live.load_contest()
+
 func _on_visibility_changed() -> void:
 	if is_visible_in_tree():
+		if _tab == "home":
+			_ask_for_the_fort()
 		_view = ""
 		_stick = true
 		_render_state()
@@ -238,7 +246,7 @@ func _field(input: LineEdit, most := 0) -> void:
 
 func _build_browse() -> void:
 	var box := _scroll_list(_browse_scroll)
-	box.add_child(Picture.banner("story/algeria/ch3", 150.0, "", ""))
+	box.add_child(Picture.banner("story/ch3", 150.0, "", ""))
 	var find := UiKit.section("alliance")
 	UiKit.card_body(find).get_child(0).visible = false
 	UiKit.card_body(find).get_child(1).visible = false
@@ -640,8 +648,8 @@ func _apply_tab() -> void:
 	_village.visible = _tab == "village"
 	var opens_fort := _tab == "home" and not _home_scroll.visible
 	_home_scroll.visible = _tab == "home"
-	if opens_fort and _live != null:
-		_live.load_fort()
+	if opens_fort:
+		_ask_for_the_fort()
 	fort.render()
 	_rallies_key = ""
 	_help_key = ""

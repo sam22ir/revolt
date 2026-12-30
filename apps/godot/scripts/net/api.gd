@@ -59,8 +59,8 @@ func post_json(path: String, body: Variant = {}) -> Dictionary:
 ## Reuses the device's saved guest token if the server still knows it, otherwise creates a guest account.
 ## Guest creation is rate limited per IP, so the token is kept in user:// and reused. A saved token is only
 ## replaced when the server rejects it (see SessionPolicy); a transient failure returns the failed result and
-## keeps the token. Returns the /v1/state (or /v1/guest) reply, or an {"ok": false} result.
-func ensure_session() -> Dictionary:
+## keeps the token. `new_land` is where a new player chose to start ("" leaves it to the server). Returns the /v1/state (or /v1/guest) reply, or an {"ok": false} result.
+func ensure_session(new_land := "") -> Dictionary:
 	var cfg := ConfigFile.new()
 	if cfg.load(SESSION_FILE) == OK:
 		token = String(cfg.get_value("session", "token", ""))
@@ -71,7 +71,7 @@ func ensure_session() -> Dictionary:
 		SessionPolicy.Action.USE_STATE, SessionPolicy.Action.UNREACHABLE:
 			return state
 	token = ""
-	var guest := await post_json("/v1/guest", {})
+	var guest := await post_json("/v1/guest", {"background": new_land} if new_land != "" else {})
 	if guest["ok"]:
 		token = String(guest["data"]["token"])
 		cfg.set_value("session", "token", token)

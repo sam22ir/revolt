@@ -1,16 +1,20 @@
 class_name Country
 extends RefCounted
-## The map's regions as places with names: the 36 cells of the map are the regions of an invented country (the sea along the upper edges,
-## the desert along the lower ones). Names are locale keys of the background, `region.r<id>`; a background without
-## them has nameless regions.
+## The map's regions as places with names: the 36 cells of the map are the regions of three invented countries (LandLook). Names are
+## locale keys of the land a region belongs to, `region.r<id>`.
 
 ## A region's name, or "".
 static func name_of(id: int) -> String:
 	if id < 0:
 		return ""
 	var key := "region.r%d" % id
-	var text := Loc.t(key)
+	var text := Loc.t(key, {}, LandLook.of_region(id))
 	return "" if text == key else text
+
+## A region with the land it belongs to: "Crab Bay, Cimarela".
+static func place_of(id: int) -> String:
+	var name := name_of(id)
+	return name if name == "" else Loc.t("world.place", {"region": name, "land": LandLook.title(LandLook.of_region(id))})
 
 ## The point each region grew from (MapMath.region_site), in tiles, by id: near its middle, and what the far view draws the borders from.
 static func sites(seed: int, size: int, cell: int) -> PackedVector2Array:

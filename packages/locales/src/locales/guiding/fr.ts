@@ -20,11 +20,12 @@ export const guidingFr: typeof guidingEn = {
     choose: "Choisir",
     gone: "Ils sont en route",
   },
-  radio: {
-    title: "Radio",
-    now: "En direct",
+  news: {
+    title: "Nouvelles",
+    from: "{{name}} les apporte de toutes les routes.",
+    now: "Maintenant",
     past: "Plus tôt",
-    quiet: "Rien sur les ondes. La montagne est calme.",
+    quiet: "Rien de nouveau. Tout est calme.",
     ago: "il y a {{time}}",
     won: "Gagné : {{target}}",
     lost: "Perdu : {{target}}",
@@ -32,7 +33,6 @@ export const guidingFr: typeof guidingEn = {
     freed: "{{region}} est libre !",
     freedBy: "La région tient encore {{time}}",
     recruits: "Les nouveaux combattants sont prêts",
-    listen: "Écouter",
   },
   campSay: {
     recruits: "Nous sommes prêts ! Où allons-nous ?",

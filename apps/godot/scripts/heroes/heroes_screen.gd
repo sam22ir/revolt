@@ -25,6 +25,10 @@ var _reveal := HeroReveal.new()
 var _amounts := {}
 ## What the last draw gave ({"kind": "drawn", ...draw}) or why it was refused ({"kind": "refused", "reason"}), until the next draw.
 var _recruit_note: Variant = null
+## The place of the equipment that is open, why the last change was refused, and whether one is on its way.
+var _gear_open := ""
+var _gear_note := ""
+var _gear_busy := false
 
 func _init() -> void:
 	super("heroes")
@@ -95,6 +99,7 @@ func _signature(cards: Array) -> String:
 	parts.append(HeroesModel.recruit_block(_session.state, _amounts))
 	parts.append(str(_session.state.get("heroes", {}).get("pity", 0)))
 	parts.append(JSON.stringify(_recruit_note))
+	parts.append(JSON.stringify([_session.state.get("heroes", {}).get("gear"), _gear_open, _gear_note]))
 	return "|".join(parts)
 
 func _render() -> void:
@@ -215,6 +220,7 @@ func _render_hero(c: Dictionary) -> void:
 	body.add_child(_portrait_card(c))
 	if c["owned"] is Dictionary:
 		body.add_child(_level_card(c))
+		body.add_child(_gear_card(c))
 	body.add_child(_skills_card(c))
 
 ## The hero's painting across the page, with who they are over its foot, and their story under it.
@@ -262,6 +268,31 @@ func _level_card(c: Dictionary) -> Control:
 	if why != "":
 		v.add_child(UiKit.warning(Loc.t("reason." + why, {"cap": Fmt.amount(Fmt.lang(), c["cap"])})))
 	return card
+
+func _gear_card(c: Dictionary) -> Control:
+	var id := String(c["id"])
+	var card := GearCard.new(_session.state, id, _gear_open, bool(c["busy"]), _gear_note)
+	card.slot_picked.connect(func(slot: String) -> void:
+		_gear_open = slot
+		_gear_note = ""
+		_key = ""
+		_render())
+	card.wear_requested.connect(func(piece: String) -> void: _on_gear({"type": "gear_wear", "hero": id, "piece": piece}))
+	card.off_requested.connect(func(slot: String) -> void: _on_gear({"type": "gear_off", "hero": id, "slot": slot}))
+	card.merge_requested.connect(func(piece: String) -> void: _on_gear({"type": "gear_merge", "piece": piece}))
+	return card
+
+func _on_gear(intent: Dictionary) -> void:
+	if _gear_busy:
+		return
+	_gear_busy = true
+	var verdict: Dictionary = await _session.send_intent(intent)
+	_gear_busy = false
+	_gear_note = "" if verdict["ok"] else ("unreachable" if verdict["reason"] in ["", "error"] else String(verdict["reason"]))
+	if verdict["ok"]:
+		GameSound.play("tap")
+	_key = ""
+	_render()
 
 ## A row per skill: its mark, its name, what it does, and whether it is the command skill.
 func _skills_card(c: Dictionary) -> Control:

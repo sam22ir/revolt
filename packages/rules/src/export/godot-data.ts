@@ -1,3 +1,7 @@
+import { ASSAULT_DAMAGE, ASSAULT_LOST, ASSAULT_WOUNDED, CAPITAL_REGION_CAP, CAPITAL_REGION_SHARE } from "../data/season.ts";
+import { GEAR_EFFECT, GEAR_MERGE, GEAR_SLOTS, MAX_GEAR_GRADE } from "../data/gear.ts";
+import { ABROAD_HEAL, ABROAD_MARCH, ABROAD_PRODUCTION, EXPEDITION_COST_PER_LEVEL, EXPEDITION_MIN_HQ, EXPEDITION_ROOM_PER_LEVEL, EXPEDITION_TRIP_MS, LAND_MOVE_COST_PER_LEVEL, LAND_MOVE_REST_MS, REGION_LANDS } from "../data/lands.ts";
+import { BACKGROUND_IDS } from "../background.ts";
 /**
  * Plain-data export for the Godot client, which cannot import this package.
  * Pure: builds JSON-able objects; `scripts/export-godot.mjs` writes them to `apps/godot/data/`
@@ -47,6 +51,7 @@ import { BUILD_SPACING } from "../alliance-build.ts";
 import { ALLIANCE_BUILDING_IDS } from "../alliance-building-id.ts";
 import { DEFAULT_BACKGROUND } from "../background.ts";
 import { SITE_KINDS, SITE_LEVELS, SITE_MAX_HARVEST_MS, SITE_RATE_PER_HOUR, SITE_RESOURCE } from "../data/sites.ts";
+import { landOfRegion } from "../lands.ts";
 import { BASE_EDGE_MARGIN, BASE_MOUNTAIN_CLEARANCE, BASE_SPAN, BASE_WATER_CLEARANCE, MAP_SIZE, STRONGHOLD_SPAN, MARCH_RESCUE_GRACE_MS, MAX_MARCHES, NPC_COUNT_BY_LEVEL, PLACEMENT_SPACING, REGION_CELL } from "../data/map.ts";
 import { hash32 } from "../rng.ts";
 import { regionAt, regionSite } from "../regions.ts";
@@ -62,7 +67,7 @@ import { ITEM_IDS, ITEMS, SPEED_WORKS_ON } from "../data/items.ts";
 import { CRATE_EVERY_MS, CRATES, DAILY_GIFTS, thanksFor, WELCOME_PARCEL } from "../data/gifts.ts";
 import { FRIEND_FROM, NEIGHBOUR_ALLIES, STANDING_FROM } from "../data/neighbours.ts";
 import { bestItems } from "../items.ts";
-import { NIGHT_WAIT_MS, POSTURE_WEIGHTS, POSTURES, TACTIC_EFFECT, TACTIC_MATCH, TACTICS } from "../data/tactics.ts";
+import { KIND_AGAINST, NIGHT_WAIT_MS, POSTURE_WEIGHTS, POSTURES, TACTIC_EFFECT, TACTIC_MATCH, TACTICS } from "../data/tactics.ts";
 import { TALES } from "../data/tales.ts";
 import { SWEEP_MIN_HQ, SWEEP_MOVED_CALM_MS, SWEEP_WARNING_MS, SWEEP_WARNING_PER_TOWER_MS } from "../data/sweeps.ts";
 import { SWEEP_CHOICES } from "../sweep-state.ts";
@@ -161,10 +166,13 @@ export const buildGodotBalance = (): unknown => ({
     zoneClearance: ZONE_CLEARANCE,
     campLookFrom: CAMP_LOOK_FROM,
   },
+  season: { damage: ASSAULT_DAMAGE, wounded: ASSAULT_WOUNDED, lost: ASSAULT_LOST, regionShare: CAPITAL_REGION_SHARE, regionCap: CAPITAL_REGION_CAP },
+  gear: { slots: [...GEAR_SLOTS], effect: GEAR_EFFECT, merge: GEAR_MERGE, maxGrade: MAX_GEAR_GRADE },
+  lands: { ids: [...BACKGROUND_IDS], production: ABROAD_PRODUCTION, march: ABROAD_MARCH, heal: ABROAD_HEAL, costPerLevel: LAND_MOVE_COST_PER_LEVEL, restMs: LAND_MOVE_REST_MS, expedition: { minHq: EXPEDITION_MIN_HQ, costPerLevel: EXPEDITION_COST_PER_LEVEL, roomPerLevel: EXPEDITION_ROOM_PER_LEVEL, tripMs: EXPEDITION_TRIP_MS }, regions: [...REGION_LANDS.join("")].map((_, id) => landOfRegion(id)) },
   playerName: { min: PLAYER_NAME_MIN, max: PLAYER_NAME_MAX, cooldownMs: NAME_CHANGE_COOLDOWN_MS },
   story: STORY,
   events: EVENTS,
-  tactics: { ids: [...TACTICS], postures: [...POSTURES], postureWeights: POSTURE_WEIGHTS, match: TACTIC_MATCH, effect: TACTIC_EFFECT, nightWaitMs: NIGHT_WAIT_MS },
+  tactics: { ids: [...TACTICS], postures: [...POSTURES], postureWeights: POSTURE_WEIGHTS, match: TACTIC_MATCH, effect: TACTIC_EFFECT, kinds: KIND_AGAINST, nightWaitMs: NIGHT_WAIT_MS },
   items: { ids: [...ITEM_IDS], table: ITEMS, worksOn: SPEED_WORKS_ON },
   gifts: { daily: DAILY_GIFTS, crates: CRATES, crateEveryMs: CRATE_EVERY_MS, welcome: WELCOME_PARCEL },
   neighbours: { allies: NEIGHBOUR_ALLIES, standingFrom: [...STANDING_FROM], friendFrom: FRIEND_FROM, thanks: Array.from({ length: MAX_TARGET_LEVEL }, (_, i) => thanksFor(i + 1)) },

@@ -33,6 +33,7 @@ export const iconSpec = (key: string, width: number): SpriteSpec => {
 export const BACKGROUND_ART: Readonly<Record<BackgroundId, ReadonlySet<string>>> = {
   algeria: new Set(),
   vietnam: new Set(),
+  island: new Set(),
 };
 
 /** The manifest key to draw `key` with for this background: its own sprite if it has one, else the shared one. */

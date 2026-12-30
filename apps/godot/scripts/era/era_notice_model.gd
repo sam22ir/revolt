@@ -17,7 +17,7 @@ static func countdown(ms: int) -> String:
 		return Fmt.duration(ms)
 	var days := ms / DAY_MS
 	var hours := (ms % DAY_MS) / HOUR_MS
-	var parts: Array[String] = [Loc.t("time.d", {"count": days})]
+	var parts: Array[String] = [Fmt.days(days)]
 	if hours > 0:
 		parts.append(Loc.t("time.h", {"count": hours}))
 	return " ".join(parts)

@@ -1,3 +1,5 @@
+import { seasonFr } from "./season/fr.ts";
+import { landsFr } from "./lands/fr.ts";
 import { colonialFr } from "./colonial/fr.ts";
 import { livingFr } from "./living/fr.ts";
 import { togetherFr } from "./together/fr.ts";
@@ -62,6 +64,8 @@ export const fr: LocaleShape = {
     lessons: "Leçons jusqu’au rang",
   },
   reason: {
+    ...landsFr.reason,
+    ...seasonFr.reason,
     no_sweep: "Aucun ratissage en vue",
     no_tale: "Personne ne vous attend aujourd’hui",
     unknown_option: "Ce choix n’est pas possible",
@@ -204,8 +208,12 @@ export const fr: LocaleShape = {
     daily_cap: "Vous avez atteint la limite d’accélération du jour",
   },
   nav: { missions: "Missions", map: "Carte", base: "Base", reports: "Rapports", alliance: "Alliance", heroes: "Héros", story: "Histoire", live: "En direct", settings: "Réglages", bag: "Sac" },
+  /** How a kind of fighter does against the way a target stands. */
+  kind: { all: "Combattants", soldiers: "Soldats", strong: "Forts ici", weak: "Faibles ici" },
   troop: {
-    infantry: { name: "Infanterie", desc: "Combattants de première ligne. Ils marchent, combattent et rapportent le butin." },
+    infantry: { name: "Combattants de la montagne", desc: "Solides partout, et redoutables quand l’ennemi se repose dans son camp." },
+    scout: { name: "Éclaireurs", desc: "Rapides et légers. Ils rattrapent ce qui bouge et se brisent contre les murs." },
+    saboteur: { name: "Saboteurs", desc: "Lents et coûteux, mais les murs et les forteresses s’ouvrent devant eux. Faibles sur la route." },
     sniper: { name: "Tireur d’élite", desc: "Tireurs à longue portée. Forts contre l’infanterie, faibles contre les chars." },
     tank: { name: "Char", desc: "Blindé et lourd. Fort contre les tireurs d’élite, faible contre l’infanterie." },
     truck: { name: "Camion de transport", desc: "Transporte le butin en marche. Il ne combat pas et encaisse les coups avec la colonne." },
@@ -233,7 +241,7 @@ export const fr: LocaleShape = {
     garrison: { name: "Garnison coloniale", desc: "Un fort muré, avec ses casernes et sa radio. Il tient toutes les routes alentour. Venez avec tout le monde." },
     fortified_line: { name: "Forteresse de région", desc: "La Couronne de Fer tient toute une région d’ici. Trop forte pour une seule colonne : il faut un ralliement d’alliance." },
   },
-  terrain: { plain: "Plaine", hills: "Collines", forest: "Forêt", mountain: "Montagne" },
+  terrain: { plain: "Plaine", hills: "Collines", forest: "Forêt", mountain: "Montagne", lagoon: "Lagon", lagoonDesc: "Une eau tiède et peu profonde. Les armées en font le tour, et rien ne peut y être bâti." },
   search: {
     title: "Trouver une cible",
     go: "Chercher",
@@ -390,6 +398,8 @@ export const fr: LocaleShape = {
     unit: "Unité",
     count: "Nombre à former",
     maxBatch: "Jusqu’à {{count}} par groupe",
+    atLevel: "Niveau {{level}}",
+    needsBarracks: "La caserne de niveau {{level}} les forme.",
     start: "Former",
     inProgress: "Entraînement de {{count}} × {{troop}}",
     home: "À la base",
@@ -573,6 +583,7 @@ export const fr: LocaleShape = {
   },
   rarity: { common: "Commun", rare: "Rare", legendary: "Légendaire" },
   hero: {
+    ...landsFr.hero,
     mountain_guide: { name: "Guide de la montagne", role: "Connaît les sentiers que personne d’autre ne connaît", desc: "Un habitant qui connaît chaque sentier de crête." },
     dock_foreman: { name: "Contremaître du port", role: "Transforme les dockers en foule disciplinée", desc: "Organise les dockers en une foule disciplinée." },
     iron_quartermaster: { name: "Intendant de fer", role: "Assure le ravitaillement des colonnes lourdes", desc: "Assure le ravitaillement et la marche des colonnes lourdes." },
@@ -732,28 +743,13 @@ export const fr: LocaleShape = {
         scene3: "Frappez leurs camps, tenez bon avec les villages, et montrez à chaque seuil que la révolution ne s’est pas arrêtée avec la victoire. Elle a seulement changé de travail.",
       },
     },
-    vietnam: {
-      ch1: {
-        title: "Préparatifs",
-        scene1: "La communauté se réunit sous les arbres après la tombée de la nuit. La première tâche est claire : le poste de commandement doit grandir pour que les plans soient faits et tenus en ordre.",
-        scene2: "Le travail commence aux premières lueurs. Chacun a un rôle à jouer, aussi petit soit-il.",
-      },
-      ch2: {
-        title: "Un allié de confiance",
-        scene1: "Le bruit court qu’une personne de confiance qui connaît les sentiers est prête à aider. Quelqu’un aux bonnes compétences pourrait guider les efforts de la communauté.",
-        scene2: "Un premier petit groupe est prêt à s’organiser. Il faudra l’entraîner, et quelqu’un pour le mener.",
-      },
-      ch3: {
-        title: "La première sortie",
-        scene1: "La première sortie est préparée avec soin. Le chef et le groupe partent mettre à l’épreuve ce qu’ils ont préparé.",
-        scene2: "De retour au camp, le groupe fait le point sur ce qui a bien marché et sur ce qu’il faut améliorer.",
-      },
-    },
+    ...landsFr.story,
   },
   background: {
     pick: {
       title: "Choisissez votre révolution",
       desc: "Chaque révolution a son propre monde, ses propres gens à mener et sa propre histoire. Les joueurs de l’une ne croisent jamais ceux de l’autre.",
+      begin: "Commencer",
       confirm: "Jouer en {{name}} ? Ce choix est définitif pour ce compte.",
       returning: "J’ai déjà un compte",
       note: "Vous jouez déjà sur un autre appareil ? Commencez ici, puis connectez-vous avec Google depuis le panneau du compte.",
@@ -811,8 +807,7 @@ export const fr: LocaleShape = {
       },
     },
     vietnam: {
-      name: "Lanrei",
-      desc: "Jungle dense et hautes terres d’une zone de base isolée. Les communautés bâtissent et se déplacent sous les arbres.",
+      ...landsFr.background.vietnam,
       resource: { food: "Riz" },
       building: {
         hq: { name: "Poste de commandement de la jungle", desc: "Fixe le niveau maximal des autres bâtiments et augmente le stockage." },
@@ -828,14 +823,21 @@ export const fr: LocaleShape = {
         oil_depot: { name: "Cache de carburant", desc: "Cache le carburant des moteurs. Un niveau plus haut en garde plus." },
       },
       troop: {
-        infantry: { name: "Infanterie légère", desc: "Combattants de première ligne. Ils marchent, combattent et rapportent le butin." },
+        infantry: { name: "Combattants du bambou" },
+        scout: { name: "Coureurs de piste" },
+        saboteur: { name: "Équipes des tunnels" },
         sniper: { name: "Tireur embusqué", desc: "Tireurs à longue portée. Forts contre l’infanterie, faibles contre les chars." },
         tank: { name: "Véhicule blindé", desc: "Blindé et lourd. Fort contre les tireurs d’élite, faible contre l’infanterie." },
         truck: { name: "Camion de ravitaillement", desc: "Transporte le butin en marche. Il ne combat pas et encaisse les coups avec la colonne." },
       },
     },
+    island: landsFr.background.island,
   },
   /** The five who live in the camp (scripts/people in the Godot client). In Arabic they speak Darija, as in the recordings. */
+  world: landsFr.world,
+  season: seasonFr.season,
+  contest: seasonFr.contest,
+  gear: seasonFr.gear,
   people: {
     todo: "Voici ce que nous devons faire :",
     onIt: "Compte sur nous",
@@ -939,7 +941,7 @@ export const fr: LocaleShape = {
     full: { title: "Les réserves sont pleines", body: "La production s’est arrêtée. Servez-vous-en." },
   },
   queue: { free: "une équipe libre", idle: "Ouvriers libres — touchez un bâtiment", busy: "{{building}} → niveau {{level}}" },
-  time: { d: "{{count}} j", h: "{{count}} h", m: "{{count}} min", s: "{{count}} s", done: "Terminé" },
+  time: { d: "{{count}} j", dOne: "{{count}} j", dTwo: "{{count}} j", dFew: "{{count}} j", h: "{{count}} h", m: "{{count}} min", s: "{{count}} s", done: "Terminé" },
   bag: {
     title: "Sac",
     empty: "Votre sac est vide. Les accélérateurs et les éclats de héros gagnés sont gardés ici.",
@@ -1386,8 +1388,8 @@ export const fr: LocaleShape = {
       desc: "Trois semaines où chaque route est surveillée. Battez des cibles coloniales pour gagner les récompenses de la saison.",
     },
     vietnam_seasonal_placeholder: {
-      name: "[Brouillon] Événement saisonnier",
-      desc: "[Brouillon] Emplacement provisoire d’une campagne saisonnière. Son nom et son récit viendront plus tard.",
+      name: "La saison des pluies",
+      desc: "Trois semaines de pluie, quand les routes de l'armée sont de boue. Battez des cibles coloniales pour gagner des points et les récompenses de la saison.",
     },
   },
   product: {
@@ -1419,6 +1421,7 @@ export const fr: LocaleShape = {
   ...togetherFr,
   language: { en: "English", fr: "Français", ar: "العربية" },
   skill: {
+    ...landsFr.skill,
     steady_care: { name: "Soins patients", desc: "Beaucoup de ceux qui seraient tombés reviennent blessés." },
     clean_bandages: { name: "Pansements propres", desc: "Davantage de blessés sont sauvés." },
     kind_word: { name: "Mot doux", desc: "Moins de dégâts subis par toute la troupe." },

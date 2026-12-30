@@ -41,15 +41,15 @@ describe("power and regions boards", () => {
     expect(Object.keys(b.entries[0]).sort()).toEqual(["badge", "card", "mine", "name", "rank", "score"]);
   });
 
-  test("another server's players are not on the board", async () => {
+  test("another world's players are not on the board", async () => {
     const f = await fighter(server);
-    await rival("VVVVVV", "vietnam-1", 9_999_999);
+    await rival("VVVVVV", "vietnam-2", 9_999_999);
     const names = (await get(server, f.token, "/v1/leaderboard?board=power")).entries.map((e: { name: string }) => e.name);
     expect(names).not.toContain("VVVVVV");
     const v = await fighter(server, "vietnam");
     const vNames = (await get(server, v.token, "/v1/leaderboard?board=power")).entries.map((e: { name: string }) => e.name);
-    expect(vNames).toContain("VVVVVV");
-    expect(vNames).not.toContain(f.handle);
+    expect(vNames, "the other land of this world is").toContain(f.handle);
+    expect(vNames).not.toContain("VVVVVV");
   });
 
   test("ties go to whoever reached the score first, then the handle, and the SQL order agrees with the rules", async () => {
@@ -115,7 +115,7 @@ describe("power and regions boards", () => {
 });
 
 describe("event board", () => {
-  test("sums award rows per player for one window of the viewer's server", async () => {
+  test("sums award rows per player for one window of the viewer's world", async () => {
     const a = await fighter(server);
     const b = await fighter(server);
     const key = eventWindow("supply_route", 40).key;
@@ -124,7 +124,7 @@ describe("event board", () => {
     await seedAward(server, b.id, key, 100);
     await seedAward(server, b.id, eventWindow("supply_route", 39).key, 9999);
     const v = await fighter(server, "vietnam");
-    await seedAward(server, v.id, key, 5000, { server: "vietnam-1" });
+    await seedAward(server, v.id, key, 5000, { server: "vietnam-2" });
     // Without a key it ranks the first open event of the viewer's server.
     expect((await get(server, a.token, "/v1/leaderboard?board=event")).event).toMatch(/^(supply_route|convoy_hunt|seasonal_campaign):\d+$/);
     const board = await get(server, a.token, `/v1/leaderboard?board=event&event=${key}`);

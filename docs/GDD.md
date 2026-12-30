@@ -56,22 +56,36 @@ Four mechanical resources, themed per background:
 
 A premium currency (`gems`, themed name TBD) exists for speed-ups and cosmetics only (see §8).
 
-### 2.4 One world, three lands (decided 30 Dec 2026, being built)
+### 2.4 One map, three lands (built 30 Dec 2026; the lands that open are the `LANDS` var of the server)
 
-The player chooses a land when the journey starts, and it is their home for good: Tamoura, Lanrei, or the island. All three lie round one sea on **one map**, so players of all lands meet, and
-they are brothers in one war against the Iron Crown. This replaces "one server per background" (§5) once the map is ready.
+The player chooses a land when the journey starts, and it is their home for good: Tamoura (id `algeria`), Lanrei (id `vietnam`) or Cimarela (id `island`). All three lie **side by side on the one world map**, like biomes: the
+ground changes along the borders of the regions, roads and rivers cross, armies walk from one land into the next. Players of all lands meet, and they are brothers in one war against the Iron Crown. This replaces
+"one server per background" (§5).
 
-- **Camps keep the look of their land** (houses and flag). A camp may move anywhere; on foreign ground what is round its houses changes to suit the land.
+- **Which land a place is in** goes by its region (`rules/data/lands.ts`, `REGION_LANDS`): twelve regions each. Cimarela lies at the top round its **lagoon** (`rules/lagoon.ts`), a bay of warm water that opens to the sea:
+  nothing is built on it and armies walk round it. Lanrei lies on the right-hand coast, Tamoura at the bottom left by the desert.
+- **Camps keep the look of their land** (houses and flag). A camp may move to any free tile of the map (tap a tile, "Move my camp here"; it takes the nearest free ground within seven tiles), for supplies, once in
+  twelve hours; on foreign ground what is round its houses changes to suit the land.
 - **Away from home** production is 20% slower, marches 15% slower and healing 15% slower. **On the ground of the player's own alliance, in any land, there is no penalty.** Fighting strength never
-  changes. The price is shown before the move, and there is a day of grace when the ground is lost.
-- **Expedition camp:** fighters sail to another land and set up a few tents, from which they fight nearby; one at a time, no levels. The home stays where it is.
-- **Alliances mix all lands.**
-- **A season** of six to eight weeks ends the war: the regions are freed, then all alliances attack the capital together; independence day, the names of the winners kept for good, and a new
-  season begins.
-- **Three kinds of fighters** in the colonial era (replaces "infantry only", §4.3), a weekly contest between alliances (freeing, never fighting each other), equipment for heroes.
-- Order of work: alliances (done first, the penalty needs their ground), the larger map, fighters and seasons, Lanrei, the island.
+  changes. The price is shown before the move, and there is a day of grace when the ground is lost. A camp that stood on the map before it had three lands pays nothing until it moves.
+- **Expedition camp** (`rules/expedition.ts`): from command post level 5 fighters walk to a tapped tile (20 minutes) and set up a few tents, from which they fight nearby; one at a time, no levels. The home
+  stays where it is. Survivors return to the tents, wounded and spoils go home. A march leaves from the tents when they are nearer than the camp; the player may choose the other.
+- **Alliances mix all lands.** A new player's camp is placed in their home land.
 
-### 2.5 Future backgrounds
+### 2.5 Seasons (`rules/season.ts`, `rules/data/season.ts`)
+
+Seven weeks that end the war once, the same dates for every world, the first from Monday 4 January 2027. Points come from every victory (what the target is worth) and every attack on the capital.
+
+- **Weeks 1 to 5: free the regions.** Each region held takes 1% off the capital's walls, up to 30%.
+- **Weeks 6 and 7: the capital.** All alliances against one wall, sized by how many played. A camp attacks every four hours; the garrison stands another way each day, so other fighters and plans
+  suit it; the harm grows with the square root of the strength, so many hands count for more than one large army. Every victory in the country shakes the walls too.
+- **It falls:** a parade for everyone, the name of whoever struck the last blow. It holds: a truce, and the next one. Either way the best ten fighters and alliances are kept for good, and the
+  points are paid by steps.
+- **A new season** finds every region occupied again. Camps, heroes and alliances keep everything.
+
+**The race of the alliances** (`rules/contest.ts`): every week the alliances are ranked by the harm their ten best members did to the great fort. They never fight each other. Prizes for everyone who took part.
+
+### 2.6 Future backgrounds
 
 Other invented countries. Each needs its own server population, so add one only when there are enough players to fill it.
 
@@ -122,6 +136,10 @@ collect resources → spend on buildings / troops / research
 
 ### 4.3 Troops
 
+**Three kinds of fighters** (30 Dec 2026), each at its best against one way an enemy stands (`KIND_AGAINST`): **mountain fighters** (id `infantry`, from the start) surprise camps and are never bad,
+**scouts** (barracks level 3) are fast and catch what is on the road but break against walls, **saboteurs** (level 6) are slow, cost more and open walls and fortresses. Every land has its own names for them.
+Heroes strengthen all three. The lookouts pick the right mix. The modern era folds them into its own infantry.
+
 - **Liberation era: infantry only** (decided 2026-11-28, for historical accuracy). Infantry fight and carry the loot home;
   there is no counter triangle and no porters. Saved scouts, heavy troops and porters were folded into infantry one for one.
 - **The modern era is hidden until the colonial era is finished** (decided 2026-12-28). Every server stays in the liberation era
@@ -147,6 +165,9 @@ collect resources → spend on buildings / troops / research
 - **Ten for Tamoura (29 Dec 2026)**, each with a job of their own: attack, care (the fallen come home wounded), speed, carry, or one battle plan (§4.6). Lanrei keeps
   its four until Tamoura is finished. Portraits are painted (`art/heroes`); nobody real is shown.
 - Hero duplicates/shards for upgrades, obtained mostly through play; recruitment draws exist but have published odds and a pity counter.
+
+**Equipment** (30 Dec 2026, `rules/gear.ts`): five places (dagger: attack, cloak: defence, boots: speed, satchel: carrying, compass: the lost come home wounded), five grades. Pieces are found: about a third of
+the victories leave one, garrisons always do. Three of a kind are sewn into one of the next grade. Never sold.
 
 ### 4.5 World map
 
@@ -334,7 +355,7 @@ These are hard rules for all content:
 - **No faces:** people appear small and without readable faces in art; heroes follow §6.
 - **Sources (decided 2 Dec 2026):** the camp, then soldiers, then the world map move to live 3D in Godot (fixed orthographic camera, 30 degrees down, 45 round). Models are Blender-scripted (tools/blender); materials are hand-painted swatches made with gpt-image-2 and packed into one shared atlas (tools/iso); one toon and ink shader. Check the image model's commercial-use terms and Google Play's AI-content disclosure before release. Plan: docs/camp-3d-plan.md.
 - **Budget:** under $500 in year one. Use generated art, free asset packs (Kenney.nl) and code-drawn placeholders. Hire artists only if the budget grows; the first hires would be a building/unit artist, then a hero portrait artist.
-- Each background gets its own camp painting and palette, with its own traced tap areas and 3D building blocks.
+- Each land has its own camp, not one plan in other colours: Tamoura a mountain camp on terraces over a stream, Lanrei a river camp (flooded rice, a wide bend of water, a bamboo bridge, houses on posts), Cimarela a cove camp (command post on a green hill, cane and an old mill, a street, a beach with boats). Its ground, the places of its buildings, its ways and where its people stand are all its own (`camp_plan_*.py`, `camp_places.gd`).
 - **Audio:** free/CC music and SFX packs. The opening movie's bed is synthesised in-repo and its narration (en, ar) is ElevenLabs text to speech, an old deep storyteller voice (§4.12, `audio/vo/README.md`). Music (a gasba-like flute and a bendir) and interface sounds are composed in code; the camp's sounds and its people's Darija lines are ElevenLabs (`apps/godot/audio/README.md`). Story-mission narration stays deferred until there is budget.
 
 ---

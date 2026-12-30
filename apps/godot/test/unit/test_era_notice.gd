@@ -30,7 +30,7 @@ func test_the_countdown_reads_days_and_hours_then_the_usual_countdown() -> void:
 
 func test_arabic_text() -> void:
 	TranslationServer.set_locale("ar")
-	assert_eq(EraNoticeModel.banner_text(_timeline(true), JUMP - 3 * DAY), "التحرير بعد 3 يوم")
+	assert_eq(EraNoticeModel.banner_text(_timeline(true), JUMP - 3 * DAY), "التحرير بعد 3 أيام")
 	assert_string_contains(EraNoticeModel.body_text(_timeline(true), JUMP - 3 * DAY), "بشائر الفجر")
 	assert_string_contains(EraNoticeModel.body_text(_timeline(true), JUMP - DAY / 2), "يوم الحسم")
 

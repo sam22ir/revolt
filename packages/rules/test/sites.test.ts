@@ -94,11 +94,13 @@ describe("placeSites", { timeout: 30_000 }, () => {
     }
   });
 
-  test("ids are stable: each kind is numbered in scan order, and a site that stepped away from a river keeps its number", () => {
+  test("ids are stable: each kind is numbered in scan order, and a site that stepped away from a river keeps its number (one with nowhere to go leaves a gap)", () => {
     const sites = sitesFor(42);
     for (const kind of ["farmland", "quarry"] as const) {
       const mine = sites.filter((s) => s.kind === kind);
-      mine.forEach((s, i) => expect(s.id).toBe(`${kind}:${i}`));
+      const numbers = mine.map((s) => Number(s.id.split(":")[1]));
+      expect(numbers).toEqual([...numbers].sort((a, b) => a - b));
+      expect(numbers.at(-1)! - mine.length).toBeLessThan(8);
       // Row by row, but for the few tiles a site may have stepped aside.
       for (let i = 1; i < mine.length; i++) expect(mine[i]!.y - mine[i - 1]!.y).toBeGreaterThanOrEqual(-10);
     }

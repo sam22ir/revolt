@@ -42,7 +42,7 @@ func test_the_feet_follow_the_ground_not_the_screen() -> void:
 		last = g
 
 func test_a_clock_that_steps_back_or_jumps_far_still_gives_a_place_on_the_route() -> void:
-	var points: Array = CampLayout.ROUTES["road"]
+	var points: Array = CampPlaces.route("road")
 	for distance: float in [-1.0, -5000.0, 0.0, 1e12]:
 		var at: Vector2 = CampLife.along(points, distance)["at"]
 		assert_true(at.is_finite(), str(distance))
@@ -50,8 +50,8 @@ func test_a_clock_that_steps_back_or_jumps_far_still_gives_a_place_on_the_route(
 
 func test_every_route_stays_on_the_painting_and_off_the_buildings() -> void:
 	var world := Rect2(Vector2.ZERO, CampLayout.WORLD).grow(1.0)
-	for route: String in CampLayout.ROUTES:
-		var points: Array = CampLayout.ROUTES[route]
+	for route: String in CampPlaces.routes():
+		var points: Array = CampPlaces.route(route)
 		var length := _route_length(points)
 		var d := 0.0
 		while d <= length:
@@ -66,9 +66,9 @@ func test_every_route_stays_on_the_painting_and_off_the_buildings() -> void:
 
 func test_every_walker_uses_a_known_route_and_every_figure_is_in_the_library() -> void:
 	for w: Dictionary in CampLayout.WALKERS:
-		assert_true(CampLayout.ROUTES.has(w["route"]), str(w))
+		assert_true(CampPlaces.routes().has(w["route"]), str(w))
 		assert_has(FigureLibrary.clips_of(w["kind"]), "walk", str(w))
-	for s: Dictionary in CampLayout.STANDING:
+	for s: Dictionary in CampPlaces.standing():
 		assert_true(FigureLibrary.has(s["kind"]), str(s))
 
 func test_the_same_time_gives_the_same_scene_and_time_moves_it() -> void:
@@ -77,7 +77,7 @@ func test_the_same_time_gives_the_same_scene_and_time_moves_it() -> void:
 
 func test_figures_are_drawn_farthest_first() -> void:
 	var list := CampLife.figures(NOW)
-	assert_eq(list.size(), CampLayout.WALKERS.size() + CampLayout.STANDING.size())
+	assert_eq(list.size(), CampLayout.WALKERS.size() + CampPlaces.standing().size())
 	for i in range(1, list.size()):
 		assert_gte(list[i]["at"].y, list[i - 1]["at"].y)
 
@@ -90,7 +90,7 @@ func test_walkers_change_step_and_the_ones_who_stand_move_on_the_spot() -> void:
 				steps[f["frame"]] = true
 			if f["id"] == "stand0":
 				stood[f["frame"]] = true
-				assert_eq(f["at"], CampLayout.STANDING[0]["at"])
+				assert_eq(f["at"], CampPlaces.standing()[0]["at"])
 	assert_eq(steps.size(), int(FigureLibrary.clip("mule", "walk")["frames"]), "every step of the walk shows")
 	assert_eq(stood.size(), int(FigureLibrary.clip("guard", "idle")["frames"]), "the guard shifts his weight")
 

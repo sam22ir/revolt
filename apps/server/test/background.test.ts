@@ -22,10 +22,10 @@ const playerOn = async (bg: BackgroundId): Promise<Player> => {
 };
 
 describe("POST /v1/guest background", () => {
-  test("a Vietnam guest lands on vietnam-1; the default and an empty body are Algeria", async () => {
+  test("every guest joins the one world; the default and an empty body come from Algeria", async () => {
     const v = await guestOn("vietnam");
     expect(v.res.account.background).toBe("vietnam");
-    expect((await getMap(server, v.token)).map).toBe("vietnam-1");
+    expect((await getMap(server, v.token)).map).toBe("algeria-1");
     for (const a of [await guestOn(), await guestOn("algeria")]) {
       expect(a.res.account.background).toBe("algeria");
       expect((await getMap(server, a.token)).map).toBe("algeria-1");
@@ -55,46 +55,32 @@ describe("POST /v1/guest background", () => {
   });
 });
 
-describe("separation of the two servers", () => {
-  test("players on different servers never see each other on the map", async () => {
+describe("one world", () => {
+  test("players of two lands see each other on the map, each camp in its land's look", async () => {
     const a = await playerOn("algeria");
     const v = await playerOn("vietnam");
-    const seenByA = await getMap(server, a.token);
-    const seenByV = await getMap(server, v.token);
-    expect(seenByA.bases).toHaveLength(1);
-    expect(seenByV.bases).toHaveLength(1);
-    expect(seenByA.bases[0]).toMatchObject({ mine: true });
-    expect(seenByV.bases[0]).toMatchObject({ mine: true });
-    expect(seenByA.map).not.toBe(seenByV.map);
-    const w = await playerOn("vietnam");
-    await getMap(server, w.token);
-    expect((await getMap(server, v.token)).bases).toHaveLength(2);
-    expect((await getMap(server, a.token)).bases).toHaveLength(1);
+    await getMap(server, a.token);
+    const seen = await getMap(server, v.token);
+    expect(seen.bases.map((b) => b.mine).sort(), "one of the two is theirs").toEqual([false, true]);
+    expect((await getMap(server, a.token)).map).toBe(seen.map);
   });
 
-  test("the same alliance name and tag can exist on both servers, and search and join stay on one", async () => {
+  test("an alliance's name is one in the whole world, and players of every land find and join it", async () => {
     const a = await playerOn("algeria");
     const v = await playerOn("vietnam");
-    const madeA = await create(server, a, "Free Lands", "FL");
-    const madeV = await create(server, v, "Free Lands", "FL");
-    expect(madeA.ok).toBe(true);
-    expect(madeV.ok).toBe(true);
-    expect(madeA.alliance.id).not.toBe(madeV.alliance.id);
-    const outsider = await playerOn("vietnam");
-    const found = await call(server, outsider, "GET", "/v1/alliances?q=Free");
-    expect(found.alliances.map((x: Json) => x.id)).toEqual([madeV.alliance.id]);
-    // Joining by an id from the other server finds no such alliance.
-    const crossed = await join(server, outsider, madeA.alliance.id);
-    expect(crossed).toMatchObject({ ok: false, reason: "alliance_gone" });
-    expect((await join(server, outsider, madeV.alliance.id)).ok).toBe(true);
+    const made = await create(server, a, "Free Lands", "FL");
+    expect(made.ok).toBe(true);
+    expect(await create(server, v, "Free Lands", "XX")).toMatchObject({ ok: false, reason: "name_taken" });
+    expect((await call(server, v, "GET", "/v1/alliances?q=Free")).alliances.map((x: Json) => x.id)).toEqual([made.alliance.id]);
+    expect((await join(server, v, made.alliance.id)).ok).toBe(true);
   });
 
-  test("the same handle can exist on both servers but not twice on one", async () => {
+  test("the same handle can exist in two worlds but not twice in one", async () => {
     const insert = (id: string, server_: string): Promise<unknown> =>
       server.env.DB.prepare("INSERT INTO accounts (id, created_at, handle, handle_key, server) VALUES (?, 0, 'ABCDEF', 'abcdef', ?)").bind(id, server_).run();
     await insert("a1", "algeria-1");
-    await insert("v1", "vietnam-1");
-    await expect(insert("v2", "vietnam-1")).rejects.toThrow();
+    await insert("v1", "algeria-2");
+    await expect(insert("v2", "algeria-2")).rejects.toThrow();
   });
 });
 
@@ -166,7 +152,7 @@ describe("Google sign-in and the background", () => {
     expect(r.switched).toBe(true);
     expect(r.account.background).toBe("vietnam");
     expect(r.account.id).toBe(v.res.account.id);
-    expect((await getMap(server, r.token)).map).toBe("vietnam-1");
+    expect((await getMap(server, r.token)).map).toBe("algeria-1");
   });
 
   test("a body background is ignored by Google sign-in", async () => {

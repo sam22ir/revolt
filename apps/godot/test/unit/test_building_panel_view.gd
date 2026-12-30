@@ -76,17 +76,18 @@ func test_the_training_form_follows_the_language() -> void:
 func test_the_training_tiles_take_the_backgrounds_troop_names() -> void:
 	var training: TrainingView = add_child_autofree(TrainingView.new())
 	training.update_context(_context("en"))
-	assert_eq(_tile(training, "infantry").title(), "Infantry")
+	assert_eq(_tile(training, "infantry").title(), "Mountain fighters")
 	Loc.background_id = "vietnam"
 	training.update_context(_context("en"))
-	assert_eq(_tile(training, "infantry").title(), "Light infantry")
+	assert_eq(_tile(training, "infantry").title(), "Bamboo fighters")
 
-func test_infantry_is_the_only_troop_and_submits_its_count() -> void:
+func test_the_first_kind_is_chosen_and_submits_its_count() -> void:
 	var training: TrainingView = add_child_autofree(TrainingView.new())
 	training.update_context(_context("en"))
 	assert_true(_tile(training, "infantry").is_selected())
-	assert_false(training._tile_row.visible, "one troop is no choice: its picture stands beside its name instead")
-	assert_true(training._medallion.visible)
+	assert_true(training._tile_row.visible, "three kinds to choose from")
+	assert_false(training._medallion.visible)
+	assert_false(_tile(training, "tank").visible, "none of the later era")
 	assert_true(training._cost_chips["materiel"].visible, "infantry cost materiel")
 	watch_signals(training)
 	training._stepper.set_value(5)

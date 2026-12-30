@@ -108,6 +108,31 @@ def alliance_hq_3(k):
     flags(k, [(-24, 44), (24, 44), (-14, 6), (22, 4)], 126)
 
 
+def expedition(k):
+    """Fighters from over the sea: four tents round a fire, their boat drawn up beside them, a tall flag, and nothing that stays."""
+    earth(k, TILE * 0.62, SAND)
+    tent(k, -25, -6, -8, 0.92, SAILCLOTH)
+    tent(k, -4, -18, 40, 0.86, LINEN)
+    tent(k, 20, -9, 84, 0.92, ck.CANVAS)
+    tent(k, 31, 7, 80, 0.74, SAILCLOTH)
+    fire(k, 0, 6, 1.0)
+    crates(k, [(-34, 10, 0), (-30, 13, 0), (-32, 11.5, 1)], 15)
+    # The boat: a hull of planks on its keel, the oars left in it.
+    put(k, -8, 28, -20)
+    n = 11
+    for side in (-1, 1):
+        for row in range(3):
+            line = [Vector((i / (n - 1) * 116 - 58, side * (8 + 6 * row) * math.sin(math.pi * (0.10 + 0.80 * i / (n - 1))), 4 + row * 9 + 9 * abs(i / (n - 1) * 2 - 1) ** 3)) for i in range(n)]
+            for a, b in zip(line, line[1:]):
+                k.rod(a, b, 5.0, 5.0, k.shade(ck.WOOD, 0.10), None, 6, 0.7)
+    for x in (-22, 0, 22):
+        k.box(x - 3, x + 3, -18, 18, 18, 22, ck.WOOD, None, 0.8)
+    for y in (-6, 6):
+        k.rod((-40, y, 26), (44, y * 1.4, 28), 2.2, 2.2, ck.QUOIN, None, 6)
+    done(k)
+    flags(k, [(12, 14)], 128)
+
+
 def hospital_1(k):
     """White tents, cots in the shade and washing on the line."""
     earth(k, TILE * 0.52, YARD)
@@ -386,7 +411,7 @@ def site(k):
 
 
 ALLIANCE = {
-    "alliance_hq_2": alliance_hq_2, "alliance_hq_3": alliance_hq_3, "ally_site": site,
+    "alliance_hq_2": alliance_hq_2, "alliance_hq_3": alliance_hq_3, "ally_site": site, "expedition": expedition,
     "ally_field_hospital_1": hospital_1, "ally_field_hospital_2": hospital_2, "ally_training_camp_1": training_1, "ally_training_camp_2": training_2,
     "ally_command_post_1": command_1, "ally_command_post_2": command_2, "ally_shared_store_1": store_1, "ally_shared_store_2": store_2,
     "ally_academy_1": academy_1, "ally_academy_2": academy_2, "ally_lantern_1": lantern_1, "ally_lantern_2": lantern_2,

@@ -48,14 +48,15 @@ func test_rewards_add_up() -> void:
 func test_the_page_draws_and_claims() -> void:
 	var api := FakeApi.new()
 	api.gets = {"/v1/events": {"events": [_event("convoy_hunt", 60, true, false), _event("supply_route", 10)], "now": 1}, "/v1/pass": _season(2)}
-	var live := LiveService.new(Session.new(api, Clock.new()))
+	var session := Session.new(api, Clock.new())
+	var live := LiveService.new(session)
 	await live.load_events()
 	await live.load_pass()
 	for lang: String in ["en", "ar"]:
 		TranslationServer.set_locale(lang)
 		var page: LiveScreen = add_child_autofree(LiveScreen.new())
-		page.setup(live)
-		page.refresh()
+		page.setup(live, session)
+		page.show_tab("events")
 		watch_signals(page)
 		var claim := page.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == Loc.t("live.events.claim"))
 		assert_eq(claim.size(), 1)
@@ -83,8 +84,9 @@ func test_the_album_opens_page_by_page() -> void:
 	assert_false(AlbumModel.finished(state, "algeria"))
 	state["story"]["chapter"] = 10
 	assert_true(AlbumModel.finished(state, "algeria"))
-	assert_false(AlbumModel.finished(state, "vietnam"))
-	assert_eq(AlbumModel.pages(state, "vietnam"), [])
+	for land: String in ["vietnam", "island"]:
+		assert_true(AlbumModel.finished(state, land), "every land has its ten chapters")
+		assert_eq(AlbumModel.pages(state, land).size(), 10, land)
 
 func test_the_last_day_says_the_camps_numbers_and_ends_on_a_tap() -> void:
 	var scene: FinaleScene = add_child_autofree(FinaleScene.new())

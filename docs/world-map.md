@@ -2,6 +2,24 @@
 
 29 Dec 2026. The map made anew, at the quality of the camp: one painted country between the sea and the desert. **Looks only.** Terrain, regions, roads, rivers, oases, bases, targets and distances come from the same seed and the same rules as before, tile for tile.
 
+## Three lands on one map (30 Dec 2026)
+
+The map holds Tamoura, Lanrei and Cimarela side by side. A region belongs to one land (`balance.json` `lands.regions`, from the rules); `LandLook.at(x, y)` and `LandLook.of_region(id)` say which.
+
+- **Pictures.** Each land's grounds, rock and plants are rendered by itself (`LAND=vietnam|island` before `tools/blender/world_render.py`: `land_kit.py`, `land_lanrei.py`, `land_isla.py`) into
+  `tools/blender/world_lands/<land>/`. `python3 tools/pack_lands.py` then puts the three together for the game: `art/world/grounds.webp` (18 slices, 6 for each land), `cliff.webp` (3 slices), `props.webp` and
+  `data/world-art.json` (frames named `<land>/<group>_<n>`). Run it after rendering any of them. Places are `art/map/<piece>_<land>.webp`.
+- **The border.** `LandField` makes one small picture of the map: how much of a place is Lanrei (r) and Cimarela (g), softened over a few tiles, and how deep in the lagoon it is (b). The shader reads it at a place shaken by
+  noise, so a border frays instead of running straight, and gives each land its own light: Tamoura gold and dry, Lanrei jade, Cimarela lime over red earth. `GroundField.with_weather` makes Tamoura drier towards the
+  desert and the other two green all over.
+- **The lagoon.** Its tiles come from the server with the landmarks (`Geography.GEO_LAGOON`); beach, foam and turquoise water are the sea's own code in the shader. `LandField.islets` are islets only the picture knows. Palms
+  stand along its shore, boats and rocks in it (`LandPlan`).
+- **The edges.** The sea is past the two upper edges and the lower right one, the desert past the last row (`Coast.SIDES`).
+- **Moving and tents.** The card of a free tile offers both (`TilePanel.ground`), `MoveSheet` asks, `main.gd` sends `POST /v1/land/move {x, y}` and `/v1/expedition {x, y, troops}`. Tents come as `outposts` and are laid
+  among the camps (`ExpeditionModel.with_tents`). A camp far from home keeps its look among local plants (`LandLook.of_camp`, `MapOverlay._draw_settled`).
+
+The **camp screen** follows the same way: `LAND=... camp_render.py` draws each land's own camp into `art/camp_<land>/`: `camp_lands.py` has its colours and the way it builds, `camp_plan_lanrei.py` (a river camp) and `camp_plan_isla.py` (a cove camp) its ground, water, paths and the places of its buildings. In the game `CampPlaces` has one table per land for where people walk and stand; `CampArt.home` says whose camp is shown. A camp that moves away keeps its own ground.
+
 ## What is drawn, from the ground up
 
 1. **The land** (`shaders/map_ground.gdshader`, one quad). Six painted grounds that meet along ragged edges; hills that swell softly out of the ground; mountains in terraces of the camp's layered rock; running rivers, pools, roads, stone bridges where a road crosses a river; region borders; and past the edges the sea (north) and the desert (south). It reads two small pictures made by `GroundField`: `land` (height, terraces, fertility, rocks and groves) and `feature` (distance to roads, rivers, pools).
@@ -14,9 +32,9 @@
 
 Below a view zoom of about 0.27 the map becomes a chart. The shader (`far`) turns the land to old paper, washes each region in the colour of who holds it (hatched red along the borders of what the army holds, green where it is free) and draws the borders from the points the regions grew from (`region_sites`), so they are smooth at any size. `WarMap` writes the regions' names, the strongholds and the larger forts, the sights, the other camps as small houses, and the player's own under its flag. The chart is always in daylight. The round map button flies there and back; a tap on the chart flies to that place.
 
-**Names.** The country is invented (GDD §2), and so are its 36 names, each a picture of its land (Port of Lanterns, White Peaks, Desert of Silence): `background.algeria.region.r0` (top corner) to `r35`, row by row (`Country.name_of`). A background without them has nameless regions. The name also stands over the coordinates and in a tile's card.
+**Names.** The countries are invented (GDD §2), and so are their names, each a picture of its land: `background.<land>.region.r<id>`, the id row by row from the top corner, in the words of the land the region belongs to (`Country.name_of`). Each land has all 36, so the borders can move. The name also stands over the coordinates and in a tile's card.
 
-**Sights** (`Sights`, `tools/blender/world_sights.py`): the City of Columns, the Hanging Bridge, the Lamp of the Cape, the Fishermen's Port, the White Peak, the Spring of a Thousand Palms, the Hill Town. One each, in its own region, on ground where nothing stood when the map was built; it is not drawn while something stands there. Looks only: the server does not know them. A tap tells what it is (`background.algeria.sight.*`). No real place is named.
+**Sights** (`Sights`, `tools/blender/world_sights.py`): the City of Columns, the Hanging Bridge, the Lamp of the Cape, the Fishermen's Port, the White Peak, the Spring of a Thousand Palms, the Hill Town. All in Tamoura, one each, in its own region, on ground where nothing stood when the map was built; it is not drawn while something stands there. Looks only: the server does not know them. A tap tells what it is (`background.algeria.sight.*`). No real place is named.
 
 ## Strength and growth, seen
 
@@ -29,8 +47,7 @@ Below a view zoom of about 0.27 the map becomes a chart. The shader (`far`) turn
   read it. A new kind of place is added there.
 - **The fortress** (`tools/blender/world_fortress.py`, `fortress` and `fortress_free`): `FortressAura` draws its light under the places (scorched ground, a beat like a heart, rings, glowing
   cracks) and its fire, smoke, embers and ravens over them. Only for those in view. Its tile is the middle of its five by five.
-- **Neighbours** (`NeighbourModel`): camps in their alliance's colour with a ring on the ground, columns in `MarchMarkers`, a red call over raiders in `MapLife`, a call on the radio under the top
-  bar, their sheet from the round button over Find (`NeighboursSheet`).
+- **Neighbours** (`NeighbourModel`): camps in their alliance's colour with a ring on the ground, columns in `MarchMarkers`, a red call over raiders in `MapLife`, a call among the news, their sheet from the round button over Find (`NeighboursSheet`).
 - **Only what is near is drawn:** `MapOverlay.window` follows the camera. At the start view the map went from about 5,000 draw calls a frame to under 1,000.
 
 ## The alliance's village (30 Dec 2026)

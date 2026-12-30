@@ -15,6 +15,8 @@ const GEO_BANK := 8
 const GEO_OASIS_RING := 16
 ## One tile from an oasis (also GEO_OASIS_RING): the damp shore.
 const GEO_OASIS_SHORE := 32
+## The lagoon of Cimarela (rules: src/lagoon.ts). The server sends its tiles; the client never works them out.
+const GEO_LAGOON := 64
 ## Client-only bit: an oasis-ring tile in front of the pool on screen (dx + dy >= 1).
 const OASIS_FRONT := 128
 
@@ -24,7 +26,7 @@ const T_FOREST := 2
 const T_MOUNTAIN := 3
 const ROAD_COST: Array[float] = [1.0, 2.0, 3.0, 8.0]
 
-## Returns {"wadis": Array of Array[Vector2i], "roads": same, "oases": Array[Vector2i], "flags": PackedByteArray}.
+## Returns {"wadis": Array of Array[Vector2i], "roads": same, "oases": Array[Vector2i], "lagoon": Array[Vector2i], "flags": PackedByteArray}.
 ## `terrain` holds MapGrid terrain indices and `regions` region ids per tile (see MapGrid.compute).
 static func build(seed: int, size: int, region_cell: int, terrain: PackedInt32Array, regions: PackedInt32Array) -> Dictionary:
 	var flags := PackedByteArray()
@@ -54,7 +56,7 @@ static func build(seed: int, size: int, region_cell: int, terrain: PackedInt32Ar
 	var oases := _pick_oases(seed, size, terrain, flags, sites)
 	_mark_oases(flags, size, oases)
 	_mark_banks(flags, size)
-	return {"wadis": wadis, "roads": roads, "oases": oases, "flags": flags}
+	return {"wadis": wadis, "roads": roads, "oases": oases, "lagoon": [], "flags": flags}
 
 ## The same as `build`, from the landmarks the server sent with the first map (MapGeographyWire: flat [x, y, ...] lists), so the road
 ## search never runs on the phone. Returns null when `wire` is missing or malformed, and the caller computes them instead.
@@ -74,7 +76,8 @@ static func from_wire(size: int, wire: Variant) -> Variant:
 	var wadis: Variant = paths.call(wire.get("wadis"))
 	var roads: Variant = paths.call(wire.get("roads"))
 	var oases: Variant = _tiles(wire.get("oases"), size)
-	if wadis == null or roads == null or oases == null:
+	var lagoon: Variant = _tiles(wire.get("lagoon", []), size)
+	if wadis == null or roads == null or oases == null or lagoon == null:
 		return null
 	var flags := PackedByteArray()
 	flags.resize(size * size)
@@ -88,7 +91,9 @@ static func from_wire(size: int, wire: Variant) -> Variant:
 	oasis_tiles.assign(oases)
 	_mark_oases(flags, size, oasis_tiles)
 	_mark_banks(flags, size)
-	return {"wadis": wadis, "roads": roads, "oases": oasis_tiles, "flags": flags}
+	for t: Vector2i in lagoon:
+		flags[t.y * size + t.x] |= GEO_LAGOON
+	return {"wadis": wadis, "roads": roads, "oases": oasis_tiles, "lagoon": lagoon, "flags": flags}
 
 ## Flat [x0, y0, x1, y1, ...] as tiles on the map, or null if it is not that.
 static func _tiles(flat: Variant, size: int) -> Variant:

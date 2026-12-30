@@ -2,7 +2,7 @@ import type { TroopId } from "../troop-id.ts";
 import type { Resources } from "../resources.ts";
 
 export interface TroopDef {
-  /** Only tier 1 exists in M3; tiers 2–5 come with research (GDD §4.3). */
+  /** The barracks level that teaches it. */
   readonly tier: number;
   /** Cost to train one unit. */
   readonly cost: Resources;
@@ -26,6 +26,10 @@ const c = (food: number, materiel: number, funds: number): Resources => ({ food,
 export const TROOPS: Readonly<Record<TroopId, TroopDef>> = {
   // The counter triangle (era plan): snipers beat infantry, tanks beat snipers, infantry beat tanks.
   infantry: { tier: 1, cost: c(20, 10, 5), trainSecPerUnit: 6, attack: 10, hp: 30, speed: 22, carry: 20, fuelPerMarch: 0, counters: "tank" },
+  // Scouts know the paths: fast and cheap, light in a stand-up fight. Saboteurs are slow to teach and hit hardest. What each is good against
+  // is how the enemy stands (KIND_AGAINST in data/tactics.ts), so a mixed camp always has the right people.
+  scout: { tier: 3, cost: c(22, 6, 6), trainSecPerUnit: 6, attack: 10, hp: 27, speed: 34, carry: 14, fuelPerMarch: 0, counters: null },
+  saboteur: { tier: 6, cost: c(20, 14, 8), trainSecPerUnit: 8, attack: 14, hp: 28, speed: 20, carry: 16, fuelPerMarch: 0, counters: null },
   // Modern era. Snipers hit hard from cover but are fragile; tanks are slow to build, tough and carry nothing (trucks will carry).
   sniper: { tier: 1, cost: { ...c(16, 12, 12), water: 8 }, trainSecPerUnit: 7, attack: 24, hp: 25, speed: 22, carry: 10, fuelPerMarch: 0, counters: "infantry" },
   // External transport truck (logistics): no attack, carries a lot, costs fuel. It rides with a march and takes hits like the rest.

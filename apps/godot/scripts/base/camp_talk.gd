@@ -28,7 +28,7 @@ static func line(kind: String, summary: Dictionary, pick: int) -> Dictionary:
 static func hints(summary: Dictionary) -> Array:
 	var out := []
 	var piles: Dictionary = summary.get("piles", {})
-	for id: String in CampLayout.PILES:
+	for id: String in CampPlaces.piles():
 		if piles.get(id, "") == "full":
 			out.append({"key": "camp.talk.hint.full", "resource": id})
 	if summary.get("food_low", false):

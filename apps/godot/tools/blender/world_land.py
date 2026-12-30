@@ -25,6 +25,16 @@ COLOURS = {
 }
 
 
+# Colours of blades and stones that another land swaps for its own ({this land's code: that one's}).
+SWAP = {}
+
+
+def dress_for(land):
+    """Paints the same grounds in another land's colours (land_lanrei.GROUNDS and SWAP)."""
+    COLOURS.update({n: ck.rgb(c) for n, c in land.GROUNDS.items()})
+    SWAP.update(land.SWAP)
+
+
 def face(mat, width, height):
     """A wall of layered rock `width` x `height` camp units on screen, its top at y 0."""
     nx, nz = int(width / STEP) + 1, int(height / ck.UP / STEP) + 1
@@ -64,6 +74,10 @@ def face(mat, width, height):
     return obj
 
 
+def swapped(code):
+    return SWAP.get(code, code)
+
+
 def ground(k, name):
     """One of the grounds on a square of mg.PERIOD camp units (map_ground.py's scattering repeats at its edges)."""
     s = mg.Scatter(k)
@@ -78,15 +92,15 @@ def ground(k, name):
 
     def tufts(n, cols, lo=5, hi=12, count=9, spread=5.0):
         for _ in range(n):
-            mg.blades(k, s, ck.rgb(k.rng.choice(cols)), count, lo, hi, spread, 1.0)
+            mg.blades(k, s, ck.rgb(swapped(k.rng.choice(cols))), count, lo, hi, spread, 1.0)
 
     def stones(n, lo, hi, cols=("c49a6b", "b99a78")):
         for _ in range(n):
-            mg.pebble(k, s, lo, hi, ck.rgb(k.rng.choice(cols)))
+            mg.pebble(k, s, lo, hi, ck.rgb(swapped(k.rng.choice(cols))))
 
     def flowers(n, cols):
         for _ in range(n):
-            c = ck.rgb(k.rng.choice(cols))
+            c = ck.rgb(swapped(k.rng.choice(cols)))
             mg.repeat(k, s.each(), lambda at, c=c: k.stone(at + Vector((0, 0, 3)), (3.4, 3.4, 3), 0, c, jitter=0.1, round_=1.1, tex=0.1))
     if name == "sand":
         patches(14, 40, 110, 0.96, 1.05)

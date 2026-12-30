@@ -121,10 +121,10 @@ export const postLeaveAlliance = async (ctx: Ctx): Promise<Response> => {
   if (!r.ok) return refuse(ctx, r.reason);
   const room = ctx.deps.room(ctx.env, m.allianceId);
   if (r.disbanded) {
-    await commitPlanned(async () => endAllianceBuildingsStatements(ctx.env.DB, await loadWorld(ctx.env.DB, account.server), m.allianceId, ctx.now), ctx.env.DB);
+    await commitPlanned(async () => endAllianceBuildingsStatements(ctx.env.DB, m.allianceId, ctx.now), ctx.env.DB);
     await bestEffort("room disband", () => room.disband());
-    await bestEffort("map zones", () => ctx.deps.map(ctx.env, account.server).releaseZones(m.allianceId, null, ctx.now));
-    await bestEffort("map alliance removal", () => ctx.deps.map(ctx.env, account.server).removeAlliance(m.allianceId, ctx.now));
+    await bestEffort("map zones", () => ctx.deps.map(ctx.env, m.allianceServer).releaseZones(m.allianceId, null, ctx.now));
+    await bestEffort("map alliance removal", () => ctx.deps.map(ctx.env, m.allianceServer).removeAlliance(m.allianceId, ctx.now));
   } else {
     await bestEffort("room leave", () => room.memberChanged(account.id, null));
     await notifyMembers(ctx, m.allianceId);
@@ -199,10 +199,10 @@ export const postHq = async (ctx: Ctx): Promise<Response> => {
   if (m === null) return refuse(ctx, "not_member");
   if (!canPerform(m.rank, "set_hq")) return refuse(ctx, "no_permission");
   const db = ctx.env.DB;
-  const map = ctx.deps.map(ctx.env, account.server);
-  const current = await hqOfAlliance(ctx, account.server, m.allianceId);
+  const map = ctx.deps.map(ctx.env, m.allianceServer);
+  const current = await hqOfAlliance(ctx, m.allianceServer, m.allianceId);
   const state = current === null ? null : await loadBuildings(db, m.allianceId, current);
-  const others = [...(await loadServerBuildings(db, account.server, await hqsOfServer(ctx, account.server)))]
+  const others = [...(await loadServerBuildings(db, m.allianceServer, await hqsOfServer(ctx, m.allianceServer)))]
     .filter(([k]) => k !== m.allianceId)
     .map(([, v]) => v);
   const claimed = claimedTiles(others);
@@ -223,7 +223,7 @@ export const postHq = async (ctx: Ctx): Promise<Response> => {
     await commitPlanned(async () => {
       const gone = new Set<string>(lost);
       const marches = (await loadWorkerMarches(db, m.allianceId)).filter((w) => gone.has(w.building));
-      return dismantleStatements(db, await loadWorld(db, account.server), m.allianceId, marches, lost, ctx.now);
+      return dismantleStatements(db, m.allianceId, marches, lost, ctx.now);
     }, db);
     await notifyBuildings(ctx, m.allianceId);
   }
@@ -240,7 +240,7 @@ export const postDisband = async (ctx: Ctx): Promise<Response> => {
   const db = ctx.env.DB;
   await commitPlanned(
     async () => [
-      ...(await endAllianceBuildingsStatements(db, await loadWorld(db, account.server), m.allianceId, ctx.now)),
+      ...(await endAllianceBuildingsStatements(db, m.allianceId, ctx.now)),
       db
         .prepare(
           `DELETE FROM help_given WHERE helper_id IN (SELECT account_id FROM alliance_members WHERE alliance_id = ?)
@@ -254,8 +254,8 @@ export const postDisband = async (ctx: Ctx): Promise<Response> => {
     db,
   );
   await bestEffort("room disband", () => ctx.deps.room(ctx.env, m.allianceId).disband());
-  await bestEffort("map zones", () => ctx.deps.map(ctx.env, account.server).releaseZones(m.allianceId, null, ctx.now));
-  await bestEffort("map alliance removal", () => ctx.deps.map(ctx.env, account.server).removeAlliance(m.allianceId, ctx.now));
+  await bestEffort("map zones", () => ctx.deps.map(ctx.env, m.allianceServer).releaseZones(m.allianceId, null, ctx.now));
+  await bestEffort("map alliance removal", () => ctx.deps.map(ctx.env, m.allianceServer).removeAlliance(m.allianceId, ctx.now));
   await syncMap(ctx, account);
   return ok(ctx, account);
 };

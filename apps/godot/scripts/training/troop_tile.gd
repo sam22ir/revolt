@@ -44,7 +44,11 @@ func _init(id: String) -> void:
 
 ## Takes one of TrainingModel.view's `rows`; call every frame.
 func update_row(row: Dictionary, lang: String) -> void:
-	_home.text = Fmt.amount(lang, row["home"])
+	# A kind the barracks cannot teach yet says from which level it will.
+	var locked := int(row.get("from_level", 0))
+	_home.text = Loc.t("train.atLevel", {"level": Fmt.amount(lang, locked)}) if locked > 0 else Fmt.amount(lang, row["home"])
+	_home.add_theme_color_override("font_color", HudTheme.TEXT_SECOND if locked > 0 else HudTheme.TEXT)
+	modulate = Color(0.78, 0.76, 0.74) if locked > 0 else Color.WHITE
 	_wounded.text = "+" + Fmt.amount(lang, row["wounded"])
 	_wounded.visible = int(row["wounded"]) > 0
 	if bool(row["selected"]) != _selected:

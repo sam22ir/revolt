@@ -8,7 +8,8 @@ const NAMES: Array[String] = ["food", "materiel", "funds", "support", "heroes", 
 	"troop_infantry", "music", "effects", "language", "help",
 	"link", "trophy", "victory", "defeat", "gone", "npc_patrol", "npc_convoy", "npc_outpost", "npc_garrison", "npc_fortified_line",
 	"chat", "hourglass", "offline", "search", "book", "goals", "banner", "gift", "bag",
-	"troop_scouts", "troop_heavy", "troop_porters", "alarm", "neighbours", "shards", "xp", "crate"]
+	"troop_scout", "troop_saboteur", "troop_heavy", "troop_porters", "alarm", "neighbours", "shards", "xp", "crate",
+	"ship", "season", "contest", "gear_dagger", "gear_cloak", "gear_boots", "gear_satchel", "gear_compass"]
 
 ## The painted faces (see Picture), asked for as icons in rows and chips: "hero_<id>" and "person_<who>".
 const FACES := {"hero_": "heroes/", "person_": "people/"}
@@ -58,7 +59,7 @@ static func load_texture(name_id: String) -> Texture2D:
 static func face_of(name_id: String) -> String:
 	for prefix: String in FACES:
 		if name_id.begins_with(prefix):
-			return FACES[prefix] + name_id.trim_prefix(prefix)
+			return Picture.of_land(FACES[prefix] + name_id.trim_prefix(prefix))
 	return ""
 
 ## The file an icon is drawn from: the modern one while the HUD wears the modern kit (HudTheme.use_era), else the camp's.

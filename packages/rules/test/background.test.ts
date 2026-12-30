@@ -3,7 +3,6 @@ import { NO_WORLD } from "../src/index.ts";
 import {
   advance,
   BACKGROUND_IDS,
-  BACKGROUND_SERVER,
   backgroundOfServer,
   BUILDING_IDS,
   chapterStatus,
@@ -21,22 +20,15 @@ import {
   isBackgroundId,
   isBaseState,
   migrateBaseState,
-  serverFor,
   startUpgrade,
   STORY,
   type BackgroundId,
+  LESSON_IDS,
   type BaseState,
 } from "../src/index.ts";
 import { base, DAY, SEC, T0, withHeroes } from "./helpers.ts";
 
 describe("background ids and servers", () => {
-  test("the server round trip is exact and the servers differ", () => {
-    for (const bg of BACKGROUND_IDS) expect(backgroundOfServer(serverFor(bg))).toBe(bg);
-    const servers = BACKGROUND_IDS.map(serverFor);
-    expect(new Set(servers).size).toBe(BACKGROUND_IDS.length);
-    expect(BACKGROUND_SERVER).toEqual({ algeria: "algeria-1", vietnam: "vietnam-1" });
-  });
-
   test("a later server of a background still belongs to it", () => {
     expect(backgroundOfServer("vietnam-2")).toBe("vietnam");
     expect(backgroundOfServer("algeria-12")).toBe("algeria");
@@ -124,21 +116,27 @@ describe("story per background", () => {
     expect(currentChapter(claim.state, "vietnam")?.id).toBe("ch2");
   });
 
-  test("the whole Vietnam campaign claims in order using Vietnam heroes only", () => {
+  test.each(["vietnam", "island"] as const)("the whole campaign of %s claims in order using its own heroes only", (land) => {
     let s: BaseState = base();
-    for (let i = 0; i < chaptersFor("vietnam").length; i++) {
+    const own = heroesFor(land);
+    for (let i = 0; i < chaptersFor(land).length; i++) {
       s = { ...s, story: { chapter: i, victories: 5 } };
-      for (const o of chaptersFor("vietnam")[i]!.objectives) {
+      for (const o of chaptersFor(land)[i]!.objectives) {
+        if (o.kind === "victories") s = { ...s, story: { chapter: i, victories: Math.max(s.story.victories, o.count) } };
+        if (o.kind === "villages_helped") s = { ...s, villages: Object.fromEntries(Array.from({ length: o.count }, (_, k) => [`v${k}`, { trust: 10, at: T0, taught: 0, helpedDay: 1 }])) };
+        if (o.kind === "lessons_studied") s = { ...s, lessons: LESSON_IDS.slice(0, o.count) };
+        if (o.kind === "sweeps_survived") s = { ...s, sweep: { settledWindow: 1, calmUntil: 0, survived: o.count, beaten: 0, order: null } };
+        if (o.kind === "heroes_owned") s = withHeroes(s, Object.fromEntries(own.slice(0, o.count).map((id) => [id, { level: s.heroes.owned[id]?.level ?? 1, shards: 0 }])));
         if (o.kind === "building_level") s = { ...s, levels: { ...s.levels, [o.building]: o.level } };
         if (o.kind === "troops_owned") s = { ...s, troops: { ...s.troops, infantry: o.count } };
-        if (o.kind === "hero_recruited" || o.kind === "hero_level") s = withHeroes(s, { trail_scout: { level: 5, shards: s.heroes.owned.trail_scout?.shards ?? 0 } });
+        if (o.kind === "hero_recruited" || o.kind === "hero_level") s = withHeroes(s, { ...s.heroes.owned, [own[0]!]: { level: 10, shards: s.heroes.owned[own[0]!]?.shards ?? 0 } });
       }
-      const r = claimChapter(s, T0, NO_WORLD, "vietnam");
+      const r = claimChapter(s, T0, NO_WORLD, land);
       if (!r.ok) throw new Error(`chapter ${i + 1}: ${r.reason}`);
       s = r.state;
     }
     for (const id of HEROES_BY_BACKGROUND.algeria) expect(s.heroes.owned[id], id).toBeUndefined();
-    expect(claimChapter(s, T0, NO_WORLD, "vietnam")).toMatchObject({ ok: false, reason: "story_complete" });
+    expect(claimChapter(s, T0, NO_WORLD, land)).toMatchObject({ ok: false, reason: "story_complete" });
   });
 
   test("a Vietnam claim is refused until its objectives are met; time going back or far ahead behaves", () => {

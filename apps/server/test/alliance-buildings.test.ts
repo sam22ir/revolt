@@ -8,7 +8,7 @@ import { LONG, rows } from "./rows.ts";
 /** A tile where an HQ can stand with room around it for a building and a second alliance's HQ, found by trying the map. */
 const findHome = async (s: Server, p: Player): Promise<{ x: number; y: number }> => {
   const snap: MapSnapshot = await getMap(s, p.token);
-  for (let y = 12; y < snap.size - 12; y += 3)
+  for (let y = 66; y < snap.size - 12; y += 3)
     for (let x = 12; x < snap.size - 12; x += 3) {
       if (!baseSiteOk(snap.terrainSeed, x, y)) continue;
       if ((await post(s, p, "/v1/alliance/hq", { x, y })).ok === true) return { x, y };
