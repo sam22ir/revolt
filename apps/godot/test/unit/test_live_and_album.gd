@@ -48,14 +48,15 @@ func test_rewards_add_up() -> void:
 func test_the_page_draws_and_claims() -> void:
 	var api := FakeApi.new()
 	api.gets = {"/v1/events": {"events": [_event("convoy_hunt", 60, true, false), _event("supply_route", 10)], "now": 1}, "/v1/pass": _season(2)}
-	var live := LiveService.new(Session.new(api, Clock.new()))
+	var session := Session.new(api, Clock.new())
+	var live := LiveService.new(session)
 	await live.load_events()
 	await live.load_pass()
 	for lang: String in ["en", "ar"]:
 		TranslationServer.set_locale(lang)
 		var page: LiveScreen = add_child_autofree(LiveScreen.new())
-		page.setup(live)
-		page.refresh()
+		page.setup(live, session)
+		page.show_tab("events")
 		watch_signals(page)
 		var claim := page.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == Loc.t("live.events.claim"))
 		assert_eq(claim.size(), 1)

@@ -33,7 +33,7 @@ func test_the_chapters_come_from_the_exported_table_with_the_default_for_an_unkn
 	assert_eq(algeria[0]["id"], "ch1")
 	assert_eq(StoryModel.chapters(""), algeria)
 	assert_eq(StoryModel.chapters("nowhere"), algeria)
-	assert_eq(StoryModel.chapters("vietnam").size(), 3)
+	assert_eq(StoryModel.chapters("vietnam").size(), 10)
 
 func test_modern_chapters_wait_for_the_jump() -> void:
 	var done := _state(10)

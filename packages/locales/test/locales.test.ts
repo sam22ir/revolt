@@ -42,6 +42,7 @@ import {
   TERRAIN_IDS,
   TRAINING_BLOCK_REASONS,
   TROOP_IDS,
+  FIGHTER_IDS,
   UPGRADE_BLOCK_REASONS,
   PRODUCTS,
 } from "@revolt/rules";
@@ -320,7 +321,9 @@ describe("backgrounds", () => {
   test("Vietnam names every building and troop of its own and the rice resource, in en, fr and ar", () => {
     for (const locale of [en, fr, ar]) {
       for (const id of BUILDING_IDS) for (const part of ["name", "desc"]) expect(typeof at(locale, `background.vietnam.building.${id}.${part}`)).toBe("string");
-      for (const id of TROOP_IDS) for (const part of ["name", "desc"]) expect(typeof at(locale, `background.vietnam.troop.${id}.${part}`)).toBe("string");
+      // What a kind does is the same in every land: only its name is their own.
+      for (const id of TROOP_IDS) expect(typeof at(locale, `background.vietnam.troop.${id}.name`)).toBe("string");
+      for (const id of FIGHTER_IDS) expect(typeof at(locale, `background.island.troop.${id}.name`)).toBe("string");
       expect(typeof at(locale, "background.vietnam.resource.food")).toBe("string");
     }
   });

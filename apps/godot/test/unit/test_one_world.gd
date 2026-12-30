@@ -1,0 +1,204 @@
+extends GutTest
+## One world of three lands, expeditions, the kinds of fighters, equipment, seasons and the race: the phone's own models and pages.
+
+const DAY := 86400000.0
+const NOW := 2.0e12
+
+func after_each() -> void:
+	TranslationServer.set_locale("en")
+	Loc.background_id = ""
+	LandLook.current = LandLook.FIRST
+	CampArt.use_lands(LandLook.FIRST, LandLook.FIRST)
+
+func _camp() -> Dictionary:
+	return {"troops": {"infantry": 100, "scout": 40, "saboteur": 20}, "heroes": {"owned": {"mountain_guide": {"level": 3, "shards": 0}}, "gear": {"chest": {"cloak_1": 4, "cloak_3": 1}, "worn": {"mountain_guide": {"cloak": 2}}}}}
+
+func test_every_land_has_its_place_on_the_chart_its_words_and_its_pictures() -> void:
+	for land: String in LandModel.ids():
+		assert_true(LandModel.PLACES.has(land), land)
+		for lang: String in ["en", "ar"]:
+			TranslationServer.set_locale(lang)
+			assert_ne(LandLook.title(land), "background.%s.name" % land)
+		assert_true(Picture.has("lands/" + land), land)
+		assert_true(ResourceLoader.exists(LandLook.dir(land) + "props.webp"), land)
+		for look in 4:
+			var piece := "base_%d" % (look + 1) if land == LandLook.FIRST else "base_%d_%s" % [look + 1, land]
+			assert_true(MapArt.has(piece), piece)
+		Loc.background_id = land
+		for who: String in ["yamina", "kaddour", "zohra", "rabah", "salah"]:
+			assert_true(Picture.has("people/" + who), "%s of %s" % [who, land])
+		for ch in 10:
+			assert_true(Picture.has("story/ch%d" % (ch + 1)), "chapter %d of %s" % [ch + 1, land])
+		for hero: String in Balance.data()["heroesByBackground"][land]:
+			assert_true(Picture.has("heroes/" + hero), hero)
+
+func test_a_map_says_which_land_it_is() -> void:
+	assert_eq(LandLook.of_map("algeria-1"), "algeria")
+	assert_eq(LandLook.of_map("vietnam-12"), "vietnam")
+	assert_eq(LandLook.of_map("preview-island-3"), "island")
+	assert_eq(LandLook.of_map(""), "algeria")
+
+func test_every_land_builds_its_own_camp_on_the_same_places() -> void:
+	for land: String in LandModel.ids():
+		CampArt.use_lands(land, land)
+		assert_eq(CampArt.home, land, "the camp of %s is painted" % land)
+		for id in CampLayout.BUILDINGS:
+			for look in [1, 2, 3, 4]:
+				assert_not_null(CampArt.body(id, look), "%s %d" % [id, look])
+				assert_gt(CampArt.outline(id, look).size(), 2)
+			assert_not_null(CampArt.scaffold(id))
+			assert_not_null(CampArt.place(id))
+		for item: String in GuideModel.LOOT:
+			assert_not_null(CampArt.supply(item))
+		assert_not_null(CampArt.water())
+		assert_not_null(CampArt.ground_tile(2, 3))
+
+func test_people_walk_clear_of_every_lands_buildings() -> void:
+	for land: String in LandModel.ids():
+		CampArt.use_lands(land, land)
+		for w: Dictionary in CampLayout.STANDING:
+			for id in CampLayout.BUILDINGS:
+				assert_false(CampArt.is_behind(id, 1, w["at"]), "%s of %s" % [id, land])
+
+func test_a_voyage_has_a_price_and_a_rest() -> void:
+	assert_true(LandModel.can_pay({"food": 10}, {"food": 10.0}))
+	assert_false(LandModel.can_pay({"food": 10}, {}))
+	assert_gt(int(LandModel.cost(6)["food"]), int(LandModel.cost(5)["food"]))
+	assert_eq(LandModel.rest_left(null, NOW), 0.0)
+	assert_gt(LandModel.rest_left(NOW, NOW), 0.0)
+	assert_eq(LandModel.rest_left(NOW - 9.0 * DAY, NOW), 0.0)
+	assert_eq(LandModel.lands({"lands": [{"land": "algeria"}, {"land": "moon"}, 3]}).size(), 1)
+	assert_eq(LandModel.lands(null), [])
+
+func test_an_expedition_sails_camps_and_sails_back() -> void:
+	var e := {"land": "island", "troops": {"infantry": 30, "scout": 5}, "sentAt": NOW, "arriveAt": NOW + 1000.0}
+	assert_eq(ExpeditionModel.phase({}, NOW), "")
+	assert_eq(ExpeditionModel.phase(e, NOW), "sailing")
+	assert_eq(ExpeditionModel.phase(e, NOW + 1000.0), "camped")
+	assert_eq(ExpeditionModel.phase(e.merged({"homeAt": NOW + 5000.0}), NOW + 1000.0), "returning")
+	assert_eq(ExpeditionModel.left(e, NOW), 1000.0)
+	assert_eq(ExpeditionModel.fighters(e), 35)
+	assert_eq(ExpeditionModel.field_state({"troops": {"infantry": 1}, "expedition": e})["troops"], e["troops"])
+
+func test_a_share_of_the_fighters_is_picked_from_every_kind() -> void:
+	var home := {"infantry": 100, "scout": 40, "saboteur": 20}
+	for n in [0, 1, 7, 80, 159, 160, 500]:
+		var picked := ExpeditionModel.pick(home, n)
+		assert_eq(KindModel.count(picked), mini(n, 160), str(n))
+		for id: String in home:
+			assert_between(int(picked[id]), 0, int(home[id]))
+	assert_eq(KindModel.count(ExpeditionModel.pick({}, 5)), 0)
+
+func test_tents_are_found_like_a_camp() -> void:
+	var snap := {"bases": [], "outposts": [{"tag": "A", "x": 4, "y": 5, "mine": true, "alliance": null, "home": "algeria"}]}
+	var seen := ExpeditionModel.with_tents(snap)
+	assert_eq(snap["bases"], [], "the server's answer is left as it is")
+	assert_true(seen["bases"][0]["tents"])
+	assert_eq(ExpeditionModel.with_tents({"bases": []}), {"bases": []})
+	var info := TileModel.info(seen.merged({"hqs": [], "npcs": [], "sites": [], "villages": [], "liberations": []}), 4, 5, "plain")
+	assert_eq(info["kind"], "own")
+	var v := TileModel.view(info, 4, 5, "", [], NOW, {"expedition": {"troops": {"infantry": 12}}})
+	assert_true(v["call_home"])
+	assert_string_contains(v["desc"], "12")
+
+func test_each_kind_has_its_moment() -> void:
+	assert_eq(KindModel.best("moving"), "scout")
+	assert_eq(KindModel.best("camped"), "infantry")
+	assert_eq(KindModel.best("dug_in"), "saboteur")
+	assert_eq(KindModel.word("infantry", "moving"), "")
+	assert_eq(KindModel.word("saboteur", "moving"), "weak")
+	assert_almost_eq(KindModel.force({"infantry": 50}, "moving"), 50.0, 0.001)
+	assert_gt(KindModel.force({"scout": 50}, "moving"), KindModel.force({"scout": 50}, "dug_in"))
+	for id: String in KindModel.ids():
+		assert_true(HudIcon.NAMES.has("troop_" + id), id)
+
+func test_the_danger_ring_counts_what_the_kinds_are_worth() -> void:
+	var npc := {"id": "x", "kind": "convoy", "level": 5}
+	var stands := TacticModel.posture("x", "convoy")
+	var best := KindModel.best(stands)
+	var plain := DangerModel.of(npc, {"infantry": 100}, {})
+	var right := DangerModel.of(npc, {best: 100}, {})
+	assert_eq(int(right["home"]), 100)
+	assert_gte(float(right["share"]), float(plain["share"]))
+
+func test_equipment_counts_wears_and_sews() -> void:
+	var s := _camp()
+	assert_eq(GearModel.worn(s, "mountain_guide", "cloak"), 2)
+	assert_eq(GearModel.worn(s, "nobody", "cloak"), 0)
+	assert_eq(GearModel.worn({}, "mountain_guide", "cloak"), 0)
+	assert_eq(GearModel.pieces(s, "cloak"), [{"grade": 3, "count": 1}, {"grade": 1, "count": 4}])
+	assert_true(GearModel.can_merge(s, "cloak", 1))
+	assert_false(GearModel.can_merge(s, "cloak", 3))
+	assert_true(GearModel.better_waits(s, "mountain_guide", "cloak"))
+	assert_false(GearModel.better_waits(s, "mountain_guide", "boots"))
+	var bare := s.duplicate(true)
+	bare["heroes"].erase("gear")
+	var led := {"lead": "mountain_guide", "deputies": []}
+	assert_gt(int(MarchModel.hero_bonus(s, led)["defense"]), int(MarchModel.hero_bonus(bare, led)["defense"]))
+	for slot: String in GearModel.slots():
+		assert_true(HudIcon.NAMES.has("gear_" + slot), slot)
+		for lang: String in ["en", "ar"]:
+			TranslationServer.set_locale(lang)
+			for g in GearModel.max_grade():
+				assert_false(GearModel.effect_text(slot, g + 1).contains("gear."), slot)
+
+func _war(phase: String) -> Dictionary:
+	var r := {"resources": {"food": 10}, "shards": 2}
+	var names := [{"board": "players", "rank": 1, "name": "Ziri", "tag": "MTF", "score": 9}, {"board": "alliances", "rank": 1, "name": "Foxes", "tag": "MTF", "score": 9}]
+	var v := {"phase": phase, "index": 0, "startsAt": NOW - 40.0 * DAY, "capitalAt": NOW - 5.0 * DAY, "closesAt": NOW + 7.0 * DAY, "endsAt": NOW + 9.0 * DAY, "now": NOW, "held": 10, "players": 3, "walls": 4000, "damage": 1500, "mine": 100, "points": 60, "step": 0,
+		"steps": [{"points": 50, "reward": r}, {"points": 300, "reward": r}], "fallReward": r, "posture": "dug_in", "readyAt": 0, "leaders": names, "claim": null, "past": [{"season": 0, "names": names}]}
+	return v.merged({"fall": {"at": NOW, "name": "Ziri", "alliance": "MTF"}, "claim": {"season": 0, "reward": r}}, true) if phase == "free" else v
+
+func test_the_season_walks_from_the_regions_to_freedom() -> void:
+	var v := _war("capital")
+	assert_eq(SeasonModel.way({"phase": "before"}, NOW), 0.0)
+	assert_between(SeasonModel.way(v, NOW), 0.5, 1.0)
+	assert_eq(SeasonModel.way(_war("free"), NOW), 1.0)
+	assert_eq(SeasonModel.walls_left(v), 2500)
+	assert_eq(SeasonModel.walls_left(v.merged({"damage": 9999}, true)), 0)
+	assert_eq(SeasonModel.weaker(v), 10)
+	assert_eq(SeasonModel.weaker(v.merged({"held": 90}, true)), 30)
+	assert_true(SeasonModel.calls(v, NOW))
+	assert_false(SeasonModel.calls(v.merged({"readyAt": NOW + 5.0}, true), NOW))
+	assert_true(SeasonModel.calls(_war("free"), NOW))
+	assert_false(SeasonModel.is_view({"phase": "party"}))
+
+func test_more_and_better_suited_fighters_shake_the_walls_more() -> void:
+	var few := SeasonModel.expect({"infantry": 50}, "assault", "dug_in", 1.0)
+	assert_gt(int(SeasonModel.expect({"infantry": 200}, "assault", "dug_in", 1.0)["damage"]), int(few["damage"]))
+	assert_gt(int(SeasonModel.expect({"saboteur": 50}, "assault", "dug_in", 1.0)["damage"]), int(few["damage"]))
+	assert_gt(int(few["damage"]), int(SeasonModel.expect({"infantry": 50}, "ambush", "dug_in", 1.0)["damage"]))
+	assert_eq(int(SeasonModel.expect({}, "assault", "dug_in", 1.0)["damage"]), 0)
+
+func test_the_season_page_draws_every_phase_in_both_directions() -> void:
+	var session := Session.new(null, Clock.new())
+	session.state = _camp()
+	var live := LiveService.new(session)
+	for lang: String in ["en", "ar"]:
+		TranslationServer.set_locale(lang)
+		for phase: String in ["before", "regions", "capital", "free", "truce"]:
+			live.war = _war(phase)
+			var page: SeasonView = add_child_autofree(SeasonView.new())
+			page.size.x = 1000.0
+			page.setup(live, session)
+			page.tick(int(NOW))
+			page.refresh()
+			assert_gt(page.get_child_count(), 0, phase)
+			for l: Label in page.find_children("*", "Label", true, false):
+				assert_false(l.text.begins_with("season.") or l.text.contains("{{"), l.text)
+			var buttons := page.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
+			assert_eq(buttons.has(Loc.t("season.attack")), phase == "capital", phase)
+			assert_eq(buttons.has(Loc.t("season.claim")), phase == "free", phase)
+
+func test_the_race_lists_the_alliances_and_pays_once() -> void:
+	var live := LiveService.new(Session.new(null, Clock.new()))
+	var r := {"resources": {"food": 5}}
+	live.contest = {"endsAt": NOW, "least": 300, "rows": [{"rank": 1, "name": "Foxes", "tag": "MTF", "points": 400, "mine": true}], "prizes": [r, r, r, r], "last": {"rank": 2, "points": 350, "prize": r, "waits": true}}
+	for waits: bool in [true, false]:
+		live.contest["last"]["waits"] = waits
+		var panel: ContestPanel = add_child_autofree(ContestPanel.new())
+		panel.setup(live)
+		panel.refresh()
+		assert_eq(panel.find_children("*", "Button", true, false).size(), 1 if waits else 0)
+		assert_eq(ContestPanel.waits(live.contest), waits)
+	assert_false(ContestPanel.is_view({}))

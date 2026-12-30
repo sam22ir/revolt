@@ -152,7 +152,7 @@ func test_a_target_is_easy_even_or_hard_by_who_is_at_home() -> void:
 func test_a_winnable_target_goes_in_one_tap_and_a_hopeless_one_does_not() -> void:
 	for home in [500, 3]:
 		var panel: TilePanel = add_child_autofree(TilePanel.new())
-		panel.home = home
+		panel.home = {"infantry": home}
 		panel.show_tile(Vector2i(8, 8))
 		panel.update_view({"size": 64, "terrainSeed": 1, "bases": [], "hqs": [], "npcs": [{"id": "n1", "kind": "patrol", "level": 4, "x": 8, "y": 8, "region": 1}]}, "plain", "")
 		watch_signals(panel)

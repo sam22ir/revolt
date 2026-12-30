@@ -29,9 +29,12 @@ func test_every_region_of_the_country_has_a_name_of_its_own_in_both_languages() 
 	assert_eq(Country.name_of(-1), "")
 	assert_eq(Country.name_of(36), "", "no name where there is no region")
 
-func test_another_background_has_no_names_of_the_first() -> void:
+func test_another_land_has_names_of_its_own() -> void:
+	var first := Country.name_of(0)
+	LandLook.current = "vietnam"
 	Loc.background_id = "vietnam"
-	assert_eq(Country.name_of(0), "")
+	assert_ne(Country.name_of(0), "")
+	assert_ne(Country.name_of(0), first)
 	assert_false(Sights.known())
 
 func test_the_regions_middles_lie_in_their_regions() -> void:

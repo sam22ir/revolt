@@ -46,7 +46,7 @@ func test_available_heroes_match_the_client() -> void:
 
 func test_hero_bonus_matches_the_client() -> void:
 	var rows: Array = _fixtures()["bonus"]
-	assert_eq(rows.size(), 42)
+	assert_eq(rows.size(), 60)
 	for r: Dictionary in rows:
 		var owned := {}
 		for id: String in [r["lead"]] + r["loadout"]["deputies"]:
