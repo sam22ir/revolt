@@ -165,6 +165,11 @@ func _raiders_card(npc: Dictionary) -> Control:
 	v.add_child(RewardChips.build(MissionsModel.reward_items(NeighbourModel.thanks(int(npc["level"])))))
 	return card
 
+## The free region's time stands on the freed fortress's own card; only when the army is close does the player's camp say it too. On every
+## card of a free region it was one green line all over the map.
+static func tells_region(kind: String, line: Dictionary) -> bool:
+	return not line.is_empty() and (kind == "freed" or (kind == "own" and bool(line["danger"])))
+
 func _render(info: Dictionary, own_alliance_name: String) -> void:
 	_countdown = null
 	for child in _body.get_children():
@@ -176,7 +181,7 @@ func _render(info: Dictionary, own_alliance_name: String) -> void:
 		v["title"] = Sights.title(String(sight["id"]))
 		v["desc"] = Sights.about(String(sight["id"]))
 	_body.add_child(_head(info, v))
-	if not region_line.is_empty():
+	if tells_region(String(info["kind"]), region_line):
 		_body.add_child(UiKit.label("⚑ " + String(region_line["text"]), UiKit.BODY, HudTheme.LACKING if region_line["danger"] else Color("9cc25a"), true, true))
 	for line: String in _about(v):
 		_body.add_child(UiKit.label(line, UiKit.BODY, HudTheme.TEXT, false, true))

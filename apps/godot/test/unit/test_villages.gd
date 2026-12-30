@@ -128,7 +128,7 @@ func test_the_academy_lists_taught_lessons_and_sends_a_study() -> void:
 			assert_false(b.disabled)
 			b.pressed.emit()
 	assert_signal_emitted_with_parameters(view, "study_pressed", ["night_marches"])
-	assert_eq(ActionRing.actions_for("academy"), ["upgrade", "info", "study"])
+	assert_eq(BuildingDock.actions_for("academy"), ["upgrade", "study", "info"])
 
 func test_studied_lessons_change_the_client_s_numbers_like_the_server_s() -> void:
 	var cap := Balance.storage_cap(3)

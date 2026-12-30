@@ -127,7 +127,7 @@ var _hq_warning := KitDialog.new()
 var _quit_dialog := KitDialog.new()
 var _hq_move_tile := Vector2i(-1, -1)
 var _march_sheet := MarchSheet.new()
-var _marches_list := MarchesList.new()
+var _march_tokens := MarchTokens.new()
 var _map_tools := MapTools.new()
 var _find_sheet := FindSheet.new()
 ## The phone's notifications while the game is closed.
@@ -227,7 +227,8 @@ func _set_opening(on: bool) -> void:
 	_refit()
 
 func _show_home_buttons() -> void:
-	var shown := _screen == "base" and not _base.opening
+	# They step aside for the board of a tapped building, and with them their part of the screen.
+	var shown := _screen == "base" and not _base.opening and not _base.dock.visible
 	for b: RoundButton in [_story_button, _store_button, _ranks_button, _live_button]:
 		b.visible = shown
 	_gifts_button.visible = shown and not _session.gifts.is_empty()
@@ -632,7 +633,7 @@ func _recall_harvest(march_id: String, from_tile: bool) -> void:
 		if _tile_panel.tile() == tile:
 			_tile_panel.show_notice(reason)
 	else:
-		_marches_list.show_notice(reason)
+		_march_tokens.show_notice(reason)
 
 ## One chat line from the player, as a frame on the alliance socket; false when the socket is not open.
 func _send_chat(text: String) -> bool:
@@ -743,7 +744,7 @@ func _step_back() -> bool:
 		_end_spot_pick()
 	elif _screen != "base" and _screen != "map":
 		_page_back()
-	elif _base.card_layer.visible or _base.ring.visible:
+	elif _base.card_layer.visible or _base.dock.visible:
 		_base.deselect()
 	elif _tile_panel.visible:
 		_select_tile(Vector2i(-1, -1))
@@ -1009,7 +1010,7 @@ func _refit() -> void:
 	_place_buttons()
 	_march_sheet.offset_top = top
 	_march_sheet.offset_bottom = -NAV_HEIGHT
-	_place_marches_list()
+	_place_march_tokens()
 	_map_tools.place(float(NAV_HEIGHT) + HudTheme.px(NavTab.RISE), TranslationServer.get_locale().begins_with("ar"))
 	_update_map_tools()
 	# Behind a page the bar is slim and the camp keeps its place: it is fitted again when it shows.
@@ -1036,7 +1037,7 @@ func _build_hud() -> void:
 	# so does the building sheet. The other sheets keep their own styling until they are restyled.
 	var theme := HudTheme.build()
 	_base.panel.theme = theme
-	_base.ring.theme = theme
+	_base.dock.theme = theme
 	_top_box = _top
 	_top.theme = theme
 	_top.set_anchors_preset(Control.PRESET_TOP_WIDE)
@@ -1069,16 +1070,20 @@ func _build_hud() -> void:
 	coords_row.add_child(_coords)
 	_hud_root.add_child(coords_row)
 
-	# The round buttons over a tapped building, and the building card centred between the counters and the nav bar on a dim
+	# The board of a tapped building over the tab bar, and the building card centred between the counters and the nav bar on a dim
 	# backdrop (its band is set in _refit).
-	_base.ring.set_anchors_preset(Control.PRESET_FULL_RECT)
-	# Under the ring and the card, so an open building card's backdrop covers it.
+	# Under the board and the card, so an open building card's backdrop covers it.
 	_hud_root.add_child(_story_button)
 	_hud_root.add_child(_store_button)
 	_hud_root.add_child(_ranks_button)
 	_hud_root.add_child(_live_button)
 	_hud_root.add_child(_gifts_button)
-	_hud_root.add_child(_base.ring)
+	_base.dock.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_base.dock.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_base.dock.offset_left = 16
+	_base.dock.offset_right = -16
+	_base.dock.offset_bottom = -NAV_HEIGHT - HudTheme.px(NavTab.RISE) - 4.0
+	_hud_root.add_child(_base.dock)
 	_base.card_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_base.card_layer.offset_bottom = -NAV_HEIGHT
 	_hud_root.add_child(_base.card_layer)
@@ -1251,7 +1256,7 @@ func _build_hud() -> void:
 		if from.x >= 0 and not _session.state.is_empty():
 			_march_sheet.open(v, from, "aid"))
 	_tile_panel.recall_requested.connect(func(march_id: String) -> void: _recall_harvest(march_id, true))
-	_marches_list.recall_requested.connect(func(march_id: String) -> void: _recall_harvest(march_id, false))
+	_march_tokens.recall_requested.connect(func(march_id: String) -> void: _recall_harvest(march_id, false))
 	_alliance_screen.rally_join_requested.connect(func(rally: Dictionary) -> void: _open_march_sheet(RallyModel.npc_of(rally), "rally_join", rally))
 	_alliance_screen.pick_map_requested.connect(_start_spot_pick)
 	_spot_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -1264,10 +1269,9 @@ func _build_hud() -> void:
 	_hud_root.add_child(_spot_bar)
 	_hud_root.add_child(_march_sheet)
 	# The player's marches float under the top box on the map only, so the base is never refitted when one starts or ends.
-	_marches_list.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	_marches_list.offset_left = 24
-	_marches_list.offset_right = -24
-	_hud_root.add_child(_marches_list)
+	_march_tokens.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_march_tokens.look_requested.connect(_look_at_march)
+	_hud_root.add_child(_march_tokens)
 	_build_offline_badge()
 	# The radio, just under the top bar (`refit` moves it with the bar): everything that wants the player's ear, one line at a time.
 	add_child(_radio)
@@ -1279,7 +1283,7 @@ func _build_hud() -> void:
 	_reports_screen.watch_requested.connect(_watch)
 	_reports_screen.front_page_requested.connect(_print_paper)
 	# The marches make room under it while it shows.
-	_radio.bar.visibility_changed.connect(_place_marches_list)
+	_radio.bar.visibility_changed.connect(_place_march_tokens)
 	_session.report_received.connect(_on_new_report)
 	_hud_root.add_child(_radio.bar)
 
@@ -1383,6 +1387,7 @@ func _build_hud() -> void:
 	_guide.attach_world(_base.view)
 	# The guide's card steps aside while a building sheet is up, so the sheet's buttons (Train, Upgrade) stay in reach.
 	_base.sheet_changed.connect(_guide.set_sheet_open)
+	_base.dock.visibility_changed.connect(_show_home_buttons)
 	_name_dialog.submitted.connect(_on_name_submitted)
 	_settings.rename_pressed.connect(func() -> void:
 		_name_dialog.open(_session.account.get("handle", "") if _session.account.get("nameChosen") == true else ""))
@@ -1503,11 +1508,19 @@ func _build_offline_badge() -> void:
 	_era_welcomed = EraSeen.load_seen("welcomed")
 
 ## The player's marches float under the top bar, or under the radio while it speaks.
-func _place_marches_list() -> void:
+func _place_march_tokens() -> void:
 	if _top_box == null:
 		return
 	var gap := TOAST_GAP + (_radio.bar.get_combined_minimum_size().y + TOAST_GAP if _radio.bar.visible else 0.0)
-	_marches_list.offset_top = _top_box.get_global_rect().end.y + gap
+	_march_tokens.offset_top = _top_box.get_global_rect().end.y + gap
+
+## Where a march of the player's is now, on the map.
+func _look_at_march(id: String) -> void:
+	for m: Dictionary in _map.snapshot.get("marches", []):
+		if String(m["id"]) == id:
+			var at := MarchesModel.position(m, _clock.now_ms(Time.get_ticks_msec()))
+			_select_tile(Vector2i(-1, -1))
+			_look_at_tile(Vector2i(int(at["x"]), int(at["y"])), false)
 
 ## The player's name in the top bar and in Settings (PlayerNameModel.display).
 func _show_account() -> void:
@@ -1569,7 +1582,7 @@ func _apply_language(lang: String) -> void:
 	_find_sheet.refresh()
 	_map_tools.refresh_language()
 	_march_sheet.refresh_language()
-	_marches_list.refresh()
+	_march_tokens.refresh()
 	_update_dots()
 	_refresh_status()
 	_update_coords()
@@ -1745,7 +1758,7 @@ func _process(_delta: float) -> void:
 		_live_screen.tick(now)
 	if _gifts_screen.is_visible_in_tree():
 		_gifts_screen.tick(now)
-	if _gifts_button.visible != (_screen == "base" and not _base.opening and not _session.gifts.is_empty()):
+	if _gifts_button.visible != (_screen == "base" and not _base.opening and not _base.dock.visible and not _session.gifts.is_empty()):
 		_show_home_buttons()
 	_update_radio(now, busy)
 	if _neighbours_sheet.visible:
@@ -1803,9 +1816,9 @@ func _process(_delta: float) -> void:
 			_minimap_ms = Time.get_ticks_msec()
 			_map_tools.minimap.set_snapshot(_map.snapshot, now, _map.region_grid(), _map.land_picture())
 			_find_sheet.set_snapshot(_map.snapshot)
-		_marches_list.update_view(_session.state.get("marches", []), now, _march_sheet.is_open())
+		_march_tokens.update_view(_session.state.get("marches", []), now, _march_sheet.is_open() or _neighbours_sheet.visible or _find_sheet.visible)
 	else:
-		_marches_list.visible = false
+		_march_tokens.visible = false
 	var askable := ["upgrade", "upgrade2", "training"].filter(func(kind: String) -> bool: return HelpModel.can_ask(_session.alliance, _session.help, kind, now))
 	_top.set_signs(SignModel.signs(_session.state, _session.levels, now, askable))
 	if _screen == "base":
@@ -1813,7 +1826,7 @@ func _process(_delta: float) -> void:
 
 ## What the radio says now, and what waits for the player in the camp.
 func _update_radio(now: int, busy: bool) -> void:
-	var free := not busy and _loaded and not _base.opening and _screen in ["base", "map"] and not (_base.card_layer.visible or _speed_sheet.is_open() \
+	var free := not busy and _loaded and not _base.opening and _screen in ["base", "map"] and not (_base.card_layer.visible or _base.dock.visible or _speed_sheet.is_open() \
 			or _march_sheet.is_open() or _name_dialog.visible or _sweep_sheet.is_open() or _find_sheet.visible or _neighbours_sheet.visible or _tile_panel.visible or _radio.sheet.is_open())
 	_radio.tick(now, free, _session.state, _map.snapshot.get("liberations", []) if _loaded else [], {
 		"sweep": _session.sweep, "raid": _session.raid, "call": _call_near(now), "tale": _base.tale, "story": _base.story != "",

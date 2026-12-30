@@ -32,7 +32,9 @@ const LABEL_SCALE := 0.5
 const LABEL_SCALE_MODERN := 0.34
 ## How close a name plate may come to the painting's sides, in world units.
 const LABEL_MARGIN := 6.0
-const BAR_WIDTH := 120.0
+const BAR_WIDTH := 128.0
+const BAR_HIGH := 24.0
+const JOB_FONT: Font = preload("res://fonts/IBMPlexSansArabic-Bold.ttf")
 ## The live camp's names sit this many screen px above the roof anchor.
 const LABEL_GAP := 6.0
 ## A speech bubble shows this long, this far above the feet (world units).
@@ -69,6 +71,8 @@ var named: Variant = null:
 		for id: String in _labels:
 			(_labels[id] as Label).visible = _labels_shown and _is_named(id)
 var _overlay := Node2D.new()
+## The light on the chosen building (the 2D camp's; the live camp draws an outline).
+var _spot: CampSpotlight
 var _levels: Dictionary = {}
 var _summary: Dictionary = {}
 var _queue: Variant = null
@@ -118,6 +122,9 @@ func _ready() -> void:
 func build() -> void:
 	_picture.build()
 	add_child(_picture)
+	if live == null:
+		_spot = CampSpotlight.new(_picture)
+		add_child(_spot)
 	# In the live camp the 2D picture and figures are not drawn (they stay built, so the era reveal still runs).
 	_picture.visible = live == null
 	for id in CampLayout.buildings():
@@ -305,6 +312,9 @@ func outline_of(id: String) -> PackedVector2Array:
 
 func set_selected(id: String) -> void:
 	selected = id
+	if _spot != null:
+		# The guided opening has its own way of pointing.
+		_spot.choose("" if quiet else id, look(id) if id != "" else 1, id == "" or CampLayout.built(_levels, id))
 	_overlay.queue_redraw()
 
 ## The names change only with a level, the language, the background or the zoom; they are re-laid out only then. They keep their
@@ -495,6 +505,44 @@ func frame_points(points: PackedVector2Array, card_px: float) -> bool:
 		_overlay.queue_redraw()
 	return true
 
+## Slides the camp until building `id` stands in the middle of what is free between `top` and the `covered` px at the foot, unless it already does.
+func glide_to(id: String, top: float, covered: float) -> void:
+	if layer == null or live != null or _fit.is_empty():
+		return
+	var box := (CampArt.body_rect(id, look(id)) if CampLayout.built(_levels, id) else CampLayout.plot_rect(id)).grow(14.0)
+	var points := PackedVector2Array([box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)])
+	if CampLayout.all_in_view(points, layer.offset, float(_fit["zoom"]), _view, top, covered, 0.0):
+		return
+	# The board hides the camp's foot, so the camp may rise by as much as it covers.
+	_below = maxf(0.0, covered - _nav)
+	var room := _fit.duplicate()
+	room["low"] = (_fit["low"] as Vector2) - Vector2(0.0, _below)
+	var to := CampLayout.offset_to_centre(points, room, _view, top, covered)
+	if _glide != null:
+		_glide.kill()
+	_glide = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_glide.tween_method(_move_to, layer.offset, to, 0.3)
+
+## Lets the camp down again to where it may rest.
+func settle() -> void:
+	if _below <= 0.0 or _fit.is_empty() or layer == null:
+		return
+	_below = 0.0
+	if _glide != null:
+		_glide.kill()
+	var rest := layer.offset.clamp(_fit["low"], _fit["high"])
+	if rest.is_equal_approx(layer.offset) or not is_inside_tree():
+		_move_to(rest)
+		return
+	_below = rest.y - layer.offset.y
+	_glide = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_glide.tween_method(_move_to, layer.offset, rest, 0.25)
+	_glide.tween_callback(func() -> void: _below = 0.0)
+
+var _glide: Tween
+## How far below its rest the camp may stand while a board covers its foot, in viewport px.
+var _below := 0.0
+
 ## The zoom the camp starts at, as a multiple of the covering fit (before the first `apply_fit`). The first screen shows it zoomed in.
 func start_zoom_by(factor: float) -> void:
 	_zoom_by = clampf(factor, 1.0, CampLayout.max_zoom())
@@ -528,27 +576,12 @@ func zoom_about(factor: float, about: Vector2) -> void:
 	_refresh_labels()
 	_overlay.queue_redraw()
 
-## Where the action ring goes for building `id`, in viewport px: [the middle of its top edge, the middle of its bottom edge
-## below its name plate].
-func ring_anchors(id: String) -> Array:
-	if live != null:
-		var r := live.screen_rect(id)
-		return [Vector2(r.get_center().x, r.position.y), Vector2(r.get_center().x, r.end.y)]
-	var outline := CampArt.outline(id, look(id))
-	var low := outline[0]
-	var high := outline[0]
-	for p in outline:
-		low = low.min(p)
-		high = high.max(p)
-	var label_at := CampLayout.label_at(id, look(id))
-	var x := (low.x + high.x) * 0.5
-	var to_screen := func(world: Vector2) -> Vector2: return layer.offset + world * layer.scale if layer != null else world
-	return [to_screen.call(Vector2(x, low.y)), to_screen.call(Vector2(x, maxf(high.y, label_at.y + LABEL_FONT * _label_scale() * 1.4)))]
-
 func _move_to(offset: Vector2) -> void:
-	_offset = offset.clamp(_fit["low"], _fit["high"])
+	_offset = offset.clamp((_fit["low"] as Vector2) - Vector2(0.0, _below), _fit["high"])
 	layer.scale = Vector2.ONE * float(_fit["zoom"])
 	layer.offset = _offset
+	if _spot != null:
+		_spot.set_zoom(layer.scale.x)
 
 ## A finger that went down on the camp may come up over a button, which takes the event: it is forgotten here either way.
 func _input(event: InputEvent) -> void:
@@ -577,6 +610,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		zoom_about(1.0 / WHEEL_ZOOM, event.position)
 
 func _on_move(index: int, pos: Vector2) -> void:
+	if _glide != null:
+		_glide.kill()
 	var step := _gestures.move(index, pos)
 	if _fit.is_empty():
 		return
@@ -620,9 +655,15 @@ func _on_press(index: int, pos: Vector2, pressed: bool) -> void:
 
 func _draw_overlay() -> void:
 	_draw_mark()
+	var over := {}
 	for id in CampLayout.buildings():
 		if is_shaded(id):
-			_draw_progress(Builders.at(_queue, id), _label_at(id))
+			var job: Dictionary = Builders.at(_queue, id)
+			_draw_job("hammer", GOLD, CampJobs.share_of(job, _now_ms), float(job["endsAt"]) - _now_ms, _label_at(id), 0)
+			over[id] = 1
+	for j: Dictionary in _summary.get("jobs", []):
+		_draw_job(j["icon"], j["colour"], j["share"], j["left"], _label_at(j["building"]), int(over.get(j["building"], 0)))
+	for id in CampLayout.buildings():
 		if selected == id:
 			if live != null:
 				var traced := live.footprint_outline(id)
@@ -633,10 +674,10 @@ func _draw_overlay() -> void:
 					local.append(_local(p))
 				local.append(local[0])
 				_overlay.draw_polyline(local, OUTLINE, 3.0 / layer.scale.x, true)
-				continue
-			var closed := outline_of(id)
-			closed.append(closed[0])
-			_overlay.draw_polyline(closed, OUTLINE, 3.0 / _zoom_by, true)
+			elif quiet:
+				var closed := outline_of(id)
+				closed.append(closed[0])
+				_overlay.draw_polyline(closed, OUTLINE, 3.0 / _zoom_by, true)
 
 ## A gold mark over Kaddour while he has news, and over whoever waits with a story, bobbing so it is seen from across the camp.
 func _draw_mark() -> void:
@@ -699,12 +740,30 @@ static func _oval(at: Vector2, half: Vector2) -> PackedVector2Array:
 		out.append(at + Vector2.from_angle(TAU * i / 20.0) * half)
 	return out
 
-## The bar sits just above the building's name.
-func _draw_progress(job: Dictionary, label_at: Vector2) -> void:
-	var total := maxf(1.0, float(int(job["endsAt"]) - int(job["startedAt"])))
-	var frac := clampf((_now_ms - int(job["startedAt"])) / total, 0.0, 1.0)
+## How far the work in a building is, just above its name: what kind it is, a bar in its colour and the time left. `row` 1 stands over
+## another bar (a barracks that trains while it is upgraded).
+func _draw_job(icon: String, colour: Color, share: float, left_ms: float, label_at: Vector2, row: int) -> void:
 	# The live camp's bar keeps its size on the screen, as its names do.
-	var bar := BAR_WIDTH * (_cover_zoom / layer.scale.x if live != null else 1.0)
-	var y := label_at.y - 16.0 * (_cover_zoom / layer.scale.x if live != null else 1.0)
-	_overlay.draw_style_box(_bar_back, Rect2(label_at.x - bar / 2.0 - 2.0, y - 2.0, bar + 4.0, 14.0))
-	_overlay.draw_style_box(_bar_fill, Rect2(label_at.x - bar / 2.0, y, maxf(2.0, bar * frac), 10.0))
+	var s := _cover_zoom / layer.scale.x if live != null else 1.0
+	var high := BAR_HIGH * s
+	var box := Rect2(label_at.x - BAR_WIDTH * 0.5 * s, label_at.y - (BAR_HIGH + 3.0) * s * (row + 1), BAR_WIDTH * s, high)
+	var rtl := is_rtl()
+	_bar_back.set_corner_radius_all(roundi(high * 0.5))
+	_overlay.draw_style_box(_bar_back, box.grow(2.0 * s))
+	var inside := box.grow(-1.5 * s)
+	var wide := maxf(inside.size.y, inside.size.x * share)
+	_bar_fill.bg_color = colour.darkened(0.12)
+	_bar_fill.set_corner_radius_all(roundi(inside.size.y * 0.5))
+	_overlay.draw_style_box(_bar_fill, Rect2(inside.end.x - wide if rtl else inside.position.x, inside.position.y, wide, inside.size.y))
+	var side := high * 1.55
+	var at := Vector2(box.end.x + side * 0.12 if rtl else box.position.x - side * 0.12, box.get_center().y)
+	_overlay.draw_texture_rect(HudIcon.load_texture(icon), Rect2(at - Vector2.ONE * side * 0.5, Vector2.ONE * side), false)
+	var font: Font = JOB_FONT
+	var px := maxi(8, roundi(19.0 * s))
+	var text := Fmt.duration(maxf(0.0, left_ms))
+	var from := Vector2(box.position.x, box.get_center().y + (font.get_ascent(px) - font.get_descent(px)) * 0.5)
+	_overlay.draw_string_outline(font, from, text, HORIZONTAL_ALIGNMENT_CENTER, box.size.x, px, maxi(2, roundi(4.0 * s)), INK)
+	_overlay.draw_string(font, from, text, HORIZONTAL_ALIGNMENT_CENTER, box.size.x, px, Color("fff3d6"))
+
+func is_rtl() -> bool:
+	return TranslationServer.get_locale().begins_with("ar")

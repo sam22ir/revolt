@@ -188,3 +188,25 @@ func test_the_words_exist_in_every_language() -> void:
 		TranslationServer.set_locale(lang)
 		for key: String in ["goto.building", "goto.village", "goto.go", "goto.look", "danger.easy", "danger.even", "danger.hard", "danger.need", "danger.quick", "danger.choose", "radio.title", "radio.quiet", "paper.name", "paper.share", "paper.keep"]:
 			assert_ne(Loc.t(key), key, "%s in %s" % [key, lang])
+
+func test_the_free_regions_line_is_not_on_every_card() -> void:
+	var calm := {"text": "x", "danger": false}
+	var close := {"text": "x", "danger": true}
+	assert_true(TilePanel.tells_region("freed", calm))
+	for kind in ["empty", "village", "npc", "site", "own", "neighbour", "hq", "camp"]:
+		assert_false(TilePanel.tells_region(kind, calm), kind)
+	assert_true(TilePanel.tells_region("own", close), "the army is close: the camp says so")
+	assert_false(TilePanel.tells_region("village", close))
+	assert_false(TilePanel.tells_region("freed", {}))
+
+func test_training_healing_and_lessons_have_a_bar_over_their_building() -> void:
+	var state := {"training": {"startedAt": 0, "endsAt": 1000}, "healing": {"startedAt": 200, "endsAt": 1000}, "study": null}
+	var jobs := CampJobs.list(state, 600.0)
+	assert_eq(jobs.map(func(j: Dictionary) -> String: return j["building"]), ["barracks", "infirmary"])
+	assert_almost_eq(float(jobs[0]["share"]), 0.6, 0.001)
+	assert_almost_eq(float(jobs[1]["share"]), 0.5, 0.001)
+	assert_eq(float(jobs[1]["left"]), 400.0)
+	assert_eq(CampJobs.list(state, 1000.0), [], "over: nothing to show")
+	assert_eq(CampJobs.list({}, 0.0), [])
+	for j: Dictionary in jobs:
+		assert_not_null(HudIcon.load_texture(j["icon"]))
