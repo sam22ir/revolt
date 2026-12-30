@@ -18,9 +18,9 @@ export const CHAT_HISTORY = 100;
 export const CHAT_RATE_MAX = 5;
 export const CHAT_RATE_WINDOW_MS = 10_000;
 
-/** One help moves a running job this much closer to done, or by this share of its whole length if that is more. */
+/** One help moves a running job this much closer to done, or by this share of its whole length if that is more: a minute for every hour. */
 export const HELP_REDUCTION_MS = 60_000;
-export const HELP_SHARE = 0.02;
+export const HELP_SHARE = 1 / 60;
 export const MAX_HELPS_PER_REQUEST = 10;
 
 /** The leader may move the alliance HQ at most this often. */

@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import type { HeroLoadout, Tactic, MapPoint, MapSnapshot, Troops } from "@revolt/rules";
+import type { CompanionView, HeroLoadout, Tactic, MapPoint, MapSnapshot, Troops } from "@revolt/rules";
 import type { Env } from "../env.ts";
 import { MapHost, type MapSocket } from "./map-host.ts";
 import { MapService, type HqResult, type MapViewer, type RecallHarvestResult, type SendMarchResult } from "./map-service.ts";
@@ -114,6 +114,14 @@ export class WorldMap extends DurableObject<Env> {
 
   async hqOf(_map: string, allianceId: string): Promise<MapPoint | null> {
     return this.mapHost().service.hqOf(allianceId);
+  }
+
+  async companions(_map: string, viewer: MapViewer, count: number, now: number): Promise<CompanionView[]> {
+    return this.mapHost().service.companions(viewer, count, now).map(({ name, level, x, y }) => ({ name, level, x, y }));
+  }
+
+  async baseOf(_map: string, accountId: string): Promise<MapPoint | null> {
+    return this.mapHost().service.baseOf(accountId);
   }
 
   async hqs(_map: string): Promise<{ allianceId: string; x: number; y: number }[]> {

@@ -6,6 +6,7 @@ import {
   donate,
   donationMet,
   marchFuelCost,
+  raiseBuild,
   startBuild,
   tileKey,
   travelMs,
@@ -27,6 +28,7 @@ import {
   loadServerBuildings,
   loadWorkerMarches,
   pointsStatement,
+  raiseStatements,
   settleBuildings,
   troopsFor,
   wantedWorkers,
@@ -110,8 +112,27 @@ export const postBuildStart = async (ctx: Ctx): Promise<Response> => {
   return ok(ctx, account);
 };
 
+/** POST /v1/alliance/building/raise `{ building }` — the leader begins the next level of a standing building. It keeps working meanwhile. */
+export const postBuildRaise = async (ctx: Ctx): Promise<Response> => {
+  const building = id((await readJson(ctx.req)).building);
+  const s = await standing(ctx);
+  if (!isStanding(s)) return s;
+  const { account, m, hq } = s;
+  const db = ctx.env.DB;
+  await settleBuildings(db, await loadWorld(db, account.server), m.allianceId, hq, ctx.now);
+  let outcome: Reason | null = null;
+  await commitPlanned(async () => {
+    const r = raiseBuild(await loadBuildings(db, m.allianceId, hq), { actor: m.rank, building, now: ctx.now });
+    outcome = r.ok ? null : r.reason;
+    return r.ok ? raiseStatements(db, m.allianceId, r.site) : [];
+  }, db);
+  if (outcome !== null) return refuse(ctx, outcome);
+  await notifyBuildings(ctx, m.allianceId);
+  return ok(ctx, account);
+};
+
 /** The donation offer: resource amounts only, anything else is malformed. */
-const offerOf = (v: unknown): Partial<Resources> => {
+export const offerOf = (v: unknown): Partial<Resources> => {
   if (typeof v !== "object" || v === null || Array.isArray(v)) throw new HttpError("bad_request");
   const out: Partial<Record<string, number>> = {};
   for (const [k, n] of Object.entries(v)) {

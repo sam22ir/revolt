@@ -1,8 +1,9 @@
 import type { GuideState } from "@revolt/rules";
-import { FIRST_ERA, SWEEP_MIN_HQ, nextSweepWarning, settleSweeps, sweepView, type SweepView, advance, applyEraJump, settleRaids, upcomingRaid, type RaidPlan, backgroundOfServer, foldBaseToEra, TROOP_IDS, nextNameChangeAt, type BackgroundId, type BaseState, type World } from "@revolt/rules";
+import { samePerks, FIRST_ERA, SWEEP_MIN_HQ, nextSweepWarning, settleSweeps, sweepView, type SweepView, advance, applyEraJump, settleRaids, upcomingRaid, type RaidPlan, backgroundOfServer, foldBaseToEra, TROOP_IDS, nextNameChangeAt, type BackgroundId, type BaseState, type World } from "@revolt/rules";
 import { bearerToken } from "../auth/tokens.ts";
 import type { Account } from "../db/accounts.ts";
 import { accountCreatedAt, findAccountById } from "../db/accounts.ts";
+import { loadPerks } from "../db/alliance-together.ts";
 import { loadBase, saveBase } from "../db/bases.ts";
 import { insertReport } from "../db/reports.ts";
 import { loadWorld } from "../db/liberations.ts";
@@ -114,6 +115,14 @@ export const currentBase = async (ctx: Ctx, account: Account): Promise<{ state: 
       state = jumped;
       version += 1;
     }
+  }
+  // What the player's alliance gives lives on the base, so every rule finds it there. Written only when it changed.
+  const perks = await loadPerks(ctx.env.DB, account.id);
+  if (!samePerks(state.perks, perks)) {
+    const given = { ...state, perks };
+    if (!(await saveBase(ctx.env.DB, account.id, given, version, ctx.now))) return currentBase(ctx, account);
+    state = given;
+    version += 1;
   }
   return { state, version, world, raid, sweep, sweepNotice, guide: stored.guide };
 };

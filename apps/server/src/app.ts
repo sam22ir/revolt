@@ -22,8 +22,9 @@ import {
   postPromote,
   postTransfer,
 } from "./handlers/alliance.ts";
-import { postBuildDonate, postBuildStart, postBuildWorkers } from "./handlers/alliance-buildings.ts";
-import { postHelpGive, postHelpRequest } from "./handlers/help.ts";
+import { postBuildDonate, postBuildRaise, postBuildStart, postBuildWorkers } from "./handlers/alliance-buildings.ts";
+import { postChests, postGive, postGuard, postSend } from "./handlers/alliance-together.ts";
+import { postHelpAll, postHelpGive, postHelpRequest } from "./handlers/help.ts";
 import { connectMap, getMap, getReports } from "./handlers/map.ts";
 import { getState } from "./handlers/state.ts";
 import { postName } from "./handlers/name.ts";
@@ -60,10 +61,16 @@ const ROUTES: Record<string, Handler> = {
   "POST /v1/alliance/building/start": postBuildStart,
   "POST /v1/alliance/building/donate": postBuildDonate,
   "POST /v1/alliance/building/workers": postBuildWorkers,
+  "POST /v1/alliance/building/raise": postBuildRaise,
+  "POST /v1/alliance/give": postGive,
+  "POST /v1/alliance/send": postSend,
+  "POST /v1/alliance/guard": postGuard,
+  "POST /v1/alliance/chests": postChests,
   "GET /v1/alliance/fort": getFort,
   "POST /v1/alliance/fort/claim": postFortClaim,
   "POST /v1/help/request": postHelpRequest,
   "POST /v1/help/give": postHelpGive,
+  "POST /v1/help/all": postHelpAll,
   "GET /v1/events": getEvents,
   "POST /v1/events/claim": postEventClaim,
   "GET /v1/leaderboard": getLeaderboard,

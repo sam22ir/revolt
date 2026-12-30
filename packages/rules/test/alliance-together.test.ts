@@ -98,8 +98,8 @@ test("what the alliance gives is read by the same rules as a village's lesson", 
 
 test("help takes a share of a long job and never less than a minute", () => {
   expect(helpMs({ startedAt: T0, endsAt: T0 + HOUR / 2 })).toBe(HELP_REDUCTION_MS);
-  expect(helpMs({ startedAt: T0, endsAt: T0 + 10 * HOUR })).toBe(12 * 60_000);
-  expect(helpMs({ startedAt: T0, endsAt: T0 + 10 * HOUR }, 0.5)).toBe(18 * 60_000);
+  expect(helpMs({ startedAt: T0, endsAt: T0 + 10 * HOUR })).toBe(10 * 60_000);
+  expect(helpMs({ startedAt: T0, endsAt: T0 + 10 * HOUR }, 0.5)).toBe(15 * 60_000);
 });
 
 test("a parcel of resources: paid by one, waiting for the other, within both their days", () => {

@@ -1,4 +1,4 @@
-import type { HeroLoadout, MapPoint, MapSnapshot, Tactic, Troops } from "@revolt/rules";
+import type { CompanionView, HeroLoadout, MapPoint, MapSnapshot, Tactic, Troops } from "@revolt/rules";
 import type { Env } from "../env.ts";
 import type { HqResult, MapViewer, RecallHarvestResult, SendMarchResult } from "./map-service.ts";
 
@@ -19,6 +19,8 @@ export interface MapStub {
   moveBase(map: string, viewer: MapViewer, now: number): Promise<MapPoint>;
   setHq(map: string, viewer: MapViewer, x: number, y: number, now: number): Promise<HqResult>;
   hqOf(map: string, allianceId: string): Promise<MapPoint | null>;
+  companions(map: string, viewer: MapViewer, count: number, now: number): Promise<CompanionView[]>;
+  baseOf(map: string, accountId: string): Promise<MapPoint | null>;
   hqAllianceIds(map: string): Promise<string[]>;
   hqs(map: string): Promise<{ allianceId: string; x: number; y: number }[]>;
   setAlliance(map: string, viewer: MapViewer, now: number): Promise<void>;
@@ -47,6 +49,10 @@ export interface MapApi {
   moveBase(viewer: MapViewer, now: number): Promise<MapPoint>;
   setHq(viewer: MapViewer, x: number, y: number, now: number): Promise<HqResult>;
   hqOf(allianceId: string): Promise<MapPoint | null>;
+  /** The computer-run camps that keep the viewer's alliance company, `count` at most. */
+  companions(viewer: MapViewer, count: number, now: number): Promise<CompanionView[]>;
+  /** Where a player's camp stands, or null before it has one. */
+  baseOf(accountId: string): Promise<MapPoint | null>;
   hqAllianceIds(): Promise<string[]>;
   /** Every alliance HQ on the map. */
   hqs(): Promise<{ allianceId: string; x: number; y: number }[]>;
@@ -74,6 +80,8 @@ export const durableMap = (env: Env, server: string): MapApi => {
     recallHarvest: (v, marchId, now) => stub.recallHarvest(server, v, marchId, now),
     setHq: (v, x, y, now) => stub.setHq(server, v, x, y, now),
     hqOf: (allianceId) => stub.hqOf(server, allianceId),
+    companions: (v, count, now) => stub.companions(server, v, count, now),
+    baseOf: (accountId) => stub.baseOf(server, accountId),
     hqAllianceIds: () => stub.hqAllianceIds(server),
     hqs: () => stub.hqs(server),
     setAlliance: (v, now) => stub.setAlliance(server, v, now),

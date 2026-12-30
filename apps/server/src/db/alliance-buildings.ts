@@ -1,12 +1,13 @@
 import {
   advance,
   addTroops,
-  ALLIANCE_BUILDINGS,
   allianceTerritoryOf,
   deliverWorkers,
   donationMet,
   isAllianceBuildingId,
   mapResources,
+  siteLevel,
+  siteNeeds,
   workersWanted,
   ZERO_TROOPS,
   type AllianceBuildSite,
@@ -21,6 +22,7 @@ import {
 } from "@revolt/rules";
 import { loadBase, saveBaseStatement } from "./bases.ts";
 import { loadServerZones, loadZones } from "./alliance-zones.ts";
+import { endTogetherStatements } from "./alliance-together.ts";
 import type { Db, DbStatement } from "./db.ts";
 
 /** A batch that found its condition changed (an assertion row was inserted): nothing was written, so the caller re-reads. */
@@ -51,6 +53,7 @@ interface BuildRow {
   readonly workers: number;
   readonly started_at: number;
   readonly completed_at: number | null;
+  readonly level: number;
 }
 
 interface MarchRow {
@@ -78,7 +81,7 @@ const parseDonated = (raw: string): Resources => {
 
 const siteOf = (r: BuildRow): AllianceBuildSite | null =>
   isAllianceBuildingId(r.building)
-    ? { building: r.building, x: r.x, y: r.y, donated: parseDonated(r.donated), workers: r.workers, startedAt: r.started_at, completedAt: r.completed_at }
+    ? { building: r.building, x: r.x, y: r.y, donated: parseDonated(r.donated), workers: r.workers, startedAt: r.started_at, completedAt: r.completed_at, level: r.level }
     : null;
 
 const marchOf = (r: MarchRow): WorkerMarch => ({
@@ -139,6 +142,14 @@ export const insertBuildStatement = (db: Db, allianceId: string, server: string,
        VALUES (?, ?, ?, ?, ?, 'building', ?, 0, ?, NULL)`,
     )
     .bind(allianceId, server, site.building, site.x, site.y, donatedJson(site.donated), site.startedAt);
+
+/** A standing building goes back to being built, for its next level; only while it stands as it was read. */
+export const raiseStatements = (db: Db, allianceId: string, site: AllianceBuildSite): DbStatement[] => [
+  db
+    .prepare("UPDATE alliance_buildings SET status = 'building', donated = ?, workers = 0, started_at = ?, completed_at = NULL WHERE alliance_id = ? AND building = ? AND status = 'done' AND level = ?")
+    .bind(donatedJson(site.donated), site.startedAt, allianceId, site.building, siteLevel(site)),
+  assertion(db, "changes() = 1"),
+];
 
 /** Writes a build's donation in a compare-and-set on the donation it had. */
 export const donationStatements = (db: Db, allianceId: string, site: AllianceBuildSite, before: Resources): DbStatement[] => [
@@ -274,8 +285,8 @@ const planSettle = async (db: Db, world: World, allianceId: string, state: Allia
     const status = b.completedAt === null ? "building" : "done";
     statements.push(
       db
-        .prepare("UPDATE alliance_buildings SET workers = ?, status = ?, completed_at = ? WHERE alliance_id = ? AND building = ? AND workers = ?")
-        .bind(b.workers, status, b.completedAt, allianceId, b.building, before.workers),
+        .prepare("UPDATE alliance_buildings SET workers = ?, status = ?, completed_at = ?, level = ? WHERE alliance_id = ? AND building = ? AND workers = ?")
+        .bind(b.workers, status, b.completedAt, siteLevel(b), allianceId, b.building, before.workers),
     );
     statements.push(assertion(db, "SELECT workers = ? FROM alliance_buildings WHERE alliance_id = ? AND building = ?", b.workers, allianceId, b.building));
   }
@@ -340,6 +351,7 @@ export const endAllianceBuildingsStatements = async (db: Db, world: World, allia
     db.prepare("DELETE FROM alliance_treasury WHERE alliance_id = ?").bind(allianceId),
     db.prepare("DELETE FROM alliance_rally_wins WHERE alliance_id = ?").bind(allianceId),
     db.prepare("DELETE FROM alliance_zones WHERE alliance_id = ?").bind(allianceId),
+    ...endTogetherStatements(db, allianceId),
   ];
 };
 
@@ -363,7 +375,7 @@ export const buildingViews = (state: AllianceBuildings, marches: readonly Worker
   const territory = allianceTerritoryOf(state);
   const inactive = new Set(territory.inactive.map((b) => b.building));
   const buildings: AllianceBuildingView[] = state.builds.map((b) => {
-    const def = ALLIANCE_BUILDINGS[b.building];
+    const need = siteNeeds(b);
     const onWay = marches.filter((m) => m.building === b.building && !m.delivered).reduce((n, m) => n + m.count, 0);
     return {
       x: b.x,
@@ -371,11 +383,12 @@ export const buildingViews = (state: AllianceBuildings, marches: readonly Worker
       building: b.building,
       status: b.completedAt === null ? "building" : "done",
       donated: { ...b.donated },
-      donationNeed: { ...def.donation },
+      donationNeed: { ...need.donation },
       workers: b.workers,
-      workersNeed: def.workers,
+      workersNeed: need.workers,
       workersOnWay: onWay,
       active: !inactive.has(b.building),
+      level: siteLevel(b),
     };
   });
   const tiles = [...territory.tiles].map((k) => {

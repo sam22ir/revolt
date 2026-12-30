@@ -35,6 +35,7 @@ import {
   tilesApart,
   ZERO_TROOPS,
   type BaseState,
+  type CompanionView,
   type MapPoint,
   type NeighboursView,
 } from "@revolt/rules";
@@ -187,19 +188,27 @@ export class Neighbours {
     return { camp: camp.name, ally: camp.ally };
   }
 
-  /** The camps that march along with a rally on `npc` called by a player of standing `state`: they arrive with it. Returns their fighters. */
-  join(rallyId: string, npc: MapPoint & { readonly id: string }, state: Pick<BaseState, "friends">, now: number, arriveAt: number): { id: string; infantry: number }[] {
+  /** The camps that march along with a rally on `npc` called by a player of standing `state`, or whose alliance the `companions` keep company: they arrive with it. Returns their fighters. */
+  join(rallyId: string, npc: MapPoint & { readonly id: string }, state: Pick<BaseState, "friends">, now: number, arriveAt: number, companions: readonly string[] = []): { id: string; infantry: number }[] {
     const busy = new Set(this.rows<{ camp: string }>("SELECT camp FROM neighbour_marches").map((m) => m.camp));
     return this.camps()
-      .filter((c) => helpsGiven(state, c.ally) >= FRIEND_FROM && !busy.has(c.id) && tilesApart(c, npc) <= FRIEND_REACH && c.hurt_until <= now)
+      .filter((c) => (companions.includes(c.id) || helpsGiven(state, c.ally) >= FRIEND_FROM) && !busy.has(c.id) && tilesApart(c, npc) <= FRIEND_REACH && c.hurt_until <= now)
       .sort((a, b) => tilesApart(a, npc) - tilesApart(b, npc) || (a.id < b.id ? -1 : 1))
-      .slice(0, FRIEND_CAMPS)
+      .slice(0, Math.max(FRIEND_CAMPS, companions.length))
       .map((c) => {
         const infantry = Math.ceil(neighbourFighters(neighbourLevel(grownAt(c.grown, c.since, now))) * FRIEND_SHARE);
         const leg = this.leg(c, npc, infantry);
         this.send(c, npc, infantry, Math.max(now, arriveAt - leg), arriveAt, arriveAt + leg, { rally: rallyId });
         return { id: `neighbour:${c.id}`, infantry };
       });
+  }
+
+  /** The `count` camps nearest to `at`. */
+  nearest(at: MapPoint, count: number, now: number): (CompanionView & { readonly id: string })[] {
+    return this.camps()
+      .sort((a, b) => tilesApart(a, at) - tilesApart(b, at) || (a.id < b.id ? -1 : 1))
+      .slice(0, count)
+      .map((c) => ({ id: c.id, name: c.name, level: neighbourLevel(grownAt(c.grown, c.since, now)), x: c.x, y: c.y }));
   }
 
   /** A rally that never left takes its friends' columns with it. */
