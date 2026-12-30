@@ -2696,7 +2696,7 @@ msgid "story.island.ch9.title"
 msgstr "Le pont des deux rivières"
 
 msgid "story.island.ch9.scene1"
-msgstr "Tout ce que possède le gouverneur passe par un pont : le train des canons, les coffres de la solde, le courrier. Il se dresse où les deux rivières se joignent, et coupe l'île en deux."
+msgstr "Tout ce que possède le gouverneur passe par un pont : le train des canons, les coffres de la solde, le courrier. Il se dresse où les deux rivières se joignent, et coupe le pays en deux."
 
 msgid "story.island.ch9.scene2"
 msgstr "Le mécanicien y va seul, en bleu de travail, son sac d'outils à la main, et salue le garde comme il le fait depuis trente ans. Il retire un boulon. Puis un autre."
@@ -3197,7 +3197,7 @@ msgid "background.island.name"
 msgstr "Cimarela"
 
 msgid "background.island.desc"
-msgstr "Une île de canne, de tambours et de collines dans les nuages, sur une mer chaude. Sa révolution a touché terre dans une tempête."
+msgstr "Une côte de canne, de tambours et de collines dans les nuages, autour d'un lagon turquoise. Sa révolution a touché terre dans une tempête."
 
 msgid "background.island.troop.infantry.name"
 msgstr "Combattants des collines"

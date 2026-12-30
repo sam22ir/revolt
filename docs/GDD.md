@@ -56,24 +56,27 @@ Four mechanical resources, themed per background:
 
 A premium currency (`gems`, themed name TBD) exists for speed-ups and cosmetics only (see §8).
 
-### 2.4 One world, three lands (built 30 Dec 2026; the lands that open are the `LANDS` var of the server)
+### 2.4 One map, three lands (built 30 Dec 2026; the lands that open are the `LANDS` var of the server)
 
-The player chooses a land when the journey starts, and it is their home for good: Tamoura, Lanrei, or Cimarela (id `island`). All three lie round one sea on **one map**, so players of all lands meet, and
-they are brothers in one war against the Iron Crown. This replaces "one server per background" (§5) once the map is ready.
+The player chooses a land when the journey starts, and it is their home for good: Tamoura (id `algeria`), Lanrei (id `vietnam`) or Cimarela (id `island`). All three lie **side by side on the one world map**, like biomes: the
+ground changes along the borders of the regions, roads and rivers cross, armies walk from one land into the next. Players of all lands meet, and they are brothers in one war against the Iron Crown. This replaces
+"one server per background" (§5).
 
-- **Camps keep the look of their land** (houses and flag). A camp may move anywhere; on foreign ground what is round its houses changes to suit the land.
+- **Which land a place is in** goes by its region (`rules/data/lands.ts`, `REGION_LANDS`): twelve regions each. Cimarela lies at the top round its **lagoon** (`rules/lagoon.ts`), a bay of warm water that opens to the sea:
+  nothing is built on it and armies walk round it. Lanrei lies on the right-hand coast, Tamoura at the bottom left by the desert.
+- **Camps keep the look of their land** (houses and flag). A camp may move to any free tile of the map (tap a tile, "Move my camp here"; it takes the nearest free ground within seven tiles), for supplies, once in
+  twelve hours; on foreign ground what is round its houses changes to suit the land.
 - **Away from home** production is 20% slower, marches 15% slower and healing 15% slower. **On the ground of the player's own alliance, in any land, there is no penalty.** Fighting strength never
-  changes. The price is shown before the move, and there is a day of grace when the ground is lost.
-- **Expedition camp** (`rules/expedition.ts`): from command post level 5 fighters sail to another land (20 minutes) and set up a few tents, from which they fight nearby; one at a time, no levels. The home
-  stays where it is. Survivors return to the tents, wounded and spoils go home.
-- **How it is built:** each land of a world is a map of its own (`<land>-<world>`, one Durable Object); alliances, rankings and seasons are shared by the number after the dash (`rules/lands.ts`).
-- **Alliances mix all lands.**
+  changes. The price is shown before the move, and there is a day of grace when the ground is lost. A camp that stood on the map before it had three lands pays nothing until it moves.
+- **Expedition camp** (`rules/expedition.ts`): from command post level 5 fighters walk to a tapped tile (20 minutes) and set up a few tents, from which they fight nearby; one at a time, no levels. The home
+  stays where it is. Survivors return to the tents, wounded and spoils go home. A march leaves from the tents when they are nearer than the camp; the player may choose the other.
+- **Alliances mix all lands.** A new player's camp is placed in their home land.
 
 ### 2.5 Seasons (`rules/season.ts`, `rules/data/season.ts`)
 
 Seven weeks that end the war once, the same dates for every world, the first from Monday 4 January 2027. Points come from every victory (what the target is worth) and every attack on the capital.
 
-- **Weeks 1 to 5: free the regions.** Each region held in any land takes 1% off the capital's walls, up to 30%.
+- **Weeks 1 to 5: free the regions.** Each region held takes 1% off the capital's walls, up to 30%.
 - **Weeks 6 and 7: the capital.** All alliances against one wall, sized by how many played. A camp attacks every four hours; the garrison stands another way each day, so other fighters and plans
   suit it; the harm grows with the square root of the strength, so many hands count for more than one large army. Every victory in the country shakes the walls too.
 - **It falls:** a parade for everyone, the name of whoever struck the last blow. It holds: a truce, and the next one. Either way the best ten fighters and alliances are kept for good, and the

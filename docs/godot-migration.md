@@ -230,7 +230,7 @@ Every colonial building at level 0 has its own place painted into the camp's gro
 
 ## A living map (29 Dec 2026, branch `living-map`)
 
-- **Map:** `MapPlaces`, `MapPicker`, `MapSelection`, `FortressAura`, `NeighbourModel`, `NeighboursSheet`, the radio's call (`docs/world-map.md`). An older server sends no `neighbours` and no `at`: the map is then as before.
+- **Map:** `MapPlaces`, `MapPicker`, `MapSelection`, `FortressAura`, `NeighbourModel`, `NeighboursSheet`, the messenger's call (`docs/world-map.md`). An older server sends no `neighbours` and no `at`: the map is then as before.
 - **Speed-ups and gifts:** `ItemModel` (golden cases for the best choice in `display-fixtures.json`), `ItemTile`, `SpeedSheet` behind every `SpeedButton` and the builders' tray, `GiftModel`, `GiftsScreen`. The Gifts
   button shows once the server speaks of gifts. A reward's items are `{"kind": "item"}` entries wherever a reward is drawn.
 - **Battles:** `BattlePlaces` (eight grounds), `BattleModel` (who leads, what is thrown, what gives way), `BattleHud`, `BattleScene`; new figures `champion` and `officer`, and the clips `throw` and `cheer`.
@@ -238,7 +238,7 @@ Every colonial building at level 0 has its own place painted into the camp's gro
 
 ## The guiding UI (2026-12-29)
 
-A new top bar, the radio in place of five pop-ups, danger rings and one-tap marches, "Go" on every goal, the camp as the menu, four pages that are places and the
+A new top bar, the messenger (`scripts/news/`) in place of five pop-ups, danger rings and one-tap marches, "Go" on every goal, the camp as the menu, four pages that are places and the
 newspaper's front page: `docs/design/design-system.md` says what each is for. Client only: no server or save change. Played against the mock server in English
 and Arabic, from a one-tap march to the front page. **Pending on a phone:** the share menu (`SharePicture` calls Android's own through `JavaClassWrapper` and the
 template's `FileProvider`), and how the signs feel under a thumb.

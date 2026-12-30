@@ -148,7 +148,7 @@ export const landsEn = {
       },
       ch9: {
         title: "The Bridge of Two Rivers",
-        scene1: "Everything the governor has goes over one bridge: the train with the guns, the pay chests, the mail. It stands where the two rivers meet, and it cuts the island in half.",
+        scene1: "Everything the governor has goes over one bridge: the train with the guns, the pay chests, the mail. It stands where the two rivers meet, and it cuts the country in half.",
         scene2: "The mechanic walks up to it alone, in his work clothes, with his bag of tools, and nods to the guard as he has done for thirty years. He takes out one bolt. Then another.",
         scene3: "The train stops on the wrong side. The road to the capital is open. Bring every village with you.",
       },
@@ -190,7 +190,7 @@ export const landsEn = {
     },
     island: {
       name: "Cimarela",
-      desc: "An island of cane, drums and cloud-topped hills over a warm sea. Its revolution came ashore in a storm.",
+      desc: "A coast of cane, drums and cloud-topped hills round a turquoise lagoon. Its revolution came ashore in a storm.",
       troop: { infantry: { name: "Hill fighters" }, scout: { name: "Reef scouts" }, saboteur: { name: "Night saboteurs" } },
       resource: { food: "Provisions" },
       building: {
