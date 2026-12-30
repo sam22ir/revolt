@@ -37,11 +37,11 @@ export interface MapBaseView extends MapPoint {
   readonly alliance: string | null;
   /** How far the camp has come, 1 to 4 (campLook): its picture on the map. Missing until the server has seen the player's base. */
   readonly look?: number;
-  /** The land the player comes from, only when it is not this one: their camp keeps the look of home. */
+  /** The land the player comes from, only when the camp stands in another land: it keeps the look of home. */
   readonly home?: BackgroundId;
 }
 
-/** The tents of a player's expedition from another land. */
+/** The tents of a player's expedition (src/expedition.ts). */
 export interface MapOutpostView extends MapPoint {
   readonly tag: string;
   readonly mine: boolean;
@@ -135,12 +135,14 @@ export interface MapMarchView {
 
 /**
  * The map's landmarks as the rules place them (`geographyOf`): sent once with the first map so a client need not run the road search
- * itself. Each path is flat tile coordinates [x0, y0, x1, y1, ...]; `oases` likewise.
+ * itself. Each path is flat tile coordinates [x0, y0, x1, y1, ...]; `oases` and `lagoon` likewise.
  */
 export interface MapGeographyWire {
   readonly wadis: readonly (readonly number[])[];
   readonly roads: readonly (readonly number[])[];
   readonly oases: readonly number[];
+  /** The lagoon's tiles. Older servers sent none. */
+  readonly lagoon?: readonly number[];
 }
 
 /** A camp the game runs (src/neighbours.ts). */
@@ -279,8 +281,6 @@ export interface AllianceView {
   readonly myRank: AllianceRank;
   readonly members: readonly AllianceMemberView[];
   readonly maxMembers: number;
-  /** The land the headquarters, the buildings and the ground are in. */
-  readonly land?: BackgroundId;
   /** Where the alliance HQ stands on the map, or null until the leader places it. */
   readonly hq: MapPoint | null;
   /** Alliance buildings (their build status, donations and workers). Optional so older clients still read the view. */
@@ -310,18 +310,6 @@ export interface LanternRaidView extends MapPoint {
   readonly at: number;
   readonly wins: number;
   readonly winsNeeded: number;
-}
-
-/** One land of the player's world (GET /v1/world). */
-export interface WorldLandView {
-  readonly land: BackgroundId;
-  readonly open: boolean;
-  /** The land they chose at the start, and the one their camp stands in now. */
-  readonly home: boolean;
-  readonly here: boolean;
-  readonly camps: number;
-  readonly freed: number;
-  readonly alliances: number;
 }
 
 /** One alliance building as its members see it. */

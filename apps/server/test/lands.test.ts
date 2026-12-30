@@ -1,4 +1,4 @@
-import { baseSiteOk, SAIL_MS, type MapSnapshot } from "@revolt/rules";
+import { BACKGROUND_IDS, baseSiteOk, EXPEDITION_TRIP_MS, geographyOf, landAt, type BackgroundId, type MapSnapshot } from "@revolt/rules";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { create, join, MANY_GUESTS, mine, player, post, type Player } from "./alliance-helpers.ts";
 import { body, DAY, HOUR, startServer, type Json, type Server } from "./harness.ts";
@@ -18,7 +18,7 @@ const equip = (p: Player): Promise<void> =>
     st.troops.infantry = 200;
   });
 const move = (p: Player, b: object) => post(s, p, "/v1/land/move", b);
-/** The leader's headquarters somewhere in their own land. */
+/** The leader's headquarters somewhere in the middle of the map. */
 const settle = async (p: Player): Promise<{ x: number; y: number }> => {
   const snap: MapSnapshot = await getMap(s, p.token);
   for (let y = 40; y < snap.size - 40; y += 3)
@@ -26,60 +26,97 @@ const settle = async (p: Player): Promise<{ x: number; y: number }> => {
   throw new Error("no home");
 };
 
-test("another land can be looked at without a camp there, and the world says what it holds", async () => {
-  const p = await player(s);
-  await getMap(s, p.token);
-  const other = await get(p, "/v1/map?land=vietnam");
-  expect(other).toMatchObject({ map: "vietnam-1", bases: [] });
-  expect(other.geography.roads.length).toBeGreaterThan(0);
-  expect((await get(p, "/v1/map?land=vietnam")).terrainSeed).toBe(other.terrainSeed);
-  expect((await s.request("GET", "/v1/map?land=mars", { token: p.token })).status).toBe(400);
-  const { lands } = await get(p, "/v1/world");
-  expect(lands.find((l: Json) => l.land === "algeria")).toEqual({ land: "algeria", open: true, home: true, here: true, camps: 1, freed: 0, alliances: 0 });
-  expect(lands.find((l: Json) => l.land === "vietnam")).toMatchObject({ home: false, here: false, camps: 0 });
+/** Carries the camp to free ground of a land, trying places until one is free. */
+const moveTo = async (p: Player, land: BackgroundId): Promise<Json> => {
+  const snap: MapSnapshot = await getMap(s, p.token);
+  for (const at of spots(snap, land)) {
+    const r = await move(p, at);
+    if (r.reason !== "no_room") return r;
+  }
+  throw new Error("no room");
+};
+function* spots(snap: MapSnapshot, land: BackgroundId): Generator<{ x: number; y: number }> {
+  for (let y = 5; y < snap.size - 5; y += 3) for (let x = 5; x < snap.size - 5; x += 3) if (landAt(snap.terrainSeed, x, y) === land && baseSiteOk(snap.terrainSeed, x, y)) yield { x, y };
+}
+const stands = async (p: Player): Promise<{ x: number; y: number }> => {
+  const b = (await getMap(s, p.token)).bases.find((m) => m.mine)!;
+  return { x: b.x, y: b.y };
+};
+
+test("players of every land live on one map, each first set down in their own land", async () => {
+  const seen = new Map<string, string>();
+  for (const land of BACKGROUND_IDS) {
+    const r = await body(await s.request("POST", "/v1/guest", { body: { background: land } }));
+    const snap = await getMap(s, r.token);
+    const own = snap.bases.find((b) => b.mine)!;
+    seen.set(land, snap.map);
+    expect(landAt(snap.terrainSeed, own.x, own.y), land).toBe(land);
+    expect(own.home, "at home nothing needs to be said").toBeUndefined();
+    expect(r.account).toMatchObject({ background: land, land });
+  }
+  expect(new Set(seen.values())).toEqual(new Set(["algeria-1"]));
+  expect((await getMap(s, (await player(s)).token)).bases).toHaveLength(4);
 }, LONG);
 
-test("a camp sails: gone from the old map, standing on the new, paid for, and poorer for being abroad", async () => {
+test("a camp is carried over the border: paid for, poorer for being abroad, and home again", async () => {
   const p = await player(s);
   await equip(p);
   await getMap(s, p.token);
-  expect(await move(p, { land: "algeria" })).toMatchObject({ ok: false, reason: "same_land" });
   expect(await move(p, { alliance: true })).toMatchObject({ ok: false, reason: "not_member" });
-  const r = await move(p, { land: "vietnam" });
+  expect((await s.request("POST", "/v1/land/move", { token: p.token, body: { x: -1, y: 4 } })).status).toBe(400);
+  const r = await moveTo(p, "vietnam");
   expect(r).toMatchObject({ ok: true, account: { background: "algeria", land: "vietnam" }, state: { abroad: true } });
   expect(r.state.resources.food).toBeLessThan(5000);
-  const here = await getMap(s, p.token);
-  expect([here.map, here.bases.filter((b) => b.mine).map((b) => ({ x: b.x, y: b.y }))]).toEqual(["vietnam-1", [r.at]]);
-  expect((await get(p, "/v1/map?land=algeria")).bases).toEqual([]);
-  expect(await move(p, { land: "algeria" })).toMatchObject({ ok: false, reason: "moved_lately" });
+  expect(await stands(p)).toEqual(r.at);
+  expect((await getMap(s, p.token)).bases.find((b) => b.mine)!.home, "it keeps the look of home").toBe("algeria");
+  expect(await move(p, { x: 90, y: 90 })).toMatchObject({ ok: false, reason: "moved_lately" });
   s.now += DAY;
   await equip(p);
-  const back = await move(p, { land: "algeria" });
+  const back = await moveTo(p, "algeria");
   expect(back.ok).toBe(true);
   expect(back.state.abroad).toBeUndefined();
+}, LONG);
+
+test("water, mountains and other camps are no place for a camp", async () => {
+  const [p, q] = [await player(s), await player(s)];
+  await equip(p);
+  const snap = await getMap(s, p.token);
+  const theirs = await stands(q);
+  const lagoon = geographyOf(snap.terrainSeed, snap.size).lagoon[40]!;
+  for (const at of [theirs, { x: theirs.x + 1, y: theirs.y }, lagoon]) expect(await move(p, at)).toMatchObject({ ok: false, reason: "no_room" });
+  expect((await getState(s, p.token)).resources.food, "nothing is paid for a refusal").toBe(5000);
+}, LONG);
+
+test("a camp that stood here before the map had three lands pays nothing until it moves", async () => {
+  const p = await player(s);
+  await equip(p);
+  await getMap(s, p.token);
+  await moveTo(p, "island");
+  await s.env.DB.prepare("UPDATE accounts SET land = NULL, shelter_until = 9000000000000000 WHERE id = ?").bind(p.id).run();
+  await getMap(s, p.token);
+  expect((await s.env.DB.prepare("SELECT land FROM accounts WHERE id = ?").bind(p.id).first<{ land: string }>())?.land, "known from its tile").toBe("island");
+  expect((await getState(s, p.token)).abroad).toBeUndefined();
+  s.now += DAY;
+  await equip(p);
+  expect((await moveTo(p, "vietnam")).state.abroad).toBe(true);
 }, LONG);
 
 test("the alliance's ground takes a member of another land in, without the price, and for a day after it is lost", async () => {
   const leader = await player(s);
   await equip(leader);
   const t = await create(s, leader);
-  await settle(leader);
+  const hq = await settle(leader);
   const guest = await player(s);
   await equip(guest);
   await getMap(s, guest.token);
-  expect((await move(guest, { land: "vietnam" })).ok).toBe(true);
   expect((await join(s, guest, t.alliance.id)).ok, "one alliance, several lands").toBe(true);
-  // A player whose home is the other land.
-  await s.env.DB.prepare("UPDATE accounts SET home = 'vietnam' WHERE id = ?").bind(guest.id).run();
-  expect((await getState(s, guest.token)).abroad).toBeUndefined();
-  s.now += DAY;
-  await equip(guest);
+  const here = landAt((await getMap(s, guest.token)).terrainSeed, hq.x, hq.y);
+  const other = BACKGROUND_IDS.find((l) => l !== here)!;
+  await s.env.DB.prepare("UPDATE accounts SET home = ? WHERE id = ?").bind(other, guest.id).run();
   const r = await move(guest, { alliance: true });
-  expect(r).toMatchObject({ ok: true, account: { land: "algeria" } });
+  expect(r).toMatchObject({ ok: true, account: { land: here, background: other } });
   expect(r.state.abroad, "sheltered").toBeUndefined();
-  const { territory, land } = (await mine(s, guest)).alliance!;
-  expect(land).toBe("algeria");
-  expect(territory).toContainEqual(r.at);
+  expect((await mine(s, guest)).alliance!.territory).toContainEqual(r.at);
   s.now += 20 * HOUR;
   await mine(s, guest);
   s.now += 20 * HOUR;
@@ -89,85 +126,45 @@ test("the alliance's ground takes a member of another land in, without the price
   expect((await getState(s, guest.token)).abroad).toBe(true);
 }, LONG);
 
-test("workers and guards for another land sail first", async () => {
-  const leader = await player(s);
-  await equip(leader);
-  const t = await create(s, leader);
-  const hq = await settle(leader);
-  const far = await player(s);
-  await equip(far);
-  await getMap(s, far.token);
-  await move(far, { land: "vietnam" });
-  await join(s, far, t.alliance.id);
-  await s.env.DB
-    .prepare("INSERT INTO alliance_buildings (alliance_id, server, building, x, y, status, donated, workers, started_at) VALUES (?, 'algeria-1', 'lantern_1', ?, ?, 'building', '{\"food\":999,\"materiel\":999,\"funds\":999}', 0, 0)")
-    .bind(t.alliance.id, hq.x + 4, hq.y)
-    .run();
-  const sent = await post(s, far, "/v1/alliance/building/workers", { building: "lantern_1", count: 20 });
-  expect(sent.ok).toBe(true);
-  const w = sent.alliance.buildings[0].marches[0];
-  expect(w.departAt).toBe(s.now + SAIL_MS);
-  s.now = w.arriveAt + 10 * 60_000;
-  const { alliance } = await mine(s, far);
-  expect(alliance?.buildings?.[0]).toMatchObject({ status: "done", level: 1 });
-  expect((await getState(s, far.token)).marches[0], "on the other land's map").toMatchObject({ land: "algeria", work: { building: "lantern_1" } });
-  const g = await post(s, far, "/v1/alliance/guard", { handle: leader.handle, troops: { infantry: 30 } });
-  expect(g.ok).toBe(true);
-  const march = g.state.marches.find((m: Json) => m.guard !== undefined);
-  expect(march.land).toBe("algeria");
-  expect(march.arriveAt - march.departAt).toBeGreaterThan(SAIL_MS);
-}, LONG);
-
-test("names, alliances and rankings belong to the whole world", async () => {
-  const [a, b] = [await player(s), await player(s)];
-  await equip(b);
-  await getMap(s, b.token);
-  await move(b, { land: "vietnam" });
-  await create(s, a, "Free Lands", "FL");
-  expect(await create(s, b, "free lands", "XX")).toMatchObject({ ok: false, reason: "name_taken" });
-  expect(await create(s, b, "Other", "FL")).toMatchObject({ ok: false, reason: "tag_taken" });
-  expect((await get(b, "/v1/alliances?q=free")).alliances).toHaveLength(1);
-  expect((await post(s, a, "/v1/account/name", { name: "Amina" })).ok).toBe(true);
-  expect(await post(s, b, "/v1/account/name", { name: "amina" })).toMatchObject({ ok: false, reason: "name_taken" });
-  await get(a, "/v1/leaderboard?board=power");
-  const board = await get(b, "/v1/leaderboard?board=power");
-  expect(board.entries.length).toBe(2);
-}, LONG);
-
-test("an expedition: tents in another land, a march from them, and home again", async () => {
+test("an expedition: tents far away, a march from them, and home again", async () => {
   const p = await player(s);
-  const send = (b: object) => post(s, p, "/v1/expedition", b);
   await getMap(s, p.token);
   const troops = (infantry: number) => ({ infantry, sniper: 0, tank: 0, truck: 0 });
   await equip(p);
-  expect(await send({ land: "algeria", troops: troops(10) })).toMatchObject({ ok: false, reason: "same_land" });
+  const send = async (n: number): Promise<Json> => {
+    for (const at of spots(await getMap(s, p.token), "vietnam")) {
+      const r = await post(s, p, "/v1/expedition", { ...at, troops: troops(n) });
+      if (r.reason !== "no_room") return r;
+    }
+    throw new Error("no room");
+  };
   await editBase(s, p.id, (st) => void ((st.levels as Record<string, number>).hq = 3));
-  expect(await send({ land: "vietnam", troops: troops(10) })).toMatchObject({ ok: false, reason: "expedition_hq" });
-  expect((await get(p, "/v1/map?land=vietnam")).outposts, "nothing is pitched for a refusal").toBeUndefined();
+  expect(await send(10)).toMatchObject({ ok: false, reason: "expedition_hq" });
+  expect((await getMap(s, p.token)).outposts, "nothing is pitched for a refusal").toBeUndefined();
   await editBase(s, p.id, (st) => void ((st.levels as Record<string, number>).hq = 6));
-  const r = await send({ land: "vietnam", troops: troops(150) });
-  expect(r).toMatchObject({ ok: true, state: { troops: { infantry: 50 }, expedition: { land: "vietnam", troops: { infantry: 150 } } } });
-  const there = await get(p, "/v1/map?land=vietnam");
+  const r = await send(150);
+  expect(r).toMatchObject({ ok: true, state: { troops: { infantry: 50 }, expedition: { troops: { infantry: 150 } } } });
+  const there = await getMap(s, p.token);
+  const tents = there.outposts![0]!;
   expect(there.outposts).toEqual([{ tag: expect.any(String), ...r.state.expedition.at, mine: true, alliance: null, home: "algeria" }]);
-  expect((await getMap(s, p.token)).outposts).toBeUndefined();
-  const target = there.npcs.filter((n: Json) => n.level === 1).sort((a: Json, b: Json) => Math.hypot(a.x - there.outposts[0].x, a.y - there.outposts[0].y) - Math.hypot(b.x - there.outposts[0].x, b.y - there.outposts[0].y))[0];
-  const march = () => post(s, p, "/v1/intent", { type: "march", target: target.id, troops: troops(100), land: "vietnam" });
+  const target = there.npcs.filter((n) => n.level === 1).sort((a, b) => Math.hypot(a.x - tents.x, a.y - tents.y) - Math.hypot(b.x - tents.x, b.y - tents.y))[0]!;
+  const march = () => post(s, p, "/v1/intent", { type: "march", target: target.id, troops: troops(100), tents: true });
   expect(await march()).toMatchObject({ ok: false, reason: "no_expedition" });
-  s.now += SAIL_MS;
+  s.now += EXPEDITION_TRIP_MS;
   const out = await march();
-  expect(out).toMatchObject({ ok: true, state: { troops: { infantry: 50 }, expedition: { troops: { infantry: 50 } }, marches: [{ land: "vietnam", expedition: true, from: r.state.expedition.at }] } });
+  expect(out).toMatchObject({ ok: true, state: { troops: { infantry: 50 }, expedition: { troops: { infantry: 50 } }, marches: [{ expedition: true, from: r.state.expedition.at }] } });
   expect(await post(s, p, "/v1/expedition/home")).toMatchObject({ ok: false, reason: "marches_out" });
-  expect(await move(p, { land: "vietnam" })).toMatchObject({ ok: false, reason: "marches_out" });
+  expect(await move(p, { x: 90, y: 90 })).toMatchObject({ ok: false, reason: "marches_out" });
   s.now = out.state.marches[0].returnAt + 1000;
-  await get(p, "/v1/map?land=vietnam");
+  await getMap(s, p.token);
   const after = await getState(s, p.token);
   expect(after.marches).toEqual([]);
   expect(after.expedition!.troops.infantry).toBeGreaterThan(120);
   expect((await get(p, "/v1/reports")).reports[0].target.level).toBe(1);
-  expect(await move(p, { land: "vietnam" })).toMatchObject({ ok: false, reason: "expedition_out" });
+  expect(await move(p, { x: 90, y: 90 })).toMatchObject({ ok: false, reason: "expedition_out" });
   expect(await post(s, p, "/v1/expedition/home")).toMatchObject({ ok: true });
-  expect((await get(p, "/v1/map?land=vietnam")).outposts).toBeUndefined();
-  s.now += SAIL_MS;
+  expect((await getMap(s, p.token)).outposts).toBeUndefined();
+  s.now += EXPEDITION_TRIP_MS;
   const home = await getState(s, p.token);
   expect([home.expedition, home.troops.infantry]).toEqual([undefined, 50 + after.expedition!.troops.infantry]);
 }, LONG);

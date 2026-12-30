@@ -113,8 +113,6 @@ export interface MarchState {
   readonly guard?: { readonly handle: string; readonly until: number };
   /** Workers on their way home from a building of the alliance (src/alliance-aid.ts `walkHome`). */
   readonly work?: { readonly building: string };
-  /** The land it goes to when that is not the one the camp stands in: its places are on that land's map. */
-  readonly land?: BackgroundId;
   /** It left from the expedition camp (src/expedition.ts) and comes back to it. */
   readonly expedition?: true;
   /** An attack on the capital (src/season.ts): it has no place on the map. */
@@ -133,9 +131,8 @@ export interface RaidLedger {
   readonly shieldUntil: number;
 }
 
-/** The camp's one expedition abroad (src/expedition.ts): where its tents stand, who is in them, and when they landed; `homeAt` once it sails back. */
+/** The camp's one expedition (src/expedition.ts): where its tents stand, who is in them, and when they are pitched; `homeAt` once it is called back. */
 export interface Expedition {
-  readonly land: BackgroundId;
   readonly at: MapPoint;
   readonly troops: Troops;
   readonly sentAt: number;
@@ -166,7 +163,7 @@ export interface BaseState {
   readonly abroad?: true;
   /** When the camp last sent an attack on the capital (src/season.ts). Absent before the first. */
   readonly assaultAt?: number;
-  /** Fighters camped in another land. Absent without any. */
+  /** Fighters camped far from here. Absent without any. */
   readonly expedition?: Expedition;
   /** Fighters friends lent to this camp (src/alliance-aid.ts). Absent until the first. */
   readonly guards?: readonly Guard[];

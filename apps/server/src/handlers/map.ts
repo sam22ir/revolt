@@ -1,23 +1,24 @@
-import { campLook } from "@revolt/rules";
+import { campLook, landAt } from "@revolt/rules";
 import { protocolToken } from "../auth/tokens.ts";
 import { loadBase } from "../db/bases.ts";
 import { latestReports } from "../db/reports.ts";
 import { csv } from "../env.ts";
 import { HttpError, json } from "../http.ts";
-import { landAsked } from "./lands.ts";
+import { noteLand } from "./lands.ts";
 import { authenticate, authenticateToken, type Ctx } from "./context.ts";
-import { viewerFor } from "./viewer.ts";
+import { bestEffort, viewerFor } from "./viewer.ts";
 
 /** GET /v1/map — the account's server map as they see it. Places their base on first visit. */
 export const getMap = async (ctx: Ctx): Promise<Response> => {
   const { account } = await authenticate(ctx);
-  const elsewhere = landAsked(ctx, account);
   const { viewer } = await viewerFor(ctx, account);
-  if (elsewhere !== null) return json(await ctx.deps.map(ctx.env, elsewhere).peek(account.id, viewer.allianceId, ctx.now));
   const stored = await loadBase(ctx.env.DB, account.id);
   const seen = stored === null ? viewer : { ...viewer, look: campLook(stored.state.levels.hq) };
   // The first load carries the landmarks; the socket's snapshots never do.
-  return json(await ctx.deps.map(ctx.env, account.server).view(seen, ctx.now, true));
+  const map = await ctx.deps.map(ctx.env, account.server).view(seen, ctx.now, true);
+  const own = map.bases.find((b) => b.mine);
+  if (own !== undefined) await bestEffort("land", () => noteLand(ctx, account, landAt(map.terrainSeed, own.x, own.y, map.size)));
+  return json(map);
 };
 
 /** GET /v1/reports — the latest battle reports, newest first. */

@@ -1,3 +1,4 @@
+import { lagoonOf } from "./lagoon.ts";
 import { regionNeighbors, regionSite, regionsOf, type RegionId } from "./regions.ts";
 import { hash32 } from "./rng.ts";
 import { terrainAt, valueNoise, type TerrainId } from "./terrain.ts";
@@ -24,6 +25,9 @@ export const GEO_OASIS_RING = 16;
 /** One tile from an oasis (also GEO_OASIS_RING): the damp shore, kept low so trees do not hide the water. */
 export const GEO_OASIS_SHORE = 32;
 
+/** Cimarela's lagoon (src/lagoon.ts). */
+export const GEO_LAGOON = 64;
+
 export interface Geography {
   readonly size: number;
   /** Each wadi is an ordered, 4-connected run of tiles from one map edge to another. */
@@ -31,6 +35,7 @@ export interface Geography {
   /** Each road is an ordered, 4-connected run of tiles between two neighbouring region sites. */
   readonly roads: readonly (readonly GeoTile[])[];
   readonly oases: readonly GeoTile[];
+  readonly lagoon: readonly GeoTile[];
   /** GEO_* bits per tile, row-major (index = y * size + x). */
   readonly flags: Uint8Array;
 }
@@ -38,6 +43,9 @@ export interface Geography {
 /** How green a tile's ground is, 0 (bare sand) to 1 (olive country). Low-frequency, so groves and open ground come in patches. */
 export const fertilityAt = (seed: number, x: number, y: number): number =>
   0.7 * valueNoise(seed + 30, x, y, 7) + 0.3 * valueNoise(seed + 31, x, y, 3);
+
+/** What a step over the lagoon costs a road: it goes round. */
+const LAGOON_ROAD_COST = 200;
 
 const ROAD_COST: Readonly<Record<TerrainId, number>> = { plain: 1, hills: 2, forest: 3, mountain: 8 };
 
@@ -187,7 +195,7 @@ const pickOases = (seed: number, size: number, flags: Uint8Array, sites: readonl
   for (let y = 3; y < size - 3; y++)
     for (let x = 3; x < size - 3; x++) {
       if (terrainAt(seed, x, y) !== "plain" || fertilityAt(seed, x, y) > 0.5) continue;
-      if (near(x, y, GEO_WADI | GEO_ROAD, 3)) continue;
+      if (near(x, y, GEO_WADI | GEO_ROAD | GEO_LAGOON, 3)) continue;
       if (sites.some((s) => Math.max(Math.abs(s.x - x), Math.abs(s.y - y)) < 4)) continue;
       candidates.push({ x, y, order: hash32(seed, 60, x, y) });
     }
@@ -207,13 +215,16 @@ const build = (seed: number, size: number): Geography => {
   const wadis = makeWadis(seed, size);
   for (const w of wadis) for (const t of w) flags[t.y * size + t.x]! |= GEO_WADI;
 
+  const lagoon = lagoonOf(seed, size);
+  for (const i of lagoon) flags[i]! |= GEO_LAGOON;
+
   const sites = regionsOf(seed, size).map((r) => siteTile(seed, r.id, size));
   const roads: GeoTile[][] = [];
   // The price of stepping on each tile, worked out once (terrain noise is dear); existing road is cheap, so later roads join earlier
   // ones instead of running beside them.
   const costs = new Float64Array(size * size);
   for (let y = 0; y < size; y++)
-    for (let x = 0; x < size; x++) costs[y * size + x] = ROAD_COST[terrainAt(seed, x, y)] + ((flags[y * size + x]! & GEO_WADI) !== 0 ? 2 : 0);
+    for (let x = 0; x < size; x++) costs[y * size + x] = ROAD_COST[terrainAt(seed, x, y)] + ((flags[y * size + x]! & GEO_WADI) !== 0 ? 2 : 0) + ((flags[y * size + x]! & GEO_LAGOON) !== 0 ? LAGOON_ROAD_COST : 0);
   const roadCost = (x: number, y: number): number => costs[y * size + x]!;
   for (const [a, b] of regionTree(seed, size)) {
     const road = cheapestPath(size, siteTile(seed, a, size), siteTile(seed, b, size), roadCost, 0.35);
@@ -243,7 +254,7 @@ const build = (seed: number, size: number): Geography => {
       );
       if (wet) flags[i]! |= GEO_BANK;
     }
-  return { size, wadis, roads, oases, flags };
+  return { size, wadis, roads, oases, lagoon: lagoon.map((i) => ({ x: i % size, y: Math.floor(i / size) })), flags };
 };
 
 /** The last few maps' landmarks, newest last; a pure function's results, so safe to share. */

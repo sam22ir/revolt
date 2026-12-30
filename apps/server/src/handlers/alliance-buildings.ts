@@ -7,9 +7,7 @@ import {
   claimedTiles,
   donate,
   donationMet,
-  landingTile,
   marchFuelCost,
-  SAIL_MS,
   raiseBuild,
   missionDay,
   RESOURCE_IDS,
@@ -48,7 +46,6 @@ import type { Account } from "../db/accounts.ts";
 import { HttpError, json, readJson } from "../http.ts";
 import { authenticate, type Ctx } from "./context.ts";
 import { hqOfAlliance, hqsOfServer, notifyBuildings, ok, okWithBase } from "./alliance-view.ts";
-import { seedOf } from "./lands.ts";
 import { viewerFor } from "./viewer.ts";
 
 /** Tiles a build cannot take: every camp, post, resource site, village and headquarters on the map, and the ground close round them. */
@@ -191,15 +188,13 @@ export const postBuildDonate = async (ctx: Ctx): Promise<Response> => {
 };
 
 /**
- * Where a member's troops leave from, and how long the sea takes them: their camp when it stands in the alliance's land, else that land's
- * landing place after the crossing. The headquarters when they have no camp yet. Read once, before the write, so the travel time does not
- * change between attempts.
+ * Where a member's troops leave from: their camp, or the headquarters when they have none yet. Read once, before the write, so the travel
+ * time does not change between attempts.
  */
-const originOf = async (ctx: Ctx, account: Account, allianceServer: string, fallback: MapPoint): Promise<{ at: MapPoint; sail: number }> => {
-  if (account.server !== allianceServer) return { at: landingTile(await seedOf(ctx, allianceServer)), sail: SAIL_MS };
+const originOf = async (ctx: Ctx, account: Account, fallback: MapPoint): Promise<MapPoint> => {
   const { viewer } = await viewerFor(ctx, account);
   const snap = await ctx.deps.map(ctx.env, account.server).view(viewer, ctx.now);
-  return { at: snap.bases.find((b) => b.mine) ?? fallback, sail: 0 };
+  return snap.bases.find((b) => b.mine) ?? fallback;
 };
 
 /**
@@ -220,7 +215,7 @@ export const postBuildWorkers = async (ctx: Ctx): Promise<Response> => {
   const era = (await serverTimeline(ctx.env, account.server, ctx.now)).era;
   const troop: TroopId = ALLIANCE_WORKER_TROOP[era];
   await settleBuildings(db, m.allianceId, hq, ctx.now);
-  const { at: origin, sail } = await originOf(ctx, account, m.allianceServer, hq);
+  const origin = await originOf(ctx, account, hq);
   let outcome: Reason | null = null;
   let sent = 0;
   await commitPlanned(async () => {
@@ -260,7 +255,7 @@ export const postBuildWorkers = async (ctx: Ctx): Promise<Response> => {
       troops: subtractTroops(b.troops, troops),
       resources: { ...b.resources, fuel: b.resources.fuel - marchFuelCost(troops) },
     }));
-    const arriveAt = ctx.now + sail + travelMs(origin, site, troops);
+    const arriveAt = ctx.now + travelMs(origin, site, troops);
     outcome = null;
     return [
       db
@@ -268,7 +263,7 @@ export const postBuildWorkers = async (ctx: Ctx): Promise<Response> => {
           `INSERT INTO alliance_worker_marches (id, alliance_id, building, account_id, troop, count, depart_at, arrive_at, delivered, from_x, from_y)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
         )
-        .bind(crypto.randomUUID(), m.allianceId, building, account.id, troop, sent, ctx.now + sail, arriveAt, origin.x, origin.y),
+        .bind(crypto.randomUUID(), m.allianceId, building, account.id, troop, sent, ctx.now, arriveAt, origin.x, origin.y),
       ...ledger.statements(),
     ];
   }, db);

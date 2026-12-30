@@ -3,7 +3,6 @@ import { NO_WORLD } from "../src/index.ts";
 import {
   advance,
   BACKGROUND_IDS,
-  BACKGROUND_SERVER,
   backgroundOfServer,
   BUILDING_IDS,
   chapterStatus,
@@ -21,7 +20,6 @@ import {
   isBackgroundId,
   isBaseState,
   migrateBaseState,
-  serverFor,
   startUpgrade,
   STORY,
   type BackgroundId,
@@ -31,13 +29,6 @@ import {
 import { base, DAY, SEC, T0, withHeroes } from "./helpers.ts";
 
 describe("background ids and servers", () => {
-  test("the server round trip is exact and the servers differ", () => {
-    for (const bg of BACKGROUND_IDS) expect(backgroundOfServer(serverFor(bg))).toBe(bg);
-    const servers = BACKGROUND_IDS.map(serverFor);
-    expect(new Set(servers).size).toBe(BACKGROUND_IDS.length);
-    expect(BACKGROUND_SERVER).toEqual({ algeria: "algeria-1", vietnam: "vietnam-1", island: "island-1" });
-  });
-
   test("a later server of a background still belongs to it", () => {
     expect(backgroundOfServer("vietnam-2")).toBe("vietnam");
     expect(backgroundOfServer("algeria-12")).toBe("algeria");

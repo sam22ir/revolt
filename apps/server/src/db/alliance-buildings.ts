@@ -1,7 +1,6 @@
 import {
   advance,
   addTroops,
-  backgroundOfServer,
   allianceTerritoryOf,
   deliverWorkers,
   finishBuild,
@@ -232,7 +231,7 @@ export class BaseLedger {
     return (await this.db.prepare("SELECT server FROM accounts WHERE id = ?").bind(accountId).first<{ server: string }>())?.server ?? "";
   }
 
-  /** The freed regions of the land the account's camp stands in: members of one alliance may live in different lands. */
+  /** The freed regions of the map the account's camp stands on. */
   private async worldFor(accountId: string): Promise<World> {
     const server = await this.serverOf(accountId);
     const known = this.worlds.get(server);
@@ -314,7 +313,6 @@ const planSettle = async (db: Db, allianceId: string, state: AllianceBuildings, 
   }
   for (const b of s.builds) s = finishBuild(s, b.building, now);
   const finishedNow = new Map(s.builds.filter((b) => b.completedAt !== null && !finishedBefore.has(b.building)).map((b) => [b.building as string, b]));
-  const land = finishedNow.size === 0 ? "" : ((await db.prepare("SELECT server FROM alliances WHERE id = ?").bind(allianceId).first<{ server: string }>())?.server ?? "");
   for (const m of marches) {
     const site = finishedNow.get(m.building);
     if (removed.has(m.id) || site === undefined || site.completedAt === null) continue;
@@ -322,8 +320,7 @@ const planSettle = async (db: Db, allianceId: string, state: AllianceBuildings, 
     const finishedAt = site.completedAt;
     if (from === null) await sendHome(ledger, m);
     else {
-      const overseas = land !== "" && (await ledger.serverOf(m.accountId)) !== land ? { overseas: backgroundOfServer(land) } : {};
-      await ledger.change(m.accountId, (b) => walkHome(b, { ...overseas, id: m.id, building: m.building, site, from, troops: troopsOf(m.troop, m.count), departAt: m.departAt, arriveAt: m.arriveAt, finishedAt, now }));
+      await ledger.change(m.accountId, (b) => walkHome(b, { id: m.id, building: m.building, site, from, troops: troopsOf(m.troop, m.count), departAt: m.departAt, arriveAt: m.arriveAt, finishedAt, now }));
     }
     removed.add(m.id);
   }

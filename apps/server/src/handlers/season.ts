@@ -1,6 +1,6 @@
 import {
   assaultReadyAt, ASSAULT_POINTS, capitalKey, capitalPosture, capitalWalls, isTactic, liberatedCount, parseHeroLoadout, parseTroops, SEASON_FALL_REWARD, SEASON_STEPS, season, seasonAt, seasonClaimKey, seasonKey, seasonPhase, seasonReward, seasonStep, startAssault,
-  worldServers, type AssaultBlockReason, type Reward, type Season, type SeasonView,
+  type AssaultBlockReason, type Reward, type Season, type SeasonView,
 } from "@revolt/rules";
 import type { Account } from "../db/accounts.ts";
 import { findMembership } from "../db/alliances.ts";
@@ -24,11 +24,11 @@ interface Now {
   readonly sums: Awaited<ReturnType<typeof seasonSums>>;
 }
 
-/** Everything the rules need about the season under way. The regions of all the world's lands weaken the one capital. */
+/** Everything the rules need about the season under way. The regions freed on the map weaken the capital. */
 const read = async (ctx: Ctx, account: Account, s: Season): Promise<Now> => {
   const db = ctx.env.DB;
-  const [fall, sums, ...worlds] = await Promise.all([loadFall(db, account.server, s.index), seasonSums(db, account.server, s, account.id), ...worldServers(account.server).map((m) => loadWorld(db, m))]);
-  const held = worlds.reduce((n, w) => n + liberatedCount(w, ctx.now), 0);
+  const [fall, sums, world] = await Promise.all([loadFall(db, account.server, s.index), seasonSums(db, account.server, s, account.id), loadWorld(db, account.server)]);
+  const held = liberatedCount(world, ctx.now);
   return { s, fall, held, sums, walls: capitalWalls(sums.players, held) };
 };
 

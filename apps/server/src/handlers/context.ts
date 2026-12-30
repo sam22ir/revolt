@@ -1,5 +1,5 @@
 import type { GuideState } from "@revolt/rules";
-import { backgroundOfServer, isAbroad, samePerks, FIRST_ERA, SWEEP_MIN_HQ, nextSweepWarning, settleSweeps, sweepView, type SweepView, advance, applyEraJump, settleRaids, upcomingRaid, type RaidPlan, foldBaseToEra, TROOP_IDS, nextNameChangeAt, type BackgroundId, type BaseState, type World } from "@revolt/rules";
+import { isAbroad, samePerks, FIRST_ERA, SWEEP_MIN_HQ, nextSweepWarning, settleSweeps, sweepView, type SweepView, advance, applyEraJump, settleRaids, upcomingRaid, type RaidPlan, foldBaseToEra, TROOP_IDS, nextNameChangeAt, type BackgroundId, type BaseState, type World } from "@revolt/rules";
 import { bearerToken } from "../auth/tokens.ts";
 import type { Account } from "../db/accounts.ts";
 import { accountCreatedAt, findAccountById } from "../db/accounts.ts";
@@ -29,9 +29,9 @@ export interface AccountView {
   /** Earliest server time the player may change their name (0: any time). */
   readonly nameChangeAt: number;
   readonly google: { readonly email: string | null } | null;
-  /** The revolution this account plays in, fixed at creation. Derived from the account's server; shown to its owner only. */
+  /** The revolution this account plays in, fixed at creation. Shown to its owner only. */
   readonly background: BackgroundId;
-  /** The land the camp stands in now, and when it last moved between lands or onto its alliance's ground. */
+  /** The land the camp stands in now, and when it was last carried to another place. */
   readonly land: BackgroundId;
   readonly landMovedAt: number | null;
 }
@@ -42,7 +42,7 @@ export const accountView = (a: Account): AccountView => ({
   nameChosen: a.nameChangedAt !== null,
   nameChangeAt: nextNameChangeAt(a.nameChangedAt),
   background: a.home,
-  land: backgroundOfServer(a.server),
+  land: a.land,
   landMovedAt: a.landMovedAt,
   google: a.googleSub === null ? null : { email: a.googleEmail },
 });

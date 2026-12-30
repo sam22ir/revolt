@@ -37,7 +37,6 @@ import {
   isSweepChoice,
   isTactic,
   isBackgroundId,
-  landServer,
   type BackgroundId,
   missionDay,
   orderSweep,
@@ -70,13 +69,14 @@ import { guideIntent } from "./guide.ts";
 import { syncSnapshot } from "./live-support.ts";
 import { HttpError, json, readJson } from "../http.ts";
 import { authenticate, type Ctx } from "./context.ts";
+import { noteLand } from "./lands.ts";
 import { viewerFor } from "./viewer.ts";
 import { zoneAttackRefusal } from "./alliance-zones.ts";
 
 export type Intent =
   | { readonly type: "upgrade"; readonly building: BuildingId }
   | { readonly type: "train"; readonly troop: TroopId; readonly count: number }
-  | { readonly type: "march"; readonly target: string; readonly troops: Troops; readonly heroes: HeroLoadout | null; readonly tactic: Tactic | null; readonly land: BackgroundId | null }
+  | { readonly type: "march"; readonly target: string; readonly troops: Troops; readonly heroes: HeroLoadout | null; readonly tactic: Tactic | null; readonly tents: boolean }
   | { readonly type: "sweep_order"; readonly choice: SweepChoice }
   | { readonly type: "tale_answer"; readonly option: string }
   | { readonly type: "rally_start"; readonly target: string; readonly troops: Troops; readonly gather: number }
@@ -132,7 +132,7 @@ export const parseIntent = (body: Record<string, unknown>): Intent => {
     const heroes = rawHeroes === null ? null : parseHeroLoadout(rawHeroes);
     // So is the tactic: older clients send none and fight as they always did.
     const tactic = body.tactic ?? null;
-    if (troops !== null && (rawHeroes === null || heroes !== null) && (tactic === null || isTactic(tactic))) return { type, target: body.target, troops, heroes, tactic, land: isBackgroundId(body.land) ? body.land : null };
+    if (troops !== null && (rawHeroes === null || heroes !== null) && (tactic === null || isTactic(tactic))) return { type, target: body.target, troops, heroes, tactic, tents: body.tents === true };
   }
   if (type === "rally_start" && typeof body.target === "string" && body.target.length > 0 && body.target.length <= MAX_TARGET_ID && typeof body.gather === "number") {
     const troops = parseTroops(body.troops);
@@ -289,7 +289,8 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
       // The camp is paid for and packed: now it goes. If the map cannot be reached the order still stands, and the camp stays put.
       if (intent.choice === "move" && ((await res.clone().json()) as { ok?: boolean }).ok === true) {
         const { viewer } = await viewerFor(ctx, account);
-        await ctx.deps.map(ctx.env, account.server).moveBase(viewer, ctx.now).catch((e: unknown) => ctx.deps.crash.capture(e, { where: "move_base" }));
+        const move = async (): Promise<void> => noteLand(ctx, account, (await ctx.deps.map(ctx.env, account.server).moveBase(viewer, ctx.now)).land);
+        await move().catch((e: unknown) => ctx.deps.crash.capture(e, { where: "move_base" }));
       }
       return res;
     }
@@ -299,10 +300,8 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
     }
     case "march": {
       const { viewer } = await viewerFor(ctx, account);
-      // A target of another land is reached from the expedition camp there.
-      const server = intent.land === null ? account.server : landServer(account.server, intent.land);
-      const from = server === account.server ? viewer : { ...viewer, campMap: account.server };
-      const r = await ctx.deps.map(ctx.env, server).sendMarch(from, intent.target, intent.troops, intent.heroes, ctx.now, intent.tactic);
+      const from = intent.tents ? { ...viewer, tents: true as const } : viewer;
+      const r = await ctx.deps.map(ctx.env, account.server).sendMarch(from, intent.target, intent.troops, intent.heroes, ctx.now, intent.tactic);
       if ("error" in r) throw new HttpError(r.error);
       return json({ ...r, now: ctx.now });
     }

@@ -1,8 +1,8 @@
 import type { CompanionView, HeroLoadout, MapPoint, MapSnapshot, Tactic, Troops } from "@revolt/rules";
 import type { Env } from "../env.ts";
-import type { HqPlace, HqResult, MapViewer, RecallHarvestResult, SendMarchResult } from "./map-service.ts";
+import type { HqPlace, HqResult, MapViewer, PlacedAt, RecallHarvestResult, SendMarchResult } from "./map-service.ts";
 
-export type { HqPlace, MapViewer } from "./map-service.ts";
+export type { HqPlace, MapViewer, PlacedAt } from "./map-service.ts";
 
 /**
  * The RPC surface of the WorldMap Durable Object (src/map/world-map.ts), declared here so
@@ -16,15 +16,15 @@ export interface MapStub {
   startHarvest(map: string, viewer: MapViewer, siteId: string, troops: Troops, now: number): Promise<SendMarchResult>;
   sendAid(map: string, viewer: MapViewer, villageId: string, troops: Troops, now: number): Promise<SendMarchResult>;
   recallHarvest(map: string, viewer: MapViewer, marchId: string, now: number): Promise<RecallHarvestResult>;
-  moveBase(map: string, viewer: MapViewer, now: number): Promise<MapPoint>;
+  moveBase(map: string, viewer: MapViewer, now: number): Promise<PlacedAt>;
   setHq(map: string, viewer: MapViewer, x: number, y: number, now: number): Promise<HqResult>;
   hqOf(map: string, allianceId: string): Promise<HqPlace | null>;
   setHqLevel(map: string, allianceId: string, level: number, rallyPlaces: number, now: number): Promise<void>;
   companions(map: string, viewer: MapViewer, count: number, now: number): Promise<CompanionView[]>;
   peek(map: string, viewerId: string, allianceId: string | null, now: number): Promise<MapSnapshot>;
-  settleAt(map: string, viewer: MapViewer, tiles: readonly MapPoint[] | null, now: number): Promise<MapPoint | null>;
+  settleAt(map: string, viewer: MapViewer, tiles: readonly MapPoint[], now: number): Promise<PlacedAt | null>;
   baseOf(map: string, accountId: string): Promise<MapPoint | null>;
-  pitch(map: string, viewer: MapViewer, now: number): Promise<MapPoint | null>;
+  pitch(map: string, viewer: MapViewer, at: MapPoint, now: number): Promise<PlacedAt | null>;
   strike(map: string, accountId: string, now: number): Promise<boolean>;
   hqAllianceIds(map: string): Promise<string[]>;
   hqs(map: string): Promise<{ allianceId: string; x: number; y: number }[]>;
@@ -51,21 +51,21 @@ export interface MapApi {
   sendAid(viewer: MapViewer, villageId: string, troops: Troops, now: number): Promise<SendMarchResult>;
   recallHarvest(viewer: MapViewer, marchId: string, now: number): Promise<RecallHarvestResult>;
   /** Carries the viewer's camp to a free place nearby. */
-  moveBase(viewer: MapViewer, now: number): Promise<MapPoint>;
+  moveBase(viewer: MapViewer, now: number): Promise<PlacedAt>;
   setHq(viewer: MapViewer, x: number, y: number, now: number): Promise<HqResult>;
   hqOf(allianceId: string): Promise<HqPlace | null>;
   /** Tells the map how far the alliance has come, so its headquarters is drawn so. */
   setHqLevel(allianceId: string, level: number, rallyPlaces: number, now: number): Promise<void>;
   /** The computer-run camps that keep the viewer's alliance company, `count` at most. */
   companions(viewer: MapViewer, count: number, now: number): Promise<CompanionView[]>;
-  /** The map as somebody from another land sees it: nothing is placed for them. With the landmarks. */
+  /** The map without a camp being placed for the viewer. With the landmarks. */
   peek(viewerId: string, allianceId: string | null, now: number): Promise<MapSnapshot>;
-  /** Sets the camp down on the first free one of `tiles` (null: anywhere free), or answers null when none is. It stood nowhere or elsewhere on this map before. */
-  settleAt(viewer: MapViewer, tiles: readonly MapPoint[] | null, now: number): Promise<MapPoint | null>;
+  /** Sets the camp down on the first free one of `tiles`, or answers null when none is. */
+  settleAt(viewer: MapViewer, tiles: readonly MapPoint[], now: number): Promise<PlacedAt | null>;
   /** Where a player's camp stands, or null before it has one. */
   baseOf(accountId: string): Promise<MapPoint | null>;
   /** Pitches the tents of the viewer's expedition, and takes them down. */
-  pitch(viewer: MapViewer, now: number): Promise<MapPoint | null>;
+  pitch(viewer: MapViewer, at: MapPoint, now: number): Promise<PlacedAt | null>;
   strike(accountId: string, now: number): Promise<boolean>;
   hqAllianceIds(): Promise<string[]>;
   /** Every alliance HQ on the map. */
@@ -99,7 +99,7 @@ export const durableMap = (env: Env, server: string): MapApi => {
     peek: (viewerId, allianceId, now) => stub.peek(server, viewerId, allianceId, now),
     settleAt: (viewer, tiles, now) => stub.settleAt(server, viewer, tiles, now),
     baseOf: (accountId) => stub.baseOf(server, accountId),
-    pitch: (viewer, now) => stub.pitch(server, viewer, now),
+    pitch: (viewer, at, now) => stub.pitch(server, viewer, at, now),
     strike: (accountId, now) => stub.strike(server, accountId, now),
     hqAllianceIds: () => stub.hqAllianceIds(server),
     hqs: () => stub.hqs(server),
@@ -113,6 +113,7 @@ export const durableMap = (env: Env, server: string): MapApi => {
       headers.set("x-handle", v.handle);
       headers.set("x-alliance-id", v.allianceId ?? "");
       headers.set("x-alliance-tag", v.allianceTag ?? "");
+      headers.set("x-home", v.home ?? "");
       headers.set("x-map", server);
       headers.set("x-now", String(now));
       return stub.fetch(new Request(req.url, { headers }));

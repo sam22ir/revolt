@@ -1,8 +1,8 @@
 import { DurableObject } from "cloudflare:workers";
-import type { CompanionView, HeroLoadout, Tactic, MapPoint, MapSnapshot, Troops } from "@revolt/rules";
+import { isBackgroundId, type CompanionView, type HeroLoadout, type Tactic, type MapPoint, type MapSnapshot, type Troops } from "@revolt/rules";
 import type { Env } from "../env.ts";
 import { MapHost, type MapSocket } from "./map-host.ts";
-import { MapService, type HqPlace, type HqResult, type MapViewer, type RecallHarvestResult, type SendMarchResult } from "./map-service.ts";
+import { MapService, type HqPlace, type HqResult, type MapViewer, type PlacedAt, type RecallHarvestResult, type SendMarchResult } from "./map-service.ts";
 
 /** The subprotocol a map client asks for; the 101 answer must echo it. */
 export const MAP_PROTOCOL = "revolt.v1";
@@ -63,7 +63,7 @@ export class WorldMap extends DurableObject<Env> {
     });
   }
 
-  async moveBase(map: string, viewer: MapViewer, now: number): Promise<MapPoint> {
+  async moveBase(map: string, viewer: MapViewer, now: number): Promise<PlacedAt> {
     return this.mapHost().run(now, (s) => {
       s.rememberName(map);
       return s.moveBase(viewer, now);
@@ -131,17 +131,17 @@ export class WorldMap extends DurableObject<Env> {
     });
   }
 
-  async settleAt(map: string, viewer: MapViewer, tiles: readonly MapPoint[] | null, now: number): Promise<MapPoint | null> {
+  async settleAt(map: string, viewer: MapViewer, tiles: readonly MapPoint[], now: number): Promise<PlacedAt | null> {
     return this.mapHost().run(now, (s) => {
       s.rememberName(map);
       return s.settleAt(viewer, tiles, now);
     });
   }
 
-  async pitch(map: string, viewer: MapViewer, now: number): Promise<MapPoint | null> {
+  async pitch(map: string, viewer: MapViewer, at: MapPoint, now: number): Promise<PlacedAt | null> {
     return this.mapHost().run(now, (s) => {
       s.rememberName(map);
-      return s.pitch(viewer, now);
+      return s.pitch(viewer, at, now);
     });
   }
 
@@ -192,7 +192,8 @@ export class WorldMap extends DurableObject<Env> {
     const [client, server] = Object.values(new WebSocketPair()) as [WebSocket, WebSocket];
     this.ctx.acceptWebSocket(server, [accountId]);
     // Places the base if needed. Others hear of a new base through the push; this socket gets its snapshot here.
-    const viewer: MapViewer = { accountId, handle, allianceId: req.headers.get("x-alliance-id") || null, allianceTag: req.headers.get("x-alliance-tag") || null };
+    const home = req.headers.get("x-home");
+    const viewer: MapViewer = { ...(isBackgroundId(home) ? { home } : {}), accountId, handle, allianceId: req.headers.get("x-alliance-id") || null, allianceTag: req.headers.get("x-alliance-tag") || null };
     const snapshot = await this.view(map, viewer, now);
     server.send(JSON.stringify({ type: "map", snapshot }));
     return new Response(null, { status: 101, webSocket: client, headers: { "sec-websocket-protocol": MAP_PROTOCOL } });

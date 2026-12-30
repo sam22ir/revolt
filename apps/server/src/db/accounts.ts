@@ -1,14 +1,16 @@
-import { sameWorld, backgroundOfServer, isBackgroundId, type BackgroundId, HANDLE_ALPHABET, HANDLE_LENGTH, playerNameKey } from "@revolt/rules";
+import { backgroundOfServer, isBackgroundId, type BackgroundId, HANDLE_ALPHABET, HANDLE_LENGTH, playerNameKey } from "@revolt/rules";
 import { isUniqueViolation, type Db, type DbStatement } from "./db.ts";
 
 export interface Account {
   readonly id: string;
   readonly googleSub: string | null;
   readonly googleEmail: string | null;
-  /** The map the camp stands on now: a land of a world (GDD §2.4). */
+  /** The world map the camp stands on. */
   readonly server: string;
   /** The land the player chose at the start: their buildings, heroes and story. */
   readonly home: BackgroundId;
+  /** The land the camp stands in now (rules: src/lands.ts): kept up to date from its tile on the map. */
+  readonly land: BackgroundId;
   /** Until when a camp abroad counts as held by its alliance's ground. */
   readonly shelterUntil: number;
   readonly landMovedAt: number | null;
@@ -24,20 +26,24 @@ interface AccountRow {
   readonly google_email: string | null;
   readonly server: string;
   readonly home: string | null;
+  readonly land: string | null;
   readonly shelter_until: number;
   readonly land_moved_at: number | null;
   readonly handle: string;
   readonly name_changed_at: number | null;
 }
 
-const COLUMNS = "id, google_sub, google_email, server, home, shelter_until, land_moved_at, handle, name_changed_at";
+const COLUMNS = "id, google_sub, google_email, server, home, land, shelter_until, land_moved_at, handle, name_changed_at";
+
+const homeOf = (r: AccountRow): BackgroundId => (isBackgroundId(r.home) ? r.home : backgroundOfServer(r.server));
 
 const toAccount = (r: AccountRow): Account => ({
   id: r.id,
   googleSub: r.google_sub,
   googleEmail: r.google_email,
   server: r.server,
-  home: isBackgroundId(r.home) ? r.home : backgroundOfServer(r.server),
+  home: homeOf(r),
+  land: isBackgroundId(r.land) ? r.land : homeOf(r),
   shelterUntil: r.shelter_until,
   landMovedAt: r.land_moved_at,
   handle: r.handle,
@@ -49,11 +55,11 @@ export const DEFAULT_SERVER = "algeria-1";
 
 export const insertAccount = (
   db: Db,
-  a: { id: string; handle: string; now: number; server?: string; googleSub?: string; googleEmail?: string | null; importedM1?: boolean },
+  a: { id: string; handle: string; now: number; server?: string; home?: BackgroundId; googleSub?: string; googleEmail?: string | null; importedM1?: boolean },
 ): DbStatement =>
   db
     .prepare("INSERT INTO accounts (id, created_at, google_sub, google_email, imported_m1, handle, handle_key, server, home) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(a.id, a.now, a.googleSub ?? null, a.googleEmail ?? null, a.importedM1 === true ? 1 : 0, a.handle, playerNameKey(a.handle), a.server ?? DEFAULT_SERVER, backgroundOfServer(a.server ?? DEFAULT_SERVER));
+    .bind(a.id, a.now, a.googleSub ?? null, a.googleEmail ?? null, a.importedM1 === true ? 1 : 0, a.handle, playerNameKey(a.handle), a.server ?? DEFAULT_SERVER, a.home ?? backgroundOfServer(a.server ?? DEFAULT_SERVER));
 
 /** A random handle from the tag alphabet (32^6, about a billion). */
 export const newHandle = (): string => {
@@ -109,13 +115,6 @@ export const renameAccount = async (
   db: Db,
   a: { id: string; name: string; now: number; prevChangedAt: number | null },
 ): Promise<"ok" | "taken" | "stale"> => {
-  // A name is one player's in the whole world; the index only knows one land.
-  const twin = await db
-    .prepare("SELECT o.server FROM accounts o JOIN accounts me ON me.id = ? WHERE o.handle_key = ? AND o.id != me.id")
-    .bind(a.id, playerNameKey(a.name))
-    .all<{ server: string }>();
-  const mine = await findAccountById(db, a.id);
-  if (mine !== null && twin.results.some((t) => sameWorld(t.server, mine.server))) return "taken";
   try {
     const r = await db
       .prepare("UPDATE accounts SET handle = ?, handle_key = ?, name_changed_at = ? WHERE id = ? AND name_changed_at IS ?")
@@ -134,11 +133,11 @@ export const accountCreatedAt = async (db: Db, accountId: string): Promise<numbe
   return r === null ? null : r.created_at;
 };
 
-/** The camp stands on another map now. What the player's score is read by follows it. */
-export const landedStatements = (db: Db, id: string, server: string, shelterUntil: number, now: number): DbStatement[] => [
-  db.prepare("UPDATE accounts SET server = ?, shelter_until = ?, land_moved_at = ? WHERE id = ?").bind(server, shelterUntil, now, id),
-  db.prepare("UPDATE score_snapshots SET server = ? WHERE account_id = ?").bind(server, id),
-  db.prepare("UPDATE push_tokens SET server = ? WHERE account_id = ?").bind(server, id),
-];
+/** The camp was carried to another place: which land that is in, until when its alliance's ground shelters it, and when it moved. */
+export const landedStatement = (db: Db, id: string, land: BackgroundId, shelterUntil: number, now: number): DbStatement =>
+  db.prepare("UPDATE accounts SET land = ?, shelter_until = ?, land_moved_at = ? WHERE id = ?").bind(land, shelterUntil, now, id);
+
+/** The land its tile lies in, when that is news (the map put it there: a new camp, or one that fled from the army). */
+export const landStatement = (db: Db, id: string, land: BackgroundId): DbStatement => db.prepare("UPDATE accounts SET land = ? WHERE id = ?").bind(land, id);
 
 export const shelterStatement = (db: Db, id: string, until: number): DbStatement => db.prepare("UPDATE accounts SET shelter_until = ? WHERE id = ?").bind(until, id);

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
-  ABROAD_PRODUCTION, advance, baseSiteOk, checkLandMove, createBaseState, isAbroad, isBaseState, LAND_MOVE_REST_MS, landingTile, landMoveCost, landServer, lessonBonus, NO_WORLD, productionFor,
-  sameWorld, serverToJoin, worldServers, type BaseState,
+  ABROAD_PRODUCTION, advance, BACKGROUND_IDS, baseSiteOk, checkLandMove, createBaseState, GEO_ROAD, geographyOf, isAbroad, isBaseState, LAND_MOVE_REST_MS, landAt, landMoveCost, landOfRegion,
+  lessonBonus, MAP_SIZE, NO_WORLD, placeSites, placeVillages, productionFor, REGION_CELL, regionAt, regionNeighbors, type BaseState,
 } from "../src/index.ts";
 
 const T0 = Date.UTC(2026, 5, 1);
@@ -11,28 +11,47 @@ const rich = (over: Partial<BaseState> = {}): BaseState => {
   return { ...s, levels: { ...s.levels, hq: 3, farm: 3 }, resources: { ...s.resources, food: 600, funds: 600 }, ...over };
 };
 
-describe("one world, several lands", () => {
-  test("the same number is the same world; a preview is a world of its own", () => {
-    expect(landServer("algeria-3", "vietnam")).toBe("vietnam-3");
-    expect(sameWorld("algeria-3", "vietnam-3")).toBe(true);
-    expect(sameWorld("algeria-3", "vietnam-2")).toBe(false);
-    expect(worldServers("vietnam-2")).toContain("algeria-2");
-    expect(worldServers("preview-algeria-1")).toEqual(["preview-algeria-1"]);
-    expect(sameWorld("preview-algeria-1", "algeria-1")).toBe(false);
-  });
-
-  test("a new player joins the newest world of any land, so friends meet", () => {
-    expect(serverToJoin("vietnam", [{ id: "algeria-2", openedAt: T0 }, { id: "vietnam-1", openedAt: T0 }], T0, true)).toBe("vietnam-2");
-  });
-
-  test("boats land on free ground near the top corner", () => {
+describe("one map, three lands", () => {
+  test("every region belongs to one land, twelve to each, and each land is in one piece", () => {
+    const ids = Array.from({ length: (MAP_SIZE / REGION_CELL) ** 2 }, (_, id) => id);
+    for (const land of BACKGROUND_IDS) expect(ids.filter((id) => landOfRegion(id) === land), land).toHaveLength(12);
     for (const seed of [1, 77, 4_000_000_000]) {
-      const at = landingTile(seed);
-      expect(baseSiteOk(seed, at.x, at.y)).toBe(true);
-      expect(at.x + at.y).toBeLessThan(60);
-      expect(landingTile(seed)).toEqual(at);
+      const next = regionNeighbors(seed);
+      for (const land of BACKGROUND_IDS) {
+        const own = ids.filter((id) => landOfRegion(id) === land);
+        const seen = new Set([own[0]!]);
+        for (const id of seen) for (const n of next.get(id) ?? []) if (landOfRegion(n) === land) seen.add(n);
+        expect(seen.size, `${land} of ${seed}`).toBe(12);
+      }
     }
+  }, 20_000);
+
+  test("a tile lies in the land of its region, and every land has room for camps", () => {
+    const seed = 77;
+    const room = new Map<string, number>();
+    for (let y = 1; y < MAP_SIZE; y += 5)
+      for (let x = 1; x < MAP_SIZE; x += 5) {
+        expect(landAt(seed, x, y)).toBe(landOfRegion(regionAt(seed, x, y)));
+        if (baseSiteOk(seed, x, y)) room.set(landAt(seed, x, y), (room.get(landAt(seed, x, y)) ?? 0) + 1);
+      }
+    for (const land of BACKGROUND_IDS) expect(room.get(land) ?? 0, land).toBeGreaterThan(60);
   });
+
+  test("the lagoon is the palm coast's: open to the sea, dry-shod roads, nothing standing on it", () => {
+    for (const seed of [1, 77, 4_000_000_000]) {
+      const g = geographyOf(seed, MAP_SIZE);
+      expect(g.lagoon.length, `${seed}`).toBeGreaterThan(300);
+      expect(g.lagoon.some((t) => t.y === 0)).toBe(true);
+      for (const t of g.lagoon) {
+        expect(landAt(seed, t.x, t.y)).toBe("island");
+        expect(g.flags[t.y * g.size + t.x]! & GEO_ROAD).toBe(0);
+        expect(baseSiteOk(seed, t.x, t.y)).toBe(false);
+      }
+      const wet = new Set(g.lagoon.map((t) => `${t.x},${t.y}`));
+      for (const p of [...placeSites(seed, g), ...placeVillages(seed, g, placeSites(seed, g))]) expect(wet.has(`${p.x},${p.y}`), p.id).toBe(false);
+    }
+    expect(geographyOf(77, 64).lagoon, "a small map has none").toEqual([]);
+  }, 30_000);
 });
 
 describe("living abroad", () => {
@@ -48,8 +67,8 @@ describe("living abroad", () => {
   });
 
   test("only in another land, and only once the alliance's ground no longer shelters", () => {
-    const p = { home: "algeria", server: "vietnam-1", shelterUntil: T0 } as const;
-    expect([isAbroad(p, T0 - 1), isAbroad(p, T0), isAbroad({ ...p, server: "algeria-1" }, T0)]).toEqual([false, true, false]);
+    const p = { home: "algeria", land: "vietnam", shelterUntil: T0 } as const;
+    expect([isAbroad(p, T0 - 1), isAbroad(p, T0), isAbroad({ ...p, land: "algeria" }, T0)]).toEqual([false, true, false]);
   });
 
   test("a camp leaves with everyone home, supplies paid, and rests between moves", () => {

@@ -1,5 +1,4 @@
 import type { BackgroundId } from "./background.ts";
-import { SAIL_MS } from "./data/lands.ts";
 import { checkMarch, planMarch } from "./march.ts";
 import type { BaseState, MapPoint, MarchState } from "./base-state.ts";
 import { COMPANIONS_MAX, COMPANIONS_UP_TO, GUARD_STAY_MS, GUARDS_PER_CAMP, SEND_PER_LEVEL, TAKE_PER_LEVEL } from "./data/alliance-aid.ts";
@@ -73,20 +72,19 @@ export type GuardResult<R> = { readonly ok: true; readonly sender: BaseState; re
 
 /**
  * Lends `troops` to a friend's camp: they walk there, stand guard for GUARD_STAY_MS, and walk home. They always come home whole: if the
- * army comes while they are there they fight beside the camp's own, and their hurt are cared for by the friend. `overseas` is the friend's
- * land when it is not the sender's: they sail first, and `from` is where they land.
+ * army comes while they are there they fight beside the camp's own, and their hurt are cared for by the friend.
  */
 export const sendGuard = (
   sender: BaseState,
   receiver: BaseState,
   troops: Troops,
-  p: { readonly id: string; readonly from: MapPoint; readonly to: MapPoint; readonly fromHandle: string; readonly toHandle: string; readonly now: number; readonly overseas?: BackgroundId },
+  p: { readonly id: string; readonly from: MapPoint; readonly to: MapPoint; readonly fromHandle: string; readonly toHandle: string; readonly now: number },
 ): GuardResult<NonNullable<ReturnType<typeof checkMarch>>> => {
   const reason = checkMarch(sender, troops);
   if (reason !== null) return { ok: false, reason };
   const standing = (receiver.guards ?? []).filter((g) => g.until > p.now);
   if (standing.length >= GUARDS_PER_CAMP) return { ok: false, reason: "guards_full" };
-  const arriveAt = planMarch(p.from, p.to, troops, p.now, lessonBonus(sender, "march_speed")).arriveAt + (p.overseas === undefined ? 0 : SAIL_MS);
+  const arriveAt = planMarch(p.from, p.to, troops, p.now, lessonBonus(sender, "march_speed")).arriveAt;
   const until = arriveAt + GUARD_STAY_MS;
   const march: MarchState = {
     id: p.id,
@@ -97,7 +95,6 @@ export const sendGuard = (
     arriveAt,
     returnAt: until + (arriveAt - p.now),
     guard: { handle: p.toHandle, until },
-    ...(p.overseas === undefined ? {} : { land: p.overseas }),
     // Decided when they leave: whole and home at `returnAt`.
     outcome: targetGone(troops),
   };
@@ -115,9 +112,9 @@ export const sendGuard = (
  */
 export const walkHome = (
   base: BaseState,
-  p: { readonly id: string; readonly building: string; readonly site: MapPoint; readonly from: MapPoint; readonly troops: Troops; readonly departAt: number; readonly arriveAt: number; readonly finishedAt: number; readonly now: number; readonly overseas?: BackgroundId },
+  p: { readonly id: string; readonly building: string; readonly site: MapPoint; readonly from: MapPoint; readonly troops: Troops; readonly departAt: number; readonly arriveAt: number; readonly finishedAt: number; readonly now: number },
 ): BaseState => {
-  const returnAt = p.finishedAt + (p.arriveAt - p.departAt) + (p.overseas === undefined ? 0 : SAIL_MS);
+  const returnAt = p.finishedAt + (p.arriveAt - p.departAt);
   if (returnAt <= p.now) return { ...base, troops: addTroops(base.troops, p.troops) };
   const march: MarchState = {
     id: p.id,
@@ -128,7 +125,6 @@ export const walkHome = (
     arriveAt: p.arriveAt,
     returnAt,
     work: { building: p.building },
-    ...(p.overseas === undefined ? {} : { land: p.overseas }),
     outcome: targetGone(p.troops),
   };
   return { ...base, marches: [...base.marches, march] };

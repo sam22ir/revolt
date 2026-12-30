@@ -3,8 +3,6 @@ import {
   CHESTS_PER_DAY,
   GIVE_ALLIANCE_POINTS,
   addSparks,
-  backgroundOfServer,
-  landingTile,
   allianceLevelFor,
   buyFromShop,
   canPerform,
@@ -38,7 +36,6 @@ import { HttpError, json, readJson } from "../http.ts";
 import { offerOf } from "./alliance-buildings.ts";
 import { notifyBuildings, okBody } from "./alliance-view.ts";
 import { authenticate, type Ctx } from "./context.ts";
-import { seedOf } from "./lands.ts";
 import { bestEffort, viewerOf } from "./viewer.ts";
 
 type Reason = AllianceBlockReason | FriendBlockReason | MarchBlockReason | ShopBlockReason;
@@ -183,15 +180,11 @@ export const postGuard = async (ctx: Ctx): Promise<Response> => {
   const map = ctx.deps.map(ctx.env, p.account.server);
   // The sender's camp is placed by looking at the map; a member who never did has none yet.
   await map.view(viewerOf(p.account, p.m), ctx.now);
-  const friend = await findAccountById(db, to.accountId);
-  const theirs = friend?.server ?? p.account.server;
-  const abroad = theirs !== p.account.server;
-  // A friend in another land: the fighters sail, and walk from where they land.
-  const [from, at] = await Promise.all([abroad ? seedOf(ctx, theirs).then((seed) => landingTile(seed)) : map.baseOf(p.account.id), ctx.deps.map(ctx.env, theirs).baseOf(to.accountId)]);
+  const [from, at] = await Promise.all([map.baseOf(p.account.id), map.baseOf(to.accountId)]);
   if (from === null || at === null) return refuse(ctx, "no_camp");
   const id = crypto.randomUUID();
   const res = await together(ctx, p, async (ledger) => {
-    const r = sendGuard(await baseOf(ledger, p.account.id), await baseOf(ledger, to.accountId), troops, { id, from, to: at, fromHandle: p.account.handle, toHandle: handle, now: ctx.now, ...(abroad ? { overseas: backgroundOfServer(theirs) } : {}) });
+    const r = sendGuard(await baseOf(ledger, p.account.id), await baseOf(ledger, to.accountId), troops, { id, from, to: at, fromHandle: p.account.handle, toHandle: handle, now: ctx.now });
     if (!r.ok) return r.reason;
     await ledger.change(p.account.id, () => r.sender);
     await ledger.change(to.accountId, () => r.receiver);

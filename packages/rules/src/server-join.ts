@@ -1,4 +1,4 @@
-import { isPreviewServer, backgroundOfServer, serverFor, type BackgroundId } from "./background.ts";
+import { FIRST_SERVER } from "./background.ts";
 import { CATCH_UP_WINDOW_MS } from "./data/era-jump.ts";
 import { ERA_TRANSITION_MS } from "./data/eras.ts";
 
@@ -18,25 +18,19 @@ export interface ServerOpening {
 /** The `n` of `<background>-<n>`. */
 export const serverNumber = (server: string): number => Number(server.slice(server.lastIndexOf("-") + 1));
 
+/** A world's name: `algeria-<n>` (FIRST_SERVER). */
+const WORLD = /^algeria-[1-9][0-9]*$/;
+
 /**
- * The server a new account of `background` joins at `now`: its land in the newest world of any land (they share a number, src/lands.ts), or
- * in the next one (`<background>-<n+1>`, which the caller records as opened at `now`) once the newest is NEW_SERVER_EVERY_MS old.
- * With `stayTogether` everyone joins the newest one whatever its age: while the modern era is hidden no server jumps, so nobody
- * needs a young one, and friends who come later land on the same map.
- * Names no background owns are ignored. A clock that went backwards never opens a server.
+ * The world a new account joins at `now`, whatever land its player chose: the newest one, or the next (which the caller records as opened at
+ * `now`) once the newest is NEW_SERVER_EVERY_MS old. With `stayTogether` everyone joins the newest one whatever its age: while the modern era
+ * is hidden no server jumps, so nobody needs a young one, and friends who come later land on the same map.
+ * Other names (previews) are ignored. A clock that went backwards never opens a server.
  */
-export const serverToJoin = (background: BackgroundId, servers: readonly ServerOpening[], now: number, stayTogether = false): string => {
+export const serverToJoin = (servers: readonly ServerOpening[], now: number, stayTogether = false): string => {
   let newest: ServerOpening | null = null;
-  for (const s of servers) {
-    if (isPreviewServer(s.id)) continue;
-    try {
-      backgroundOfServer(s.id);
-    } catch {
-      continue;
-    }
-    if (newest === null || serverNumber(s.id) > serverNumber(newest.id)) newest = s;
-  }
-  if (newest === null) return serverFor(background);
-  if (!stayTogether && now - newest.openedAt >= NEW_SERVER_EVERY_MS) return `${background}-${serverNumber(newest.id) + 1}`;
-  return `${background}-${serverNumber(newest.id)}`;
+  for (const s of servers) if (WORLD.test(s.id) && (newest === null || serverNumber(s.id) > serverNumber(newest.id))) newest = s;
+  if (newest === null) return FIRST_SERVER;
+  const next = !stayTogether && now - newest.openedAt >= NEW_SERVER_EVERY_MS;
+  return next ? `algeria-${serverNumber(newest.id) + 1}` : newest.id;
 };

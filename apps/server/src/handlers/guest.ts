@@ -14,7 +14,7 @@ import { openLands } from "./lands.ts";
 
 /**
  * POST /v1/guest — `{ background?, importSave? }` creates a guest account and session for a new device.
- * `background` ("algeria" by default) picks the revolution and so the map server, once and for good (GDD §2.2).
+ * `background` ("algeria" by default) picks the revolution and the land the camp starts in, once and for good (GDD §2.2).
  * A pre-M2 local save may be imported here, and only here, and only into Algeria (it predates Vietnam);
  * it is bounded by `importM1Save`.
  * Limited per client IP per hour, checked before the body is read.
@@ -25,7 +25,7 @@ export const createGuest = async (ctx: Ctx): Promise<Response> => {
   const body = await readJson(ctx.req);
   const background = body.background === undefined ? DEFAULT_BACKGROUND : body.background;
   if (!isBackgroundId(background) || !openLands(ctx.env).includes(background)) throw new HttpError("bad_request");
-  const server = await serverForNewAccount(ctx.env.DB, background, ctx.now, !modernEraOpen(ctx.env, background));
+  const server = await serverForNewAccount(ctx.env.DB, ctx.now, !modernEraOpen(ctx.env, background));
   return newGuest(ctx, background, server, body);
 };
 
@@ -39,10 +39,10 @@ export const newGuest = async (ctx: Ctx, background: BackgroundId, server: strin
   const db = ctx.env.DB;
   const session = await insertSession(db, token, id, ctx.now);
   const handle = await withNewHandle(async (h) => {
-    await db.batch([insertAccount(db, { id, handle: h, now: ctx.now, server, importedM1: imported }), insertBase(db, id, state, ctx.now, imported ? FINISHED_GUIDE : START_GUIDE), session, recordServerOpened(db, server, ctx.now)]);
+    await db.batch([insertAccount(db, { id, handle: h, now: ctx.now, server, home: background, importedM1: imported }), insertBase(db, id, state, ctx.now, imported ? FINISHED_GUIDE : START_GUIDE), session, recordServerOpened(db, server, ctx.now)]);
     return h;
   });
   ctx.deps.analytics.track("guest_created", { background });
-  const account = accountView({ id, googleSub: null, googleEmail: null, server, home: background, shelterUntil: 0, landMovedAt: null, handle, nameChangedAt: null });
+  const account = accountView({ id, googleSub: null, googleEmail: null, server, home: background, land: background, shelterUntil: 0, landMovedAt: null, handle, nameChangedAt: null });
   return json({ token, account, state, guide: imported ? FINISHED_GUIDE : START_GUIDE, now: ctx.now, imported }, 201);
 };

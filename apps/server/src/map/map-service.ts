@@ -73,7 +73,7 @@ import {
   SITE_RESOURCE,
   startMarch,
   strongholdTile,
-  landingTile,
+  landAt,
   expeditionStands,
   expeditionTroops,
   targetGone,
@@ -142,13 +142,18 @@ export interface MapViewer {
   readonly allianceTag: string | null;
   /** How far their camp has come (campLook), when the caller has read it; left out, the map keeps what it knew. */
   readonly look?: number;
-  /** The land they come from: abroad their camp keeps the look of home. Left out, the map keeps what it knew. */
+  /** The land they come from: their camp is first set down there, and keeps its look wherever it goes. Left out, the map keeps what it knew. */
   readonly home?: BackgroundId;
   /** For a rally they call: how much harder their alliance makes it hit, and how many computer-run camps keep the alliance company. */
   readonly force?: number;
   readonly companions?: number;
-  /** The march leaves from their expedition camp on this map: the map their own camp stands on, whose freed regions count for them. */
-  readonly campMap?: string;
+  /** The march leaves from the tents of their expedition, not from their camp. */
+  readonly tents?: true;
+}
+
+/** Where a camp or tents were set down, and the land that is in. */
+export interface PlacedAt extends MapPoint {
+  readonly land: BackgroundId;
 }
 
 /** An alliance's headquarters, and the alliance level the map draws it at. */
@@ -195,7 +200,7 @@ const MOVE_REACH = 12;
 /** Tiles round a fortress's middle where nothing else is put. */
 const FORTRESS_CLEAR = STRONGHOLD_SPACING - 1;
 /** Raise it when the upkeep of a map (`upkeep`) or the ground rules it checks (`baseSiteOk`, the terrain) change, so every map has it done once more. */
-const UPKEEP = 1;
+const UPKEEP = 2;
 /** `respawn_at` of a cleared stronghold: never reached by the clock. */
 const STRONGHOLD_DOWN = Number.MAX_SAFE_INTEGER;
 
@@ -215,7 +220,7 @@ const SCHEMA = [
      PRIMARY KEY (region, from_at))`,
   `CREATE TABLE IF NOT EXISTS alliance_hqs (alliance_id TEXT PRIMARY KEY, tag TEXT NOT NULL,
      x INTEGER NOT NULL, y INTEGER NOT NULL, moved_at INTEGER NOT NULL)`,
-  // The tents of players whose camp stands in another land (rules: src/expedition.ts).
+  // The tents of players' expeditions (rules: src/expedition.ts).
   `CREATE TABLE IF NOT EXISTS outposts (account_id TEXT PRIMARY KEY, x INTEGER NOT NULL, y INTEGER NOT NULL, created_at INTEGER NOT NULL)`,
   // status: open → done (fought). A rally's participants are its rows in `marches`.
   `CREATE TABLE IF NOT EXISTS rallies (id TEXT PRIMARY KEY, alliance_id TEXT NOT NULL, leader_handle TEXT NOT NULL,
@@ -341,10 +346,13 @@ export class MapService {
   private fortsCache: readonly MapPoint[] | null = null;
   private readonly neighbours: Neighbours | null;
 
-  /** The land this map is, or null for a name no land owns (tests). */
-  private landHere(): BackgroundId | null {
-    const land = String(this.meta("name") ?? "").replace(/^preview-/, "").split("-")[0];
-    return isBackgroundId(land) ? land : null;
+  /** The land (rules: src/lands.ts) a tile lies in. */
+  private landOf(p: MapPoint): BackgroundId {
+    return landAt(Number(this.meta("terrain_seed")), p.x, p.y);
+  }
+
+  private placed(p: MapPoint): PlacedAt {
+    return { x: p.x, y: p.y, land: this.landOf(p) };
   }
 
   constructor(private readonly deps: MapServiceDeps) {
@@ -442,7 +450,8 @@ export class MapService {
         if (baseSiteOk(seed, r.x, r.y)) continue;
         let at: MapPoint;
         try {
-          at = this.freeTile();
+          // Not far from where it was, else anywhere in the same land.
+          at = this.placeNear(r, 1, 24) ?? this.freeTile(this.takenTiles(), this.landOf(r));
         } catch {
           // A full map keeps the old place rather than failing to load.
           continue;
@@ -535,52 +544,55 @@ export class MapService {
     }));
   }
 
-  /** The map as somebody from another land sees it: nothing is placed for them, and nothing of it is theirs but their alliance's hall. */
+  /** The map without a camp being placed for the viewer: nothing of it is theirs but their alliance's hall. */
   peek(viewerId: string, allianceId: string | null, now: number): MapSnapshot {
     const snap = this.snapshot(viewerId, now);
     return { ...snap, hqs: this.hqViews(allianceId), geography: this.geographyWire() };
   }
 
-  /** Sets the viewer's camp down on the first free one of `tiles`, or anywhere free without them. Null when none of them is. */
-  settleAt(viewer: MapViewer, tiles: readonly MapPoint[] | null, now: number): MapOp<MapPoint | null> {
-    const seed = Number(this.meta("terrain_seed"));
-    const taken = this.takenTiles();
-    const free = (p: MapPoint): boolean => baseSiteOk(seed, p.x, p.y) && !this.underFortress(p.x, p.y) && taken.every((t) => Math.max(Math.abs(t.x - p.x), Math.abs(t.y - p.y)) > PLACEMENT_SPACING);
-    const to = tiles === null ? this.freeTile(taken) : (tiles.find(free) ?? null);
-    if (to === null) return { value: null, events: [] };
+  /** Sets the viewer's camp down on the first free one of `tiles`. Null when none of them is. */
+  settleAt(viewer: MapViewer, tiles: readonly MapPoint[], now: number): MapOp<PlacedAt | null> {
+    const to = tiles.find(this.openGround(viewer.accountId));
+    if (to === undefined) return { value: null, events: [] };
     this.touchPlayer(viewer);
     this.deps.sql.exec(
       "INSERT INTO map_bases (account_id, tag, x, y, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (account_id) DO UPDATE SET x = excluded.x, y = excluded.y",
       viewer.accountId, viewer.handle, to.x, to.y, now,
     );
-    return { value: to, events: [MAP_CHANGED] };
+    return { value: this.placed(to), events: [MAP_CHANGED] };
+  }
+
+  /** Whether a camp or tents of this player may be set down on a tile. Their own old place does not stand in the way. */
+  private openGround(accountId: string): (p: MapPoint) => boolean {
+    const seed = Number(this.meta("terrain_seed"));
+    const own = this.baseOf(accountId);
+    const taken = this.takenTiles().filter((t) => own === null || t.x !== own.x || t.y !== own.y);
+    return (p) => baseSiteOk(seed, p.x, p.y) && !this.underFortress(p.x, p.y) && taken.every((t) => Math.max(Math.abs(t.x - p.x), Math.abs(t.y - p.y)) > PLACEMENT_SPACING);
   }
 
   private outpostOf(accountId: string): MapPoint | null {
     return this.rows<MapPoint>("SELECT x, y FROM outposts WHERE account_id = ?", accountId)[0] ?? null;
   }
 
-  /** Pitches the tents of the viewer's expedition: near their alliance's headquarters when it is on this map, else where the boats land. */
-  pitch(viewer: MapViewer, now: number): MapOp<MapPoint | null> {
-    const near = (viewer.allianceId === null ? null : this.hqOf(viewer.allianceId)) ?? landingTile(Number(this.meta("terrain_seed")), MAP_SIZE);
-    const at = this.placeNear(near, 2, 14) ?? this.freeTile();
+  /** Pitches the tents of the viewer's expedition at `at`. Null when that ground is not free. */
+  pitch(viewer: MapViewer, at: MapPoint, now: number): MapOp<PlacedAt | null> {
+    if (!this.openGround("")(at)) return { value: null, events: [] };
     this.touchPlayer(viewer);
     this.deps.sql.exec("INSERT INTO outposts (account_id, x, y, created_at) VALUES (?, ?, ?, ?) ON CONFLICT (account_id) DO UPDATE SET x = excluded.x, y = excluded.y, created_at = excluded.created_at", viewer.accountId, at.x, at.y, now);
-    return { value: { x: at.x, y: at.y }, events: [MAP_CHANGED] };
+    return { value: this.placed(at), events: [MAP_CHANGED] };
   }
 
-  /** Takes the tents down: the boats have left. */
+  /** Takes the tents down: they have left. */
   strike(accountId: string): MapOp<boolean> {
     const gone = this.rows("DELETE FROM outposts WHERE account_id = ? RETURNING account_id", accountId).length > 0;
     return { value: gone, events: gone ? [MAP_CHANGED] : [] };
   }
 
   private outpostViews(viewerId: string): Pick<MapSnapshot, "outposts"> {
-    const land = this.landHere() ?? DEFAULT_BACKGROUND;
     const found = this.rows<{ account_id: string; x: number; y: number; tag: string | null; alliance_tag: string | null; home: BackgroundId | null }>(
       "SELECT o.account_id, o.x, o.y, p.handle AS tag, p.alliance_tag, p.home FROM outposts o LEFT JOIN map_players p ON p.account_id = o.account_id ORDER BY o.created_at, o.account_id",
     );
-    return found.length === 0 ? {} : { outposts: found.map((o) => ({ tag: o.tag ?? "", x: o.x, y: o.y, mine: o.account_id === viewerId, alliance: o.alliance_tag, home: o.home ?? land })) };
+    return found.length === 0 ? {} : { outposts: found.map((o) => ({ tag: o.tag ?? "", x: o.x, y: o.y, mine: o.account_id === viewerId, alliance: o.alliance_tag, home: o.home ?? this.landOf(o) })) };
   }
 
   /** Records a change of name or alliance for a player (best-effort push from the Worker). */
@@ -589,7 +601,6 @@ export class MapService {
   }
 
   snapshot(viewerId: string, now: number): MapSnapshot {
-    const land = this.landHere();
     const mine = this.rows<{ alliance_id: string | null }>("SELECT alliance_id FROM map_players WHERE account_id = ?", viewerId)[0]?.alliance_id ?? null;
     return {
       map: String(this.meta("name") ?? ""),
@@ -598,7 +609,7 @@ export class MapService {
       bases: this.rows<{ account_id: string; tag: string; x: number; y: number; alliance_tag: string | null; look: number | null; home: BackgroundId | null }>(
         `SELECT b.account_id, COALESCE(p.handle, b.tag) AS tag, b.x, b.y, p.alliance_tag, p.look, p.home FROM map_bases b
          LEFT JOIN map_players p ON p.account_id = b.account_id ORDER BY b.created_at, b.account_id`,
-      ).map((b) => ({ tag: b.tag, x: b.x, y: b.y, mine: b.account_id === viewerId, alliance: b.alliance_tag, ...(b.look === null ? {} : { look: b.look }), ...(b.home === null || b.home === land ? {} : { home: b.home }) })),
+      ).map((b) => ({ tag: b.tag, x: b.x, y: b.y, mine: b.account_id === viewerId, alliance: b.alliance_tag, ...(b.look === null ? {} : { look: b.look }), ...(b.home === null || b.home === this.landOf(b) ? {} : { home: b.home }) })),
       npcs: this.npcViews(),
       // The seed stays on the server until the battle is over.
       marches: this.rows<MarchRow>("SELECT * FROM marches WHERE phase != 'pending' ORDER BY depart_at, id").map((m) => ({
@@ -682,29 +693,27 @@ export class MapService {
   async sendMarch(viewer: MapViewer, npcId: string, troops: Troops, heroes: HeroLoadout | null, now: number, tactic: Tactic | null = null): Promise<MapOp<SendMarchResult>> {
     const events: MapEvent[] = [];
     if (this.touchPlayer(viewer)) events.push(MAP_CHANGED);
-    // From the expedition camp, the camp itself stays where it is: on another map, with that map's freed regions.
-    const tents = viewer.campMap === undefined ? null : this.outpostOf(viewer.accountId);
-    const placed = viewer.campMap === undefined ? this.ensureBase(viewer, now) : { at: tents ?? { x: 0, y: 0 }, created: false };
+    const tents = viewer.tents === true ? this.outpostOf(viewer.accountId) : null;
+    const placed = viewer.tents === true ? { at: tents ?? { x: 0, y: 0 }, created: false } : this.ensureBase(viewer, now);
     if (placed.created) events.push(MAP_CHANGED);
     const stored = await loadBase(this.deps.db, viewer.accountId);
     if (stored === null) return { value: { ok: false, error: "not_found" }, events };
     const npc = this.rows<NpcRow>("SELECT id, level, x, y, region_id FROM npcs WHERE id = ? AND respawn_at IS NULL", npcId)[0];
-    const world = viewer.campMap === undefined ? this.world() : await loadWorld(this.deps.db, viewer.campMap);
+    const world = this.world();
     const advanced = advance(stored.state, now, world);
-    const land = this.landHere();
-    if (viewer.campMap !== undefined && (tents === null || land === null || !expeditionStands(advanced.expedition, now) || advanced.expedition.land !== land)) return { value: { ok: false, reason: "no_expedition", state: advanced }, events };
+    if (viewer.tents === true && (tents === null || !expeditionStands(advanced.expedition, now))) return { value: { ok: false, reason: "no_expedition", state: advanced }, events };
     if (npc === undefined) return { value: { ok: false, reason: "target_gone", state: advanced }, events };
     if (npcLevel(npc.level)?.rallyOnly === true) return { value: { ok: false, reason: "rally_only", state: advanced }, events };
-    const reason = checkMarch(advanced, troops, heroes, viewer.campMap === undefined ? advanced.troops : expeditionTroops(advanced));
+    const reason = checkMarch(advanced, troops, heroes, viewer.tents === true ? expeditionTroops(advanced) : advanced.troops);
     if (reason !== null) return { value: { ok: false, reason, state: advanced }, events };
 
     const id = this.deps.newId();
-    // An expedition walks foreign ground, wherever its camp stands.
+    // An expedition walks the ground its tents stand on, wherever the camp is.
     const { abroad: _camp, ...rest } = advanced;
-    const walks = viewer.campMap === undefined ? advanced : land === viewer.home ? rest : { ...rest, abroad: true as const };
+    const walks = tents === null ? advanced : this.landOf(tents) === viewer.home ? rest : { ...rest, abroad: true as const };
     const speed = lessonBonus(walks, "march_speed") + (heroes === null ? 0 : heroStat(snapshotHeroes(advanced.heroes, heroes), "speed"));
     const timing = planMarch(placed.at, npc, troops, now, speed, tacticWaitMs(tactic ?? undefined));
-    const march: Omit<MarchState, "outcome"> = { id, target: { npcId: npc.id, level: npc.level, x: npc.x, y: npc.y }, from: placed.at, troops, ...timing, ...(tactic === null ? {} : { tactic }), ...(viewer.campMap === undefined || land === null ? {} : { land, expedition: true as const }) };
+    const march: Omit<MarchState, "outcome"> = { id, target: { npcId: npc.id, level: npc.level, x: npc.x, y: npc.y }, from: placed.at, troops, ...timing, ...(tactic === null ? {} : { tactic }), ...(viewer.tents === true ? { expedition: true as const } : {}) };
     this.insertMarchRow(march, viewer.accountId, this.randomU32(), null);
     const result = await this.commitMarch(viewer.accountId, stored, march, now, heroes, (s) => startMarch(s, march, now, world, heroes));
     return { value: result, events: result.ok ? [...events, MAP_CHANGED] : events };
@@ -945,11 +954,11 @@ export class MapService {
     return due === null ? null : Math.max(due, Number(this.meta("last_settled") ?? 0) + NEIGHBOUR_BEAT_MS);
   }
 
-  /** Where the viewer's base is, placing it on a free tile first if needed. The handle is its public name. */
+  /** Where the viewer's base is, placing it on a free tile of their own land first if needed. The handle is its public name. */
   ensureBase(viewer: MapViewer, now: number): { at: MapPoint; created: boolean } {
     const found = this.rows<{ x: number; y: number }>("SELECT x, y FROM map_bases WHERE account_id = ?", viewer.accountId)[0];
     if (found !== undefined) return { at: { x: found.x, y: found.y }, created: false };
-    const at = this.freeTile();
+    const at = this.freeTile(this.takenTiles(), viewer.home ?? null);
     this.deps.sql.exec("INSERT INTO map_bases (account_id, tag, x, y, created_at) VALUES (?, ?, ?, ?, ?)", viewer.accountId, viewer.handle, at.x, at.y, now);
     return { at, created: true };
   }
@@ -1476,20 +1485,22 @@ export class MapService {
    * Carries the viewer's camp to a free place nearby (an army sweep is coming, src/sweep.ts in the rules). Marches already out keep the
    * way they were given and come home to the new place.
    */
-  moveBase(viewer: MapViewer, now: number): MapOp<MapPoint> {
+  moveBase(viewer: MapViewer, now: number): MapOp<PlacedAt> {
     const { at } = this.ensureBase(viewer, now);
     const seed = Number(this.meta("terrain_seed"));
     const taken = this.takenTiles();
     const free = (x: number, y: number): boolean => baseSiteOk(seed, x, y) && !this.underFortress(x, y) && taken.every((p) => Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) > PLACEMENT_SPACING);
+    // It hides in the land it is in: nobody is chased over a border.
+    const land = this.landOf(at);
     const near: MapPoint[] = [];
     for (let y = at.y - MOVE_REACH; y <= at.y + MOVE_REACH; y++) {
       for (let x = at.x - MOVE_REACH; x <= at.x + MOVE_REACH; x++) {
-        if (Math.max(Math.abs(x - at.x), Math.abs(y - at.y)) >= MOVE_LEAST && free(x, y)) near.push({ x, y });
+        if (Math.max(Math.abs(x - at.x), Math.abs(y - at.y)) >= MOVE_LEAST && free(x, y) && this.landOf({ x, y }) === land) near.push({ x, y });
       }
     }
-    const to = near.length > 0 ? near[Math.floor(this.deps.random() * near.length)]! : this.freeTile(taken);
+    const to = near.length > 0 ? near[Math.floor(this.deps.random() * near.length)]! : this.freeTile(taken, land);
     this.deps.sql.exec("UPDATE map_bases SET x = ?, y = ? WHERE account_id = ?", to.x, to.y, viewer.accountId);
-    return { value: to, events: [MAP_CHANGED] };
+    return { value: this.placed(to), events: [MAP_CHANGED] };
   }
 
   /** What a fortress must keep clear of: everything but the roaming targets, which make room for it (`clearGround`). */
@@ -1607,7 +1618,7 @@ export class MapService {
   private geographyWire(): MapGeographyWire {
     const flat = (path: readonly MapPoint[]): number[] => path.flatMap((t) => [t.x, t.y]);
     const g = this.geography();
-    return { wadis: g.wadis.map(flat), roads: g.roads.map(flat), oases: flat(g.oases) };
+    return { wadis: g.wadis.map(flat), roads: g.roads.map(flat), oases: flat(g.oases), lagoon: flat(g.lagoon) };
   }
 
   /** Every resource site of the map (see `placeSites`), cached for the life of this service. */
@@ -1629,13 +1640,14 @@ export class MapService {
   }
 
   /** A random tile where a base may stand (`baseSiteOk`), at least PLACEMENT_SPACING from anything in `taken` (by default, everything). */
-  private freeTile(taken: readonly MapPoint[] = this.takenTiles()): MapPoint {
+  private freeTile(taken: readonly MapPoint[] = this.takenTiles(), land: BackgroundId | null = null): MapPoint {
     const seed = Number(this.meta("terrain_seed"));
     const free = (x: number, y: number, spacing: number): boolean =>
       baseSiteOk(seed, x, y) && taken.every((p) => Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) > spacing);
     for (let i = 0; i < 500; i++) {
       const x = Math.floor(this.deps.random() * MAP_SIZE);
       const y = Math.floor(this.deps.random() * MAP_SIZE);
+      if (land !== null && this.landOf({ x, y }) !== land) continue;
       if (free(x, y, PLACEMENT_SPACING) && !this.underFortress(x, y)) return { x, y };
     }
     // Crowded map: take any tile nobody stands on.

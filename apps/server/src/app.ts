@@ -29,7 +29,7 @@ import { connectMap, getMap, getReports } from "./handlers/map.ts";
 import { getState } from "./handlers/state.ts";
 import { getContest, postContestClaim } from "./handlers/contest.ts";
 import { getSeason, postAssault, postSeasonClaim } from "./handlers/season.ts";
-import { getLands, getWorld, postExpedition, postExpeditionHome, postLandMove } from "./handlers/lands.ts";
+import { getLands, postExpedition, postExpeditionHome, postLandMove } from "./handlers/lands.ts";
 import { postName } from "./handlers/name.ts";
 import { postAccountDelete } from "./handlers/account-delete.ts";
 import { postChatBlock, postChatReport } from "./handlers/chat-safety.ts";
@@ -55,7 +55,6 @@ const ROUTES: Record<string, Handler> = {
   "POST /v1/logout": postLogout,
   "GET /v1/map": getMap,
   "GET /v1/lands": getLands,
-  "GET /v1/world": getWorld,
   "POST /v1/land/move": postLandMove,
   "POST /v1/expedition": postExpedition,
   "GET /v1/season": getSeason,

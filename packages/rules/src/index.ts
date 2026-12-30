@@ -26,7 +26,7 @@ export * from "./contest.ts";
 export * from "./data/contest.ts";
 export * from "./data/gear.ts";
 export { addGear, GEAR_BLOCK_REASONS, gearFound, gearId, gearValue, isGearSlot, mergeGear, NO_GEAR, parseGearId, takeOffGear, wearGear, wornStat, type Gear, type GearBlockReason, type GearId, type GearResult, type Worn } from "./gear.ts";
-export { abroadLoss, abroadProduction, checkLandMove, isAbroad, LAND_BLOCK_REASONS, landingTile, landMoveCost, landServer, sameWorld, worldOf, worldServers, type LandBlockReason } from "./lands.ts";
+export { abroadLoss, abroadProduction, checkLandMove, isAbroad, LAND_BLOCK_REASONS, landAt, landMoveCost, landOfRegion, type LandBlockReason } from "./lands.ts";
 export * from "./data/alliance-shop.ts";
 export { lanternRaidOn, lanternWinsNeeded, nearLantern, strikeLantern, type LanternRaid } from "./lantern-raid.ts";
 export { addSparks, buyFromShop, checkShop, donationSparks, SHOP_BLOCK_REASONS, sparksForDonation, sparksOn, type ShopBlockReason, type SparkLedger } from "./alliance-shop.ts";
@@ -195,7 +195,7 @@ export { RESOURCE_IDS, type ResourceId } from "./resource-id.ts";
 export { canAfford, mapResources, ZERO_RESOURCES, type Resources, subtractResources } from "./resources.ts";
 export { hash32, isSeed, seededRng } from "./rng.ts";
 export { isOnMap, terrainAt, TERRAIN_IDS, valueNoise, type TerrainId } from "./terrain.ts";
-export { fertilityAt, GEO_BANK, GEO_OASIS, GEO_OASIS_RING, GEO_OASIS_SHORE, GEO_ROAD, GEO_WADI, geographyOf, type GeoTile, type Geography } from "./geography.ts";
+export { fertilityAt, GEO_BANK, GEO_LAGOON, GEO_OASIS, GEO_OASIS_RING, GEO_OASIS_SHORE, GEO_ROAD, GEO_WADI, geographyOf, type GeoTile, type Geography } from "./geography.ts";
 export {
   isRegionBorder,
   regionAt,
@@ -282,7 +282,6 @@ export {
   type AllianceCardView,
   type AllianceChestView,
   type AllianceDayView,
-  type WorldLandView,
   type LanternRaidView,
   type AllianceLessonsView,
   type CompanionView,
@@ -304,7 +303,7 @@ export {
 export { HEROES_BY_BACKGROUND, heroesFor, isHeroId, isHeroOf } from "./hero-id.ts";
 export { addShardsToOwned } from "./hero-shards.ts";
 export { STORY, type ChapterReward, type Objective, type StoryChapter } from "./data/story.ts";
-export { BACKGROUND_IDS, BACKGROUND_SERVER, backgroundOfServer, DEFAULT_BACKGROUND, isBackgroundId, isPreviewServer, PREVIEW_SERVER_PREFIX, serverFor, type BackgroundId } from "./background.ts";
+export { BACKGROUND_IDS, backgroundOfServer, DEFAULT_BACKGROUND, isBackgroundId, isPreviewServer, PREVIEW_SERVER_PREFIX, FIRST_SERVER, type BackgroundId } from "./background.ts";
 export {
   chapterInEra,
   chapterStatus,

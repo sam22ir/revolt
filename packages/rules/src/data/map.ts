@@ -13,6 +13,12 @@ export const REGION_CELL = 32;
  */
 export const NPC_COUNT_BY_LEVEL: readonly number[] = [54, 44, 36, 30, 12, 24, 20, 17, 14, 7, 10, 8, 7, 6, 4];
 
+/** Cimarela's lagoon (src/lagoon.ts): its radius in tiles at least and at most, the tiles kept between it and a region's fortress, and half the width of its mouth. */
+export const LAGOON_MIN = 7;
+export const LAGOON_MAX = 15;
+export const LAGOON_MARGIN = 6;
+export const LAGOON_MOUTH = 3.5;
+
 /** Marches one player may have out at once. */
 export const MAX_MARCHES = 2;
 

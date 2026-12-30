@@ -4,7 +4,7 @@ import { findMembership, loadAllianceView, type Membership } from "../db/allianc
 import { buildingViews, loadBuildings, loadTreasury, loadWorkerMarches, settleBuildings } from "../db/alliance-buildings.ts";
 import { lanternRaidView, settleLanterns } from "../db/alliance-lanterns.ts";
 import { json } from "../http.ts";
-import { allianceLevelFor, backgroundOfServer, CHESTS_PER_DAY, companionCount, lanternCap, missionDay, rallyCap, slotsFor, type AllianceView, type CompanionView, type MapPoint } from "@revolt/rules";
+import { allianceLevelFor, CHESTS_PER_DAY, companionCount, lanternCap, missionDay, rallyCap, slotsFor, type AllianceView, type CompanionView, type MapPoint } from "@revolt/rules";
 import type { HqPlace } from "../map/map-client.ts";
 import { currentBase, type Ctx } from "./context.ts";
 import { loadChests, loadDay, loadLessons, loadPerks } from "../db/alliance-together.ts";
@@ -54,7 +54,6 @@ export const viewOf = async (ctx: Ctx, account: Account, m: Membership): Promise
   const day = await loadDay(ctx.env.DB, account.id, today);
   const chests = await loadChests(ctx.env.DB, account.id, ctx.now, CHESTS_PER_DAY - day.chests);
   const levels = {
-    land: backgroundOfServer(m.allianceServer),
     level, donationPoints: points, buildingSlots: slotsFor(level), lanternSlots: lanternCap(level, lessons), firstLesson, lessons, chests,
     companions: await companionsOf(ctx, account, m, view.members.length),
     today: { day: today, gives: day.gives, sent: day.sent, chests: day.chests },
@@ -64,7 +63,6 @@ export const viewOf = async (ctx: Ctx, account: Account, m: Membership): Promise
   const [state, marches] = await Promise.all([loadBuildings(ctx.env.DB, m.allianceId, hq), loadWorkerMarches(ctx.env.DB, m.allianceId)]);
   const { buildings, territory } = buildingViews(state, marches, account.id);
   await bestEffort("shelter", () => updateShelter(ctx, account, async () => {
-    if (account.server !== m.allianceServer) return false;
     const camp = await ctx.deps.map(ctx.env, account.server).baseOf(account.id);
     return camp !== null && territory.some((t) => t.x === camp.x && t.y === camp.y);
   }));

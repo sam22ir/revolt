@@ -79,7 +79,7 @@ test("migrateBaseState: a save from before the newest kind of fighters loads, wh
   const saved = {
     ...base(), troops: old(9), wounded: old(1), healing: { troops: old(2), startedAt: T0, endsAt: T0 + HOUR }, marches: [march],
     guards: [{ id: "g", handle: "a", troops: old(3), from: T0, until: T0 + HOUR }],
-    expedition: { land: "island", at: { x: 1, y: 1 }, troops: old(7), sentAt: T0, arriveAt: T0 },
+    expedition: { at: { x: 1, y: 1 }, troops: old(7), sentAt: T0, arriveAt: T0 },
   };
   expect(isBaseState(saved)).toBe(false);
   const now = migrateBaseState(JSON.parse(JSON.stringify(saved))) as BaseState;

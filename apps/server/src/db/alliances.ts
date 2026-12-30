@@ -2,7 +2,6 @@ import {
   allianceLevelFor,
   memberCap,
   nameKey,
-  worldServers,
   type AllianceBlockReason,
   type AllianceLessonId,
   type AllianceListItem,
@@ -16,7 +15,7 @@ export interface Membership {
   readonly allianceId: string;
   readonly allianceName: string;
   readonly allianceTag: string;
-  /** The map its headquarters and buildings stand on. A member's camp may stand in another land of the same world. */
+  /** The world map its headquarters and buildings stand on. */
   readonly allianceServer: string;
   readonly rank: AllianceRank;
   readonly joinedAt: number;
@@ -74,9 +73,6 @@ export const loadAllianceView = async (db: Db, m: Membership, viewerId: string, 
   return { id: m.allianceId, name: m.allianceName, tag: m.allianceTag, myRank: m.rank, members, maxMembers: await loadMemberCap(db, m.allianceId), hq };
 };
 
-/** Placeholders for every map of the world `server` is in (worldServers). */
-const marks = (server: string): string => worldServers(server).map(() => "?").join(", ");
-
 /** Escapes LIKE wildcards so a search for "50%" means the characters, not a pattern. */
 const likePrefix = (q: string): string => `${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
@@ -88,9 +84,9 @@ export const searchAlliances = async (db: Db, server: string, q: string): Promis
     .prepare(
       `SELECT a.id, a.name, a.tag, (SELECT COUNT(*) FROM alliance_members m WHERE m.alliance_id = a.id) AS members,
          (SELECT donation_points FROM alliance_treasury t WHERE t.alliance_id = a.id) AS points, (SELECT points FROM alliance_lessons l WHERE l.alliance_id = a.id AND l.lesson = '${ROOM_LESSON}') AS room
-       FROM alliances a WHERE a.server IN (${marks(server)}) AND a.name_key LIKE ? ESCAPE '\\' ORDER BY members DESC, a.name_key LIMIT ?`,
+       FROM alliances a WHERE a.server = ? AND a.name_key LIKE ? ESCAPE '\\' ORDER BY members DESC, a.name_key LIMIT ?`,
     )
-    .bind(...worldServers(server), likePrefix(nameKey(q)), SEARCH_LIMIT)
+    .bind(server, likePrefix(nameKey(q)), SEARCH_LIMIT)
     .all<{ id: string; name: string; tag: string; members: number; points: number | null; room: number | null }>();
   return r.results.map((x) => ({ id: x.id, name: x.name, tag: x.tag, members: x.members, maxMembers: capOf(x.points ?? 0, x.room ?? 0) }));
 };
@@ -102,9 +98,6 @@ export const createAlliance = async (
   db: Db,
   a: { id: string; server: string; name: string; tag: string; founderId: string; now: number },
 ): Promise<CreateResult> => {
-  // Names and tags are unique in the whole world; the indexes only know one land.
-  const twin = await db.prepare(`SELECT name_key FROM alliances WHERE server IN (${marks(a.server)}) AND (name_key = ? OR tag = ?) ORDER BY name_key = ? DESC LIMIT 1`).bind(...worldServers(a.server), nameKey(a.name), a.tag, nameKey(a.name)).first<{ name_key: string }>();
-  if (twin !== null) return { ok: false, reason: twin.name_key === nameKey(a.name) ? "name_taken" : "tag_taken" };
   try {
     await db.batch([
       db.prepare("INSERT INTO alliances (id, server, name, name_key, tag, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(a.id, a.server, a.name, nameKey(a.name), a.tag, a.now),
@@ -121,7 +114,7 @@ export const createAlliance = async (
 
 /** The alliance on `server` with this id, or null. */
 export const allianceExists = async (db: Db, id: string, server: string): Promise<boolean> =>
-  (await db.prepare(`SELECT 1 AS x FROM alliances WHERE id = ? AND server IN (${marks(server)})`).bind(id, ...worldServers(server)).first()) !== null;
+  (await db.prepare(`SELECT 1 AS x FROM alliances WHERE id = ? AND server = ?`).bind(id, server).first()) !== null;
 
 /** Joins as a member unless the alliance is full or gone: one guarded statement, so the cap cannot be raced. */
 export const joinAlliance = async (db: Db, accountId: string, allianceId: string, server: string, now: number): Promise<{ ok: true } | { ok: false; reason: AllianceBlockReason }> => {
@@ -130,10 +123,10 @@ export const joinAlliance = async (db: Db, accountId: string, allianceId: string
     const r = await db
       .prepare(
         `INSERT INTO alliance_members (account_id, alliance_id, rank, joined_at)
-         SELECT ?, ?, 'member', ? WHERE EXISTS (SELECT 1 FROM alliances WHERE id = ? AND server IN (${marks(server)}))
+         SELECT ?, ?, 'member', ? WHERE EXISTS (SELECT 1 FROM alliances WHERE id = ? AND server = ?)
            AND (SELECT COUNT(*) FROM alliance_members WHERE alliance_id = ?) < ?`,
       )
-      .bind(accountId, allianceId, now, allianceId, ...worldServers(server), allianceId, cap)
+      .bind(accountId, allianceId, now, allianceId, server, allianceId, cap)
       .run();
     if (r.meta.changes === 1) return { ok: true };
     return { ok: false, reason: (await allianceExists(db, allianceId, server)) ? "alliance_full" : "alliance_gone" };
