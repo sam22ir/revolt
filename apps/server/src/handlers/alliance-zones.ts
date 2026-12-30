@@ -20,12 +20,12 @@ export const zoneAttackRefusal = async (
 ): Promise<AllianceBlockReason | AllianceBuildBlockReason | null> => {
   const npc = snap.npcs.find((n) => n.id === target);
   if (npc === undefined || npc.region === null) return null;
-  const hq = await hqOfAlliance(ctx, account.server, m.allianceId);
+  const hq = await hqOfAlliance(ctx, m.allianceServer, m.allianceId);
   if (hq === null) return "no_hq";
   const db = ctx.env.DB;
-  await settleBuildings(db, await loadWorld(db, account.server), m.allianceId, hq, ctx.now);
+  await settleBuildings(db, m.allianceId, hq, ctx.now);
   const own = await loadBuildings(db, m.allianceId, hq);
-  const others = [...(await loadServerBuildings(db, account.server, await hqsOfServer(ctx, account.server)))]
+  const others = [...(await loadServerBuildings(db, m.allianceServer, await hqsOfServer(ctx, m.allianceServer)))]
     .filter(([k]) => k !== m.allianceId)
     .map(([, v]) => v);
   const r = checkZoneAttack(own, npc.x, npc.y, claimedTiles(others));

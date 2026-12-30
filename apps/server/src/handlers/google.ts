@@ -1,4 +1,4 @@
-import { START_GUIDE } from "@revolt/rules";
+import { backgroundOfServer, START_GUIDE } from "@revolt/rules";
 import { createNewBaseState } from "@revolt/rules";
 import { verifyGoogleIdToken, type GoogleIdentity } from "../auth/google.ts";
 import { newToken } from "../auth/tokens.ts";
@@ -28,7 +28,7 @@ const createLinkedAccount = async (ctx: Ctx, who: GoogleIdentity, server: string
       ]);
       return h;
     });
-    return { id, googleSub: who.sub, googleEmail: who.email, server, handle, nameChangedAt: null };
+    return { id, googleSub: who.sub, googleEmail: who.email, server, home: backgroundOfServer(server), shelterUntil: 0, landMovedAt: null, handle, nameChangedAt: null };
   } catch (e) {
     const owner = isUniqueViolation(e) ? await findAccountByGoogleSub(db, who.sub) : null;
     if (owner === null) throw e;

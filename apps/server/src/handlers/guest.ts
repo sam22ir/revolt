@@ -42,6 +42,6 @@ export const newGuest = async (ctx: Ctx, background: BackgroundId, server: strin
     return h;
   });
   ctx.deps.analytics.track("guest_created", { background });
-  const account = accountView({ id, googleSub: null, googleEmail: null, server, handle, nameChangedAt: null });
+  const account = accountView({ id, googleSub: null, googleEmail: null, server, home: background, shelterUntil: 0, landMovedAt: null, handle, nameChangedAt: null });
   return json({ token, account, state, guide: imported ? FINISHED_GUIDE : START_GUIDE, now: ctx.now, imported }, 201);
 };

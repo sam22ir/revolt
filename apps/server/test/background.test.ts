@@ -72,21 +72,14 @@ describe("separation of the two servers", () => {
     expect((await getMap(server, a.token)).bases).toHaveLength(1);
   });
 
-  test("the same alliance name and tag can exist on both servers, and search and join stay on one", async () => {
+  test("an alliance's name is one in the whole world, and players of every land find and join it", async () => {
     const a = await playerOn("algeria");
     const v = await playerOn("vietnam");
-    const madeA = await create(server, a, "Free Lands", "FL");
-    const madeV = await create(server, v, "Free Lands", "FL");
-    expect(madeA.ok).toBe(true);
-    expect(madeV.ok).toBe(true);
-    expect(madeA.alliance.id).not.toBe(madeV.alliance.id);
-    const outsider = await playerOn("vietnam");
-    const found = await call(server, outsider, "GET", "/v1/alliances?q=Free");
-    expect(found.alliances.map((x: Json) => x.id)).toEqual([madeV.alliance.id]);
-    // Joining by an id from the other server finds no such alliance.
-    const crossed = await join(server, outsider, madeA.alliance.id);
-    expect(crossed).toMatchObject({ ok: false, reason: "alliance_gone" });
-    expect((await join(server, outsider, madeV.alliance.id)).ok).toBe(true);
+    const made = await create(server, a, "Free Lands", "FL");
+    expect(made.ok).toBe(true);
+    expect(await create(server, v, "Free Lands", "FL")).toMatchObject({ ok: false, reason: "name_taken" });
+    expect((await call(server, v, "GET", "/v1/alliances?q=Free")).alliances.map((x: Json) => x.id)).toEqual([made.alliance.id]);
+    expect((await join(server, v, made.alliance.id)).ok).toBe(true);
   });
 
   test("the same handle can exist on both servers but not twice on one", async () => {

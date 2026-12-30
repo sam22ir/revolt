@@ -1,3 +1,4 @@
+import type { BackgroundId } from "./background.ts";
 /**
  * Shapes the server sends and the client reads for the world map (M3). Types only.
  * The server owns every number in them.
@@ -262,6 +263,8 @@ export interface AllianceView {
   readonly myRank: AllianceRank;
   readonly members: readonly AllianceMemberView[];
   readonly maxMembers: number;
+  /** The land the headquarters, the buildings and the ground are in. */
+  readonly land?: BackgroundId;
   /** Where the alliance HQ stands on the map, or null until the leader places it. */
   readonly hq: MapPoint | null;
   /** Alliance buildings (their build status, donations and workers). Optional so older clients still read the view. */
@@ -291,6 +294,18 @@ export interface LanternRaidView extends MapPoint {
   readonly at: number;
   readonly wins: number;
   readonly winsNeeded: number;
+}
+
+/** One land of the player's world (GET /v1/world). */
+export interface WorldLandView {
+  readonly land: BackgroundId;
+  readonly open: boolean;
+  /** The land they chose at the start, and the one their camp stands in now. */
+  readonly home: boolean;
+  readonly here: boolean;
+  readonly camps: number;
+  readonly freed: number;
+  readonly alliances: number;
 }
 
 /** One alliance building as its members see it. */

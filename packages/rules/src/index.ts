@@ -18,6 +18,8 @@ export {
 } from "./alliance.ts";
 export * from "./data/alliance.ts";
 export * from "./data/lanterns.ts";
+export * from "./data/lands.ts";
+export { abroadLoss, abroadProduction, checkLandMove, isAbroad, LAND_BLOCK_REASONS, landingTile, landMoveCost, landServer, sameWorld, worldOf, worldServers, type LandBlockReason } from "./lands.ts";
 export * from "./data/alliance-shop.ts";
 export { lanternRaidOn, lanternWinsNeeded, nearLantern, strikeLantern, type LanternRaid } from "./lantern-raid.ts";
 export { addSparks, buyFromShop, checkShop, donationSparks, SHOP_BLOCK_REASONS, sparksForDonation, sparksOn, type ShopBlockReason, type SparkLedger } from "./alliance-shop.ts";
@@ -267,6 +269,7 @@ export {
   type AllianceCardView,
   type AllianceChestView,
   type AllianceDayView,
+  type WorldLandView,
   type LanternRaidView,
   type AllianceLessonsView,
   type CompanionView,

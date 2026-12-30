@@ -1,3 +1,4 @@
+import { isBackgroundId } from "./background.ts";
 import { isPerkStat } from "./alliance-perks.ts";
 import { isShopOfferId } from "./data/alliance-shop.ts";
 import { MARCH_RESULTS, type BaseState } from "./base-state.ts";
@@ -128,6 +129,7 @@ const isMarch = (m: unknown): boolean =>
   isAid(m.aid) &&
   (m.guard === undefined || (isRecord(m.guard) && typeof m.guard.handle === "string" && isFiniteNumber(m.guard.until))) &&
   (m.work === undefined || (isRecord(m.work) && typeof m.work.building === "string")) &&
+  (m.land === undefined || isBackgroundId(m.land)) &&
   isOutcome(m.outcome);
 
 const isSweep = (v: unknown): boolean =>
@@ -167,6 +169,7 @@ export const isBaseState = (v: unknown): v is BaseState => {
     isPerks(v.perks) &&
     isGuards(v.guards) &&
     isSparks(v.sparks) &&
+    (v.abroad === undefined || v.abroad === true) &&
     isQueue(v.queue) &&
     (v.queue2 === undefined || isQueue(v.queue2)) &&
     isTroops(v.troops) &&

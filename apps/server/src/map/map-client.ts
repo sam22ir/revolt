@@ -21,6 +21,8 @@ export interface MapStub {
   hqOf(map: string, allianceId: string): Promise<HqPlace | null>;
   setHqLevel(map: string, allianceId: string, level: number, rallyPlaces: number, now: number): Promise<void>;
   companions(map: string, viewer: MapViewer, count: number, now: number): Promise<CompanionView[]>;
+  peek(map: string, viewerId: string, allianceId: string | null, now: number): Promise<MapSnapshot>;
+  settleAt(map: string, viewer: MapViewer, tiles: readonly MapPoint[] | null, now: number): Promise<MapPoint | null>;
   baseOf(map: string, accountId: string): Promise<MapPoint | null>;
   hqAllianceIds(map: string): Promise<string[]>;
   hqs(map: string): Promise<{ allianceId: string; x: number; y: number }[]>;
@@ -54,6 +56,10 @@ export interface MapApi {
   setHqLevel(allianceId: string, level: number, rallyPlaces: number, now: number): Promise<void>;
   /** The computer-run camps that keep the viewer's alliance company, `count` at most. */
   companions(viewer: MapViewer, count: number, now: number): Promise<CompanionView[]>;
+  /** The map as somebody from another land sees it: nothing is placed for them. With the landmarks. */
+  peek(viewerId: string, allianceId: string | null, now: number): Promise<MapSnapshot>;
+  /** Sets the camp down on the first free one of `tiles` (null: anywhere free), or answers null when none is. It stood nowhere or elsewhere on this map before. */
+  settleAt(viewer: MapViewer, tiles: readonly MapPoint[] | null, now: number): Promise<MapPoint | null>;
   /** Where a player's camp stands, or null before it has one. */
   baseOf(accountId: string): Promise<MapPoint | null>;
   hqAllianceIds(): Promise<string[]>;
@@ -85,6 +91,8 @@ export const durableMap = (env: Env, server: string): MapApi => {
     hqOf: (allianceId) => stub.hqOf(server, allianceId),
     setHqLevel: (allianceId, level, rallyPlaces, now) => stub.setHqLevel(server, allianceId, level, rallyPlaces, now),
     companions: (v, count, now) => stub.companions(server, v, count, now),
+    peek: (viewerId, allianceId, now) => stub.peek(server, viewerId, allianceId, now),
+    settleAt: (viewer, tiles, now) => stub.settleAt(server, viewer, tiles, now),
     baseOf: (accountId) => stub.baseOf(server, accountId),
     hqAllianceIds: () => stub.hqAllianceIds(server),
     hqs: () => stub.hqs(server),

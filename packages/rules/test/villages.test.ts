@@ -88,10 +88,10 @@ describe("helping", () => {
 });
 
 describe("needs and days", () => {
-  test("the day turns at local midnight, per background", () => {
+  test("the day turns at midnight, the same in every land", () => {
     const midnightUtc = Date.UTC(2026, 10, 28);
     expect(villageDay(midnightUtc - 60 * 60_000, "algeria")).toBe(villageDay(midnightUtc - 60 * 60_000 - 1, "algeria") + 1);
-    expect(villageDay(midnightUtc - 7 * 60 * 60_000, "vietnam")).toBe(villageDay(midnightUtc - 7 * 60 * 60_000 - 1, "vietnam") + 1);
+    expect(villageDay(midnightUtc, "vietnam")).toBe(villageDay(midnightUtc, "algeria"));
   });
 
   test("a village's need is fixed for a day, the same for everyone, and changes over days", () => {

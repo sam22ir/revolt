@@ -135,6 +135,8 @@ export const testMapApi = (tm: TestMap, server: string): MapApi => {
     hqOf: async (allianceId) => tm.host.service.hqOf(allianceId),
     setHqLevel: (allianceId, level, rallyPlaces, now) => run(now, (s) => s.setHqLevel(allianceId, level, rallyPlaces)).then(() => undefined),
     companions: async (v, count, now) => tm.host.service.companions(v, count, now).map(({ name, level, x, y }) => ({ name, level, x, y })),
+    peek: (viewerId, allianceId, now) => run(now, (s) => ({ value: s.peek(viewerId, allianceId, now), events: [] })),
+    settleAt: (v, tiles, now) => run(now, (s) => s.settleAt(v, tiles, now)),
     baseOf: async (accountId) => tm.host.service.baseOf(accountId),
     hqAllianceIds: async () => tm.host.service.hqAllianceIds(),
     hqs: async () => tm.host.service.hqs(),

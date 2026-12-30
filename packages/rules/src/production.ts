@@ -6,6 +6,7 @@ import { INTERNAL_TRUCK_BONUS, INTERNAL_TRUCK_CAP } from "./data/troops.ts";
 import { multiplierBreakpoints, productionMultiplier, type World } from "./liberation.ts";
 import { mapResources, ZERO_RESOURCES, type Resources } from "./resources.ts";
 import { lessonBonus } from "./effects.ts";
+import { abroadProduction } from "./lands.ts";
 
 const MS_PER_HOUR = 3_600_000;
 
@@ -21,7 +22,7 @@ const levelRow = <T>(rows: readonly T[], level: number): T => {
 export const storageCap = (hqLevel: number): Resources => levelRow(STORAGE_CAPS, Math.max(1, hqLevel));
 
 /** The storage cap of a base: the HQ's, raised by the weavers' storage lessons (rounded down). */
-export const storageCapFor = (state: Pick<BaseState, "levels" | "lessons" | "perks">): Resources => {
+export const storageCapFor = (state: Pick<BaseState, "levels" | "lessons" | "perks" | "abroad">): Resources => {
   const base = storageCap(state.levels.hq);
   const more = 1 + lessonBonus(state, "storage");
   return mapResources((id) => Math.floor(base[id] * more));
@@ -34,8 +35,8 @@ export const internalTruckBonus = (trucksAtHome: number): number => INTERNAL_TRU
  * Hourly output of a base: the buildings' production, raised by the trucks at home (not popular support), with the
  * messengers' support lesson on popular support.
  */
-export const productionFor = (state: Pick<BaseState, "levels" | "lessons" | "troops" | "perks">, multiplier: number): Resources => {
-  const rate = productionPerHour(state.levels, multiplier);
+export const productionFor = (state: Pick<BaseState, "levels" | "lessons" | "troops" | "perks" | "abroad">, multiplier: number): Resources => {
+  const rate = productionPerHour(state.levels, multiplier * abroadProduction(state));
   const hauled = 1 + internalTruckBonus(state.troops.truck);
   return mapResources((id) => (id === "support" ? rate.support * (1 + lessonBonus(state, "support_rate")) : rate[id] * hauled));
 };

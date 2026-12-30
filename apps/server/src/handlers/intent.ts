@@ -3,7 +3,6 @@ import {
   companionCount,
   samePerks,
   BUILDING_IDS,
-  backgroundOfServer,
   canPerform,
   claimChapter,
   ERA_BUILDINGS,
@@ -209,7 +208,7 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
         (s, w) => (ERA_BUILDINGS[era].includes(intent.building) ? startUpgrade(s, intent.building, ctx.now, w) : { ok: false, reason: "not_in_era", state: advance(s, ctx.now, w) }),
         (next) => {
           const job = upgradeJobs(next).find((j) => j.building === intent.building);
-          return [job === undefined ? null : missionTick(backgroundOfServer(account.server), ctx.now, "upgrades_started", `upgrade:${job.building}:${job.toLevel}:${job.startedAt}`, 1)];
+          return [job === undefined ? null : missionTick(account.home, ctx.now, "upgrades_started", `upgrade:${job.building}:${job.toLevel}:${job.startedAt}`, 1)];
         },
       );
     }
@@ -222,7 +221,7 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
         (s, w) => (eraTrainsTroop(era, intent.troop) ? startTraining(s, intent.troop, intent.count, ctx.now, w) : { ok: false, reason: "not_in_era", state: advance(s, ctx.now, w) }),
         (next) => {
           const job = next.training;
-          return [job === null ? null : missionTick(backgroundOfServer(account.server), ctx.now, "troops_trained", `train:${job.troop}:${job.startedAt}`, job.count)];
+          return [job === null ? null : missionTick(account.home, ctx.now, "troops_trained", `train:${job.troop}:${job.startedAt}`, job.count)];
         },
       );
     }
@@ -233,17 +232,17 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
     case "recruit":
       // The server picks the seed, so the client never chooses the draw.
       return changeBase(ctx, account, (s, w) => {
-        const r = recruitHero(s, ctx.now, seededRng(crypto.getRandomValues(new Uint32Array(1))[0]!), w, backgroundOfServer(account.server));
+        const r = recruitHero(s, ctx.now, seededRng(crypto.getRandomValues(new Uint32Array(1))[0]!), w, account.home);
         if (!r.ok) return r;
         const { heroId, rarity, duplicate, forced } = r.draw;
         return { ok: true, state: r.state, extra: { draw: { heroId, rarity, duplicate, forced } } };
       });
     case "hero_level":
-      return changeBase(ctx, account, (s) => levelUpHero(s, intent.hero), (next) => [missionTick(backgroundOfServer(account.server), ctx.now, "hero_levels", `hero:${intent.hero}:${next.heroes.owned[intent.hero]?.level ?? 0}`, 1)]);
+      return changeBase(ctx, account, (s) => levelUpHero(s, intent.hero), (next) => [missionTick(account.home, ctx.now, "hero_levels", `hero:${intent.hero}:${next.heroes.owned[intent.hero]?.level ?? 0}`, 1)]);
     case "story_claim": {
       // Modern chapters wait for the server's jump.
       const era = (await serverTimeline(ctx.env, account.server, ctx.now)).era;
-      return changeBase(ctx, account, (s, w) => claimChapter(s, ctx.now, w, backgroundOfServer(account.server), era));
+      return changeBase(ctx, account, (s, w) => claimChapter(s, ctx.now, w, account.home, era));
     }
     case "speedup":
       return speedUpIntent(ctx, account, intent.job, intent.tokens);
@@ -253,7 +252,7 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
         return r.ok ? { ok: true, state: r.state, extra: { appliedMs: r.appliedMs, used: r.used } } : r;
       });
     case "open_gift": {
-      const background = backgroundOfServer(account.server);
+      const background = account.home;
       return changeBase(ctx, account, (s, w) => {
         const r = openGift(s, intent.pick, { day: missionDay(ctx.now, background), now: ctx.now, world: w, background });
         return r.ok ? { ok: true, state: r.state, extra: { reward: r.reward } } : r;
@@ -273,7 +272,7 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
       return res;
     }
     case "tale_answer": {
-      const background = backgroundOfServer(account.server);
+      const background = account.home;
       return changeBase(ctx, account, (s, w) => answerTale(s, intent.option, { accountId: account.id, day: missionDay(ctx.now, background), now: ctx.now, world: w, background }));
     }
     case "march": {
@@ -307,7 +306,7 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
       const r = await ctx.deps.map(ctx.env, account.server).startHarvest(viewer, intent.site, intent.troops, ctx.now);
       if ("error" in r) throw new HttpError(r.error);
       const sent = r.ok ? r.state.marches.at(-1) : undefined;
-      if (sent !== undefined) await countTicks(ctx, account, [missionTick(backgroundOfServer(account.server), ctx.now, "harvests_started", `harvest:${sent.id}`, 1)]);
+      if (sent !== undefined) await countTicks(ctx, account, [missionTick(account.home, ctx.now, "harvests_started", `harvest:${sent.id}`, 1)]);
       return json({ ...r, now: ctx.now });
     }
     case "aid": {
@@ -315,7 +314,7 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
       const r = await ctx.deps.map(ctx.env, account.server).sendAid(viewer, intent.village, intent.troops, ctx.now);
       if ("error" in r) throw new HttpError(r.error);
       const sent = r.ok ? r.state.marches.at(-1) : undefined;
-      if (sent !== undefined) await countTicks(ctx, account, [missionTick(backgroundOfServer(account.server), ctx.now, "village_visits", `aid:${sent.id}`, 1)]);
+      if (sent !== undefined) await countTicks(ctx, account, [missionTick(account.home, ctx.now, "village_visits", `aid:${sent.id}`, 1)]);
       return json({ ...r, now: ctx.now });
     }
     case "harvest_recall": {

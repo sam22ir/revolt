@@ -7,9 +7,10 @@ import {
   claimedTiles,
   donate,
   donationMet,
+  landingTile,
   marchFuelCost,
+  SAIL_MS,
   raiseBuild,
-  backgroundOfServer,
   missionDay,
   RESOURCE_IDS,
   sparksForDonation,
@@ -47,6 +48,7 @@ import type { Account } from "../db/accounts.ts";
 import { HttpError, json, readJson } from "../http.ts";
 import { authenticate, type Ctx } from "./context.ts";
 import { hqOfAlliance, hqsOfServer, notifyBuildings, ok, okWithBase } from "./alliance-view.ts";
+import { seedOf } from "./lands.ts";
 import { viewerFor } from "./viewer.ts";
 
 /** Tiles a build cannot take: every camp, post, resource site, village and headquarters on the map, and the ground close round them. */
@@ -68,7 +70,7 @@ const standing = async (ctx: Ctx): Promise<Standing | Response> => {
   const { account } = await authenticate(ctx);
   const m = await findMembership(ctx.env.DB, account.id);
   if (m === null) return refuse(ctx, "not_member");
-  const hq = await hqOfAlliance(ctx, account.server, m.allianceId);
+  const hq = await hqOfAlliance(ctx, m.allianceServer, m.allianceId);
   if (hq === null) return refuse(ctx, "no_hq");
   return { account, m, hq };
 };
@@ -98,17 +100,16 @@ export const postBuildStart = async (ctx: Ctx): Promise<Response> => {
   const db = ctx.env.DB;
   const world = await loadWorld(db, account.server);
   const era = (await serverTimeline(ctx.env, account.server, ctx.now)).era;
-  const { viewer } = await viewerFor(ctx, account);
-  const snap = await ctx.deps.map(ctx.env, account.server).view(viewer, ctx.now);
+  const snap = await ctx.deps.map(ctx.env, m.allianceServer).peek(account.id, m.allianceId, ctx.now);
   if (occupiedTiles(snap).has(tileKey(x, y))) return refuse(ctx, "tile_taken");
-  await settleBuildings(db, world, m.allianceId, hq, ctx.now);
-  const all = await loadServerBuildings(db, account.server, await hqsOfServer(ctx, account.server));
+  await settleBuildings(db, m.allianceId, hq, ctx.now);
+  const all = await loadServerBuildings(db, m.allianceServer, await hqsOfServer(ctx, m.allianceServer));
   const own = all.get(m.allianceId) ?? (await loadBuildings(db, m.allianceId, hq));
   const others = [...all].filter(([k]) => k !== m.allianceId).map(([, v]) => v);
   const r = startBuild(own, { actor: m.rank, era, building, x, y, now: ctx.now }, claimedTiles(others));
   if (!r.ok) return refuse(ctx, r.reason);
   try {
-    await db.batch([insertBuildStatement(db, m.allianceId, account.server, r.site)]);
+    await db.batch([insertBuildStatement(db, m.allianceId, m.allianceServer, r.site)]);
   } catch (e) {
     if (!isUniqueViolation(e)) throw e;
     // The unique index on (server, x, y) is the race guard: someone else claimed the spot, or the kind is already built here.
@@ -125,7 +126,7 @@ export const postBuildRaise = async (ctx: Ctx): Promise<Response> => {
   if (!isStanding(s)) return s;
   const { account, m, hq } = s;
   const db = ctx.env.DB;
-  await settleBuildings(db, await loadWorld(db, account.server), m.allianceId, hq, ctx.now);
+  await settleBuildings(db, m.allianceId, hq, ctx.now);
   let outcome: Reason | null = null;
   await commitPlanned(async () => {
     const r = raiseBuild(await loadBuildings(db, m.allianceId, hq), { actor: m.rank, building, now: ctx.now });
@@ -161,10 +162,10 @@ export const postBuildDonate = async (ctx: Ctx): Promise<Response> => {
   const { account, m, hq } = s;
   const db = ctx.env.DB;
   const world = await loadWorld(db, account.server);
-  await settleBuildings(db, world, m.allianceId, hq, ctx.now);
+  await settleBuildings(db, m.allianceId, hq, ctx.now);
   let outcome: Reason | null = null;
   await commitPlanned(async () => {
-    const ledger = new BaseLedger(db, world, ctx.now);
+    const ledger = new BaseLedger(db, ctx.now);
     const state = await loadBuildings(db, m.allianceId, hq);
     const donor = await ledger.get(account.id);
     if (donor === null) throw new HttpError("not_found");
@@ -176,7 +177,7 @@ export const postBuildDonate = async (ctx: Ctx): Promise<Response> => {
     const before = state.builds.find((b) => b.building === building);
     const after = r.state.builds.find((b) => b.building === building);
     if (before === undefined || after === undefined) throw new Error("donated build vanished");
-    await ledger.change(account.id, (b) => sparksForDonation({ ...b, resources: r.donor }, RESOURCE_IDS.reduce((n, k) => n + r.accepted[k], 0), missionDay(ctx.now, backgroundOfServer(account.server))));
+    await ledger.change(account.id, (b) => sparksForDonation({ ...b, resources: r.donor }, RESOURCE_IDS.reduce((n, k) => n + r.accepted[k], 0), missionDay(ctx.now, account.home)));
     outcome = null;
     return [
       ...donationStatements(db, m.allianceId, after, before.donated),
@@ -190,13 +191,15 @@ export const postBuildDonate = async (ctx: Ctx): Promise<Response> => {
 };
 
 /**
- * Where a member's troops leave from: their base on the map, or the HQ when they have no base yet. The map is read
- * once, before the write, so the travel time does not change between attempts.
+ * Where a member's troops leave from, and how long the sea takes them: their camp when it stands in the alliance's land, else that land's
+ * landing place after the crossing. The headquarters when they have no camp yet. Read once, before the write, so the travel time does not
+ * change between attempts.
  */
-const originOf = async (ctx: Ctx, account: Account, fallback: MapPoint): Promise<MapPoint> => {
+const originOf = async (ctx: Ctx, account: Account, allianceServer: string, fallback: MapPoint): Promise<{ at: MapPoint; sail: number }> => {
+  if (account.server !== allianceServer) return { at: landingTile(await seedOf(ctx, allianceServer)), sail: SAIL_MS };
   const { viewer } = await viewerFor(ctx, account);
   const snap = await ctx.deps.map(ctx.env, account.server).view(viewer, ctx.now);
-  return snap.bases.find((b) => b.mine) ?? fallback;
+  return { at: snap.bases.find((b) => b.mine) ?? fallback, sail: 0 };
 };
 
 /**
@@ -216,8 +219,8 @@ export const postBuildWorkers = async (ctx: Ctx): Promise<Response> => {
   const world = await loadWorld(db, account.server);
   const era = (await serverTimeline(ctx.env, account.server, ctx.now)).era;
   const troop: TroopId = ALLIANCE_WORKER_TROOP[era];
-  await settleBuildings(db, world, m.allianceId, hq, ctx.now);
-  const origin = await originOf(ctx, account, hq);
+  await settleBuildings(db, m.allianceId, hq, ctx.now);
+  const { at: origin, sail } = await originOf(ctx, account, m.allianceServer, hq);
   let outcome: Reason | null = null;
   let sent = 0;
   await commitPlanned(async () => {
@@ -241,7 +244,7 @@ export const postBuildWorkers = async (ctx: Ctx): Promise<Response> => {
       outcome = "nothing_offered";
       return [];
     }
-    const ledger = new BaseLedger(db, world, ctx.now);
+    const ledger = new BaseLedger(db, ctx.now);
     const base = await ledger.get(account.id);
     if (base === null) throw new HttpError("not_found");
     sent = Math.min(count, wanted);
@@ -257,7 +260,7 @@ export const postBuildWorkers = async (ctx: Ctx): Promise<Response> => {
       troops: subtractTroops(b.troops, troops),
       resources: { ...b.resources, fuel: b.resources.fuel - marchFuelCost(troops) },
     }));
-    const arriveAt = ctx.now + travelMs(origin, site, troops);
+    const arriveAt = ctx.now + sail + travelMs(origin, site, troops);
     outcome = null;
     return [
       db
@@ -265,7 +268,7 @@ export const postBuildWorkers = async (ctx: Ctx): Promise<Response> => {
           `INSERT INTO alliance_worker_marches (id, alliance_id, building, account_id, troop, count, depart_at, arrive_at, delivered, from_x, from_y)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
         )
-        .bind(crypto.randomUUID(), m.allianceId, building, account.id, troop, sent, ctx.now, arriveAt, origin.x, origin.y),
+        .bind(crypto.randomUUID(), m.allianceId, building, account.id, troop, sent, ctx.now + sail, arriveAt, origin.x, origin.y),
       ...ledger.statements(),
     ];
   }, db);

@@ -124,6 +124,20 @@ export class WorldMap extends DurableObject<Env> {
     return this.mapHost().service.companions(viewer, count, now).map(({ name, level, x, y }) => ({ name, level, x, y }));
   }
 
+  async peek(map: string, viewerId: string, allianceId: string | null, now: number): Promise<MapSnapshot> {
+    return this.mapHost().run(now, (s) => {
+      s.rememberName(map);
+      return { value: s.peek(viewerId, allianceId, now), events: [] };
+    });
+  }
+
+  async settleAt(map: string, viewer: MapViewer, tiles: readonly MapPoint[] | null, now: number): Promise<MapPoint | null> {
+    return this.mapHost().run(now, (s) => {
+      s.rememberName(map);
+      return s.settleAt(viewer, tiles, now);
+    });
+  }
+
   async baseOf(_map: string, accountId: string): Promise<MapPoint | null> {
     return this.mapHost().service.baseOf(accountId);
   }

@@ -1,5 +1,6 @@
 import {
   backgroundOfServer,
+  worldServers,
   COSMETIC_SLOT,
   EMPTY_PASS,
   fortDamage,
@@ -175,10 +176,13 @@ export interface BoardQuery {
   readonly binds: (string | number)[];
 }
 
+/** Players of all the lands of a world are ranked together: placeholders for its maps. */
+const marks = (server: string): string => worldServers(server).map(() => "?").join(", ");
+
 export const powerBoard = (server: string, column: "power" | "regions"): BoardQuery => ({
   inner: `SELECT s.account_id AS id, a.handle AS name, s.${column} AS score, s.updated_at AS reached
-          FROM score_snapshots s JOIN accounts a ON a.id = s.account_id WHERE s.server = ? AND s.${column} > 0`,
-  binds: [server],
+          FROM score_snapshots s JOIN accounts a ON a.id = s.account_id WHERE s.server IN (${marks(server)}) AND s.${column} > 0`,
+  binds: [...worldServers(server)],
 });
 
 /** Alliances ranked by captured zones and finished buildings (rules `territoryScore`); those holding none are not ranked. */
@@ -189,21 +193,21 @@ export const territoryBoard = (server: string): BoardQuery => ({
                + (SELECT COUNT(*) FROM alliance_buildings b WHERE b.alliance_id = al.id AND b.status = 'done') * ${TERRITORY_PER_BUILDING}) AS score,
               MAX(COALESCE((SELECT MAX(z.captured_at) FROM alliance_zones z WHERE z.alliance_id = al.id), 0),
                   COALESCE((SELECT MAX(b.completed_at) FROM alliance_buildings b WHERE b.alliance_id = al.id AND b.status = 'done'), 0)) AS reached
-            FROM alliances al WHERE al.server = ?) WHERE score > 0`,
-  binds: [server],
+            FROM alliances al WHERE al.server IN (${marks(server)})) WHERE score > 0`,
+  binds: [...worldServers(server)],
 });
 
 export const eventBoard = (server: string, key: string): BoardQuery => ({
   inner: `SELECT l.account_id AS id, a.handle AS name, SUM(l.points) AS score, MAX(l.at) AS reached
-          FROM live_awards l JOIN accounts a ON a.id = l.account_id WHERE l.key = ? AND l.server = ? GROUP BY l.account_id`,
-  binds: [key, server],
+          FROM live_awards l JOIN accounts a ON a.id = l.account_id WHERE l.key = ? AND l.server IN (${marks(server)}) GROUP BY l.account_id`,
+  binds: [key, ...worldServers(server)],
 });
 
 export const allianceBoard = (server: string): BoardQuery => ({
   inner: `SELECT al.id AS id, al.name AS name, SUM(s.power) AS score, MAX(s.updated_at) AS reached
           FROM alliances al JOIN alliance_members m ON m.alliance_id = al.id JOIN score_snapshots s ON s.account_id = m.account_id
-          WHERE al.server = ? GROUP BY al.id`,
-  binds: [server],
+          WHERE al.server IN (${marks(server)}) GROUP BY al.id`,
+  binds: [...worldServers(server)],
 });
 
 const ORDER = "ORDER BY score DESC, reached ASC, name ASC";

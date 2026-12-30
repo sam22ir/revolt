@@ -26,13 +26,13 @@ test("the newest server counts, by number and not by order", () => {
   expect(serverToJoin("algeria", servers, T0 + 111 * DAY)).toBe("algeria-11");
 });
 
-test("other backgrounds and unknown names are ignored", () => {
+test("another land's newer world counts, unknown names do not", () => {
   const servers = [
     { id: "vietnam-5", openedAt: T0 + 50 * DAY },
     { id: "mars-9", openedAt: T0 + 50 * DAY },
     { id: "algeria-1", openedAt: T0 },
   ];
-  expect(serverToJoin("algeria", servers, T0 + 20 * DAY)).toBe("algeria-2");
+  expect(serverToJoin("algeria", servers, T0 + 51 * DAY)).toBe("algeria-5");
 });
 
 test("a clock that went backwards joins the newest server", () => {

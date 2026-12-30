@@ -1,7 +1,6 @@
 import { loadWorld } from "../db/liberations.ts";
 import {
   advance,
-  backgroundOfServer,
   lessonBonus,
   helpMs,
   missionTick,
@@ -149,7 +148,7 @@ const give = async (ctx: Ctx, account: Account, m: Membership, world: World, req
       throw e;
     }
     await bestEffort("mission ticks", () =>
-      writeTicks(db, account.id, [missionTick(backgroundOfServer(account.server), ctx.now, "helps_given", `help:${req.id}`, 1)], ctx.now),
+      writeTicks(db, account.id, [missionTick(account.home, ctx.now, "helps_given", `help:${req.id}`, 1)], ctx.now),
     );
     return { ok: true, request: { id: req.id, accountId: req.accountId, kind: req.kind, endsAt, helps: req.helps + 1, maxHelps: MAX_HELPS_PER_REQUEST, mine: false, helped: true } };
   }

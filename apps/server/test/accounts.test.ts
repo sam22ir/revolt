@@ -279,7 +279,7 @@ test("Google sign-in: linking a guest and verifying ID tokens", async () => {
       const b = await body(res);
       ex(b.switched).toBe(false);
       ex(b.token).toBe(a.token);
-      ex(b.account).toEqual({ background: "algeria", id: a.res.account.id, handle: a.res.account.handle, nameChosen: false, nameChangeAt: 0, google: { email: "player@example.com" } });
+      ex(b.account).toEqual({ background: "algeria", land: "algeria", landMovedAt: null, id: a.res.account.id, handle: a.res.account.handle, nameChosen: false, nameChangeAt: 0, google: { email: "player@example.com" } });
       ex(b.state.queue.building).toBe("hq");
     },
     "signing in again with the same Google account is a no-op": async (s, ex) => {

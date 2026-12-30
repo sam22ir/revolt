@@ -1,3 +1,4 @@
+import type { BackgroundId } from "./background.ts";
 import type { BuildingId } from "./building-id.ts";
 import type { HeroId } from "./hero-id.ts";
 import { EMPTY_HERO_ROSTER, type HeroRoster } from "./hero-roster.ts";
@@ -109,6 +110,8 @@ export interface MarchState {
   readonly guard?: { readonly handle: string; readonly until: number };
   /** Workers on their way home from a building of the alliance (src/alliance-aid.ts `walkHome`). */
   readonly work?: { readonly building: string };
+  /** The land it goes to when that is not the one the camp stands in: its places are on that land's map. */
+  readonly land?: BackgroundId;
   /** How the march fights (data/tactics.ts). Absent on rallies, harvests, aid and older marches. */
   readonly tactic?: Tactic;
   /** Heroes leading the march, if any. Their battle effects use the levels recorded here. */
@@ -142,6 +145,8 @@ export interface BaseState {
   readonly friends?: Readonly<Record<string, number>>;
   /** What the player's alliance gives them (src/alliance-perks.ts). Kept up to date by the server; absent without one. */
   readonly perks?: AlliancePerks;
+  /** The camp stands on foreign ground outside its alliance's (src/lands.ts). Kept up to date by the server; absent at home. */
+  readonly abroad?: true;
   /** Fighters friends lent to this camp (src/alliance-aid.ts). Absent until the first. */
   readonly guards?: readonly Guard[];
   /** Sparks earned by giving to an alliance, and what they bought today (src/alliance-shop.ts). Absent until the first. */

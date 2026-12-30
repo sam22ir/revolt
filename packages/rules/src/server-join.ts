@@ -19,25 +19,24 @@ export interface ServerOpening {
 export const serverNumber = (server: string): number => Number(server.slice(server.lastIndexOf("-") + 1));
 
 /**
- * The server a new account of `background` joins at `now`: the newest one of that background, or the next one
- * (`<background>-<n+1>`, which the caller records as opened at `now`) once the newest is NEW_SERVER_EVERY_MS old.
+ * The server a new account of `background` joins at `now`: its land in the newest world of any land (they share a number, src/lands.ts), or
+ * in the next one (`<background>-<n+1>`, which the caller records as opened at `now`) once the newest is NEW_SERVER_EVERY_MS old.
  * With `stayTogether` everyone joins the newest one whatever its age: while the modern era is hidden no server jumps, so nobody
  * needs a young one, and friends who come later land on the same map.
- * Servers of other backgrounds and names no background owns are ignored. A clock that went backwards never opens a server.
+ * Names no background owns are ignored. A clock that went backwards never opens a server.
  */
 export const serverToJoin = (background: BackgroundId, servers: readonly ServerOpening[], now: number, stayTogether = false): string => {
   let newest: ServerOpening | null = null;
   for (const s of servers) {
     if (isPreviewServer(s.id)) continue;
-    let owner: BackgroundId;
     try {
-      owner = backgroundOfServer(s.id);
+      backgroundOfServer(s.id);
     } catch {
       continue;
     }
-    if (owner === background && (newest === null || serverNumber(s.id) > serverNumber(newest.id))) newest = s;
+    if (newest === null || serverNumber(s.id) > serverNumber(newest.id)) newest = s;
   }
   if (newest === null) return serverFor(background);
   if (!stayTogether && now - newest.openedAt >= NEW_SERVER_EVERY_MS) return `${background}-${serverNumber(newest.id) + 1}`;
-  return newest.id;
+  return `${background}-${serverNumber(newest.id)}`;
 };

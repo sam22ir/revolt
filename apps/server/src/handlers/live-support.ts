@@ -1,9 +1,9 @@
-import { backgroundOfServer, playerPower, regionsLiberated, type BackgroundId, type BaseState } from "@revolt/rules";
+import { playerPower, regionsLiberated, type BackgroundId, type BaseState } from "@revolt/rules";
 import type { Account } from "../db/accounts.ts";
 import { refreshSnapshot } from "../db/live.ts";
 import type { Ctx } from "./context.ts";
 
-export const backgroundOf = (account: Account): BackgroundId => backgroundOfServer(account.server);
+export const backgroundOf = (account: Account): BackgroundId => account.home;
 
 /** Keeps the player's row on the power/regions/alliance boards current. Cheap: it writes only when a value changed. */
 export const syncSnapshot = async (ctx: Ctx, account: Account, state: BaseState): Promise<void> => {

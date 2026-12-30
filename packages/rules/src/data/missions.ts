@@ -81,12 +81,11 @@ export const WEEKLY_GOALS: Readonly<Record<WeeklyGoalId, DailyMissionDef>> = {
 };
 
 /**
- * The daily reset is at local midnight of the background's country, so it does not land mid-afternoon for anyone:
- * Algeria is UTC+1 and Vietnam UTC+7, neither with daylight saving time.
+ * The daily reset, the same for every land: they are one world, and members of one alliance share its day (GDD §2.4). Midnight at UTC+1.
  */
 export const DAILY_RESET_OFFSET_MS: Readonly<Record<BackgroundId, number>> = {
   algeria: 1 * 60 * 60_000,
-  vietnam: 7 * 60 * 60_000,
+  vietnam: 60 * 60_000,
 };
 
 // --- Beginner quests -------------------------------------------------------------------------------------------

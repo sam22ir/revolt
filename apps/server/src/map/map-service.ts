@@ -504,6 +504,37 @@ export class MapService {
     return { value: withGeography ? { ...snap, geography: this.geographyWire() } : snap, events: known || placed.created || gathered ? [MAP_CHANGED] : [] };
   }
 
+  private hqViews(mine: string | null): MapSnapshot["hqs"] {
+    return this.rows<{ alliance_id: string; tag: string; x: number; y: number; level: number }>("SELECT alliance_id, tag, x, y, level FROM alliance_hqs ORDER BY alliance_id").map((h) => ({
+      level: h.level,
+      tag: h.tag,
+      x: h.x,
+      y: h.y,
+      mine: h.alliance_id === mine,
+    }));
+  }
+
+  /** The map as somebody from another land sees it: nothing is placed for them, and nothing of it is theirs but their alliance's hall. */
+  peek(viewerId: string, allianceId: string | null, now: number): MapSnapshot {
+    const snap = this.snapshot(viewerId, now);
+    return { ...snap, hqs: this.hqViews(allianceId), geography: this.geographyWire() };
+  }
+
+  /** Sets the viewer's camp down on the first free one of `tiles`, or anywhere free without them. Null when none of them is. */
+  settleAt(viewer: MapViewer, tiles: readonly MapPoint[] | null, now: number): MapOp<MapPoint | null> {
+    const seed = Number(this.meta("terrain_seed"));
+    const taken = this.takenTiles();
+    const free = (p: MapPoint): boolean => baseSiteOk(seed, p.x, p.y) && !this.underFortress(p.x, p.y) && taken.every((t) => Math.max(Math.abs(t.x - p.x), Math.abs(t.y - p.y)) > PLACEMENT_SPACING);
+    const to = tiles === null ? this.freeTile(taken) : (tiles.find(free) ?? null);
+    if (to === null) return { value: null, events: [] };
+    this.touchPlayer(viewer);
+    this.deps.sql.exec(
+      "INSERT INTO map_bases (account_id, tag, x, y, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT (account_id) DO UPDATE SET x = excluded.x, y = excluded.y",
+      viewer.accountId, viewer.handle, to.x, to.y, now,
+    );
+    return { value: to, events: [MAP_CHANGED] };
+  }
+
   /** Records a change of name or alliance for a player (best-effort push from the Worker). */
   setAlliance(viewer: MapViewer): MapOp<null> {
     return { value: null, events: this.touchPlayer(viewer) ? [MAP_CHANGED] : [] };
@@ -535,13 +566,7 @@ export class MapService {
       villages: this.villagesView(now),
       ...(this.neighbours === null ? {} : { neighbours: this.neighbours.view(now) }),
       zones: zonesOf(Number(this.meta("terrain_seed")), MAP_SIZE).map((z) => ({ id: z.id, x: z.x, y: z.y, radius: z.radius })),
-      hqs: this.rows<{ alliance_id: string; tag: string; x: number; y: number; level: number }>("SELECT alliance_id, tag, x, y, level FROM alliance_hqs ORDER BY alliance_id").map((h) => ({
-        level: h.level,
-        tag: h.tag,
-        x: h.x,
-        y: h.y,
-        mine: h.alliance_id === mine,
-      })),
+      hqs: this.hqViews(mine),
       // Rallies are for the alliance that called them, nobody else.
       rallies: mine === null ? [] : this.rallyViews(mine, viewerId),
       liberations: this.liberationViews(),

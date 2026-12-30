@@ -1,4 +1,4 @@
-import { bestMarch, backgroundOfServer, isTactic, NO_BATTLE_MODIFIER, npcLevel, postureOf, tacticModifier, advance, combineModifiers, lessonBonus, battleOdds, checkLoadout, forecastFor, heroBattleModifier, parseHeroLoadout, parseTroops, snapshotHeroes, veteranModifier, type BestMarchView, type ScoutView } from "@revolt/rules";
+import { bestMarch, isTactic, NO_BATTLE_MODIFIER, npcLevel, postureOf, tacticModifier, advance, combineModifiers, lessonBonus, battleOdds, checkLoadout, forecastFor, heroBattleModifier, parseHeroLoadout, parseTroops, snapshotHeroes, veteranModifier, type BestMarchView, type ScoutView } from "@revolt/rules";
 import { loadBase } from "../db/bases.ts";
 import { loadWorld } from "../db/liberations.ts";
 import { HttpError, json, readJson } from "../http.ts";
@@ -46,7 +46,7 @@ export const postScoutBest = async (ctx: Ctx): Promise<Response> => {
   const stored = await loadBase(ctx.env.DB, account.id);
   if (stored === null) throw new HttpError("not_found");
   const state = advance(stored.state, ctx.now, await loadWorld(ctx.env.DB, account.server));
-  const best = bestMarch(state, backgroundOfServer(account.server), b.level, postureOf(b.target, kind));
+  const best = bestMarch(state, account.home, b.level, postureOf(b.target, kind));
   if (best === null) throw new HttpError("bad_request");
   const tower = state.levels.watchtower;
   const body: BestMarchView = {
