@@ -1,13 +1,14 @@
 import { NO_BATTLE_MODIFIER, type BattleModifier } from "./battle.ts";
 import type { BackgroundId } from "./background.ts";
 import type { BaseState } from "./base-state.ts";
-import { POSTURES, TACTICS, type Posture, type Tactic } from "./data/tactics.ts";
+import { KIND_AGAINST, POSTURES, TACTICS, type Posture, type Tactic } from "./data/tactics.ts";
 import { combineModifiers, veteranModifier } from "./era-jump.ts";
 import { heroBattleModifier, heroesOnMarch, MAX_DEPUTIES, snapshotHeroes, type HeroLoadout } from "./hero-loadout.ts";
 import { heroesFor, type HeroId } from "./hero-id.ts";
 import { npcLevel } from "./npc-battle.ts";
 import { battleOdds, type BattleOdds } from "./scout.ts";
-import { tacticMatch, tacticModifier } from "./tactics.ts";
+import { kindModifier, tacticMatch, tacticModifier } from "./tactics.ts";
+import { FIGHTER_IDS, type TroopId } from "./troop-id.ts";
 import { TROOPS } from "./data/troops.ts";
 import { ZERO_TROOPS, type Troops } from "./troops.ts";
 
@@ -51,15 +52,32 @@ export const bestHeroes = (s: BaseState, background: BackgroundId, tactic: Tacti
   return best;
 };
 
+/** The kinds of fighters from the one that hurts an enemy standing so the most. Mountain fighters first where they are as good. */
+export const kindsAgainst = (posture: Posture | null): readonly (typeof FIGHTER_IDS)[number][] =>
+  [...FIGHTER_IDS].sort((a, b) => hurts(b, posture) - hurts(a, posture));
+
+const hurts = (id: (typeof FIGHTER_IDS)[number], posture: Posture | null): number => TROOPS[id].attack * TROOPS[id].hp * (posture === null ? 1 : KIND_AGAINST[id][posture]);
+
+/** `count` fighters out of those at `home`, the kinds in `order`; those the camp does not have are counted as mountain fighters. */
+const pick = (home: Troops, order: readonly (typeof FIGHTER_IDS)[number][], count: number): Troops => {
+  const out: Record<TroopId, number> = { ...ZERO_TROOPS };
+  let left = count;
+  for (const id of order) {
+    out[id] = Math.min(home[id], left);
+    left -= out[id];
+  }
+  out.infantry += left;
+  return out;
+};
 const force = (infantry: number): Troops => ({ ...ZERO_TROOPS, infantry });
 
 /** The fewest fighters that win against `level` at least BEST_WIN_RATE of the time. */
-export const neededFighters = (level: number, modifier: (infantry: number) => BattleModifier): number => {
+export const neededFighters = (level: number, modifier: (infantry: number) => BattleModifier, of: (count: number) => Troops = force): number => {
   let lo = 1;
   let hi = MOST;
   while (lo < hi) {
     const mid = (lo + hi) >> 1;
-    if ((battleOdds(force(mid), level, modifier(mid))?.winRate ?? 0) >= BEST_WIN_RATE) hi = mid;
+    if ((battleOdds(of(mid), level, modifier(of(mid).infantry))?.winRate ?? 0) >= BEST_WIN_RATE) hi = mid;
     else lo = mid + 1;
   }
   return lo;
@@ -76,14 +94,16 @@ export const bestMarch = (s: BaseState, background: BackgroundId, level: number,
   const tactic = posture === null ? "assault" : bestTactic(posture);
   const heroes = bestHeroes(s, background, tactic);
   const led = heroBattleModifier(heroes === null ? undefined : snapshotHeroes(s.heroes, heroes), tactic);
-  const planned = combineModifiers(led, posture === null ? NO_BATTLE_MODIFIER : tacticModifier(tactic, posture));
+  const planned = combineModifiers(led, posture === null ? NO_BATTLE_MODIFIER : combineModifiers(tacticModifier(tactic, posture), kindModifier(posture)));
+  const order = kindsAgainst(posture);
+  const of = (count: number): Troops => pick(s.troops, order, count);
   const modifier = (infantry: number): BattleModifier => combineModifiers(planned, veteranModifier(s, infantry));
-  const needed = neededFighters(level, modifier);
+  const needed = neededFighters(level, modifier, of);
   const loot = def.loot.food + def.loot.materiel + def.loot.funds;
   const carriers = Math.ceil(loot / (TROOPS.infantry.carry * (1 + (led.carry ?? 0))));
   // Carrying is worth more hands, but not an army for a patrol: up to three times what the fight takes.
   const wanted = Math.max(Math.ceil(needed * BEST_MARGIN), Math.min(carriers, needed * 3));
-  const troops = force(Math.min(s.troops.infantry, wanted));
+  const troops = of(Math.min(FIGHTER_IDS.reduce((n, id) => n + s.troops[id], 0), wanted));
   return { tactic, heroes, troops, odds: battleOdds(troops, level, modifier(troops.infantry)), needed };
 };
 

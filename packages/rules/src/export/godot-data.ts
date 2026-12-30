@@ -64,7 +64,7 @@ import { ITEM_IDS, ITEMS, SPEED_WORKS_ON } from "../data/items.ts";
 import { CRATE_EVERY_MS, CRATES, DAILY_GIFTS, thanksFor, WELCOME_PARCEL } from "../data/gifts.ts";
 import { FRIEND_FROM, NEIGHBOUR_ALLIES, STANDING_FROM } from "../data/neighbours.ts";
 import { bestItems } from "../items.ts";
-import { NIGHT_WAIT_MS, POSTURE_WEIGHTS, POSTURES, TACTIC_EFFECT, TACTIC_MATCH, TACTICS } from "../data/tactics.ts";
+import { KIND_AGAINST, NIGHT_WAIT_MS, POSTURE_WEIGHTS, POSTURES, TACTIC_EFFECT, TACTIC_MATCH, TACTICS } from "../data/tactics.ts";
 import { TALES } from "../data/tales.ts";
 import { SWEEP_MIN_HQ, SWEEP_MOVED_CALM_MS, SWEEP_WARNING_MS, SWEEP_WARNING_PER_TOWER_MS } from "../data/sweeps.ts";
 import { SWEEP_CHOICES } from "../sweep-state.ts";
@@ -167,7 +167,7 @@ export const buildGodotBalance = (): unknown => ({
   playerName: { min: PLAYER_NAME_MIN, max: PLAYER_NAME_MAX, cooldownMs: NAME_CHANGE_COOLDOWN_MS },
   story: STORY,
   events: EVENTS,
-  tactics: { ids: [...TACTICS], postures: [...POSTURES], postureWeights: POSTURE_WEIGHTS, match: TACTIC_MATCH, effect: TACTIC_EFFECT, nightWaitMs: NIGHT_WAIT_MS },
+  tactics: { ids: [...TACTICS], postures: [...POSTURES], postureWeights: POSTURE_WEIGHTS, match: TACTIC_MATCH, effect: TACTIC_EFFECT, kinds: KIND_AGAINST, nightWaitMs: NIGHT_WAIT_MS },
   items: { ids: [...ITEM_IDS], table: ITEMS, worksOn: SPEED_WORKS_ON },
   gifts: { daily: DAILY_GIFTS, crates: CRATES, crateEveryMs: CRATE_EVERY_MS, welcome: WELCOME_PARCEL },
   neighbours: { allies: NEIGHBOUR_ALLIES, standingFrom: [...STANDING_FROM], friendFrom: FRIEND_FROM, thanks: Array.from({ length: MAX_TARGET_LEVEL }, (_, i) => thanksFor(i + 1)) },

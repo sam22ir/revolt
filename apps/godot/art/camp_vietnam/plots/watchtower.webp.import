@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://uvy8lgprr6r1"
-path="res://.godot/imported/troop_saboteurs.webp-dfcb491b5f3fb9b7a371ff4871df6cf6.ctex"
+uid="uid://ceb6met8wadfw"
+path="res://.godot/imported/watchtower.webp-9dc7abcc1deffb3bc0b994f5d94c6b88.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/icons/troop_saboteurs.webp"
-dest_files=["res://.godot/imported/troop_saboteurs.webp-dfcb491b5f3fb9b7a371ff4871df6cf6.ctex"]
+source_file="res://art/camp_vietnam/plots/watchtower.webp"
+dest_files=["res://.godot/imported/watchtower.webp-9dc7abcc1deffb3bc0b994f5d94c6b88.ctex"]
 
 [params]
 

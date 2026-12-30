@@ -201,8 +201,12 @@ export const en = {
     daily_cap: "You reached today’s speed-up limit",
   },
   nav: { missions: "Missions", map: "Map", base: "Base", reports: "Reports", alliance: "Alliance", heroes: "Heroes", story: "Story", live: "Live", settings: "Settings", bag: "Bag" },
+  /** How a kind of fighter does against the way a target stands. */
+  kind: { all: "Fighters", soldiers: "Soldiers", strong: "Strong here", weak: "Weak here" },
   troop: {
-    infantry: { name: "Infantry", desc: "Frontline fighters. They march, fight and carry the loot home." },
+    infantry: { name: "Mountain fighters", desc: "Steady everywhere, and at their best surprising an enemy who rests in camp." },
+    scout: { name: "Scouts", desc: "Fast and light. They catch what is on the move, and break against walls." },
+    saboteur: { name: "Saboteurs", desc: "Slow and costly, but walls and fortresses open for them. Weak on the open road." },
     sniper: { name: "Sniper", desc: "Long-range marksmen. Strong against infantry, weak against tanks." },
     tank: { name: "Tank", desc: "Armoured and heavy. Strong against snipers, weak against infantry." },
     truck: { name: "Transport truck", desc: "Carries loot on marches. It does not fight and takes hits with the column." },
@@ -387,6 +391,8 @@ export const en = {
     unit: "Unit",
     count: "Number to train",
     maxBatch: "Up to {{count}} per batch",
+    atLevel: "Level {{level}}",
+    needsBarracks: "Barracks level {{level}} teaches them.",
     start: "Train",
     inProgress: "Training {{count}} × {{troop}}",
     home: "At home",
@@ -810,7 +816,9 @@ export const en = {
         oil_depot: { name: "Fuel cache", desc: "Hides fuel for the engines. Higher levels hold more." },
       },
       troop: {
-        infantry: { name: "Light infantry", desc: "Frontline fighters. They march, fight and carry the loot home." },
+        infantry: { name: "Bamboo fighters" },
+        scout: { name: "Trail runners" },
+        saboteur: { name: "Tunnel crews" },
         sniper: { name: "Sharpshooter", desc: "Long-range marksmen. Strong against infantry, weak against tanks." },
         tank: { name: "Armoured vehicle", desc: "Armoured and heavy. Strong against snipers, weak against infantry." },
         truck: { name: "Supply truck", desc: "Carries loot on marches. It does not fight and takes hits with the column." },

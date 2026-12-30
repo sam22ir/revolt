@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bkshjwkbyjtac"
-path="res://.godot/imported/troop_scouts.webp-20fc913b3a65866b1a62df10bfcfc8c9.ctex"
+uid="uid://brm603bupqf2r"
+path="res://.godot/imported/academy.webp-db3cd4692b4f2a1db4a85f561f62dd12.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/icons/troop_scouts.webp"
-dest_files=["res://.godot/imported/troop_scouts.webp-20fc913b3a65866b1a62df10bfcfc8c9.ctex"]
+source_file="res://art/camp_vietnam/plots/academy.webp"
+dest_files=["res://.godot/imported/academy.webp-db3cd4692b4f2a1db4a85f561f62dd12.ctex"]
 
 [params]
 

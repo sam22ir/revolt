@@ -1,6 +1,7 @@
 import { NO_BATTLE_MODIFIER, type BattleModifier } from "./battle.ts";
 import type { NpcKind } from "./data/npcs.ts";
-import { NIGHT_WAIT_MS, POSTURE_WEIGHTS, POSTURES, TACTIC_EFFECT, TACTIC_MATCH, type Posture, type Tactic, type TacticMatch } from "./data/tactics.ts";
+import { mapTroops } from "./troops.ts";
+import { KIND_AGAINST, NIGHT_WAIT_MS, POSTURE_WEIGHTS, POSTURES, TACTIC_EFFECT, TACTIC_MATCH, type Posture, type Tactic, type TacticMatch } from "./data/tactics.ts";
 import { hash32 } from "./rng.ts";
 
 /** Stable 32-bit seed of a string (an id). */
@@ -23,7 +24,13 @@ export const tacticMatch = (tactic: Tactic, posture: Posture): TacticMatch => TA
 export const tacticModifier = (tactic: Tactic | undefined, posture: Posture): BattleModifier => {
   if (tactic === undefined) return NO_BATTLE_MODIFIER;
   const { attack: a, damageTaken } = TACTIC_EFFECT[tacticMatch(tactic, posture)];
-  return { attack: { infantry: a, sniper: a, tank: a, truck: a }, damageTaken };
+  return { attack: mapTroops(() => a), damageTaken };
 };
+
+/** What the kinds of fighters in a march are worth against `posture`: damage only. */
+export const kindModifier = (posture: Posture): BattleModifier => ({
+  attack: mapTroops((id) => (id in KIND_AGAINST ? KIND_AGAINST[id as keyof typeof KIND_AGAINST][posture] : 1)),
+  damageTaken: 1,
+});
 
 export const tacticWaitMs = (tactic: Tactic | undefined): number => (tactic === "night" ? NIGHT_WAIT_MS : 0);

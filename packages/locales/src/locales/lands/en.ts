@@ -191,6 +191,7 @@ export const landsEn = {
     island: {
       name: "Cimarela",
       desc: "An island of cane, drums and cloud-topped hills over a warm sea. Its revolution came ashore in a storm.",
+      troop: { infantry: { name: "Hill fighters" }, scout: { name: "Reef scouts" }, saboteur: { name: "Night saboteurs" } },
       resource: { food: "Provisions" },
       building: {
         hq: { name: "Hill house", desc: "Sets the level limit for every other building and raises storage." },

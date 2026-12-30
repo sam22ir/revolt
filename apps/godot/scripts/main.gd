@@ -2046,7 +2046,7 @@ func _update_radio(now: int, busy: bool) -> void:
 		if key != _worth_key:
 			_worth_key = key
 			_worth = DangerModel.strength(_session.state, _session.background)
-		_tile_panel.home = int(_session.field_state().get("troops", {}).get("infantry", 0))
+		_tile_panel.home = _session.field_state().get("troops", {})
 		_tile_panel.worth = _worth
 		_map.set_strength(_tile_panel.home, _worth)
 
@@ -2118,7 +2118,7 @@ func _quick_march(npc: Dictionary) -> void:
 	_tile_panel.sending = true
 	var id := String(npc["id"])
 	var best := await _session.scout_best(int(npc["level"]), id)
-	var sure: bool = not best.is_empty() and int(best["needed"]) <= int(_session.field_state().get("troops", {}).get("infantry", 0))
+	var sure: bool = not best.is_empty() and int(best["needed"]) <= KindModel.count(_session.field_state().get("troops", {}))
 	var verdict := {"ok": false, "reason": ""}
 	if sure:
 		verdict = await _session.march(id, best["troops"], best["heroes"], String(best["tactic"]))

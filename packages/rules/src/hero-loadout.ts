@@ -7,7 +7,7 @@ import { HERO_IDS, type HeroId } from "./hero-id.ts";
 import type { HeroStat, SkillDef } from "./data/heroes.ts";
 import type { Tactic } from "./data/tactics.ts";
 import type { HeroRoster } from "./hero-roster.ts";
-import type { TroopId } from "./troop-id.ts";
+import { FIGHTER_IDS, type TroopId } from "./troop-id.ts";
 
 export const MAX_DEPUTIES = 2;
 
@@ -82,7 +82,7 @@ export const heroStat = (heroes: MarchHeroes | undefined, stat: HeroStat): numbe
  */
 export const heroBattleModifier = (heroes: MarchHeroes | undefined, tactic?: Tactic): BattleModifier => {
   if (heroes === undefined) return NO_BATTLE_MODIFIER;
-  const attack: Record<TroopId, number> = { infantry: 1, sniper: 1, tank: 1, truck: 1 };
+  const attack: Record<TroopId, number> = { ...NO_BATTLE_MODIFIER.attack };
   let reduction = 0;
   for (const { skill, hero, value } of activeSkills(heroes)) {
     if (skill.stat === "attack" || (tactic !== undefined && skill.stat === tactic)) attack[HEROES[hero].specialty] += value;
@@ -90,5 +90,7 @@ export const heroBattleModifier = (heroes: MarchHeroes | undefined, tactic?: Tac
   }
   const care = heroStat(heroes, "care");
   const carry = heroStat(heroes, "carry");
+  // Whoever leads the mountain fighters leads the scouts and the saboteurs too.
+  for (const id of FIGHTER_IDS) attack[id] = attack.infantry;
   return { attack, damageTaken: Math.max(HERO_MIN_DAMAGE_TAKEN, 1 - reduction), ...(care > 0 ? { care } : {}), ...(carry > 0 ? { carry } : {}) };
 };

@@ -89,6 +89,7 @@ export const landsAr: typeof landsFr = {
     island: {
       name: "سيماريلا",
       desc: "جزيرة من القصب والطبول وتلال تلامس الغيوم فوق بحر دافئ. وصلت ثورتها إلى الشاطئ في عاصفة.",
+      troop: { infantry: { name: "مقاتلو التلال" }, scout: { name: "كشّافة الشعاب" }, saboteur: { name: "فدائيو الليل" } },
       resource: { food: "المؤونة" },
       building: {
         hq: { name: "بيت التلة", desc: "يحدد المستوى الأقصى لباقي المباني ويرفع سعة التخزين." },

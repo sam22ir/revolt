@@ -105,7 +105,7 @@ export const currentBase = async (ctx: Ctx, account: Account): Promise<{ state: 
     sweep = sweepView(state, sweepCtx);
     sweepNotice = nextSweepWarning(state, sweepCtx);
   }
-  // First-era bases are infantry only: any snipers, tanks or trucks they hold (or queue) become infantry. Only asks the era when there is something to fold.
+  // A first-era base holds no snipers, tanks or trucks, a modern one no scouts or saboteurs: any it has (or trains) become infantry. Only asks the era when there may be something to fold.
   const odd = (t: Record<string, number>): boolean => TROOP_IDS.some((id) => id !== "infantry" && (t[id] ?? 0) > 0);
   if (odd(state.troops) || odd(state.wounded) || (state.training !== null && state.training.troop !== "infantry") || (state.healing !== null && odd(state.healing.troops))) {
     state = foldBaseToEra(state, (await serverTimeline(ctx.env, account.server, ctx.now)).era);

@@ -5,6 +5,8 @@
       "infirmary": 1,
       "wounded": {
         "infantry": 0,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -21,6 +23,8 @@
       "expected": {
         "plan": {
           "infantry": 0,
+          "scout": 0,
+          "saboteur": 0,
           "sniper": 0,
           "tank": 0,
           "truck": 0
@@ -44,6 +48,8 @@
       "infirmary": 1,
       "wounded": {
         "infantry": 8,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -60,6 +66,8 @@
       "expected": {
         "plan": {
           "infantry": 8,
+          "scout": 0,
+          "saboteur": 0,
           "sniper": 0,
           "tank": 0,
           "truck": 0
@@ -83,6 +91,8 @@
       "infirmary": 1,
       "wounded": {
         "infantry": 52,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -99,6 +109,8 @@
       "expected": {
         "plan": {
           "infantry": 15,
+          "scout": 0,
+          "saboteur": 0,
           "sniper": 0,
           "tank": 0,
           "truck": 0
@@ -122,6 +134,8 @@
       "infirmary": 4,
       "wounded": {
         "infantry": 52,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -138,6 +152,8 @@
       "expected": {
         "plan": {
           "infantry": 52,
+          "scout": 0,
+          "saboteur": 0,
           "sniper": 0,
           "tank": 0,
           "truck": 0
@@ -161,6 +177,8 @@
       "infirmary": 3,
       "wounded": {
         "infantry": 40,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -177,6 +195,8 @@
       "expected": {
         "plan": {
           "infantry": 6,
+          "scout": 0,
+          "saboteur": 0,
           "sniper": 0,
           "tank": 0,
           "truck": 0
@@ -200,6 +220,8 @@
       "infirmary": 2,
       "wounded": {
         "infantry": 5,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -216,6 +238,8 @@
       "expected": {
         "plan": {
           "infantry": 0,
+          "scout": 0,
+          "saboteur": 0,
           "sniper": 0,
           "tank": 0,
           "truck": 0
@@ -239,6 +263,8 @@
       "infirmary": 2,
       "wounded": {
         "infantry": 5,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -255,6 +281,8 @@
       "expected": {
         "plan": {
           "infantry": 5,
+          "scout": 0,
+          "saboteur": 0,
           "sniper": 0,
           "tank": 0,
           "truck": 0

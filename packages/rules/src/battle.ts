@@ -37,7 +37,7 @@ export interface BattleModifier {
 }
 
 export const NO_BATTLE_MODIFIER: BattleModifier = {
-  attack: { infantry: 1, sniper: 1, tank: 1, truck: 1 },
+  attack: mapTroops(() => 1),
   damageTaken: 1,
 };
 
@@ -49,10 +49,11 @@ export const counterFactor = (from: TroopId, to: Troops): number => {
   return 1 + (COUNTER_BONUS - 1) * (to[countered] / total);
 };
 
-/** One side's damage this round. Draws exactly one random number per fighting type, in `COMBAT_TROOP_IDS` order (trucks deal nothing and draw nothing). */
+/** One side's damage this round. Draws one random number per fighting type, in `COMBAT_TROOP_IDS` order (trucks deal nothing and draw nothing; scouts and saboteurs draw only when there are any, so battles without them are what they always were). */
 const damage = (from: Troops, to: Troops, rng: () => number, attack: BattleModifier["attack"]): number => {
   let sum = 0;
   for (const id of COMBAT_TROOP_IDS) {
+    if ((id === "scout" || id === "saboteur") && from[id] === 0) continue;
     const roll = 0.9 + 0.2 * rng();
     sum += from[id] * TROOPS[id].attack * attack[id] * counterFactor(id, to) * roll;
   }

@@ -90,6 +90,7 @@ export const landsFr: Widen<typeof landsEn> = {
     island: {
       name: "Cimarela",
       desc: "Une île de canne, de tambours et de collines dans les nuages, sur une mer chaude. Sa révolution a touché terre dans une tempête.",
+      troop: { infantry: { name: "Combattants des collines" }, scout: { name: "Éclaireurs du récif" }, saboteur: { name: "Saboteurs de nuit" } },
       resource: { food: "Vivres" },
       building: {
         hq: { name: "Maison de la colline", desc: "Fixe le niveau maximal des autres bâtiments et augmente le stockage." },

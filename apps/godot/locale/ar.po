@@ -661,11 +661,35 @@ msgstr "الإعدادات"
 msgid "nav.bag"
 msgstr "الحقيبة"
 
+msgid "kind.all"
+msgstr "المقاتلون"
+
+msgid "kind.soldiers"
+msgstr "جنود"
+
+msgid "kind.strong"
+msgstr "أقوياء هنا"
+
+msgid "kind.weak"
+msgstr "ضعفاء هنا"
+
 msgid "troop.infantry.name"
-msgstr "المشاة"
+msgstr "مقاتلو الجبل"
 
 msgid "troop.infantry.desc"
-msgstr "مقاتلو الصفوف الأمامية. يسيرون ويقاتلون ويحملون الغنائم إلى القاعدة."
+msgstr "ثابتون في كل مكان، وأشدّ ما يكونون حين يباغتون عدوًا يستريح في معسكره."
+
+msgid "troop.scout.name"
+msgstr "الكشّافة"
+
+msgid "troop.scout.desc"
+msgstr "سريعون وخفاف. يلحقون بكل ما يتحرك، وتردّهم الأسوار."
+
+msgid "troop.saboteur.name"
+msgstr "فدائيو التخريب"
+
+msgid "troop.saboteur.desc"
+msgstr "بطيئون ومكلفون، لكن الأسوار والحصون تنفتح أمامهم. ضعفاء على الطريق المكشوف."
 
 msgid "troop.sniper.name"
 msgstr "القناص"
@@ -1269,6 +1293,12 @@ msgstr "العدد المطلوب تدريبه"
 
 msgid "train.maxBatch"
 msgstr "حتى {count} في الدفعة"
+
+msgid "train.atLevel"
+msgstr "المستوى {level}"
+
+msgid "train.needsBarracks"
+msgstr "تعلّمهم الثكنة عند المستوى {level}."
 
 msgid "train.start"
 msgstr "تدريب"
@@ -3119,10 +3149,13 @@ msgid "background.vietnam.building.oil_depot.desc"
 msgstr "يخفي الوقود للمحركات. كلما ارتفع مستواه حفظ أكثر."
 
 msgid "background.vietnam.troop.infantry.name"
-msgstr "المشاة الخفيفة"
+msgstr "مقاتلو الخيزران"
 
-msgid "background.vietnam.troop.infantry.desc"
-msgstr "مقاتلو الصفوف الأمامية. يسيرون ويقاتلون ويحملون الغنائم إلى القاعدة."
+msgid "background.vietnam.troop.scout.name"
+msgstr "عدّاؤو الدروب"
+
+msgid "background.vietnam.troop.saboteur.name"
+msgstr "فرق الأنفاق"
 
 msgid "background.vietnam.troop.sniper.name"
 msgstr "الرامي المتمرس"
@@ -3147,6 +3180,15 @@ msgstr "سيماريلا"
 
 msgid "background.island.desc"
 msgstr "جزيرة من القصب والطبول وتلال تلامس الغيوم فوق بحر دافئ. وصلت ثورتها إلى الشاطئ في عاصفة."
+
+msgid "background.island.troop.infantry.name"
+msgstr "مقاتلو التلال"
+
+msgid "background.island.troop.scout.name"
+msgstr "كشّافة الشعاب"
+
+msgid "background.island.troop.saboteur.name"
+msgstr "فدائيو الليل"
 
 msgid "background.island.resource.food"
 msgstr "المؤونة"

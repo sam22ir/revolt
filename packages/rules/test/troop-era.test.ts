@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { carryCapacity, createBaseState, foldBaseToEra, foldTroopsToEra, COMBAT_TROOP_IDS, eraTrainsTroop, migrateTroops, TROOP_IDS, TROOPS, COUNTER_BONUS, ZERO_TROOPS } from "../src/index.ts";
+import { carryCapacity, createBaseState, foldBaseToEra, foldTroopsToEra, COMBAT_TROOP_IDS, FIGHTER_IDS, eraTrainsTroop, migrateTroops, TROOP_IDS, TROOPS, COUNTER_BONUS, ZERO_TROOPS } from "../src/index.ts";
 
 describe("troop types by era", () => {
-  it("liberation trains infantry only, modern trains all", () => {
-    expect(eraTrainsTroop("liberation", "infantry")).toBe(true);
+  it("each era trains its own kinds", () => {
+    for (const t of FIGHTER_IDS) expect(eraTrainsTroop("liberation", t)).toBe(true);
     expect(eraTrainsTroop("liberation", "sniper")).toBe(false);
     expect(eraTrainsTroop("liberation", "tank")).toBe(false);
-    for (const t of TROOP_IDS) expect(eraTrainsTroop("modern", t)).toBe(true);
+    for (const t of TROOP_IDS) expect(eraTrainsTroop("modern", t)).toBe(t !== "scout" && t !== "saboteur");
   });
 
   it("fills missing ids with zero when a stored state only has infantry", () => {
@@ -38,16 +38,17 @@ describe("transport trucks", () => {
 
 describe("folding to the era", () => {
   it("turns snipers, tanks and trucks into infantry in the first era, one for one", () => {
-    expect(foldTroopsToEra({ infantry: 5, sniper: 2, tank: 1, truck: 3 }, "liberation")).toEqual({ infantry: 11, sniper: 0, tank: 0, truck: 0 });
+    expect(foldTroopsToEra({ ...ZERO_TROOPS, infantry: 5, scout: 4, sniper: 2, tank: 1, truck: 3 }, "liberation")).toEqual({ ...ZERO_TROOPS, infantry: 11, scout: 4 });
+    expect(foldTroopsToEra({ ...ZERO_TROOPS, infantry: 5, scout: 4, saboteur: 1 }, "modern")).toEqual({ ...ZERO_TROOPS, infantry: 10 });
   });
   it("leaves the modern era and infantry-only counts alone", () => {
-    const t = { infantry: 5, sniper: 2, tank: 1, truck: 3 };
+    const t = { ...ZERO_TROOPS, infantry: 5, sniper: 2, tank: 1, truck: 3 };
     expect(foldTroopsToEra(t, "modern")).toBe(t);
-    const i = { infantry: 5, sniper: 0, tank: 0, truck: 0 };
+    const i = { ...ZERO_TROOPS, infantry: 5 };
     expect(foldTroopsToEra(i, "liberation")).toBe(i);
   });
   it("folds a base's home troops, wounded, training and healing", () => {
-    const base = { ...createBaseState(0), troops: { infantry: 1, sniper: 1, tank: 0, truck: 0 }, wounded: { infantry: 0, sniper: 0, tank: 2, truck: 0 }, training: { troop: "tank", count: 3, startedAt: 0, endsAt: 9 } };
+    const base = { ...createBaseState(0), troops: { ...ZERO_TROOPS, infantry: 1, sniper: 1 }, wounded: { ...ZERO_TROOPS, tank: 2 }, training: { troop: "tank", count: 3, startedAt: 0, endsAt: 9 } };
     const out = foldBaseToEra(base as never, "liberation");
     expect(out.troops.infantry).toBe(2);
     expect(out.wounded.infantry).toBe(2);

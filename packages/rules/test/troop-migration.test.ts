@@ -72,3 +72,17 @@ test("migrateBaseState: already-migrated data is unchanged", () => {
   const s = base({ troops: { ...ZERO_TROOPS, infantry: 5 }, training: { troop: "infantry", count: 1, startedAt: T0, endsAt: T0 + HOUR } });
   expect(migrateBaseState(s)).toEqual(s);
 });
+
+test("migrateBaseState: a save from before the newest kind of fighters loads, wherever fighters are", () => {
+  const old = (infantry: number) => ({ infantry, sniper: 0, tank: 0, truck: 0 });
+  const march = { id: "m", target: { npcId: "n", level: 1, x: 1, y: 1 }, from: { x: 0, y: 0 }, troops: old(5), departAt: T0, arriveAt: T0, returnAt: T0, outcome: { result: "victory", survivors: old(4), wounded: old(1), lost: old(0), loot: LOOT } };
+  const saved = {
+    ...base(), troops: old(9), wounded: old(1), healing: { troops: old(2), startedAt: T0, endsAt: T0 + HOUR }, marches: [march],
+    guards: [{ id: "g", handle: "a", troops: old(3), from: T0, until: T0 + HOUR }],
+    expedition: { land: "island", at: { x: 1, y: 1 }, troops: old(7), sentAt: T0, arriveAt: T0 },
+  };
+  expect(isBaseState(saved)).toBe(false);
+  const now = migrateBaseState(JSON.parse(JSON.stringify(saved))) as BaseState;
+  expect(isBaseState(now)).toBe(true);
+  expect([now.guards![0]!.troops.infantry, now.expedition!.troops.scout, now.marches[0]!.outcome!.survivors.saboteur]).toEqual([3, 0, 0]);
+});

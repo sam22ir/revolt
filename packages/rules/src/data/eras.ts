@@ -1,6 +1,6 @@
 import { BUILDING_IDS, type BuildingId } from "../building-id.ts";
 import type { EraId } from "../era-id.ts";
-import { TROOP_IDS, type TroopId } from "../troop-id.ts";
+import { FIGHTER_IDS, TROOP_IDS, type TroopId } from "../troop-id.ts";
 
 const DAY_MS = 86_400_000;
 
@@ -16,10 +16,10 @@ export const ERA_FINAL_PUSH_MS = DAY_MS;
 /** After the jump every base of the server is shielded this long, so nobody is raided while learning the new base. */
 export const ERA_SHIELD_MS = 2 * 3_600_000;
 
-/** Troop types each era can train: infantry only in the first, plus snipers and tanks in the modern era. Trucks are logistics, not troops. */
+/** Troop types each era can train: the three kinds of fighters in the first; infantry, snipers and tanks in the modern era. Trucks are logistics, not troops. */
 export const ERA_TROOPS: Readonly<Record<EraId, readonly TroopId[]>> = {
-  liberation: ["infantry"],
-  modern: TROOP_IDS,
+  liberation: FIGHTER_IDS,
+  modern: TROOP_IDS.filter((id) => id !== "scout" && id !== "saboteur"),
 };
 
 /** Buildings each era has. The modern era renames and extends them later (era plan: what turns into what). */

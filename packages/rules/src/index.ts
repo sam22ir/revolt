@@ -210,7 +210,7 @@ export {
   type TrainingQuote,
   type TrainingResult,
 } from "./training.ts";
-export { COMBAT_TROOP_IDS, LEGACY_TROOP_IDS, TROOP_IDS, type TroopId } from "./troop-id.ts";
+export { COMBAT_TROOP_IDS, FIGHTER_IDS, LEGACY_TROOP_IDS, TROOP_IDS, type TroopId } from "./troop-id.ts";
 export {
   addTroops,
   hasTroops,
@@ -488,7 +488,7 @@ export { raidableStores, raidPlanFor, settleRaids, shieldEnd, stringSeed, upcomi
 export type { RaidLedger } from "./base-state.ts";
 
 export * from "./data/tactics.ts";
-export { postureOf, tacticMatch, tacticModifier, tacticWaitMs } from "./tactics.ts";
+export { postureOf, kindModifier, tacticMatch, tacticModifier, tacticWaitMs } from "./tactics.ts";
 export * from "./data/sweeps.ts";
 export * from "./sweep-state.ts";
 export * from "./sweep.ts";
@@ -503,7 +503,7 @@ export { GUIDE_BUILDS, GUIDE_COST, GUIDE_RAID_FORCE, GUIDE_RAID_REWARD, GUIDE_RA
 export { hasBeaten, isFirstWin, nextRung, topBeaten } from "./ladder.ts";
 export { builderCount, freeBuilder, isUpgrading, upgradeJobs } from "./builders.ts";
 export { SECOND_BUILDER_HQ } from "./data/builders.ts";
-export { BEST_MARGIN, BEST_WIN_RATE, bestHeroes, bestMarch, bestTactic, neededFighters, type BestMarch } from "./best-march.ts";
+export { kindsAgainst, BEST_MARGIN, BEST_WIN_RATE, bestHeroes, bestMarch, bestTactic, neededFighters, type BestMarch } from "./best-march.ts";
 export { CAMP_LOOK_FROM, campLook } from "./camp-look.ts";
 export { ITEM_IDS, ITEMS, isItemId, MAX_ITEM_HELD, SPEED_KINDS, SPEED_WORKS_ON, type ItemId, type SpeedItemDef, type SpeedKind } from "./data/items.ts";
 export { addItems, bestItems, ITEM_BLOCK_REASONS, itemCount, parseItemCounts, useItems, type ItemBlockReason, type ItemCounts, type UseItemsResult } from "./items.ts";

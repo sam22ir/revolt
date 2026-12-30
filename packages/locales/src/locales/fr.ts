@@ -206,8 +206,12 @@ export const fr: LocaleShape = {
     daily_cap: "Vous avez atteint la limite d’accélération du jour",
   },
   nav: { missions: "Missions", map: "Carte", base: "Base", reports: "Rapports", alliance: "Alliance", heroes: "Héros", story: "Histoire", live: "En direct", settings: "Réglages", bag: "Sac" },
+  /** How a kind of fighter does against the way a target stands. */
+  kind: { all: "Combattants", soldiers: "Soldats", strong: "Forts ici", weak: "Faibles ici" },
   troop: {
-    infantry: { name: "Infanterie", desc: "Combattants de première ligne. Ils marchent, combattent et rapportent le butin." },
+    infantry: { name: "Combattants de la montagne", desc: "Solides partout, et redoutables quand l’ennemi se repose dans son camp." },
+    scout: { name: "Éclaireurs", desc: "Rapides et légers. Ils rattrapent ce qui bouge et se brisent contre les murs." },
+    saboteur: { name: "Saboteurs", desc: "Lents et coûteux, mais les murs et les forteresses s’ouvrent devant eux. Faibles sur la route." },
     sniper: { name: "Tireur d’élite", desc: "Tireurs à longue portée. Forts contre l’infanterie, faibles contre les chars." },
     tank: { name: "Char", desc: "Blindé et lourd. Fort contre les tireurs d’élite, faible contre l’infanterie." },
     truck: { name: "Camion de transport", desc: "Transporte le butin en marche. Il ne combat pas et encaisse les coups avec la colonne." },
@@ -392,6 +396,8 @@ export const fr: LocaleShape = {
     unit: "Unité",
     count: "Nombre à former",
     maxBatch: "Jusqu’à {{count}} par groupe",
+    atLevel: "Niveau {{level}}",
+    needsBarracks: "La caserne de niveau {{level}} les forme.",
     start: "Former",
     inProgress: "Entraînement de {{count}} × {{troop}}",
     home: "À la base",
@@ -815,7 +821,9 @@ export const fr: LocaleShape = {
         oil_depot: { name: "Cache de carburant", desc: "Cache le carburant des moteurs. Un niveau plus haut en garde plus." },
       },
       troop: {
-        infantry: { name: "Infanterie légère", desc: "Combattants de première ligne. Ils marchent, combattent et rapportent le butin." },
+        infantry: { name: "Combattants du bambou" },
+        scout: { name: "Coureurs de piste" },
+        saboteur: { name: "Équipes des tunnels" },
         sniper: { name: "Tireur embusqué", desc: "Tireurs à longue portée. Forts contre l’infanterie, faibles contre les chars." },
         tank: { name: "Véhicule blindé", desc: "Blindé et lourd. Fort contre les tireurs d’élite, faible contre l’infanterie." },
         truck: { name: "Camion de ravitaillement", desc: "Transporte le butin en marche. Il ne combat pas et encaisse les coups avec la colonne." },

@@ -1,12 +1,12 @@
 {
   "resourceIds": ["food","materiel","funds","support","water","fuel"],
   "buildingIds": ["hq","farm","armory","treasury","barracks","hero_hall","watchtower","infirmary","academy","well","oil_depot"],
-  "troopIds": ["infantry","sniper","tank","truck"],
-  "combatTroopIds": ["infantry","sniper","tank"],
+  "troopIds": ["infantry","scout","saboteur","sniper","tank","truck"],
+  "combatTroopIds": ["infantry","sniper","tank","scout","saboteur"],
   "cosmeticIds": ["skin_olive","skin_sand","skin_slate","banner_plain","banner_stripes","banner_dawn","march_dust","march_lantern","outfit_field","outfit_scarf","outfit_coat"],
   "maxBuildingLevel": 10,
   "eraTroops": {
-    "liberation": ["infantry"],
+    "liberation": ["infantry","scout","saboteur"],
     "modern": ["infantry","sniper","tank","truck"]
   },
   "liberation": {
@@ -1496,6 +1496,8 @@
     },
     "troops": {
       "infantry": 10,
+      "scout": 0,
+      "saboteur": 0,
       "sniper": 0,
       "tank": 0,
       "truck": 0
@@ -1525,6 +1527,8 @@
     },
     "troops": {
       "infantry": 0,
+      "scout": 0,
+      "saboteur": 0,
       "sniper": 0,
       "tank": 0,
       "truck": 0
@@ -1548,6 +1552,42 @@
       "carry": 20,
       "fuelPerMarch": 0,
       "counters": "tank"
+    },
+    "scout": {
+      "tier": 3,
+      "cost": {
+        "food": 22,
+        "materiel": 6,
+        "funds": 6,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "trainSecPerUnit": 6,
+      "attack": 10,
+      "hp": 27,
+      "speed": 34,
+      "carry": 14,
+      "fuelPerMarch": 0,
+      "counters": null
+    },
+    "saboteur": {
+      "tier": 6,
+      "cost": {
+        "food": 20,
+        "materiel": 14,
+        "funds": 8,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "trainSecPerUnit": 8,
+      "attack": 14,
+      "hp": 28,
+      "speed": 20,
+      "carry": 16,
+      "fuelPerMarch": 0,
+      "counters": null
     },
     "sniper": {
       "tier": 1,
@@ -3060,6 +3100,8 @@
       "kind": "patrol",
       "defenders": {
         "infantry": 6,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3091,6 +3133,8 @@
       "kind": "convoy",
       "defenders": {
         "infantry": 16,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3122,6 +3166,8 @@
       "kind": "outpost",
       "defenders": {
         "infantry": 34,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3153,6 +3199,8 @@
       "kind": "patrol",
       "defenders": {
         "infantry": 65,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3184,6 +3232,8 @@
       "kind": "garrison",
       "defenders": {
         "infantry": 125,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3215,6 +3265,8 @@
       "kind": "convoy",
       "defenders": {
         "infantry": 185,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3246,6 +3298,8 @@
       "kind": "outpost",
       "defenders": {
         "infantry": 280,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3277,6 +3331,8 @@
       "kind": "patrol",
       "defenders": {
         "infantry": 420,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3308,6 +3364,8 @@
       "kind": "convoy",
       "defenders": {
         "infantry": 620,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3339,6 +3397,8 @@
       "kind": "garrison",
       "defenders": {
         "infantry": 1000,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3370,6 +3430,8 @@
       "kind": "outpost",
       "defenders": {
         "infantry": 1350,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3401,6 +3463,8 @@
       "kind": "patrol",
       "defenders": {
         "infantry": 1800,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3432,6 +3496,8 @@
       "kind": "convoy",
       "defenders": {
         "infantry": 2400,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3463,6 +3529,8 @@
       "kind": "outpost",
       "defenders": {
         "infantry": 3200,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3494,6 +3562,8 @@
       "kind": "garrison",
       "defenders": {
         "infantry": 4800,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -3525,6 +3595,8 @@
       "kind": "fortified_line",
       "defenders": {
         "infantry": 500,
+        "scout": 0,
+        "saboteur": 0,
         "sniper": 0,
         "tank": 0,
         "truck": 0
@@ -4695,6 +4767,23 @@
       "weak": {
         "attack": 0.85,
         "damageTaken": 1.15
+      }
+    },
+    "kinds": {
+      "infantry": {
+        "moving": 1,
+        "camped": 1.35,
+        "dug_in": 1
+      },
+      "scout": {
+        "moving": 1.6,
+        "camped": 1,
+        "dug_in": 0.7
+      },
+      "saboteur": {
+        "moving": 0.7,
+        "camped": 1,
+        "dug_in": 1.6
       }
     },
     "nightWaitMs": 60000

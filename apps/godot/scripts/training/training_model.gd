@@ -77,7 +77,7 @@ static func view(barracks: int, troops: Dictionary, wounded: Dictionary, trainin
 		cost.append({"id": id, "amount": amount, "lacking": float(amounts.get(id, 0.0)) < amount})
 	var rows: Array = []
 	for id: String in Balance.data()["troopIds"]:
-		rows.append({"id": id, "home": int(troops.get(id, 0)), "wounded": int(wounded.get(id, 0)), "selected": id == troop})
+		rows.append({"id": id, "home": int(troops.get(id, 0)), "wounded": int(wounded.get(id, 0)), "selected": id == troop, "from_level": 0 if barracks >= troop_tier(id) else troop_tier(id)})
 	var job: Variant = null
 	if training is Dictionary:
 		var span := maxf(1.0, float(training["endsAt"]) - float(training["startedAt"]))

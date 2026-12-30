@@ -38,11 +38,10 @@ const owned = (entries: Partial<Record<HeroId, { level: number; shards: number }
 const constant = (v: number) => () => v;
 
 describe("hero data", () => {
-  test("each background's roster has heroes of every rarity: ten for Algeria, the first four for Vietnam", () => {
+  test("each background's roster has heroes of every rarity: ten in every land", () => {
     const count = (bg: (typeof BACKGROUND_IDS)[number], r: HeroRarity) => heroesFor(bg).filter((id) => HEROES[id].rarity === r).length;
-    expect(["common", "rare", "legendary"].map((r) => count("algeria", r as HeroRarity))).toEqual([5, 3, 2]);
-    expect(["common", "rare", "legendary"].map((r) => count("vietnam", r as HeroRarity))).toEqual([2, 1, 1]);
-    expect(HERO_IDS).toHaveLength(14);
+    for (const bg of BACKGROUND_IDS) expect(["common", "rare", "legendary"].map((r) => count(bg, r as HeroRarity)), bg).toEqual([5, 3, 2]);
+    expect(HERO_IDS).toHaveLength(30);
     expect(BACKGROUND_IDS.flatMap((bg) => heroesFor(bg)).sort()).toEqual([...HERO_IDS].sort());
   });
 
@@ -54,7 +53,8 @@ describe("hero data", () => {
       expect(def.passives, id).toHaveLength(2);
       for (const skill of [def.command, ...def.passives]) {
         expect(SKILL_IDS, skill.id).toContain(skill.id);
-        expect(ids.has(skill.id), `skill ${skill.id} reused`).toBe(false);
+        // The way they command is theirs alone; what they know, people of other lands know too.
+        if (skill === def.command) expect(ids.has(skill.id), `skill ${skill.id} reused`).toBe(false);
         ids.add(skill.id);
         expect(skill.value, skill.id).toBeGreaterThan(0);
         expect(skill.value, skill.id).toBeLessThan(1);

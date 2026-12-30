@@ -1,3 +1,4 @@
+import type { FIGHTER_IDS } from "../troop-id.ts";
 import type { NpcKind } from "./npcs.ts";
 
 /** How a march fights (GDD §4.6): in the open, from hiding, or after dark. */
@@ -33,6 +34,17 @@ export const TACTIC_EFFECT: Readonly<Record<TacticMatch, { readonly attack: numb
   strong: { attack: 1.3, damageTaken: 0.75 },
   even: { attack: 1, damageTaken: 1 },
   weak: { attack: 0.85, damageTaken: 1.15 },
+};
+
+/**
+ * What each kind of fighter does to an enemy by how it stands: scouts catch what moves, mountain fighters take camps by surprise,
+ * saboteurs open walls. The damage they deal is multiplied by this. Mountain fighters are never worse than plain, so a young camp is not wrong to
+ * send them anywhere.
+ */
+export const KIND_AGAINST: Readonly<Record<(typeof FIGHTER_IDS)[number], Readonly<Record<Posture, number>>>> = {
+  infantry: { moving: 1, camped: 1.35, dug_in: 1 },
+  scout: { moving: 1.6, camped: 1, dug_in: 0.7 },
+  saboteur: { moving: 0.7, camped: 1, dug_in: 1.6 },
 };
 
 /** A night attack waits for the dark before it moves. */

@@ -1,4 +1,4 @@
-import { expeditionTroops, bestMarch, isTactic, NO_BATTLE_MODIFIER, npcLevel, postureOf, tacticModifier, advance, combineModifiers, lessonBonus, battleOdds, checkLoadout, forecastFor, heroBattleModifier, parseHeroLoadout, parseTroops, snapshotHeroes, veteranModifier, type BestMarchView, type ScoutView } from "@revolt/rules";
+import { kindModifier, expeditionTroops, bestMarch, isTactic, NO_BATTLE_MODIFIER, npcLevel, postureOf, tacticModifier, advance, combineModifiers, lessonBonus, battleOdds, checkLoadout, forecastFor, heroBattleModifier, parseHeroLoadout, parseTroops, snapshotHeroes, veteranModifier, type BestMarchView, type ScoutView } from "@revolt/rules";
 import { loadBase } from "../db/bases.ts";
 import { loadWorld } from "../db/liberations.ts";
 import { HttpError, json, readJson } from "../http.ts";
@@ -28,7 +28,7 @@ export const postScout = async (ctx: Ctx): Promise<Response> => {
     if (reason !== null) return json({ ok: false, reason, now: ctx.now });
   }
   const heroes = heroBattleModifier(loadout === null ? undefined : snapshotHeroes(state.heroes, loadout), tactic);
-  const modifier = combineModifiers(combineModifiers(heroes, posture === undefined ? NO_BATTLE_MODIFIER : tacticModifier(tactic, posture)), veteranModifier(state, troops.infantry));
+  const modifier = combineModifiers(combineModifiers(heroes, posture === undefined ? NO_BATTLE_MODIFIER : combineModifiers(tacticModifier(tactic, posture), kindModifier(posture))), veteranModifier(state, troops.infantry));
   const odds = battleOdds(troops, b.level, modifier);
   const body: ScoutView = { forecast: odds === null ? null : forecastFor(odds, state.levels.watchtower + lessonBonus(state, "forecast_levels")), watchtower: state.levels.watchtower, now: ctx.now };
   return json(body);

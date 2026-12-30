@@ -7,6 +7,7 @@ import {
   postureOf,
   regionAt,
   tacticModifier,
+  kindModifier,
   tacticWaitMs,
   LIBERATION_HOLD_MS,
   LIBERATION_HOLD_PER_WIN_MS,
@@ -1252,7 +1253,7 @@ export class MapService {
     const owner = await loadBase(this.deps.db, row.account_id);
     const tactic = row.tactic ?? undefined;
     const posture = postureOf(row.npc_id, npcLevel(row.npc_level)?.kind ?? "patrol");
-    const heroes = combineModifiers(heroBattleModifier(parseMarchHeroes(row.heroes), tactic), tacticModifier(tactic, posture));
+    const heroes = combineModifiers(heroBattleModifier(parseMarchHeroes(row.heroes), tactic), combineModifiers(tacticModifier(tactic, posture), kindModifier(posture)));
     const modifier = combineModifiers(heroes, owner === null ? NO_BATTLE_MODIFIER : veteranModifier(owner.state, troops.infantry));
     const { outcome, battle } = npc === undefined ? { outcome: targetGone(troops), battle: null } : fightNpc(troops, npc.level, row.seed, modifier);
     const report: BattleReport = { ...this.reportFor(row, troops, outcome, battle, row.seed), ...(tactic === undefined || battle === null ? {} : { tactic, posture }) };
@@ -1284,7 +1285,7 @@ export class MapService {
     if (rows.length > 0) {
       const parts = [...rows.map((r) => ({ id: r.id, troops: parseTroops(r.troops) })), ...friendsOf(rally).map((f) => ({ id: f.id, troops: { ...ZERO_TROOPS, infantry: f.infantry } }))];
       const npc = this.rows<NpcRow>("SELECT id, level, x, y, region_id FROM npcs WHERE id = ? AND respawn_at IS NULL", rally.npc_id)[0];
-      const fought = npc === undefined ? null : resolveRally(parts, npc.level, rally.seed, { ...NO_BATTLE_MODIFIER, attack: mapTroops(() => 1 + (rally.force ?? 0)) });
+      const fought = npc === undefined ? null : resolveRally(parts, npc.level, rally.seed, combineModifiers({ ...NO_BATTLE_MODIFIER, attack: mapTroops(() => 1 + (rally.force ?? 0)) }, kindModifier(postureOf(npc.id, npcLevel(npc.level)?.kind ?? "patrol"))));
       for (const row of rows) {
         const troops = parseTroops(row.troops);
         const outcome = fought?.shares.find((s) => s.id === row.id)?.outcome ?? targetGone(troops);

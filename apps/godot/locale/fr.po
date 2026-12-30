@@ -661,11 +661,35 @@ msgstr "Réglages"
 msgid "nav.bag"
 msgstr "Sac"
 
+msgid "kind.all"
+msgstr "Combattants"
+
+msgid "kind.soldiers"
+msgstr "Soldats"
+
+msgid "kind.strong"
+msgstr "Forts ici"
+
+msgid "kind.weak"
+msgstr "Faibles ici"
+
 msgid "troop.infantry.name"
-msgstr "Infanterie"
+msgstr "Combattants de la montagne"
 
 msgid "troop.infantry.desc"
-msgstr "Combattants de première ligne. Ils marchent, combattent et rapportent le butin."
+msgstr "Solides partout, et redoutables quand l’ennemi se repose dans son camp."
+
+msgid "troop.scout.name"
+msgstr "Éclaireurs"
+
+msgid "troop.scout.desc"
+msgstr "Rapides et légers. Ils rattrapent ce qui bouge et se brisent contre les murs."
+
+msgid "troop.saboteur.name"
+msgstr "Saboteurs"
+
+msgid "troop.saboteur.desc"
+msgstr "Lents et coûteux, mais les murs et les forteresses s’ouvrent devant eux. Faibles sur la route."
 
 msgid "troop.sniper.name"
 msgstr "Tireur d’élite"
@@ -1269,6 +1293,12 @@ msgstr "Nombre à former"
 
 msgid "train.maxBatch"
 msgstr "Jusqu’à {count} par groupe"
+
+msgid "train.atLevel"
+msgstr "Niveau {level}"
+
+msgid "train.needsBarracks"
+msgstr "La caserne de niveau {level} les forme."
 
 msgid "train.start"
 msgstr "Former"
@@ -3119,10 +3149,13 @@ msgid "background.vietnam.building.oil_depot.desc"
 msgstr "Cache le carburant des moteurs. Un niveau plus haut en garde plus."
 
 msgid "background.vietnam.troop.infantry.name"
-msgstr "Infanterie légère"
+msgstr "Combattants du bambou"
 
-msgid "background.vietnam.troop.infantry.desc"
-msgstr "Combattants de première ligne. Ils marchent, combattent et rapportent le butin."
+msgid "background.vietnam.troop.scout.name"
+msgstr "Coureurs de piste"
+
+msgid "background.vietnam.troop.saboteur.name"
+msgstr "Équipes des tunnels"
 
 msgid "background.vietnam.troop.sniper.name"
 msgstr "Tireur embusqué"
@@ -3147,6 +3180,15 @@ msgstr "Cimarela"
 
 msgid "background.island.desc"
 msgstr "Une île de canne, de tambours et de collines dans les nuages, sur une mer chaude. Sa révolution a touché terre dans une tempête."
+
+msgid "background.island.troop.infantry.name"
+msgstr "Combattants des collines"
+
+msgid "background.island.troop.scout.name"
+msgstr "Éclaireurs du récif"
+
+msgid "background.island.troop.saboteur.name"
+msgstr "Saboteurs de nuit"
 
 msgid "background.island.resource.food"
 msgstr "Vivres"

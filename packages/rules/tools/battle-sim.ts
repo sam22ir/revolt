@@ -63,6 +63,6 @@ if (process.argv[1]?.endsWith("battle-sim.ts")) {
   const seeds = Number(process.argv[3] ?? 500);
   console.log("unit cost / train s:", COMBAT_TROOP_IDS.map((id) => `${id} ${unitCost(id)}/${TROOPS[id].trainSecPerUnit}`).join(", "));
   for (const m of table(budget, seeds)) console.log(`${m.a} vs ${m.b}: ${(m.aWinRate * 100).toFixed(1)}%`);
-  const even = mixedArmy({ infantry: 1 / 3, sniper: 1 / 3, tank: 1 / 3 }, budget);
+  const even = mixedArmy({ infantry: 1 / 3, scout: 0, saboteur: 0, sniper: 1 / 3, tank: 1 / 3 }, budget);
   for (const id of COMBAT_TROOP_IDS) console.log(`even mix vs ${id}: ${(fight(even, armyFor(id, budget), seeds) * 100).toFixed(1)}%`);
 }

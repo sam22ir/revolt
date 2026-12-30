@@ -60,7 +60,7 @@ func tile() -> Vector2i:
 	return _tile
 
 ## The player's own fighters at home and what their heroes are worth (DangerModel.strength); set before update_view.
-var home := 0
+var home := {}
 var worth := {}
 ## The map shows a land the camp does not stand in: nothing can be sent from here.
 var look_only := false
@@ -124,7 +124,7 @@ func _signature(info: Dictionary, alliance_name: String) -> String:
 		what.append("%s|%d" % [JSON.stringify(VillageModel.record(_state, vid)), VillageModel.level_of(VillageModel.trust(_state, vid, _now))])
 	if info["kind"] == "npc":
 		what.append(str(RallyModel.can_start(_rank)))
-		what.append("%d|%s|%s|%s" % [home, worth, sending, from_tents])
+		what.append("%s|%s|%s|%s" % [home, worth, sending, from_tents])
 		what.append(str(LadderModel.beaten(_state).has(int(info["npc"]["level"]))))
 		for r: Dictionary in RallyModel.open_at(_rallies, String(info["npc"]["id"]), _now):
 			what.append(RallyModel.row_key(r, _now))
@@ -137,7 +137,7 @@ func _signature(info: Dictionary, alliance_name: String) -> String:
 ## What the lookouts see of a target, and the plan that suits it.
 func _lookouts(npc: Dictionary) -> Control:
 	var stands := TacticModel.posture(String(npc["id"]), String(npc["kind"]))
-	return UiKit.chips([UiKit.stat_chip("search", Loc.t("posture." + stands)), UiKit.stat_chip("power", Loc.t("tactic.%s.name" % TacticModel.best(stands)))])
+	return UiKit.chips([UiKit.stat_chip("search", Loc.t("posture." + stands)), UiKit.stat_chip("power", Loc.t("tactic.%s.name" % TacticModel.best(stands))), UiKit.stat_chip("troop_" + KindModel.best(stands), Loc.t("troop.%s.name" % KindModel.best(stands)))])
 
 static func _time(ms: float) -> String:
 	return Fmt.duration(maxf(ms, 0.0))

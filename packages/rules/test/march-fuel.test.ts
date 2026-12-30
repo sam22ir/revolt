@@ -37,6 +37,6 @@ test("balance: a march costs a small part of what a vehicle costs to build", () 
     const def = TROOPS[id];
     expect(def.fuelPerMarch).toBeGreaterThanOrEqual(0);
     if (def.fuelPerMarch > 0) expect(def.fuelPerMarch * 5).toBeLessThanOrEqual(def.cost.fuel);
-    else expect(id === "infantry" || id === "sniper").toBe(true);
+    else expect(["infantry", "scout", "saboteur", "sniper"]).toContain(id);
   }
 });

@@ -37,7 +37,8 @@ static func _worth(bonus: Dictionary) -> float:
 
 ## {"tone" ("easy", "even" or "hard"), "home", "them", "needed", "share" (0 to 1: how much of the bar is the player's)} for a target, or {}
 ## for one nobody can go at alone (a region's fortress) or without defenders. `worth` is from `strength`.
-static func of(npc: Dictionary, home: int, worth: Dictionary) -> Dictionary:
+## `home` is the fighters by kind, or a plain number of mountain fighters.
+static func of(npc: Dictionary, home: Variant, worth: Dictionary) -> Dictionary:
 	var level := int(npc["level"])
 	var def: Variant = TileModel.npc_def(level)
 	if def == null or LadderModel.is_fort(level) or Loc.era_id == "modern":
@@ -48,10 +49,16 @@ static func of(npc: Dictionary, home: int, worth: Dictionary) -> Dictionary:
 	var stands := TacticModel.posture(String(npc["id"]), String(npc["kind"]))
 	var tactic := TacticModel.best(stands)
 	var needed := needed_for(them, TacticModel.match_of(tactic, stands), float(worth.get(tactic, 1.0)))
-	var share := float(home) / float(needed)
+	var troops: Dictionary = home if home is Dictionary else {"infantry": home}
+	var count := KindModel.count(troops)
+	var force := KindModel.force(troops, stands)
+	var share := force / float(needed)
+	# In heads of the kinds at home: a scout is worth more on the road than behind walls.
+	if force > 0.0:
+		needed = ceili(needed * count / force)
 	return {
 		"tone": "easy" if share >= EASY else ("even" if share >= EVEN else "hard"),
-		"home": home, "them": them, "needed": needed, "share": clampf(share / (1.0 + share), 0.04, 0.96), "tactic": tactic, "posture": stands,
+		"home": count, "them": them, "needed": needed, "share": clampf(share / (1.0 + share), 0.04, 0.96), "tactic": tactic, "posture": stands,
 	}
 
 static func needed_for(them: int, found: String, worth := 1.0) -> int:

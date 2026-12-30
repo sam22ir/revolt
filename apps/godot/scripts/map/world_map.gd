@@ -224,13 +224,13 @@ func look_of(b: Dictionary) -> int:
 
 ## How dangerous target `n` is for the player's fighters at home (DangerModel), or "" when nothing says so.
 func danger_of(n: Dictionary) -> String:
-	return String(DangerModel.of(n, _home, _worth).get("tone", "")) if _home >= 0 else ""
+	return String(DangerModel.of(n, _home, _worth).get("tone", "")) if _home != null else ""
 
-var _home := -1
+var _home: Variant = null
 var _worth := {}
 
 ## The fighters at home and what their heroes are worth: the rings round the targets follow them.
-func set_strength(home: int, worth: Dictionary) -> void:
+func set_strength(home: Dictionary, worth: Dictionary) -> void:
 	if home == _home and worth == _worth:
 		return
 	_home = home

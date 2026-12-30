@@ -82,7 +82,7 @@ static func skill_lines(card: Dictionary) -> Array:
 
 ## What a skill does, in the player's words.
 static func skill_text(line: Dictionary, specialty: String) -> String:
-	return Loc.t("hero.skill.%s_pct" % line["stat"], {"troop": Loc.t("troop.%s.name" % specialty), "pct": Fmt.amount(Fmt.lang(), line["pct"])})
+	return Loc.t("hero.skill.%s_pct" % line["stat"], {"troop": Loc.t("kind.all") if specialty == "infantry" and Loc.era_id != "modern" else Loc.t("troop.%s.name" % specialty), "pct": Fmt.amount(Fmt.lang(), line["pct"])})
 
 ## A hero's job in a few words: what they do when they lead.
 static func job_text(id: String, level: int) -> String:
