@@ -293,8 +293,22 @@ export interface AllianceBuildingView extends MapPoint {
   readonly workersOnWay: number;
   /** False while the building is cut off from the HQ (its territory does not count). */
   readonly active: boolean;
-  /** The level it works at now (0 while first built), and the level the build under way leads to. */
+  /** The level it works at now (0 while first built). */
   readonly level?: number;
+  /** Once all the workers are there: when they will be done, and how long they build in all. */
+  readonly finishAt?: number | null;
+  readonly buildMs?: number;
+  readonly marches?: readonly WorkerMarchView[];
+}
+
+/** Workers on their way to a build, or at work on it since `arriveAt`. */
+export interface WorkerMarchView {
+  readonly id: string;
+  readonly mine: boolean;
+  readonly count: number;
+  readonly from: MapPoint;
+  readonly departAt: number;
+  readonly arriveAt: number;
 }
 
 /** One alliance lesson as its members see it: the points given so far. The level and what is missing follow from them (rules). */

@@ -80,6 +80,7 @@ func _draw() -> void:
 		_draw_posts(seen)
 		_draw_roads(seen)
 		_draw_camps(seen)
+		_draw_builders(seen)
 	# Far out the chart has its own flags (WarMap).
 	if not WarMap.is_far(_zoom):
 		_draw_flags(_view.grow(260.0))
@@ -141,6 +142,38 @@ func _draw_camps(seen: Rect2) -> void:
 			var offset := (s["offset"] as Vector2) * 1.9
 			if offset.y > 0.0:
 				_figure("guard", at + offset, s["heading"], 0.9)
+
+## Workers at the buildings of the player's alliance that are being built, and a bar of how far they are once all of them are there.
+func _draw_builders(seen: Rect2) -> void:
+	for b: Dictionary in map.snapshot.get("ally", []):
+		if String(b.get("status", "")) != AllianceBuildingsModel.STATUS_BUILDING or int(b.get("workers", 0)) <= 0:
+			continue
+		var at := Iso.tile_center(int(b["x"]), int(b["y"]))
+		if not seen.has_point(at):
+			continue
+		var busy := AllianceBuildingsModel.finish_at(b) > 0.0
+		for w: Array in BUILDERS:
+			var spot: Vector2 = at + w[0]
+			_worker(spot, int(w[1]), busy, int(w[2]))
+			if busy:
+				Puffs.draw(self, spot + Vector2(8.0, -4.0), _now / 1000.0, 0.5, float(w[2]) / 1000.0, 2, Puffs.DUST, 0.45, 26.0, 8.0, 0.8)
+		if busy:
+			var bar := Rect2(at + Vector2(-34.0, -74.0), Vector2(68.0, 9.0))
+			draw_rect(bar.grow(2.0), Color(0.08, 0.05, 0.03, 0.9))
+			draw_rect(Rect2(bar.position, Vector2(bar.size.x * AllianceBuildingsModel.built_share(b, _now), bar.size.y)), Color("9cc24a"))
+
+## Where they stand round a site, the way each faces, and how far their work is out of step.
+const BUILDERS: Array = [[Vector2(-36.0, 14.0), 1, 0], [Vector2(34.0, 16.0), 3, 370], [Vector2(-2.0, 32.0), 6, 760]]
+
+## A worker at the site: at it, or standing with the tool raised while others are awaited.
+func _worker(at: Vector2, way: int, busy: bool, late: int) -> void:
+	if not FigureLibrary.has("worker"):
+		return
+	drawn += 1
+	draw_set_transform(at, 0.0, Vector2(1.0, 0.5))
+	draw_circle(Vector2.ZERO, 11.0, Color(0.1, 0.06, 0.03, 0.28))
+	draw_set_transform(Vector2.ZERO)
+	draw_texture_rect_region(FigureLibrary.texture("worker", "work"), FigureLibrary.rect("worker", "work", at, FIGURE_SCALE), FigureLibrary.region("worker", "work", way, FigureLibrary.frame_at("worker", "work", int(_now) + late) if busy else 0))
 
 func _draw_posts(seen: Rect2) -> void:
 	for n: Dictionary in map.snapshot["npcs"]:

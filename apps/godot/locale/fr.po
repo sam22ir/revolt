@@ -5266,6 +5266,27 @@ msgstr "Passage au niveau {level}"
 msgid "together.building"
 msgstr "En construction"
 
+msgid "together.workersFor"
+msgstr "Ouvriers pour {building}"
+
+msgid "together.atWork"
+msgstr "Au travail"
+
+msgid "together.doneIn"
+msgstr "Fini dans {time}"
+
+msgid "together.waitMore"
+msgstr "Attendent d’autres ouvriers"
+
+msgid "together.comingIn"
+msgstr "En route : {count} · là dans {time}"
+
+msgid "together.atIt"
+msgstr "Les ouvriers bâtissent"
+
+msgid "together.takes"
+msgstr "Les travaux durent {time} une fois tous arrivés."
+
 msgid "together.next"
 msgstr "Niveau {level} : {effect}"
 

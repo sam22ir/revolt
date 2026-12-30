@@ -34,6 +34,7 @@ export {
   sendLimit,
   sendResources,
   takeLimit,
+  walkHome,
   type FriendBlockReason,
   type Guard,
 } from "./alliance-aid.ts";
@@ -45,6 +46,7 @@ export {
   workersWanted,
   ALLIANCE_BUILD_BLOCK_REASONS,
   deliverWorkers,
+  finishBuild,
   donate,
   donationLeft,
   donationMet,
@@ -256,6 +258,7 @@ export {
   type AllianceDayView,
   type AllianceLessonsView,
   type CompanionView,
+  type WorkerMarchView,
   type HallEntryView,
   type HallResponse,
   type LeaderboardEntryView,

@@ -341,6 +341,8 @@ func _build_home() -> void:
 func tick(now_ms: int, rallies := []) -> void:
 	if _session == null or not _joined.visible:
 		return
+	if _tab == "village":
+		_village.tick(now_ms)
 	if _tab != "home":
 		return
 	_tick_cards(now_ms)

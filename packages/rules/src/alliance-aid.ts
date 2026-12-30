@@ -2,6 +2,7 @@ import { checkMarch, planMarch } from "./march.ts";
 import type { BaseState, MapPoint, MarchState } from "./base-state.ts";
 import { COMPANIONS_MAX, COMPANIONS_UP_TO, GUARD_STAY_MS, GUARDS_PER_CAMP, SEND_PER_LEVEL, TAKE_PER_LEVEL } from "./data/alliance-aid.ts";
 import { MAX_PARCELS } from "./data/gifts.ts";
+import { targetGone } from "./npc-battle.ts";
 import { lessonBonus } from "./effects.ts";
 import { addParcel, giftsOf } from "./gifts.ts";
 import { RESOURCE_IDS } from "./resource-id.ts";
@@ -94,7 +95,7 @@ export const sendGuard = (
     returnAt: until + (arriveAt - p.now),
     guard: { handle: p.toHandle, until },
     // Decided when they leave: whole and home at `returnAt`.
-    outcome: { result: "target_gone", survivors: troops, wounded: ZERO_TROOPS, lost: ZERO_TROOPS, loot: ZERO_RESOURCES },
+    outcome: targetGone(troops),
   };
   return {
     ok: true,
@@ -102,4 +103,28 @@ export const sendGuard = (
     sender: { ...sender, troops: subtractTroops(sender.troops, troops), marches: [...sender.marches, march] },
     receiver: { ...receiver, guards: [...standing, { id: p.id, handle: p.fromHandle, troops, from: arriveAt, until }] },
   };
+};
+
+/**
+ * A member's workers set out for home at `finishedAt`, when the building is done: the way they came, as long as it took. `base` is
+ * already advanced to `now`; whoever is home by then is simply home.
+ */
+export const walkHome = (
+  base: BaseState,
+  p: { readonly id: string; readonly building: string; readonly site: MapPoint; readonly from: MapPoint; readonly troops: Troops; readonly departAt: number; readonly arriveAt: number; readonly finishedAt: number; readonly now: number },
+): BaseState => {
+  const returnAt = p.finishedAt + (p.arriveAt - p.departAt);
+  if (returnAt <= p.now) return { ...base, troops: addTroops(base.troops, p.troops) };
+  const march: MarchState = {
+    id: p.id,
+    target: { npcId: `site:${p.building}`, level: 0, x: p.site.x, y: p.site.y },
+    from: { x: p.from.x, y: p.from.y },
+    troops: p.troops,
+    departAt: p.departAt,
+    arriveAt: p.arriveAt,
+    returnAt,
+    work: { building: p.building },
+    outcome: targetGone(p.troops),
+  };
+  return { ...base, marches: [...base.marches, march] };
 };

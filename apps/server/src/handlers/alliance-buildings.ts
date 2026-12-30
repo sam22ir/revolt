@@ -256,10 +256,10 @@ export const postBuildWorkers = async (ctx: Ctx): Promise<Response> => {
     return [
       db
         .prepare(
-          `INSERT INTO alliance_worker_marches (id, alliance_id, building, account_id, troop, count, depart_at, arrive_at, delivered)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+          `INSERT INTO alliance_worker_marches (id, alliance_id, building, account_id, troop, count, depart_at, arrive_at, delivered, from_x, from_y)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
         )
-        .bind(crypto.randomUUID(), m.allianceId, building, account.id, troop, sent, ctx.now, arriveAt),
+        .bind(crypto.randomUUID(), m.allianceId, building, account.id, troop, sent, ctx.now, arriveAt, origin.x, origin.y),
       ...ledger.statements(),
     ];
   }, db);

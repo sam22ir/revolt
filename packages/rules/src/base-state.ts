@@ -106,6 +106,8 @@ export interface MarchState {
   readonly aid?: { readonly village: string; readonly need: NeedKind; readonly day: number; readonly cost: Resources };
   /** Fighters lent to a friend's camp (src/alliance-aid.ts): whose, and until when they stay. `target.npcId` is `camp:<name>`, `target.level` 0. */
   readonly guard?: { readonly handle: string; readonly until: number };
+  /** Workers on their way home from a building of the alliance (src/alliance-aid.ts `walkHome`). */
+  readonly work?: { readonly building: string };
   /** How the march fights (data/tactics.ts). Absent on rallies, harvests, aid and older marches. */
   readonly tactic?: Tactic;
   /** Heroes leading the march, if any. Their battle effects use the levels recorded here. */

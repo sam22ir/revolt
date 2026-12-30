@@ -36,7 +36,7 @@ import { HEROES_BY_BACKGROUND } from "../hero-id.ts";
 import { MAX_DEPUTIES } from "../hero-loadout.ts";
 import { ALLIANCE_RANKS, canPerform } from "../alliance.ts";
 import { HELP_REDUCTION_MS, HELP_SHARE, MAX_HELPS_PER_REQUEST, RALLY_GATHER_OPTIONS_MS, RALLY_SPEED } from "../data/alliance.ts";
-import { ALLIANCE_BUILDING_COST_GROWTH, ALLIANCE_BUILDING_MAX_LEVEL, ALLIANCE_BUILDING_WORKER_GROWTH, ALLIANCE_BUILDINGS, ALLIANCE_LEVELS, ALLIANCE_WORKER_TROOP } from "../data/alliance-buildings.ts";
+import { ALLIANCE_BUILD_MS, ALLIANCE_BUILDING_COST_GROWTH, ALLIANCE_BUILDING_MAX_LEVEL, ALLIANCE_BUILDING_WORKER_GROWTH, ALLIANCE_BUILDINGS, ALLIANCE_LEVELS, ALLIANCE_WORKER_TROOP } from "../data/alliance-buildings.ts";
 import { ALLIANCE_LESSON_IDS, ALLIANCE_LESSON_LEVELS, ALLIANCE_LESSONS, GIVE_ALLIANCE_POINTS, GIVE_COST_PER_LEVEL, GIVE_POINTS, GIVES_PER_DAY } from "../data/alliance-lessons.ts";
 import { CHESTS_PER_DAY, COMPANIONS_MAX, COMPANIONS_UP_TO, GUARD_STAY_MS, GUARDS_PER_CAMP, SEND_PER_LEVEL, TAKE_PER_LEVEL } from "../data/alliance-aid.ts";
 import { SENDABLE } from "../alliance-aid.ts";
@@ -121,7 +121,7 @@ export const buildGodotBalance = (): unknown => ({
   allianceBuildingIds: [...ALLIANCE_BUILDING_IDS],
   allianceBuildings: ALLIANCE_BUILDINGS,
   allianceBuildSpacing: BUILD_SPACING,
-  allianceBuildingGrowth: { maxLevel: ALLIANCE_BUILDING_MAX_LEVEL, cost: ALLIANCE_BUILDING_COST_GROWTH, workers: ALLIANCE_BUILDING_WORKER_GROWTH },
+  allianceBuildingGrowth: { maxLevel: ALLIANCE_BUILDING_MAX_LEVEL, cost: ALLIANCE_BUILDING_COST_GROWTH, workers: ALLIANCE_BUILDING_WORKER_GROWTH, ms: ALLIANCE_BUILD_MS },
   allianceLessonIds: [...ALLIANCE_LESSON_IDS],
   allianceLessons: ALLIANCE_LESSONS,
   allianceLessonLevels: ALLIANCE_LESSON_LEVELS,

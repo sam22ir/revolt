@@ -5266,6 +5266,27 @@ msgstr "يُرفع إلى المستوى {level}"
 msgid "together.building"
 msgstr "قيد البناء"
 
+msgid "together.workersFor"
+msgstr "عمال إلى {building}"
+
+msgid "together.atWork"
+msgstr "يعملون"
+
+msgid "together.doneIn"
+msgstr "ينتهون بعد {time}"
+
+msgid "together.waitMore"
+msgstr "ينتظرون عمالًا آخرين"
+
+msgid "together.comingIn"
+msgstr "في الطريق: {count} · يصلون بعد {time}"
+
+msgid "together.atIt"
+msgstr "العمال يبنون الآن"
+
+msgid "together.takes"
+msgstr "يستغرق البناء {time} بعد وصولهم جميعًا."
+
 msgid "together.next"
 msgstr "المستوى {level}: {effect}"
 

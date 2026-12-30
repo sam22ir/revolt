@@ -12,6 +12,8 @@ import {
   chestFor,
   companionCount,
   deliverWorkers,
+  finishBuild,
+  walkHome,
   donate,
   giftsOf,
   giveCost,
@@ -71,8 +73,10 @@ test("a building raised: asks more, keeps working and holding ground meanwhile, 
   if (!d.ok) throw new Error(d.reason);
   const w = deliverWorkers(d.state, "field_hospital", need.workers, T0 + 9);
   if (!w.ok) throw new Error(w.reason);
-  expect(siteLevel(w.state.builds[0]!)).toBe(2);
-  expect(alliancePerks(w.state.builds, {})).toEqual({ heal_time: 0.25 });
+  expect(alliancePerks(w.state.builds, {}), "the workers are at it").toEqual({ heal_time: 0.2 });
+  const up = finishBuild(w.state, "field_hospital", T0 + 9 + need.ms);
+  expect(siteLevel(up.builds[0]!)).toBe(2);
+  expect(alliancePerks(up.builds, {})).toEqual({ heal_time: 0.25 });
   expect(raiseBuild(village(1e9, { ...old, level: ALLIANCE_BUILDING_MAX_LEVEL }), { actor: "leader", building: "field_hospital", now: T0 })).toEqual({ ok: false, reason: "top_level" });
 });
 
@@ -172,4 +176,16 @@ test("companions keep a small alliance company, and chests grow with the win", (
   expect([0, 1, 2, 3, 4, 5, 30].map(companionCount)).toEqual([0, 4, 3, 2, 1, 0, 0]);
   expect(chestFor("post", 5).resources?.food).toBe(200);
   expect(chestFor("fortress", 1).items).toEqual({ any_60: 1, any_15: 2 });
+});
+
+test("workers walk home from the building when it is done", () => {
+  const p = { id: "w", building: "field_hospital", site: { x: 9, y: 9 }, from: { x: 1, y: 1 }, troops: men(40), departAt: T0, arriveAt: T0 + 1000, finishedAt: T0 + 5000, now: T0 + 5000 };
+  const out: BaseState = { ...rich(), troops: men(10) };
+  const s = walkHome(out, p);
+  expect(isBaseState(s)).toBe(true);
+  expect([s.troops.infantry, s.marches[0]?.returnAt]).toEqual([10, T0 + 6000]);
+  expect(checkMarch({ ...s, marches: [...s.marches, ...s.marches, ...s.marches] }, men(5)), "they take no march's place").toBeNull();
+  const home = advance(s, T0 + 6000, NO_WORLD);
+  expect([home.troops.infantry, home.marches.length]).toEqual([50, 0]);
+  expect(walkHome(out, { ...p, now: T0 + 6000 }), "read later: home already").toMatchObject({ troops: men(50), marches: [] });
 });

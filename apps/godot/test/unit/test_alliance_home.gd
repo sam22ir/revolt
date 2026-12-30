@@ -171,3 +171,37 @@ func test_friends_on_guard_count_when_the_army_comes() -> void:
 	var state := {"guards": [{"id": "g", "handle": "OMAR", "troops": {"infantry": 40}, "from": 100, "until": 900}]}
 	assert_eq([50.0, 100.0, 899.0, 900.0].map(func(t: float) -> int: return SweepModel.guards(state, t)), [0, 40, 40, 0])
 	assert_eq(SweepModel.guards({}, 5.0), 0)
+
+func test_workers_march_then_build_then_walk_home() -> void:
+	var b := _hospital({"status": "building", "level": 0, "workers": 0, "workersOnWay": 40, "finishAt": null, "buildMs": 300000.0, "marches": [{"id": "w", "mine": true, "count": 40, "from": {"x": 1, "y": 1}, "departAt": 1000.0, "arriveAt": 21000.0}]})
+	var a := _alliance({"buildings": [b]})
+	var out: Dictionary = AllianceBuildingsModel.work_marches(a)[0]
+	assert_eq([MarchesModel.stage(out, 5000.0), MarchesModel.stage(out, 30000.0)], ["outbound", "at_site"])
+	assert_eq(MarchTokens.status_of(MarchesModel.rows([out], 30000.0)[0]), Loc.t("together.waitMore"), "there, and waiting for the others")
+	assert_string_contains(MarchTokens.title_of(MarchesModel.rows([out], 5000.0)[0]), Loc.t("alliance.buildingDef.field_hospital.name"))
+	assert_eq(MarchToken.icon_of(MarchesModel.rows([out], 5000.0)[0]), "hammer")
+	assert_eq(AllianceBuildingsModel.next_due(a, 2000.0), 21000.0)
+	b.merge({"workers": 40, "workersOnWay": 0, "finishAt": 321000.0}, true)
+	var busy: Dictionary = AllianceBuildingsModel.work_marches(a)[0]
+	assert_eq([MarchesModel.stage(busy, 200000.0), MarchesModel.stage(busy, 322000.0)], ["at_site", "returning"])
+	assert_almost_eq(AllianceBuildingsModel.built_share(b, 171000.0), 0.5, 0.001)
+	assert_eq(AllianceBuildingsModel.next_due(a, 21000.0), 321000.0)
+	assert_eq(AllianceBuildingsModel.next_due(a, 321000.0), -1.0)
+	var home := {"id": "w", "target": {"npcId": "site:field_hospital", "level": 0, "x": 8, "y": 5}, "from": {"x": 1, "y": 1}, "troops": {"infantry": 40}, "departAt": 1000.0, "arriveAt": 21000.0, "returnAt": 341000.0,
+		"work": {"building": "field_hospital"}, "outcome": {"result": "target_gone"}}
+	assert_eq(MarchesModel.rows([home], 330000.0)[0]["time_key"], "march.returnsIn")
+
+func test_the_alliance_is_read_again_when_the_workers_arrive() -> void:
+	var api := FakeApi.new()
+	var session := Session.new(api, Clock.new())
+	session.online = true
+	session.ticks = func() -> int: return 100
+	session.clock.sync(50000, 100)
+	session.alliance = _alliance({"buildings": [_hospital({"status": "building", "marches": [{"id": "w", "mine": true, "count": 1, "from": {"x": 1, "y": 1}, "departAt": 1.0, "arriveAt": 40000.0}]})]})
+	session._village_seen = 30000.0
+	session._watch_village()
+	assert_true(session._alliance_refreshing, "asked once")
+	assert_eq(session._village_seen, 40000.0)
+	await wait_process_frames(3)
+	session._watch_village()
+	assert_false(session._alliance_refreshing, "and not again for the same arrival")

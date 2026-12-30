@@ -25,6 +25,8 @@ var _next := UiKit.label("", UiKit.SMALL, MUTED, false, true)
 var _level_bar := SegmentBar.new()
 var _place := VBoxContainer.new()
 var _lessons := VBoxContainer.new()
+## What sets the running times of the open card, called with the time now.
+var _running: Array[Callable] = []
 
 func _init() -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -67,6 +69,11 @@ func redraw() -> void:
 	_key = ""
 	_draw_all()
 
+## The times of the open card, every frame while the tab shows.
+func tick(now: float) -> void:
+	for set_time: Callable in _running:
+		set_time.call(now)
+
 ## Scrolls down to the lessons.
 func show_lessons() -> void:
 	await get_tree().process_frame
@@ -107,6 +114,7 @@ func _draw_all() -> void:
 	picture.visible = has_hq
 	picture.show_village(_alliance, _era, chosen)
 	_clear(_place)
+	_running.clear()
 	if has_hq:
 		_place.add_child(_building_card(chosen))
 	else:
@@ -187,11 +195,30 @@ func _empty_place(body: VBoxContainer, id: String) -> void:
 func _under_way(body: VBoxContainer, b: Dictionary) -> void:
 	var lang := Fmt.lang()
 	var p := AllianceBuildingsModel.progress(b)
+	if AllianceBuildingsModel.finish_at(b) > 0.0:
+		# Everyone is there: only the time counts now.
+		body.add_child(UiKit.fact("hammer", Loc.t("together.atIt")))
+		var bar := SegmentBar.new(1.0, [[0.0, FILLED]])
+		body.add_child(bar)
+		var left := UiKit.label("", UiKit.BODY, HudTheme.RING, true)
+		body.add_child(left)
+		_running.append(func(now: float) -> void:
+			left.text = Loc.t("together.doneIn", {"time": Fmt.duration(maxf(0.0, AllianceBuildingsModel.finish_at(b) - now))})
+			bar.parts = [[AllianceBuildingsModel.built_share(b, now), FILLED]]
+			bar.queue_redraw())
+		return
 	for line: Array in [["progressDonation", p["donation_given"], p["donation_total"], p["donation_fraction"]], ["progressWorkers", p["workers"], p["workers_need"], p["workers_fraction"]]]:
 		body.add_child(UiKit.label(Loc.t("alliance.buildings." + String(line[0]), {"count": Fmt.amount(lang, line[1]), "max": Fmt.amount(lang, line[2])}), UiKit.SMALL + 0.5, HudTheme.TEXT))
 		body.add_child(SegmentBar.new(1.0, [[clampf(float(line[3]), 0.0, 1.0), FILLED]]))
 	if int(p["workers_on_way"]) > 0:
-		body.add_child(UiKit.label(Loc.t("alliance.buildings.onTheWay", {"count": Fmt.amount(lang, p["workers_on_way"])}), UiKit.SMALL, MUTED))
+		var coming := UiKit.label("", UiKit.SMALL + 0.5, HudTheme.RING, true, true)
+		body.add_child(coming)
+		var last := 0.0
+		for m: Variant in b.get("marches", []) if b.get("marches") is Array else []:
+			last = maxf(last, float(m["arriveAt"]))
+		_running.append(func(now: float) -> void: coming.text = Loc.t("together.comingIn", {"count": Fmt.amount(lang, p["workers_on_way"]), "time": Fmt.duration(maxf(0.0, last - now))}))
+	if WireCheck.is_num(b.get("buildMs")):
+		body.add_child(UiKit.label(Loc.t("together.takes", {"time": Fmt.duration(float(b["buildMs"]))}), UiKit.SMALL, MUTED, false, true))
 	if AllianceBuildingsModel.can_donate(b):
 		body.add_child(_button(Loc.t("alliance.buildings.donate"), "donate", String(b["building"])))
 	elif AllianceBuildingsModel.can_send_workers(b):

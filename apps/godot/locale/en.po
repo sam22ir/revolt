@@ -5266,6 +5266,27 @@ msgstr "Rising to level {level}"
 msgid "together.building"
 msgstr "Being built"
 
+msgid "together.workersFor"
+msgstr "Workers for {building}"
+
+msgid "together.atWork"
+msgstr "At work"
+
+msgid "together.doneIn"
+msgstr "Done in {time}"
+
+msgid "together.waitMore"
+msgstr "Waiting for more workers"
+
+msgid "together.comingIn"
+msgstr "On the way: {count} · there in {time}"
+
+msgid "together.atIt"
+msgstr "The workers are building"
+
+msgid "together.takes"
+msgstr "Building takes {time} once they are all there."
+
 msgid "together.next"
 msgstr "Level {level}: {effect}"
 

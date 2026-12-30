@@ -162,6 +162,56 @@ static func marker_state(b: Dictionary) -> String:
 		return MARKER_INACTIVE
 	return MARKER_DONE if String(b.get("status", "")) == STATUS_DONE else MARKER_BUILDING
 
+## When the workers of a build will be done (epoch ms), or -1 until all of them are there.
+static func finish_at(b: Dictionary) -> float:
+	return float(b["finishAt"]) if WireCheck.is_num(b.get("finishAt")) and String(b.get("status", "")) == STATUS_BUILDING else -1.0
+
+## How much of the building time is behind, 0 to 1.
+static func built_share(b: Dictionary, now: float) -> float:
+	var whole := float(b.get("buildMs", 0.0))
+	return 0.0 if finish_at(b) < 0.0 or whole <= 0.0 else clampf(1.0 - (finish_at(b) - now) / whole, 0.0, 1.0)
+
+## The workers out for the alliance's builds as marches (MarchesModel): on their way, then at the site until it is done, then home. `work`
+## names the building and says when they will be done (-1 while others are still awaited).
+static func work_marches(alliance: Variant) -> Array:
+	var out: Array = []
+	for b: Variant in alliance.get("buildings", []) if alliance is Dictionary and alliance.get("buildings") is Array else []:
+		if not b is Dictionary or not b.get("marches") is Array:
+			continue
+		var done := finish_at(b)
+		for m: Dictionary in b["marches"]:
+			var leg := float(m["arriveAt"]) - float(m["departAt"])
+			var site := {"x": int(b["x"]), "y": int(b["y"])}
+			out.append({
+				"id": String(m["id"]), "mine": bool(m["mine"]), "from": m["from"], "to": site, "target": {"npcId": "", "level": 0, "x": site["x"], "y": site["y"]}, "troops": {"infantry": int(m["count"])},
+				"departAt": float(m["departAt"]), "arriveAt": float(m["arriveAt"]), "returnAt": (done if done > 0.0 else float(m["arriveAt"]) + WAIT_MS) + leg,
+				"work": {"building": String(b["building"]), "finishAt": done}, "outcome": null,
+			})
+	return out
+
+## Longer than anyone waits for the last worker.
+const WAIT_MS := 3.0e10
+
+## The next moment after `since` at which something of the village is due (workers arrive, a build is done), or -1.
+static func next_due(alliance: Variant, since: float) -> float:
+	var due := -1.0
+	for b: Variant in alliance.get("buildings", []) if alliance is Dictionary and alliance.get("buildings") is Array else []:
+		if not b is Dictionary:
+			continue
+		var times: Array = [finish_at(b)]
+		for m: Variant in b.get("marches", []) if b.get("marches") is Array else []:
+			times.append(float(m["arriveAt"]))
+		for t: float in times:
+			if t > since and (due < 0.0 or t < due):
+				due = t
+	return due
+
+## What of the buildings changes the player's own camp: when it does, the camp is read again (workers home, a new bonus).
+static func news_key(alliance: Variant) -> String:
+	if not alliance is Dictionary or not alliance.get("buildings") is Array:
+		return ""
+	return "|".join(PackedStringArray((alliance["buildings"] as Array).map(func(b: Variant) -> String: return "%s:%s:%d" % [b.get("building"), b.get("status"), int(b.get("level", 0))])))
+
 ## The highest level a building can be raised to.
 static func max_level() -> int:
 	return int((Balance.data().get("allianceBuildingGrowth", {}) as Dictionary).get("maxLevel", 1))

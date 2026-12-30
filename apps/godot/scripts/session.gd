@@ -208,6 +208,7 @@ func tick() -> void:
 	_watch_job("healing", state.get("healing"))
 	_watch_job("study", state.get("study"))
 	_watch_sweep()
+	_watch_village()
 
 ## Asks the server for the base now and then even when nothing else would, so a phone left open on the camp learns by itself that
 ## the server made the jump (EraModel.poll_interval_ms: every minute, every few seconds around the jump).
@@ -222,6 +223,19 @@ func _poll_era() -> void:
 		return
 	_era_polled_ticks = now_ticks
 	refresh()
+
+## Workers reach a building, or are done with it: the server settles that when the alliance is read, so it is read when the moment comes.
+func _watch_village() -> void:
+	if alliance == null or _alliance_refreshing or not online:
+		return
+	var due := AllianceBuildingsModel.next_due(alliance, _village_seen)
+	if due < 0.0 or clock.now_ms(ticks.call()) < due + COMPLETION_MARGIN_MS:
+		return
+	_village_seen = due
+	refresh_alliance()
+
+## The village as the server last told it, by its clock.
+var _village_seen := 0.0
 
 ## The army has arrived: the server settles it when the base is read, so the base is asked for once, and then the report it left.
 func _watch_sweep() -> void:
@@ -324,12 +338,17 @@ func refresh_alliance() -> void:
 		_take(result)
 		if result["ok"] and result["data"] is Dictionary:
 			alliance_known = true
+			var before := AllianceBuildingsModel.news_key(alliance)
+			if WireCheck.is_num(result["data"].get("now")):
+				_village_seen = maxf(_village_seen, float(result["data"]["now"]))
 			_set_alliance(result["data"].get("alliance"))
 			help = []
 			var requests: Variant = result["data"].get("help")
 			for r: Variant in (requests if requests is Array else []):
 				if HelpModel.is_request(r):
 					help = HelpModel.with_request(help, r)
+			if before != "" and before != AllianceBuildingsModel.news_key(alliance):
+				refresh()
 		if not _alliance_again:
 			break
 	_alliance_refreshing = false

@@ -16,7 +16,15 @@ static func is_guard(m: Dictionary) -> bool:
 
 ## A march that stays at its goal for a while before it comes home.
 static func stays(m: Dictionary) -> bool:
-	return is_harvest(m) or is_guard(m)
+	return is_harvest(m) or is_guard(m) or is_work(m)
+
+## Workers for a building of the alliance (`work`: which one): there until it is done.
+static func is_work(m: Dictionary) -> bool:
+	return m.get("work") is Dictionary
+
+## Whether the map draws the march from what the phone holds: the server's map does not know guards and workers.
+static func off_the_map(m: Dictionary) -> bool:
+	return is_guard(m) or is_work(m)
 
 ## When a harvest leaves its site: `leaveSiteAt` from the map snapshot. The base's own march list has none, so it falls back to
 ## returnAt minus the travel leg (arriveAt - departAt), which is exact: the leg is the same both ways and a recall sets returnAt = now + leg.
@@ -99,6 +107,9 @@ static func rows(marches: Array, now: float) -> Array:
 		if is_guard(m):
 			out.append(_guard_row(m, st, now))
 			continue
+		if is_work(m):
+			out.append(_work_row(m, st, now))
+			continue
 		var def: Variant = TileModel.npc_def(int(m["target"]["level"]))
 		var heroes: Array = []
 		if m.get("heroes") is Dictionary:
@@ -152,4 +163,20 @@ static func _guard_row(m: Dictionary, st: String, now: float) -> Dictionary:
 		"id": String(m["id"]), "kind": "", "level": 0, "heroes": [], "stage": st, "result": "", "friend": String(m["guard"].get("handle", "")),
 		"time_key": "march.arrivesIn" if st == "outbound" else "march.returnsIn", "ms": float(m["arriveAt" if st == "outbound" else "returnAt"]) - now,
 		"harvest": false, "resource": "", "recallable": false,
+	}
+
+## A row for workers: which building, and the time until they are there, done, or home (none while they wait for others).
+static func _work_row(m: Dictionary, st: String, now: float) -> Dictionary:
+	var done := float(m["work"].get("finishAt", -1.0))
+	var key := "march.arrivesIn"
+	var ms := float(m["arriveAt"]) - now
+	if st == "at_site":
+		key = "together.doneIn" if done > 0.0 else ""
+		ms = done - now
+	elif st == "returning":
+		key = "march.returnsIn"
+		ms = float(m["returnAt"]) - now
+	return {
+		"id": String(m["id"]), "kind": "", "level": 0, "heroes": [], "stage": st, "result": "", "work": String(m["work"]["building"]),
+		"time_key": key, "ms": ms, "harvest": false, "resource": "", "recallable": false,
 	}

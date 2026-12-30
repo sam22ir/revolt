@@ -2223,7 +2223,8 @@
   "allianceBuildingGrowth": {
     "maxLevel": 5,
     "cost": [1,2,3.5,5.5,8],
-    "workers": [1,1.5,2,2.5,3]
+    "workers": [1,1.5,2,2.5,3],
+    "ms": [300000,600000,1200000,2400000,3600000]
   },
   "allianceLessonIds": ["swift_paths","full_packs","common_workshops","herb_gardens","many_hands","one_voice"],
   "allianceLessons": {

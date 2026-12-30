@@ -27,6 +27,9 @@ export const ALLIANCE_BUILDING_MAX_LEVEL = 5;
 export const ALLIANCE_BUILDING_COST_GROWTH: readonly number[] = [1, 2, 3.5, 5.5, 8];
 export const ALLIANCE_BUILDING_WORKER_GROWTH: readonly number[] = [1, 1.5, 2, 2.5, 3];
 
+/** How long the workers build once all of them are there, for level 1, 2, 3, ... */
+export const ALLIANCE_BUILD_MS: readonly number[] = [5, 10, 20, 40, 60].map((minutes) => minutes * 60_000);
+
 export const ALLIANCE_BUILDINGS: Readonly<Record<AllianceBuildingId, AllianceBuildingDef>> = {
   field_hospital: {
     era: "liberation",

@@ -39,6 +39,7 @@ Below a view zoom of about 0.27 the map becomes a chart. The shader (`far`) turn
 (levels 1-2 and 3-5, `MapArt.ally_piece`) and marked ground for one being built. The player's own alliance's buildings come with the alliance's view, not the map's snapshot:
 `WorldMap.set_alliance_zone` lays them into the snapshot as `ally`, so they are places like any other (drawing order, tap, selection, clear ground). The alliance's ground has a line round it.
 `VillagePicture` on the alliance page draws the same pictures as one village.
+Workers on their way are columns like any march (`AllianceBuildingsModel.work_marches`, laid in through `MarchMarkers.set_extra`); while they build, `MapLife` draws three of them at the site, dust and a bar.
 
 ## Mood
 

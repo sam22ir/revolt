@@ -2,7 +2,7 @@ import { baseSiteOk, type MapSnapshot } from "@revolt/rules";
 import { test } from "vitest";
 import { call, create, MANY_GUESTS, mine, player, post, team, type Player } from "./alliance-helpers.ts";
 import { DAY, type Json, type Server } from "./harness.ts";
-import { editBase, getMap } from "./map-helpers.ts";
+import { editBase, getMap, getState } from "./map-helpers.ts";
 import { LONG, rows } from "./rows.ts";
 
 /** A tile where an HQ can stand with room around it for a building and a second alliance's HQ, found by trying the map. */
@@ -96,10 +96,24 @@ test("a build runs from the leader's start to the workers that finish it", async
       ex(await post(s, member, "/v1/alliance/building/workers", { building: "field_hospital", count: 5 }), "nothing more wanted").toMatchObject({ ok: false, reason: "nothing_offered" });
       ex((await baseOf(s, member)).troops.infantry, "troops left the base").toBe(460);
 
+      const [column] = sent.alliance.buildings[0].marches;
+      ex(column, "their column is on the map").toMatchObject({ mine: true, count: 40, departAt: s.now });
+      ex((await mine(s, leader)).alliance?.buildings?.[0]?.marches?.[0], "the others see it too").toMatchObject({ mine: false, count: 40 });
+      s.now = column.arriveAt - 1;
+      ex((await mine(s, leader)).alliance?.buildings?.[0], "not there yet").toMatchObject({ workers: 0, finishAt: null });
+      s.now = column.arriveAt + 5000;
+      const busy = (await mine(s, leader)).alliance?.buildings?.[0];
+      ex(busy, "all there: they build").toMatchObject({ status: "building", workers: 40, workersOnWay: 0, finishAt: column.arriveAt + busy!.buildMs! });
+      s.now = busy!.finishAt!;
+      ex((await mine(s, leader)).alliance?.buildings?.[0], "done on time").toMatchObject({ status: "done", level: 1, marches: [] });
+      const walking = await getState(s, member.token);
+      ex(walking.troops.infantry, "they are walking home").toBe(460);
+      ex(walking.marches[0], "as a march of their own").toMatchObject({ work: { building: "field_hospital" }, returnAt: s.now + (column.arriveAt - column.departAt) });
+
       s.now += 2 * DAY;
       const done = (await mine(s, member)).alliance?.buildings?.[0];
       ex(done, "built").toMatchObject({ status: "done", workers: 40, workersOnWay: 0 });
-      ex((await baseOf(s, member)).troops.infantry, "troops came home").toBe(500);
+      ex((await getState(s, member.token)).troops.infantry, "troops came home").toBe(500);
       ex(await post(s, member, "/v1/alliance/building/workers", { building: "field_hospital", count: 3 }), "done").toMatchObject({ ok: false, reason: "build_done" });
       ex(await post(s, member, "/v1/alliance/building/donate", { building: "command_post", offer: { food: 1 } }), "no such build").toMatchObject({ ok: false, reason: "no_build" });
     },

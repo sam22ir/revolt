@@ -178,7 +178,7 @@ collect resources → spend on buildings / troops / research
 - **The alliance's village (30 Dec 2026):** the headquarters stands on the map and grows with the alliance's level (three sizes); round it members raise five buildings, each once, to level 5
   at most and never above the alliance's own level. What a building gives reaches every member wherever their camp is: field hospital (healing), training camp (training), command post
   (rallies), shared store (storage), watchtower (cover against sweeps). Every level is donated and worked for by the members; a building being raised keeps working. A building keeps a tile's
-  room from the next. Data in `data/alliance-buildings.ts`.
+  room from the next. Workers walk to the site as a column on the map; when the last of them is there they build for 5, 10, 20, 40 or 60 minutes by level, then walk home. They take no march's place. Data in `data/alliance-buildings.ts`.
 - **Lessons:** each member gives five times a day at most; six lessons of five levels count for everyone (`data/alliance-lessons.ts`). Buildings and lessons are added up into `perks`, which the
   server keeps on each member's base, so the same rules read them as a village's lessons.
 - **Help:** a minute for every hour of the job (never less than a minute), ten helps, healing included, and one button that helps everyone.

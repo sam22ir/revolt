@@ -19,6 +19,8 @@ export interface AllianceBuildSite extends MapPoint {
   /** Worker strength delivered to it so far. Never above its need. */
   readonly workers: number;
   readonly startedAt: number;
+  /** Epoch ms when the workers will be done; null (or absent) until all of them are there. */
+  readonly finishAt?: number | null;
   /** Epoch ms when the build finished, or null while in progress. */
   readonly completedAt: number | null;
 }
@@ -168,7 +170,7 @@ export const raiseBuild = (state: AllianceBuildings, input: { readonly actor: Al
   const level = siteLevel(site);
   if (level >= ALLIANCE_BUILDING_MAX_LEVEL) return { ok: false, reason: "top_level" };
   if (level >= allianceLevelFor(state.donationPoints)) return { ok: false, reason: "alliance_level" };
-  const next: AllianceBuildSite = { ...site, level, donated: ZERO_RESOURCES, workers: 0, startedAt: input.now, completedAt: null };
+  const next: AllianceBuildSite = { ...site, level, donated: ZERO_RESOURCES, workers: 0, startedAt: input.now, finishAt: null, completedAt: null };
   return { ok: true, state: { ...state, builds: state.builds.map((b) => (b.building === site.building ? next : b)) }, site: next };
 };
 
@@ -221,31 +223,35 @@ export const donate = (
 };
 
 /**
- * Deliver worker strength to a build whose donation is complete. Progress adds up to the building's worker need; the build
- * completes at `now` when the need is reached. Extra strength is not kept.
+ * Deliver worker strength to a build whose donation is complete. Progress adds up to the building's worker need. With the last of them
+ * there (`manned`) the building begins: it is done `siteNeeds().ms` later (finishBuild). Extra strength is not kept.
  */
 export const deliverWorkers = (
   state: AllianceBuildings,
   building: string,
   strength: number,
   now: number,
-): AllianceBuildResult<{ readonly state: AllianceBuildings; readonly added: number; readonly completed: boolean }> => {
+): AllianceBuildResult<{ readonly state: AllianceBuildings; readonly added: number; readonly manned: boolean }> => {
   const site = state.builds.find((b) => b.building === building);
   if (site === undefined) return { ok: false, reason: "no_build" };
   if (site.completedAt !== null) return { ok: false, reason: "build_done" };
   if (!donationMet(site)) return { ok: false, reason: "not_ready" };
   if (!isCount(strength)) return { ok: false, reason: "bad_amount" };
-  const need = siteNeeds(site).workers;
-  const added = Math.min(strength, Math.max(0, need - site.workers));
+  const need = siteNeeds(site);
+  const added = Math.min(strength, Math.max(0, need.workers - site.workers));
   const workers = site.workers + added;
-  const completed = workers >= need;
-  const next: AllianceBuildSite = { ...site, workers, level: siteLevel(site) + (completed ? 1 : 0), completedAt: completed ? now : null };
-  return {
-    ok: true,
-    state: { ...state, builds: state.builds.map((b) => (b.building === building ? next : b)) },
-    added,
-    completed,
-  };
+  const manned = workers >= need.workers;
+  const next: AllianceBuildSite = { ...site, workers, finishAt: site.finishAt ?? (manned ? now + need.ms : null) };
+  return { ok: true, state: { ...state, builds: state.builds.map((b) => (b.building === building ? next : b)) }, added, manned };
+};
+
+/** The build of `building` done, if its workers' time is up by `now`: it stands a level higher, since the moment they finished. Else the state as it was. */
+export const finishBuild = (state: AllianceBuildings, building: string, now: number): AllianceBuildings => {
+  const site = state.builds.find((b) => b.building === building);
+  const at = site?.finishAt ?? null;
+  if (site === undefined || site.completedAt !== null || at === null || at > now) return state;
+  const next: AllianceBuildSite = { ...site, level: siteLevel(site) + 1, finishAt: null, completedAt: at };
+  return { ...state, builds: state.builds.map((b) => (b.building === building ? next : b)) };
 };
 
 /** Worker strength a build still wants: its need less what is delivered and what is already on its way (never below 0). */

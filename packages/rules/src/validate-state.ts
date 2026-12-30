@@ -126,6 +126,7 @@ const isMarch = (m: unknown): boolean =>
   isHeroes(m.heroes) &&
   isAid(m.aid) &&
   (m.guard === undefined || (isRecord(m.guard) && typeof m.guard.handle === "string" && isFiniteNumber(m.guard.until))) &&
+  (m.work === undefined || (isRecord(m.work) && typeof m.work.building === "string")) &&
   isOutcome(m.outcome);
 
 const isSweep = (v: unknown): boolean =>

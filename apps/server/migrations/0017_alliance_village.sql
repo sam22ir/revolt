@@ -2,6 +2,11 @@
 -- back to 'building' and keeps the level it works at.
 ALTER TABLE alliance_buildings ADD COLUMN level INTEGER NOT NULL DEFAULT 0;
 UPDATE alliance_buildings SET level = 1 WHERE status = 'done';
+-- When the workers will be done, once all of them are there.
+ALTER TABLE alliance_buildings ADD COLUMN finish_at INTEGER;
+-- Where the workers came from, so their column is seen on the map and walks home again. Empty for those already out.
+ALTER TABLE alliance_worker_marches ADD COLUMN from_x INTEGER;
+ALTER TABLE alliance_worker_marches ADD COLUMN from_y INTEGER;
 
 -- Points members gave to each alliance lesson. Its level follows from them (rules: alliance-lessons.ts). No foreign key, like the treasury:
 -- the rows go in the same batch as the alliance.

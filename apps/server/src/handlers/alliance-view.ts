@@ -52,7 +52,7 @@ export const viewOf = async (ctx: Ctx, account: Account, m: Membership): Promise
   });
   if (changed) await notifyBuildings(ctx, m.allianceId);
   const [state, marches] = await Promise.all([loadBuildings(ctx.env.DB, m.allianceId, hq), loadWorkerMarches(ctx.env.DB, m.allianceId)]);
-  const { buildings, territory } = buildingViews(state, marches);
+  const { buildings, territory } = buildingViews(state, marches, account.id);
   return { ...view, buildings, territory, ...levels, ...(await together()) };
 };
 
