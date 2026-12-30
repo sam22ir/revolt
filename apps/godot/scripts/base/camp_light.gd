@@ -3,11 +3,6 @@ extends Node2D
 ## The light of the hour over the camp's picture (CampDay): morning and evening colours, and at night the dark with the lanterns, the fire and the
 ## windows of the buildings that stand. Two quads over the camp, drawn only when there is something to change, so the day costs nothing.
 
-## The lanterns in the painting (tools/blender/camp_dress.py), in world units.
-const LANTERNS: Array[Vector2] = [
-	Vector2(286, 216), Vector2(426, 207), Vector2(156, 201), Vector2(571, 253), Vector2(326, 446), Vector2(456, 481), Vector2(171, 486), Vector2(379, 397),
-	Vector2(266, 817), Vector2(456, 718), Vector2(651, 565), Vector2(126, 691), Vector2(416, 1011), Vector2(536, 1046), Vector2(706, 1011),
-]
 const LANTERN_REACH := 62.0
 const FIRE_REACH := 120.0
 const WINDOW_REACH := 46.0
@@ -49,10 +44,10 @@ func show_time(now_ms: int, levels: Dictionary = {}, summary: Dictionary = {}) -
 ## Where the lamps are: the lanterns, the fire, and a window on each front wall of a building that stands.
 static func lamps(levels: Dictionary, summary: Dictionary) -> Array:
 	var out := []
-	for p in LANTERNS:
+	for p in CampPlaces.spots("lanterns"):
 		out.append([p, LANTERN_REACH])
 	if (summary.get("built", []) as Array).has("farm"):
-		out.append([CampLayout.FIRE - Vector2(0, 10), FIRE_REACH])
+		out.append([CampPlaces.spot("fire") - Vector2(0, 10), FIRE_REACH])
 	for id: String in summary.get("built", []):
 		var line := CampArt.base(id, CampArt.look_for(int(levels.get(id, 1))))
 		for side: Vector2 in [line[0], line[2]]:

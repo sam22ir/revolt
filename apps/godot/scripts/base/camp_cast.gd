@@ -14,28 +14,28 @@ static func cast(summary: Dictionary, now_ms: int) -> Array:
 	for m: Dictionary in summary.get("marches", []):
 		out.append_array(_column(m, now_ms))
 	if summary.get("training", false):
-		for i in CampLayout.DRILL.size():
-			out.append(CampLife.still_figure("drill", CampLayout.DRILL[i], CampLayout.DRILL_DIR, now_ms))
-	var resting := mini(ceili(float(summary.get("wounded", 0)) / CampLayout.WOUNDED_PER_FIGURE), CampLayout.WOUNDED.size())
+		for i in CampPlaces.spots("drill").size():
+			out.append(CampLife.still_figure("drill", CampPlaces.spots("drill")[i], CampLayout.DRILL_DIR, now_ms))
+	var resting := mini(ceili(float(summary.get("wounded", 0)) / CampLayout.WOUNDED_PER_FIGURE), CampPlaces.spots("wounded").size())
 	for i in resting:
-		out.append(CampLife.still_figure("wounded", CampLayout.WOUNDED[i], 6 if i % 2 == 0 else 7, now_ms, i * 5))
+		out.append(CampLife.still_figure("wounded", CampPlaces.spots("wounded")[i], 6 if i % 2 == 0 else 7, now_ms, i * 5))
 	var piles: Dictionary = summary.get("piles", {})
-	for id: String in CampLayout.PILES:
+	for id: String in CampPlaces.piles():
 		if piles.has(id):
-			out.append({"kind": pile_of(id, piles[id] == "full"), "at": CampLayout.PILES[id], "dir": 0, "frame": 0})
+			out.append({"kind": pile_of(id, piles[id] == "full"), "at": CampPlaces.piles()[id], "dir": 0, "frame": 0})
 	var hq := int(summary.get("hq", 1))
-	for t: Dictionary in CampLayout.TENTS:
+	for t: Dictionary in CampPlaces.tents():
 		if hq >= int(t["hq"]):
 			out.append({"kind": "tent", "at": t["at"], "dir": 0, "frame": 0})
 			out.append(CampLife.still_figure("sitting", t["at"] + CampLayout.BY_TENT, 5, now_ms, int(t["hq"]) * 3))
 	var by_fire := clampi(roundi(float(summary.get("support_fill", 0.0)) * CampLayout.FIRE_PEOPLE), 0, CampLayout.FIRE_PEOPLE)
 	# The people who live here keep the fire going, whoever sits at it.
 	if by_fire > 0 or (summary.get("people", false) and (summary.get("built", []) as Array).has("farm")):
-		out.append(CampLife.still_figure("fire", CampLayout.FIRE, 0, now_ms))
+		out.append(CampLife.still_figure("fire", CampPlaces.spot("fire"), 0, now_ms))
 	for i in by_fire:
 		var turn := TAU * (0.15 + float(i) / CampLayout.FIRE_PEOPLE)
-		var at := CampLayout.FIRE + Vector2(cos(turn), sin(turn) * 0.5) * CampLayout.FIRE_RADIUS
-		out.append(CampLife.still_figure("sitting", at, CampLife.way(CampLayout.FIRE - at), now_ms, i * 6))
+		var at := CampPlaces.spot("fire") + Vector2(cos(turn), sin(turn) * 0.5) * CampLayout.FIRE_RADIUS
+		out.append(CampLife.still_figure("sitting", at, CampLife.way(CampPlaces.spot("fire") - at), now_ms, i * 6))
 	out = out.slice(0, CampLayout.MAX_CAST)
 	for i in out.size():
 		out[i]["id"] = "cast%d:%s" % [i, out[i]["kind"]]
@@ -67,7 +67,7 @@ static func _below(id: String, look: int, at: Vector2) -> Vector2:
 ## A march's column on the way out: it walks out from the bend below the hero hall once it has left, and walks back in to arrive
 ## there when the march is back. Off the way (not yet left, out of sight, home) it is not drawn.
 static func _column(m: Dictionary, now_ms: int) -> Array:
-	var way: Array = CampLayout.WAY_OUT
+	var way: Array = CampPlaces.spots("way_out")
 	var length := 0.0
 	for i in range(1, way.size()):
 		length += (way[i] as Vector2).distance_to(way[i - 1])

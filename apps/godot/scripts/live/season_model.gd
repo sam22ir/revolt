@@ -7,7 +7,7 @@ const SHARES: Array[float] = [0.25, 0.5, 0.75, 1.0]
 const PHASES: Array[String] = ["before", "regions", "capital", "free", "truce"]
 
 static func is_view(v: Variant) -> bool:
-	return v is Dictionary and v.get("phase") in PHASES and WireCheck.is_num(v.get("startsAt")) and WireCheck.is_num(v.get("index"))
+	return v is Dictionary and v.get("phase") is String and PHASES.has(v["phase"]) and WireCheck.is_num(v.get("startsAt")) and WireCheck.is_num(v.get("index"))
 
 ## What the page counts down to: {"key": the words, "at": epoch ms}.
 static func next(view: Dictionary) -> Dictionary:

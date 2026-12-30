@@ -721,7 +721,7 @@ func _draw_tag(m: Dictionary) -> void:
 func _draw_radio() -> void:
 	if not _summary.get("people", false):
 		return
-	var at := CampMarks.RADIO
+	var at := CampPlaces.spot("radio")
 	var side := CampMarks.RADIO_SIZE
 	var news := int(_summary.get("news", 0))
 	_overlay.draw_colored_polygon(_oval(at + Vector2(0.0, side * 0.36), Vector2(side * 0.56, side * 0.2)), Color(0.1, 0.06, 0.03, 0.32))

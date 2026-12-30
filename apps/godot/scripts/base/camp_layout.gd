@@ -2,12 +2,12 @@ class_name CampLayout
 extends RefCounted
 ## The base screen's geometry: where the buildings' names go, where people walk, and how the camp fits the screen. Coordinates are
 ## world units on a 768 x 1376 grid, half the painting px the Blender models use (CampArt has the pictures and tap outlines).
-## The second country uses the first one's camp until it has its own (GDD §11, M6).
+## Where things stand and walk between the buildings is each land's own: CampPlaces.
 
 const WORLD := Vector2(768.0, 1376.0)
 ## The modern base is a wide walled town on flat ground (tools/town), 880 x 660 world units.
 const WORLD_MODERN := Vector2(880.0, 660.0)
-## Farthest first, so the nearer one is drawn over it.
+## Every building of the camp. The order they are drawn in is the land's own (CampPlaces.order).
 const BUILDINGS: Array[String] = ["hq", "watchtower", "barracks", "armory", "academy", "hero_hall", "treasury", "farm", "infirmary"]
 ## The modern camp adds the well and the oil depot.
 ## Farthest first (by the foot of each one's picture in the town), so a nearer building is drawn over the one behind it.
@@ -15,7 +15,7 @@ const MODERN_BUILDINGS: Array[String] = ["hero_hall", "watchtower", "armory", "a
 
 ## The buildings the camp shows in the current era.
 static func buildings() -> Array[String]:
-	return MODERN_BUILDINGS if CampArt.modern else BUILDINGS
+	return MODERN_BUILDINGS if CampArt.modern else CampPlaces.order()
 
 ## How far the camp can be zoomed in from the fit that covers the screen; past it the pictures would blur.
 const MAX_ZOOM := 2.2
@@ -36,14 +36,6 @@ const PLOT_CENTRE_AT := Vector2(0.5, 0.57)
 ## A name goes this far below the building's front corner.
 const LABEL_DROP := 14.0
 
-## Where the people walk, along the painted road and yards and clear of every building's outline.
-const ROUTES := {
-	# Over the timber bridge, round the bend by the hero hall and down the causeway to the farm.
-	"road": [Vector2(768, 544), Vector2(700, 577), Vector2(600, 629), Vector2(540, 655), Vector2(500, 680), Vector2(400, 726), Vector2(305, 772), Vector2(235, 813), Vector2(200, 862), Vector2(231, 914), Vector2(280, 955), Vector2(335, 986), Vector2(362, 1000)],
-	"yard": [Vector2(396, 470), Vector2(400, 520), Vector2(325, 578), Vector2(215, 545)],
-	# Out of the gallery, bending west of the academy, which stands in the yard's middle.
-	"cave": [Vector2(380, 438), Vector2(396, 462), Vector2(405, 505), Vector2(385, 565)],
-}
 
 ## The people and animals on the ground. A walker goes back and forth along its route, starting `start` world units along it, at
 ## `speed` world units a second.
@@ -54,42 +46,16 @@ const WALKERS := [
 	{"kind": "pack", "route": "yard", "speed": 11.0, "start": 0.0},
 	{"kind": "crate", "route": "cave", "speed": 12.0, "start": 40.0},
 ]
-## Standing figures face a direction (CampLife.WAYS).
-const STANDING := [
-	{"kind": "guard", "at": Vector2(199, 238), "dir": 6},
-	{"kind": "guard", "at": Vector2(668, 290), "dir": 5},
-	{"kind": "farmer", "at": Vector2(600, 1112), "dir": 1},
-]
 
-## What the camp shows of the player's game (CampCast, docs/camp-life-plan.md). Spots are world units on open ground, clear of
-## every building's outline and the walkers' routes.
-## Fighters drilling in the barracks yard while troops train, facing the barracks, to the right of its name plate.
-const DRILL := [Vector2(330, 575), Vector2(362, 583), Vector2(394, 591)]
 const DRILL_DIR := 3
-## The wounded rest beside the infirmary, clear of its name plate: one figure per this many wounded, up to the spots there are.
-const WOUNDED := [Vector2(322, 1106), Vector2(346, 1116), Vector2(300, 1096)]
 const WOUNDED_PER_FIGURE := 10
-## Where a full or nearly full producer piles its stock, by resource, clear of the name plates.
-const PILES := {"food": Vector2(505, 1070), "materiel": Vector2(686, 497), "funds": Vector2(700, 905)}
 ## Food below this share of its cap: the farm's chimney goes cold and the farmer leaves.
 const FOOD_LOW := 0.15
-## The way out of the camp, from the bend below the hero hall to the top of the road; a march walks it out after it leaves
-## and in again before it is back, at COLUMN_SPEED world units a second, its people COLUMN_GAP apart.
-const WAY_OUT := [Vector2(200, 862), Vector2(235, 813), Vector2(305, 772), Vector2(400, 726), Vector2(500, 680), Vector2(540, 655), Vector2(600, 629), Vector2(700, 577), Vector2(768, 544)]
 const COLUMN_SPEED := 18.0
 const COLUMN_GAP := 22.0
 const COLUMN_OUT: Array[String] = ["pack", "pack", "mule"]
 const COLUMN_IN: Array[String] = ["mule", "crate", "mule"]
-## Tents go up as the HQ grows, one at each level here, with someone sitting by each.
-const TENTS := [
-	{"hq": 2, "at": Vector2(110, 910)},
-	{"hq": 4, "at": Vector2(645, 1210)},
-	{"hq": 6, "at": Vector2(165, 1265)},
-	{"hq": 8, "at": Vector2(600, 290)},
-]
 const BY_TENT := Vector2(24, 10)
-## Support brings up to FIRE_PEOPLE more round the cooking fire, sitting FIRE_RADIUS from it.
-const FIRE := Vector2(580, 1070)
 const FIRE_PEOPLE := 3
 const FIRE_RADIUS := 24.0
 ## Two workers stand in front of the building being upgraded, WORKER_ALONG of the way in from its side corners (the name plate

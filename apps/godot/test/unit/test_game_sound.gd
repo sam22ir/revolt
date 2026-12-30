@@ -10,7 +10,7 @@ func test_zooming_in_on_the_stream_brings_the_stream() -> void:
 	var scene := {"night": 0.0, "fire": true, "people": 1.0}
 	var far := SoundModel.beds({"centre": Vector2(384, 688), "zoom": 1.0}, scene)
 	var by_water := SoundModel.beds({"centre": Vector2(430, 930), "zoom": 2.2}, scene)
-	var by_fire := SoundModel.beds({"centre": CampLayout.FIRE, "zoom": 2.2}, scene)
+	var by_fire := SoundModel.beds({"centre": CampPlaces.spot("fire"), "zoom": 2.2}, scene)
 	assert_gt(by_water["stream"], far["stream"])
 	assert_gt(by_fire["fire"], far["fire"])
 	assert_gt(by_fire["fire"], by_water["fire"])

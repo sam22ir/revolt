@@ -102,10 +102,10 @@ static func figures(now_ms: int, summary: Dictionary = {}) -> Array:
 	for i in CampLayout.WALKERS.size():
 		var w: Dictionary = CampLayout.WALKERS[i]
 		var walked := float(w["start"]) + float(w["speed"]) * now_ms / 1000.0
-		var pose := along(CampLayout.ROUTES[w["route"]], walked)
-		out.append({"id": "walk%d" % i, "kind": w["kind"], "clip": "walk", "at": pose["at"], "dir": pose["way"], "frame": FigureLibrary.frame_walked(w["kind"], ground_along(CampLayout.ROUTES[w["route"]], walked))})
-	for i in CampLayout.STANDING.size():
-		var s: Dictionary = CampLayout.STANDING[i]
+		var pose := along(CampPlaces.route(w["route"]), walked)
+		out.append({"id": "walk%d" % i, "kind": w["kind"], "clip": "walk", "at": pose["at"], "dir": pose["way"], "frame": FigureLibrary.frame_walked(w["kind"], ground_along(CampPlaces.route(w["route"]), walked))})
+	for i in CampPlaces.standing().size():
+		var s: Dictionary = CampPlaces.standing()[i]
 		if s["kind"] == "farmer" and (summary.get("food_low", false) or (summary.get("people", false) and CampDay.part(now_ms) == "night")):
 			continue
 		var stood := still_figure(s["kind"], s["at"], s["dir"], now_ms, i * 5)

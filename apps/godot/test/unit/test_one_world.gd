@@ -8,7 +8,7 @@ func after_each() -> void:
 	TranslationServer.set_locale("en")
 	Loc.background_id = ""
 	LandLook.current = LandLook.FIRST
-	CampArt.use_lands(LandLook.FIRST, LandLook.FIRST)
+	CampArt.use_land(LandLook.FIRST)
 
 func _camp() -> Dictionary:
 	return {"troops": {"infantry": 100, "scout": 40, "saboteur": 20}, "heroes": {"owned": {"mountain_guide": {"level": 3, "shards": 0}}, "gear": {"chest": {"cloak_1": 4, "cloak_3": 1}, "worn": {"mountain_guide": {"cloak": 2}}}}}
@@ -38,9 +38,9 @@ func test_a_map_says_which_land_it_is() -> void:
 	assert_eq(LandLook.of_map("preview-island-3"), "island")
 	assert_eq(LandLook.of_map(""), "algeria")
 
-func test_every_land_builds_its_own_camp_on_the_same_places() -> void:
+func test_every_land_builds_its_own_camp() -> void:
 	for land: String in LandModel.ids():
-		CampArt.use_lands(land, land)
+		CampArt.use_land(land)
 		assert_eq(CampArt.home, land, "the camp of %s is painted" % land)
 		for id in CampLayout.BUILDINGS:
 			for look in [1, 2, 3, 4]:
@@ -55,10 +55,52 @@ func test_every_land_builds_its_own_camp_on_the_same_places() -> void:
 
 func test_people_walk_clear_of_every_lands_buildings() -> void:
 	for land: String in LandModel.ids():
-		CampArt.use_lands(land, land)
-		for w: Dictionary in CampLayout.STANDING:
+		CampArt.use_land(land)
+		var spots := {}
+		for w: Dictionary in CampPlaces.standing():
+			spots["%s %s" % [w["kind"], w["at"]]] = w["at"]
+		for name: String in ["drill", "wounded", "tea", "welcome", "line", "meeting"]:
+			for at in CampPlaces.spots(name):
+				spots["%s %s" % [name, at]] = at
+		for name: String in ["fire", "radio", "letter", "yamina", "zohra", "salah", "kaddour", "kaddour_night"]:
+			spots[name] = CampPlaces.spot(name)
+		for pile: String in CampPlaces.piles():
+			spots["pile of " + pile] = CampPlaces.piles()[pile]
+		for t: Dictionary in CampPlaces.tents():
+			spots["tent %d" % int(t["hq"])] = t["at"]
+		for look in range(1, 5):
+			var looks := {}
 			for id in CampLayout.BUILDINGS:
-				assert_false(CampArt.is_behind(id, 1, w["at"]), "%s of %s" % [id, land])
+				looks[id] = look
+			for name: String in spots:
+				assert_true(Rect2(Vector2.ZERO, CampLayout.WORLD).has_point(spots[name]), "%s of %s" % [name, land])
+				assert_eq(CampLayout.building_at(spots[name], looks), "", "%s of %s, look %d" % [name, land, look])
+			var ways := {"run": CampPlaces.spots("run"), "way out": CampPlaces.spots("way_out"), "water": CampPlaces.spots("water_way"), "child": CampPlaces.spots("child_way"), "child two": CampPlaces.spots("child_two")}
+			for route: String in CampPlaces.routes():
+				ways[route] = CampPlaces.route(route)
+			for way: String in ways:
+				var points: Array[Vector2] = ways[way]
+				for i in points.size() - 1:
+					for step in 9:
+						var at := points[i].lerp(points[i + 1], step / 8.0)
+						assert_eq(CampLayout.building_at(at, looks), "", "%s of %s at %s, look %d" % [way, land, at, look])
+
+func test_every_land_has_a_camp_of_its_own_shape() -> void:
+	var seen := {}
+	for land: String in LandModel.ids():
+		CampArt.use_land(land)
+		assert_eq(CampPlaces.order().size(), CampLayout.BUILDINGS.size())
+		var last := -INF
+		for id in CampLayout.BUILDINGS:
+			assert_has(CampPlaces.order(), id)
+			var at := CampArt.base(id, 1)[1]
+			assert_false(seen.has("%s %s" % [id, at]), "%s of %s stands where another land has it" % [id, land])
+			seen["%s %s" % [id, at]] = true
+		if land != LandLook.FIRST:
+			for id in CampPlaces.order():
+				var foot := CampArt.base(id, 1)[1].y
+				assert_gt(foot, last - 40.0, "%s of %s is drawn in its turn" % [id, land])
+				last = maxf(last, foot)
 
 func test_a_voyage_has_a_price_and_a_rest() -> void:
 	assert_true(LandModel.can_pay({"food": 10}, {"food": 10.0}))

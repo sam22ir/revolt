@@ -174,14 +174,14 @@ func test_the_camp_shows_what_waits_and_a_tap_finds_it() -> void:
 	assert_eq(CampMarks.recruits(all, NOW).size(), 5)
 	for m: Dictionary in CampMarks.list(all, NOW):
 		assert_eq(CampMarks.hit(all, NOW, m["at"]), m["what"])
-	assert_eq(CampMarks.hit(all, NOW, CampMarks.RADIO), "radio")
-	assert_eq(CampMarks.hit(all, NOW, CampLayout.PILES["food"]), "pile:food")
-	assert_eq(CampMarks.hit(_camp(), NOW, CampMarks.LETTER), "", "no letter, no messenger")
-	assert_eq(CampMarks.hit({}, NOW, CampMarks.RADIO), "", "another country's camp has no radio")
+	assert_eq(CampMarks.hit(all, NOW, CampPlaces.spot("radio")), "radio")
+	assert_eq(CampMarks.hit(all, NOW, CampPlaces.piles()["food"]), "pile:food")
+	assert_eq(CampMarks.hit(_camp(), NOW, CampPlaces.spot("letter")), "", "no letter, no messenger")
+	assert_eq(CampMarks.hit({}, NOW, CampPlaces.spot("radio")), "", "another country's camp has no radio")
 
 func test_rabah_waits_on_the_road_with_a_letter() -> void:
 	var here := func(s: Dictionary) -> Vector2: return CampPeople.figures(s, NOW).filter(func(f: Dictionary) -> bool: return f["id"] == "who:rabah")[0]["at"]
-	assert_eq(here.call(_camp({"letters": 1})), CampMarks.LETTER)
+	assert_eq(here.call(_camp({"letters": 1})), CampPlaces.spot("letter"))
 
 func test_the_words_exist_in_every_language() -> void:
 	for lang in ["en", "ar", "fr"]:

@@ -5,8 +5,6 @@ extends RefCounted
 ## above it is mostly wind and birds.
 
 const BEDS: Array[String] = ["wind", "stream", "fire", "birds", "night", "camp", "hammer", "column"]
-## Where a bed comes from, in the camp's world units, and how far it carries.
-const STREAM: Array[Vector2] = [Vector2(505, 420), Vector2(545, 590), Vector2(490, 800), Vector2(430, 930), Vector2(485, 1120)]
 const NEAR := 230.0
 ## Heard this much from anywhere: the fall at the top of the camp carries.
 const STREAM_FAR := 0.16
@@ -27,11 +25,11 @@ static func beds(view: Dictionary, scene: Dictionary) -> Dictionary:
 	var night := clampf(float(scene.get("night", 0.0)), 0.0, 1.0)
 	out["wind"] = lerpf(0.75, 0.4, close)
 	var water := 0.0
-	for p in STREAM:
+	for p in CampPlaces.spots("water"):
 		water = maxf(water, near(at, p, close))
 	out["stream"] = maxf(STREAM_FAR, water * lerpf(0.45, 1.0, close))
 	if scene.get("fire", false):
-		out["fire"] = near(at, CampLayout.FIRE, close) * lerpf(0.4, 1.0, close)
+		out["fire"] = near(at, CampPlaces.spot("fire"), close) * lerpf(0.4, 1.0, close)
 	out["birds"] = (1.0 - night) * lerpf(0.8, 0.5, close)
 	out["night"] = night * 0.9
 	out["camp"] = float(scene.get("people", 1.0)) * lerpf(0.55, 0.35, night) * lerpf(0.7, 0.45, close)

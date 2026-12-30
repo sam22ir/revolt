@@ -4,11 +4,7 @@ extends RefCounted
 ## with a letter when a battle report has come, the fighters just trained stand in line, Zohra calls when someone wounded could be treated, and
 ## the old radio by the fire hums when there is news. Each has a small paper tag over it, and a tap on either goes there. Pure.
 
-const RADIO := Vector2(592, 1122)
 const RADIO_SIZE := 46.0
-## Where Rabah waits with a letter: on the road, clear of every name plate.
-const LETTER := Vector2(340, 756)
-const LINE: Array[Vector2] = [Vector2(300, 566), Vector2(330, 575), Vector2(362, 583), Vector2(394, 591), Vector2(426, 599)]
 const TAG := 17.0
 const ABOVE := 64.0
 
@@ -19,11 +15,11 @@ static func list(summary: Dictionary, now_ms: int) -> Array:
 		return out
 	var bob := 3.0 * sin(now_ms / 300.0)
 	if int(summary.get("letters", 0)) > 0:
-		out.append(_tag("letter", "reports", LETTER, ABOVE + bob))
+		out.append(_tag("letter", "reports", CampPlaces.spot("letter"), ABOVE + bob))
 	if int(summary.get("recruits", 0)) > 0:
-		out.append(_tag("recruits", "train", LINE[2], ABOVE + bob))
+		out.append(_tag("recruits", "train", CampPlaces.spots("line")[2], ABOVE + bob))
 	if summary.get("care", false) and CampPeople.lives_here("zohra", summary):
-		out.append(_tag("care", "wounded", CampPeople.ZOHRA, ABOVE + bob))
+		out.append(_tag("care", "wounded", CampPlaces.spot("zohra"), ABOVE + bob))
 	return out
 
 static func _tag(what: String, icon: String, at: Vector2, above: float) -> Dictionary:
@@ -32,9 +28,9 @@ static func _tag(what: String, icon: String, at: Vector2, above: float) -> Dicti
 ## The new fighters in line, waiting to be sent: as many as five of them.
 static func recruits(summary: Dictionary, now_ms: int) -> Array:
 	var out: Array = []
-	var many := clampi(ceili(float(summary.get("recruits", 0)) / 4.0), 0, LINE.size())
+	var many := clampi(ceili(float(summary.get("recruits", 0)) / 4.0), 0, CampPlaces.spots("line").size())
 	for i in many:
-		var f := CampLife.still_figure("guard", LINE[i], CampLayout.DRILL_DIR, now_ms, i * 4)
+		var f := CampLife.still_figure("guard", CampPlaces.spots("line")[i], CampLayout.DRILL_DIR, now_ms, i * 4)
 		f["id"] = "recruit%d" % i
 		out.append(f)
 	return out
@@ -46,14 +42,14 @@ static func hit(summary: Dictionary, now_ms: int, world: Vector2) -> String:
 	for m: Dictionary in list(summary, now_ms):
 		if world.distance_to(m["at"]) < TAG * 1.9:
 			return m["what"]
-	if int(summary.get("letters", 0)) > 0 and Rect2(LETTER - Vector2(26, 62), Vector2(52, 74)).has_point(world):
+	if int(summary.get("letters", 0)) > 0 and Rect2(CampPlaces.spot("letter") - Vector2(26, 62), Vector2(52, 74)).has_point(world):
 		return "letter"
 	for f: Dictionary in recruits(summary, now_ms):
 		if Rect2(f["at"] - Vector2(18, 56), Vector2(36, 66)).has_point(world):
 			return "recruits"
-	if Rect2(RADIO - Vector2.ONE * RADIO_SIZE * 0.62, Vector2.ONE * RADIO_SIZE * 1.24).has_point(world):
+	if Rect2(CampPlaces.spot("radio") - Vector2.ONE * RADIO_SIZE * 0.62, Vector2.ONE * RADIO_SIZE * 1.24).has_point(world):
 		return "radio"
 	for id: String in summary.get("piles", {}):
-		if CampLayout.PILES.has(id) and Rect2(CampLayout.PILES[id] - Vector2(34, 44), Vector2(68, 58)).has_point(world):
+		if CampPlaces.piles().has(id) and Rect2(CampPlaces.piles()[id] - Vector2(34, 44), Vector2(68, 58)).has_point(world):
 			return "pile:" + id
 	return ""

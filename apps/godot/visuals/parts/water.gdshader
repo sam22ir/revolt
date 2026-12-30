@@ -3,6 +3,8 @@ shader_type canvas_item;
 // (art/camp/water.webp: red the stream, green the falls) says there is water. One px of the mask is one world unit.
 
 uniform float seconds = 0.0;
+// How fast the ripples go down the picture: 1 for a stream; the sea's waves come in slowly, up to the beach.
+uniform float flow = 1.0;
 uniform vec4 light : source_color = vec4(0.93, 0.98, 0.95, 1.0);
 uniform vec4 dark : source_color = vec4(0.16, 0.36, 0.40, 1.0);
 
@@ -25,8 +27,8 @@ void fragment() {
 	}
 	vec2 at = UV / TEXTURE_PIXEL_SIZE;
 	// The stream: short ripples lying across it, carried down the picture.
-	float ripple = noise(vec2(at.x * 0.16 + sin(seconds * 0.4) * 0.3, at.y * 0.55 - seconds * 4.2)) * 0.65
-			+ noise(vec2(at.x * 0.34, at.y * 1.1 - seconds * 6.4)) * 0.35;
+	float ripple = noise(vec2(at.x * 0.16 + sin(seconds * 0.4) * 0.3, at.y * 0.55 - seconds * 4.2 * flow)) * 0.65
+			+ noise(vec2(at.x * 0.34, at.y * 1.1 - seconds * 6.4 * flow)) * 0.35;
 	float glint = smoothstep(0.60, 0.70, ripple) * 0.55;
 	float trough = smoothstep(0.40, 0.30, ripple) * 0.30;
 	// The falls: long threads, much faster.

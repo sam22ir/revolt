@@ -8,26 +8,9 @@ const IDS: Array[String] = ["yamina", "kaddour", "zohra", "rabah", "salah"]
 ## The building that brings each one to the camp: they come once it stands.
 const COMES_WITH := {"yamina": "farm", "kaddour": "hq", "zohra": "infirmary", "rabah": "hero_hall", "salah": "hq"}
 
-const YAMINA := Vector2(538, 1090)
-const ZOHRA := Vector2(368, 1104)
-const SALAH := Vector2(80, 876)
-const KADDOUR := Vector2(424, 480)
-const KADDOUR_NIGHT := Vector2(600, 1098)
-## Kaddour comes out of the gallery to here when he has news.
-const MEETING: Array[Vector2] = [Vector2(384, 440), Vector2(398, 470), Vector2(420, 520)]
 const MEETING_SPEED := 14.0
-## Rabah runs the road from the pass to the hero hall and down to the farm, and stops at each end.
-const RUN: Array[Vector2] = [Vector2(768, 544), Vector2(700, 577), Vector2(600, 629), Vector2(540, 655), Vector2(500, 680), Vector2(400, 726), Vector2(305, 772), Vector2(235, 813), Vector2(200, 862)]
 const RUN_SPEED := 34.0
 const RUN_REST_S := 14.0
-## The village: women who carry water up from the well, children about the hall's terrace.
-const WATER_WAY: Array[Vector2] = [Vector2(300, 1068), Vector2(314, 1044), Vector2(332, 1018), Vector2(350, 1002), Vector2(335, 986), Vector2(280, 955), Vector2(231, 914), Vector2(196, 872)]
-const CHILD_WAY: Array[Vector2] = [Vector2(36, 842), Vector2(96, 836), Vector2(172, 852)]
-const CHILD_TWO: Array[Vector2] = [Vector2(24, 818), Vector2(74, 824), Vector2(150, 846), Vector2(200, 880)]
-## In the evening, more people sit round the fire for tea.
-const TEA: Array[Vector2] = [Vector2(570, 1096), Vector2(612, 1060)]
-## Those who welcome a column at the bend, or stand a minute in silence there.
-const WELCOME: Array[Vector2] = [Vector2(158, 842), Vector2(146, 862), Vector2(170, 884), Vector2(178, 836), Vector2(262, 834)]
 const HOME_MS := 26000
 
 ## Whether `who` lives in the camp yet.
@@ -45,14 +28,14 @@ static func figures(summary: Dictionary, now_ms: int) -> Array:
 			out.append_array(_one(who, summary, now_ms))
 	# The village comes by day.
 	if lives_here("zohra", summary):
-		out.append_array(_faded(errand("water", WATER_WAY, 11.0, 9.0, now_ms), CampDay.about(now_ms, 0.03, 0.66), "water1"))
-		out.append_array(_faded(errand("water", WATER_WAY, 11.0, 9.0, now_ms + 47000), CampDay.about(now_ms, 0.10, 0.62), "water2"))
+		out.append_array(_faded(errand("water", CampPlaces.spots("water_way"), 11.0, 9.0, now_ms), CampDay.about(now_ms, 0.03, 0.66), "water1"))
+		out.append_array(_faded(errand("water", CampPlaces.spots("water_way"), 11.0, 9.0, now_ms + 47000), CampDay.about(now_ms, 0.10, 0.62), "water2"))
 	if lives_here("rabah", summary):
-		out.append_array(_faded(errand("child", CHILD_WAY, 15.0, 5.0, now_ms), CampDay.about(now_ms, 0.06, 0.64), "child1"))
+		out.append_array(_faded(errand("child", CampPlaces.spots("child_way"), 15.0, 5.0, now_ms), CampDay.about(now_ms, 0.06, 0.64), "child1"))
 	if lives_here("yamina", summary):
-		out.append_array(_faded(errand("child", CHILD_TWO, 14.0, 6.0, now_ms), CampDay.about(now_ms, 0.14, 0.60), "child2"))
-		for i in TEA.size():
-			out.append_array(_faded(CampLife.still_figure("sitting", TEA[i], CampLife.way(CampLayout.FIRE - TEA[i]), now_ms, i * 7), CampDay.about(now_ms, 0.61, 0.90), "tea%d" % i))
+		out.append_array(_faded(errand("child", CampPlaces.spots("child_two"), 14.0, 6.0, now_ms), CampDay.about(now_ms, 0.14, 0.60), "child2"))
+		for i in CampPlaces.spots("tea").size():
+			out.append_array(_faded(CampLife.still_figure("sitting", CampPlaces.spots("tea")[i], CampLife.way(CampPlaces.spot("fire") - CampPlaces.spots("tea")[i]), now_ms, i * 7), CampDay.about(now_ms, 0.61, 0.90), "tea%d" % i))
 	out.append_array(_homecoming(summary, now_ms))
 	return out
 
@@ -69,34 +52,34 @@ static func _one(who: String, summary: Dictionary, now_ms: int) -> Array:
 		"yamina":
 			# At night she sits with the others; the pot is off the fire.
 			var cooking: bool = CampDay.part(now_ms) != "night" and not summary.get("food_low", false)
-			return _faded(_playing(who, "work" if cooking else "idle", YAMINA, 7, now_ms), 1.0, id)
+			return _faded(_playing(who, "work" if cooking else "idle", CampPlaces.spot("yamina"), 7, now_ms), 1.0, id)
 		"zohra":
 			var busy := int(summary.get("wounded", 0)) > 0
-			return _faded(_playing(who, "work" if busy else "idle", ZOHRA, 5, now_ms), 1.0, id)
+			return _faded(_playing(who, "work" if busy else "idle", CampPlaces.spot("zohra"), 5, now_ms), 1.0, id)
 		"salah":
 			var site := String(summary.get("upgrading", ""))
 			if site != "":
 				return _faded(_playing(who, "work", site_of(site, int((summary.get("looks", {}) as Dictionary).get(site, 1))), 3, now_ms), 1.0, id)
-			return _faded(_playing(who, "idle" if CampDay.part(now_ms) == "night" else "work", SALAH, 3, now_ms), 1.0, id)
+			return _faded(_playing(who, "idle" if CampDay.part(now_ms) == "night" else "work", CampPlaces.spot("salah"), 3, now_ms), 1.0, id)
 		"rabah":
 			# With a report in his bag he waits on the road for the player.
 			if int(summary.get("letters", 0)) > 0:
-				return _faded(_playing(who, "idle", CampMarks.LETTER, 6, now_ms), 1.0, id)
-			return _faded(errand(who, RUN, RUN_SPEED, RUN_REST_S, now_ms), 1.0, id)
+				return _faded(_playing(who, "idle", CampPlaces.spot("letter"), 6, now_ms), 1.0, id)
+			return _faded(errand(who, CampPlaces.spots("run"), RUN_SPEED, RUN_REST_S, now_ms), 1.0, id)
 		"kaddour":
 			if String(summary.get("story", "")) != "":
 				var since := float(now_ms - int(summary.get("story_since", 0))) / 1000.0
-				var length := _length(MEETING)
+				var length := _length(CampPlaces.spots("meeting"))
 				var d := clampf(since * MEETING_SPEED, 0.0, length)
 				if d < length:
-					var pose := CampLife.along(MEETING, d)
-					return _faded({"kind": who, "clip": "walk", "at": pose["at"], "dir": pose["way"], "frame": FigureLibrary.frame_walked(who, CampLife.ground_along(MEETING, d))}, 1.0, id)
-				return _faded(_playing(who, "idle", MEETING[-1], 6, now_ms), 1.0, id)
+					var pose := CampLife.along(CampPlaces.spots("meeting"), d)
+					return _faded({"kind": who, "clip": "walk", "at": pose["at"], "dir": pose["way"], "frame": FigureLibrary.frame_walked(who, CampLife.ground_along(CampPlaces.spots("meeting"), d))}, 1.0, id)
+				return _faded(_playing(who, "idle", CampPlaces.spots("meeting")[-1], 6, now_ms), 1.0, id)
 			var by_fire := CampDay.about(now_ms, CampDay.PARTS["evening"], 0.985)
 			if by_fire > 0.0:
-				return _faded(_playing(who, "idle", KADDOUR_NIGHT, 5, now_ms), by_fire, id)
+				return _faded(_playing(who, "idle", CampPlaces.spot("kaddour_night"), 5, now_ms), by_fire, id)
 			var p := CampDay.phase(now_ms)
-			return _faded(_playing(who, "idle", KADDOUR, 6, now_ms), CampDay.about(now_ms, 0.0, CampDay.PARTS["evening"]) if p < 0.985 else 0.0, id)
+			return _faded(_playing(who, "idle", CampPlaces.spot("kaddour"), 6, now_ms), CampDay.about(now_ms, 0.0, CampDay.PARTS["evening"]) if p < 0.985 else 0.0, id)
 	return []
 
 static func _playing(kind: String, clip: String, at: Vector2, dir: int, now_ms: int) -> Dictionary:
@@ -149,8 +132,8 @@ static func _homecoming(summary: Dictionary, now_ms: int) -> Array:
 	var mourning: bool = int(home["lost"]) > 0 and since > 0
 	if not mourning and String(home["result"]) != "victory":
 		return []
-	for i in WELCOME.size():
-		var f := _playing("mourner", "idle", WELCOME[i], 1, now_ms + i * 330) if mourning else _playing("crowd", "cheer", WELCOME[i], 1 if WELCOME[i].x < 220.0 else 5, now_ms + i * 270)
+	for i in CampPlaces.spots("welcome").size():
+		var f := _playing("mourner", "idle", CampPlaces.spots("welcome")[i], 1, now_ms + i * 330) if mourning else _playing("crowd", "cheer", CampPlaces.spots("welcome")[i], 1 if CampPlaces.spots("welcome")[i].x < CampPlaces.spots("way_out")[0].x + 20.0 else 5, now_ms + i * 270)
 		out.append_array(_faded(f, alpha, "home%d" % i))
 	return out
 

@@ -8,7 +8,7 @@
 `art/map/<piece>_<land>.webp`, made with `LAND=vietnam|island` before `tools/blender/world_render.py` (`land_kit.py`, `land_lanrei.py`, `land_isla.py`). Lanrei and Cimarela are islands: sea all round, no desert. A camp from
 another land keeps the look of home among local plants. Expedition tents come as `outposts` and are laid among the camps (`ExpeditionModel.with_tents`). The sea chart is `scripts/world/world_chart.gd`.
 
-The **camp screen** follows the same way: `LAND=... camp_render.py` (`camp_lands.py`) builds the same valley and places in each land's style into `art/camp_<land>/`. `CampArt.home` gives the buildings, `CampArt.stands_in` the ground.
+The **camp screen** follows the same way: `LAND=... camp_render.py` draws each land's own camp into `art/camp_<land>/`: `camp_lands.py` has its colours and the way it builds, `camp_plan_lanrei.py` (a river camp) and `camp_plan_isla.py` (a cove camp) its ground, water, paths and the places of its buildings. In the game `CampPlaces` has one table per land for where people walk and stand; `CampArt.home` says whose camp is shown. A camp that sails away keeps its own ground.
 
 ## What is drawn, from the ground up
 

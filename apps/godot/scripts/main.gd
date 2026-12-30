@@ -156,7 +156,7 @@ static func _static_init() -> void:
 	CampArt.use_era(drawn)
 	var home := EraSeen.load_seen("camp_home")
 	if home != "":
-		CampArt.use_lands(home, EraSeen.load_seen("camp_ground"))
+		CampArt.use_land(home)
 
 func _ready() -> void:
 	# The isometric test scene (dev only): `?scene=iso_test` on the web, `--iso-test`, or the revolt/dev/iso_test_on_start setting

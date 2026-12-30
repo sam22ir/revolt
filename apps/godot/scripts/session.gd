@@ -146,9 +146,8 @@ func apply(reply: Dictionary) -> void:
 		Loc.background_id = background
 	if reply.get("account") is Dictionary and reply["account"].get("handle") is String and reply["account"] != account:
 		account = (reply["account"] as Dictionary).duplicate()
-		if CampArt.use_lands(background, land()):
+		if CampArt.use_land(background):
 			EraSeen.save_seen(CampArt.home, "camp_home")
-			EraSeen.save_seen(CampArt.stands_in, "camp_ground")
 			changed = true
 		account_changed.emit()
 	if reply.has("liberations") and _newer_than(reply_now, stamped, _liberations_now):

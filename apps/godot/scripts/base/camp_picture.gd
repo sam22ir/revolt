@@ -14,6 +14,8 @@ var reveal := 1.0:
 ## The layers, back to front: the ground, the shade the buildings throw, whoever is behind a building, the buildings, everyone else.
 var _ground := Node2D.new()
 var _water: ShaderMaterial
+## How the water moves by land: a mountain stream runs, the wide river drifts, the sea's waves come in to the beach.
+const FLOW := {"vietnam": 0.45, "island": -0.22}
 var _shades := Node2D.new()
 var _behind := Node2D.new()
 var _houses := Node2D.new()
@@ -25,8 +27,8 @@ var _sites: Array = []
 var _summary: Dictionary = {}
 var _now_ms := 0
 var _tiles: Array[Texture2D] = []
-## Whose camp was laid out, and on which land's ground (CampArt.home, CampArt.stands_in).
-var _lands := []
+## Whose camp was laid out (CampArt.home).
+var _land := LandLook.FIRST
 ## What stands on each building's place, by id: {key, node, shade, shade_rect}; `key` says what it was made for.
 var _standing := {}
 var _puff: GradientTexture2D
@@ -49,9 +51,9 @@ func build() -> void:
 		place.name = id
 		_houses.add_child(place)
 
-## The ground of the land the camp stands in, and its water. Again when the camp has sailed to another land.
+## The ground of the camp's own land, and its water. Again when the player's land becomes known.
 func _lay_ground() -> void:
-	_lands = [CampArt.home, CampArt.stands_in]
+	_land = CampArt.home
 	_tiles.clear()
 	for row in CampArt.rows():
 		for col in CampArt.cols():
@@ -66,6 +68,7 @@ func _lay_ground() -> void:
 		stream.name = "Water"
 		_water = ShaderMaterial.new()
 		_water.shader = preload("res://visuals/parts/water.gdshader")
+		_water.set_shader_parameter("flow", FLOW.get(CampArt.home, 1.0))
 		stream.material = _water
 		_ground.add_child(stream)
 	_ground.queue_redraw()
@@ -77,7 +80,7 @@ func set_state(levels: Dictionary, sites: Array, now_ms: int, summary: Dictionar
 	_sites = sites
 	_summary = summary
 	_now_ms = now_ms
-	if _lands != [CampArt.home, CampArt.stands_in]:
+	if _land != CampArt.home:
 		_lay_ground()
 		_standing.clear()
 	_people = sorted_figures()

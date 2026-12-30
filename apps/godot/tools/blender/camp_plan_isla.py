@@ -48,8 +48,8 @@ TRACKS = [([(596, 1080, TOWN), (600, 1200, TOWN), (640, 1336, TOWN)], 26), ([(80
           ([(920, 890, FIELD), (900, 760, FIELD), (930, 640, FIELD), (1010, 600, FIELD)], 20), ([(806, 1552, GROVE), (806, 1700, GROVE), (800, 1860, GROVE), (690, 2010, GROVE), (540, 2030, GROVE)], 26),
           ([(806, 1700, GROVE), (930, 1740, GROVE), (1070, 1680, GROVE)], 22), ([(800, 1860, GROVE), (850, 2040, GROVE), (960, 2060, GROVE)], 20), ([(1290, 1610, CAPE), (1330, 1690, CAPE), (1420, 1720, CAPE)], 20)]
 PLACES = {
-    "hq": ((470, 504), HILL, -10), "barracks": ((330, 1250), TOWN, 5), "armory": ((1130, 1292), TOWN, 3), "hero_hall": ((500, 1950), GROVE, 0), "treasury": ((966, 1706), GROVE, 0),
-    "farm": ((1290, 880), FIELD, 3), "watchtower": ((1410, 1690), CAPE, 0), "infirmary": ((960, 2006), GROVE, 4), "academy": ((700, 1226), TOWN, 2),
+    "hq": ((470, 504), HILL, -10), "barracks": ((330, 1250), TOWN, 5), "armory": ((1130, 1292), TOWN, 3), "hero_hall": ((474, 1950), GROVE, 0), "treasury": ((966, 1706), GROVE, 0),
+    "farm": ((1290, 880), FIELD, 3), "watchtower": ((1410, 1690), CAPE, 0), "infirmary": ((960, 2006), GROVE, 4), "academy": ((710, 1226), TOWN, 2),
 }
 SUPPLIES = {"sacks": ((470, 1230), TOWN, 4), "crates": ((1290, 1290), TOWN, -6), "strongbox": ((640, 540), HILL, 8)}
 
