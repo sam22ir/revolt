@@ -1458,7 +1458,7 @@ func _go_to_building(building: String, mode := "upgrade") -> void:
 ## The one-dot marks: unread chat or an open help request on Alliance, a report not yet opened on Reports.
 func _update_dots() -> void:
 	var now := _clock.now_ms(Time.get_ticks_msec())
-	_bottom.buttons["alliance"].set_dot(HudModel.alliance_dot(_session.unread(), HelpModel.open_requests(_session.help, now).size()))
+	_bottom.buttons["alliance"].set_dot(HudModel.alliance_dot(_session.unread(), HelpModel.open_requests(_session.help, now).size() + (AllianceHomeModel.chests_of(_session.alliance).size() if _session.alliance is Dictionary else 0)))
 	_bottom.buttons["reports"].set_dot(_reports_unseen)
 	_live_button.set_dot(LiveModel.waiting(_live.events, _live.season) > 0)
 	_bottom.buttons["missions"].set_dot(MissionsModel.claimable(_session.missions) > 0)
