@@ -8,6 +8,8 @@ import type { AllianceRank } from "./alliance.ts";
 import type { HeroId } from "./hero-id.ts";
 import type { HeroLoadout } from "./hero-loadout.ts";
 import type { HelpKind } from "./help.ts";
+import type { AlliancePerks } from "./alliance-perks.ts";
+import type { ChestKind } from "./data/alliance-aid.ts";
 import type { CosmeticId, CosmeticSlot } from "./data/cosmetics.ts";
 import type { EventId } from "./data/events.ts";
 import type { DailyMissionId, MissionMetric, QuestGoal, QuestId, WeeklyGoalId } from "./data/missions.ts";
@@ -268,6 +270,12 @@ export interface AllianceView {
   readonly level?: number;
   readonly donationPoints?: number;
   readonly buildingSlots?: number;
+  readonly lessons?: AllianceLessonsView;
+  readonly companions?: readonly CompanionView[];
+  readonly chests?: readonly AllianceChestView[];
+  readonly today?: AllianceDayView;
+  /** What the alliance gives each member now. */
+  readonly perks?: AlliancePerks;
 }
 
 /** One alliance building as its members see it. */
@@ -283,6 +291,34 @@ export interface AllianceBuildingView extends MapPoint {
   readonly workersOnWay: number;
   /** False while the building is cut off from the HQ (its territory does not count). */
   readonly active: boolean;
+  /** The level it works at now (0 while first built), and the level the build under way leads to. */
+  readonly level?: number;
+}
+
+/** One alliance lesson as its members see it: the points given so far. The level and what is missing follow from them (rules). */
+export type AllianceLessonsView = Readonly<Record<string, number>>;
+
+/** A computer-run camp that keeps a small alliance company: the number of its name, and where it stands. */
+export interface CompanionView extends MapPoint {
+  readonly name: number;
+  readonly level: number;
+}
+
+/** A chest a member's win left for everyone, that the viewer has not opened yet. */
+export interface AllianceChestView {
+  readonly id: string;
+  readonly kind: ChestKind;
+  readonly level: number;
+  /** Who won it. */
+  readonly handle: string;
+  readonly at: number;
+}
+
+/** What the viewer has done for the alliance since the day began. */
+export interface AllianceDayView {
+  readonly gives: number;
+  readonly sent: number;
+  readonly chests: number;
 }
 
 export interface AllianceListItem {

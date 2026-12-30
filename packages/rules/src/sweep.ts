@@ -25,7 +25,9 @@ import type { World } from "./liberation.ts";
 import { storageCapFor } from "./production.ts";
 import { raidableStores } from "./raid.ts";
 import { canAfford, mapResources, subtractResources, ZERO_RESOURCES, type Resources } from "./resources.ts";
+import { apportion } from "./rally.ts";
 import { hash32 } from "./rng.ts";
+import { guardTroops } from "./alliance-aid.ts";
 import type { SweepChoice, SweepLedger } from "./sweep-state.ts";
 import { stringSeed } from "./tactics.ts";
 import { addTroops, mapTroops, subtractTroops, totalTroops, ZERO_TROOPS, type Troops } from "./troops.ts";
@@ -168,14 +170,17 @@ const meet = (s: BaseState, plan: SweepPlan, choice: SweepChoice, accountId: str
     return mapResources((id) => Math.floor(unsafe[id] * n));
   };
   const base = { id: `sweep:${accountId}:${plan.window}`, at: plan.arriveAt, target: { kind: null, level: 0, x: 0, y: 0 } as const };
-  // Nobody home to fight means hiding, whatever the order was.
-  if (choice !== "defend" || totalTroops(s.troops) === 0) {
+  // Friends standing guard fight beside the camp's own. Nobody there to fight means hiding, whatever the order was.
+  const guards = guardTroops(s, plan.arriveAt);
+  const all = addTroops(s.troops, guards);
+  if (choice !== "defend" || totalTroops(all) === 0) {
     const stolen = share(SWEEP_HIDE_SHARE);
     const report: BattleReport = { ...base, result: "target_gone", sent: s.troops, survivors: s.troops, wounded: ZERO_TROOPS, lost: ZERO_TROOPS, defenders: plan.force, defendersKilled: ZERO_TROOPS, rounds: 0, loot: ZERO_RESOURCES, seed: null, sweep: { choice: "hide", stolen } };
     return { state: { ...s, resources: subtractResources(s.resources, stolen) }, report };
   }
-  const battle = resolveBattle(plan.force, s.troops, ZERO_RESOURCES, plan.seed, NO_BATTLE_MODIFIER, watchtowerDefence(s) * SWEEP_COVER);
-  const killed = battle.defenderKilled;
+  const battle = resolveBattle(plan.force, all, ZERO_RESOURCES, plan.seed, NO_BATTLE_MODIFIER, watchtowerDefence(s) * SWEEP_COVER);
+  // The fallen are shared by how many stood; the guards' own are cared for here and walk home whole.
+  const killed = mapTroops((id) => apportion(battle.defenderKilled[id], [s.troops[id], guards[id]])[0] ?? 0);
   const lost = mapTroops((id) => Math.floor(killed[id] * LOST_SHARE));
   const wounded = subtractTroops(killed, lost);
   const held = !battle.victory;

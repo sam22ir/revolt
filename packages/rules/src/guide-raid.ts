@@ -1,13 +1,15 @@
 import type { BaseState } from "./base-state.ts";
 import { NO_BATTLE_MODIFIER, resolveBattle, type BattleResult } from "./battle.ts";
+import { lessonBonus } from "./effects.ts";
 import { WATCHTOWER_DEFENSE_PER_LEVEL } from "./data/raids.ts";
 import { GUIDE_RAID_FORCE, GUIDE_RAID_SEED } from "./data/guide.ts";
 import { LOST_SHARE } from "./data/troops.ts";
 import { ZERO_RESOURCES } from "./resources.ts";
 import { addTroops, mapTroops, subtractTroops, totalTroops } from "./troops.ts";
 
-/** How much less damage the home troops take from the raid: the watchtower's defence. Levels 0 and 1 have none. */
-export const watchtowerDefence = (s: Pick<BaseState, "levels">): number => 1 / (1 + WATCHTOWER_DEFENSE_PER_LEVEL * Math.max(0, s.levels.watchtower - 1));
+/** How much less damage the home troops take from the raid: the watchtower's defence (levels 0 and 1 have none) and the alliance's lookouts. */
+export const watchtowerDefence = (s: Pick<BaseState, "levels" | "lessons" | "perks">): number =>
+  1 / (1 + WATCHTOWER_DEFENSE_PER_LEVEL * Math.max(0, s.levels.watchtower - 1) + lessonBonus(s, "defence"));
 
 export interface GuideRaid {
   /** The base holds when some home troops are still standing. The battle's `victory` is the raiders' (the patrol's). */

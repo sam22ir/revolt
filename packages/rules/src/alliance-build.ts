@@ -1,6 +1,7 @@
 import { isAllianceBuildingId, type AllianceBuildingId } from "./alliance-building-id.ts";
 import type { AllianceRank } from "./alliance.ts";
-import { ALLIANCE_BUILDINGS, ALLIANCE_LEVELS, ALLIANCE_MAX_LEVEL } from "./data/alliance-buildings.ts";
+import { ALLIANCE_BUILDING_MAX_LEVEL, ALLIANCE_BUILDINGS, ALLIANCE_LEVELS, ALLIANCE_MAX_LEVEL } from "./data/alliance-buildings.ts";
+import { buildNeeds, siteLevel } from "./alliance-site.ts";
 import type { EraId } from "./era-id.ts";
 import { RESOURCE_IDS, type ResourceId } from "./resource-id.ts";
 import { ZERO_RESOURCES, type Resources } from "./resources.ts";
@@ -11,9 +12,11 @@ import type { MapPoint } from "./base-state.ts";
 /** One alliance building on the map. Each kind is built once, so the kind is its key. */
 export interface AllianceBuildSite extends MapPoint {
   readonly building: AllianceBuildingId;
-  /** Resources donated so far, per resource. Never above the building's donation. */
+  /** The level it works at: 0 while it is first built. While it is being raised it keeps working at the level it has. */
+  readonly level?: number;
+  /** Resources donated to the build under way (or the last one), per resource. Never above what it asks. */
   readonly donated: Resources;
-  /** Worker strength delivered so far. Never above the building's worker need. */
+  /** Worker strength delivered to it so far. Never above its need. */
   readonly workers: number;
   readonly startedAt: number;
   /** Epoch ms when the build finished, or null while in progress. */
@@ -37,6 +40,8 @@ export const ALLIANCE_BUILD_BLOCK_REASONS = [
   "slots_full",
   "no_build",
   "build_done",
+  "top_level",
+  "alliance_level",
   "nothing_offered",
   "not_ready",
   "bad_amount",
@@ -71,10 +76,13 @@ const clampLevel = (level: number): number => Math.min(ALLIANCE_MAX_LEVEL, Math.
 /** The HQ's territory radius at a level. */
 export const hqRadiusFor = (level: number): number => ALLIANCE_LEVELS[clampLevel(level) - 1]?.hqRadius ?? 0;
 
-/** A finished building's disc, with the building's radius. */
+/** What the build under way at a site asks: the level after the one it has. */
+export const siteNeeds = (site: AllianceBuildSite): ReturnType<typeof buildNeeds> => buildNeeds(site.building, siteLevel(site) + (site.completedAt === null ? 1 : 0));
+
+/** A standing building's disc, with the building's radius. */
 const finishedCentres = (state: AllianceBuildings): (MapPoint & { readonly radius: number; readonly building: AllianceBuildingId })[] =>
   state.builds
-    .filter((b) => b.completedAt !== null)
+    .filter((b) => siteLevel(b) > 0)
     .map((b) => ({ x: b.x, y: b.y, radius: ALLIANCE_BUILDINGS[b.building].radius, building: b.building }));
 
 /** The alliance's territory: its HQ, finished linked buildings and captured zones, grown from the HQ through each other. */
@@ -134,6 +142,7 @@ export const startBuild = (
   if (!spot.ok) return spot;
   const site: AllianceBuildSite = {
     building: input.building,
+    level: 0,
     x: input.x,
     y: input.y,
     donated: ZERO_RESOURCES,
@@ -144,9 +153,24 @@ export const startBuild = (
   return { ok: true, state: { ...state, builds: [...state.builds, site] }, site };
 };
 
+/**
+ * Begin raising a standing building by one level. Leaders only, one level at a time, and never above the alliance's own level. The
+ * building keeps working meanwhile; the donation and the workers are asked for again.
+ */
+export const raiseBuild = (state: AllianceBuildings, input: { readonly actor: AllianceRank; readonly building: string; readonly now: number }): AllianceBuildResult<{ readonly state: AllianceBuildings; readonly site: AllianceBuildSite }> => {
+  if (input.actor !== "leader") return { ok: false, reason: "no_permission" };
+  const site = state.builds.find((b) => b.building === input.building);
+  if (site === undefined || site.completedAt === null) return { ok: false, reason: site === undefined ? "no_build" : "already_built" };
+  const level = siteLevel(site);
+  if (level >= ALLIANCE_BUILDING_MAX_LEVEL) return { ok: false, reason: "top_level" };
+  if (level >= allianceLevelFor(state.donationPoints)) return { ok: false, reason: "alliance_level" };
+  const next: AllianceBuildSite = { ...site, level, donated: ZERO_RESOURCES, workers: 0, startedAt: input.now, completedAt: null };
+  return { ok: true, state: { ...state, builds: state.builds.map((b) => (b.building === site.building ? next : b)) }, site: next };
+};
+
 /** The donation still needed per resource for a build. */
 export const donationLeft = (site: AllianceBuildSite): Resources => {
-  const need = ALLIANCE_BUILDINGS[site.building].donation;
+  const need = siteNeeds(site).donation;
   const out: Record<ResourceId, number> = { ...ZERO_RESOURCES };
   for (const id of RESOURCE_IDS) out[id] = Math.max(0, need[id] - site.donated[id]);
   return out;
@@ -207,11 +231,11 @@ export const deliverWorkers = (
   if (site.completedAt !== null) return { ok: false, reason: "build_done" };
   if (!donationMet(site)) return { ok: false, reason: "not_ready" };
   if (!isCount(strength)) return { ok: false, reason: "bad_amount" };
-  const need = ALLIANCE_BUILDINGS[site.building].workers;
+  const need = siteNeeds(site).workers;
   const added = Math.min(strength, Math.max(0, need - site.workers));
   const workers = site.workers + added;
   const completed = workers >= need;
-  const next: AllianceBuildSite = { ...site, workers, completedAt: completed ? now : null };
+  const next: AllianceBuildSite = { ...site, workers, level: siteLevel(site) + (completed ? 1 : 0), completedAt: completed ? now : null };
   return {
     ok: true,
     state: { ...state, builds: state.builds.map((b) => (b.building === building ? next : b)) },
@@ -222,7 +246,7 @@ export const deliverWorkers = (
 
 /** Worker strength a build still wants: its need less what is delivered and what is already on its way (never below 0). */
 export const workersWanted = (site: AllianceBuildSite, onTheWay: number): number => {
-  const need = ALLIANCE_BUILDINGS[site.building].workers;
+  const need = siteNeeds(site).workers;
   return Math.max(0, need - site.workers - wholeOrZero(onTheWay));
 };
 

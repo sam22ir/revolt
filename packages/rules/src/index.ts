@@ -19,6 +19,24 @@ export {
 export * from "./data/alliance.ts";
 export { ALLIANCE_BUILDING_IDS, isAllianceBuildingId, type AllianceBuildingId } from "./alliance-building-id.ts";
 export * from "./data/alliance-buildings.ts";
+export * from "./data/alliance-lessons.ts";
+export * from "./data/alliance-aid.ts";
+export { allianceLessonLeft, allianceLessonLevel, giveCost } from "./alliance-lessons.ts";
+export { alliancePerks, isPerkStat, PERK_STATS, samePerks, type AlliancePerks, type LessonPoints, type PerkStat } from "./alliance-perks.ts";
+export { buildNeeds, siteLevel } from "./alliance-site.ts";
+export {
+  FRIEND_BLOCK_REASONS,
+  companionCount,
+  guardsAt,
+  guardTroops,
+  SENDABLE,
+  sendGuard,
+  sendLimit,
+  sendResources,
+  takeLimit,
+  type FriendBlockReason,
+  type Guard,
+} from "./alliance-aid.ts";
 export {
   allianceTerritoryOf,
   allianceLevelFor,
@@ -32,6 +50,8 @@ export {
   donationMet,
   hqRadiusFor,
   slotsFor,
+  raiseBuild,
+  siteNeeds,
   startBuild,
   type AllianceBuildBlockReason,
   type AllianceBuildResult,
@@ -59,7 +79,7 @@ export {
 } from "./alliance-territory.ts";
 export * from "./player-name.ts";
 export * from "./data/player-name.ts";
-export { HELP_KINDS, helpableJob, isHelpKind, reduceJob, type HelpKind, type HelpableJob } from "./help.ts";
+export { HELP_KINDS, helpableJob, helpMs, isHelpKind, reduceJob, type HelpKind, type HelpableJob } from "./help.ts";
 export { apportion, isGatherOption, resolveRally, rallyTiming, splitOutcome, type RallyParticipant, type RallyShare } from "./rally.ts";
 export {
   createBaseState,
@@ -101,6 +121,7 @@ export { importM1Save } from "./import-m1.ts";
 export { M1_IMPORT_MAX_LEVEL } from "./data/m1-import.ts";
 export {
   checkMarch,
+  marchesOut,
   checkTransport,
   marchFuelCost,
   MARCH_BLOCK_REASONS,
@@ -229,6 +250,10 @@ export {
   type EventsResponse,
   type EventView,
   type AllianceCardView,
+  type AllianceChestView,
+  type AllianceDayView,
+  type AllianceLessonsView,
+  type CompanionView,
   type HallEntryView,
   type HallResponse,
   type LeaderboardEntryView,

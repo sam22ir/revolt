@@ -34,8 +34,8 @@ export const CRATES: readonly Reward[] = [
 /** What a player finds on the first visit: a parcel to start with, old players too. */
 export const WELCOME_PARCEL: Reward = { resources: res(500, 500, 400), items: { any_5: 5, any_15: 3, build_15: 3, train_15: 2, any_60: 1 } };
 
-/** Where a parcel comes from: the camp's own welcome, a neighbour who was helped, or a fortress taken together. */
-export const PARCEL_FROM = ["welcome", "neighbour", "fortress"] as const;
+/** Where a parcel comes from: the camp's own welcome, a neighbour who was helped, a fortress taken together, or a member of the alliance. */
+export const PARCEL_FROM = ["welcome", "neighbour", "fortress", "member"] as const;
 export type ParcelFrom = (typeof PARCEL_FROM)[number];
 
 /** Parcels kept unopened; the oldest makes room for a new one. */

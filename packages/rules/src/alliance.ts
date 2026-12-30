@@ -36,6 +36,11 @@ export const ALLIANCE_BLOCK_REASONS = [
   "rally_full",
   "already_in_rally",
   "buildings_will_be_lost",
+  "gives_done",
+  "lesson_done",
+  "chest_gone",
+  "chests_done",
+  "no_help_open",
 ] as const;
 export type AllianceBlockReason = (typeof ALLIANCE_BLOCK_REASONS)[number];
 

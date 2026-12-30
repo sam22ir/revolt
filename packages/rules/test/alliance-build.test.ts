@@ -1,6 +1,7 @@
 import { test } from "vitest";
 import {
   ALLIANCE_BUILDING_IDS,
+  ALLIANCE_BUILDING_MAX_LEVEL,
   ALLIANCE_BUILDINGS,
   ALLIANCE_LEVELS,
   ALLIANCE_MAX_LEVEL,
@@ -41,9 +42,9 @@ const finish = (s: AllianceBuildings, building: string, now = NOW): AllianceBuil
 
 test("data: ids, eras, effects and worker troops are consistent", () => {
   {
-    const e = ex("the five building ids, era 1 first");
-    e([...ALLIANCE_BUILDING_IDS], "ids").toEqual(["field_hospital", "command_post", "training_camp", "radio_tower", "supply_depot"]);
-    e(ALLIANCE_BUILDING_IDS.map((id) => ALLIANCE_BUILDINGS[id].era), "eras").toEqual(["liberation", "liberation", "liberation", "modern", "modern"]);
+    const e = ex("the building ids, era 1 first");
+    e([...ALLIANCE_BUILDING_IDS], "ids").toEqual(["field_hospital", "command_post", "training_camp", "shared_store", "lookout_tower", "radio_tower", "supply_depot"]);
+    e(ALLIANCE_BUILDING_IDS.map((id) => ALLIANCE_BUILDINGS[id].era), "eras").toEqual(["liberation", "liberation", "liberation", "liberation", "liberation", "modern", "modern"]);
     e(isAllianceBuildingId("field_hospital"), "known").toBe(true);
     e(isAllianceBuildingId("farm"), "not an alliance building").toBe(false);
   }
@@ -54,7 +55,8 @@ test("data: ids, eras, effects and worker troops are consistent", () => {
       e(RESOURCE_IDS.every((r) => Number.isFinite(def.donation[r]) && def.donation[r] >= 0), `${id} donation`).toBe(true);
       e(Number.isInteger(def.workers) && def.workers > 0, `${id} workers`).toBe(true);
       e(Number.isInteger(def.radius) && def.radius > 0, `${id} radius`).toBe(true);
-      e(Object.values(def.effect).every((v) => Number.isFinite(v)), `${id} effect`).toBe(true);
+      e(def.perk.values.length, `${id} a value per level`).toBe(ALLIANCE_BUILDING_MAX_LEVEL);
+      e(def.perk.values.every((v, i) => v > 0 && v >= (def.perk.values[i - 1] ?? 0)), `${id} never gives less`).toBe(true);
     }
   }
   {

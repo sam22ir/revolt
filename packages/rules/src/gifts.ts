@@ -12,6 +12,8 @@ export interface Parcel {
   /** Who sent it, for a neighbour's: the number of the camp's name, and its alliance. */
   readonly camp?: number;
   readonly ally?: number;
+  /** The member's name, for one from the alliance. */
+  readonly who?: string;
   /** Epoch ms. */
   readonly at: number;
   readonly reward: Reward;

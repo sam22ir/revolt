@@ -28,7 +28,7 @@ export interface TrainingLessons {
 
 export const NO_TRAINING_LESSONS: TrainingLessons = { cost: 0, time: 0, batch: 0 };
 
-export const trainingLessons = (state: Pick<BaseState, "lessons">): TrainingLessons => ({
+export const trainingLessons = (state: Pick<BaseState, "lessons" | "perks">): TrainingLessons => ({
   cost: lessonBonus(state, "train_cost"),
   time: lessonBonus(state, "train_time"),
   batch: lessonBonus(state, "train_batch"),
