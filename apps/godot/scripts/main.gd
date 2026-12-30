@@ -1705,7 +1705,10 @@ func _update_ground(now: float) -> void:
 	var free := MapMath.base_site_ok(_map.terrain_seed, _map.size, tile.x, tile.y, _map.snapshot.get("zones", []), _map.flags())
 	var has_ground: bool = _session.alliance is Dictionary and _session.alliance.get("hq") is Dictionary
 	var abroad := own.x >= 0 and LandLook.at(own.x, own.y) != _session.background
-	_tile_panel.ground = {"can_move": free, "can_pitch": e.is_empty(), "to_alliance": has_ground and not _alliance_ground().has(own), "abroad": abroad, "sheltered": abroad and _alliance_ground().has(own)}
+	# The server says whether the camp loses anything (a camp from before the map had three lands does not until it moves).
+	var loses := bool(_session.state.get("abroad", false))
+	var on_ours := _alliance_ground().has(own)
+	_tile_panel.ground = {"can_move": free, "can_pitch": e.is_empty(), "to_alliance": has_ground and not on_ours, "abroad": abroad and (loses or on_ours), "sheltered": not loses}
 
 ## The tile marches leave from now: the tents', or the camp's.
 func _front_tile() -> Vector2i:
