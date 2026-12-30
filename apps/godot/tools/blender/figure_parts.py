@@ -156,8 +156,11 @@ def head(k, j, spec, fore):
     up = (at - chest).normalized()
     scarf, wear = colour(spec.get("scarf", "sand")), spec.get("head", "cheche")
     oval(k, at, (11.6, 11.0, 13.6), SKIN, up)
-    # The scarf's end covers the lower face and the neck.
-    oval(k, at - up * 5.6 + fore * 0.6, (13.6, 13.6, 8.6), scarf, up)
+    # The scarf's end covers the lower face and the neck; where people wear hats, a kerchief lies round the neck.
+    if wear in ("cone", "palm", "hair", "bun", "wrap"):
+        oval(k, at - up * 8.2 + fore * 0.2, (12.6, 13.2, 6.0), colour(spec.get("coat", "wool")) if wear == "wrap" else scarf, up)
+    else:
+        oval(k, at - up * 5.6 + fore * 0.6, (13.6, 13.6, 8.6), scarf, up)
     if wear == "cheche":
         oval(k, at + up * 4.6 - fore * 0.6, (15.0, 14.8, 8.8), scarf, up + fore * 0.12)
         oval(k, at + up * 7.6 - fore * 0.8, (11.6, 11.4, 6.2), k.shade(scarf, 0.05), up)
@@ -184,6 +187,28 @@ def head(k, j, spec, fore):
         straw = colour("straw")
         k.lathe((0, 0, 0), [(14.6, 0, None), (14.2, 1.4, straw), (7.4, 2.6, straw), (6.2, 8.2, straw), (0.1, 9.4, straw)], straw, sides=22, tex=0.6)
         k.frame = keep
+    elif wear in ("cone", "palm"):
+        # The wide cone of the rice country, woven to its point; the island's palm hat with a band round a flat crown.
+        turn = Vector((0, 0, 1)).rotation_difference(up).to_matrix().to_4x4()
+        keep = k.frame
+        k.frame = keep @ Matrix.Translation(at + up * 2.6) @ turn
+        if wear == "cone":
+            straw = ck.rgb("d8bc84")
+            k.lathe((0, 0, 0), [(17.0, 0, None), (16.6, 1.0, straw), (11.4, 5.0, straw), (5.8, 9.6, straw), (0.1, 13.6, straw)], straw, sides=24, tex=0.7)
+        else:
+            straw, band = ck.rgb("e3cf9c"), colour(spec.get("scarf", "brick"))
+            k.lathe((0, 0, 0), [(16.4, 0.6, None), (16.0, 2.0, straw), (7.8, 1.8, straw), (7.6, 1.8, band), (7.4, 4.2, band), (7.2, 4.4, straw), (6.4, 9.6, straw), (0.1, 10.0, straw)], straw, sides=24, tex=0.6)
+        k.frame = keep
+    elif wear in ("hair", "bun"):
+        hair = ck.rgb("33261f")
+        oval(k, at + up * 3.2 - fore * 1.4, (13.6, 13.0, 10.6), hair, up - fore * 0.25)
+        if wear == "bun":
+            oval(k, at + up * 1.6 - fore * 8.2, (7.2, 7.6, 7.4), hair, up)
+    elif wear == "wrap":
+        # A headwrap knotted over the brow.
+        oval(k, at + up * 4.4 - fore * 1.0, (14.4, 14.0, 9.6), scarf, up - fore * 0.2)
+        oval(k, at + up * 9.6 - fore * 0.6, (9.4, 9.0, 7.4), k.shade(scarf, 0.05), up)
+        oval(k, at + up * 8.4 + fore * 5.4, (4.2, 7.0, 4.0), k.shade(scarf, 0.08), up)
     elif wear == "bandage":
         oval(k, at + up * 3.4 - fore * 0.4, (13.2, 12.8, 7.0), colour("cream"), up)
         oval(k, at + up * 6.6 - fore * 0.6, (10.4, 10.2, 5.0), BOOT, up)

@@ -1,0 +1,141 @@
+{
+	"about": "What the people of this land wear, over the figures of the first (visuals/README.md). Render with LAND=<land>.",
+	"wears": {
+		"child": {
+			"coat": "teal",
+			"trousers": "earth",
+			"scarf": "cream",
+			"head": "cone"
+		},
+		"crate": {
+			"coat": "slate",
+			"trousers": "dark_wool",
+			"scarf": "teal",
+			"head": "cone"
+		},
+		"crowd": {
+			"coat": "linen",
+			"trousers": "dark_wool",
+			"scarf": "teal",
+			"head": "cone"
+		},
+		"drill": {
+			"coat": "olive",
+			"trousers": "olive",
+			"scarf": "cream",
+			"head": "cap",
+			"cap": "olive"
+		},
+		"farmer": {
+			"coat": "dark_wool",
+			"trousers": "dark_wool",
+			"scarf": "teal",
+			"head": "cone"
+		},
+		"fighter": {
+			"coat": "olive",
+			"trousers": "olive",
+			"scarf": "teal",
+			"head": "cone"
+		},
+		"champion": {
+			"coat": "olive",
+			"trousers": "dark_wool",
+			"scarf": "teal",
+			"head": "cone",
+			"cloak": "teal",
+			"hem": "short"
+		},
+		"guard": {
+			"coat": "dark_wool",
+			"trousers": "dark_wool",
+			"scarf": "teal",
+			"head": "cone",
+			"hem": "short"
+		},
+		"leader": {
+			"coat": "olive",
+			"trousers": "olive",
+			"scarf": "cream",
+			"head": "cone",
+			"cloak": "teal"
+		},
+		"mourner": {
+			"coat": "dark_wool",
+			"trousers": "dark_wool",
+			"scarf": "white",
+			"head": "hair",
+			"hem": "short"
+		},
+		"pack": {
+			"coat": "olive",
+			"trousers": "dark_wool",
+			"scarf": "teal",
+			"head": "cone"
+		},
+		"sitting": {
+			"coat": "slate",
+			"trousers": "dark_wool",
+			"scarf": "teal",
+			"head": "cone"
+		},
+		"water": {
+			"coat": "plum",
+			"dress": "",
+			"trousers": "dark_wool",
+			"scarf": "cream",
+			"head": "cone",
+			"border": ""
+		},
+		"worker": {
+			"coat": "linen",
+			"trousers": "dark_wool",
+			"scarf": "teal",
+			"head": "hair"
+		},
+		"wounded": {
+			"coat": "olive",
+			"trousers": "dark_wool",
+			"scarf": "teal"
+		},
+		"yamina": {
+			"coat": "brick",
+			"dress": "",
+			"border": "",
+			"band": "",
+			"trousers": "dark_wool",
+			"scarf": "cream",
+			"head": "bun",
+			"apron": "cream"
+		},
+		"kaddour": {
+			"coat": "earth",
+			"cloak": "",
+			"trousers": "dark_wool",
+			"scarf": "cream",
+			"head": "cone",
+			"hem": "long"
+		},
+		"zohra": {
+			"coat": "white",
+			"dress": "",
+			"border": "",
+			"trousers": "dark_wool",
+			"scarf": "white",
+			"head": "bun",
+			"hem": "short"
+		},
+		"rabah": {
+			"coat": "indigo",
+			"trousers": "dark_wool",
+			"scarf": "teal",
+			"head": "hair"
+		},
+		"salah": {
+			"coat": "ochre",
+			"trousers": "dark_wool",
+			"scarf": "cream",
+			"head": "cone"
+		}
+	}
+}

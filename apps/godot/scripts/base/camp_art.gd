@@ -44,6 +44,7 @@ static func use_lands(of: String, ground: String) -> bool:
 		return false
 	home = to_home
 	stands_in = to_ground
+	FigureLibrary.use_land(home)
 	return true
 
 ## Picks the camp's art for the era ("modern" or any other id for the liberation camp).

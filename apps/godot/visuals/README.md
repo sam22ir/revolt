@@ -40,6 +40,11 @@ takes more than 11 MB, or when all of them take more than 76 MB.
 
 **More motions:** `python3 tools/blender/motion/import_motion.py <file.glb> [clip ...]` adds the clips of any humanoid file.
 
+### The people of the other lands
+
+The same people do the same things in every land; only their clothes differ. `figures_vietnam/wears.json` and `figures_island/wears.json` say what each of them wears there (an empty word takes a piece
+off), and `LAND=vietnam pnpm art:figure [names]` renders them beside it. A figure without an entry is the first land's. `head` also knows `cone`, `palm`, `hair`, `bun` and `wrap`.
+
 ## A building: `buildings/<id>/look_<n>.tscn`
 
 Open the scene in Godot. What you see is what the game shows, and the parts move in the editor.

@@ -34,8 +34,21 @@ INK_WEIGHT = 0.62
 WORLD_PER_PX = 0.5
 
 
+# LAND=vietnam or LAND=island renders the people as that land dresses them: visuals/figures_<land>/wears.json says what is different, and
+# the sheets go beside it. Without it, the first land's.
+LAND = os.environ.get("LAND", "")
+OUT = os.path.join(os.getcwd(), "visuals", "figures" + ("_" + LAND if LAND else ""))
+
+
+def wears():
+    return json.load(open(os.path.join(OUT, "wears.json")))["wears"] if LAND else {}
+
+
 def load(name):
-    return json.load(open(os.path.join(ROOT, name, "figure.json")))
+    spec = json.load(open(os.path.join(ROOT, name, "figure.json")))
+    if LAND and name in wears():
+        spec["wears"] = {k: v for k, v in {**spec["wears"], **wears()[name]}.items() if v != ""}
+    return spec
 
 
 def place(k, col, row, way, size):
@@ -83,10 +96,11 @@ def cut(sheet, frames, ways):
 
 def render(s, mat, name):
     spec, sheets = load(name), {}
+    os.makedirs(os.path.join(OUT, name), exist_ok=True)
     for clip_name, clip in spec["clips"].items():
         ways = clip.get("ways", list(range(8)))
         sheet, cell, foot = cut(draw_clip(s, mat, name, spec, clip, ways), int(clip["frames"]), len(ways))
-        cr.webp(os.path.join(ROOT, name, clip_name + ".webp"), sheet, 92)
+        cr.webp(os.path.join(OUT, name, clip_name + ".webp"), sheet, 92)
         entry = {"cell": cell, "foot": foot}
         if "stride" in clip:
             entry["stride"] = clip["stride"] * WORLD_PER_PX
@@ -95,14 +109,14 @@ def render(s, mat, name):
         sheets[clip_name] = entry
         mb = sheet.shape[0] * sheet.shape[1] * 4 / 1e6
         print("FIGURE %s/%s: %d frames, %d ways, cell %s, %.1f MB on the phone %s" % (name, clip_name, clip["frames"], len(ways), cell, mb, entry.get("stride", "")), flush=True)
-    with open(os.path.join(ROOT, name, "sheets.json"), "w") as f:
+    with open(os.path.join(OUT, name, "sheets.json"), "w") as f:
         json.dump(sheets, f, indent=1, sort_keys=True)
         f.write("\n")
     # A clip taken out of figure.json takes its picture with it.
-    for file in os.listdir(os.path.join(ROOT, name)):
+    for file in os.listdir(os.path.join(OUT, name)):
         if file.endswith(".webp") and file[:-5] not in sheets:
-            os.remove(os.path.join(ROOT, name, file))
-            extra = os.path.join(ROOT, name, file + ".import")
+            os.remove(os.path.join(OUT, name, file))
+            extra = os.path.join(OUT, name, file + ".import")
             if os.path.exists(extra):
                 os.remove(extra)
 
@@ -127,6 +141,8 @@ def main():
     s, mat = cr.setup(), cr.material()
     if args and args[0] == "draft":
         return draft(s, mat, args[1:])
+    if LAND and not args:
+        args = sorted(wears())
     for name in args or sorted(d for d in os.listdir(ROOT) if "build" in (spec := load(d)) or "wears" in spec):
         render(s, mat, name)
 
