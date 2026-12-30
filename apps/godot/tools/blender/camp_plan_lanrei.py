@@ -45,7 +45,7 @@ TRACKS = [([(812, 588, HILL), (900, 580, HILL), (1080, 570, HILL)], 24), ([(812,
           ([(700, 1990, BANK), (640, 2110, BANK)], 20), ([(598, 1790, BANK), (470, 1796, BANK)], 20)]
 PLACES = {
     "hq": ((1080, 524), HILL, -10), "barracks": ((968, 1092), YARD, 5), "armory": ((1368, 1086), YARD, 3), "hero_hall": ((908, 1950), BANK, 0), "treasury": ((1336, 1796), BANK, 0),
-    "farm": ((1236, 2256), BANK, 3), "watchtower": ((240, 566), HILL, 0), "infirmary": ((590, 2094), BANK, 4), "academy": ((1180, 1246), YARD, 2),
+    "farm": ((1236, 2256), BANK, 3), "watchtower": ((240, 566), HILL, 0), "infirmary": ((590, 2094), BANK, 4), "academy": ((600, 556), HILL, 2),
 }
 SUPPLIES = {"sacks": ((690, 1180), YARD, 4), "crates": ((1450, 1130), YARD, -6), "strongbox": ((900, 560), HILL, 8)}
 STILTS = {"hero_hall": 26.0, "infirmary": 24.0, "academy": 22.0}
