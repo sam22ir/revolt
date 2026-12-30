@@ -1,3 +1,4 @@
+import { landsAr } from "./lands/ar.ts";
 import { colonialAr } from "./colonial/ar.ts";
 import { livingAr } from "./living/ar.ts";
 import { togetherAr } from "./together/ar.ts";
@@ -59,6 +60,7 @@ export const ar: LocaleShape = {
     lessons: "الدروس حتى الدرجة",
   },
   reason: {
+    ...landsAr.reason,
     no_sweep: "لا توجد حملة تمشيط قريبة",
     no_tale: "لا أحد ينتظرك اليوم",
     unknown_option: "هذا الخيار غير ممكن",
@@ -570,6 +572,7 @@ export const ar: LocaleShape = {
   },
   rarity: { common: "عادي", rare: "نادر", legendary: "أسطوري" },
   hero: {
+    ...landsAr.hero,
     mountain_guide: { name: "دليل الجبل", role: "يعرف الدروب التي لا يعرفها غيره", desc: "من أهل المنطقة يعرف كل ممرات الجبل." },
     dock_foreman: { name: "مشرف الميناء", role: "يحوّل عمال الميناء إلى حشد منضبط", desc: "ينظّم عمال الميناء في حشد منضبط." },
     iron_quartermaster: { name: "أمين المؤن الحديدي", role: "يُبقي الأرتال الثقيلة مزوّدة بالمؤن", desc: "يُبقي الأرتال الثقيلة مزوّدة ومتحركة." },
@@ -729,23 +732,7 @@ export const ar: LocaleShape = {
         scene3: "اضرب معسكراتهم، وقف مع القرى، وأرِ كل بيت أن الثورة لم تنتهِ بالنصر، وإنما تغيّر عملها.",
       },
     },
-    vietnam: {
-      ch1: {
-        title: "الاستعدادات",
-        scene1: "يجتمع أهل المكان تحت الأشجار بعد حلول الظلام. المهمة الأولى واضحة: يجب أن يكبر مركز القيادة حتى تُوضع الخطط وتبقى منظمة.",
-        scene2: "يبدأ العمل مع أول الضوء. لكل واحد دور يؤديه، مهما كان صغيرًا.",
-      },
-      ch2: {
-        title: "معين موثوق",
-        scene1: "يشيع الخبر أن شخصًا موثوقًا يعرف الدروب مستعد للمساعدة. صاحب المهارات المناسبة قد يوجّه جهود الجماعة.",
-        scene2: "مجموعة صغيرة أولى جاهزة للتنظيم. ستحتاج إلى تدريب ومن يقودها.",
-      },
-      ch3: {
-        title: "الخروج الأول",
-        scene1: "يُخطَّط للخروج الأول بعناية. يخرج القائد والمجموعة لاختبار ما أعدّوه.",
-        scene2: "بعد العودة إلى المعسكر، تراجع المجموعة ما سار على ما يرام وما يجب تحسينه.",
-      },
-    },
+    ...landsAr.story,
   },
   background: {
     pick: {
@@ -808,8 +795,7 @@ export const ar: LocaleShape = {
       },
     },
     vietnam: {
-      name: "لانري",
-      desc: "غابات كثيفة ومرتفعات في منطقة قاعدة نائية. تبني الجماعات وتتحرك تحت الأشجار.",
+      ...landsAr.background.vietnam,
       resource: { food: "الأرز" },
       building: {
         hq: { name: "مركز قيادة الغابة", desc: "يحدد المستوى الأقصى لباقي المباني ويرفع سعة التخزين." },
@@ -831,8 +817,10 @@ export const ar: LocaleShape = {
         truck: { name: "شاحنة المؤن", desc: "تحمل الغنائم في الزحف. لا تقاتل وتتلقى الضربات مع الرتل." },
       },
     },
+    island: landsAr.background.island,
   },
   /** The five who live in the camp (scripts/people in the Godot client). In Arabic they speak Darija, as in the recordings. */
+  world: landsAr.world,
   people: {
     todo: "هذا ما علينا فعله:",
     onIt: "نحن لها",
@@ -1383,8 +1371,8 @@ export const ar: LocaleShape = {
       desc: "ثلاثة أسابيع تُراقَب فيها كل الطرق. انتصر على الأهداف الاستعمارية لتكسب نقاط مكافآت الموسم.",
     },
     vietnam_seasonal_placeholder: {
-      name: "[مسودة] حدث موسمي",
-      desc: "[مسودة] مكان مؤقت لحملة موسمية. اسمها وقصتها يأتيان لاحقًا.",
+      name: "موسم المطر",
+      desc: "ثلاثة أسابيع من المطر تصير فيها طرق الجيش وحلًا. اهزم أهدافًا استعمارية لتجمع نقاطًا وتنال مكافآت الموسم.",
     },
   },
   product: {
@@ -1416,6 +1404,7 @@ export const ar: LocaleShape = {
   ...togetherAr,
   language: { en: "English", fr: "Français", ar: "العربية" },
   skill: {
+    ...landsAr.skill,
     steady_care: { name: "رعاية ثابتة", desc: "كثيرون ممن كانوا سيُفقدون يعودون جرحى فقط." },
     clean_bandages: { name: "ضمادات نظيفة", desc: "يُنقَذ عدد أكبر من المصابين." },
     kind_word: { name: "كلمة طيبة", desc: "يقلل الضرر الذي تتلقاه القوة كلها." },

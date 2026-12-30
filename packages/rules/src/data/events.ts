@@ -52,7 +52,7 @@ export const EVENTS: Readonly<Record<EventId, EventDef>> = {
     anchor: LIVE_ANCHOR,
     periodMs: 7 * DAY_MS,
     durationMs: 7 * DAY_MS,
-    backgrounds: ["algeria", "vietnam"],
+    backgrounds: ["algeria", "vietnam", "island"],
     pointsPerLevel: 10,
     cleanBonus: 5,
     needsReview: false,
@@ -66,7 +66,7 @@ export const EVENTS: Readonly<Record<EventId, EventDef>> = {
     anchor: LIVE_ANCHOR,
     periodMs: 3 * DAY_MS,
     durationMs: 2 * DAY_MS,
-    backgrounds: ["algeria", "vietnam"],
+    backgrounds: ["algeria", "vietnam", "island"],
     pointsPerLevel: 15,
     cleanBonus: 5,
     needsReview: false,
@@ -80,7 +80,7 @@ export const EVENTS: Readonly<Record<EventId, EventDef>> = {
     anchor: LIVE_ANCHOR,
     periodMs: 28 * DAY_MS,
     durationMs: 21 * DAY_MS,
-    backgrounds: ["algeria"],
+    backgrounds: ["algeria", "island"],
     pointsPerLevel: 12,
     cleanBonus: 6,
     // Its words name no event, place or person, so there is nothing for a historian to check.
@@ -91,7 +91,7 @@ export const EVENTS: Readonly<Record<EventId, EventDef>> = {
       { score: 1500, reward: { shards: 8, items: { any_60: 2, any_15: 4 }, cosmetic: "skin_sand" } },
     ],
   },
-  // PLACEHOLDER. Same shape as the first country's campaign so the pipeline can be tested.
+  // Lanrei's season of rain: the same shape as the first country's campaign (its id is older than its name).
   vietnam_seasonal_placeholder: {
     anchor: LIVE_ANCHOR,
     periodMs: 28 * DAY_MS,
@@ -99,7 +99,7 @@ export const EVENTS: Readonly<Record<EventId, EventDef>> = {
     backgrounds: ["vietnam"],
     pointsPerLevel: 12,
     cleanBonus: 6,
-    needsReview: true,
+    needsReview: false,
     tiers: [
       { score: 100, reward: { resources: res(500, 500, 500) } },
       { score: 500, reward: { resources: res(1500, 1500, 1500), shards: 4, items: { any_60: 1, any_15: 2 } } },

@@ -86,6 +86,7 @@ export const WEEKLY_GOALS: Readonly<Record<WeeklyGoalId, DailyMissionDef>> = {
 export const DAILY_RESET_OFFSET_MS: Readonly<Record<BackgroundId, number>> = {
   algeria: 1 * 60 * 60_000,
   vietnam: 60 * 60_000,
+  island: 60 * 60_000,
 };
 
 // --- Beginner quests -------------------------------------------------------------------------------------------

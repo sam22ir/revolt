@@ -1,3 +1,4 @@
+import { landsFr } from "./lands/fr.ts";
 import { colonialFr } from "./colonial/fr.ts";
 import { livingFr } from "./living/fr.ts";
 import { togetherFr } from "./together/fr.ts";
@@ -62,6 +63,7 @@ export const fr: LocaleShape = {
     lessons: "Leçons jusqu’au rang",
   },
   reason: {
+    ...landsFr.reason,
     no_sweep: "Aucun ratissage en vue",
     no_tale: "Personne ne vous attend aujourd’hui",
     unknown_option: "Ce choix n’est pas possible",
@@ -573,6 +575,7 @@ export const fr: LocaleShape = {
   },
   rarity: { common: "Commun", rare: "Rare", legendary: "Légendaire" },
   hero: {
+    ...landsFr.hero,
     mountain_guide: { name: "Guide de la montagne", role: "Connaît les sentiers que personne d’autre ne connaît", desc: "Un habitant qui connaît chaque sentier de crête." },
     dock_foreman: { name: "Contremaître du port", role: "Transforme les dockers en foule disciplinée", desc: "Organise les dockers en une foule disciplinée." },
     iron_quartermaster: { name: "Intendant de fer", role: "Assure le ravitaillement des colonnes lourdes", desc: "Assure le ravitaillement et la marche des colonnes lourdes." },
@@ -732,23 +735,7 @@ export const fr: LocaleShape = {
         scene3: "Frappez leurs camps, tenez bon avec les villages, et montrez à chaque seuil que la révolution ne s’est pas arrêtée avec la victoire. Elle a seulement changé de travail.",
       },
     },
-    vietnam: {
-      ch1: {
-        title: "Préparatifs",
-        scene1: "La communauté se réunit sous les arbres après la tombée de la nuit. La première tâche est claire : le poste de commandement doit grandir pour que les plans soient faits et tenus en ordre.",
-        scene2: "Le travail commence aux premières lueurs. Chacun a un rôle à jouer, aussi petit soit-il.",
-      },
-      ch2: {
-        title: "Un allié de confiance",
-        scene1: "Le bruit court qu’une personne de confiance qui connaît les sentiers est prête à aider. Quelqu’un aux bonnes compétences pourrait guider les efforts de la communauté.",
-        scene2: "Un premier petit groupe est prêt à s’organiser. Il faudra l’entraîner, et quelqu’un pour le mener.",
-      },
-      ch3: {
-        title: "La première sortie",
-        scene1: "La première sortie est préparée avec soin. Le chef et le groupe partent mettre à l’épreuve ce qu’ils ont préparé.",
-        scene2: "De retour au camp, le groupe fait le point sur ce qui a bien marché et sur ce qu’il faut améliorer.",
-      },
-    },
+    ...landsFr.story,
   },
   background: {
     pick: {
@@ -811,8 +798,7 @@ export const fr: LocaleShape = {
       },
     },
     vietnam: {
-      name: "Lanrei",
-      desc: "Jungle dense et hautes terres d’une zone de base isolée. Les communautés bâtissent et se déplacent sous les arbres.",
+      ...landsFr.background.vietnam,
       resource: { food: "Riz" },
       building: {
         hq: { name: "Poste de commandement de la jungle", desc: "Fixe le niveau maximal des autres bâtiments et augmente le stockage." },
@@ -834,8 +820,10 @@ export const fr: LocaleShape = {
         truck: { name: "Camion de ravitaillement", desc: "Transporte le butin en marche. Il ne combat pas et encaisse les coups avec la colonne." },
       },
     },
+    island: landsFr.background.island,
   },
   /** The five who live in the camp (scripts/people in the Godot client). In Arabic they speak Darija, as in the recordings. */
+  world: landsFr.world,
   people: {
     todo: "Voici ce que nous devons faire :",
     onIt: "Compte sur nous",
@@ -1386,8 +1374,8 @@ export const fr: LocaleShape = {
       desc: "Trois semaines où chaque route est surveillée. Battez des cibles coloniales pour gagner les récompenses de la saison.",
     },
     vietnam_seasonal_placeholder: {
-      name: "[Brouillon] Événement saisonnier",
-      desc: "[Brouillon] Emplacement provisoire d’une campagne saisonnière. Son nom et son récit viendront plus tard.",
+      name: "La saison des pluies",
+      desc: "Trois semaines de pluie, quand les routes de l'armée sont de boue. Battez des cibles coloniales pour gagner des points et les récompenses de la saison.",
     },
   },
   product: {
@@ -1419,6 +1407,7 @@ export const fr: LocaleShape = {
   ...togetherFr,
   language: { en: "English", fr: "Français", ar: "العربية" },
   skill: {
+    ...landsFr.skill,
     steady_care: { name: "Soins patients", desc: "Beaucoup de ceux qui seraient tombés reviennent blessés." },
     clean_bandages: { name: "Pansements propres", desc: "Davantage de blessés sont sauvés." },
     kind_word: { name: "Mot doux", desc: "Moins de dégâts subis par toute la troupe." },

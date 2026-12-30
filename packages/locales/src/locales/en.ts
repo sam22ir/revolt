@@ -1,3 +1,4 @@
+import { landsEn } from "./lands/en.ts";
 import { colonialEn } from "./colonial/en.ts";
 import { livingEn } from "./living/en.ts";
 import { togetherEn } from "./together/en.ts";
@@ -57,6 +58,7 @@ export const en = {
     lessons: "Lessons up to tier",
   },
   reason: {
+    ...landsEn.reason,
     no_sweep: "There is no sweep in sight",
     no_tale: "Nobody is waiting for you today",
     unknown_option: "That choice is not possible",
@@ -568,6 +570,7 @@ export const en = {
   },
   rarity: { common: "Common", rare: "Rare", legendary: "Legendary" },
   hero: {
+    ...landsEn.hero,
     mountain_guide: { name: "Mountain guide", role: "Knows the trails nobody else does", desc: "A local who knows every ridge path." },
     dock_foreman: { name: "Dock foreman", role: "Turns port workers into a disciplined crowd", desc: "Organises port workers into a disciplined crowd." },
     iron_quartermaster: { name: "Iron quartermaster", role: "Keeps the heavy columns supplied", desc: "Keeps the heavy columns supplied and moving." },
@@ -727,23 +730,7 @@ export const en = {
         scene3: "Strike their camps, stand with the villages, and show every doorway that the revolution did not end with victory. It only changed its work.",
       },
     },
-    vietnam: {
-      ch1: {
-        title: "Preparations",
-        scene1: "The community gathers under the trees after dark. The first task is clear: the command post must grow so that plans can be made and kept in order.",
-        scene2: "Work begins at first light. Everyone has a part to play, however small.",
-      },
-      ch2: {
-        title: "A Trusted Helper",
-        scene1: "Word spreads that a trusted person who knows the paths is ready to help. Someone with the right skills could guide the community's efforts.",
-        scene2: "A first small group is ready to be organized. They will need training, and someone to lead them.",
-      },
-      ch3: {
-        title: "The First Outing",
-        scene1: "The first outing is planned with care. The leader and the group set out to test what they have prepared.",
-        scene2: "Back at camp, the group reflects on what went well, and on what to improve.",
-      },
-    },
+    ...landsEn.story,
   },
   background: {
     pick: {
@@ -806,8 +793,7 @@ export const en = {
       },
     },
     vietnam: {
-      name: "Lanrei",
-      desc: "Dense jungle and highland in a remote base area. Communities build and move under the trees.",
+      ...landsEn.background.vietnam,
       resource: { food: "Rice" },
       building: {
         hq: { name: "Jungle command post", desc: "Sets the level limit for every other building and raises storage." },
@@ -829,8 +815,10 @@ export const en = {
         truck: { name: "Supply truck", desc: "Carries loot on marches. It does not fight and takes hits with the column." },
       },
     },
+    island: landsEn.background.island,
   },
   /** The five who live in the camp (scripts/people in the Godot client). In Arabic they speak Darija, as in the recordings. */
+  world: landsEn.world,
   people: {
     todo: "Here is what we must do:",
     onIt: "Leave it to us",
@@ -1381,8 +1369,8 @@ export const en = {
       desc: "Three weeks when every road is watched. Beat colonial targets to earn points for the season’s rewards.",
     },
     vietnam_seasonal_placeholder: {
-      name: "[Draft] Seasonal event",
-      desc: "[Draft] A placeholder for a seasonal campaign. Its name and story come later.",
+      name: "The rain season",
+      desc: "Three weeks of rain, when the army's roads are mud. Beat colonial targets to earn points for the season's rewards.",
     },
   },
   product: {
@@ -1414,6 +1402,7 @@ export const en = {
   ...togetherEn,
   language: { en: "English", fr: "Français", ar: "العربية" },
   skill: {
+    ...landsEn.skill,
     steady_care: { name: "Steady care", desc: "Many who would have been lost come home wounded instead." },
     clean_bandages: { name: "Clean bandages", desc: "More of the fallen are saved." },
     kind_word: { name: "Kind word", desc: "Less damage taken by the whole force." },

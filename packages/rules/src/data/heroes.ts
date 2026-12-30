@@ -153,4 +153,149 @@ export const HEROES: Readonly<Record<HeroId, HeroDef>> = {
       { id: "campaign_drill", stat: "attack", value: 0.1 },
     ],
   },
+  ferry_woman: {
+    rarity: "common",
+    specialty: "infantry",
+    command: { id: "still_water", stat: "speed", value: 0.3 },
+    passives: [
+      { id: "river_crossing", stat: "attack", value: 0.05 },
+      { id: "goat_paths", stat: "speed", value: 0.06 },
+    ],
+  },
+  trap_weaver: {
+    rarity: "common",
+    specialty: "infantry",
+    command: { id: "split_bamboo", stat: "ambush", value: 0.25 },
+    passives: [
+      { id: "whistle_code", stat: "ambush", value: 0.08 },
+      { id: "paddy_cover", stat: "defense", value: 0.05 },
+    ],
+  },
+  tunnel_digger: {
+    rarity: "common",
+    specialty: "infantry",
+    command: { id: "house_below", stat: "defense", value: 0.12 },
+    passives: [
+      { id: "tunnel_sense", stat: "attack", value: 0.05 },
+      { id: "clean_bandages", stat: "care", value: 0.15 },
+    ],
+  },
+  rice_keeper: {
+    rarity: "rare",
+    specialty: "infantry",
+    command: { id: "full_baskets", stat: "carry", value: 0.5 },
+    passives: [
+      { id: "good_price", stat: "carry", value: 0.15 },
+      { id: "load_sharing", stat: "defense", value: 0.08 },
+    ],
+  },
+  night_drummer: {
+    rarity: "rare",
+    specialty: "infantry",
+    command: { id: "drum_code", stat: "night", value: 0.35 },
+    passives: [
+      { id: "quiet_signal", stat: "night", value: 0.1 },
+      { id: "false_orders", stat: "defense", value: 0.06 },
+    ],
+  },
+  gun_hauler: {
+    rarity: "legendary",
+    specialty: "infantry",
+    command: { id: "rope_and_wheel", stat: "assault", value: 0.5 },
+    passives: [
+      { id: "open_the_way", stat: "assault", value: 0.15 },
+      { id: "steel_nerves", stat: "defense", value: 0.08 },
+    ],
+  },
+  // The island's roster: the same shape and balance again.
+  cane_cutter: {
+    rarity: "common",
+    specialty: "infantry",
+    command: { id: "cane_row", stat: "attack", value: 0.15 },
+    passives: [
+      { id: "steady_hands", stat: "attack", value: 0.05 },
+      { id: "union_discipline", stat: "defense", value: 0.05 },
+    ],
+  },
+  boat_pilot: {
+    rarity: "common",
+    specialty: "infantry",
+    command: { id: "open_sea", stat: "speed", value: 0.3 },
+    passives: [
+      { id: "hidden_letter", stat: "night", value: 0.08 },
+      { id: "city_eyes", stat: "speed", value: 0.1 },
+    ],
+  },
+  herb_healer: {
+    rarity: "common",
+    specialty: "infantry",
+    command: { id: "healing_leaves", stat: "care", value: 0.4 },
+    passives: [
+      { id: "clean_bandages", stat: "care", value: 0.15 },
+      { id: "kind_word", stat: "defense", value: 0.04 },
+    ],
+  },
+  drum_maker: {
+    rarity: "common",
+    specialty: "infantry",
+    command: { id: "hill_drums", stat: "ambush", value: 0.25 },
+    passives: [
+      { id: "whistle_code", stat: "ambush", value: 0.08 },
+      { id: "goat_paths", stat: "speed", value: 0.06 },
+    ],
+  },
+  night_teacher: {
+    rarity: "common",
+    specialty: "infantry",
+    command: { id: "lamp_and_chalk", stat: "defense", value: 0.12 },
+    passives: [
+      { id: "local_knowledge", stat: "attack", value: 0.05 },
+      { id: "kind_word", stat: "defense", value: 0.04 },
+    ],
+  },
+  mill_mechanic: {
+    rarity: "rare",
+    specialty: "infantry",
+    command: { id: "iron_teeth", stat: "assault", value: 0.35 },
+    passives: [
+      { id: "shield_wall", stat: "defense", value: 0.08 },
+      { id: "open_the_way", stat: "assault", value: 0.1 },
+    ],
+  },
+  reef_smuggler: {
+    rarity: "rare",
+    specialty: "infantry",
+    command: { id: "reef_run", stat: "carry", value: 0.5 },
+    passives: [
+      { id: "secret_trails", stat: "speed", value: 0.12 },
+      { id: "good_price", stat: "carry", value: 0.15 },
+    ],
+  },
+  rooftop_printer: {
+    rarity: "rare",
+    specialty: "infantry",
+    command: { id: "midnight_press", stat: "night", value: 0.35 },
+    passives: [
+      { id: "quiet_signal", stat: "night", value: 0.1 },
+      { id: "false_orders", stat: "defense", value: 0.06 },
+    ],
+  },
+  ridge_captain: {
+    rarity: "legendary",
+    specialty: "infantry",
+    command: { id: "above_the_clouds", stat: "attack", value: 0.35 },
+    passives: [
+      { id: "iron_line", stat: "defense", value: 0.1 },
+      { id: "veteran_drill", stat: "attack", value: 0.1 },
+    ],
+  },
+  first_ashore: {
+    rarity: "legendary",
+    specialty: "infantry",
+    command: { id: "through_the_surf", stat: "assault", value: 0.5 },
+    passives: [
+      { id: "steel_nerves", stat: "defense", value: 0.08 },
+      { id: "open_the_way", stat: "assault", value: 0.15 },
+    ],
+  },
 };

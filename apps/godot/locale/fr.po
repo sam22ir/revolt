@@ -175,6 +175,27 @@ msgstr "Alerte de ratissage"
 msgid "effect.lessons"
 msgstr "Leçons jusqu’au rang"
 
+msgid "reason.same_land"
+msgstr "Votre camp est déjà là."
+
+msgid "reason.land_closed"
+msgstr "Cette terre est encore derrière la brume."
+
+msgid "reason.marches_out"
+msgstr "Faites d'abord rentrer tout le monde."
+
+msgid "reason.moved_lately"
+msgstr "Le camp se repose encore de son dernier voyage."
+
+msgid "reason.no_room"
+msgstr "Il n'y a plus de place libre là-bas."
+
+msgid "reason.no_ground"
+msgstr "Votre alliance n'a pas encore de quartier général sur la carte."
+
+msgid "reason.name_there"
+msgstr "Quelqu'un porte déjà votre nom là-bas. Changez d'abord le vôtre."
+
 msgid "reason.no_sweep"
 msgstr "Aucun ratissage en vue"
 
@@ -1801,6 +1822,150 @@ msgstr "Rare"
 msgid "rarity.legendary"
 msgstr "Légendaire"
 
+msgid "hero.ferry_woman.name"
+msgstr "La passeuse"
+
+msgid "hero.ferry_woman.role"
+msgstr "Aucun fleuve n'est assez large pour l'arrêter"
+
+msgid "hero.ferry_woman.desc"
+msgstr "Elle a fait traverser trois générations sur l'eau brune ; aujourd'hui, elle fait traverser la colonne."
+
+msgid "hero.trap_weaver.name"
+msgstr "Le tresseur de pièges"
+
+msgid "hero.trap_weaver.role"
+msgstr "La forêt se referme derrière lui"
+
+msgid "hero.trap_weaver.desc"
+msgstr "Il fend le bambou plus vite que d'autres ne le coupent. Là où il est passé, personne ne suit."
+
+msgid "hero.tunnel_digger.name"
+msgstr "Le creuseur de tunnels"
+
+msgid "hero.tunnel_digger.role"
+msgstr "Il bâtit la maison que nul ne trouve"
+
+msgid "hero.tunnel_digger.desc"
+msgstr "Il creuse avec une houe courte et une longue patience. Tout un village dort sous ses pieds."
+
+msgid "hero.rice_keeper.name"
+msgstr "La gardienne du riz"
+
+msgid "hero.rice_keeper.role"
+msgstr "Elle compte chaque grain et n'en perd aucun"
+
+msgid "hero.rice_keeper.desc"
+msgstr "Elle a caché quatre récoltes aux percepteurs. Personne n'a faim dans son camp."
+
+msgid "hero.night_drummer.name"
+msgstr "Le tambour de nuit"
+
+msgid "hero.night_drummer.role"
+msgstr "Il parle à trois vallées à la fois"
+
+msgid "hero.night_drummer.desc"
+msgstr "Un coup : attendez. Deux : courez. L'armée, elle, n'entend que la nuit."
+
+msgid "hero.gun_hauler.name"
+msgstr "La haleuse de canons"
+
+msgid "hero.gun_hauler.role"
+msgstr "Elle déplace les montagnes, corde après corde"
+
+msgid "hero.gun_hauler.desc"
+msgstr "On disait qu'aucun canon ne monterait cette pente. Elle a demandé une corde et deux cents amis."
+
+msgid "hero.cane_cutter.name"
+msgstr "Le coupeur de canne"
+
+msgid "hero.cane_cutter.role"
+msgstr "Premier dans le rang, dernier à en sortir"
+
+msgid "hero.cane_cutter.desc"
+msgstr "Toute sa vie, il a coupé le sucre des autres. Cette saison, il ouvre une route."
+
+msgid "hero.boat_pilot.name"
+msgstr "La pilote"
+
+msgid "hero.boat_pilot.role"
+msgstr "Elle barre à l'odeur de la terre"
+
+msgid "hero.boat_pilot.desc"
+msgstr "Elle connaît chaque récif à son bruit, et navigue au mieux quand personne d'autre n'ose."
+
+msgid "hero.herb_healer.name"
+msgstr "La guérisseuse"
+
+msgid "hero.herb_healer.role"
+msgstr "Une feuille pour chaque blessure"
+
+msgid "hero.herb_healer.desc"
+msgstr "Les collines sont sa pharmacie. Elle n'a jamais renvoyé personne."
+
+msgid "hero.drum_maker.name"
+msgstr "Le faiseur de tambours"
+
+msgid "hero.drum_maker.role"
+msgstr "Les collines répondent quand il joue"
+
+msgid "hero.drum_maker.desc"
+msgstr "Il taille des tambours qui portent de crête en crête. Les patrouilles croient à une fête."
+
+msgid "hero.night_teacher.name"
+msgstr "L'institutrice de nuit"
+
+msgid "hero.night_teacher.role"
+msgstr "Elle enseigne avec une lampe et sans peur"
+
+msgid "hero.night_teacher.desc"
+msgstr "Le jour ils coupent la canne, la nuit ils apprennent à lire. Elle leur apprend à se tenir ensemble."
+
+msgid "hero.mill_mechanic.name"
+msgstr "Le mécanicien du moulin"
+
+msgid "hero.mill_mechanic.role"
+msgstr "Ce qu'il sait réparer, il sait l'arrêter"
+
+msgid "hero.mill_mechanic.desc"
+msgstr "Trente ans qu'il fait tourner le grand moulin. Il sait quel boulon tient tout."
+
+msgid "hero.reef_smuggler.name"
+msgstr "La contrebandière des récifs"
+
+msgid "hero.reef_smuggler.role"
+msgstr "La marée travaille pour elle"
+
+msgid "hero.reef_smuggler.desc"
+msgstr "Elle vend aux vedettes leur propre huile de lampe, et débarque ses caisses pendant qu'ils les remplissent."
+
+msgid "hero.rooftop_printer.name"
+msgstr "L'imprimeur des toits"
+
+msgid "hero.rooftop_printer.role"
+msgstr "Au matin, toute la ville l'a lu"
+
+msgid "hero.rooftop_printer.desc"
+msgstr "Il imprime sur les toits, entre les cordes à linge. Son encre ne sèche jamais, ses nouvelles non plus."
+
+msgid "hero.ridge_captain.name"
+msgstr "La capitaine de la crête"
+
+msgid "hero.ridge_captain.role"
+msgstr "Où elle tient, la crête tient"
+
+msgid "hero.ridge_captain.desc"
+msgstr "Elle est descendue des nuages avec neuf autres. Aujourd'hui, les nuages sont pleins des siens."
+
+msgid "hero.first_ashore.name"
+msgstr "Le premier à terre"
+
+msgid "hero.first_ashore.role"
+msgstr "Il saute avant que la barque ne touche"
+
+msgid "hero.first_ashore.desc"
+msgstr "Dans la pire tempête de l'année, il a trouvé la plage du pied et a tiré les autres."
+
 msgid "hero.mountain_guide.name"
 msgstr "Guide de la montagne"
 
@@ -2255,31 +2420,238 @@ msgid "story.algeria.after3.scene3"
 msgstr "Frappez leurs camps, tenez bon avec les villages, et montrez à chaque seuil que la révolution ne s’est pas arrêtée avec la victoire. Elle a seulement changé de travail."
 
 msgid "story.vietnam.ch1.title"
-msgstr "Préparatifs"
+msgstr "Sous le banian"
 
 msgid "story.vietnam.ch1.scene1"
-msgstr "La communauté se réunit sous les arbres après la tombée de la nuit. La première tâche est claire : le poste de commandement doit grandir pour que les plans soient faits et tenus en ordre."
+msgstr "Temps de récolte à Lanrei. On pèse le riz, et le percepteur en prend plus de la moitié. Pour la troisième année, des familles mangeront des racines avant que la nouvelle semence ne lève."
 
 msgid "story.vietnam.ch1.scene2"
-msgstr "Le travail commence aux premières lueurs. Chacun a un rôle à jouer, aussi petit soit-il."
+msgstr "La nuit venue, les gens arrivent un à un sous le vieux banian. Personne ne fait de discours. Un vieil homme dessine un camp dans la poussière : ici le poste, ici la réserve, ici le sentier que nul ne connaît. Puis il efface tout de la main."
 
 msgid "story.vietnam.ch2.title"
-msgstr "Un allié de confiance"
+msgstr "Les lampes sur le fleuve"
 
 msgid "story.vietnam.ch2.scene1"
-msgstr "Le bruit court qu’une personne de confiance qui connaît les sentiers est prête à aider. Quelqu’un aux bonnes compétences pourrait guider les efforts de la communauté."
+msgstr "La nuit de la fête du fleuve, des lampes de papier descendent les neuf rivières, comme chaque année. Cette fois, chacune porte le même petit dessin : un roseau plié, pas rompu."
 
 msgid "story.vietnam.ch2.scene2"
-msgstr "Un premier petit groupe est prêt à s’organiser. Il faudra l’entraîner, et quelqu’un pour le mener."
+msgstr "Quand la dernière lampe atteint la mer, onze maisons d'impôt sont vides et leurs registres en cendres. Le peuple donne au mouvement le nom du dessin : le Roseau."
+
+msgid "story.vietnam.ch2.scene3"
+msgstr "Le gouverneur demande plus de soldats. Le Roseau vous demande, vous. Trouvez quelqu'un qui connaît la forêt, et rassemblez les premiers qui marcheront derrière."
 
 msgid "story.vietnam.ch3.title"
-msgstr "La première sortie"
+msgstr "La longue pluie"
 
 msgid "story.vietnam.ch3.scene1"
-msgstr "La première sortie est préparée avec soin. Le chef et le groupe partent mettre à l’épreuve ce qu’ils ont préparé."
+msgstr "La pluie arrive et ne s'arrête plus. Les camions de l'armée s'enfoncent jusqu'aux portières. Ses bottes pourrissent. Ses cartes montrent des routes devenues rivières."
 
 msgid "story.vietnam.ch3.scene2"
-msgstr "De retour au camp, le groupe fait le point sur ce qui a bien marché et sur ce qu’il faut améliorer."
+msgstr "Les vôtres marchent dans cette boue depuis qu'ils tiennent debout. Une colonne est bloquée sous le col, avec son riz et ses fusils."
+
+msgid "story.vietnam.ch3.scene3"
+msgstr "Frappez, prenez ce que vous pouvez porter, et laissez la forêt se refermer. Quand la pluie cessera, ils vous chercheront là où vous n'êtes plus."
+
+msgid "story.vietnam.ch4.title"
+msgstr "La récolte cachée"
+
+msgid "story.vietnam.ch4.scene1"
+msgstr "Les percepteurs reviennent avec des soldats. Dans chaque village, ils trouvent la même chose : des paniers vides, des visages polis, des enfants qui ne savent rien."
+
+msgid "story.vietnam.ch4.scene2"
+msgstr "Le riz est sous les planchers, dans le tambour du temple, au fond de l'étang dans des jarres scellées. Tout un pays a appris à cacher son dîner."
+
+msgid "story.vietnam.ch4.scene3"
+msgstr "Les villages vous portent. Portez quelque chose pour eux : une digue réparée, un médecin pour une nuit, un mur entre eux et la prochaine patrouille."
+
+msgid "story.vietnam.ch5.title"
+msgstr "La maison d'en bas"
+
+msgid "story.vietnam.ch5.scene1"
+msgstr "Les avions trouvent le camp deux fois en un mois. Alors le camp descend. La nuit, des paniers de terre rouge passent de main en main et finissent dans le fleuve avant l'aube."
+
+msgid "story.vietnam.ch5.scene2"
+msgstr "En bas, il y a une cuisine dont la fumée sort trois collines plus loin, une clinique, une école, une salle où l'on dessine des cartes. Des enfants y naissent."
+
+msgid "story.vietnam.ch5.scene3"
+msgstr "Ce qu'un seul creuse, un seul peut le trouver. Ce que tous creusent, personne ne le trouve. Agrandissez votre camp, et que plus d'une main tienne la lampe."
+
+msgid "story.vietnam.ch6.title"
+msgstr "La ville aux neuf portes"
+
+msgid "story.vietnam.ch6.scene1"
+msgstr "Dans la capitale, le marché de nuit ouvre comme toujours, mais personne ne crie sa marchandise. Trois nuits durant, dix mille personnes achètent et vendent sans un mot."
+
+msgid "story.vietnam.ch6.scene2"
+msgstr "Les soldats des neuf portes n'ont jamais eu peur du bruit. Ce silence les empêche de dormir. Derrière lui, instituteurs, dactylos et tireurs de pousse portent le Roseau de rue en rue."
+
+msgid "story.vietnam.ch6.scene3"
+msgstr "Un combattant qui ne sait pas lire un ordre peut être trompé par un ordre. Apprenez ce que les villages enseignent, et transmettez-le."
+
+msgid "story.vietnam.ch7.title"
+msgstr "La longue piste"
+
+msgid "story.vietnam.ch7.scene1"
+msgstr "Il y a maintenant une piste, sur l'échine des montagnes. Elle n'est sur aucune carte. Elle est large comme une bicyclette chargée de deux cents kilos de riz."
+
+msgid "story.vietnam.ch7.scene2"
+msgstr "Quarante mille personnes poussent, portent et réparent. Quand un pont tombe, elles tiennent les planches sur leurs épaules jusqu'à la dernière charge."
+
+msgid "story.vietnam.ch7.scene3"
+msgstr "Ce qui descend par la piste ne doit pas être gâché. Gagnez vos combats, et soyez assez nombreux pour gagner le suivant."
+
+msgid "story.vietnam.ch8.title"
+msgstr "Le feu du ciel"
+
+msgid "story.vietnam.ch8.scene1"
+msgstr "L'armée ne trouve pas le cœur de la forêt, alors elle brûle la forêt. Des semaines durant, le soleil est une pièce rouge. Des oiseaux tombent de la fumée."
+
+msgid "story.vietnam.ch8.scene2"
+msgstr "Puis viennent les ratissages : une ligne de soldats d'une rivière à l'autre, qui avance lentement. Les gens se couchent dans l'eau parmi les lotus et respirent par des roseaux."
+
+msgid "story.vietnam.ch8.scene3"
+msgstr "Un roseau plie. Veillez depuis les arbres, sachez quand vous battre, quand descendre, et quand tout emporter avant le matin."
+
+msgid "story.vietnam.ch9.title"
+msgstr "La vallée des tambours"
+
+msgid "story.vietnam.ch9.scene1"
+msgstr "Le meilleur général de la couronne bâtit une forteresse dans une vallée lointaine, entourée de collines. Qu'ils viennent s'y casser les dents, dit-il. Il est sûr d'une chose : aucun canon ne montera ces collines."
+
+msgid "story.vietnam.ch9.scene2"
+msgstr "De onze provinces ils viennent, avec des cordes, des perches, des marmites. Ils démontent les canons et les portent ; ce qui ne se porte pas, ils le tirent, d'une largeur de main à chaque coup de tambour."
+
+msgid "story.vietnam.ch9.scene3"
+msgstr "Une nuit, tous les tambours se taisent. Le général sort écouter. Sur les collines autour de lui, deux cents lampes s'allument d'un coup."
+
+msgid "story.vietnam.ch10.title"
+msgstr "Le jour des fleuves"
+
+msgid "story.vietnam.ch10.scene1"
+msgstr "Après quarante nuits, un drap blanc monte sur la forteresse. Personne ne tire en l'air. Quelqu'un se met à pleurer, puis quelqu'un chante."
+
+msgid "story.vietnam.ch10.scene2"
+msgstr "Le dernier navire quitte le port des Neuf Portes avec la marée du soir. Cette nuit-là, les lampes redescendent les fleuves, si nombreuses qu'on ne voit plus l'eau, et chacune porte un nom."
+
+msgid "story.vietnam.ch10.scene3"
+msgstr "Tante Sao cuit le riz dans la plus grande marmite du pays, et personne ne le pèse. Le vieux Bao dessine un camp dans la poussière, le regarde longtemps, et plante un arbre au milieu."
+
+msgid "story.island.ch1.title"
+msgstr "La récolte amère"
+
+msgid "story.island.ch1.scene1"
+msgstr "À Cimarela, le sucre est partout sauf sur la table. La Compagnie possède la canne, le moulin, la boutique et la route. On paie les coupeurs avec un papier que seule sa boutique accepte."
+
+msgid "story.island.ch1.scene2"
+msgstr "Une nuit, des lampes s'allument dans le vieux moulin vide depuis des années. Des coupeurs, une institutrice, un mécanicien. Pas encore de plan, seulement un lieu. Quelqu'un accroche une carte des collines et dit : commençons par un toit."
+
+msgid "story.island.ch2.title"
+msgstr "La conque de minuit"
+
+msgid "story.island.ch2.scene1"
+msgstr "Quand un ouragan approche, les pêcheurs soufflent dans la grande conque, et la côte sait. La nuit la plus calme de l'année, la conque sonne de cap en cap. Il n'y a pas d'orage dans le ciel."
+
+msgid "story.island.ch2.scene2"
+msgstr "Au matin, les boutiques de la Compagnie sont ouvertes et vides, et sur chaque porte une spirale à la craie. On commence à le dire tout bas : la Conque."
+
+msgid "story.island.ch2.scene3"
+msgstr "Le gouverneur rit et double la garde. Dans les collines, vous comptez vos amis sur deux mains. Trouvez quelqu'un qu'ils suivront, et donnez-leur quelque chose à porter."
+
+msgid "story.island.ch3.title"
+msgstr "Le débarquement"
+
+msgid "story.island.ch3.scene1"
+msgstr "Les exilés rentrent. Ils sont cinquante, dans un bateau fait pour quinze, avec des fusils dans la toile cirée et un cuisinier qui n'a jamais vu la mer."
+
+msgid "story.island.ch3.scene2"
+msgstr "La tempête les trouve avant la plage. Le bateau se brise sur le récif. Ils avancent dans la mangrove, les fusils au-dessus de la tête, et les patrouilles sont déjà sur la route."
+
+msgid "story.island.ch3.scene3"
+msgstr "Quatorze atteignent les collines. La nuit même, ils frappent le poste qui les traquait. Quatorze, dit la capitaine, c'est quatorze de plus qu'hier."
+
+msgid "story.island.ch4.title"
+msgstr "L'école des collines"
+
+msgid "story.island.ch4.scene1"
+msgstr "Les paysans apportent du café, des nouvelles et leurs enfants. Ils demandent une chose : apprenez-nous à lire ce que nous signons."
+
+msgid "story.island.ch4.scene2"
+msgstr "Alors dans chaque camp il y a une lampe, un tableau et une boîte de craies. Une grand-mère de quatre-vingts ans écrit son nom, le regarde, puis l'écrit sur la porte de l'entrepôt de la Compagnie."
+
+msgid "story.island.ch4.scene3"
+msgstr "Descendez aux villages. Réparez un toit, portez les malades, asseyez-vous et écoutez. Ils seront vos murs."
+
+msgid "story.island.ch5.title"
+msgstr "Des feux sur la crête"
+
+msgid "story.island.ch5.scene1"
+msgstr "Le soir, il y a un feu sur la crête, puis cinq, puis plus que les patrouilles n'en comptent. La moitié ne réchauffe personne. L'armée croit à tous."
+
+msgid "story.island.ch5.scene2"
+msgstr "Il y a maintenant un atelier qui fait des bottes, un boulanger, une clinique sous un toit de tôle, une petite radio qui parle dix minutes chaque nuit et dit où elle n'est pas."
+
+msgid "story.island.ch5.scene3"
+msgstr "Un camp qui grandit a besoin de plus d'une voix. Renforcez le poste de commandement, et trouvez quelqu'un pour mener à vos côtés."
+
+msgid "story.island.ch6.title"
+msgstr "Carnaval"
+
+msgid "story.island.ch6.scene1"
+msgstr "Au port, le carnaval est permis : un peuple qui danse, dit le gouverneur, ne pense pas. Dix mille masques descendent vers la baie."
+
+msgid "story.island.ch6.scene2"
+msgstr "Sous les masques, des lettres changent de main. Dans les tambours, des ordres. Sur les toits, un étudiant imprime jusqu'à l'aube. Quand les masques tombent, tous les murs disent le même mot."
+
+msgid "story.island.ch6.scene3"
+msgstr "Apprenez de la ville à être vus sans être connus. Puis enseignez-le aux collines."
+
+msgid "story.island.ch7.title"
+msgstr "Personne ne coupe"
+
+msgid "story.island.ch7.scene1"
+msgstr "La canne est mûre, haute de deux hommes. La Compagnie sonne la cloche. Les coupeurs s'assoient sur la route, et personne ne coupe."
+
+msgid "story.island.ch7.scene2"
+msgstr "Les soldats coupent l'équivalent d'un jour et perdent trois jours à soigner leurs mains. La nuit, les champs vides brûlent, et la lueur se voit de la mer."
+
+msgid "story.island.ch7.scene3"
+msgstr "Le sucre paie les fusils du gouverneur. Chaque colonne arrêtée maintenant en vaut dix. Soyez nombreux, soyez rapides."
+
+msgid "story.island.ch8.title"
+msgstr "La saison des tempêtes"
+
+msgid "story.island.ch8.scene1"
+msgstr "Deux tempêtes arrivent ensemble. Une de la mer, qui prend les toits. Une des casernes : dix mille soldats qui remontent toutes les vallées à la fois."
+
+msgid "story.island.ch8.scene2"
+msgstr "Les gens des collines attachent les malades aux arbres pour que le vent ne les emporte pas, et les portent plus haut quand il tombe. Les soldats n'ont jamais dormi sous une telle pluie. Vous, si."
+
+msgid "story.island.ch8.scene3"
+msgstr "Surveillez les cols, et choisissez : tenir, disparaître, ou passer tout le camp derrière la crête en une nuit. Quand le ciel s'éclaircit, soyez encore là."
+
+msgid "story.island.ch9.title"
+msgstr "Le pont des deux rivières"
+
+msgid "story.island.ch9.scene1"
+msgstr "Tout ce que possède le gouverneur passe par un pont : le train des canons, les coffres de la solde, le courrier. Il se dresse où les deux rivières se joignent, et coupe l'île en deux."
+
+msgid "story.island.ch9.scene2"
+msgstr "Le mécanicien y va seul, en bleu de travail, son sac d'outils à la main, et salue le garde comme il le fait depuis trente ans. Il retire un boulon. Puis un autre."
+
+msgid "story.island.ch9.scene3"
+msgstr "Le train s'arrête du mauvais côté. La route de la capitale est ouverte. Amenez tous les villages avec vous."
+
+msgid "story.island.ch10.title"
+msgstr "Le matin"
+
+msgid "story.island.ch10.scene1"
+msgstr "À l'aube, le maître du port trouve vide la place du navire du gouverneur, et son chapeau qui flotte là où il était. Il s'assoit sur une bitte d'amarrage et rit jusqu'aux larmes."
+
+msgid "story.island.ch10.scene2"
+msgstr "Ils descendent des collines en une longue file, à dos de mule, en camion, à pied, et toute la route n'est que du monde. Quelqu'un souffle dans la grande conque du haut du fort, et chaque bateau de la baie répond."
+
+msgid "story.island.ch10.scene3"
+msgstr "Mama Rufina pose un bol de sucre au milieu de la table, et chacun le regarde avant d'oser. Le vieux Baltasar dit : maintenant commence le plus dur. Et il en prend deux cuillères."
 
 msgid "background.pick.title"
 msgstr "Choisissez votre révolution"
@@ -2456,7 +2828,208 @@ msgid "background.vietnam.name"
 msgstr "Lanrei"
 
 msgid "background.vietnam.desc"
-msgstr "Jungle dense et hautes terres d’une zone de base isolée. Les communautés bâtissent et se déplacent sous les arbres."
+msgstr "Un pays vert de riz, de bambous et de tours de pierre dans la brume. Son peuple plie comme le roseau, et ne rompt pas."
+
+msgid "background.vietnam.people.yamina.name"
+msgstr "Tante Sao"
+
+msgid "background.vietnam.people.yamina.role"
+msgstr "La cuisinière"
+
+msgid "background.vietnam.people.yamina.say.hello1"
+msgstr "Viens manger, le riz fume encore."
+
+msgid "background.vietnam.people.yamina.say.hello2"
+msgstr "Qui ne mange pas ne traverse pas le fleuve."
+
+msgid "background.vietnam.people.yamina.say.night"
+msgstr "Assieds-toi près du feu, la brume est froide ce soir."
+
+msgid "background.vietnam.people.yamina.say.low"
+msgstr "Je vois le fond de la jarre à riz, mon enfant."
+
+msgid "background.vietnam.people.yamina.say.full"
+msgstr "Les paniers sont pleins. Même les souris sourient."
+
+msgid "background.vietnam.people.yamina.say.feast"
+msgstr "Ils sont revenus ! Apportez la grande marmite !"
+
+msgid "background.vietnam.people.kaddour.name"
+msgstr "Le vieux Bao"
+
+msgid "background.vietnam.people.kaddour.role"
+msgstr "Le vieux guide"
+
+msgid "background.vietnam.people.kaddour.say.hello1"
+msgstr "Je connais cette forêt feuille par feuille."
+
+msgid "background.vietnam.people.kaddour.say.hello2"
+msgstr "Le roseau plie, et la tempête rentre chez elle."
+
+msgid "background.vietnam.people.kaddour.say.night"
+msgstr "Écoute les grenouilles. Quand elles se taisent, quelqu'un vient."
+
+msgid "background.vietnam.people.kaddour.say.story"
+msgstr "Viens, mon enfant, j'ai des nouvelles pour toi."
+
+msgid "background.vietnam.people.kaddour.say.ready"
+msgstr "Tu as fait ta part. Viens, continuons l'histoire."
+
+msgid "background.vietnam.people.kaddour.say.lost"
+msgstr "Nous allumerons une lampe pour chacun d'eux."
+
+msgid "background.vietnam.people.zohra.name"
+msgstr "Lien"
+
+msgid "background.vietnam.people.zohra.role"
+msgstr "L'infirmière"
+
+msgid "background.vietnam.people.zohra.say.hello2"
+msgstr "Personne n'est blessé aujourd'hui. C'est ma journée préférée."
+
+msgid "background.vietnam.people.rabah.name"
+msgstr "Tam"
+
+msgid "background.vietnam.people.rabah.role"
+msgstr "Le messager"
+
+msgid "background.vietnam.people.salah.name"
+msgstr "Oncle Duc"
+
+msgid "background.vietnam.people.salah.role"
+msgstr "Le charpentier"
+
+msgid "background.vietnam.people.salah.say.hello1"
+msgstr "Donne-moi du bambou et un couteau, je te bâtis un palais."
+
+msgid "background.vietnam.people.salah.say.hello2"
+msgstr "Mon couteau a le même âge que toi !"
+
+msgid "background.vietnam.battle.wounded"
+msgstr "{count} blessés sont en route vers Lien."
+
+msgid "background.vietnam.village.shepherds.name"
+msgstr "Village des gardiens de buffles"
+
+msgid "background.vietnam.village.smiths.name"
+msgstr "Village de la forge"
+
+msgid "background.vietnam.village.healers.name"
+msgstr "Village des guérisseurs du lotus"
+
+msgid "background.vietnam.village.weavers.name"
+msgstr "Village des tisserands de soie"
+
+msgid "background.vietnam.village.messengers.name"
+msgstr "Village des passeurs"
+
+msgid "background.vietnam.region.r0"
+msgstr "Bouche des neuf fleuves"
+
+msgid "background.vietnam.region.r1"
+msgstr "Rive des perles"
+
+msgid "background.vietnam.region.r2"
+msgstr "Baie aux crabes"
+
+msgid "background.vietnam.region.r3"
+msgstr "Port-Brume"
+
+msgid "background.vietnam.region.r4"
+msgstr "Côte des hirondelles"
+
+msgid "background.vietnam.region.r5"
+msgstr "Voiles de pierre"
+
+msgid "background.vietnam.region.r6"
+msgstr "Jardins de sel"
+
+msgid "background.vietnam.region.r7"
+msgstr "Plaine des lotus"
+
+msgid "background.vietnam.region.r8"
+msgstr "Champs des buffles"
+
+msgid "background.vietnam.region.r9"
+msgstr "Marches vertes"
+
+msgid "background.vietnam.region.r10"
+msgstr "Collines des tisserands"
+
+msgid "background.vietnam.region.r11"
+msgstr "Cap du typhon"
+
+msgid "background.vietnam.region.r12"
+msgstr "Rive des mangroves"
+
+msgid "background.vietnam.region.r13"
+msgstr "La ville aux neuf portes"
+
+msgid "background.vietnam.region.r14"
+msgstr "Boucle du fleuve brun"
+
+msgid "background.vietnam.region.r15"
+msgstr "Pays du banian"
+
+msgid "background.vietnam.region.r16"
+msgstr "Mille terrasses"
+
+msgid "background.vietnam.region.r17"
+msgstr "Récifs de l'est"
+
+msgid "background.vietnam.region.r18"
+msgstr "Pieux des pêcheurs"
+
+msgid "background.vietnam.region.r19"
+msgstr "Marché flottant"
+
+msgid "background.vietnam.region.r20"
+msgstr "Mer de bambous"
+
+msgid "background.vietnam.region.r21"
+msgstr "Col des nuages"
+
+msgid "background.vietnam.region.r22"
+msgstr "Forêt du tigre"
+
+msgid "background.vietnam.region.r23"
+msgstr "Côte de la cannelle"
+
+msgid "background.vietnam.region.r24"
+msgstr "Plage des tortues"
+
+msgid "background.vietnam.region.r25"
+msgstr "Pentes du thé"
+
+msgid "background.vietnam.region.r26"
+msgstr "Forêt de pierre"
+
+msgid "background.vietnam.region.r27"
+msgstr "Vallée des tambours"
+
+msgid "background.vietnam.region.r28"
+msgstr "Gué des éléphants"
+
+msgid "background.vietnam.region.r29"
+msgstr "Baie des cocotiers"
+
+msgid "background.vietnam.region.r30"
+msgstr "Lagune de la lune"
+
+msgid "background.vietnam.region.r31"
+msgstr "Grottes cachées"
+
+msgid "background.vietnam.region.r32"
+msgstr "Vieille citadelle"
+
+msgid "background.vietnam.region.r33"
+msgstr "Pays des cascades"
+
+msgid "background.vietnam.region.r34"
+msgstr "Falaises de la mousson"
+
+msgid "background.vietnam.region.r35"
+msgstr "La dernière lampe"
 
 msgid "background.vietnam.resource.food"
 msgstr "Riz"
@@ -2550,6 +3123,354 @@ msgstr "Camion de ravitaillement"
 
 msgid "background.vietnam.troop.truck.desc"
 msgstr "Transporte le butin en marche. Il ne combat pas et encaisse les coups avec la colonne."
+
+msgid "background.island.name"
+msgstr "Cimarela"
+
+msgid "background.island.desc"
+msgstr "Une île de canne, de tambours et de collines dans les nuages, sur une mer chaude. Sa révolution a touché terre dans une tempête."
+
+msgid "background.island.resource.food"
+msgstr "Vivres"
+
+msgid "background.island.building.hq.name"
+msgstr "Maison de la colline"
+
+msgid "background.island.building.hq.desc"
+msgstr "Fixe le niveau maximal des autres bâtiments et augmente le stockage."
+
+msgid "background.island.building.farm.name"
+msgstr "Jardins vivriers"
+
+msgid "background.island.building.farm.desc"
+msgstr "Produit des vivres."
+
+msgid "background.island.building.armory.name"
+msgstr "Atelier du moulin"
+
+msgid "background.island.building.armory.desc"
+msgstr "Produit des armes."
+
+msgid "background.island.building.treasury.name"
+msgstr "Le coffre commun"
+
+msgid "background.island.building.treasury.desc"
+msgstr "Collecte les fonds."
+
+msgid "background.island.building.barracks.name"
+msgstr "Cour d'exercice"
+
+msgid "background.island.building.barracks.desc"
+msgstr "Entraîne les troupes. Un niveau plus haut forme de plus grands groupes."
+
+msgid "background.island.building.hero_hall.name"
+msgstr "Véranda des capitaines"
+
+msgid "background.island.building.hero_hall.desc"
+msgstr "Recrute et entraîne les héros. Un niveau plus haut leur permet d'aller plus loin."
+
+msgid "background.island.building.watchtower.name"
+msgstr "Vigie de la mer"
+
+msgid "background.island.building.watchtower.desc"
+msgstr "Surveille la baie et la vallée. Une vigie plus haute vous en dit plus sur l'issue d'un combat avant de marcher."
+
+msgid "background.island.building.infirmary.name"
+msgstr "Maison des guérisseurs"
+
+msgid "background.island.building.infirmary.desc"
+msgstr "Remet les blessés sur pied. Un niveau plus haut en soigne plus à la fois."
+
+msgid "background.island.building.academy.name"
+msgstr "École des collines"
+
+msgid "background.island.building.academy.desc"
+msgstr "On y étudie les leçons des villages. Une plus grande école étudie des leçons plus profondes."
+
+msgid "background.island.people.yamina.name"
+msgstr "Mama Rufina"
+
+msgid "background.island.people.yamina.role"
+msgstr "La cuisinière"
+
+msgid "background.island.people.yamina.say.hello1"
+msgstr "Viens manger, les haricots sont prêts."
+
+msgid "background.island.people.yamina.say.hello2"
+msgstr "Personne ne grimpe une colline le ventre vide."
+
+msgid "background.island.people.yamina.say.night"
+msgstr "Assieds-toi près du feu, le vent se lève."
+
+msgid "background.island.people.yamina.say.low"
+msgstr "Je cuisine l'odeur des haricots, mon enfant. Trouve-nous quelque chose."
+
+msgid "background.island.people.yamina.say.full"
+msgstr "La réserve est si pleine que j'ai dû m'appuyer sur la porte."
+
+msgid "background.island.people.yamina.say.feast"
+msgstr "Ils sont revenus ! La grande marmite, et que quelqu'un trouve un tambour !"
+
+msgid "background.island.people.kaddour.name"
+msgstr "Le vieux Baltasar"
+
+msgid "background.island.people.kaddour.role"
+msgstr "Le vieux guide"
+
+msgid "background.island.people.kaddour.say.hello1"
+msgstr "Je connais ces collines au bruit de mes bottes."
+
+msgid "background.island.people.kaddour.say.hello2"
+msgstr "Doucement, doucement, et arrivé avant les autres."
+
+msgid "background.island.people.kaddour.say.night"
+msgstr "Tu vois cette étoile ? Elle a ramené plus de bateaux qu'aucun phare."
+
+msgid "background.island.people.kaddour.say.story"
+msgstr "Viens, mon enfant, j'ai des nouvelles pour toi."
+
+msgid "background.island.people.kaddour.say.ready"
+msgstr "Tu as fait ta part. Viens, continuons l'histoire."
+
+msgid "background.island.people.kaddour.say.lost"
+msgstr "Nous dirons leurs noms à la mer."
+
+msgid "background.island.people.zohra.name"
+msgstr "Marisol"
+
+msgid "background.island.people.zohra.role"
+msgstr "L'infirmière"
+
+msgid "background.island.people.zohra.say.hello2"
+msgstr "Personne n'est blessé aujourd'hui. Touchons du bois."
+
+msgid "background.island.people.rabah.name"
+msgstr "Nico"
+
+msgid "background.island.people.rabah.role"
+msgstr "Le messager"
+
+msgid "background.island.people.salah.name"
+msgstr "Maître Tomas"
+
+msgid "background.island.people.salah.role"
+msgstr "Le charpentier"
+
+msgid "background.island.battle.wounded"
+msgstr "{count} blessés sont en route vers Marisol."
+
+msgid "background.island.event.seasonal_campaign.name"
+msgstr "La saison des tempêtes"
+
+msgid "background.island.event.seasonal_campaign.desc"
+msgstr "Trois semaines où la mer est fermée et l'armée toute seule. Battez des cibles coloniales pour gagner des points et les récompenses de la saison."
+
+msgid "background.island.village.shepherds.name"
+msgstr "Village des bouviers"
+
+msgid "background.island.village.smiths.name"
+msgstr "Village des ouvriers du moulin"
+
+msgid "background.island.village.healers.name"
+msgstr "Village des herboristes"
+
+msgid "background.island.village.weavers.name"
+msgstr "Village des tresseuses de palme"
+
+msgid "background.island.village.messengers.name"
+msgstr "Village des pêcheurs"
+
+msgid "background.island.region.r0"
+msgstr "Pointe au vent"
+
+msgid "background.island.region.r1"
+msgstr "Marches de corail"
+
+msgid "background.island.region.r2"
+msgstr "Baie du vieux fort"
+
+msgid "background.island.region.r3"
+msgstr "Rive des pélicans"
+
+msgid "background.island.region.r4"
+msgstr "Plage des coquillages"
+
+msgid "background.island.region.r5"
+msgstr "Cap de l'ouragan"
+
+msgid "background.island.region.r6"
+msgstr "Baie des mâts"
+
+msgid "background.island.region.r7"
+msgstr "Plaine du sucre"
+
+msgid "background.island.region.r8"
+msgstr "Palmes royales"
+
+msgid "background.island.region.r9"
+msgstr "Pays des moulins"
+
+msgid "background.island.region.r10"
+msgstr "Terre rouge"
+
+msgid "background.island.region.r11"
+msgstr "Lagune aux flamants"
+
+msgid "background.island.region.r12"
+msgstr "Port du gouverneur"
+
+msgid "background.island.region.r13"
+msgstr "Mer de canne"
+
+msgid "background.island.region.r14"
+msgstr "Deux-Rivières"
+
+msgid "background.island.region.r15"
+msgstr "Vallée du tabac"
+
+msgid "background.island.region.r16"
+msgstr "Collines rondes"
+
+msgid "background.island.region.r17"
+msgstr "Îlots des mangroves"
+
+msgid "background.island.region.r18"
+msgstr "Côte des tambours"
+
+msgid "background.island.region.r19"
+msgstr "Ville du carnaval"
+
+msgid "background.island.region.r20"
+msgstr "Pentes du café"
+
+msgid "background.island.region.r21"
+msgstr "Crête des nuages"
+
+msgid "background.island.region.r22"
+msgstr "Les villages libres"
+
+msgid "background.island.region.r23"
+msgstr "Récif des cloches"
+
+msgid "background.island.region.r24"
+msgstr "Crique des contrebandiers"
+
+msgid "background.island.region.r25"
+msgstr "Plaine du bétail"
+
+msgid "background.island.region.r26"
+msgstr "Vallée cachée"
+
+msgid "background.island.region.r27"
+msgstr "Le haut camp"
+
+msgid "background.island.region.r28"
+msgstr "Gorge des fougères"
+
+msgid "background.island.region.r29"
+msgstr "Îlots des tortues"
+
+msgid "background.island.region.r30"
+msgstr "Plage du débarquement"
+
+msgid "background.island.region.r31"
+msgstr "Route des palmiers"
+
+msgid "background.island.region.r32"
+msgstr "Collines du miel"
+
+msgid "background.island.region.r33"
+msgstr "Le trou bleu"
+
+msgid "background.island.region.r34"
+msgstr "Rive sous le vent"
+
+msgid "background.island.region.r35"
+msgstr "Pointe du soleil"
+
+msgid "world.chart"
+msgstr "Le monde"
+
+msgid "world.chartHint"
+msgstr "Une seule mer, une seule lutte. Touchez une terre pour y naviguer et regarder."
+
+msgid "world.here"
+msgstr "Votre camp est ici"
+
+msgid "world.home"
+msgstr "Votre terre natale"
+
+msgid "world.look"
+msgstr "Regarder"
+
+msgid "world.looking"
+msgstr "Vous regardez {land}"
+
+msgid "world.lookingHint"
+msgstr "Votre camp n'est pas ici. Vous pouvez regarder, mais vos combattants ne peuvent pas marcher d'ici."
+
+msgid "world.back"
+msgstr "Retour à mon camp"
+
+msgid "world.soon"
+msgstr "Derrière la brume. Bientôt ouverte."
+
+msgid "world.camps"
+msgstr "{count} camps"
+
+msgid "world.freed"
+msgstr "{count} régions libres"
+
+msgid "world.alliances"
+msgstr "{count} alliances"
+
+msgid "world.move"
+msgstr "Déplacer mon camp ici"
+
+msgid "world.moveAlliance"
+msgstr "Rejoindre le terrain de mon alliance"
+
+msgid "world.moveTitle"
+msgstr "Naviguer vers {land} ?"
+
+msgid "world.moveAllianceTitle"
+msgstr "Rejoindre votre alliance ?"
+
+msgid "world.moveText"
+msgstr "Tout votre camp part : bâtiments, combattants, héros et réserves. Vous gardez tout."
+
+msgid "world.price"
+msgstr "Le voyage coûte"
+
+msgid "world.abroad"
+msgstr "Loin de chez vous"
+
+msgid "world.abroadText"
+msgstr "En terre étrangère, votre camp produit {production} % de moins, marche {march} % moins vite et soigne {heal} % moins vite. Il ne se bat jamais moins bien."
+
+msgid "world.abroadSafe"
+msgstr "Sur le terrain de votre alliance, il n'y a aucune perte, où qu'il soit."
+
+msgid "world.homeText"
+msgstr "Vous rentrez chez vous : là, rien n'est perdu."
+
+msgid "world.rest"
+msgstr "Après le voyage, le camp se repose {hours} heures avant de pouvoir repartir."
+
+msgid "world.sail"
+msgstr "Mettre les voiles"
+
+msgid "world.stay"
+msgstr "Rester"
+
+msgid "world.landed"
+msgstr "Le camp a débarqué à {land}."
+
+msgid "world.sheltered"
+msgstr "Le terrain de votre alliance vous abrite : aucune perte."
+
+msgid "world.lossNow"
+msgstr "Vous êtes loin de chez vous. Allez sur le terrain de votre alliance, ou rentrez, et la perte s'arrête."
 
 msgid "people.todo"
 msgstr "Voici ce que nous devons faire :"
@@ -3995,10 +4916,10 @@ msgid "event.seasonal_campaign.desc"
 msgstr "Trois semaines où chaque route est surveillée. Battez des cibles coloniales pour gagner les récompenses de la saison."
 
 msgid "event.vietnam_seasonal_placeholder.name"
-msgstr "[Brouillon] Événement saisonnier"
+msgstr "La saison des pluies"
 
 msgid "event.vietnam_seasonal_placeholder.desc"
-msgstr "[Brouillon] Emplacement provisoire d’une campagne saisonnière. Son nom et son récit viendront plus tard."
+msgstr "Trois semaines de pluie, quand les routes de l'armée sont de boue. Battez des cibles coloniales pour gagner des points et les récompenses de la saison."
 
 msgid "product.pass_premium.name"
 msgstr "Voie premium du pass"
@@ -5673,6 +6594,102 @@ msgstr "Français"
 
 msgid "language.ar"
 msgstr "العربية"
+
+msgid "skill.still_water.name"
+msgstr "Eau calme"
+
+msgid "skill.still_water.desc"
+msgstr "La marche va beaucoup plus vite quand ce héros la mène."
+
+msgid "skill.split_bamboo.name"
+msgstr "Bambou fendu"
+
+msgid "skill.split_bamboo.desc"
+msgstr "Les embuscades frappent bien plus fort quand ce héros mène."
+
+msgid "skill.house_below.name"
+msgstr "La maison d'en bas"
+
+msgid "skill.house_below.desc"
+msgstr "Toute la troupe subit moins de dégâts quand ce héros mène."
+
+msgid "skill.full_baskets.name"
+msgstr "Paniers pleins"
+
+msgid "skill.full_baskets.desc"
+msgstr "La marche rapporte bien plus de butin quand ce héros mène."
+
+msgid "skill.drum_code.name"
+msgstr "Code des tambours"
+
+msgid "skill.drum_code.desc"
+msgstr "Les attaques de nuit frappent bien plus fort quand ce héros mène."
+
+msgid "skill.rope_and_wheel.name"
+msgstr "Corde et roue"
+
+msgid "skill.rope_and_wheel.desc"
+msgstr "Les assauts directs frappent beaucoup plus fort quand ce héros mène."
+
+msgid "skill.cane_row.name"
+msgstr "Le rang de canne"
+
+msgid "skill.cane_row.desc"
+msgstr "Les combattants frappent plus fort quand ce héros mène."
+
+msgid "skill.open_sea.name"
+msgstr "Haute mer"
+
+msgid "skill.open_sea.desc"
+msgstr "La marche va beaucoup plus vite quand ce héros la mène."
+
+msgid "skill.healing_leaves.name"
+msgstr "Feuilles qui soignent"
+
+msgid "skill.healing_leaves.desc"
+msgstr "Beaucoup de ceux qu'on aurait perdus rentrent blessés."
+
+msgid "skill.hill_drums.name"
+msgstr "Tambours des collines"
+
+msgid "skill.hill_drums.desc"
+msgstr "Les embuscades frappent bien plus fort quand ce héros mène."
+
+msgid "skill.lamp_and_chalk.name"
+msgstr "Lampe et craie"
+
+msgid "skill.lamp_and_chalk.desc"
+msgstr "Toute la troupe subit moins de dégâts quand ce héros mène."
+
+msgid "skill.iron_teeth.name"
+msgstr "Dents de fer"
+
+msgid "skill.iron_teeth.desc"
+msgstr "Les assauts directs frappent bien plus fort quand ce héros mène."
+
+msgid "skill.reef_run.name"
+msgstr "Passe du récif"
+
+msgid "skill.reef_run.desc"
+msgstr "La marche rapporte bien plus de butin quand ce héros mène."
+
+msgid "skill.midnight_press.name"
+msgstr "Presse de minuit"
+
+msgid "skill.midnight_press.desc"
+msgstr "Les attaques de nuit frappent bien plus fort quand ce héros mène."
+
+msgid "skill.above_the_clouds.name"
+msgstr "Au-dessus des nuages"
+
+msgid "skill.above_the_clouds.desc"
+msgstr "Les combattants frappent beaucoup plus fort quand ce héros mène."
+
+msgid "skill.through_the_surf.name"
+msgstr "À travers les vagues"
+
+msgid "skill.through_the_surf.desc"
+msgstr "Les assauts directs frappent beaucoup plus fort quand ce héros mène."
 
 msgid "skill.steady_care.name"
 msgstr "Soins patients"

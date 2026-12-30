@@ -335,8 +335,8 @@ describe("backgrounds", () => {
   test("override and background text is translated, not copied from English", () => {
     for (const k of keys(en).filter((x) => /^background\./.test(x))) {
       expect(at(ar, k), `ar:${k}`).not.toBe(at(en, k));
-      // An invented country keeps its name in French.
-      if (/^background\.\w+\.name$/.test(k)) continue;
+      // An invented country keeps its name in French, and so do the people of its camp.
+      if (/^background\.\w+(\.people\.\w+)?\.name$/.test(k)) continue;
       expect(at(fr, k), `fr:${k}`).not.toBe(at(en, k));
     }
   });

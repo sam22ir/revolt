@@ -845,6 +845,186 @@
       "passives": [6,6]
     },
     {
+      "hero": "ferry_woman",
+      "level": 1,
+      "command": 30,
+      "passives": [5,6]
+    },
+    {
+      "hero": "ferry_woman",
+      "level": 2,
+      "command": 31,
+      "passives": [5,6]
+    },
+    {
+      "hero": "ferry_woman",
+      "level": 3,
+      "command": 32,
+      "passives": [5,6]
+    },
+    {
+      "hero": "ferry_woman",
+      "level": 4,
+      "command": 33,
+      "passives": [5,7]
+    },
+    {
+      "hero": "ferry_woman",
+      "level": 5,
+      "command": 34,
+      "passives": [6,7]
+    },
+    {
+      "hero": "ferry_woman",
+      "level": 6,
+      "command": 35,
+      "passives": [6,7]
+    },
+    {
+      "hero": "ferry_woman",
+      "level": 7,
+      "command": 35,
+      "passives": [6,7]
+    },
+    {
+      "hero": "ferry_woman",
+      "level": 8,
+      "command": 36,
+      "passives": [6,7]
+    },
+    {
+      "hero": "ferry_woman",
+      "level": 9,
+      "command": 37,
+      "passives": [6,7]
+    },
+    {
+      "hero": "ferry_woman",
+      "level": 10,
+      "command": 38,
+      "passives": [6,8]
+    },
+    {
+      "hero": "trap_weaver",
+      "level": 1,
+      "command": 25,
+      "passives": [8,5]
+    },
+    {
+      "hero": "trap_weaver",
+      "level": 2,
+      "command": 26,
+      "passives": [8,5]
+    },
+    {
+      "hero": "trap_weaver",
+      "level": 3,
+      "command": 27,
+      "passives": [8,5]
+    },
+    {
+      "hero": "trap_weaver",
+      "level": 4,
+      "command": 27,
+      "passives": [9,5]
+    },
+    {
+      "hero": "trap_weaver",
+      "level": 5,
+      "command": 28,
+      "passives": [9,6]
+    },
+    {
+      "hero": "trap_weaver",
+      "level": 6,
+      "command": 29,
+      "passives": [9,6]
+    },
+    {
+      "hero": "trap_weaver",
+      "level": 7,
+      "command": 30,
+      "passives": [9,6]
+    },
+    {
+      "hero": "trap_weaver",
+      "level": 8,
+      "command": 30,
+      "passives": [10,6]
+    },
+    {
+      "hero": "trap_weaver",
+      "level": 9,
+      "command": 31,
+      "passives": [10,6]
+    },
+    {
+      "hero": "trap_weaver",
+      "level": 10,
+      "command": 32,
+      "passives": [10,6]
+    },
+    {
+      "hero": "tunnel_digger",
+      "level": 1,
+      "command": 12,
+      "passives": [5,15]
+    },
+    {
+      "hero": "tunnel_digger",
+      "level": 2,
+      "command": 12,
+      "passives": [5,15]
+    },
+    {
+      "hero": "tunnel_digger",
+      "level": 3,
+      "command": 13,
+      "passives": [5,16]
+    },
+    {
+      "hero": "tunnel_digger",
+      "level": 4,
+      "command": 13,
+      "passives": [5,16]
+    },
+    {
+      "hero": "tunnel_digger",
+      "level": 5,
+      "command": 13,
+      "passives": [6,17]
+    },
+    {
+      "hero": "tunnel_digger",
+      "level": 6,
+      "command": 14,
+      "passives": [6,17]
+    },
+    {
+      "hero": "tunnel_digger",
+      "level": 7,
+      "command": 14,
+      "passives": [6,18]
+    },
+    {
+      "hero": "tunnel_digger",
+      "level": 8,
+      "command": 15,
+      "passives": [6,18]
+    },
+    {
+      "hero": "tunnel_digger",
+      "level": 9,
+      "command": 15,
+      "passives": [6,19]
+    },
+    {
+      "hero": "tunnel_digger",
+      "level": 10,
+      "command": 15,
+      "passives": [6,19]
+    },
+    {
       "hero": "porter_chief",
       "level": 1,
       "command": 25,
@@ -905,6 +1085,126 @@
       "passives": [10,6]
     },
     {
+      "hero": "rice_keeper",
+      "level": 1,
+      "command": 50,
+      "passives": [15,8]
+    },
+    {
+      "hero": "rice_keeper",
+      "level": 2,
+      "command": 52,
+      "passives": [15,8]
+    },
+    {
+      "hero": "rice_keeper",
+      "level": 3,
+      "command": 53,
+      "passives": [16,8]
+    },
+    {
+      "hero": "rice_keeper",
+      "level": 4,
+      "command": 55,
+      "passives": [16,9]
+    },
+    {
+      "hero": "rice_keeper",
+      "level": 5,
+      "command": 56,
+      "passives": [17,9]
+    },
+    {
+      "hero": "rice_keeper",
+      "level": 6,
+      "command": 57,
+      "passives": [17,9]
+    },
+    {
+      "hero": "rice_keeper",
+      "level": 7,
+      "command": 59,
+      "passives": [18,9]
+    },
+    {
+      "hero": "rice_keeper",
+      "level": 8,
+      "command": 61,
+      "passives": [18,10]
+    },
+    {
+      "hero": "rice_keeper",
+      "level": 9,
+      "command": 62,
+      "passives": [19,10]
+    },
+    {
+      "hero": "rice_keeper",
+      "level": 10,
+      "command": 64,
+      "passives": [19,10]
+    },
+    {
+      "hero": "night_drummer",
+      "level": 1,
+      "command": 35,
+      "passives": [10,6]
+    },
+    {
+      "hero": "night_drummer",
+      "level": 2,
+      "command": 36,
+      "passives": [10,6]
+    },
+    {
+      "hero": "night_drummer",
+      "level": 3,
+      "command": 37,
+      "passives": [11,6]
+    },
+    {
+      "hero": "night_drummer",
+      "level": 4,
+      "command": 38,
+      "passives": [11,7]
+    },
+    {
+      "hero": "night_drummer",
+      "level": 5,
+      "command": 39,
+      "passives": [11,7]
+    },
+    {
+      "hero": "night_drummer",
+      "level": 6,
+      "command": 40,
+      "passives": [12,7]
+    },
+    {
+      "hero": "night_drummer",
+      "level": 7,
+      "command": 41,
+      "passives": [12,7]
+    },
+    {
+      "hero": "night_drummer",
+      "level": 8,
+      "command": 42,
+      "passives": [12,7]
+    },
+    {
+      "hero": "night_drummer",
+      "level": 9,
+      "command": 43,
+      "passives": [12,7]
+    },
+    {
+      "hero": "night_drummer",
+      "level": 10,
+      "command": 44,
+      "passives": [13,8]
+    },
+    {
       "hero": "column_commander",
       "level": 1,
       "command": 35,
@@ -963,6 +1263,66 @@
       "level": 10,
       "command": 44,
       "passives": [13,13]
+    },
+    {
+      "hero": "gun_hauler",
+      "level": 1,
+      "command": 50,
+      "passives": [15,8]
+    },
+    {
+      "hero": "gun_hauler",
+      "level": 2,
+      "command": 52,
+      "passives": [15,8]
+    },
+    {
+      "hero": "gun_hauler",
+      "level": 3,
+      "command": 53,
+      "passives": [16,8]
+    },
+    {
+      "hero": "gun_hauler",
+      "level": 4,
+      "command": 55,
+      "passives": [16,9]
+    },
+    {
+      "hero": "gun_hauler",
+      "level": 5,
+      "command": 56,
+      "passives": [17,9]
+    },
+    {
+      "hero": "gun_hauler",
+      "level": 6,
+      "command": 57,
+      "passives": [17,9]
+    },
+    {
+      "hero": "gun_hauler",
+      "level": 7,
+      "command": 59,
+      "passives": [18,9]
+    },
+    {
+      "hero": "gun_hauler",
+      "level": 8,
+      "command": 61,
+      "passives": [18,10]
+    },
+    {
+      "hero": "gun_hauler",
+      "level": 9,
+      "command": 62,
+      "passives": [19,10]
+    },
+    {
+      "hero": "gun_hauler",
+      "level": 10,
+      "command": 64,
+      "passives": [19,10]
     }
   ],
   "cases": [
@@ -3066,7 +3426,47 @@
           "cap": 2
         },
         {
+          "id": "ferry_woman",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "trap_weaver",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
           "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "night_drummer",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -3080,6 +3480,14 @@
           "level_up": null,
           "next_shards": null,
           "cap": 2
+        },
+        {
+          "id": "gun_hauler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
         }
       ]
     },
@@ -3088,7 +3496,7 @@
       "hall": 1,
       "scenario": "level1_no_shards",
       "owned": {
-        "column_commander": {
+        "trap_weaver": {
           "level": 1,
           "shards": 0
         }
@@ -3096,7 +3504,7 @@
       "marching": [],
       "cards": [
         {
-          "id": "column_commander",
+          "id": "trap_weaver",
           "owned": {
             "level": 1,
             "shards": 0
@@ -3123,7 +3531,55 @@
           "cap": 2
         },
         {
+          "id": "ferry_woman",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
           "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "night_drummer",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "column_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "gun_hauler",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -3137,7 +3593,7 @@
       "hall": 1,
       "scenario": "level1_two_shards",
       "owned": {
-        "column_commander": {
+        "trap_weaver": {
           "level": 1,
           "shards": 2
         },
@@ -3160,7 +3616,7 @@
           "cap": 2
         },
         {
-          "id": "column_commander",
+          "id": "trap_weaver",
           "owned": {
             "level": 1,
             "shards": 2
@@ -3179,7 +3635,55 @@
           "cap": 2
         },
         {
+          "id": "ferry_woman",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
           "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "night_drummer",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "column_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "gun_hauler",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -3220,7 +3724,47 @@
           "cap": 2
         },
         {
+          "id": "ferry_woman",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "trap_weaver",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
           "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "night_drummer",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -3234,6 +3778,14 @@
           "level_up": null,
           "next_shards": null,
           "cap": 2
+        },
+        {
+          "id": "gun_hauler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
         }
       ]
     },
@@ -3242,7 +3794,7 @@
       "hall": 1,
       "scenario": "level4_cap_edge",
       "owned": {
-        "porter_chief": {
+        "ferry_woman": {
           "level": 4,
           "shards": 99
         }
@@ -3250,7 +3802,7 @@
       "marching": [],
       "cards": [
         {
-          "id": "porter_chief",
+          "id": "ferry_woman",
           "owned": {
             "level": 4,
             "shards": 99
@@ -3277,7 +3829,55 @@
           "cap": 2
         },
         {
+          "id": "trap_weaver",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "night_drummer",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
           "id": "column_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "gun_hauler",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -3291,7 +3891,7 @@
       "hall": 1,
       "scenario": "level10",
       "owned": {
-        "column_commander": {
+        "trap_weaver": {
           "level": 10,
           "shards": 5
         }
@@ -3299,7 +3899,7 @@
       "marching": [],
       "cards": [
         {
-          "id": "column_commander",
+          "id": "trap_weaver",
           "owned": {
             "level": 10,
             "shards": 5
@@ -3326,7 +3926,55 @@
           "cap": 2
         },
         {
+          "id": "ferry_woman",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
           "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "night_drummer",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "column_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "gun_hauler",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -3340,7 +3988,7 @@
       "hall": 1,
       "scenario": "busy_lead_and_deputy",
       "owned": {
-        "column_commander": {
+        "trap_weaver": {
           "level": 1,
           "shards": 9
         },
@@ -3353,7 +4001,7 @@
           "shards": 0
         }
       },
-      "marching": ["column_commander","field_medic"],
+      "marching": ["trap_weaver","field_medic"],
       "cards": [
         {
           "id": "trail_scout",
@@ -3378,7 +4026,7 @@
           "cap": 2
         },
         {
-          "id": "column_commander",
+          "id": "trap_weaver",
           "owned": {
             "level": 1,
             "shards": 9
@@ -3389,7 +4037,55 @@
           "cap": 2
         },
         {
+          "id": "ferry_woman",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
           "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "night_drummer",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "column_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 2
+        },
+        {
+          "id": "gun_hauler",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -3422,7 +4118,47 @@
           "cap": 4
         },
         {
+          "id": "ferry_woman",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "trap_weaver",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
           "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "night_drummer",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -3436,6 +4172,14 @@
           "level_up": null,
           "next_shards": null,
           "cap": 4
+        },
+        {
+          "id": "gun_hauler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
         }
       ]
     },
@@ -3444,7 +4188,7 @@
       "hall": 2,
       "scenario": "level1_no_shards",
       "owned": {
-        "column_commander": {
+        "trap_weaver": {
           "level": 1,
           "shards": 0
         }
@@ -3452,7 +4196,7 @@
       "marching": [],
       "cards": [
         {
-          "id": "column_commander",
+          "id": "trap_weaver",
           "owned": {
             "level": 1,
             "shards": 0
@@ -3479,7 +4223,55 @@
           "cap": 4
         },
         {
+          "id": "ferry_woman",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
           "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "night_drummer",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "column_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "gun_hauler",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -3493,7 +4285,7 @@
       "hall": 2,
       "scenario": "level1_two_shards",
       "owned": {
-        "column_commander": {
+        "trap_weaver": {
           "level": 1,
           "shards": 2
         },
@@ -3516,7 +4308,7 @@
           "cap": 4
         },
         {
-          "id": "column_commander",
+          "id": "trap_weaver",
           "owned": {
             "level": 1,
             "shards": 2
@@ -3535,7 +4327,55 @@
           "cap": 4
         },
         {
+          "id": "ferry_woman",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
           "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "night_drummer",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "column_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "gun_hauler",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -3576,7 +4416,47 @@
           "cap": 4
         },
         {
+          "id": "ferry_woman",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "trap_weaver",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
           "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "night_drummer",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -3590,6 +4470,14 @@
           "level_up": null,
           "next_shards": null,
           "cap": 4
+        },
+        {
+          "id": "gun_hauler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
         }
       ]
     },
@@ -3598,7 +4486,7 @@
       "hall": 2,
       "scenario": "level4_cap_edge",
       "owned": {
-        "porter_chief": {
+        "ferry_woman": {
           "level": 4,
           "shards": 99
         }
@@ -3606,7 +4494,7 @@
       "marching": [],
       "cards": [
         {
-          "id": "porter_chief",
+          "id": "ferry_woman",
           "owned": {
             "level": 4,
             "shards": 99
@@ -3633,7 +4521,55 @@
           "cap": 4
         },
         {
+          "id": "trap_weaver",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "night_drummer",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
           "id": "column_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "gun_hauler",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -3647,7 +4583,7 @@
       "hall": 2,
       "scenario": "level10",
       "owned": {
-        "column_commander": {
+        "trap_weaver": {
           "level": 10,
           "shards": 5
         }
@@ -3655,7 +4591,7 @@
       "marching": [],
       "cards": [
         {
-          "id": "column_commander",
+          "id": "trap_weaver",
           "owned": {
             "level": 10,
             "shards": 5
@@ -3682,7 +4618,55 @@
           "cap": 4
         },
         {
+          "id": "ferry_woman",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
           "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "night_drummer",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "column_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "gun_hauler",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -3696,7 +4680,7 @@
       "hall": 2,
       "scenario": "busy_lead_and_deputy",
       "owned": {
-        "column_commander": {
+        "trap_weaver": {
           "level": 1,
           "shards": 9
         },
@@ -3709,7 +4693,7 @@
           "shards": 0
         }
       },
-      "marching": ["column_commander","field_medic"],
+      "marching": ["trap_weaver","field_medic"],
       "cards": [
         {
           "id": "trail_scout",
@@ -3734,7 +4718,7 @@
           "cap": 4
         },
         {
-          "id": "column_commander",
+          "id": "trap_weaver",
           "owned": {
             "level": 1,
             "shards": 9
@@ -3745,7 +4729,55 @@
           "cap": 4
         },
         {
+          "id": "ferry_woman",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
           "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "night_drummer",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "column_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 4
+        },
+        {
+          "id": "gun_hauler",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -3778,7 +4810,47 @@
           "cap": 10
         },
         {
+          "id": "ferry_woman",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "trap_weaver",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
           "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "night_drummer",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -3792,6 +4864,14 @@
           "level_up": null,
           "next_shards": null,
           "cap": 10
+        },
+        {
+          "id": "gun_hauler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
         }
       ]
     },
@@ -3800,7 +4880,7 @@
       "hall": 5,
       "scenario": "level1_no_shards",
       "owned": {
-        "column_commander": {
+        "trap_weaver": {
           "level": 1,
           "shards": 0
         }
@@ -3808,7 +4888,7 @@
       "marching": [],
       "cards": [
         {
-          "id": "column_commander",
+          "id": "trap_weaver",
           "owned": {
             "level": 1,
             "shards": 0
@@ -3835,7 +4915,55 @@
           "cap": 10
         },
         {
+          "id": "ferry_woman",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
           "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "night_drummer",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "column_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "gun_hauler",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -3849,7 +4977,7 @@
       "hall": 5,
       "scenario": "level1_two_shards",
       "owned": {
-        "column_commander": {
+        "trap_weaver": {
           "level": 1,
           "shards": 2
         },
@@ -3872,7 +5000,7 @@
           "cap": 10
         },
         {
-          "id": "column_commander",
+          "id": "trap_weaver",
           "owned": {
             "level": 1,
             "shards": 2
@@ -3891,7 +5019,55 @@
           "cap": 10
         },
         {
+          "id": "ferry_woman",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
           "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "night_drummer",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "column_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "gun_hauler",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -3932,7 +5108,47 @@
           "cap": 10
         },
         {
+          "id": "ferry_woman",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "trap_weaver",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
           "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "night_drummer",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -3946,6 +5162,14 @@
           "level_up": null,
           "next_shards": null,
           "cap": 10
+        },
+        {
+          "id": "gun_hauler",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
         }
       ]
     },
@@ -3954,7 +5178,7 @@
       "hall": 5,
       "scenario": "level4_cap_edge",
       "owned": {
-        "porter_chief": {
+        "ferry_woman": {
           "level": 4,
           "shards": 99
         }
@@ -3962,7 +5186,7 @@
       "marching": [],
       "cards": [
         {
-          "id": "porter_chief",
+          "id": "ferry_woman",
           "owned": {
             "level": 4,
             "shards": 99
@@ -3989,7 +5213,55 @@
           "cap": 10
         },
         {
+          "id": "trap_weaver",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "night_drummer",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
           "id": "column_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "gun_hauler",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -4003,7 +5275,7 @@
       "hall": 5,
       "scenario": "level10",
       "owned": {
-        "column_commander": {
+        "trap_weaver": {
           "level": 10,
           "shards": 5
         }
@@ -4011,7 +5283,7 @@
       "marching": [],
       "cards": [
         {
-          "id": "column_commander",
+          "id": "trap_weaver",
           "owned": {
             "level": 10,
             "shards": 5
@@ -4038,7 +5310,55 @@
           "cap": 10
         },
         {
+          "id": "ferry_woman",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
           "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "night_drummer",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "column_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "gun_hauler",
           "owned": null,
           "busy": false,
           "level_up": null,
@@ -4052,7 +5372,7 @@
       "hall": 5,
       "scenario": "busy_lead_and_deputy",
       "owned": {
-        "column_commander": {
+        "trap_weaver": {
           "level": 1,
           "shards": 9
         },
@@ -4065,7 +5385,7 @@
           "shards": 0
         }
       },
-      "marching": ["column_commander","field_medic"],
+      "marching": ["trap_weaver","field_medic"],
       "cards": [
         {
           "id": "trail_scout",
@@ -4090,7 +5410,7 @@
           "cap": 10
         },
         {
-          "id": "column_commander",
+          "id": "trap_weaver",
           "owned": {
             "level": 1,
             "shards": 9
@@ -4101,7 +5421,55 @@
           "cap": 10
         },
         {
+          "id": "ferry_woman",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "tunnel_digger",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
           "id": "porter_chief",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "rice_keeper",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "night_drummer",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "column_commander",
+          "owned": null,
+          "busy": false,
+          "level_up": null,
+          "next_shards": null,
+          "cap": 10
+        },
+        {
+          "id": "gun_hauler",
           "owned": null,
           "busy": false,
           "level_up": null,

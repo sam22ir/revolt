@@ -175,6 +175,27 @@ msgstr "Sweep warning"
 msgid "effect.lessons"
 msgstr "Lessons up to tier"
 
+msgid "reason.same_land"
+msgstr "Your camp is already there."
+
+msgid "reason.land_closed"
+msgstr "That land is still behind the fog."
+
+msgid "reason.marches_out"
+msgstr "Bring everyone home first."
+
+msgid "reason.moved_lately"
+msgstr "The camp is still resting from its last voyage."
+
+msgid "reason.no_room"
+msgstr "There is no free ground left there."
+
+msgid "reason.no_ground"
+msgstr "Your alliance has no headquarters on the map yet."
+
+msgid "reason.name_there"
+msgstr "Someone in that land already has your name. Change yours first."
+
 msgid "reason.no_sweep"
 msgstr "There is no sweep in sight"
 
@@ -1801,6 +1822,150 @@ msgstr "Rare"
 msgid "rarity.legendary"
 msgstr "Legendary"
 
+msgid "hero.ferry_woman.name"
+msgstr "Ferry woman"
+
+msgid "hero.ferry_woman.role"
+msgstr "No river is wide enough to stop her"
+
+msgid "hero.ferry_woman.desc"
+msgstr "Has carried three generations over the brown water, and now carries the column."
+
+msgid "hero.trap_weaver.name"
+msgstr "Trap weaver"
+
+msgid "hero.trap_weaver.role"
+msgstr "The forest closes behind him"
+
+msgid "hero.trap_weaver.desc"
+msgstr "Splits bamboo faster than others can cut it. Where he has passed, nobody follows."
+
+msgid "hero.tunnel_digger.name"
+msgstr "Tunnel digger"
+
+msgid "hero.tunnel_digger.role"
+msgstr "Builds the house nobody can find"
+
+msgid "hero.tunnel_digger.desc"
+msgstr "Digs with a short hoe and a long patience. A whole village sleeps under his feet."
+
+msgid "hero.rice_keeper.name"
+msgstr "Rice keeper"
+
+msgid "hero.rice_keeper.role"
+msgstr "Counts every grain, and none is lost"
+
+msgid "hero.rice_keeper.desc"
+msgstr "Hid four harvests from the tax collectors. Nobody goes hungry in her camp."
+
+msgid "hero.night_drummer.name"
+msgstr "Night drummer"
+
+msgid "hero.night_drummer.role"
+msgstr "Speaks to three valleys at once"
+
+msgid "hero.night_drummer.desc"
+msgstr "One beat means wait, two mean run. The army hears only the dark."
+
+msgid "hero.gun_hauler.name"
+msgstr "Hauler of the guns"
+
+msgid "hero.gun_hauler.role"
+msgstr "Moves mountains, one rope at a time"
+
+msgid "hero.gun_hauler.desc"
+msgstr "They said no gun could climb that slope. She asked for a rope and two hundred friends."
+
+msgid "hero.cane_cutter.name"
+msgstr "Cane cutter"
+
+msgid "hero.cane_cutter.role"
+msgstr "First into the row, last out of it"
+
+msgid "hero.cane_cutter.desc"
+msgstr "Has cut other people's sugar all his life. This season he cuts a road."
+
+msgid "hero.boat_pilot.name"
+msgstr "Boat pilot"
+
+msgid "hero.boat_pilot.role"
+msgstr "Steers by the smell of the land"
+
+msgid "hero.boat_pilot.desc"
+msgstr "Knows every reef by its sound, and sails best when nobody else will."
+
+msgid "hero.herb_healer.name"
+msgstr "Herb healer"
+
+msgid "hero.herb_healer.role"
+msgstr "Has a leaf for every wound"
+
+msgid "hero.herb_healer.desc"
+msgstr "The hills are her pharmacy. She has never sent anyone away."
+
+msgid "hero.drum_maker.name"
+msgstr "Drum maker"
+
+msgid "hero.drum_maker.role"
+msgstr "The hills answer when he plays"
+
+msgid "hero.drum_maker.desc"
+msgstr "Carves drums that carry from ridge to ridge. The patrols think it is a feast."
+
+msgid "hero.night_teacher.name"
+msgstr "Night teacher"
+
+msgid "hero.night_teacher.role"
+msgstr "Teaches with one lamp and no fear"
+
+msgid "hero.night_teacher.desc"
+msgstr "By day they cut cane, by night they learn to read. She teaches them to stand together."
+
+msgid "hero.mill_mechanic.name"
+msgstr "Mill mechanic"
+
+msgid "hero.mill_mechanic.role"
+msgstr "What he can mend, he can also stop"
+
+msgid "hero.mill_mechanic.desc"
+msgstr "Kept the great mill turning for thirty years. He knows which bolt holds it all."
+
+msgid "hero.reef_smuggler.name"
+msgstr "Reef smuggler"
+
+msgid "hero.reef_smuggler.role"
+msgstr "The tide works for her"
+
+msgid "hero.reef_smuggler.desc"
+msgstr "Sells the patrol boats their own lamp oil, and lands her crates while they fill the lamps."
+
+msgid "hero.rooftop_printer.name"
+msgstr "Rooftop printer"
+
+msgid "hero.rooftop_printer.role"
+msgstr "By morning the whole city has read it"
+
+msgid "hero.rooftop_printer.desc"
+msgstr "Prints on the roofs, between the washing lines. His ink never dries, and nor does his news."
+
+msgid "hero.ridge_captain.name"
+msgstr "Captain of the ridge"
+
+msgid "hero.ridge_captain.role"
+msgstr "Where she stands, the ridge stands"
+
+msgid "hero.ridge_captain.desc"
+msgstr "Came down from the clouds with nine others. Now the clouds are full of her people."
+
+msgid "hero.first_ashore.name"
+msgstr "First ashore"
+
+msgid "hero.first_ashore.role"
+msgstr "Jumps before the boat has touched"
+
+msgid "hero.first_ashore.desc"
+msgstr "In the worst storm of the year he found the beach with his feet, and pulled the others in."
+
 msgid "hero.mountain_guide.name"
 msgstr "Mountain guide"
 
@@ -2255,31 +2420,238 @@ msgid "story.algeria.after3.scene3"
 msgstr "Strike their camps, stand with the villages, and show every doorway that the revolution did not end with victory. It only changed its work."
 
 msgid "story.vietnam.ch1.title"
-msgstr "Preparations"
+msgstr "Under the Banyan"
 
 msgid "story.vietnam.ch1.scene1"
-msgstr "The community gathers under the trees after dark. The first task is clear: the command post must grow so that plans can be made and kept in order."
+msgstr "Harvest time in Lanrei. The rice is weighed, and the collector takes more than half. For the third year, families will eat roots before the new seed is up."
 
 msgid "story.vietnam.ch1.scene2"
-msgstr "Work begins at first light. Everyone has a part to play, however small."
+msgstr "After dark, people come one by one to the old banyan. Nobody makes a speech. An old man draws a camp in the dust: here the command post, here the store, here the path nobody knows. Then he wipes it out with his hand."
 
 msgid "story.vietnam.ch2.title"
-msgstr "A Trusted Helper"
+msgstr "Lamps on the River"
 
 msgid "story.vietnam.ch2.scene1"
-msgstr "Word spreads that a trusted person who knows the paths is ready to help. Someone with the right skills could guide the community's efforts."
+msgstr "On the night of the river feast, paper lamps float down the nine rivers, as every year. This time each one carries the same small drawing: a reed, bent, not broken."
 
 msgid "story.vietnam.ch2.scene2"
-msgstr "A first small group is ready to be organized. They will need training, and someone to lead them."
+msgstr "By the time the last lamp reaches the sea, eleven tax houses are empty and their ledgers are ash. The people call the movement by the drawing: the Reed."
+
+msgid "story.vietnam.ch2.scene3"
+msgstr "The governor sends for more soldiers. The Reed sends for you. Find someone who knows the forest, and gather the first who will walk behind them."
 
 msgid "story.vietnam.ch3.title"
-msgstr "The First Outing"
+msgstr "The Long Rain"
 
 msgid "story.vietnam.ch3.scene1"
-msgstr "The first outing is planned with care. The leader and the group set out to test what they have prepared."
+msgstr "The rain comes and does not stop. The army's trucks sink to their doors. Its boots rot. Its maps show roads that are now rivers."
 
 msgid "story.vietnam.ch3.scene2"
-msgstr "Back at camp, the group reflects on what went well, and on what to improve."
+msgstr "Your people have walked in this mud since they could stand. A column is stuck below the pass, with its rice and its rifles."
+
+msgid "story.vietnam.ch3.scene3"
+msgstr "Strike, take what you can carry, and let the forest close. When the rain ends they will look for you where you no longer are."
+
+msgid "story.vietnam.ch4.title"
+msgstr "The Hidden Harvest"
+
+msgid "story.vietnam.ch4.scene1"
+msgstr "The collectors come back with soldiers. In every village they find the same thing: empty baskets, polite faces, children who know nothing."
+
+msgid "story.vietnam.ch4.scene2"
+msgstr "The rice is under the floors, in the temple drum, at the bottom of the fish pond in sealed jars. A whole country has learned to hide its dinner."
+
+msgid "story.vietnam.ch4.scene3"
+msgstr "The villages carry you. Carry something for them: a mended dyke, a doctor for a night, a wall between them and the next patrol."
+
+msgid "story.vietnam.ch5.title"
+msgstr "The House Below"
+
+msgid "story.vietnam.ch5.scene1"
+msgstr "Planes find the camp twice in one month. So the camp goes down. At night, baskets of red earth pass from hand to hand and are thrown in the river before dawn."
+
+msgid "story.vietnam.ch5.scene2"
+msgstr "Below there is a kitchen whose smoke comes out three hills away, a clinic, a school, a room where maps are drawn. Children are born there."
+
+msgid "story.vietnam.ch5.scene3"
+msgstr "What is dug by one can be found by one. What is dug by all is found by nobody. Make your camp larger, and let more than one person hold the lamp."
+
+msgid "story.vietnam.ch6.title"
+msgstr "The City of Nine Gates"
+
+msgid "story.vietnam.ch6.scene1"
+msgstr "In the capital the night market opens as always, but nobody cries their goods. For three nights ten thousand people buy and sell without a word."
+
+msgid "story.vietnam.ch6.scene2"
+msgstr "The soldiers at the nine gates have never been afraid of noise. This silence keeps them awake. Behind it, teachers, typists and rickshaw drivers carry the Reed from street to street."
+
+msgid "story.vietnam.ch6.scene3"
+msgstr "A fighter who cannot read an order can be fooled by one. Learn what the villages can teach, and teach it on."
+
+msgid "story.vietnam.ch7.title"
+msgstr "The Long Path"
+
+msgid "story.vietnam.ch7.scene1"
+msgstr "There is a path now, along the spine of the mountains. It is on no map. It is as wide as a bicycle with two hundred kilos of rice on it."
+
+msgid "story.vietnam.ch7.scene2"
+msgstr "Forty thousand people push, carry and mend. When a bridge falls they hold the planks on their shoulders until the last load is over."
+
+msgid "story.vietnam.ch7.scene3"
+msgstr "What comes down the path must not be wasted. Win your fights, and be many enough to win the next."
+
+msgid "story.vietnam.ch8.title"
+msgstr "Fire from the Sky"
+
+msgid "story.vietnam.ch8.scene1"
+msgstr "The army cannot find the forest's heart, so it burns the forest. For weeks the sun is a red coin. Birds fall out of the smoke."
+
+msgid "story.vietnam.ch8.scene2"
+msgstr "Then come the sweeps: a line of soldiers from river to river, walking slowly. The people lie in the water among the lotus and breathe through reeds."
+
+msgid "story.vietnam.ch8.scene3"
+msgstr "A reed bends. Watch from the trees, know when to fight, when to go below, and when to carry everything away before morning."
+
+msgid "story.vietnam.ch9.title"
+msgstr "The Valley of Drums"
+
+msgid "story.vietnam.ch9.scene1"
+msgstr "The crown's best general builds a fortress in a far valley, ringed by hills. Let them come and break their teeth on it, he says. He is sure of one thing: no gun can climb those hills."
+
+msgid "story.vietnam.ch9.scene2"
+msgstr "From eleven provinces they come, with ropes, with poles, with cooking pots. They take the guns apart and carry them, and they pull what cannot be carried, a hand's breadth at each beat of the drum."
+
+msgid "story.vietnam.ch9.scene3"
+msgstr "One night all the drums stop. The general walks out to listen. In the hills around him, two hundred lamps are lit at once."
+
+msgid "story.vietnam.ch10.title"
+msgstr "The Day of the Rivers"
+
+msgid "story.vietnam.ch10.scene1"
+msgstr "After forty nights a white cloth goes up over the fortress. Nobody shoots into the air. Someone begins to cry, and then someone sings."
+
+msgid "story.vietnam.ch10.scene2"
+msgstr "The last ship leaves the harbour of the Nine Gates by the evening tide. That night the lamps go down the rivers again, so many that the water cannot be seen, and each one carries a name."
+
+msgid "story.vietnam.ch10.scene3"
+msgstr "Aunt Sao cooks rice in the largest pot in the land, and nobody weighs it. Old Bao draws a camp in the dust, looks at it a long while, and plants a tree in the middle."
+
+msgid "story.island.ch1.title"
+msgstr "The Bitter Harvest"
+
+msgid "story.island.ch1.scene1"
+msgstr "On Cimarela sugar is everywhere except on the table. The Company owns the cane, the mill, the shop and the road. The cutters are paid in paper that only the Company's shop accepts."
+
+msgid "story.island.ch1.scene2"
+msgstr "One night the lamps are lit in the old mill that has stood empty for years. Cutters, a teacher, a mechanic. They have no plan yet, only a place to meet. Someone hangs up a map of the hills and says: we begin with a roof."
+
+msgid "story.island.ch2.title"
+msgstr "The Shell at Midnight"
+
+msgid "story.island.ch2.scene1"
+msgstr "When a hurricane is near, the fishermen blow the great shell, and the coast knows. On the calmest night of the year the shell sounds from cape to cape. There is no storm in the sky."
+
+msgid "story.island.ch2.scene2"
+msgstr "In the morning the Company's shops stand open and empty, and on every door is chalked a spiral. People begin to say it quietly: the Shell."
+
+msgid "story.island.ch2.scene3"
+msgstr "The governor laughs and doubles the guard. In the hills you count your friends on two hands. Find someone they will follow, and give them something to carry."
+
+msgid "story.island.ch3.title"
+msgstr "The Landing"
+
+msgid "story.island.ch3.scene1"
+msgstr "The exiles are coming home. Fifty of them, in a boat made for fifteen, with rifles in oilcloth and a cook who has never seen the sea."
+
+msgid "story.island.ch3.scene2"
+msgstr "The storm finds them before the beach does. The boat breaks on the reef. They wade in among the mangroves, holding the rifles above their heads, and the patrols are already on the road."
+
+msgid "story.island.ch3.scene3"
+msgstr "Fourteen reach the hills. That night they strike the post that hunted them. Fourteen, says the captain, is fourteen more than yesterday."
+
+msgid "story.island.ch4.title"
+msgstr "The Hill School"
+
+msgid "story.island.ch4.scene1"
+msgstr "The country people bring coffee, news and their children. They ask for one thing: teach us to read what we have been signing."
+
+msgid "story.island.ch4.scene2"
+msgstr "So in every camp there is a lamp, a board and a box of chalk. A grandmother of eighty writes her name, looks at it, and writes it on the door of the Company's warehouse."
+
+msgid "story.island.ch4.scene3"
+msgstr "Go down to the villages. Mend a roof, carry the sick, sit and listen. They will be your walls."
+
+msgid "story.island.ch5.title"
+msgstr "Fires on the Ridge"
+
+msgid "story.island.ch5.scene1"
+msgstr "In the evening there is one fire on the ridge, then five, then more than the patrols can count. Half of them warm nobody. The army believes in every one."
+
+msgid "story.island.ch5.scene2"
+msgstr "Now there is a workshop that makes boots, a baker, a clinic under a tin roof, a small radio that speaks for ten minutes each night and says where it is not."
+
+msgid "story.island.ch5.scene3"
+msgstr "A camp that grows needs more than one voice. Strengthen the command post, and find another to lead beside you."
+
+msgid "story.island.ch6.title"
+msgstr "Carnival"
+
+msgid "story.island.ch6.scene1"
+msgstr "In the port the carnival is allowed: a people that dances, says the governor, does not think. Ten thousand masks go down to the bay."
+
+msgid "story.island.ch6.scene2"
+msgstr "Under the masks, letters change hands. In the drums, orders. On the roofs, a student prints until dawn. When the masks come off, every wall says the same word."
+
+msgid "story.island.ch6.scene3"
+msgstr "Learn from the city how to be seen and not known. Then teach it in the hills."
+
+msgid "story.island.ch7.title"
+msgstr "Nobody Cuts"
+
+msgid "story.island.ch7.scene1"
+msgstr "The cane is ripe, twice the height of a man. The Company rings the bell. The cutters sit down in the road, and nobody cuts."
+
+msgid "story.island.ch7.scene2"
+msgstr "The soldiers cut a day's worth and lose three days to their hands. At night the empty fields burn, and the glow is seen from the sea."
+
+msgid "story.island.ch7.scene3"
+msgstr "Sugar pays for the governor's rifles. Every column you stop now is worth ten. Be many, and be quick."
+
+msgid "story.island.ch8.title"
+msgstr "The Season of Storms"
+
+msgid "story.island.ch8.scene1"
+msgstr "Two storms come at once. One from the sea, that takes the roofs. One from the barracks: ten thousand soldiers, walking up every valley together."
+
+msgid "story.island.ch8.scene2"
+msgstr "The hill people tie the sick to the trees so that the wind will not have them, and carry them farther up when it drops. The soldiers have never slept in such rain. You have."
+
+msgid "story.island.ch8.scene3"
+msgstr "Watch the passes, and choose: to stand, to vanish, to move the whole camp over the ridge in one night. When the sky clears, still be there."
+
+msgid "story.island.ch9.title"
+msgstr "The Bridge of Two Rivers"
+
+msgid "story.island.ch9.scene1"
+msgstr "Everything the governor has goes over one bridge: the train with the guns, the pay chests, the mail. It stands where the two rivers meet, and it cuts the island in half."
+
+msgid "story.island.ch9.scene2"
+msgstr "The mechanic walks up to it alone, in his work clothes, with his bag of tools, and nods to the guard as he has done for thirty years. He takes out one bolt. Then another."
+
+msgid "story.island.ch9.scene3"
+msgstr "The train stops on the wrong side. The road to the capital is open. Bring every village with you."
+
+msgid "story.island.ch10.title"
+msgstr "The Morning"
+
+msgid "story.island.ch10.scene1"
+msgstr "At dawn the harbour master finds the governor's ship gone from its place, and his hat floating where it lay. He sits down on a bollard and laughs until he weeps."
+
+msgid "story.island.ch10.scene2"
+msgstr "They come down from the hills in one long line, on mules, on trucks, on foot, and the whole road is people. Somebody blows the great shell from the fort, and every boat in the bay answers."
+
+msgid "story.island.ch10.scene3"
+msgstr "Mama Rufina puts a bowl of sugar in the middle of the table, and everyone looks at it before they dare. Old Baltasar says: now comes the hard part. And he takes two spoons."
 
 msgid "background.pick.title"
 msgstr "Choose your revolution"
@@ -2456,7 +2828,208 @@ msgid "background.vietnam.name"
 msgstr "Lanrei"
 
 msgid "background.vietnam.desc"
-msgstr "Dense jungle and highland in a remote base area. Communities build and move under the trees."
+msgstr "A green country of rice, bamboo and stone towers in the mist. Its people bend like the reed, and do not break."
+
+msgid "background.vietnam.people.yamina.name"
+msgstr "Aunt Sao"
+
+msgid "background.vietnam.people.yamina.role"
+msgstr "The cook"
+
+msgid "background.vietnam.people.yamina.say.hello1"
+msgstr "Come and eat, the rice is still steaming."
+
+msgid "background.vietnam.people.yamina.say.hello2"
+msgstr "Who does not eat does not cross the river."
+
+msgid "background.vietnam.people.yamina.say.night"
+msgstr "Sit by the fire a while, the mist is cold tonight."
+
+msgid "background.vietnam.people.yamina.say.low"
+msgstr "I can see the bottom of the rice jar, my child."
+
+msgid "background.vietnam.people.yamina.say.full"
+msgstr "The baskets are full. Even the mice are smiling."
+
+msgid "background.vietnam.people.yamina.say.feast"
+msgstr "They are back! Bring the big pot!"
+
+msgid "background.vietnam.people.kaddour.name"
+msgstr "Old Bao"
+
+msgid "background.vietnam.people.kaddour.role"
+msgstr "The old guide"
+
+msgid "background.vietnam.people.kaddour.say.hello1"
+msgstr "I know this forest leaf by leaf."
+
+msgid "background.vietnam.people.kaddour.say.hello2"
+msgstr "The reed bends, and the storm goes home."
+
+msgid "background.vietnam.people.kaddour.say.night"
+msgstr "Listen to the frogs. When they stop, somebody is coming."
+
+msgid "background.vietnam.people.kaddour.say.story"
+msgstr "Come, my child, I have news for you."
+
+msgid "background.vietnam.people.kaddour.say.ready"
+msgstr "You did your part. Come, let us go on with the story."
+
+msgid "background.vietnam.people.kaddour.say.lost"
+msgstr "We will light a lamp for each of them."
+
+msgid "background.vietnam.people.zohra.name"
+msgstr "Lien"
+
+msgid "background.vietnam.people.zohra.role"
+msgstr "The nurse"
+
+msgid "background.vietnam.people.zohra.say.hello2"
+msgstr "Nobody is hurt today. That is my favourite kind of day."
+
+msgid "background.vietnam.people.rabah.name"
+msgstr "Tam"
+
+msgid "background.vietnam.people.rabah.role"
+msgstr "The messenger"
+
+msgid "background.vietnam.people.salah.name"
+msgstr "Uncle Duc"
+
+msgid "background.vietnam.people.salah.role"
+msgstr "The carpenter"
+
+msgid "background.vietnam.people.salah.say.hello1"
+msgstr "Give me bamboo and a knife and I will build you a palace."
+
+msgid "background.vietnam.people.salah.say.hello2"
+msgstr "My knife is as old as you are!"
+
+msgid "background.vietnam.battle.wounded"
+msgstr "{count} are wounded and on their way to Lien."
+
+msgid "background.vietnam.village.shepherds.name"
+msgstr "Buffalo keepers' village"
+
+msgid "background.vietnam.village.smiths.name"
+msgstr "Village of the forge"
+
+msgid "background.vietnam.village.healers.name"
+msgstr "Village of the lotus healers"
+
+msgid "background.vietnam.village.weavers.name"
+msgstr "Silk weavers' village"
+
+msgid "background.vietnam.village.messengers.name"
+msgstr "Ferrymen's village"
+
+msgid "background.vietnam.region.r0"
+msgstr "Mouth of Nine Rivers"
+
+msgid "background.vietnam.region.r1"
+msgstr "Pearl Shore"
+
+msgid "background.vietnam.region.r2"
+msgstr "Crab Bay"
+
+msgid "background.vietnam.region.r3"
+msgstr "Mist Harbour"
+
+msgid "background.vietnam.region.r4"
+msgstr "Swallow Coast"
+
+msgid "background.vietnam.region.r5"
+msgstr "Stone Sails"
+
+msgid "background.vietnam.region.r6"
+msgstr "Salt Gardens"
+
+msgid "background.vietnam.region.r7"
+msgstr "Lotus Plain"
+
+msgid "background.vietnam.region.r8"
+msgstr "Buffalo Fields"
+
+msgid "background.vietnam.region.r9"
+msgstr "Green Steps"
+
+msgid "background.vietnam.region.r10"
+msgstr "Weavers' Hills"
+
+msgid "background.vietnam.region.r11"
+msgstr "Typhoon Cape"
+
+msgid "background.vietnam.region.r12"
+msgstr "Mangrove Shore"
+
+msgid "background.vietnam.region.r13"
+msgstr "City of Nine Gates"
+
+msgid "background.vietnam.region.r14"
+msgstr "Brown River Bend"
+
+msgid "background.vietnam.region.r15"
+msgstr "Banyan Country"
+
+msgid "background.vietnam.region.r16"
+msgstr "Thousand Terraces"
+
+msgid "background.vietnam.region.r17"
+msgstr "Eastern Reefs"
+
+msgid "background.vietnam.region.r18"
+msgstr "Fishing Stakes"
+
+msgid "background.vietnam.region.r19"
+msgstr "Floating Market"
+
+msgid "background.vietnam.region.r20"
+msgstr "Bamboo Sea"
+
+msgid "background.vietnam.region.r21"
+msgstr "Cloud Pass"
+
+msgid "background.vietnam.region.r22"
+msgstr "Tiger Forest"
+
+msgid "background.vietnam.region.r23"
+msgstr "Cinnamon Coast"
+
+msgid "background.vietnam.region.r24"
+msgstr "Turtle Beach"
+
+msgid "background.vietnam.region.r25"
+msgstr "Tea Slopes"
+
+msgid "background.vietnam.region.r26"
+msgstr "Stone Forest"
+
+msgid "background.vietnam.region.r27"
+msgstr "Valley of Drums"
+
+msgid "background.vietnam.region.r28"
+msgstr "Elephant Ford"
+
+msgid "background.vietnam.region.r29"
+msgstr "Coconut Bay"
+
+msgid "background.vietnam.region.r30"
+msgstr "Moon Lagoon"
+
+msgid "background.vietnam.region.r31"
+msgstr "Hidden Caves"
+
+msgid "background.vietnam.region.r32"
+msgstr "Old Citadel"
+
+msgid "background.vietnam.region.r33"
+msgstr "Waterfall Country"
+
+msgid "background.vietnam.region.r34"
+msgstr "Monsoon Cliffs"
+
+msgid "background.vietnam.region.r35"
+msgstr "The Last Lamp"
 
 msgid "background.vietnam.resource.food"
 msgstr "Rice"
@@ -2550,6 +3123,354 @@ msgstr "Supply truck"
 
 msgid "background.vietnam.troop.truck.desc"
 msgstr "Carries loot on marches. It does not fight and takes hits with the column."
+
+msgid "background.island.name"
+msgstr "Cimarela"
+
+msgid "background.island.desc"
+msgstr "An island of cane, drums and cloud-topped hills over a warm sea. Its revolution came ashore in a storm."
+
+msgid "background.island.resource.food"
+msgstr "Provisions"
+
+msgid "background.island.building.hq.name"
+msgstr "Hill house"
+
+msgid "background.island.building.hq.desc"
+msgstr "Sets the level limit for every other building and raises storage."
+
+msgid "background.island.building.farm.name"
+msgstr "Kitchen gardens"
+
+msgid "background.island.building.farm.desc"
+msgstr "Produces provisions."
+
+msgid "background.island.building.armory.name"
+msgstr "Mill workshop"
+
+msgid "background.island.building.armory.desc"
+msgstr "Produces arms."
+
+msgid "background.island.building.treasury.name"
+msgstr "The common chest"
+
+msgid "background.island.building.treasury.desc"
+msgstr "Collects funds."
+
+msgid "background.island.building.barracks.name"
+msgstr "Drill yard"
+
+msgid "background.island.building.barracks.desc"
+msgstr "Trains troops. Higher levels train bigger batches."
+
+msgid "background.island.building.hero_hall.name"
+msgstr "Captains' veranda"
+
+msgid "background.island.building.hero_hall.desc"
+msgstr "Recruits and trains heroes. Higher levels let heroes reach higher levels."
+
+msgid "background.island.building.watchtower.name"
+msgstr "Sea lookout"
+
+msgid "background.island.building.watchtower.desc"
+msgstr "Watches the bay and the valley. A higher post tells you more about how a battle would go before you march."
+
+msgid "background.island.building.infirmary.name"
+msgstr "Healers' house"
+
+msgid "background.island.building.infirmary.desc"
+msgstr "Nurses the wounded back on their feet. A higher level treats more of them at once."
+
+msgid "background.island.building.academy.name"
+msgstr "Hill school"
+
+msgid "background.island.building.academy.desc"
+msgstr "Where the lessons villages teach you are studied. A higher school can study deeper lessons."
+
+msgid "background.island.people.yamina.name"
+msgstr "Mama Rufina"
+
+msgid "background.island.people.yamina.role"
+msgstr "The cook"
+
+msgid "background.island.people.yamina.say.hello1"
+msgstr "Come and eat, the beans are ready."
+
+msgid "background.island.people.yamina.say.hello2"
+msgstr "Nobody climbs a hill on an empty belly."
+
+msgid "background.island.people.yamina.say.night"
+msgstr "Sit by the fire a while, the wind is up."
+
+msgid "background.island.people.yamina.say.low"
+msgstr "I am cooking the smell of beans, my child. Find us something."
+
+msgid "background.island.people.yamina.say.full"
+msgstr "The store is so full I had to lean on the door."
+
+msgid "background.island.people.yamina.say.feast"
+msgstr "They are back! Bring the big pot, and somebody find a drum!"
+
+msgid "background.island.people.kaddour.name"
+msgstr "Old Baltasar"
+
+msgid "background.island.people.kaddour.role"
+msgstr "The old guide"
+
+msgid "background.island.people.kaddour.say.hello1"
+msgstr "I know these hills by the sound of my boots on them."
+
+msgid "background.island.people.kaddour.say.hello2"
+msgstr "Slowly, slowly, and there before the others."
+
+msgid "background.island.people.kaddour.say.night"
+msgstr "See that star? It has brought more boats home than any lighthouse."
+
+msgid "background.island.people.kaddour.say.story"
+msgstr "Come, my child, I have news for you."
+
+msgid "background.island.people.kaddour.say.ready"
+msgstr "You did your part. Come, let us go on with the story."
+
+msgid "background.island.people.kaddour.say.lost"
+msgstr "We will say their names at the sea."
+
+msgid "background.island.people.zohra.name"
+msgstr "Marisol"
+
+msgid "background.island.people.zohra.role"
+msgstr "The nurse"
+
+msgid "background.island.people.zohra.say.hello2"
+msgstr "Nobody is hurt today. Touch wood."
+
+msgid "background.island.people.rabah.name"
+msgstr "Nico"
+
+msgid "background.island.people.rabah.role"
+msgstr "The messenger"
+
+msgid "background.island.people.salah.name"
+msgstr "Master Tomas"
+
+msgid "background.island.people.salah.role"
+msgstr "The carpenter"
+
+msgid "background.island.battle.wounded"
+msgstr "{count} are wounded and on their way to Marisol."
+
+msgid "background.island.event.seasonal_campaign.name"
+msgstr "The season of storms"
+
+msgid "background.island.event.seasonal_campaign.desc"
+msgstr "Three weeks when the sea is closed and the army is on its own. Beat colonial targets to earn points for the season's rewards."
+
+msgid "background.island.village.shepherds.name"
+msgstr "Herders' village"
+
+msgid "background.island.village.smiths.name"
+msgstr "Mill hands' village"
+
+msgid "background.island.village.healers.name"
+msgstr "Village of the herb healers"
+
+msgid "background.island.village.weavers.name"
+msgstr "Palm weavers' village"
+
+msgid "background.island.village.messengers.name"
+msgstr "Fishermen's village"
+
+msgid "background.island.region.r0"
+msgstr "Windward Point"
+
+msgid "background.island.region.r1"
+msgstr "Coral Steps"
+
+msgid "background.island.region.r2"
+msgstr "Old Fort Bay"
+
+msgid "background.island.region.r3"
+msgstr "Pelican Shore"
+
+msgid "background.island.region.r4"
+msgstr "Shell Beach"
+
+msgid "background.island.region.r5"
+msgstr "Hurricane Cape"
+
+msgid "background.island.region.r6"
+msgstr "Bay of Masts"
+
+msgid "background.island.region.r7"
+msgstr "Sugar Plain"
+
+msgid "background.island.region.r8"
+msgstr "Royal Palms"
+
+msgid "background.island.region.r9"
+msgstr "Mill Country"
+
+msgid "background.island.region.r10"
+msgstr "Red Earth"
+
+msgid "background.island.region.r11"
+msgstr "Flamingo Lagoon"
+
+msgid "background.island.region.r12"
+msgstr "Governor's Harbour"
+
+msgid "background.island.region.r13"
+msgstr "Sea of Cane"
+
+msgid "background.island.region.r14"
+msgstr "Two Rivers"
+
+msgid "background.island.region.r15"
+msgstr "Tobacco Valley"
+
+msgid "background.island.region.r16"
+msgstr "Round Hills"
+
+msgid "background.island.region.r17"
+msgstr "Mangrove Keys"
+
+msgid "background.island.region.r18"
+msgstr "Drum Coast"
+
+msgid "background.island.region.r19"
+msgstr "Carnival Town"
+
+msgid "background.island.region.r20"
+msgstr "Coffee Slopes"
+
+msgid "background.island.region.r21"
+msgstr "Cloud Ridge"
+
+msgid "background.island.region.r22"
+msgstr "The Free Villages"
+
+msgid "background.island.region.r23"
+msgstr "Reef of Bells"
+
+msgid "background.island.region.r24"
+msgstr "Smugglers' Cove"
+
+msgid "background.island.region.r25"
+msgstr "Cattle Plain"
+
+msgid "background.island.region.r26"
+msgstr "Hidden Valley"
+
+msgid "background.island.region.r27"
+msgstr "High Camp"
+
+msgid "background.island.region.r28"
+msgstr "Fern Gorge"
+
+msgid "background.island.region.r29"
+msgstr "Turtle Keys"
+
+msgid "background.island.region.r30"
+msgstr "Landing Beach"
+
+msgid "background.island.region.r31"
+msgstr "Palm Road"
+
+msgid "background.island.region.r32"
+msgstr "Honey Hills"
+
+msgid "background.island.region.r33"
+msgstr "The Blue Hole"
+
+msgid "background.island.region.r34"
+msgstr "Leeward Shore"
+
+msgid "background.island.region.r35"
+msgstr "Point of the Sun"
+
+msgid "world.chart"
+msgstr "The world"
+
+msgid "world.chartHint"
+msgstr "One sea, one struggle. Tap a land to sail there and look around."
+
+msgid "world.here"
+msgstr "Your camp is here"
+
+msgid "world.home"
+msgstr "Your homeland"
+
+msgid "world.look"
+msgstr "Look around"
+
+msgid "world.looking"
+msgstr "You are looking at {land}"
+
+msgid "world.lookingHint"
+msgstr "Your camp is not here. You can look, but your fighters cannot march from here."
+
+msgid "world.back"
+msgstr "Back to my camp"
+
+msgid "world.soon"
+msgstr "Behind the fog. Opening soon."
+
+msgid "world.camps"
+msgstr "{count} camps"
+
+msgid "world.freed"
+msgstr "{count} regions free"
+
+msgid "world.alliances"
+msgstr "{count} alliances"
+
+msgid "world.move"
+msgstr "Move my camp here"
+
+msgid "world.moveAlliance"
+msgstr "Move to my alliance's ground"
+
+msgid "world.moveTitle"
+msgstr "Sail to {land}?"
+
+msgid "world.moveAllianceTitle"
+msgstr "Move to your alliance?"
+
+msgid "world.moveText"
+msgstr "Your whole camp goes: buildings, fighters, heroes and stores. You keep everything."
+
+msgid "world.price"
+msgstr "The voyage costs"
+
+msgid "world.abroad"
+msgstr "Far from home"
+
+msgid "world.abroadText"
+msgstr "On foreign ground your camp produces {production}% less, marches {march}% slower and heals {heal}% slower. It never fights weaker."
+
+msgid "world.abroadSafe"
+msgstr "Inside your alliance's ground there is no loss at all, wherever that is."
+
+msgid "world.homeText"
+msgstr "You are going home: nothing is lost there."
+
+msgid "world.rest"
+msgstr "After the voyage the camp rests for {hours} hours before it can move again."
+
+msgid "world.sail"
+msgstr "Set sail"
+
+msgid "world.stay"
+msgstr "Stay"
+
+msgid "world.landed"
+msgstr "The camp has landed in {land}."
+
+msgid "world.sheltered"
+msgstr "Your alliance's ground shelters you: no loss."
+
+msgid "world.lossNow"
+msgstr "You are far from home. Move onto your alliance's ground, or go home, and the loss ends."
 
 msgid "people.todo"
 msgstr "Here is what we must do:"
@@ -3995,10 +4916,10 @@ msgid "event.seasonal_campaign.desc"
 msgstr "Three weeks when every road is watched. Beat colonial targets to earn points for the season’s rewards."
 
 msgid "event.vietnam_seasonal_placeholder.name"
-msgstr "[Draft] Seasonal event"
+msgstr "The rain season"
 
 msgid "event.vietnam_seasonal_placeholder.desc"
-msgstr "[Draft] A placeholder for a seasonal campaign. Its name and story come later."
+msgstr "Three weeks of rain, when the army's roads are mud. Beat colonial targets to earn points for the season's rewards."
 
 msgid "product.pass_premium.name"
 msgstr "Premium pass track"
@@ -5673,6 +6594,102 @@ msgstr "Français"
 
 msgid "language.ar"
 msgstr "العربية"
+
+msgid "skill.still_water.name"
+msgstr "Still water"
+
+msgid "skill.still_water.desc"
+msgstr "The march travels much faster while this hero leads."
+
+msgid "skill.split_bamboo.name"
+msgstr "Split bamboo"
+
+msgid "skill.split_bamboo.desc"
+msgstr "Ambushes strike much harder while this hero leads."
+
+msgid "skill.house_below.name"
+msgstr "The house below"
+
+msgid "skill.house_below.desc"
+msgstr "Less damage taken by the whole force while this hero leads."
+
+msgid "skill.full_baskets.name"
+msgstr "Full baskets"
+
+msgid "skill.full_baskets.desc"
+msgstr "The march brings home far more loot while this hero leads."
+
+msgid "skill.drum_code.name"
+msgstr "Drum code"
+
+msgid "skill.drum_code.desc"
+msgstr "Night attacks strike much harder while this hero leads."
+
+msgid "skill.rope_and_wheel.name"
+msgstr "Rope and wheel"
+
+msgid "skill.rope_and_wheel.desc"
+msgstr "Direct assaults strike far harder while this hero leads."
+
+msgid "skill.cane_row.name"
+msgstr "The cane row"
+
+msgid "skill.cane_row.desc"
+msgstr "Fighters strike harder while this hero leads."
+
+msgid "skill.open_sea.name"
+msgstr "Open sea"
+
+msgid "skill.open_sea.desc"
+msgstr "The march travels much faster while this hero leads."
+
+msgid "skill.healing_leaves.name"
+msgstr "Healing leaves"
+
+msgid "skill.healing_leaves.desc"
+msgstr "Many who would have been lost come home wounded instead."
+
+msgid "skill.hill_drums.name"
+msgstr "Hill drums"
+
+msgid "skill.hill_drums.desc"
+msgstr "Ambushes strike much harder while this hero leads."
+
+msgid "skill.lamp_and_chalk.name"
+msgstr "Lamp and chalk"
+
+msgid "skill.lamp_and_chalk.desc"
+msgstr "Less damage taken by the whole force while this hero leads."
+
+msgid "skill.iron_teeth.name"
+msgstr "Iron teeth"
+
+msgid "skill.iron_teeth.desc"
+msgstr "Direct assaults strike much harder while this hero leads."
+
+msgid "skill.reef_run.name"
+msgstr "Reef run"
+
+msgid "skill.reef_run.desc"
+msgstr "The march brings home far more loot while this hero leads."
+
+msgid "skill.midnight_press.name"
+msgstr "Midnight press"
+
+msgid "skill.midnight_press.desc"
+msgstr "Night attacks strike much harder while this hero leads."
+
+msgid "skill.above_the_clouds.name"
+msgstr "Above the clouds"
+
+msgid "skill.above_the_clouds.desc"
+msgstr "Fighters strike far harder while this hero leads."
+
+msgid "skill.through_the_surf.name"
+msgstr "Through the surf"
+
+msgid "skill.through_the_surf.desc"
+msgstr "Direct assaults strike far harder while this hero leads."
 
 msgid "skill.steady_care.name"
 msgstr "Steady care"

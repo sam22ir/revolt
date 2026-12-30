@@ -20657,13 +20657,13 @@
           "level": 2,
           "shards": 0
         },
-        "porter_chief": {
+        "ferry_woman": {
           "level": 3,
           "shards": 0
         }
       },
       "busy": null,
-      "heroes": ["trail_scout","field_medic","porter_chief"]
+      "heroes": ["trail_scout","field_medic","ferry_woman"]
     },
     {
       "background": "vietnam",
@@ -20677,13 +20677,13 @@
           "level": 2,
           "shards": 0
         },
-        "porter_chief": {
+        "ferry_woman": {
           "level": 3,
           "shards": 0
         }
       },
       "busy": null,
-      "heroes": ["trail_scout","field_medic","porter_chief"]
+      "heroes": ["trail_scout","field_medic","ferry_woman"]
     },
     {
       "background": "vietnam",
@@ -20697,13 +20697,13 @@
           "level": 2,
           "shards": 0
         },
-        "porter_chief": {
+        "ferry_woman": {
           "level": 3,
           "shards": 0
         }
       },
       "busy": null,
-      "heroes": ["trail_scout","field_medic","porter_chief"]
+      "heroes": ["trail_scout","field_medic","ferry_woman"]
     },
     {
       "background": "vietnam",
@@ -20717,13 +20717,13 @@
           "level": 2,
           "shards": 0
         },
-        "porter_chief": {
+        "ferry_woman": {
           "level": 3,
           "shards": 0
         }
       },
       "busy": null,
-      "heroes": ["trail_scout","field_medic","porter_chief"]
+      "heroes": ["trail_scout","field_medic","ferry_woman"]
     },
     {
       "background": "vietnam",
@@ -20737,13 +20737,13 @@
           "level": 2,
           "shards": 0
         },
-        "porter_chief": {
+        "ferry_woman": {
           "level": 3,
           "shards": 0
         }
       },
       "busy": null,
-      "heroes": ["trail_scout","field_medic","porter_chief"]
+      "heroes": ["trail_scout","field_medic","ferry_woman"]
     },
     {
       "background": "vietnam",
@@ -20757,14 +20757,14 @@
           "level": 2,
           "shards": 0
         },
-        "porter_chief": {
+        "ferry_woman": {
           "level": 3,
           "shards": 0
         }
       },
       "busy": {
         "lead": "field_medic",
-        "deputies": ["porter_chief"]
+        "deputies": ["ferry_woman"]
       },
       "heroes": ["trail_scout"]
     },
@@ -20780,13 +20780,13 @@
           "level": 2,
           "shards": 0
         },
-        "porter_chief": {
+        "ferry_woman": {
           "level": 3,
           "shards": 0
         }
       },
       "busy": null,
-      "heroes": ["trail_scout","field_medic","porter_chief"]
+      "heroes": ["trail_scout","field_medic","ferry_woman"]
     },
     {
       "background": "vietnam",
@@ -20800,13 +20800,13 @@
           "level": 2,
           "shards": 0
         },
-        "porter_chief": {
+        "ferry_woman": {
           "level": 3,
           "shards": 0
         }
       },
       "busy": null,
-      "heroes": ["trail_scout","field_medic","porter_chief"]
+      "heroes": ["trail_scout","field_medic","ferry_woman"]
     }
   ],
   "bonus": [
@@ -21326,7 +21326,7 @@
       "level": 1,
       "loadout": {
         "lead": "trail_scout",
-        "deputies": ["field_medic","porter_chief"]
+        "deputies": ["field_medic","ferry_woman"]
       },
       "solo": {
         "attack": 20,
@@ -21334,7 +21334,7 @@
       },
       "squad": {
         "attack": 30,
-        "defense": 18
+        "defense": 10
       }
     },
     {
@@ -21343,7 +21343,7 @@
       "level": 3,
       "loadout": {
         "lead": "trail_scout",
-        "deputies": ["field_medic","porter_chief"]
+        "deputies": ["field_medic","ferry_woman"]
       },
       "solo": {
         "attack": 21,
@@ -21351,7 +21351,7 @@
       },
       "squad": {
         "attack": 32,
-        "defense": 19
+        "defense": 11
       }
     },
     {
@@ -21360,7 +21360,7 @@
       "level": 10,
       "loadout": {
         "lead": "trail_scout",
-        "deputies": ["field_medic","porter_chief"]
+        "deputies": ["field_medic","ferry_woman"]
       },
       "solo": {
         "attack": 25,
@@ -21368,7 +21368,7 @@
       },
       "squad": {
         "attack": 38,
-        "defense": 23
+        "defense": 13
       }
     },
     {
@@ -21377,7 +21377,7 @@
       "level": 1,
       "loadout": {
         "lead": "field_medic",
-        "deputies": ["trail_scout","porter_chief"]
+        "deputies": ["trail_scout","ferry_woman"]
       },
       "solo": {
         "attack": 5,
@@ -21385,7 +21385,7 @@
       },
       "squad": {
         "attack": 15,
-        "defense": 28
+        "defense": 20
       }
     },
     {
@@ -21394,7 +21394,7 @@
       "level": 3,
       "loadout": {
         "lead": "field_medic",
-        "deputies": ["trail_scout","porter_chief"]
+        "deputies": ["trail_scout","ferry_woman"]
       },
       "solo": {
         "attack": 5,
@@ -21402,7 +21402,7 @@
       },
       "squad": {
         "attack": 16,
-        "defense": 30
+        "defense": 21
       }
     },
     {
@@ -21411,7 +21411,7 @@
       "level": 10,
       "loadout": {
         "lead": "field_medic",
-        "deputies": ["trail_scout","porter_chief"]
+        "deputies": ["trail_scout","ferry_woman"]
       },
       "solo": {
         "attack": 6,
@@ -21419,7 +21419,160 @@
       },
       "squad": {
         "attack": 19,
-        "defense": 36
+        "defense": 25
+      }
+    },
+    {
+      "background": "vietnam",
+      "lead": "ferry_woman",
+      "level": 1,
+      "loadout": {
+        "lead": "ferry_woman",
+        "deputies": ["trail_scout","field_medic"]
+      },
+      "solo": {
+        "attack": 5,
+        "defense": 0
+      },
+      "squad": {
+        "attack": 15,
+        "defense": 10
+      }
+    },
+    {
+      "background": "vietnam",
+      "lead": "ferry_woman",
+      "level": 3,
+      "loadout": {
+        "lead": "ferry_woman",
+        "deputies": ["trail_scout","field_medic"]
+      },
+      "solo": {
+        "attack": 5,
+        "defense": 0
+      },
+      "squad": {
+        "attack": 16,
+        "defense": 11
+      }
+    },
+    {
+      "background": "vietnam",
+      "lead": "ferry_woman",
+      "level": 10,
+      "loadout": {
+        "lead": "ferry_woman",
+        "deputies": ["trail_scout","field_medic"]
+      },
+      "solo": {
+        "attack": 6,
+        "defense": 0
+      },
+      "squad": {
+        "attack": 19,
+        "defense": 13
+      }
+    },
+    {
+      "background": "vietnam",
+      "lead": "trap_weaver",
+      "level": 1,
+      "loadout": {
+        "lead": "trap_weaver",
+        "deputies": ["trail_scout","field_medic"]
+      },
+      "solo": {
+        "attack": 0,
+        "defense": 5
+      },
+      "squad": {
+        "attack": 10,
+        "defense": 15
+      }
+    },
+    {
+      "background": "vietnam",
+      "lead": "trap_weaver",
+      "level": 3,
+      "loadout": {
+        "lead": "trap_weaver",
+        "deputies": ["trail_scout","field_medic"]
+      },
+      "solo": {
+        "attack": 0,
+        "defense": 5
+      },
+      "squad": {
+        "attack": 11,
+        "defense": 16
+      }
+    },
+    {
+      "background": "vietnam",
+      "lead": "trap_weaver",
+      "level": 10,
+      "loadout": {
+        "lead": "trap_weaver",
+        "deputies": ["trail_scout","field_medic"]
+      },
+      "solo": {
+        "attack": 0,
+        "defense": 6
+      },
+      "squad": {
+        "attack": 13,
+        "defense": 19
+      }
+    },
+    {
+      "background": "vietnam",
+      "lead": "tunnel_digger",
+      "level": 1,
+      "loadout": {
+        "lead": "tunnel_digger",
+        "deputies": ["trail_scout","field_medic"]
+      },
+      "solo": {
+        "attack": 5,
+        "defense": 12
+      },
+      "squad": {
+        "attack": 15,
+        "defense": 22
+      }
+    },
+    {
+      "background": "vietnam",
+      "lead": "tunnel_digger",
+      "level": 3,
+      "loadout": {
+        "lead": "tunnel_digger",
+        "deputies": ["trail_scout","field_medic"]
+      },
+      "solo": {
+        "attack": 5,
+        "defense": 13
+      },
+      "squad": {
+        "attack": 16,
+        "defense": 23
+      }
+    },
+    {
+      "background": "vietnam",
+      "lead": "tunnel_digger",
+      "level": 10,
+      "loadout": {
+        "lead": "tunnel_digger",
+        "deputies": ["trail_scout","field_medic"]
+      },
+      "solo": {
+        "attack": 6,
+        "defense": 15
+      },
+      "squad": {
+        "attack": 19,
+        "defense": 28
       }
     },
     {
@@ -21475,6 +21628,108 @@
     },
     {
       "background": "vietnam",
+      "lead": "rice_keeper",
+      "level": 1,
+      "loadout": {
+        "lead": "rice_keeper",
+        "deputies": ["trail_scout","field_medic"]
+      },
+      "solo": {
+        "attack": 0,
+        "defense": 8
+      },
+      "squad": {
+        "attack": 10,
+        "defense": 18
+      }
+    },
+    {
+      "background": "vietnam",
+      "lead": "rice_keeper",
+      "level": 3,
+      "loadout": {
+        "lead": "rice_keeper",
+        "deputies": ["trail_scout","field_medic"]
+      },
+      "solo": {
+        "attack": 0,
+        "defense": 8
+      },
+      "squad": {
+        "attack": 11,
+        "defense": 19
+      }
+    },
+    {
+      "background": "vietnam",
+      "lead": "rice_keeper",
+      "level": 10,
+      "loadout": {
+        "lead": "rice_keeper",
+        "deputies": ["trail_scout","field_medic"]
+      },
+      "solo": {
+        "attack": 0,
+        "defense": 10
+      },
+      "squad": {
+        "attack": 13,
+        "defense": 23
+      }
+    },
+    {
+      "background": "vietnam",
+      "lead": "night_drummer",
+      "level": 1,
+      "loadout": {
+        "lead": "night_drummer",
+        "deputies": ["trail_scout","field_medic"]
+      },
+      "solo": {
+        "attack": 0,
+        "defense": 6
+      },
+      "squad": {
+        "attack": 10,
+        "defense": 16
+      }
+    },
+    {
+      "background": "vietnam",
+      "lead": "night_drummer",
+      "level": 3,
+      "loadout": {
+        "lead": "night_drummer",
+        "deputies": ["trail_scout","field_medic"]
+      },
+      "solo": {
+        "attack": 0,
+        "defense": 6
+      },
+      "squad": {
+        "attack": 11,
+        "defense": 17
+      }
+    },
+    {
+      "background": "vietnam",
+      "lead": "night_drummer",
+      "level": 10,
+      "loadout": {
+        "lead": "night_drummer",
+        "deputies": ["trail_scout","field_medic"]
+      },
+      "solo": {
+        "attack": 0,
+        "defense": 8
+      },
+      "squad": {
+        "attack": 13,
+        "defense": 20
+      }
+    },
+    {
+      "background": "vietnam",
       "lead": "column_commander",
       "level": 1,
       "loadout": {
@@ -21522,6 +21777,57 @@
       "squad": {
         "attack": 70,
         "defense": 25
+      }
+    },
+    {
+      "background": "vietnam",
+      "lead": "gun_hauler",
+      "level": 1,
+      "loadout": {
+        "lead": "gun_hauler",
+        "deputies": ["trail_scout","field_medic"]
+      },
+      "solo": {
+        "attack": 0,
+        "defense": 8
+      },
+      "squad": {
+        "attack": 10,
+        "defense": 18
+      }
+    },
+    {
+      "background": "vietnam",
+      "lead": "gun_hauler",
+      "level": 3,
+      "loadout": {
+        "lead": "gun_hauler",
+        "deputies": ["trail_scout","field_medic"]
+      },
+      "solo": {
+        "attack": 0,
+        "defense": 8
+      },
+      "squad": {
+        "attack": 11,
+        "defense": 19
+      }
+    },
+    {
+      "background": "vietnam",
+      "lead": "gun_hauler",
+      "level": 10,
+      "loadout": {
+        "lead": "gun_hauler",
+        "deputies": ["trail_scout","field_medic"]
+      },
+      "solo": {
+        "attack": 0,
+        "defense": 10
+      },
+      "squad": {
+        "attack": 13,
+        "defense": 23
       }
     }
   ]

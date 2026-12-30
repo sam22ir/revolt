@@ -26,6 +26,7 @@ export const MAX_TRUST_LEVEL = TRUST_LEVELS.length;
 export const VILLAGE_DAY_OFFSET_MS: Readonly<Record<BackgroundId, number>> = {
   algeria: 1 * 60 * 60_000,
   vietnam: 60 * 60_000,
+  island: 60 * 60_000,
 };
 
 /** What a need asks, at the player's current trust level `t` (0 to 3): deliveries grow with trust, the rest stay put. */
