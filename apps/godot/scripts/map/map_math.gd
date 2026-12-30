@@ -67,7 +67,7 @@ static func base_site_ok(seed: int, size: int, x: int, y: int, zones: Array = []
 static func dry_ground(flags: PackedByteArray, size: int, x: int, y: int, span: int, reach: int) -> bool:
 	for ty in range(maxi(0, y - reach), mini(size, y + span + reach)):
 		for tx in range(maxi(0, x - reach), mini(size, x + span + reach)):
-			if (flags[ty * size + tx] & (Geography.GEO_WADI | Geography.GEO_OASIS)) != 0:
+			if (flags[ty * size + tx] & (Geography.GEO_WADI | Geography.GEO_OASIS | Geography.GEO_LAGOON)) != 0:
 				return false
 	return true
 

@@ -70,7 +70,7 @@ func _draw_boats() -> void:
 		var p := Iso.tile_to_world(t.x, t.y)
 		if _view.has_area() and not _view.has_point(p):
 			continue
-		var f: Dictionary = _art.atlas["frames"][_art.frame_of("boat", b["pick"])]
+		var f: Dictionary = _art.atlas["frames"][_art.frame_of("boat", b["pick"], b["land"])]
 		var bob := sin(now * 1.3 + float(b["phase"]) * 3.0)
 		_sails.draw_set_transform(p + Vector2(0.0, bob * 1.4), bob * 0.03, Vector2.ONE * _art.scale)
 		_sails.draw_texture_rect_region(_art.atlas["texture"], Rect2(-float(f["ax"]), -float(f["ay"]), f["w"], f["h"]), Rect2(f["x"], f["y"], f["w"], f["h"]))
@@ -95,7 +95,7 @@ func _draw_caravans() -> void:
 		var p := Iso.tile_to_world(where["at"].x, where["at"].y)
 		if not _view.grow(140.0).has_point(p):
 			continue
-		var f: Dictionary = _art.atlas["frames"][_art.groups["caravan"][int(now * 5.0 + float(c["phase"]) * 9.0) % STEP_FRAMES]]
+		var f: Dictionary = _art.atlas["frames"][_art.frames_of("caravan")[int(now * 5.0 + float(c["phase"]) * 9.0) % STEP_FRAMES]]
 		# The picture walks along +x of the grid, down to the right; along +y it is its mirror.
 		_walkers.draw_set_transform(p, 0.0, Vector2((1.0 if c["along"].x > 0.0 else -1.0), 1.0) * _art.scale * 1.2)
 		_walkers.draw_texture_rect_region(_art.atlas["texture"], Rect2(-float(f["ax"]), -float(f["ay"]), f["w"], f["h"]), Rect2(f["x"], f["y"], f["w"], f["h"]), Color(1, 1, 1, where["fade"]))

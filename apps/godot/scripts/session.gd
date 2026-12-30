@@ -444,7 +444,7 @@ func scout(body: Dictionary) -> Dictionary:
 ## The march the lookouts advise against a target (`POST /v1/scout/best`): {tactic, heroes, troops, needed, forecast, watchtower}, or {} when the
 ## server cannot say (an older one has no such answer).
 func scout_best(level: int, target: String) -> Dictionary:
-	var result: Dictionary = await api.post_json("/v1/scout/best", {"level": level, "target": target}.merged({"tents": true} if front != "" else {}))
+	var result: Dictionary = await api.post_json("/v1/scout/best", {"level": level, "target": target}.merged({"tents": true} if from_tents else {}))
 	_take(result)
 	return result["data"] if result["ok"] and MarchModel.is_best(result["data"]) else {}
 
@@ -559,8 +559,8 @@ func march(npc_id: String, troops: Dictionary, loadout: Variant, tactic := "") -
 		return {"ok": false, "reason": ""}
 	_march_pending = true
 	var intent := {"type": "march", "target": npc_id, "troops": troops, "heroes": loadout}
-	if front != "":
-		intent["land"] = front
+	if from_tents:
+		intent["tents"] = true
 	if tactic != "":
 		intent["tactic"] = tactic
 	var verdict: Dictionary = await send_intent(intent)
@@ -916,25 +916,20 @@ func _safety_reply(result: Dictionary) -> Dictionary:
 		return {"ok": bool(data["ok"]), "reason": String(data.get("reason", ""))}
 	return {"ok": false, "reason": "unreachable" if int(result["status"]) == 0 else "error"}
 
-## The lands of the player's world (GET /v1/world), or {}.
-func load_world() -> Dictionary:
-	var result: Dictionary = await api.get_json("/v1/world")
-	return result["data"] if result["ok"] and result["data"] is Dictionary else {}
+## Moves the whole camp to a tile of the map, or with `alliance` onto the ground of the player's alliance. Returns {ok, reason}.
+func move_camp(tile: Vector2i, to_alliance := false) -> Dictionary:
+	return _take_verdict(await api.post_json("/v1/land/move", {"alliance": true} if to_alliance else {"x": tile.x, "y": tile.y}))
 
-## Sails the whole camp to another land of the world, or with `alliance` onto the ground of the player's alliance. Returns {ok, reason}.
-func move_land(land: String, to_alliance := false) -> Dictionary:
-	return _take_verdict(await api.post_json("/v1/land/move", {"alliance": true} if to_alliance else {"land": land}))
-
-## The land the map shows when the player's expedition stands there: marches leave from its tents. "" for the camp's own land.
-var front := ""
+## The next march leaves from the expedition's tents (ExpeditionModel.leaves_from_tents), not from the camp.
+var from_tents := false
 
 ## The base whose fighters march now: the camp's, or the expedition's (ExpeditionModel.field_state).
 func field_state() -> Dictionary:
-	return state if front == "" else ExpeditionModel.field_state(state)
+	return ExpeditionModel.field_state(state) if from_tents else state
 
-## Sends `troops` to camp in another land, and calls them home. Both return {ok, reason}.
-func send_expedition(to_land: String, troops: Dictionary) -> Dictionary:
-	return _take_verdict(await api.post_json("/v1/expedition", {"land": to_land, "troops": troops}))
+## Sends `troops` to pitch tents at a tile, and calls them home. Both return {ok, reason}.
+func send_expedition(tile: Vector2i, troops: Dictionary) -> Dictionary:
+	return _take_verdict(await api.post_json("/v1/expedition", {"x": tile.x, "y": tile.y, "troops": troops}))
 
 func call_expedition_home() -> Dictionary:
 	return _take_verdict(await api.post_json("/v1/expedition/home", {}))

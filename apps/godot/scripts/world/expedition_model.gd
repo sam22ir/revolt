@@ -1,7 +1,7 @@
 class_name ExpeditionModel
 extends RefCounted
-## The camp's one expedition abroad (rules: src/expedition.ts), as the phone shows it: a few tents in another land that fighters sail to, march
-## from, and sail home from. Pure; every number is the server's (balance.json `lands.expedition`) and the server decides.
+## The camp's one expedition (rules: src/expedition.ts), as the phone shows it: a few tents anywhere on the map that fighters walk to, march
+## from, and walk home from. Pure; every number is the server's (balance.json `lands.expedition`) and the server decides.
 
 static func _rules() -> Dictionary:
 	return Balance.data()["lands"]["expedition"]
@@ -10,15 +10,15 @@ static func _rules() -> Dictionary:
 static func of(state: Dictionary) -> Dictionary:
 	return state["expedition"] if state.get("expedition") is Dictionary else {}
 
-## "" without one, "sailing" there, "camped", or "returning".
+## "" without one, "leaving" on the way there, "camped", or "returning".
 static func phase(e: Dictionary, now: float) -> String:
 	if e.is_empty():
 		return ""
 	if e.has("homeAt"):
 		return "returning"
-	return "sailing" if now < float(e["arriveAt"]) else "camped"
+	return "leaving" if now < float(e["arriveAt"]) else "camped"
 
-## Milliseconds until the boats land, here or at home.
+## Milliseconds until they are there, or home.
 static func left(e: Dictionary, now: float) -> float:
 	return maxf(0.0, float(e.get("homeAt", e.get("arriveAt", 0.0))) - now)
 
@@ -34,14 +34,23 @@ static func min_hq() -> int:
 static func room(hq: int) -> int:
 	return int(_rules()["roomPerLevel"]) * maxi(1, hq)
 
-static func sail_ms() -> float:
-	return float(_rules()["sailMs"])
+static func trip_ms() -> float:
+	return float(_rules()["tripMs"])
 
 static func cost(hq: int) -> Dictionary:
 	var out := {}
 	for id: String in _rules()["costPerLevel"]:
 		out[id] = int(_rules()["costPerLevel"][id]) * maxi(1, hq)
 	return out
+
+## The tile of the tents, once they stand and until they are called home; (-1, -1) otherwise.
+static func tile(e: Dictionary, now: float) -> Vector2i:
+	return Vector2i(int(e["at"]["x"]), int(e["at"]["y"])) if phase(e, now) == "camped" and e.get("at") is Dictionary else Vector2i(-1, -1)
+
+## Whether fighters sent to `target` leave from the tents: when those stand nearer to it than the camp, and someone is in them.
+static func leaves_from_tents(e: Dictionary, now: float, camp: Vector2i, target: Vector2i) -> bool:
+	var tents := tile(e, now)
+	return tents.x >= 0 and fighters(e) > 0 and Vector2(tents).distance_to(Vector2(target)) < Vector2(camp).distance_to(Vector2(target))
 
 ## `count` fighters picked from those at home, each kind by its share, the last ones from the kinds with most left.
 static func pick(home: Dictionary, count: int) -> Dictionary:

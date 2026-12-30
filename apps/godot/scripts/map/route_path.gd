@@ -1,7 +1,7 @@
 class_name RoutePath
 extends RefCounted
 ## The way a column walks between two tiles, for the picture only (the server times the march by the straight distance): along
-## roads where one goes the same way, never over a mountain and wide of its foot, smoothed so it never zig-zags. A route much longer than the straight line
+## roads where one goes the same way, never over a mountain or the lagoon and wide of a rock's foot, smoothed so it never zig-zags. A route much longer than the straight line
 ## would make the column race, so it falls back to the straight line.
 
 ## Cost of a step per kind of tile: roads cheap, the foot of a mountain dear (its rock stands over the tiles round it); mountains are
@@ -21,7 +21,7 @@ static func grid_for(size: int, terrain: PackedInt32Array, flags: PackedByteArra
 	for y in size:
 		for x in size:
 			var i := y * size + x
-			if terrain[i] == LandPlan.MOUNTAIN:
+			if terrain[i] == LandPlan.MOUNTAIN or (flags[i] & Geography.GEO_LAGOON) != 0:
 				g.set_point_solid(Vector2i(x, y))
 				continue
 			var w := ROAD if (flags[i] & Geography.GEO_ROAD) != 0 else 1.0

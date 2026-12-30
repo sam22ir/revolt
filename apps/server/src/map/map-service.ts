@@ -439,13 +439,13 @@ export class MapService {
   }
 
   /**
-   * Moves any base or alliance HQ that `baseSiteOk` refuses (placed before the rule, or before it changed) to a free
+   * Moves any base, alliance HQ or computer-run camp that `baseSiteOk` refuses (placed before the rule, or before it changed) to a free
    * tile. Marches already out keep their timing and the start they were drawn from.
    */
   private moveMisplaced(): void {
     const seed = Number(this.meta("terrain_seed"));
-    for (const table of ["map_bases", "alliance_hqs"] as const) {
-      const key = table === "map_bases" ? "account_id" : "alliance_id";
+    const tables: [string, string][] = [["map_bases", "account_id"], ["alliance_hqs", "alliance_id"], ...(this.neighbours === null ? [] : [["neighbours", "id"] as [string, string]])];
+    for (const [table, key] of tables) {
       for (const r of this.rows<{ id: string; x: number; y: number }>(`SELECT ${key} AS id, x, y FROM ${table}`)) {
         if (baseSiteOk(seed, r.x, r.y)) continue;
         let at: MapPoint;

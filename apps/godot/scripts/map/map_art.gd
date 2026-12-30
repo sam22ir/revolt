@@ -32,8 +32,8 @@ static func rect(name: String, centre: Vector2) -> Rect2:
 	return Rect2(centre - Vector2(e["centre"][0], e["centre"][1]) / px, Vector2(e["size"][0], e["size"][1]) / px)
 
 ## The piece a resource site shows.
-static func site(kind: String, level: int) -> String:
-	return era_piece("%s_%d" % [kind, clampi(level, 1, 3)])
+static func site(kind: String, level: int, land := LandLook.FIRST) -> String:
+	return era_piece("%s_%d" % [kind, clampi(level, 1, 3)], land)
 
 ## How strong a target of `level` is, for its picture: 1 (levels 1 to 5), 2 (to 10) or 3.
 static func tier(level: int) -> int:
@@ -59,13 +59,13 @@ static func look_of(hq_level: int) -> int:
 		look += 1 if hq_level >= int(from) else 0
 	return look
 
-## `name` as `land` (the one shown, when left out) builds it, where it has its own way (tools/blender/land_lanrei.py, land_isla.py).
-static func land_piece(name: String, land := "") -> String:
-	var own := "%s_%s" % [name, LandLook.current if land == "" else land]
+## `name` as `land` builds it, where it has its own way (tools/blender/land_lanrei.py, land_isla.py).
+static func land_piece(name: String, land: String) -> String:
+	var own := "%s_%s" % [name, land]
 	return own if has(own) else name
 
 ## A player's camp at its look, 1 to 4. A camp keeps the look of its `home` land wherever it stands.
-static func camp_piece(look: int, home := "") -> String:
+static func camp_piece(look: int, home := LandLook.FIRST) -> String:
 	return "base_modern" if CampArt.modern and has("base_modern") else land_piece("base_%d" % clampi(look, 1, 4), home)
 
 ## An alliance's headquarters, as large as the alliance has come: levels 1, 2 and 3, then 4 and 5 (tools/blender/world_alliance.py).
@@ -79,8 +79,8 @@ static func ally_piece(building: String, level: int) -> String:
 	var sized := "ally_%s_%d" % ["lantern" if post else building, 1 if level <= (1 if post else 2) else 2]
 	return sized if level > 0 and has(sized) else "ally_site"
 
-## `name`'s modern picture (painted in the town's style, tools/town/map_pieces.py) once the camp is modern and it has one, else `name` itself.
-static func era_piece(name: String) -> String:
+## `name`'s modern picture (painted in the town's style, tools/town/map_pieces.py) once the camp is modern and it has one, else as `land` builds it.
+static func era_piece(name: String, land := LandLook.FIRST) -> String:
 	if CampArt.modern and has(name + "_modern"):
 		return name + "_modern"
-	return land_piece(name)
+	return land_piece(name, land)

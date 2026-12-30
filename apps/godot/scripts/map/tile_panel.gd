@@ -62,10 +62,19 @@ func tile() -> Vector2i:
 ## The player's own fighters at home and what their heroes are worth (DangerModel.strength); set before update_view.
 var home := {}
 var worth := {}
-## The map shows a land the camp does not stand in: nothing can be sent from here.
-var look_only := false
-## The player's expedition stands in that land: fighters march from its tents.
+## Fighters sent from this card leave from the expedition's tents (ExpeditionModel.leaves_from_tents).
 var from_tents := false
+## "Leave from the camp" or "from the tents": the player chose the other of the two.
+signal front_switched
+## Whether there is another place to leave from.
+var two_fronts := false
+## What moving is about, set before update_view: {can_move (this tile takes a camp), can_pitch (and there is no expedition out), to_alliance (the
+## alliance has ground to move to), abroad, sheltered (the player's own camp)}.
+var ground := {}
+## Move the whole camp to the shown tile; pitch an expedition's tents on it; move the camp onto the alliance's ground.
+signal move_requested(tile: Vector2i)
+signal tents_requested(tile: Vector2i)
+signal alliance_move_requested
 signal call_home_requested
 ## A quick march is being sent.
 var sending := false
@@ -85,10 +94,9 @@ func update_view(snapshot: Dictionary, terrain: String, own_alliance_name: Strin
 	if not visible:
 		return
 	_state = state
-	# From another land nobody calls a rally or moves the headquarters.
-	_rank = "" if look_only else rank
+	_rank = rank
 	_now = now_ms
-	_rallies = [] if look_only else snapshot.get("rallies", [])
+	_rallies = snapshot.get("rallies", [])
 	_marches = marches
 	_snapshot = snapshot
 	var info := TileModel.info(snapshot, _tile.x, _tile.y, terrain)
@@ -124,12 +132,14 @@ func _signature(info: Dictionary, alliance_name: String) -> String:
 		what.append("%s|%d" % [JSON.stringify(VillageModel.record(_state, vid)), VillageModel.level_of(VillageModel.trust(_state, vid, _now))])
 	if info["kind"] == "npc":
 		what.append(str(RallyModel.can_start(_rank)))
-		what.append("%s|%s|%s|%s" % [home, worth, sending, from_tents])
+		what.append("%s|%s|%s|%s" % [home, worth, sending, "%s%s" % [from_tents, two_fronts]])
 		what.append(str(LadderModel.beaten(_state).has(int(info["npc"]["level"]))))
 		for r: Dictionary in RallyModel.open_at(_rallies, String(info["npc"]["id"]), _now):
 			what.append(RallyModel.row_key(r, _now))
 	if (info.get("base", {}) as Dictionary).has("tents"):
 		what.append("%d|%s" % [ExpeditionModel.fighters(ExpeditionModel.of(_state)), _notice])
+	if info["kind"] in ["empty", "own"]:
+		what.append(str(ground))
 	what.append(str(region_line))
 	what.append(region + String(sight.get("id", "")))
 	return "%s|%s|%s|%s|%s" % [TranslationServer.get_locale(), Loc.background_id, str(_tile), alliance_name, "|".join(what.map(func(v: Variant) -> String: return str(v)))]
@@ -229,13 +239,10 @@ func _render(info: Dictionary, own_alliance_name: String) -> void:
 		_body.add_child(UiKit.warning(Loc.t("rally.needed")))
 	if _notice != "":
 		_body.add_child(UiKit.warning(Loc.t("reason." + _notice)))
-	if look_only:
-		v["can_aid"] = false
-		v["harvest_action"] = ""
-		if not from_tents or (not v["can_march"] and not v["call_home"]):
-			if info["kind"] != "empty" and not from_tents:
-				_body.add_child(UiKit.note(Loc.t("world.lookingHint")))
-			return
+	if info["kind"] == "own" and not v["call_home"] and ground.get("abroad", false):
+		_body.add_child(UiKit.fact("victory", Loc.t("world.sheltered")) if ground.get("sheltered", false) else UiKit.warning(Loc.t("world.lossNow")))
+	if v["can_march"] and two_fronts:
+		_body.add_child(UiKit.fact("troop_infantry", Loc.t("world.fromTents" if from_tents else "world.fromCamp"), HudTheme.GOLD))
 	var actions := _actions(info, v)
 	if actions.get_child_count() > 0:
 		_body.add_child(actions)
@@ -363,6 +370,14 @@ func _actions(info: Dictionary, v: Dictionary) -> HFlowContainer:
 			_notice = ""
 			hq_requested.emit(_tile))
 		place.pressed.connect(func() -> void: place.disabled = true)
+	if info["kind"] == "empty" and ground.get("can_move", false):
+		_action(row, Loc.t("world.move"), "wood", func() -> void: move_requested.emit(_tile))
+		if ground.get("can_pitch", false):
+			_action(row, Loc.t("world.expedition"), "blue", func() -> void: tents_requested.emit(_tile))
+	if v["to_alliance"] and ground.get("to_alliance", false):
+		_action(row, Loc.t("world.moveAlliance"), "blue", func() -> void: alliance_move_requested.emit())
+	if v["can_march"] and two_fronts:
+		_action(row, Loc.t("world.leaveFromCamp" if from_tents else "world.leaveFromTents"), "wood", func() -> void: front_switched.emit())
 	if v["call_home"]:
 		var home_call := _action(row, Loc.t("world.callHome"), "blue", func() -> void: call_home_requested.emit())
 		home_call.pressed.connect(func() -> void: home_call.disabled = true)

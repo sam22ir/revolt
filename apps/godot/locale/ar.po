@@ -185,31 +185,22 @@ msgid "reason.expedition_hq"
 msgstr "مركز قيادتك ما زال صغيرًا على إرسال بعثة."
 
 msgid "reason.too_many_fighters"
-msgstr "لا تتسع قواربك لهذا العدد."
-
-msgid "reason.at_sea"
-msgstr "ما زالوا في البحر."
-
-msgid "reason.same_land"
-msgstr "معسكرك هناك أصلًا."
-
-msgid "reason.land_closed"
-msgstr "تلك الأرض ما زالت خلف الضباب."
+msgstr "هذا العدد أكبر من أن تحمله بعثة واحدة."
 
 msgid "reason.marches_out"
 msgstr "أعد الجميع إلى المعسكر أولًا."
 
 msgid "reason.moved_lately"
-msgstr "ما زال المعسكر يستريح من رحلته الأخيرة."
+msgstr "ما زال المعسكر يستريح من انتقاله الأخير."
 
 msgid "reason.no_room"
-msgstr "لم تبقَ أرض خالية هناك."
+msgstr "لا أرض خالية هناك."
 
 msgid "reason.no_ground"
 msgstr "ليس لتحالفك مقر على الخريطة بعد."
 
-msgid "reason.name_there"
-msgstr "شخص في تلك الأرض يحمل اسمك. غيّر اسمك أولًا."
+msgid "reason.on_the_way"
+msgstr "ما زالوا في الطريق."
 
 msgid "reason.not_open"
 msgstr "لا يمكن مهاجمة العاصمة الآن."
@@ -819,6 +810,12 @@ msgstr "غابة"
 
 msgid "terrain.mountain"
 msgstr "جبل"
+
+msgid "terrain.lagoon"
+msgstr "بحيرة ساحلية"
+
+msgid "terrain.lagoonDesc"
+msgstr "ماء دافئ ضحل. تلتف الجيوش حوله، ولا يُبنى عليه شيء."
 
 msgid "search.title"
 msgstr "البحث عن هدف"
@@ -3469,41 +3466,68 @@ msgstr "الشاطئ الساكن"
 msgid "background.island.region.r35"
 msgstr "رأس الشمس"
 
-msgid "world.expedition"
-msgstr "أرسل بعثة"
+msgid "world.place"
+msgstr "{region}، {land}"
 
 msgid "world.expeditionTitle"
 msgstr "بعثة إلى {land}"
 
 msgid "world.expeditionText"
-msgstr "بضع خيام وراية هناك، ومعسكرك باقٍ في مكانه. يبحر مقاتلوك معها، وينطلقون منها، ويعودون حين تناديهم."
+msgstr "بضع خيام وراية هنا، ومعسكرك باقٍ في مكانه. يمشي مقاتلوك إلى هنا، وينطلقون من هنا، ويعودون حين تناديهم."
 
-msgid "world.expeditionSail"
-msgstr "يستغرق البحر {time} ذهابًا ومثلها إيابًا."
+msgid "world.expeditionTrip"
+msgstr "يستغرق الطريق {time} ذهابًا ومثلها إيابًا."
 
 msgid "world.expeditionNeeds"
 msgstr "يجب أن يبلغ مركز القيادة المستوى {level} أولًا."
 
 msgid "world.expeditionRoom"
-msgstr "تحمل قواربك {count} مقاتلًا على الأكثر."
+msgstr "أكبر عدد يمكنك إرساله: {count}"
+
+msgid "world.expedition"
+msgstr "انصب خيامًا هنا"
+
+msgid "world.called"
+msgstr "طُويت الخيام، وهم يمشون عائدين."
+
+msgid "world.sent"
+msgstr "انطلق مقاتلوك لينصبوا خيامهم: {region}."
+
+msgid "world.moveTitle"
+msgstr "نقل معسكرك إلى {land}؟"
+
+msgid "world.price"
+msgstr "تكلفة الطريق"
+
+msgid "world.rest"
+msgstr "بعد الانتقال يستريح المعسكر {hours} ساعة قبل أن ينتقل من جديد."
+
+msgid "world.restLeft"
+msgstr "ما زال المعسكر يستريح. يمكنه الانتقال بعد {time}."
+
+msgid "world.go"
+msgstr "انقل المعسكر"
+
+msgid "world.landed"
+msgstr "استقر المعسكر في {region}، {land}."
+
+msgid "world.fromTents"
+msgstr "ينطلق مقاتلوك من الخيام، فهي أقرب."
+
+msgid "world.fromCamp"
+msgstr "ينطلق مقاتلوك من المعسكر."
+
+msgid "world.leaveFromCamp"
+msgstr "انطلق من المعسكر"
+
+msgid "world.leaveFromTents"
+msgstr "انطلق من الخيام"
 
 msgid "world.expeditionCount"
 msgstr "المقاتلون المرسَلون"
 
 msgid "world.expeditionSend"
 msgstr "أرسلهم"
-
-msgid "world.tentsHere"
-msgstr "بعثتك تخيّم هنا: {count} مقاتلًا في الخيام"
-
-msgid "world.tentsSailing"
-msgstr "تصل بعثتك بعد {time}"
-
-msgid "world.tentsBack"
-msgstr "بعثتك في طريق العودة: {time}"
-
-msgid "world.goThere"
-msgstr "اذهب إلى هناك"
 
 msgid "world.callHome"
 msgstr "نادِهم إلى الديار"
@@ -3520,68 +3544,17 @@ msgstr "يستريح {count} مقاتلًا في هذه الخيام. المس �
 msgid "world.tentsOfDesc"
 msgstr "مقاتلون من {land}، بعيدون عن ديارهم."
 
-msgid "world.sent"
-msgstr "انطلقت القوارب نحو {land}."
-
-msgid "world.called"
-msgstr "طُويت الخيام، وهم يبحرون عائدين."
-
-msgid "world.chart"
-msgstr "العالم"
-
-msgid "world.chartHint"
-msgstr "بحر واحد ونضال واحد. المس أرضًا لتبحر إليها وتنظر حولك."
-
-msgid "world.here"
-msgstr "معسكرك هنا"
-
-msgid "world.home"
-msgstr "أرضك الأم"
-
-msgid "world.look"
-msgstr "انظر حولك"
-
-msgid "world.looking"
-msgstr "أنت تنظر إلى {land}"
-
-msgid "world.lookingHint"
-msgstr "معسكرك ليس هنا. يمكنك أن تنظر، لكن مقاتليك لا يستطيعون الانطلاق من هنا."
-
-msgid "world.back"
-msgstr "العودة إلى معسكري"
-
-msgid "world.soon"
-msgstr "خلف الضباب. تُفتح قريبًا."
-
-msgid "world.camps"
-msgstr "المعسكرات: {count}"
-
-msgid "world.freed"
-msgstr "المناطق المحررة: {count}"
-
-msgid "world.alliances"
-msgstr "التحالفات: {count}"
-
 msgid "world.move"
 msgstr "انقل معسكري إلى هنا"
 
 msgid "world.moveAlliance"
 msgstr "انتقل إلى أرض تحالفي"
 
-msgid "world.moveTitle"
-msgstr "الإبحار إلى {land}؟"
-
 msgid "world.moveAllianceTitle"
 msgstr "الانتقال إلى تحالفك؟"
 
 msgid "world.moveText"
 msgstr "ينتقل معسكرك كله: المباني والمقاتلون والأبطال والمخزون. لا تخسر شيئًا."
-
-msgid "world.price"
-msgstr "تكلفة الرحلة"
-
-msgid "world.abroad"
-msgstr "بعيدًا عن الديار"
 
 msgid "world.abroadText"
 msgstr "على أرض غريبة ينتج معسكرك أقل بنسبة {production}%، ويسير أبطأ بنسبة {march}%، ويعالج أبطأ بنسبة {heal}%. لكنه لا يقاتل أضعف أبدًا."
@@ -3592,17 +3565,8 @@ msgstr "داخل أرض تحالفك لا خسارة إطلاقًا، أينما
 msgid "world.homeText"
 msgstr "أنت عائد إلى ديارك: لا تخسر شيئًا هناك."
 
-msgid "world.rest"
-msgstr "بعد الرحلة يستريح المعسكر {hours} ساعة قبل أن ينتقل من جديد."
-
-msgid "world.sail"
-msgstr "أبحر"
-
 msgid "world.stay"
 msgstr "ابقَ"
-
-msgid "world.landed"
-msgstr "رسا المعسكر في {land}."
 
 msgid "world.sheltered"
 msgstr "أرض تحالفك تحميك: لا خسارة."

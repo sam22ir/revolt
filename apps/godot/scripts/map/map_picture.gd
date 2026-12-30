@@ -11,24 +11,28 @@ const WOOD := Color("5f7d3c")
 const ROCK := Color("a5724e")
 const PEAK := Color("e0c7a0")
 const WATER := Color("4a93a0")
+const LAGOON := Color("58b7b3")
 const ROAD := Color("ecd6a8")
 
-static func of(g: LandPlan.Ground, land := LandLook.FIRST) -> Image:
+static func of(g: LandPlan.Ground) -> Image:
 	var size := g.size
 	var bytes := PackedByteArray()
 	bytes.resize(size * size * 3)
 	for y in size:
 		for x in size:
-			var c := colour_at(g, x, y, land)
+			var c := colour_at(g, x, y)
 			var i := (y * size + x) * 3
 			bytes[i] = c.r8
 			bytes[i + 1] = c.g8
 			bytes[i + 2] = c.b8
 	return Image.create_from_data(size, size, false, Image.FORMAT_RGB8, bytes)
 
-static func colour_at(g: LandPlan.Ground, x: int, y: int, land := LandLook.FIRST) -> Color:
+static func colour_at(g: LandPlan.Ground, x: int, y: int) -> Color:
 	var i := y * g.size + x
+	var land := g.land_of(i)
 	var f: int = g.flags[i]
+	if (f & Geography.GEO_LAGOON) != 0:
+		return LAGOON
 	if (f & (Geography.GEO_WADI | Geography.GEO_OASIS)) != 0:
 		return WATER
 	if (f & Geography.GEO_ROAD) != 0:

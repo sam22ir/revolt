@@ -1,15 +1,16 @@
 class_name Sights
 extends RefCounted
-## The seven sights of the country (tools/blender/world_sights.py): one of each, in a region of its own. Looks only: nothing is
+## The seven sights of Tamoura (tools/blender/world_sights.py): one of each, each in a region of its own. Looks only: nothing is
 ## placed by the server and no rule knows them, so a sight takes ground that nobody holds and is not drawn while something stands there.
 ##
 ## A sight is {id, x, y (its middle, in tiles; outside the map on the coast), span (how many tiles across), edge}.
 
 const SPAN := 4
-## Inland: [id, region, the terrain it needs].
-const INLAND: Array = [["peak", 8, LandPlan.MOUNTAIN], ["gorge", 10, LandPlan.HILLS], ["roman_city", 16, LandPlan.PLAIN], ["oasis", 22, LandPlan.PLAIN], ["ksar", 28, LandPlan.PLAIN]]
-## On the coast along x: [id, region, on a cape].
-const COASTAL: Array = [["lighthouse", 2, true], ["port", 4, false]]
+## Inland: [id, the regions it may take (the first with fitting ground that no other sight has), the terrain it needs].
+const INLAND: Array = [["peak", [14, 20, 25, 19], LandPlan.MOUNTAIN], ["gorge", [19, 25, 20, 26], LandPlan.HILLS], ["roman_city", [20, 26, 25, 31], LandPlan.PLAIN], ["oasis", [32, 33, 31, 34], LandPlan.PLAIN], ["ksar", [34, 35, 33, 26], LandPlan.PLAIN]]
+## On the coast past the first column: [id, region, on a cape].
+const COASTAL: Array = [["lighthouse", 24, true], ["port", 30, false]]
+const COAST_SIDE := 1
 
 ## The sights of a map. `taken` holds the tile indices where something already stands when the map is built.
 static func plan(size: int, cell: int, regions: PackedInt32Array, terrain: PackedInt32Array, flags: PackedByteArray, phases: PackedFloat32Array, taken: Dictionary) -> Array:
@@ -17,16 +18,22 @@ static func plan(size: int, cell: int, regions: PackedInt32Array, terrain: Packe
 	var n := ceili(float(size) / cell)
 	if n < 6:
 		return out
+	var used := {}
 	for s: Array in INLAND:
-		var at := _ground(size, cell, n, int(s[1]), int(s[2]), regions, terrain, flags, taken)
-		if at.x >= 0:
-			out.append({"id": s[0], "x": float(at.x), "y": float(at.y), "span": SPAN, "edge": false})
+		for region: int in s[1]:
+			if used.has(region):
+				continue
+			var at := _ground(size, cell, n, region, int(s[2]), regions, terrain, flags, taken)
+			if at.x >= 0:
+				used[region] = true
+				out.append({"id": s[0], "x": float(at.x), "y": float(at.y), "span": SPAN, "edge": false})
+				break
 	for s: Array in COASTAL:
-		var from := float(int(s[1]) % n) * cell + 4.0
-		var along := Coast.best(0, phases, from, from + cell - 8.0, bool(s[2]))
-		var reach := Coast.out(along, 0, phases)
+		var from := float(int(s[1]) / n) * cell + 4.0
+		var along := Coast.best(COAST_SIDE, phases, from, from + cell - 8.0, bool(s[2]))
+		var reach := Coast.out(along, COAST_SIDE, phases)
 		# A light stands at the end of its cape, a harbour where the land gives way to the water.
-		var p := Coast.point(along, 0, reach + (-0.7 if s[2] else -0.5))
+		var p := Coast.point(along, COAST_SIDE, reach + (-0.7 if s[2] else -0.5))
 		out.append({"id": s[0], "x": p.x, "y": p.y, "span": 2, "edge": true})
 	return out
 
@@ -99,11 +106,7 @@ static func at(sights: Array, x: int, y: int, size: int) -> Dictionary:
 	return {}
 
 static func title(id: String) -> String:
-	return Loc.t("sight.%s.name" % id)
+	return Loc.t("sight.%s.name" % id, {}, LandLook.FIRST)
 
 static func about(id: String) -> String:
-	return Loc.t("sight.%s.desc" % id)
-
-## Whether the background tells of these sights (another country has its own).
-static func known() -> bool:
-	return title("peak") != "sight.peak.name"
+	return Loc.t("sight.%s.desc" % id, {}, LandLook.FIRST)

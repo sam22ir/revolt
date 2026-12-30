@@ -74,7 +74,7 @@ func _init() -> void:
 static func open_lands(reply: Variant) -> Array:
 	if not reply is Dictionary or not reply.get("open") is Array:
 		return []
-	return (reply["open"] as Array).filter(func(l: Variant) -> bool: return LandModel.PLACES.has(l))
+	return (reply["open"] as Array).filter(func(l: Variant) -> bool: return LandModel.ids().has(l))
 
 func open(lands: Array) -> void:
 	_open = lands

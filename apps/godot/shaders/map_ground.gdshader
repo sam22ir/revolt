@@ -1,7 +1,7 @@
 shader_type canvas_item;
 // The world map's land (docs/world-map.md): painted grounds that meet along ragged edges, mountains that climb in terraces of layered
-// rock, running rivers with stone bridges, pools, roads, and the country's borders: the sea along the upper edges, the desert along the
-// lower ones. Everything is read from two small fields over the map (GroundField) and shaken by noise, so no tile shows.
+// rock, running rivers with stone bridges, pools, roads, and the country's borders: the sea along the upper edges and the lower right
+// one, the desert along the lower left one. Three lands meet on it (LandField), each with its own grounds and rock. Everything is read from two small fields over the map (GroundField) and shaken by noise, so no tile shows.
 // Lengths are world px unless said otherwise.
 
 // Per tile: r height (hills, woods), g the mountains' terraces (1 low land .. 4), b fertility, a rocks (above 0.5) or grove (below).
@@ -10,7 +10,9 @@ uniform sampler2D land : filter_linear, repeat_disable;
 uniform sampler2D feature : filter_linear, repeat_disable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2DArray grounds : filter_linear_mipmap, repeat_enable;
-uniform sampler2D cliff_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2DArray cliff_tex : filter_linear_mipmap, repeat_enable;
+// Which land a place is (LandField): r the share of Lanrei, g of Cimarela, the rest Tamoura; b how far inside the lagoon, 0.5 on its shore.
+uniform sampler2D lands : filter_linear, repeat_disable;
 // Per tile: r the region (id / 255), g 1 where it is liberated.
 uniform sampler2D regions : filter_nearest, repeat_disable;
 uniform float map_size = 64.0;
@@ -26,15 +28,14 @@ uniform float region_cell = 32.0;
 uniform float far = 0.0;
 // Mist in the low land at daybreak, 0 to 1.
 uniform float mist = 0.0;
-// 1 for a land with the sea on every side (LandLook.is_island): no desert past the lower edges.
-uniform float sea_all = 0.0;
-
-// Slices of `grounds` (tools/blender/world_land.py, COLOURS).
+// Slices of `grounds`, KINDS for each land (tools/blender/world_land.py, COLOURS).
 const float SAND = 0.0;
 const float STEPPE = 1.0;
 const float MEADOW = 2.0;
 const float FOREST = 3.0;
 const float GRAVEL = 4.0;
+const float KINDS = 6.0;
+const float LAGOON_SHORE = 8.0;
 const float NEAR = 0.8;
 const float FAR = 2.0;
 const float REPEAT = 400.0;
@@ -91,23 +92,14 @@ float lift_of(float lvl) {
 	return lvl < 1.5 ? HILL : (lvl < 2.5 ? LIFT_2 : (lvl < 3.5 ? LIFT_3 : LIFT_4));
 }
 
-// How far the land reaches out past the upper edges here, in tiles (Coast.out).
+// How far the land reaches out past the edges with sea here, in tiles (Coast.out).
 float coast_out(vec2 t) {
-	bool on_x = -t.y > -t.x;
-	float ends = 1.0;
-	float shift = 0.0;
-	if (sea_all > 0.5) {
-		// Which of the four edges this is past (Coast sides 0 to 3).
-		vec2 low = max(-t, vec2(0.0));
-		vec2 high = max(t - map_size, vec2(0.0));
-		on_x = max(low.y, high.y) > max(low.x, high.x);
-		shift = max(high.x, high.y) > max(low.x, low.y) ? 2.1 : 0.0;
-		ends = smoothstep(2.0, 14.0, map_size - (on_x ? t.x : t.y));
-	}
+	float right = t.x - map_size;
+	bool on_x = -t.y > max(-t.x, right);
 	float along = on_x ? t.x : t.y;
-	vec3 p = (on_x ? coast_x : coast_y) + shift;
+	vec3 p = on_x ? coast_x : coast_y + (right > 0.0 ? 2.1 : 0.0);
 	float v = sin(along * 0.105 + p.x) + 0.62 * sin(along * 0.27 + p.y) + 0.26 * sin(along * 0.63 + p.z);
-	return clamp(1.3 + 2.0 * v, 0.0, 5.2) * smoothstep(2.0, 14.0, along) * ends;
+	return clamp(1.3 + 2.0 * v, 0.0, 5.2) * smoothstep(2.0, 14.0, along) * (on_x ? smoothstep(2.0, 14.0, map_size - along) : 1.0);
 }
 
 // The hills' own height, 0 to 1, with a round shoulder.
@@ -154,11 +146,21 @@ void fragment() {
 	vec4 n_fine = texture(noise_tex, world / vec2(150.0, 75.0) + 0.71);
 	vec2 t = tile_of(world);
 	float outside = past_edge(t);
-	// Which border is near: the sea past the upper edges, the desert past the lower ones.
-	float north = sea_all > 0.5 ? outside : max(max(-t.x, -t.y), 0.0);
+	// Which border is near: the sea past the upper edges and the right one, the desert past the last row.
+	float north = max(max(max(-t.x, -t.y), t.x - map_size), 0.0);
 	float south = outside * step(north, 0.001);
 	// The desert comes a little way in: how far past the lower edges, below zero inside.
-	float south_by = north > 0.0 || sea_all > 0.5 ? -99.0 : max(t.x, t.y) - map_size;
+	float south_by = north > 0.0 ? -99.0 : t.y - map_size;
+	// Which land this is. The border frays: tongues and patches of one land lie in the other.
+	vec2 frayed = texture(lands, along(t + (n_mid.rg - 0.5) * 3.4 + (n_fine.rg - 0.5) * 0.9)).rg + vec2(n_mid.b - 0.5, n_mid.a - 0.5) * 0.42;
+	float first = 1.0 - frayed.r - frayed.g + (n_fine.b - 0.5) * 0.3;
+	float country = first > max(frayed.r, frayed.g) ? 0.0 : (frayed.r > frayed.g ? 1.0 : 2.0);
+	float slice = country * KINDS;
+	float palms = smoothstep(0.25, 0.75, texture(lands, along(t)).g);
+	vec3 shallow_sea = mix(WATER * vec3(1.05, 1.10, 1.06), vec3(0.46, 0.84, 0.78), palms);
+	vec3 deep_sea = mix(DEEP, vec3(0.13, 0.55, 0.62), palms);
+	// How far inside the lagoon, in tiles.
+	float lagoon = (texture(lands, along(t + (n_fine.ba - 0.5) * 0.5)).b - 0.5) * 2.0 * LAGOON_SHORE;
 
 	// The shape of the land moves with the noise, the materials' edges move more. The mountains' noise is read at the foot of the
 	// rock, so a cliff does not shear along its height.
@@ -213,7 +215,7 @@ void fragment() {
 	float hill = step(hills_from, here.r) * step(outside, 0.6);
 
 	vec2 uv = world / REPEAT;
-	vec3 sand = texture(grounds, vec3(uv, SAND)).rgb;
+	vec3 sand = texture(grounds, vec3(uv, slice + SAND)).rgb;
 	vec3 colour;
 	// How much of this pixel is water: freed land's green leaves it alone.
 	float watery = 0.0;
@@ -221,7 +223,7 @@ void fragment() {
 		// ---- A rock face. Its layers run level through the whole country.
 		float v = clamp((LIFT_4 + 8.0 - foot) / CLIFF.y, 0.02, 0.98);
 		float turn = rise_at(edge_at + tile_of(vec2(10.0, 0.0))) - rise_at(edge_at - tile_of(vec2(10.0, 0.0)));
-		vec3 rock = texture(cliff_tex, vec2((world.x + turn * 14.0) / CLIFF.x, v)).rgb;
+		vec3 rock = texture(cliff_tex, vec3((world.x + turn * 14.0) / CLIFF.x, v, country)).rgb;
 		float whole = lift_of(lvl) - HILL;
 		float deep = clamp(depth / 46.0, 0.0, 1.0);
 		// The sun stands front left: faces turned right are in shade.
@@ -284,16 +286,16 @@ void fragment() {
 		float stony = smoothstep(0.30 - soft, 0.30 + soft, rocks + ragged * 1.4 - max(green - 0.6, 0.0));
 		float wood = (1.0 - smoothstep(0.315 - soft * 0.5, 0.315 + soft * 0.5, soil.r + ragged * 0.12 + leaving * 0.4)) * (on_top ? 0.0 : 1.0);
 		if (steppe > 0.0) {
-			colour = mix(colour, texture(grounds, vec3(uv, STEPPE)).rgb, steppe);
+			colour = mix(colour, texture(grounds, vec3(uv, slice + STEPPE)).rgb, steppe);
 		}
 		if (meadow > 0.0) {
-			colour = mix(colour, texture(grounds, vec3(uv, MEADOW)).rgb * mix(vec3(1.0), vec3(0.93, 0.98, 0.95), smoothstep(0.75, 0.95, green)), meadow);
+			colour = mix(colour, texture(grounds, vec3(uv, slice + MEADOW)).rgb * mix(vec3(1.0), vec3(0.93, 0.98, 0.95), smoothstep(0.75, 0.95, green)), meadow);
 		}
 		if (stony > 0.0) {
-			colour = mix(colour, texture(grounds, vec3(uv, GRAVEL)).rgb, stony);
+			colour = mix(colour, texture(grounds, vec3(uv, slice + GRAVEL)).rgb, stony);
 		}
 		if (wood > 0.0) {
-			colour = mix(colour, texture(grounds, vec3(uv, FOREST)).rgb, wood);
+			colour = mix(colour, texture(grounds, vec3(uv, slice + FOREST)).rgb, wood);
 		}
 		// A shade just outside the greener patches, so they sit on the sand like turf.
 		float fringe = (smoothstep(0.592, 0.618, green) - meadow) * 0.14 + (smoothstep(0.435, 0.458, green) - steppe) * 0.07;
@@ -312,7 +314,7 @@ void fragment() {
 		} else if (lvl < 1.5) {
 			// Scree under the cliffs, and the mountain's shade on the land to its right.
 			float scree = smoothstep(1.10, 1.32, here.g + ragged * 0.3) * relief;
-			colour = mix(colour, texture(grounds, vec3(uv, GRAVEL)).rgb * 0.98, scree * 0.85);
+			colour = mix(colour, texture(grounds, vec3(uv, slice + GRAVEL)).rgb * 0.98, scree * 0.85);
 		}
 		if (!on_top || lvl < 3.5) {
 			float own = on_top ? lvl : 1.0;
@@ -332,7 +334,7 @@ void fragment() {
 			float above2 = texture(feature, along(ft - vec2(4.0 / 48.0))).g * NEAR;
 			float wall = smoothstep(bank - 0.015, bank + 0.015, above);
 			float wall_top = smoothstep(bank - 0.015, bank + 0.015, above2);
-			vec3 earth = texture(cliff_tex, vec2(world.x / CLIFF.x * 1.3, 0.30 + 0.2 * n_fine.a)).rgb;
+			vec3 earth = texture(cliff_tex, vec3(world.x / CLIFF.x * 1.3, 0.30 + 0.2 * n_fine.a, country)).rgb;
 			water = mix(water, FOAM, (1.0 - smoothstep(0.0, 0.035, abs(bed - bank + 0.055 + 0.02 * sin(TIME * 1.4 + n_mid.b * 30.0)))) * 0.5 * (1.0 - wall));
 			water = mix(water, water * 0.72, smoothstep(bank - 0.10, bank + 0.02, texture(feature, along(ft - vec2(17.0 / 48.0))).g * NEAR));
 			water = mix(water, earth * mix(0.70, 0.98, wall_top), wall);
@@ -356,7 +358,7 @@ void fragment() {
 			float deck = 1.0 - smoothstep(0.262, 0.275, smooth_road);
 			// Its stone side, seen below the near parapet.
 			float side = (1.0 - smoothstep(0.262, 0.275, shade_road)) * (1.0 - deck);
-			vec3 stone = texture(grounds, vec3(uv * 1.7, GRAVEL)).rgb;
+			vec3 stone = texture(grounds, vec3(uv * 1.7, slice + GRAVEL)).rgb;
 			colour = mix(colour, stone * vec3(0.62, 0.55, 0.52), side * over);
 			vec2 way = normalize(vec2(-grad.y, grad.x) + 0.00001);
 			float slab = fract(dot(t, way) * 5.0);
@@ -370,7 +372,7 @@ void fragment() {
 		}
 		if (road < half_w + 0.14 && over < 0.99) {
 			float on = (1.0 - smoothstep(half_w - 0.012, half_w + 0.012, road)) * (1.0 - over);
-			vec3 track = texture(grounds, vec3(uv * 1.3 + 0.17, SAND)).rgb * vec3(1.08, 1.055, 1.02);
+			vec3 track = texture(grounds, vec3(uv * 1.3 + 0.17, slice + SAND)).rgb * vec3(1.08, 1.055, 1.02);
 			float rut = 1.0 - smoothstep(0.02, 0.055, abs(road - 0.105));
 			track *= 1.0 - rut * 0.17 * (0.6 + 0.4 * n_fine.r);
 			colour = mix(colour, track, on);
@@ -403,10 +405,14 @@ void fragment() {
 		}
 	}
 
-	// ---- The sea along the upper edges: a beach, breaking foam, then deep water.
-	if (north > 0.0 && lvl < 1.5) {
-		float reach = coast_out(t);
-		float coast = north - reach + (n_wide.r - 0.5) * 1.1 + (n_mid.b - 0.5) * 1.0 + (n_fine.g - 0.5) * 0.14;
+	// ---- The sea along the edges and the lagoon it fills: a beach, breaking foam, then deep water.
+	float at_sea_wet = 0.0;
+	if ((north > 0.0 || lagoon > -2.0) && lvl < 1.5) {
+		float reach = north > 0.0 ? coast_out(t) : 0.0;
+		float open_sea = north > 0.0 ? north - reach + (n_wide.r - 0.5) * 1.1 + (n_mid.b - 0.5) * 1.0 + (n_fine.g - 0.5) * 0.14 : -99.0;
+		float inland = lagoon + 1.22 + (n_mid.b - 0.5) * 0.7 + (n_fine.g - 0.5) * 0.14;
+		float coast = max(open_sea, inland);
+		reach = open_sea > inland ? reach : 0.0;
 		// On a cape the land breaks off in rock instead of running out into sand.
 		float cape = smoothstep(2.4, 3.6, reach + (n_mid.g - 0.5) * 1.4);
 		float beach = smoothstep(0.25, 0.32, coast) * (1.0 - cape * (1.0 - step(1.10, coast)));
@@ -414,7 +420,7 @@ void fragment() {
 		colour = mix(colour, strand, beach);
 		float lap = 1.22 + 0.06 * sin(TIME * 0.7 + n_mid.a * 12.0);
 		float wet = smoothstep(lap - 0.012, lap + 0.012, coast);
-		vec3 water = water_at(world * vec2(0.52, 0.62), smoothstep(lap, lap + 3.2, coast), WATER * vec3(1.05, 1.10, 1.06), mix(DEEP, SEA_DEEP, smoothstep(4.0, 12.0, coast)), 0.8, 1.0, near_view);
+		vec3 water = water_at(world * vec2(0.52, 0.62), smoothstep(lap, lap + 3.2, coast), shallow_sea, mix(deep_sea, SEA_DEEP, smoothstep(4.0, 12.0, open_sea) * (1.0 - 0.45 * palms)), 0.8, 1.0, near_view);
 		// Two lines of surf that come in.
 		for (int i = 0; i < 2; i++) {
 			float at = lap + 0.10 + 0.9 * fract(0.5 * float(i) - TIME * 0.06 + n_wide.a * 2.0);
@@ -425,8 +431,10 @@ void fragment() {
 		// Rocks stand in the water off a cape, with the sea white round them.
 		float skerry = smoothstep(0.63, 0.66, n_fine.a * 0.6 + n_mid.b * 0.4) * cape * (1.0 - smoothstep(lap + 0.2, lap + 0.9, coast));
 		water = mix(water, FOAM, smoothstep(0.58, 0.63, n_fine.a * 0.6 + n_mid.b * 0.4) * cape * (1.0 - smoothstep(lap + 0.3, lap + 1.1, coast)) * 0.7);
-		water = mix(water, texture(cliff_tex, vec2(world.x / CLIFF.x, 0.4 + n_fine.b * 0.2)).rgb * 0.86, skerry);
+		water = mix(water, texture(cliff_tex, vec3(world.x / CLIFF.x, 0.4 + n_fine.b * 0.2, country)).rgb * 0.86, skerry);
 		colour = mix(colour, water, wet);
+		at_sea_wet = wet;
+		watery = max(watery, wet);
 		colour = ink_over(colour, (1.0 - smoothstep(0.010, 0.030 + cape * 0.035 + px * 0.01, abs(coast - lap))) * mix(0.35, 0.85, cape));
 	}
 
@@ -457,10 +465,10 @@ void fragment() {
 		}
 		// Freed land greens again: what is grass is deeper, what is sand is warmer for it.
 		colour = mix(colour, colour * vec3(0.90, 1.07, 0.74) + vec3(0.0, 0.015, 0.0), own.g * 0.5 * (1.0 - watery));
-		float band = 1.0 - smoothstep(0.0, 0.16, d);
+		float band = (1.0 - smoothstep(0.0, 0.16, d)) * (1.0 - at_sea_wet);
 		colour *= 1.0 - band * 0.10;
 		float dash = step(0.42, fract((t.x + t.y) * 2.2));
-		float line = (1.0 - smoothstep(0.02, 0.045, d)) * dash;
+		float line = (1.0 - smoothstep(0.02, 0.045, d)) * dash * (1.0 - at_sea_wet);
 		colour = mix(colour, mix(vec3(0.99, 0.94, 0.80), vec3(0.98, 0.78, 0.30), gold), line * mix(0.42, 0.85, gold) * mix(0.6, 1.0, near_view));
 	}
 
@@ -495,9 +503,9 @@ void fragment() {
 		vec3 chart = colour;
 		float light = dot(colour, vec3(0.30, 0.59, 0.11));
 		const vec3 PAPER = vec3(0.93, 0.84, 0.66);
-		bool at_sea = north > 0.0 && north - coast_out(t) + (n_wide.r - 0.5) * 1.1 + (n_mid.b - 0.5) > 1.22;
+		bool at_sea = at_sea_wet > 0.5;
 		if (at_sea) {
-			float c = north - coast_out(t) + (n_wide.r - 0.5) * 1.1;
+			float c = max(north > 0.0 ? north - coast_out(t) + (n_wide.r - 0.5) * 1.1 : -99.0, lagoon + 1.0);
 			chart = mix(vec3(0.55, 0.70, 0.66), vec3(0.36, 0.55, 0.56), smoothstep(1.0, 16.0, c));
 			float every = 1.7;
 			float line = abs(fract(c / every) - 0.5) * every;

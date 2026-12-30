@@ -236,7 +236,7 @@ export const en = {
     garrison: { name: "Colonial garrison", desc: "A walled fort with its barracks and its radio. It rules the roads around it. Bring everyone you have." },
     fortified_line: { name: "Region fortress", desc: "The Iron Crown holds a whole region from here. Too strong for one column: it takes an alliance rally." },
   },
-  terrain: { plain: "Plain", hills: "Hills", forest: "Forest", mountain: "Mountain" },
+  terrain: { plain: "Plain", hills: "Hills", forest: "Forest", mountain: "Mountain", lagoon: "Lagoon", lagoonDesc: "Warm, shallow water. Armies walk round it, and nothing can be built on it." },
   search: {
     title: "Find a target",
     go: "Search",

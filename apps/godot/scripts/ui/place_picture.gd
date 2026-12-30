@@ -32,9 +32,9 @@ static func of_tile(info: Dictionary, size := 76.0) -> PlacePicture:
 		"own", "camp":
 			if (info["base"] as Dictionary).has("tents") and MapArt.has("expedition"):
 				return PlacePicture.new("expedition", size)
-			return PlacePicture.new(MapArt.camp_piece(int((info["base"] as Dictionary).get("look", 1)), String((info["base"] as Dictionary).get("home", ""))), size)
+			return PlacePicture.new(MapArt.camp_piece(int((info["base"] as Dictionary).get("look", 1)), LandLook.of_camp(info["base"])), size)
 		"neighbour":
-			return PlacePicture.new(MapArt.camp_piece(int(info["neighbour"]["look"])), size)
+			return PlacePicture.new(MapArt.camp_piece(int(info["neighbour"]["look"]), LandLook.under(info["neighbour"])), size)
 		"freed":
 			return PlacePicture.new("fortress_free", size)
 		"hq":
@@ -44,7 +44,7 @@ static func of_tile(info: Dictionary, size := 76.0) -> PlacePicture:
 		"site":
 			return of_site(info["site"], size)
 		"village":
-			return PlacePicture.new(MapArt.era_piece("village_" + String(info["village"]["kind"])), size)
+			return PlacePicture.new(MapArt.era_piece("village_" + String(info["village"]["kind"]), LandLook.under(info["village"])), size)
 		"empty":
 			# A sight of the country, when one stands here (TilePanel adds it).
 			if info.has("sight") and MapArt.has("sight_" + String(info["sight"])):
@@ -55,4 +55,4 @@ static func of_npc(kind: String, size := 76.0, level := 1) -> PlacePicture:
 	return PlacePicture.new(MapArt.npc_piece(kind, level), size, ASH)
 
 static func of_site(site: Dictionary, size := 76.0) -> PlacePicture:
-	return PlacePicture.new(MapArt.site(String(site["kind"]), int(site["level"])), size, SAND)
+	return PlacePicture.new(MapArt.site(String(site["kind"]), int(site["level"]), LandLook.under(site)), size, SAND)

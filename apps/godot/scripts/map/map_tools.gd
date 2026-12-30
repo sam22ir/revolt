@@ -11,8 +11,6 @@ signal home_pressed
 signal country_pressed
 ## The neighbours' sheet.
 signal neighbours_pressed
-## The chart of the whole world.
-signal world_pressed
 
 const GAP := 10.0
 const BUTTON := 40.0
@@ -24,14 +22,7 @@ var find_button := RoundButton.new("search", BUTTON)
 var home_button := RoundButton.new("base", BUTTON)
 var country_button := RoundButton.new("map", BUTTON)
 var neighbours_button := RoundButton.new("neighbours", BUTTON)
-var world_button := RoundButton.new("ship", BUTTON)
 var _far := false
-## Another land is on the map: what is about the player's own camp steps aside.
-var looking := false:
-	set(value):
-		looking = value
-		for b: RoundButton in [find_button, home_button, neighbours_button]:
-			b.visible = not value
 var _distance := Label.new()
 ## The tappable area over the arrow and its distance; hidden while there is no arrow.
 var arrow_button := Button.new()
@@ -51,8 +42,6 @@ func _init() -> void:
 	add_child(country_button)
 	neighbours_button.pressed.connect(func() -> void: neighbours_pressed.emit())
 	add_child(neighbours_button)
-	world_button.pressed.connect(func() -> void: world_pressed.emit())
-	add_child(world_button)
 	_distance.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_distance.add_theme_font_size_override("font_size", HudTheme.font(HudTheme.FONT_SMALL))
 	_distance.add_theme_color_override("font_color", HudTheme.TEXT)
@@ -74,7 +63,6 @@ func refresh_language() -> void:
 	home_button.button().tooltip_text = Loc.t("map.myBase")
 	country_button.button().tooltip_text = Loc.t("map.nearView" if _far else "map.country")
 	neighbours_button.button().tooltip_text = Loc.t("neighbour.title")
-	world_button.button().tooltip_text = Loc.t("world.chart")
 	arrow_button.tooltip_text = Loc.t("map.myBase")
 	minimap.tooltip_text = Loc.t("map.minimap")
 
@@ -104,10 +92,6 @@ func place(bottom: float, rtl: bool) -> void:
 	var nb := neighbours_button.get_combined_minimum_size()
 	neighbours_button.size = nb
 	neighbours_button.position = Vector2(home_x, y - nb.y - HudTheme.px(4))
-	# The ship stands beside them.
-	var wb := world_button.get_combined_minimum_size()
-	world_button.size = wb
-	world_button.position = Vector2(home_x - wb.x - HudTheme.px(6) if not rtl else home_x + hb.x + HudTheme.px(6), y - nb.y - HudTheme.px(4))
 
 ## Whether the chart is showing: the button then says it goes back.
 func set_far(far: bool) -> void:
@@ -117,7 +101,7 @@ func set_far(far: bool) -> void:
 
 ## The box the corner's controls cover, so the base arrow keeps out of it.
 func corner_rect() -> Rect2:
-	return minimap.get_rect().merge(home_button.get_rect()).merge(find_button.get_rect()).merge(country_button.get_rect()).merge(neighbours_button.get_rect()).merge(world_button.get_rect())
+	return minimap.get_rect().merge(home_button.get_rect()).merge(find_button.get_rect()).merge(country_button.get_rect()).merge(neighbours_button.get_rect())
 
 ## The arrow to the base: `base_screen` is its place on the screen, `band` the map's free area between the HUD bars; `tiles` how far away.
 func set_arrow(base_screen: Vector2, band: Rect2, tiles: int) -> void:

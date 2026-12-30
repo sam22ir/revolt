@@ -12,33 +12,24 @@ var _mat := ShaderMaterial.new()
 
 func _ready() -> void:
 	_mat.shader = SHADER
-	set_land(LandLook.current)
+	_mat.set_shader_parameter("grounds", load("res://art/world/grounds.webp"))
+	_mat.set_shader_parameter("cliff_tex", load("res://art/world/cliff.webp"))
+	_mat.set_shader_parameter("noise_tex", load("res://art/world/noise.png"))
 	_mat.set_shader_parameter("hills_from", GroundField.HILLS)
 	material = _mat
 
 var _features: ImageTexture
-var _land := ""
-
-## Paints it in the grounds and rock of `land`, with the sea where that land has it.
-func set_land(land: String) -> void:
-	if land == _land:
-		return
-	_land = land
-	_mat.set_shader_parameter("grounds", load(LandLook.dir(land) + "grounds.webp"))
-	_mat.set_shader_parameter("cliff_tex", load(LandLook.dir(land) + "cliff.webp"))
-	_mat.set_shader_parameter("noise_tex", load(LandLook.dir(LandLook.FIRST) + "noise.png"))
-	_mat.set_shader_parameter("sea_all", 1.0 if LandLook.is_island(land) else 0.0)
-
 ## A newer picture of the features (the same size), while the roads and rivers are still being drawn in.
 func update_features(features: Image) -> void:
 	if _features != null:
 		_features.update(features)
 
-## `land` and `features` are GroundField's pictures.
-func setup(size: int, land: Image, features: Image) -> void:
+## `land` and `features` are GroundField's pictures, `lands` LandField's.
+func setup(size: int, land: Image, features: Image, lands: Image) -> void:
 	_size = size
 	_mat.set_shader_parameter("map_size", float(size))
 	_mat.set_shader_parameter("land", ImageTexture.create_from_image(land))
+	_mat.set_shader_parameter("lands", ImageTexture.create_from_image(lands))
 	_features = ImageTexture.create_from_image(features)
 	_mat.set_shader_parameter("feature", _features)
 	queue_redraw()

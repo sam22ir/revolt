@@ -241,7 +241,7 @@ export const fr: LocaleShape = {
     garrison: { name: "Garnison coloniale", desc: "Un fort muré, avec ses casernes et sa radio. Il tient toutes les routes alentour. Venez avec tout le monde." },
     fortified_line: { name: "Forteresse de région", desc: "La Couronne de Fer tient toute une région d’ici. Trop forte pour une seule colonne : il faut un ralliement d’alliance." },
   },
-  terrain: { plain: "Plaine", hills: "Collines", forest: "Forêt", mountain: "Montagne" },
+  terrain: { plain: "Plaine", hills: "Collines", forest: "Forêt", mountain: "Montagne", lagoon: "Lagon", lagoonDesc: "Une eau tiède et peu profonde. Les armées en font le tour, et rien ne peut y être bâti." },
   search: {
     title: "Trouver une cible",
     go: "Chercher",

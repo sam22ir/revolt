@@ -1,8 +1,9 @@
 """Renders the world map's art from the models, in the camp's painted look. Run from apps/godot:
 
-  blender -b -P tools/blender/world_render.py -- land [cliff|noise|<ground> ...]   art/world/cliff.webp, grounds.webp
+  blender -b -P tools/blender/world_render.py -- land [cliff|noise|<ground> ...]   tools/blender/world_lands/<land>/cliff.webp, grounds.webp
   blender -b -P tools/blender/world_render.py -- pieces [name ...]                 working files in $WORK (/tmp/world-pieces)
-  blender -b -P tools/blender/world_render.py -- pack                              art/world/props.webp, art/map/<place>.webp, data/world-art.json, map-art.json
+  blender -b -P tools/blender/world_render.py -- pack                              tools/blender/world_lands/<land>/props.webp, art/map/<place>.webp, data/map-art.json
+  then: python3 tools/pack_lands.py                                                the three lands together, for the game
   blender -b -P tools/blender/world_render.py -- look <out.png> <name ...>         some pieces side by side, to look at
 
 Everything is modelled at the camp's own scale, world_land.WORLD camp units to a map px, so its ink is as fine as the camp's.
@@ -59,7 +60,7 @@ def make_land(args):
             # Four fields that tile, each rough at three sizes.
             camp_ink.PERIOD = 256
             img = np.dstack([sum(camp_ink.noise2((256, 256), size, 700 + c * 10 + i) * a for i, (size, a) in enumerate(((64, .55), (25.6, .3), (9.8, .15)))) for c in range(4)]) * 0.5 + 0.5
-            camp_ink.write(os.path.join(ART, "noise.png"), img)
+            camp_ink.write(os.path.join(os.getcwd(), "art", "world", "noise.png"), img)
         else:
             fine = 1 if QUICK else 2
             camp_ink.PERIOD = mg.PERIOD * fine

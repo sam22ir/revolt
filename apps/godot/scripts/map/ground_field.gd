@@ -12,23 +12,21 @@ const NEAR := 0.8
 const FAR := 2.0
 ## Where hills begin (MapGrid's height); the shader reads it.
 const HILLS := MapGrid.HILLS_FROM
-## How much greener the coast is than the desert's edge: fertility added at the map's top corner and taken away at its bottom one.
+## How much greener the coast is than the desert's edge: fertility added at the map's first row and taken away at its last.
 const LATITUDE := 0.34
-## How much greener a land in the sea is, all over.
-const ISLAND_GREEN := 0.11
+## How much greener Lanrei and Cimarela are, all over.
+const RAIN_GREEN := 0.11
 
-## Fertility with the country's own slope over it: green by the sea, dry by the desert.
-static func with_latitude(fertility: PackedFloat32Array, size: int, island := false) -> PackedFloat32Array:
+## Fertility with the lands' own weather over it: Tamoura is green in the north and dry by the desert; rain falls everywhere in the other two.
+## `rain` is the share of each tile that is theirs (LandField), so the green comes in slowly at a border.
+static func with_weather(fertility: PackedFloat32Array, size: int, rain: PackedFloat32Array) -> PackedFloat32Array:
 	var out := fertility.duplicate()
-	if island:
-		# Rain falls everywhere: no slope, and all of it greener.
-		for i in out.size():
-			out[i] = clampf(out[i] * 0.95 + ISLAND_GREEN, 0.0, 1.0)
-		return out
 	for y in size:
+		var dry := LATITUDE * (0.45 - y / maxf(size - 1.0, 1.0))
 		for x in size:
-			var south := float(x + y) / maxf(2.0 * size - 2.0, 1.0)
-			out[y * size + x] = clampf(out[y * size + x] + LATITUDE * (0.45 - south), 0.0, 1.0)
+			var i := y * size + x
+			var wet := rain[i]
+			out[i] = clampf(lerpf(out[i] + dry, out[i] * 0.95 + RAIN_GREEN, wet), 0.0, 1.0)
 	return out
 
 ## The land picture, smooth between tiles: r the height hills and forests are read from, g the terraces of the mountains

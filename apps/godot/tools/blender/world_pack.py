@@ -13,7 +13,8 @@ import world_props
 
 # LAND=vietnam or LAND=island draws another land's pictures of the same things (land_lanrei.py, land_isla.py).
 LAND = os.environ.get("LAND", "")
-ART = os.path.join(os.getcwd(), "art", "world", LAND) if LAND else os.path.join(os.getcwd(), "art", "world")
+# Each land's own pictures; tools/pack_lands.py puts the three together for the game.
+ART = os.path.join(os.getcwd(), "tools", "blender", "world_lands", LAND or "algeria")
 WORK = os.environ.get("WORK", "/tmp/world-pieces" + ("-" + LAND if LAND else ""))
 # Picture px per map px.
 PX = 3
@@ -124,7 +125,7 @@ def look(args):
 
 def pack(args):
     """The props in one atlas (shelves, tallest first) with data/world-art.json; the places each in a file."""
-    path = os.path.join(os.getcwd(), "data", "world-art%s.json" % ("-" + LAND if LAND else ""))
+    path = os.path.join(ART, "world-art.json")
     names = [n for n in world_props.PROPS if os.path.exists(os.path.join(WORK, n + ".npz"))]
     if names:
         parts = {n: load(n) for n in names}

@@ -176,7 +176,7 @@ msgid "effect.lessons"
 msgstr "Lessons up to tier"
 
 msgid "reason.expedition_out"
-msgstr "You already have an expedition abroad. Call it home first."
+msgstr "You already have an expedition out. Call it home first."
 
 msgid "reason.no_expedition"
 msgstr "Your expedition is not there."
@@ -185,31 +185,22 @@ msgid "reason.expedition_hq"
 msgstr "Your command post is still too small for an expedition."
 
 msgid "reason.too_many_fighters"
-msgstr "Your boats cannot carry so many fighters."
-
-msgid "reason.at_sea"
-msgstr "They are still at sea."
-
-msgid "reason.same_land"
-msgstr "Your camp is already there."
-
-msgid "reason.land_closed"
-msgstr "That land is still behind the fog."
+msgstr "That is more fighters than an expedition can take."
 
 msgid "reason.marches_out"
 msgstr "Bring everyone home first."
 
 msgid "reason.moved_lately"
-msgstr "The camp is still resting from its last voyage."
+msgstr "The camp is still resting from its last move."
 
 msgid "reason.no_room"
-msgstr "There is no free ground left there."
+msgstr "There is no free ground there."
 
 msgid "reason.no_ground"
 msgstr "Your alliance has no headquarters on the map yet."
 
-msgid "reason.name_there"
-msgstr "Someone in that land already has your name. Change yours first."
+msgid "reason.on_the_way"
+msgstr "They are still on the way."
 
 msgid "reason.not_open"
 msgstr "The capital cannot be attacked now."
@@ -819,6 +810,12 @@ msgstr "Forest"
 
 msgid "terrain.mountain"
 msgstr "Mountain"
+
+msgid "terrain.lagoon"
+msgstr "Lagoon"
+
+msgid "terrain.lagoonDesc"
+msgstr "Warm, shallow water. Armies walk round it, and nothing can be built on it."
 
 msgid "search.title"
 msgstr "Find a target"
@@ -3469,41 +3466,68 @@ msgstr "Leeward Shore"
 msgid "background.island.region.r35"
 msgstr "Point of the Sun"
 
-msgid "world.expedition"
-msgstr "Send an expedition"
+msgid "world.place"
+msgstr "{region}, {land}"
 
 msgid "world.expeditionTitle"
 msgstr "An expedition to {land}"
 
 msgid "world.expeditionText"
-msgstr "A few tents and a flag over there, while your camp stays where it is. Your fighters sail with them, march from them, and come home when you call."
+msgstr "A few tents and a flag here, while your camp stays where it is. Your fighters walk here, march from here, and come home when you call."
 
-msgid "world.expeditionSail"
-msgstr "The sea takes {time} each way."
+msgid "world.expeditionTrip"
+msgstr "The road takes {time} each way."
 
 msgid "world.expeditionNeeds"
 msgstr "Your command post must reach level {level} first."
 
 msgid "world.expeditionRoom"
-msgstr "Your boats carry up to {count} fighters."
+msgstr "You can send up to {count} fighters."
+
+msgid "world.expedition"
+msgstr "Pitch tents here"
+
+msgid "world.called"
+msgstr "The tents are down. They are walking home."
+
+msgid "world.sent"
+msgstr "Your fighters have left to pitch their tents: {region}."
+
+msgid "world.moveTitle"
+msgstr "Move your camp to {land}?"
+
+msgid "world.price"
+msgstr "The road costs"
+
+msgid "world.rest"
+msgstr "After the move the camp rests for {hours} hours before it can move again."
+
+msgid "world.restLeft"
+msgstr "The camp is still resting. It can move again in {time}."
+
+msgid "world.go"
+msgstr "Move the camp"
+
+msgid "world.landed"
+msgstr "The camp stands in {region}, {land}."
+
+msgid "world.fromTents"
+msgstr "Your fighters leave from the tents, which are nearer."
+
+msgid "world.fromCamp"
+msgstr "Your fighters leave from the camp."
+
+msgid "world.leaveFromCamp"
+msgstr "Leave from the camp"
+
+msgid "world.leaveFromTents"
+msgstr "Leave from the tents"
 
 msgid "world.expeditionCount"
 msgstr "Fighters to send"
 
 msgid "world.expeditionSend"
 msgstr "Send them"
-
-msgid "world.tentsHere"
-msgstr "Your expedition camps here: {count} fighters in the tents"
-
-msgid "world.tentsSailing"
-msgstr "Your expedition lands in {time}"
-
-msgid "world.tentsBack"
-msgstr "Your expedition is sailing home: {time}"
-
-msgid "world.goThere"
-msgstr "Go there"
 
 msgid "world.callHome"
 msgstr "Call them home"
@@ -3520,68 +3544,17 @@ msgstr "{count} fighters rest in these tents. Tap an enemy nearby to send them."
 msgid "world.tentsOfDesc"
 msgstr "Fighters from {land}, far from home."
 
-msgid "world.sent"
-msgstr "The boats have left for {land}."
-
-msgid "world.called"
-msgstr "The tents are down. They are sailing home."
-
-msgid "world.chart"
-msgstr "The world"
-
-msgid "world.chartHint"
-msgstr "One sea, one struggle. Tap a land to sail there and look around."
-
-msgid "world.here"
-msgstr "Your camp is here"
-
-msgid "world.home"
-msgstr "Your homeland"
-
-msgid "world.look"
-msgstr "Look around"
-
-msgid "world.looking"
-msgstr "You are looking at {land}"
-
-msgid "world.lookingHint"
-msgstr "Your camp is not here. You can look, but your fighters cannot march from here."
-
-msgid "world.back"
-msgstr "Back to my camp"
-
-msgid "world.soon"
-msgstr "Behind the fog. Opening soon."
-
-msgid "world.camps"
-msgstr "{count} camps"
-
-msgid "world.freed"
-msgstr "{count} regions free"
-
-msgid "world.alliances"
-msgstr "{count} alliances"
-
 msgid "world.move"
 msgstr "Move my camp here"
 
 msgid "world.moveAlliance"
 msgstr "Move to my alliance's ground"
 
-msgid "world.moveTitle"
-msgstr "Sail to {land}?"
-
 msgid "world.moveAllianceTitle"
 msgstr "Move to your alliance?"
 
 msgid "world.moveText"
 msgstr "Your whole camp goes: buildings, fighters, heroes and stores. You keep everything."
-
-msgid "world.price"
-msgstr "The voyage costs"
-
-msgid "world.abroad"
-msgstr "Far from home"
 
 msgid "world.abroadText"
 msgstr "On foreign ground your camp produces {production}% less, marches {march}% slower and heals {heal}% slower. It never fights weaker."
@@ -3592,17 +3565,8 @@ msgstr "Inside your alliance's ground there is no loss at all, wherever that is.
 msgid "world.homeText"
 msgstr "You are going home: nothing is lost there."
 
-msgid "world.rest"
-msgstr "After the voyage the camp rests for {hours} hours before it can move again."
-
-msgid "world.sail"
-msgstr "Set sail"
-
 msgid "world.stay"
 msgstr "Stay"
-
-msgid "world.landed"
-msgstr "The camp has landed in {land}."
 
 msgid "world.sheltered"
 msgstr "Your alliance's ground shelters you: no loss."

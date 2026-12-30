@@ -41,7 +41,7 @@ static func items_for(_size: int, props: Array, art: WorldArt) -> Array:
 			"order": i * 16 + nth,
 			"tile": i,
 			"sprite": {
-				"frame": art.frame_of(p["group"], p["pick"]),
+				"frame": art.frame_of(p["group"], p["pick"], p.get("land", LandLook.FIRST)),
 				"pos": Iso.tile_to_world(at.x, at.y) - Vector2(0.0, p["lift"]),
 				"scale": art.scale * float(p["scale"]),
 				"flip": p["flip"],
