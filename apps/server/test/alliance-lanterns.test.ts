@@ -115,7 +115,7 @@ test("lessons: marked first gives more, sparks for the giver, the academy opens 
   await s.env.DB.prepare("UPDATE alliance_lessons SET points = 500").run();
   const v = await view(t.leader);
   expect([v.maxMembers, v.perks], "room for more is the alliance's, not a perk").toEqual([35, {}]);
-  expect(await post(s, t.leader, "/v1/alliance/give", { lesson: "open_tents" })).toMatchObject({ ok: false, reason: "academy_level" });
+  expect(await post(s, t.leader, "/v1/alliance/give", { lesson: "open_tents" })).toMatchObject({ ok: false, reason: "alliance_academy" });
   await stand(t.allianceId, "academy", 1, 1);
   expect((await post(s, t.leader, "/v1/alliance/give", { lesson: "open_tents" })).ok).toBe(true);
   expect((await mark(t.leader, null)).alliance.firstLesson).toBeNull();

@@ -418,6 +418,21 @@ msgstr "That is your own camp"
 msgid "reason.slots_full"
 msgstr "Your alliance has no building slot left. Raise its level for more."
 
+msgid "reason.lanterns_full"
+msgstr "Your alliance has no lantern left to place"
+
+msgid "reason.alliance_academy"
+msgstr "The academy must grow before this lesson goes on"
+
+msgid "reason.shop_level"
+msgstr "Your alliance must grow before the shop has this"
+
+msgid "reason.sold_out"
+msgstr "You bought all of it for today"
+
+msgid "reason.too_few_sparks"
+msgstr "Not enough sparks. Give to the alliance to earn more"
+
 msgid "reason.no_build"
 msgstr "That building has not been started"
 
@@ -1620,6 +1635,18 @@ msgstr "Shared store"
 
 msgid "alliance.buildingDef.shared_store.effect"
 msgstr "Every member's stores hold {percent}% more."
+
+msgid "alliance.buildingDef.lantern.name"
+msgstr "Lantern"
+
+msgid "alliance.buildingDef.lantern.effect"
+msgstr "Lights the ground round it and joins it to ours."
+
+msgid "alliance.buildingDef.academy.name"
+msgstr "Academy"
+
+msgid "alliance.buildingDef.academy.effect"
+msgstr "Opens the higher levels of every lesson, one with each level of its own."
 
 msgid "alliance.buildingDef.lookout_tower.name"
 msgstr "Watchtower"
@@ -5374,6 +5401,156 @@ msgstr "Sent by"
 msgid "together.done"
 msgstr "Sent!"
 
+msgid "together.rooms.village"
+msgstr "Village"
+
+msgid "together.rooms.lanterns"
+msgstr "Lanterns"
+
+msgid "together.rooms.academy"
+msgstr "Academy"
+
+msgid "together.rooms.shop"
+msgstr "Shop"
+
+msgid "together.lantern.title"
+msgstr "Our lanterns"
+
+msgid "together.lantern.hint"
+msgstr "Each lantern lights the ground round it, and what is lit is ours. The next one must touch that ground, so the chain grows step by step."
+
+msgid "together.lantern.count"
+msgstr "Standing: {count} of {max}"
+
+msgid "together.lantern.post"
+msgstr "Lantern {count}"
+
+msgid "together.lantern.place"
+msgstr "Place the next lantern"
+
+msgid "together.lantern.full"
+msgstr "No more lanterns for now. Raise the alliance, or study \"Far lights\" in the academy."
+
+msgid "together.lantern.leader"
+msgstr "The leader places the next one."
+
+msgid "together.lantern.cut"
+msgstr "Dark: the chain to it is cut"
+
+msgid "together.lantern.lit"
+msgstr "Lit · level {level}"
+
+msgid "together.lantern.look"
+msgstr "See it"
+
+msgid "together.lantern.raise"
+msgstr "Light it higher"
+
+msgid "together.lantern.raid"
+msgstr "The army is coming for a lantern!"
+
+msgid "together.lantern.raidHint"
+msgstr "Win battles near it before they arrive, and they turn back."
+
+msgid "together.lantern.raidWins"
+msgstr "Victories near it: {count} of {max}"
+
+msgid "together.lantern.raidIn"
+msgstr "They arrive in {time}"
+
+msgid "together.lantern.raidDone"
+msgstr "Enough! They will find it guarded."
+
+msgid "together.lantern.none"
+msgstr "No lantern yet. The first one opens the way."
+
+msgid "together.room.people"
+msgstr "People"
+
+msgid "together.room.ground"
+msgstr "Ground"
+
+msgid "together.room.war"
+msgstr "War"
+
+msgid "together.academyNone"
+msgstr "Without an academy each lesson stops at level {level}. Build one in the village to go further."
+
+msgid "together.academyTop"
+msgstr "Our academy teaches up to level {level}."
+
+msgid "together.needAcademy"
+msgstr "Needs academy level {level}"
+
+msgid "together.first"
+msgstr "First"
+
+msgid "together.markFirst"
+msgstr "Mark as first"
+
+msgid "together.unmark"
+msgstr "Marked first: gives {percent}% more"
+
+msgid "together.sparksEach"
+msgstr "Each time also earns you sparks for the shop."
+
+msgid "together.shop.title"
+msgstr "The alliance shop"
+
+msgid "together.shop.hint"
+msgstr "You earn sparks by giving: to a lesson, to a building, to a lantern. They are yours, wherever you go."
+
+msgid "together.shop.have"
+msgstr "Your sparks"
+
+msgid "together.shop.left"
+msgstr "Left today: {count}"
+
+msgid "together.shop.level"
+msgstr "From alliance level {level}"
+
+msgid "together.shop.gone"
+msgstr "Come back tomorrow"
+
+msgid "together.shop.offer.supplies"
+msgstr "Supplies"
+
+msgid "together.shop.offer.quick_quarter"
+msgstr "A quarter of an hour"
+
+msgid "together.shop.offer.quick_builders"
+msgstr "An hour for the builders"
+
+msgid "together.shop.offer.hero_letters"
+msgstr "Letters to a hero"
+
+msgid "together.shop.offer.quick_hour"
+msgstr "An hour for anything"
+
+msgid "together.shop.offer.big_supplies"
+msgstr "A full caravan"
+
+msgid "together.shop.offer.long_night"
+msgstr "A long night"
+
+msgid "together.raidCard"
+msgstr "A lantern is in danger"
+
+msgid "together.chestLantern"
+msgstr "the lantern we held"
+
+msgid "together.perk.members"
+msgstr "Room for {count} more members"
+
+msgid "together.perk.lanterns"
+msgstr "{count} more lanterns"
+
+msgid "together.perk.build_time"
+msgstr "What we build together rises {percent}% faster"
+
+msgid "together.perk.rally_size"
+msgstr "{count} more places in every rally"
+
 msgid "together.perk.march_speed"
 msgstr "Columns march {percent}% faster"
 
@@ -5415,6 +5592,18 @@ msgstr "Camps hold {percent}% better when the army comes"
 
 msgid "together.perk.rally_force"
 msgstr "Rallies hit {percent}% harder"
+
+msgid "together.lesson.open_tents"
+msgstr "Open tents"
+
+msgid "together.lesson.far_lights"
+msgstr "Far lights"
+
+msgid "together.lesson.sure_masons"
+msgstr "Sure masons"
+
+msgid "together.lesson.great_columns"
+msgstr "Great columns"
 
 msgid "together.lesson.swift_paths"
 msgstr "Swift paths"

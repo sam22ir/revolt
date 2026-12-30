@@ -418,6 +418,21 @@ msgstr "C’est votre propre camp"
 msgid "reason.slots_full"
 msgstr "Votre alliance n’a plus d’emplacement libre. Montez de niveau pour en ajouter."
 
+msgid "reason.lanterns_full"
+msgstr "Votre alliance n’a plus de lanterne à placer"
+
+msgid "reason.alliance_academy"
+msgstr "L’académie doit grandir avant que cette leçon continue"
+
+msgid "reason.shop_level"
+msgstr "Votre alliance doit grandir avant que la boutique ait ceci"
+
+msgid "reason.sold_out"
+msgstr "Vous avez tout acheté pour aujourd’hui"
+
+msgid "reason.too_few_sparks"
+msgstr "Pas assez d’étincelles. Donnez à l’alliance pour en gagner"
+
 msgid "reason.no_build"
 msgstr "Ce bâtiment n’a pas été commencé"
 
@@ -1620,6 +1635,18 @@ msgstr "Réserve commune"
 
 msgid "alliance.buildingDef.shared_store.effect"
 msgstr "Les réserves de chaque membre contiennent {percent} % de plus."
+
+msgid "alliance.buildingDef.lantern.name"
+msgstr "Lanterne"
+
+msgid "alliance.buildingDef.lantern.effect"
+msgstr "Éclaire le sol autour d’elle et le joint au nôtre."
+
+msgid "alliance.buildingDef.academy.name"
+msgstr "Académie"
+
+msgid "alliance.buildingDef.academy.effect"
+msgstr "Ouvre les niveaux supérieurs de chaque leçon, un avec chacun des siens."
 
 msgid "alliance.buildingDef.lookout_tower.name"
 msgstr "Tour de guet"
@@ -5374,6 +5401,156 @@ msgstr "Envoyés par"
 msgid "together.done"
 msgstr "Envoyé !"
 
+msgid "together.rooms.village"
+msgstr "Village"
+
+msgid "together.rooms.lanterns"
+msgstr "Lanternes"
+
+msgid "together.rooms.academy"
+msgstr "Académie"
+
+msgid "together.rooms.shop"
+msgstr "Boutique"
+
+msgid "together.lantern.title"
+msgstr "Nos lanternes"
+
+msgid "together.lantern.hint"
+msgstr "Chaque lanterne éclaire le sol autour d’elle, et ce qui est éclairé est à nous. La suivante doit toucher ce sol : la chaîne avance pas à pas."
+
+msgid "together.lantern.count"
+msgstr "Debout : {count} sur {max}"
+
+msgid "together.lantern.post"
+msgstr "Lanterne {count}"
+
+msgid "together.lantern.place"
+msgstr "Placer la prochaine lanterne"
+
+msgid "together.lantern.full"
+msgstr "Pas d’autre lanterne pour l’instant. Faites grandir l’alliance, ou étudiez « Lumières lointaines » à l’académie."
+
+msgid "together.lantern.leader"
+msgstr "Le chef place la prochaine."
+
+msgid "together.lantern.cut"
+msgstr "Éteinte : la chaîne est coupée"
+
+msgid "together.lantern.lit"
+msgstr "Allumée · niveau {level}"
+
+msgid "together.lantern.look"
+msgstr "La voir"
+
+msgid "together.lantern.raise"
+msgstr "L’élever"
+
+msgid "together.lantern.raid"
+msgstr "L’armée vient pour une lanterne !"
+
+msgid "together.lantern.raidHint"
+msgstr "Gagnez des combats près d’elle avant leur arrivée, et ils feront demi-tour."
+
+msgid "together.lantern.raidWins"
+msgstr "Victoires près d’elle : {count} sur {max}"
+
+msgid "together.lantern.raidIn"
+msgstr "Ils arrivent dans {time}"
+
+msgid "together.lantern.raidDone"
+msgstr "C’est assez ! Ils la trouveront gardée."
+
+msgid "together.lantern.none"
+msgstr "Pas encore de lanterne. La première ouvre le chemin."
+
+msgid "together.room.people"
+msgstr "Le peuple"
+
+msgid "together.room.ground"
+msgstr "Le terrain"
+
+msgid "together.room.war"
+msgstr "La guerre"
+
+msgid "together.academyNone"
+msgstr "Sans académie, chaque leçon s’arrête au niveau {level}. Bâtissez-en une au village pour aller plus loin."
+
+msgid "together.academyTop"
+msgstr "Notre académie enseigne jusqu’au niveau {level}."
+
+msgid "together.needAcademy"
+msgstr "Académie de niveau {level} requise"
+
+msgid "together.first"
+msgstr "D’abord"
+
+msgid "together.markFirst"
+msgstr "Mettre en premier"
+
+msgid "together.unmark"
+msgstr "En premier : donne {percent} % de plus"
+
+msgid "together.sparksEach"
+msgstr "Chaque don vous rapporte aussi des étincelles pour la boutique."
+
+msgid "together.shop.title"
+msgstr "La boutique de l’alliance"
+
+msgid "together.shop.hint"
+msgstr "Vous gagnez des étincelles en donnant : à une leçon, à un bâtiment, à une lanterne. Elles sont à vous, où que vous alliez."
+
+msgid "together.shop.have"
+msgstr "Vos étincelles"
+
+msgid "together.shop.left"
+msgstr "Reste aujourd’hui : {count}"
+
+msgid "together.shop.level"
+msgstr "Dès le niveau d’alliance {level}"
+
+msgid "together.shop.gone"
+msgstr "Revenez demain"
+
+msgid "together.shop.offer.supplies"
+msgstr "Des vivres"
+
+msgid "together.shop.offer.quick_quarter"
+msgstr "Un quart d’heure"
+
+msgid "together.shop.offer.quick_builders"
+msgstr "Une heure pour les bâtisseurs"
+
+msgid "together.shop.offer.hero_letters"
+msgstr "Lettres à un héros"
+
+msgid "together.shop.offer.quick_hour"
+msgstr "Une heure pour tout"
+
+msgid "together.shop.offer.big_supplies"
+msgstr "Une caravane pleine"
+
+msgid "together.shop.offer.long_night"
+msgstr "Une longue nuit"
+
+msgid "together.raidCard"
+msgstr "Une lanterne est en danger"
+
+msgid "together.chestLantern"
+msgstr "la lanterne que nous avons tenue"
+
+msgid "together.perk.members"
+msgstr "Place pour {count} membres de plus"
+
+msgid "together.perk.lanterns"
+msgstr "{count} lanternes de plus"
+
+msgid "together.perk.build_time"
+msgstr "Ce que nous bâtissons ensemble monte {percent} % plus vite"
+
+msgid "together.perk.rally_size"
+msgstr "{count} places de plus dans chaque ralliement"
+
 msgid "together.perk.march_speed"
 msgstr "Les colonnes marchent {percent} % plus vite"
 
@@ -5415,6 +5592,18 @@ msgstr "Les camps tiennent {percent} % mieux quand l’armée arrive"
 
 msgid "together.perk.rally_force"
 msgstr "Les ralliements frappent {percent} % plus fort"
+
+msgid "together.lesson.open_tents"
+msgstr "Tentes ouvertes"
+
+msgid "together.lesson.far_lights"
+msgstr "Lumières lointaines"
+
+msgid "together.lesson.sure_masons"
+msgstr "Maçons sûrs"
+
+msgid "together.lesson.great_columns"
+msgstr "Grandes colonnes"
 
 msgid "together.lesson.swift_paths"
 msgstr "Chemins rapides"

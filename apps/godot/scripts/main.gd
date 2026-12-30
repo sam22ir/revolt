@@ -504,14 +504,14 @@ func _start_spot_pick(building: String) -> void:
 	_spot_home = _home
 	_spot_territory = AllianceSpotModel.tile_set(AllianceBuildingsModel.territory_tiles(a.get("territory")))
 	var builds: Array = a["buildings"] if a.get("buildings") is Array else []
-	_spot_blocked = AllianceSpotModel.blocked_set(_map.snapshot, builds)
+	_spot_blocked = AllianceSpotModel.blocked_set(_map.snapshot, builds, building)
 	_spot_valid = AllianceSpotModel.valid_tiles(_map.size, _spot_territory, _spot_blocked)
 	var hq: Variant = a.get("hq")
 	var hq_tile := Vector2i(int(hq["x"]), int(hq["y"])) if hq is Dictionary else Vector2i(0, 0)
 	_select_tile(Vector2i(-1, -1))
 	_show_screen("map")
 	_map.set_spot_tiles(_spot_valid)
-	_spot_bar.show_for(Loc.t("alliance.buildingDef.%s.name" % building))
+	_spot_bar.show_for(AllianceBuildingsModel.name_of(building))
 	var start := AllianceGhostModel.default_tile(hq_tile, _spot_valid)
 	_move_ghost(start)
 	# Centre the map on the ghost, so the spot is in view when placement starts.
@@ -573,7 +573,7 @@ func _ask_hq_move(tile: Vector2i, lost: Array[String]) -> void:
 	_hq_move_tile = tile
 	var names := PackedStringArray()
 	for id: String in lost:
-		names.append(Loc.t("alliance.buildingDef.%s.name" % id))
+		names.append(AllianceBuildingsModel.name_of(id))
 	_hq_warning.message.text = Loc.t("alliance.hqMoveTitle") + "\n\n" + Loc.t("alliance.hqMoveWarning", {"buildings": ", ".join(names)})
 	_hq_warning.yes.text = Loc.t("alliance.confirmYes")
 	_hq_warning.no.text = Loc.t("alliance.confirmNo")
@@ -601,7 +601,7 @@ func _update_alliance_zone() -> void:
 	var a: Variant = _session.alliance
 	if a is Dictionary:
 		var buildings: Array = a["buildings"] if a.get("buildings") is Array else []
-		_map.set_alliance_zone(AllianceBuildingsModel.territory_tiles(a.get("territory")), buildings)
+		_map.set_alliance_zone(AllianceBuildingsModel.territory_tiles(a.get("territory")), buildings, LanternModel.raid(a, _session.clock.now_ms(Time.get_ticks_msec())))
 	else:
 		_map.set_alliance_zone(AllianceBuildingsModel.territory_tiles([]), [])
 
@@ -1260,6 +1260,9 @@ func _build_hud() -> void:
 	_march_tokens.recall_requested.connect(func(march_id: String) -> void: _recall_harvest(march_id, false))
 	_alliance_screen.rally_join_requested.connect(func(rally: Dictionary) -> void: _open_march_sheet(RallyModel.npc_of(rally), "rally_join", rally))
 	_alliance_screen.pick_map_requested.connect(_start_spot_pick)
+	_alliance_screen.look_requested.connect(func(tile: Vector2i) -> void:
+		_show_screen("map")
+		_look_at_tile(tile, true))
 	_alliance_screen.chests_requested.connect(_offer_reward)
 	_alliance_screen.place_hq_requested.connect(func() -> void:
 		_show_screen("map")

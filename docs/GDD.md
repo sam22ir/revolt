@@ -56,7 +56,22 @@ Four mechanical resources, themed per background:
 
 A premium currency (`gems`, themed name TBD) exists for speed-ups and cosmetics only (see §8).
 
-### 2.4 Future backgrounds
+### 2.4 One world, three lands (decided 30 Dec 2026, being built)
+
+The player chooses a land when the journey starts, and it is their home for good: Tamoura, Lanrei, or the island. All three lie round one sea on **one map**, so players of all lands meet, and
+they are brothers in one war against the Iron Crown. This replaces "one server per background" (§5) once the map is ready.
+
+- **Camps keep the look of their land** (houses and flag). A camp may move anywhere; on foreign ground what is round its houses changes to suit the land.
+- **Away from home** production is 20% slower, marches 15% slower and healing 15% slower. **On the ground of the player's own alliance, in any land, there is no penalty.** Fighting strength never
+  changes. The price is shown before the move, and there is a day of grace when the ground is lost.
+- **Expedition camp:** fighters sail to another land and set up a few tents, from which they fight nearby; one at a time, no levels. The home stays where it is.
+- **Alliances mix all lands.**
+- **A season** of six to eight weeks ends the war: the regions are freed, then all alliances attack the capital together; independence day, the names of the winners kept for good, and a new
+  season begins.
+- **Three kinds of fighters** in the colonial era (replaces "infantry only", §4.3), a weekly contest between alliances (freeing, never fighting each other), equipment for heroes.
+- Order of work: alliances (done first, the penalty needs their ground), the larger map, fighters and seasons, Lanrei, the island.
+
+### 2.5 Future backgrounds
 
 Other invented countries. Each needs its own server population, so add one only when there are enough players to fill it.
 
@@ -175,12 +190,22 @@ collect resources → spend on buildings / troops / research
 - Rallies: several members join one march against a large NPC target.
 - **The great fort (29 Dec 2026):** one fort a week for the whole alliance. Every battle a member wins wears it down by the target's level (half more with the right plan), and
   each of its three parts pays every member who struck that week.
-- **The alliance's village (30 Dec 2026):** the headquarters stands on the map and grows with the alliance's level (three sizes); round it members raise five buildings, each once, to level 5
+- **The alliance's village (30 Dec 2026):** the headquarters stands on the map and grows with the alliance's level (three sizes); round it members raise six buildings, each once, to level 5
   at most and never above the alliance's own level. What a building gives reaches every member wherever their camp is: field hospital (healing), training camp (training), command post
   (rallies), shared store (storage), watchtower (cover against sweeps). Every level is donated and worked for by the members; a building being raised keeps working. A building keeps a tile's
   room from the next. Workers walk to the site as a column on the map; when the last of them is there they build for 5, 10, 20, 40 or 60 minutes by level, then walk home. They take no march's place. Data in `data/alliance-buildings.ts`.
-- **Lessons:** each member gives five times a day at most; six lessons of five levels count for everyone (`data/alliance-lessons.ts`). Buildings and lessons are added up into `perks`, which the
-  server keeps on each member's base, so the same rules read them as a village's lessons.
+- **Lantern posts (31 Dec 2026):** the one building an alliance has many of (`lantern_1` to `lantern_15`), and how its ground grows: each lights the ground round it, and the next must touch
+  that ground. They take no building slot; how many there may be follows the alliance's level and the lesson "far lights". Three levels, each shining a tile further. A chain cut in the
+  middle goes out behind the cut. Every other evening the army comes for the last light of a chain, seen seven hours before; victories won within 12 tiles of it turn it back and leave a
+  chest for everyone, else the post loses a level or goes dark and has to be lit again. An alliance with fewer than two posts is left alone (`lantern-raid.ts`, `data/lanterns.ts`).
+- **The academy and its lessons:** a building of the village. Each member gives five times a day at most; ten lessons of five levels in three rooms (people, ground, war) count for everyone
+  (`data/alliance-lessons.ts`). Without an academy a lesson stops at level 1; each level of the academy opens one more. The leader or an officer marks one lesson as first (20% more from
+  every giving). Buildings and lessons are added up into `perks`, which the server keeps on each member's base, so the same rules read them as a village's lessons; what the alliance itself
+  gains (places for members, lantern posts, building time, places in a rally) is not a perk (`allianceStat`).
+- **Ten levels:** 30 members at first, 60 at the top with "open tents"; each level asks more points and gives a slot, a post, a wider light or a larger hall.
+- **Sparks and the shop:** giving to a lesson, a building or a post earns the giver sparks; they are the player's own and buy speed-ups, supplies and hero shards in the alliance's shop, with
+  daily limits. Money never buys them (`data/alliance-shop.ts`).
+- **Moving the headquarters** keeps every building its new place still holds together; only what is left outside is lost.
 - **Help:** a minute for every hour of the job (never less than a minute), ten helps, healing included, and one button that helps everyone.
 - **What members send each other** (`alliance-aid.ts`): supplies (a parcel in the friend's gifts, within a daily limit for both) and fighters who guard the friend's camp for 8 hours, fight
   beside its own when the army comes, and always come home whole. They take no march's place.

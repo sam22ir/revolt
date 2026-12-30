@@ -57,31 +57,27 @@ static func tile_set(tiles: Array) -> Dictionary:
 			out[key(t.x, t.y)] = true
 	return out
 
-## The tiles the map already holds, which a building spot may not take: every HQ, every NPC, every resource site, every camp's square,
-## and the alliance's own build spots. Other alliances' territory is not known here; the server refuses those spots.
-static func blocked_set(snapshot: Dictionary, builds: Array) -> Dictionary:
+## The tiles the map already holds, which a building spot may not take: every HQ, NPC, resource site, village and camp with the ground close round it,
+## and the alliance's own build spots; `building` is what is being placed, and lanterns keep further from each other. Other alliances' territory is not known here; the server refuses those spots.
+static func blocked_set(snapshot: Dictionary, builds: Array, building := "") -> Dictionary:
 	var out := {}
-	for h: Variant in snapshot.get("hqs", []):
-		if h is Dictionary:
-			_keep_clear(out, h)
-	for n: Variant in snapshot.get("npcs", []):
-		if n is Dictionary:
-			out[key(int(n["x"]), int(n["y"]))] = true
-	for s: Dictionary in SitesModel.sites(snapshot):
-		out[key(int(s["x"]), int(s["y"]))] = true
-	for b: Variant in snapshot.get("bases", []):
+	var near := int(Balance.data().get("allianceBuildClearance", 0)) + 1
+	for list: Array in [snapshot.get("hqs", []), snapshot.get("npcs", []), snapshot.get("villages", []), SitesModel.sites(snapshot)]:
+		for p: Variant in list:
+			if p is Dictionary:
+				_keep_clear(out, p, near)
+	for b: Variant in (snapshot.get("bases", []) as Array) + NeighbourModel.camps(snapshot):
 		if b is Dictionary:
-			for dy in range(MapOverlay.BASE_SPAN):
-				for dx in range(MapOverlay.BASE_SPAN):
-					out[key(int(b["x"]) + dx, int(b["y"]) + dy)] = true
+			_keep_clear(out, b, near, MapOverlay.BASE_SPAN)
 	for b: Variant in builds:
 		if b is Dictionary:
-			_keep_clear(out, b)
+			var both := AllianceBuildingsModel.is_lantern(building) and AllianceBuildingsModel.is_lantern(String(b.get("building", "")))
+			_keep_clear(out, b, int((Balance.data()["lantern"] as Dictionary)["spacing"]) if both else int(Balance.data().get("allianceBuildSpacing", 1)))
 	return out
 
 ## A hall or a building stands on more than its own tile: the next one leaves room (`allianceBuildSpacing`, the rules' BUILD_SPACING).
-static func _keep_clear(out: Dictionary, at: Dictionary) -> void:
-	var near := int(Balance.data().get("allianceBuildSpacing", 1)) - 1
-	for dy in range(-near, near + 1):
-		for dx in range(-near, near + 1):
+static func _keep_clear(out: Dictionary, at: Dictionary, spacing := int(Balance.data().get("allianceBuildSpacing", 1)), span := 1) -> void:
+	var near := spacing - 1
+	for dy in range(-near, span + near):
+		for dx in range(-near, span + near):
 			out[key(int(at.get("x", -1)) + dx, int(at.get("y", -1)) + dy)] = true

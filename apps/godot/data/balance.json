@@ -2097,8 +2097,262 @@
     "speed": 22,
     "startRanks": ["leader","officer"]
   },
-  "allianceBuildingIds": ["field_hospital","command_post","training_camp","shared_store","lookout_tower","radio_tower","supply_depot"],
+  "allianceBuildingIds": ["field_hospital","command_post","training_camp","shared_store","lookout_tower","academy","radio_tower","supply_depot","lantern_1","lantern_2","lantern_3","lantern_4","lantern_5","lantern_6","lantern_7","lantern_8","lantern_9","lantern_10","lantern_11","lantern_12","lantern_13","lantern_14","lantern_15"],
   "allianceBuildings": {
+    "lantern_1": {
+      "era": "liberation",
+      "donation": {
+        "food": 120,
+        "materiel": 160,
+        "funds": 120,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 20,
+      "radius": 4,
+      "radiusPerLevel": 1,
+      "maxLevel": 3,
+      "perk": null
+    },
+    "lantern_2": {
+      "era": "liberation",
+      "donation": {
+        "food": 120,
+        "materiel": 160,
+        "funds": 120,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 20,
+      "radius": 4,
+      "radiusPerLevel": 1,
+      "maxLevel": 3,
+      "perk": null
+    },
+    "lantern_3": {
+      "era": "liberation",
+      "donation": {
+        "food": 120,
+        "materiel": 160,
+        "funds": 120,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 20,
+      "radius": 4,
+      "radiusPerLevel": 1,
+      "maxLevel": 3,
+      "perk": null
+    },
+    "lantern_4": {
+      "era": "liberation",
+      "donation": {
+        "food": 120,
+        "materiel": 160,
+        "funds": 120,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 20,
+      "radius": 4,
+      "radiusPerLevel": 1,
+      "maxLevel": 3,
+      "perk": null
+    },
+    "lantern_5": {
+      "era": "liberation",
+      "donation": {
+        "food": 120,
+        "materiel": 160,
+        "funds": 120,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 20,
+      "radius": 4,
+      "radiusPerLevel": 1,
+      "maxLevel": 3,
+      "perk": null
+    },
+    "lantern_6": {
+      "era": "liberation",
+      "donation": {
+        "food": 120,
+        "materiel": 160,
+        "funds": 120,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 20,
+      "radius": 4,
+      "radiusPerLevel": 1,
+      "maxLevel": 3,
+      "perk": null
+    },
+    "lantern_7": {
+      "era": "liberation",
+      "donation": {
+        "food": 120,
+        "materiel": 160,
+        "funds": 120,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 20,
+      "radius": 4,
+      "radiusPerLevel": 1,
+      "maxLevel": 3,
+      "perk": null
+    },
+    "lantern_8": {
+      "era": "liberation",
+      "donation": {
+        "food": 120,
+        "materiel": 160,
+        "funds": 120,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 20,
+      "radius": 4,
+      "radiusPerLevel": 1,
+      "maxLevel": 3,
+      "perk": null
+    },
+    "lantern_9": {
+      "era": "liberation",
+      "donation": {
+        "food": 120,
+        "materiel": 160,
+        "funds": 120,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 20,
+      "radius": 4,
+      "radiusPerLevel": 1,
+      "maxLevel": 3,
+      "perk": null
+    },
+    "lantern_10": {
+      "era": "liberation",
+      "donation": {
+        "food": 120,
+        "materiel": 160,
+        "funds": 120,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 20,
+      "radius": 4,
+      "radiusPerLevel": 1,
+      "maxLevel": 3,
+      "perk": null
+    },
+    "lantern_11": {
+      "era": "liberation",
+      "donation": {
+        "food": 120,
+        "materiel": 160,
+        "funds": 120,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 20,
+      "radius": 4,
+      "radiusPerLevel": 1,
+      "maxLevel": 3,
+      "perk": null
+    },
+    "lantern_12": {
+      "era": "liberation",
+      "donation": {
+        "food": 120,
+        "materiel": 160,
+        "funds": 120,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 20,
+      "radius": 4,
+      "radiusPerLevel": 1,
+      "maxLevel": 3,
+      "perk": null
+    },
+    "lantern_13": {
+      "era": "liberation",
+      "donation": {
+        "food": 120,
+        "materiel": 160,
+        "funds": 120,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 20,
+      "radius": 4,
+      "radiusPerLevel": 1,
+      "maxLevel": 3,
+      "perk": null
+    },
+    "lantern_14": {
+      "era": "liberation",
+      "donation": {
+        "food": 120,
+        "materiel": 160,
+        "funds": 120,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 20,
+      "radius": 4,
+      "radiusPerLevel": 1,
+      "maxLevel": 3,
+      "perk": null
+    },
+    "lantern_15": {
+      "era": "liberation",
+      "donation": {
+        "food": 120,
+        "materiel": 160,
+        "funds": 120,
+        "support": 0,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 20,
+      "radius": 4,
+      "radiusPerLevel": 1,
+      "maxLevel": 3,
+      "perk": null
+    },
+    "academy": {
+      "era": "liberation",
+      "donation": {
+        "food": 350,
+        "materiel": 300,
+        "funds": 450,
+        "support": 30,
+        "water": 0,
+        "fuel": 0
+      },
+      "workers": 60,
+      "radius": 3,
+      "perk": null
+    },
     "field_hospital": {
       "era": "liberation",
       "donation": {
@@ -2220,40 +2474,149 @@
     }
   },
   "allianceBuildSpacing": 2,
+  "allianceBuildClearance": 1,
   "allianceBuildingGrowth": {
     "maxLevel": 5,
     "cost": [1,2,3.5,5.5,8],
     "workers": [1,1.5,2,2.5,3],
     "ms": [300000,600000,1200000,2400000,3600000]
   },
-  "allianceLessonIds": ["swift_paths","full_packs","common_workshops","herb_gardens","many_hands","one_voice"],
+  "allianceLessonIds": ["open_tents","herb_gardens","many_hands","one_voice","far_lights","sure_masons","great_columns","swift_paths","full_packs","common_workshops"],
   "allianceLessons": {
-    "swift_paths": {
-      "stat": "march_speed",
-      "perLevel": 0.03
-    },
-    "full_packs": {
-      "stat": "carry",
-      "perLevel": 0.04
-    },
-    "common_workshops": {
-      "stat": "train_cost",
-      "perLevel": 0.03
+    "open_tents": {
+      "branch": "people",
+      "stat": "members",
+      "perLevel": 5
     },
     "herb_gardens": {
+      "branch": "people",
       "stat": "heal_cost",
       "perLevel": 0.04
     },
     "many_hands": {
+      "branch": "people",
       "stat": "help_time",
       "perLevel": 0.1
     },
     "one_voice": {
+      "branch": "people",
       "stat": "support_rate",
       "perLevel": 0.05
+    },
+    "far_lights": {
+      "branch": "ground",
+      "stat": "lanterns",
+      "perLevel": 1
+    },
+    "sure_masons": {
+      "branch": "ground",
+      "stat": "build_time",
+      "perLevel": 0.08
+    },
+    "great_columns": {
+      "branch": "war",
+      "stat": "rally_size",
+      "perLevel": 2
+    },
+    "swift_paths": {
+      "branch": "war",
+      "stat": "march_speed",
+      "perLevel": 0.03
+    },
+    "full_packs": {
+      "branch": "war",
+      "stat": "carry",
+      "perLevel": 0.04
+    },
+    "common_workshops": {
+      "branch": "war",
+      "stat": "train_cost",
+      "perLevel": 0.03
     }
   },
   "allianceLessonLevels": [500,1500,4000,9000,18000],
+  "allianceLessonFree": 1,
+  "allianceFirstBonus": 0.2,
+  "lantern": {
+    "spacing": 4,
+    "watchRadius": 12,
+    "sparksPerGive": 10
+  },
+  "allianceShop": {
+    "supplies": {
+      "price": 25,
+      "perDay": 3,
+      "level": 1,
+      "reward": {
+        "resources": {
+          "food": 500,
+          "materiel": 500,
+          "funds": 300
+        }
+      }
+    },
+    "quick_quarter": {
+      "price": 20,
+      "perDay": 3,
+      "level": 1,
+      "reward": {
+        "items": {
+          "any_15": 1
+        }
+      }
+    },
+    "quick_builders": {
+      "price": 60,
+      "perDay": 2,
+      "level": 2,
+      "reward": {
+        "items": {
+          "build_60": 1
+        }
+      }
+    },
+    "hero_letters": {
+      "price": 90,
+      "perDay": 1,
+      "level": 2,
+      "reward": {
+        "shards": 3
+      }
+    },
+    "quick_hour": {
+      "price": 80,
+      "perDay": 2,
+      "level": 4,
+      "reward": {
+        "items": {
+          "any_60": 1
+        }
+      }
+    },
+    "big_supplies": {
+      "price": 100,
+      "perDay": 1,
+      "level": 6,
+      "reward": {
+        "resources": {
+          "food": 2500,
+          "materiel": 2500,
+          "funds": 1800
+        }
+      }
+    },
+    "long_night": {
+      "price": 400,
+      "perDay": 1,
+      "level": 8,
+      "reward": {
+        "items": {
+          "any_480": 1
+        }
+      }
+    }
+  },
+  "allianceShopIds": ["supplies","quick_quarter","quick_builders","hero_letters","quick_hour","big_supplies","long_night"],
   "allianceGive": {
     "perDay": 5,
     "points": 100,
@@ -2280,29 +2643,74 @@
   },
   "allianceLevels": [
     {
-      "slots": 1,
-      "donationPoints": 0,
-      "hqRadius": 5
-    },
-    {
       "slots": 2,
-      "donationPoints": 1000,
-      "hqRadius": 6
+      "donationPoints": 0,
+      "hqRadius": 5,
+      "lanterns": 1,
+      "members": 30
     },
     {
       "slots": 3,
-      "donationPoints": 3000,
-      "hqRadius": 6
+      "donationPoints": 1000,
+      "hqRadius": 6,
+      "lanterns": 2,
+      "members": 30
     },
     {
       "slots": 4,
-      "donationPoints": 7000,
-      "hqRadius": 7
+      "donationPoints": 3000,
+      "hqRadius": 6,
+      "lanterns": 3,
+      "members": 30
     },
     {
       "slots": 5,
+      "donationPoints": 7000,
+      "hqRadius": 7,
+      "lanterns": 4,
+      "members": 30
+    },
+    {
+      "slots": 6,
       "donationPoints": 12000,
-      "hqRadius": 7
+      "hqRadius": 7,
+      "lanterns": 5,
+      "members": 30
+    },
+    {
+      "slots": 6,
+      "donationPoints": 20000,
+      "hqRadius": 8,
+      "lanterns": 6,
+      "members": 31
+    },
+    {
+      "slots": 6,
+      "donationPoints": 32000,
+      "hqRadius": 8,
+      "lanterns": 7,
+      "members": 32
+    },
+    {
+      "slots": 6,
+      "donationPoints": 48000,
+      "hqRadius": 9,
+      "lanterns": 8,
+      "members": 33
+    },
+    {
+      "slots": 6,
+      "donationPoints": 70000,
+      "hqRadius": 9,
+      "lanterns": 9,
+      "members": 34
+    },
+    {
+      "slots": 6,
+      "donationPoints": 100000,
+      "hqRadius": 10,
+      "lanterns": 10,
+      "members": 35
     }
   ],
   "allianceWorkerTroop": {

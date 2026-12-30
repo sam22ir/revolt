@@ -70,7 +70,8 @@ static func hq_piece(level: int) -> String:
 
 ## A building of an alliance's village at `level`: the marked ground at 0, a small one, then the grown one from level 3.
 static func ally_piece(building: String, level: int) -> String:
-	var sized := "ally_%s_%d" % [building, 1 if level <= 2 else 2]
+	var post := building.begins_with("lantern")
+	var sized := "ally_%s_%d" % ["lantern" if post else building, 1 if level <= (1 if post else 2) else 2]
 	return sized if level > 0 and has(sized) else "ally_site"
 
 ## `name`'s modern picture (painted in the town's style, tools/town/map_pieces.py) once the camp is modern and it has one, else `name` itself.

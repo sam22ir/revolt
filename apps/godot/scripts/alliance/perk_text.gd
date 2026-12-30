@@ -5,9 +5,10 @@ extends RefCounted
 const ICONS := {
 	"march_speed": "marches", "train_cost": "train", "train_time": "train", "train_batch": "train", "heal_cost": "wounded", "heal_batch_per_level": "wounded", "heal_time": "wounded",
 	"carry": "bag", "storage": "storage", "forecast_levels": "search", "help_time": "lend_hand", "support_rate": "support", "defence": "lock", "rally_force": "victory",
+	"members": "alliance", "lanterns": "lantern", "build_time": "hammer", "rally_size": "marches",
 }
 ## Counted in whole things; the others are shares.
-const COUNTS: Array[String] = ["heal_batch_per_level", "forecast_levels"]
+const COUNTS: Array[String] = ["heal_batch_per_level", "forecast_levels", "members", "lanterns", "rally_size"]
 
 static func vars(stat: String, value: float) -> Dictionary:
 	var lang := Fmt.lang()

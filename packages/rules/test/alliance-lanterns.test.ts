@@ -55,7 +55,7 @@ test("ten levels: each asks more and never gives less", () => {
 test("the academy opens a lesson's higher levels; what the alliance itself gains is no member's perk", () => {
   expect([lessonTop(0), lessonTop(2), lessonTop(5)]).toEqual([1, 3, 5]);
   expect(lessonBlock(0, 0)).toBeNull();
-  expect(lessonBlock(500, 0), "learned stays, more waits for the academy").toBe("academy_level");
+  expect(lessonBlock(500, 0), "learned stays, more waits for the academy").toBe("alliance_academy");
   expect(lessonBlock(500, 1)).toBeNull();
   expect(lessonBlock(18000, 5)).toBe("lesson_done");
   expect(allianceLessonLevel(500)).toBe(1);

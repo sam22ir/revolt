@@ -347,6 +347,8 @@ export interface AllianceChestView {
 
 /** What the viewer has done for the alliance since the day began. */
 export interface AllianceDayView {
+  /** The day these counts are of (missionDay). */
+  readonly day: number;
   readonly gives: number;
   readonly sent: number;
   readonly chests: number;

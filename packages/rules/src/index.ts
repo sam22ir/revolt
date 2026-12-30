@@ -45,6 +45,8 @@ export {
 export {
   allianceTerritoryOf,
   allianceLevelFor,
+  BUILD_CLEARANCE,
+  clearTiles,
   LANTERN_KIND,
   LANTERN_SPACING,
   lanternCap,

@@ -49,12 +49,13 @@ export const viewOf = async (ctx: Ctx, account: Account, m: Membership): Promise
       changed = (await settleLanterns(ctx.env.DB, m.allianceId, hq, background, ctx.now)) || changed;
     });
   if (changed) await notifyBuildings(ctx, m.allianceId);
-  const day = await loadDay(ctx.env.DB, account.id, missionDay(ctx.now, background));
+  const today = missionDay(ctx.now, background);
+  const day = await loadDay(ctx.env.DB, account.id, today);
   const chests = await loadChests(ctx.env.DB, account.id, ctx.now, CHESTS_PER_DAY - day.chests);
   const levels = {
     level, donationPoints: points, buildingSlots: slotsFor(level), lanternSlots: lanternCap(level, lessons), firstLesson, lessons, chests,
     companions: await companionsOf(ctx, account, m, view.members.length),
-    today: { gives: day.gives, sent: day.sent, chests: day.chests },
+    today: { day: today, gives: day.gives, sent: day.sent, chests: day.chests },
   };
   const together = async (): Promise<Pick<AllianceView, "perks">> => ({ perks: await loadPerks(ctx.env.DB, account.id) });
   if (hq === null) return { ...view, buildings: [], territory: [], ...levels, ...(await together()) };

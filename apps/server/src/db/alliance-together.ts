@@ -52,7 +52,7 @@ export const lessonStatement = (db: Db, allianceId: string, lesson: AllianceLess
     .prepare("INSERT INTO alliance_lessons (alliance_id, lesson, points) VALUES (?, ?, ?) ON CONFLICT (alliance_id, lesson) DO UPDATE SET points = points + excluded.points")
     .bind(allianceId, lesson, points);
 
-export interface AllianceDay extends AllianceDayView {
+export interface AllianceDay extends Omit<AllianceDayView, "day"> {
   readonly taken: number;
 }
 

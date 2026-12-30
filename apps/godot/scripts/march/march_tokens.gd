@@ -177,7 +177,7 @@ static func title_of(r: Dictionary) -> String:
 	if r["harvest"]:
 		return Loc.t("site.%s.name" % r["kind"])
 	if r.has("work"):
-		return Loc.t("together.workersFor", {"building": Loc.t("alliance.buildingDef.%s.name" % r["work"])})
+		return Loc.t("together.workersFor", {"building": AllianceBuildingsModel.name_of(String(r["work"]))})
 	if r.has("friend"):
 		return "%s %s" % [Loc.t("together.guardAt"), r["friend"]]
 	var name := Loc.t("npc.%s.name" % r["kind"]) if r["kind"] != "" else Loc.t("march.listTitle")

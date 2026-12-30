@@ -10,14 +10,15 @@ func _build(id: String, donated := {}, status := "building", workers := 0, on_wa
 	}
 
 func test_the_ids_and_eras_come_from_the_balance_table() -> void:
-	assert_eq(AllianceBuildingsModel.ids(), ["field_hospital", "command_post", "training_camp", "shared_store", "lookout_tower", "radio_tower", "supply_depot"])
+	assert_eq(AllianceBuildingsModel.village_ids("liberation"), ["field_hospital", "command_post", "training_camp", "shared_store", "lookout_tower", "academy"])
+	assert_eq(AllianceBuildingsModel.village_ids("modern"), ["radio_tower", "supply_depot"])
 	assert_eq(AllianceBuildingsModel.era_of("radio_tower"), "modern")
 	assert_eq(AllianceBuildingsModel.era_of("nope"), "")
 	assert_eq(AllianceBuildingsModel.def_of("nope"), {})
 
 func test_startable_lists_the_era_buildings_not_yet_started() -> void:
-	assert_eq(AllianceBuildingsModel.startable("liberation", []), ["field_hospital", "command_post", "training_camp", "shared_store", "lookout_tower"])
-	assert_eq(AllianceBuildingsModel.startable("liberation", [{"building": "command_post"}]), ["field_hospital", "training_camp", "shared_store", "lookout_tower"])
+	assert_eq(AllianceBuildingsModel.startable("liberation", []), ["field_hospital", "command_post", "training_camp", "shared_store", "lookout_tower", "academy"])
+	assert_eq(AllianceBuildingsModel.startable("liberation", [{"building": "command_post"}]), ["field_hospital", "training_camp", "shared_store", "lookout_tower", "academy"])
 	assert_eq(AllianceBuildingsModel.startable("modern", [{"building": "radio_tower"}]), ["supply_depot"])
 	assert_eq(AllianceBuildingsModel.startable("modern", [{"building": "radio_tower"}, {"building": "supply_depot"}]), [])
 

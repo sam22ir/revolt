@@ -21,9 +21,9 @@ export const giveCost = (hqLevel: number): Resources => {
 export const lessonTop = (academyLevel: number): number => Math.min(ALLIANCE_LESSON_LEVELS.length, LESSON_LEVEL_WITHOUT_ACADEMY + Math.max(0, Math.floor(academyLevel)));
 
 /** Why nothing more can be given to a lesson now, or null: it is learned to the end, or the academy is too small for its next level. */
-export const lessonBlock = (points: number, academyLevel: number): "lesson_done" | "academy_level" | null => {
+export const lessonBlock = (points: number, academyLevel: number): "lesson_done" | "alliance_academy" | null => {
   if (allianceLessonLeft(points) === null) return "lesson_done";
-  return allianceLessonLevel(points) >= lessonTop(academyLevel) ? "academy_level" : null;
+  return allianceLessonLevel(points) >= lessonTop(academyLevel) ? "alliance_academy" : null;
 };
 
 /** The points one giving adds: more for the lesson the leader marked. */

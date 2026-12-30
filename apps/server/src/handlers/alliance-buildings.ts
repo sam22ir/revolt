@@ -1,5 +1,7 @@
 import {
   ALLIANCE_WORKER_TROOP,
+  BASE_SPAN,
+  clearTiles,
   canPerform,
   checkTransport,
   claimedTiles,
@@ -47,9 +49,9 @@ import { authenticate, type Ctx } from "./context.ts";
 import { hqOfAlliance, hqsOfServer, notifyBuildings, ok, okWithBase } from "./alliance-view.ts";
 import { viewerFor } from "./viewer.ts";
 
-/** Tiles a build cannot take: every base, NPC, resource site, village and HQ on the map (a camp or a base is never built on). */
+/** Tiles a build cannot take: every camp, post, resource site, village and headquarters on the map, and the ground close round them. */
 const occupiedTiles = (snap: MapSnapshot): Set<string> =>
-  new Set([...snap.bases, ...snap.npcs, ...snap.hqs, ...(snap.sites ?? []), ...(snap.villages ?? [])].map((p) => tileKey(p.x, p.y)));
+  new Set([...[...snap.bases, ...(snap.neighbours?.camps ?? [])].flatMap((p) => clearTiles(p, BASE_SPAN)), ...[...snap.npcs, ...snap.hqs, ...(snap.sites ?? []), ...(snap.villages ?? [])].flatMap((p) => clearTiles(p))]);
 
 type Reason = AllianceBlockReason | AllianceBuildBlockReason;
 

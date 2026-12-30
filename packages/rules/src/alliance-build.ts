@@ -146,6 +146,16 @@ export const BUILD_SPACING = 2;
 export const LANTERN_SPACING = 4;
 const apart = (a: MapPoint, b: MapPoint): number => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
+/** Tiles left free between a building and any camp, post, site, village or headquarters, so none hides another. */
+export const BUILD_CLEARANCE = 1;
+
+/** The tiles round a place `span` tiles wide (its own tile being the first of them) that a building may not take. */
+export const clearTiles = (at: MapPoint, span = 1): TileKey[] => {
+  const out: TileKey[] = [];
+  for (let dy = -BUILD_CLEARANCE; dy < span + BUILD_CLEARANCE; dy++) for (let dx = -BUILD_CLEARANCE; dx < span + BUILD_CLEARANCE; dx++) out.push(tileKey(at.x + dx, at.y + dy));
+  return out;
+};
+
 /** The kind a leader asks for to get the next lantern post: which of LANTERN_IDS it becomes is not theirs to say. */
 export const LANTERN_KIND = "lantern";
 

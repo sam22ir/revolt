@@ -75,7 +75,7 @@ test("a build runs from the leader's start to the workers that finish it", async
       const started = await build(s, leader, "field_hospital", at.x, at.y);
       ex(started, "leader start").toMatchObject({ ok: true, alliance: { buildings: [{ building: "field_hospital", status: "building", x: at.x, y: at.y }] } });
       ex(started.alliance.territory.length, "territory").toBeGreaterThan(10);
-      ex(await build(s, leader, "field_hospital", at.x - 1, at.y), "same kind again").toMatchObject({ ok: false, reason: "already_built" });
+      ex(await build(s, leader, "field_hospital", at.x + 1, at.y), "same kind again").toMatchObject({ ok: false, reason: "already_built" });
       const spare = s.env.DB.prepare("INSERT INTO alliance_buildings (alliance_id, server, building, x, y, status, donated, workers, started_at) VALUES (?, 'algeria-1', 'shared_store', 1, 1, 'building', '{}', 0, 0)");
       await spare.bind(started.alliance.id).run();
       ex(await build(s, leader, "command_post", at.x + 1, at.y), "slot cap at level 1").toMatchObject({ ok: false, reason: "slots_full" });

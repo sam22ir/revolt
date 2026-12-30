@@ -8,7 +8,7 @@ signal picked(building: String)
 ## The picture's own size, in the map's world px; it is scaled to the page's width.
 const ROOM := Vector2(560.0, 340.0)
 const HALL := Vector2(280.0, 172.0)
-const SPOTS: Array[Vector2] = [Vector2(92.0, 118.0), Vector2(470.0, 116.0), Vector2(98.0, 262.0), Vector2(280.0, 300.0), Vector2(466.0, 262.0)]
+const SPOTS: Array[Vector2] = [Vector2(88.0, 108.0), Vector2(474.0, 106.0), Vector2(70.0, 246.0), Vector2(206.0, 302.0), Vector2(490.0, 246.0), Vector2(354.0, 302.0)]
 const PATH := Color(0.86, 0.72, 0.5, 0.5)
 const EMPTY := Color(0.32, 0.27, 0.16, 0.22)
 const LIGHT := Color("fff2b8")
@@ -40,9 +40,7 @@ func show_village(alliance: Dictionary, era: String, pick: String) -> void:
 	for b: Variant in alliance.get("buildings", []):
 		if b is Dictionary:
 			built[String(b["building"])] = b
-	for id: String in AllianceBuildingsModel.ids():
-		if AllianceBuildingsModel.era_of(id) != era or places.size() >= SPOTS.size():
-			continue
+	for id: String in AllianceBuildingsModel.village_ids(era).slice(0, SPOTS.size()):
 		var b: Variant = built.get(id)
 		places.append({"id": id, "at": SPOTS[places.size()], "level": int(b.get("level", 0)) if b is Dictionary else 0, "state": AllianceBuildingsModel.marker_state(b) if b is Dictionary else "empty"})
 	queue_redraw()

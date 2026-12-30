@@ -74,7 +74,7 @@ func test_each_place_offers_the_one_thing_to_do_there() -> void:
 		return found.size()
 	panel.render(_alliance({"buildings": [_hospital()]}), "liberation", held, 2)
 	assert_eq(panel.chosen, "field_hospital", "a standing building is shown first")
-	assert_eq(panel.picture.places.size(), 5)
+	assert_eq(panel.picture.places.size(), 6)
 	assert_eq(press.call(Loc.t("together.raise", {"level": Fmt.amount(Fmt.lang(), 2)})), 1)
 	panel.choose("training_camp")
 	assert_eq(press.call(Loc.t("together.place")), 1)
@@ -86,7 +86,7 @@ func test_each_place_offers_the_one_thing_to_do_there() -> void:
 	assert_eq(asked, [["raise", "field_hospital"], ["build", "training_camp"], ["donate", "field_hospital"], ["workers", "field_hospital"]])
 	panel.render(_alliance({"myRank": "member", "level": 1, "buildings": [_hospital()]}), "liberation", held, 2)
 	assert_eq(press.call(Loc.t("together.raise", {"level": Fmt.amount(Fmt.lang(), 2)})), 0, "a member cannot raise it, nor can anyone past the alliance's level")
-	assert_eq(press.call(Loc.t("together.give")), 6, "six lessons to give to")
+	assert_eq(press.call(Loc.t("together.give")), 9, "nine lessons to give to; the tenth waits for an academy")
 	panel.render(_alliance({"today": {"gives": 5}}), "liberation", held, 2)
 	assert_eq(press.call(Loc.t("together.give")), 0, "the day's gives are used up")
 	panel.render(_alliance(), "liberation", {"food": 1.0}, 2)
@@ -205,3 +205,66 @@ func test_the_alliance_is_read_again_when_the_workers_arrive() -> void:
 	await wait_process_frames(3)
 	session._watch_village()
 	assert_false(session._alliance_refreshing, "and not again for the same arrival")
+
+func _lantern(n: int, extra := {}) -> Dictionary:
+	return _hospital({"building": "lantern_%d" % n, "x": 8 + 4 * n, "y": 5, "level": 1}.merged(extra, true))
+
+func test_lanterns_are_counted_apart_named_by_number_and_placed_one_by_one() -> void:
+	var a := _alliance({"buildings": [_hospital(), _lantern(10), _lantern(2), _lantern(1)], "lanternSlots": 4})
+	assert_eq(LanternModel.posts(a).map(func(b: Dictionary) -> String: return b["building"]), ["lantern_1", "lantern_2", "lantern_10"])
+	assert_eq(AllianceBuildingsModel.level_summary(a)["slots_used"], 1, "a lantern takes no place in the village")
+	assert_true(LanternModel.may_place(a))
+	assert_false(LanternModel.may_place(a.merged({"lanternSlots": 3}, true)))
+	assert_string_contains(AllianceBuildingsModel.name_of("lantern_10"), Fmt.amount(Fmt.lang(), 10))
+	assert_eq(AllianceBuildingsModel.name_of("lantern"), Loc.t("alliance.buildingDef.lantern.name"))
+	assert_eq(AllianceBuildingsModel.raise_lock(_lantern(1, {"level": 3}), 10), "top")
+	assert_eq([MapArt.ally_piece("lantern_7", 1), MapArt.ally_piece("lantern_7", 2), MapArt.ally_piece("lantern_7", 0)], ["ally_lantern_1", "ally_lantern_2", "ally_site"])
+	var blocked := AllianceSpotModel.blocked_set({}, [_lantern(1)], "lantern")
+	assert_true(blocked.has("15,5"), "lanterns keep apart")
+	assert_false(AllianceSpotModel.blocked_set({}, [_lantern(1)], "academy").has("15,5"))
+
+func test_a_lantern_in_danger_is_the_first_thing_said() -> void:
+	var a := _alliance({"buildings": [_lantern(1), _lantern(2)], "raid": {"post": "lantern_2", "x": 16, "y": 5, "at": NOW + 1e6, "wins": 1, "winsNeeded": 2}})
+	assert_eq(LanternModel.raid(a, NOW), {"post": "lantern_2", "x": 16, "y": 5, "at": NOW + 1e6, "wins": 1, "need": 2, "held": false})
+	assert_eq(LanternModel.raid(a, NOW + 2e6), {}, "over")
+	assert_eq(AllianceHomeModel.cards(a, [], {}, NOW)[0]["id"], "raid")
+	assert_eq(AllianceBuildingsModel.next_due(a, NOW), NOW + 1e6, "the page reads again when they arrive")
+	var panel: VillagePanel = add_child_autofree(VillagePanel.new())
+	var seen: Array = []
+	panel.look_requested.connect(func(t: Vector2i) -> void: seen.append(t))
+	panel.render(a, "liberation", {}, 2, {}, NOW)
+	panel.choose("lantern_2")
+	assert_eq(panel.part, "lanterns")
+	panel.lanterns.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == Loc.t("together.lantern.look"))[0].pressed.emit()
+	assert_eq(seen, [Vector2i(16, 5)])
+
+func test_the_academy_opens_the_next_level_and_officers_mark_the_first() -> void:
+	var low := _alliance()
+	assert_eq(AllianceHomeModel.lesson(low, "swift_paths")["lock"], "academy")
+	assert_eq(AllianceHomeModel.lesson(low, "open_tents")["lock"], "")
+	var high := _alliance({"buildings": [_hospital({"building": "academy", "level": 2})], "firstLesson": "open_tents"})
+	assert_eq([AllianceHomeModel.lesson_top(low), AllianceHomeModel.lesson_top(high)], [1, 3])
+	assert_eq([AllianceHomeModel.lesson(high, "swift_paths")["lock"], AllianceHomeModel.lesson(high, "open_tents")["first"]], ["", true])
+	var panel: AcademyPanel = add_child_autofree(AcademyPanel.new())
+	var marked: Array = []
+	panel.first_marked.connect(func(id: String) -> void: marked.append(id))
+	var marks := func() -> Array: return panel.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == Loc.t("together.first"))
+	panel.show_alliance(high, {"food": 9e3, "materiel": 9e3}, 1)
+	assert_eq(marks.call().size(), 9, "every open lesson but the marked one")
+	marks.call()[0].pressed.emit()
+	assert_eq(marked.size(), 1)
+	panel.show_alliance(high.merged({"myRank": "member"}, true), {}, 1)
+	assert_eq(marks.call(), [])
+
+func test_the_shop_says_why_something_cannot_be_bought() -> void:
+	var state := {"sparks": {"have": 70.0, "day": 5.0, "donated": 0.0, "bought": {"quick_quarter": 3.0}}}
+	var lock := func(id: String, level: int, day: int) -> String: return ShopModel.offer(state, id, level, day)["lock"]
+	assert_eq([lock.call("supplies", 1, 5), lock.call("quick_quarter", 1, 5), lock.call("quick_quarter", 1, 6), lock.call("quick_hour", 1, 5), lock.call("quick_hour", 4, 5)], ["", "sold", "", "level", "sparks"])
+	assert_eq([ShopModel.sparks(state), ShopModel.sparks({})], [70, 0])
+	var panel: ShopPanel = add_child_autofree(ShopPanel.new())
+	var asked: Array = []
+	panel.bought.connect(func(id: String) -> void: asked.append(id))
+	panel.show_alliance(_alliance({"today": {"day": 5}}), state)
+	for b: Button in panel.find_children("*", "Button", true, false).filter(func(x: Button) -> bool: return not x.disabled):
+		b.pressed.emit()
+	assert_eq(asked, ["supplies", "quick_builders"])

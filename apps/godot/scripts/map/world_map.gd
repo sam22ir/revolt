@@ -146,8 +146,9 @@ func set_ghost(tile: Vector2i, ok: bool) -> void:
 	_objects.set_ghost(tile, ok)
 
 ## The viewer's alliance territory (see MapOverlay.set_zone) and the buildings of its village.
-func set_alliance_zone(tiles: Array[Vector2i], buildings: Array) -> void:
+func set_alliance_zone(tiles: Array[Vector2i], buildings: Array, raid := {}) -> void:
 	_objects.set_zone(tiles)
+	lantern_raid = raid
 	if buildings == _ally:
 		return
 	_ally = buildings
@@ -155,6 +156,8 @@ func set_alliance_zone(tiles: Array[Vector2i], buildings: Array) -> void:
 		apply_snapshot(snapshot)
 
 var _ally: Array = []
+## The army on its way to one of the alliance's lanterns (LanternModel.raid), or {}.
+var lantern_raid := {}
 
 ## The snapshot with the buildings of the player's own alliance in it, so they stand on the map like every other place (MapPlaces).
 func _with_ally(snap: Dictionary) -> Dictionary:
