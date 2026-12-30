@@ -207,6 +207,12 @@ func _render_detail(d: Dictionary) -> void:
 		UiKit.card_body(loot).add_child(UiKit.chips((d["loot"] as Array).map(func(item: Dictionary) -> Control:
 			return UiKit.cost_chip(item["id"], Fmt.amount(lang, item["amount"]), false))))
 	body.add_child(loot)
+	if String(d["gear"]) != "":
+		var piece := String(d["gear"]).split("_")
+		var found := UiKit.section("gear_" + piece[0], Loc.t("gear.found"))
+		UiKit.card_body(found).add_child(UiKit.label("%s · %s" % [Loc.t("gear." + piece[0]), Loc.t("gear.grade", {"n": Fmt.amount(lang, int(piece[1]))})], UiKit.BODY + 1.0, HudTheme.GOLD, true))
+		UiKit.card_body(found).add_child(UiKit.label(GearModel.effect_text(piece[0], int(piece[1])), UiKit.BODY, HudTheme.TEXT, false, true))
+		body.add_child(found)
 	if not (d["first_win"] as Array).is_empty():
 		var first := UiKit.section("trophy", Loc.t("report.firstWin", {"level": Fmt.amount(lang, int(d["level"]))}))
 		UiKit.card_body(first).add_child(RewardChips.build(d["first_win"]))

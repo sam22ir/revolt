@@ -1,3 +1,4 @@
+import { seasonEn } from "./season/en.ts";
 import { landsEn } from "./lands/en.ts";
 import { colonialEn } from "./colonial/en.ts";
 import { livingEn } from "./living/en.ts";
@@ -59,6 +60,7 @@ export const en = {
   },
   reason: {
     ...landsEn.reason,
+    ...seasonEn.reason,
     no_sweep: "There is no sweep in sight",
     no_tale: "Nobody is waiting for you today",
     unknown_option: "That choice is not possible",
@@ -828,6 +830,9 @@ export const en = {
   },
   /** The five who live in the camp (scripts/people in the Godot client). In Arabic they speak Darija, as in the recordings. */
   world: landsEn.world,
+  season: seasonEn.season,
+  contest: seasonEn.contest,
+  gear: seasonEn.gear,
   people: {
     todo: "Here is what we must do:",
     onIt: "Leave it to us",

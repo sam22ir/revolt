@@ -211,6 +211,27 @@ msgstr "Your alliance has no headquarters on the map yet."
 msgid "reason.name_there"
 msgstr "Someone in that land already has your name. Change yours first."
 
+msgid "reason.not_open"
+msgstr "The capital cannot be attacked now."
+
+msgid "reason.resting"
+msgstr "Your fighters are still resting."
+
+msgid "reason.no_piece"
+msgstr "That piece is not in the chest."
+
+msgid "reason.too_few"
+msgstr "It takes three of the same."
+
+msgid "reason.top_grade"
+msgstr "There is nothing better than this."
+
+msgid "reason.nothing_worn"
+msgstr "Nothing to take off."
+
+msgid "reason.no_prize"
+msgstr "Your alliance had too few points for a prize."
+
 msgid "reason.no_sweep"
 msgstr "There is no sweep in sight"
 
@@ -3588,6 +3609,261 @@ msgstr "Your alliance's ground shelters you: no loss."
 
 msgid "world.lossNow"
 msgstr "You are far from home. Move onto your alliance's ground, or go home, and the loss ends."
+
+msgid "season.tab"
+msgstr "Season"
+
+msgid "season.name"
+msgstr "Season {n}"
+
+msgid "season.before"
+msgstr "The first season begins in {time}"
+
+msgid "season.beforeText"
+msgstr "Seven weeks, one country, one ending. Until then, grow your camp and choose your friends."
+
+msgid "season.regions"
+msgstr "Free the country"
+
+msgid "season.regionsText"
+msgstr "Every region your alliances hold takes stones off the walls of the capital. In five weeks, everyone attacks it together."
+
+msgid "season.capital"
+msgstr "Attack the capital"
+
+msgid "season.capitalText"
+msgstr "All the alliances against one wall. Send your fighters every four hours. Every victory in the country shakes it too."
+
+msgid "season.free"
+msgstr "The country is free"
+
+msgid "season.freeText"
+msgstr "The gates are open and the drums do not stop. The names of this season are kept for good."
+
+msgid "season.truce"
+msgstr "The walls held"
+
+msgid "season.truceText"
+msgstr "Not this time. The country remembers who tried, and the next season begins soon."
+
+msgid "season.stop1"
+msgstr "Regions"
+
+msgid "season.stop2"
+msgstr "Capital"
+
+msgid "season.stop3"
+msgstr "Freedom"
+
+msgid "season.opensIn"
+msgstr "The capital opens in {time}"
+
+msgid "season.closesIn"
+msgstr "The attack ends in {time}"
+
+msgid "season.nextIn"
+msgstr "The next season begins in {time}"
+
+msgid "season.held"
+msgstr "{count} regions held"
+
+msgid "season.weaker"
+msgstr "Walls {pct}% weaker"
+
+msgid "season.walls"
+msgstr "Walls: {left} of {all}"
+
+msgid "season.mine"
+msgstr "Your blows: {count}"
+
+msgid "season.today"
+msgstr "The garrison today"
+
+msgid "season.attack"
+msgstr "Attack"
+
+msgid "season.readyIn"
+msgstr "Your fighters rest for {time}"
+
+msgid "season.attackTitle"
+msgstr "Attack the capital"
+
+msgid "season.attackText"
+msgstr "They are back within 20 minutes. Most come home unhurt."
+
+msgid "season.share"
+msgstr "Fighters to send"
+
+msgid "season.expect"
+msgstr "About {count} damage"
+
+msgid "season.loses"
+msgstr "About {count} wounded or lost"
+
+msgid "season.hit"
+msgstr "The walls shook: {count} damage!"
+
+msgid "season.fell"
+msgstr "The capital has fallen!"
+
+msgid "season.brokenBy"
+msgstr "The last blow: {name}"
+
+msgid "season.points"
+msgstr "Your points"
+
+msgid "season.steps"
+msgstr "Rewards when the season closes"
+
+msgid "season.stepAt"
+msgstr "{count} points"
+
+msgid "season.fallBonus"
+msgstr "If the capital falls and you attacked it"
+
+msgid "season.how"
+msgstr "Points come from every victory, and from each attack on the capital."
+
+msgid "season.leaders"
+msgstr "At the front"
+
+msgid "season.players"
+msgstr "Fighters"
+
+msgid "season.alliances"
+msgstr "Alliances"
+
+msgid "season.nobody"
+msgstr "Nobody yet. Be the first."
+
+msgid "season.claimTitle"
+msgstr "Season {n} is over"
+
+msgid "season.claimText"
+msgstr "This is what you earned."
+
+msgid "season.claim"
+msgstr "Collect"
+
+msgid "season.past"
+msgstr "Names we keep"
+
+msgid "season.pastFell"
+msgstr "The capital fell"
+
+msgid "season.pastHeld"
+msgstr "The walls held"
+
+msgid "season.watch"
+msgstr "See the parade"
+
+msgid "season.line1"
+msgstr "At dawn the great gate opened from the inside."
+
+msgid "season.line2"
+msgstr "{name} struck the last blow. Nobody will forget it."
+
+msgid "season.line3"
+msgstr "Now rest. And then, the next season."
+
+msgid "contest.title"
+msgstr "Race of the alliances"
+
+msgid "contest.text"
+msgstr "Who does the great fort the most harm this week? The ten best members of each alliance count."
+
+msgid "contest.ends"
+msgstr "The race ends in {time}"
+
+msgid "contest.none"
+msgstr "No alliance has struck yet this week."
+
+msgid "contest.points"
+msgstr "{count} points"
+
+msgid "contest.least"
+msgstr "A prize needs at least {count} points."
+
+msgid "contest.prizes"
+msgstr "Prizes for everyone who took part"
+
+msgid "contest.place1"
+msgstr "First"
+
+msgid "contest.place2"
+msgstr "Second"
+
+msgid "contest.place3"
+msgstr "Third"
+
+msgid "contest.place4"
+msgstr "All the others"
+
+msgid "contest.lastWeek"
+msgstr "Last week you finished in place {rank}"
+
+msgid "contest.claim"
+msgstr "Collect"
+
+msgid "gear.title"
+msgstr "Equipment"
+
+msgid "gear.dagger"
+msgstr "Dagger"
+
+msgid "gear.cloak"
+msgstr "Cloak"
+
+msgid "gear.boots"
+msgstr "Boots"
+
+msgid "gear.satchel"
+msgstr "Satchel"
+
+msgid "gear.compass"
+msgstr "Compass"
+
+msgid "gear.grade"
+msgstr "Grade {n}"
+
+msgid "gear.empty"
+msgstr "Nothing worn"
+
+msgid "gear.wear"
+msgstr "Wear"
+
+msgid "gear.off"
+msgstr "Take off"
+
+msgid "gear.merge"
+msgstr "Sew 3 into 1"
+
+msgid "gear.close"
+msgstr "Done"
+
+msgid "gear.attack"
+msgstr "+{pct}% attack"
+
+msgid "gear.defense"
+msgstr "{pct}% less damage taken"
+
+msgid "gear.speed"
+msgstr "+{pct}% marching speed"
+
+msgid "gear.carry"
+msgstr "+{pct}% carried home"
+
+msgid "gear.care"
+msgstr "{pct}% of the lost come home wounded instead"
+
+msgid "gear.none"
+msgstr "You have none of these. Victories leave pieces behind, and garrisons always do."
+
+msgid "gear.found"
+msgstr "Found there"
+
+msgid "gear.chest"
+msgstr "In the chest: {count}"
 
 msgid "people.todo"
 msgstr "Here is what we must do:"

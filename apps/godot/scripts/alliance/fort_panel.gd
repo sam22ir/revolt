@@ -8,6 +8,8 @@ signal claim_requested(title: String, items: Array, collect: Callable)
 var _live: LiveService
 var _key := ""
 var _time: Label
+## The race run on it (it keeps itself).
+var race := ContestPanel.new()
 
 func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -16,12 +18,16 @@ func _init() -> void:
 func setup(live: LiveService) -> void:
 	_live = live
 	live.changed.connect(render)
+	race.setup(live)
+	race.claim_requested.connect(func(title: String, items: Array, collect: Callable) -> void: claim_requested.emit(title, items, collect))
 
 func refresh() -> void:
 	_key = ""
 	render()
+	race.refresh()
 
 func tick(now: int) -> void:
+	race.tick(now)
 	if _time != null and is_instance_valid(_time) and FortModel.is_view(_live.fort):
 		_time.text = Loc.t("fort.ends", {"time": Fmt.duration(maxi(0, int(_live.fort["endsAt"]) - now))})
 
@@ -35,7 +41,8 @@ func render() -> void:
 	_time = null
 	for child in get_children():
 		remove_child(child)
-		child.queue_free()
+		if child != race:
+			child.queue_free()
 	if not FortModel.is_view(_live.fort):
 		add_child(EmptyState.new("npc_fortified_line", Loc.t("fort.failed" if _live.failed else "alliance.loading")))
 		return
@@ -57,6 +64,8 @@ func render() -> void:
 	for part: Dictionary in view["parts"]:
 		add_child(_part(view, part))
 	add_child(_top(view))
+	add_child(race)
+	race.refresh()
 
 func _part(view: Dictionary, part: Dictionary) -> Control:
 	var state := FortModel.part_state(view, part)

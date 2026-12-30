@@ -15,22 +15,30 @@ const COLORS := {"easy": Color("7fb245"), "even": Color("f0b43c"), "hard": Color
 static func strength(state: Dictionary, background: String) -> Dictionary:
 	var out := {}
 	for tactic: String in TacticModel.ids():
-		var picks: Array = []
-		var best := 1.0
-		for i in 3:
-			var add := ""
-			for id: String in MarchModel.available_heroes(state, background):
-				if picks.has(id):
-					continue
-				var worth := _worth(MarchModel.hero_bonus(state, {"lead": (picks + [id])[0], "deputies": (picks + [id]).slice(1)}, tactic))
-				if worth > best:
-					best = worth
-					add = id
-			if add == "":
-				break
-			picks.append(add)
-		out[tactic] = best
+		out[tactic] = _best(state, background, tactic)["worth"]
 	return out
+
+## The heroes at home that suit `tactic` best, as a march takes them ({lead, deputies}), or null with none.
+static func best_heroes(state: Dictionary, background: String, tactic: String) -> Variant:
+	var picks: Array = _best(state, background, tactic)["picks"]
+	return null if picks.is_empty() else {"lead": picks[0], "deputies": picks.slice(1)}
+
+static func _best(state: Dictionary, background: String, tactic: String) -> Dictionary:
+	var picks: Array = []
+	var best := 1.0
+	for i in 3:
+		var add := ""
+		for id: String in MarchModel.available_heroes(state, background):
+			if picks.has(id):
+				continue
+			var worth := _worth(MarchModel.hero_bonus(state, {"lead": (picks + [id])[0], "deputies": (picks + [id]).slice(1)}, tactic))
+			if worth > best:
+				best = worth
+				add = id
+		if add == "":
+			break
+		picks.append(add)
+	return {"worth": best, "picks": picks}
 
 static func _worth(bonus: Dictionary) -> float:
 	return sqrt((1.0 + float(bonus["attack"]) / 100.0) / maxf(0.2, 1.0 - float(bonus["defense"]) / 100.0))

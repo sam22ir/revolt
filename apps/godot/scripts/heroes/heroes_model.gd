@@ -108,6 +108,8 @@ static func loadout_stat(state: Dictionary, loadout: Variant, stat: String) -> f
 		for skill: Dictionary in skills:
 			if skill["stat"] == stat:
 				total += float(skill["value"]) * (1.0 + float(progression()["levelEffectStep"]) * float(level - 1))
+	for id: String in ids:
+		total += GearModel.bonus(state, id, stat)
 	return total
 
 ## "" when a recruit draw may be made, else the reason (`recruitBlock`, golden cases in data/heroes-fixtures.json): hero_hall_level, then

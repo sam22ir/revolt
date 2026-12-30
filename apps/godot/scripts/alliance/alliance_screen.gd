@@ -642,6 +642,7 @@ func _apply_tab() -> void:
 	_home_scroll.visible = _tab == "home"
 	if opens_fort and _live != null:
 		_live.load_fort()
+		_live.load_contest()
 	fort.render()
 	_rallies_key = ""
 	_help_key = ""

@@ -146,6 +146,10 @@ static func hero_bonus(state: Dictionary, loadout: Variant, tactic := "") -> Dic
 				attack[def["specialty"]] += value
 			elif skill["stat"] == "defense":
 				reduction += value
+	# What they wear counts too, whoever wears it.
+	for id: String in ids:
+		attack[Balance.data()["heroes"][ids[0]]["specialty"]] += GearModel.bonus(state, id, "attack")
+		reduction += GearModel.bonus(state, id, "defense")
 	var best := 1.0
 	for id: String in attack:
 		best = maxf(best, float(attack[id]))

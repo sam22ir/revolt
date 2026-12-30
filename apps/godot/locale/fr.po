@@ -211,6 +211,27 @@ msgstr "Votre alliance n'a pas encore de quartier général sur la carte."
 msgid "reason.name_there"
 msgstr "Quelqu'un porte déjà votre nom là-bas. Changez d'abord le vôtre."
 
+msgid "reason.not_open"
+msgstr "On ne peut pas attaquer la capitale maintenant."
+
+msgid "reason.resting"
+msgstr "Vos combattants se reposent encore."
+
+msgid "reason.no_piece"
+msgstr "Cette pièce n'est pas dans le coffre."
+
+msgid "reason.too_few"
+msgstr "Il en faut trois pareilles."
+
+msgid "reason.top_grade"
+msgstr "Il n'existe rien de mieux."
+
+msgid "reason.nothing_worn"
+msgstr "Rien à enlever."
+
+msgid "reason.no_prize"
+msgstr "Votre alliance avait trop peu de points pour un prix."
+
 msgid "reason.no_sweep"
 msgstr "Aucun ratissage en vue"
 
@@ -3588,6 +3609,261 @@ msgstr "Le terrain de votre alliance vous abrite : aucune perte."
 
 msgid "world.lossNow"
 msgstr "Vous êtes loin de chez vous. Allez sur le terrain de votre alliance, ou rentrez, et la perte s'arrête."
+
+msgid "season.tab"
+msgstr "Saison"
+
+msgid "season.name"
+msgstr "Saison {n}"
+
+msgid "season.before"
+msgstr "La première saison commence dans {time}"
+
+msgid "season.beforeText"
+msgstr "Sept semaines, un pays, une fin. D'ici là, faites grandir votre camp et choisissez vos amis."
+
+msgid "season.regions"
+msgstr "Libérer le pays"
+
+msgid "season.regionsText"
+msgstr "Chaque région tenue par vos alliances enlève des pierres aux murs de la capitale. Dans cinq semaines, tous l'attaquent ensemble."
+
+msgid "season.capital"
+msgstr "Attaquer la capitale"
+
+msgid "season.capitalText"
+msgstr "Toutes les alliances contre un seul mur. Envoyez vos combattants toutes les quatre heures. Chaque victoire dans le pays l'ébranle aussi."
+
+msgid "season.free"
+msgstr "Le pays est libre"
+
+msgid "season.freeText"
+msgstr "Les portes sont ouvertes et les tambours ne s'arrêtent plus. Les noms de cette saison sont gardés pour toujours."
+
+msgid "season.truce"
+msgstr "Les murs ont tenu"
+
+msgid "season.truceText"
+msgstr "Pas cette fois. Le pays se souvient de ceux qui ont essayé, et la prochaine saison commence bientôt."
+
+msgid "season.stop1"
+msgstr "Régions"
+
+msgid "season.stop2"
+msgstr "Capitale"
+
+msgid "season.stop3"
+msgstr "Liberté"
+
+msgid "season.opensIn"
+msgstr "La capitale s'ouvre dans {time}"
+
+msgid "season.closesIn"
+msgstr "L'attaque finit dans {time}"
+
+msgid "season.nextIn"
+msgstr "La prochaine saison commence dans {time}"
+
+msgid "season.held"
+msgstr "{count} régions tenues"
+
+msgid "season.weaker"
+msgstr "Murs affaiblis de {pct} %"
+
+msgid "season.walls"
+msgstr "Murs : {left} sur {all}"
+
+msgid "season.mine"
+msgstr "Vos coups : {count}"
+
+msgid "season.today"
+msgstr "La garnison aujourd'hui"
+
+msgid "season.attack"
+msgstr "Attaquer"
+
+msgid "season.readyIn"
+msgstr "Vos combattants se reposent encore {time}"
+
+msgid "season.attackTitle"
+msgstr "Attaquer la capitale"
+
+msgid "season.attackText"
+msgstr "Ils reviennent en moins de 20 minutes. La plupart rentrent indemnes."
+
+msgid "season.share"
+msgstr "Combattants à envoyer"
+
+msgid "season.expect"
+msgstr "Environ {count} dégâts"
+
+msgid "season.loses"
+msgstr "Environ {count} blessés ou perdus"
+
+msgid "season.hit"
+msgstr "Les murs ont tremblé : {count} dégâts !"
+
+msgid "season.fell"
+msgstr "La capitale est tombée !"
+
+msgid "season.brokenBy"
+msgstr "Le dernier coup : {name}"
+
+msgid "season.points"
+msgstr "Vos points"
+
+msgid "season.steps"
+msgstr "Récompenses à la fin de la saison"
+
+msgid "season.stepAt"
+msgstr "{count} points"
+
+msgid "season.fallBonus"
+msgstr "Si la capitale tombe et que vous l'avez attaquée"
+
+msgid "season.how"
+msgstr "Les points viennent de chaque victoire et de chaque attaque de la capitale."
+
+msgid "season.leaders"
+msgstr "En tête"
+
+msgid "season.players"
+msgstr "Combattants"
+
+msgid "season.alliances"
+msgstr "Alliances"
+
+msgid "season.nobody"
+msgstr "Personne encore. Soyez le premier."
+
+msgid "season.claimTitle"
+msgstr "La saison {n} est finie"
+
+msgid "season.claimText"
+msgstr "Voici ce que vous avez gagné."
+
+msgid "season.claim"
+msgstr "Récupérer"
+
+msgid "season.past"
+msgstr "Les noms que l'on garde"
+
+msgid "season.pastFell"
+msgstr "La capitale est tombée"
+
+msgid "season.pastHeld"
+msgstr "Les murs ont tenu"
+
+msgid "season.watch"
+msgstr "Voir le défilé"
+
+msgid "season.line1"
+msgstr "À l'aube, la grande porte s'est ouverte de l'intérieur."
+
+msgid "season.line2"
+msgstr "{name} a porté le dernier coup. Personne ne l'oubliera."
+
+msgid "season.line3"
+msgstr "Maintenant, repos. Et puis, la prochaine saison."
+
+msgid "contest.title"
+msgstr "La course des alliances"
+
+msgid "contest.text"
+msgstr "Qui abîme le plus le grand fort cette semaine ? Les dix meilleurs membres de chaque alliance comptent."
+
+msgid "contest.ends"
+msgstr "La course finit dans {time}"
+
+msgid "contest.none"
+msgstr "Aucune alliance n'a encore frappé cette semaine."
+
+msgid "contest.points"
+msgstr "{count} points"
+
+msgid "contest.least"
+msgstr "Il faut au moins {count} points pour un prix."
+
+msgid "contest.prizes"
+msgstr "Prix pour tous ceux qui ont participé"
+
+msgid "contest.place1"
+msgstr "Première"
+
+msgid "contest.place2"
+msgstr "Deuxième"
+
+msgid "contest.place3"
+msgstr "Troisième"
+
+msgid "contest.place4"
+msgstr "Toutes les autres"
+
+msgid "contest.lastWeek"
+msgstr "La semaine dernière, vous avez fini à la place {rank}"
+
+msgid "contest.claim"
+msgstr "Récupérer"
+
+msgid "gear.title"
+msgstr "Équipement"
+
+msgid "gear.dagger"
+msgstr "Dague"
+
+msgid "gear.cloak"
+msgstr "Cape"
+
+msgid "gear.boots"
+msgstr "Bottes"
+
+msgid "gear.satchel"
+msgstr "Sacoche"
+
+msgid "gear.compass"
+msgstr "Boussole"
+
+msgid "gear.grade"
+msgstr "Qualité {n}"
+
+msgid "gear.empty"
+msgstr "Rien de porté"
+
+msgid "gear.wear"
+msgstr "Porter"
+
+msgid "gear.off"
+msgstr "Enlever"
+
+msgid "gear.merge"
+msgstr "Coudre 3 en 1"
+
+msgid "gear.close"
+msgstr "Terminé"
+
+msgid "gear.attack"
+msgstr "+{pct} % d'attaque"
+
+msgid "gear.defense"
+msgstr "{pct} % de dégâts subis en moins"
+
+msgid "gear.speed"
+msgstr "+{pct} % de vitesse de marche"
+
+msgid "gear.carry"
+msgstr "+{pct} % rapportés au camp"
+
+msgid "gear.care"
+msgstr "{pct} % des perdus rentrent blessés"
+
+msgid "gear.none"
+msgstr "Vous n'en avez aucune. Les victoires laissent des pièces, et les garnisons toujours."
+
+msgid "gear.found"
+msgstr "Trouvé sur place"
+
+msgid "gear.chest"
+msgstr "Dans le coffre : {count}"
 
 msgid "people.todo"
 msgstr "Voici ce que nous devons faire :"

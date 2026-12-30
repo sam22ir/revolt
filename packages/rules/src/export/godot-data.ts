@@ -1,3 +1,5 @@
+import { ASSAULT_DAMAGE, ASSAULT_LOST, ASSAULT_WOUNDED, CAPITAL_REGION_CAP, CAPITAL_REGION_SHARE } from "../data/season.ts";
+import { GEAR_EFFECT, GEAR_MERGE, GEAR_SLOTS, MAX_GEAR_GRADE } from "../data/gear.ts";
 import { ABROAD_HEAL, ABROAD_MARCH, ABROAD_PRODUCTION, EXPEDITION_COST_PER_LEVEL, EXPEDITION_MIN_HQ, EXPEDITION_ROOM_PER_LEVEL, LAND_MOVE_COST_PER_LEVEL, LAND_MOVE_REST_MS, SAIL_MS } from "../data/lands.ts";
 import { BACKGROUND_IDS } from "../background.ts";
 /**
@@ -163,6 +165,8 @@ export const buildGodotBalance = (): unknown => ({
     zoneClearance: ZONE_CLEARANCE,
     campLookFrom: CAMP_LOOK_FROM,
   },
+  season: { damage: ASSAULT_DAMAGE, wounded: ASSAULT_WOUNDED, lost: ASSAULT_LOST, regionShare: CAPITAL_REGION_SHARE, regionCap: CAPITAL_REGION_CAP },
+  gear: { slots: [...GEAR_SLOTS], effect: GEAR_EFFECT, merge: GEAR_MERGE, maxGrade: MAX_GEAR_GRADE },
   lands: { ids: [...BACKGROUND_IDS], production: ABROAD_PRODUCTION, march: ABROAD_MARCH, heal: ABROAD_HEAL, costPerLevel: LAND_MOVE_COST_PER_LEVEL, restMs: LAND_MOVE_REST_MS, expedition: { minHq: EXPEDITION_MIN_HQ, costPerLevel: EXPEDITION_COST_PER_LEVEL, roomPerLevel: EXPEDITION_ROOM_PER_LEVEL, sailMs: SAIL_MS } },
   playerName: { min: PLAYER_NAME_MIN, max: PLAYER_NAME_MAX, cooldownMs: NAME_CHANGE_COOLDOWN_MS },
   story: STORY,

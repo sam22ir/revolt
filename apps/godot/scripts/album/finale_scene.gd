@@ -14,6 +14,7 @@ var _date := Picture.outlined("", 34.0, true)
 var _line := Picture.outlined("", 22.0, true)
 var _close := UiKit.primary_button("")
 var _step := -1
+var _lines: Array = LINES
 var _papers: Array = []
 var _time := 0.0
 var _numbers := {}
@@ -68,6 +69,7 @@ func open(state: Dictionary) -> void:
 		_papers.append({"x": randf(), "y": randf_range(-1.1, 0.9), "speed": randf_range(0.05, 0.11), "sway": randf() * TAU, "size": randf_range(9.0, 20.0), "kind": i % 3})
 	_step = -1
 	_time = 0.0
+	_lines = LINES
 	visible = true
 	set_process(true)
 	modulate.a = 0.0
@@ -76,6 +78,16 @@ func open(state: Dictionary) -> void:
 	_close.visible = false
 	GameSound.play("youyou")
 	create_tween().tween_property(self, "modulate:a", 1.0, 1.2)
+	_next()
+
+## The parade of the season whose capital fell: the same rain of papers over its own picture and words.
+func open_parade(who: String, state: Dictionary) -> void:
+	open(state)
+	_picture.texture = Picture.texture_of("scenes/parade")
+	_date.text = Loc.t("season.stop3")
+	_numbers = {"name": who}
+	_lines = ["season.line1", "season.line2", "season.line3"]
+	_step = -1
 	_next()
 
 func close() -> void:
@@ -88,16 +100,16 @@ func close() -> void:
 	finished.emit()
 
 func _next() -> void:
-	if _step >= LINES.size() - 1:
+	if _step >= _lines.size() - 1:
 		return
 	_step += 1
-	_line.text = Loc.t(LINES[_step], _numbers)
+	_line.text = Loc.t(_lines[_step], _numbers)
 	_line.modulate.a = 0.0
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween()
 	_tween.tween_property(_line, "modulate:a", 1.0, 0.8)
-	if _step == LINES.size() - 1:
+	if _step == _lines.size() - 1:
 		_close.visible = true
 		return
 	_tween.tween_interval(HOLD_S)

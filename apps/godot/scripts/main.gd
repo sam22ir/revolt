@@ -278,6 +278,7 @@ func _start() -> void:
 	_session.load_missions()
 	_live.load_events()
 	_live.load_pass()
+	_live.load_war()
 	_setup_push()
 	# Play purchases need a session: bought-but-unredeemed ones are sent again once billing connects (Billing.reconcile).
 	_setup_billing()
@@ -1199,7 +1200,8 @@ func _build_hud() -> void:
 	_live_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_live_screen.visible = false
 	_live_screen.selling = func() -> bool: return StoreModel.can_buy(_session.store, _billing.available())
-	_live_screen.setup(_live)
+	_live_screen.setup(_live, _session)
+	_live_screen.war.parade_requested.connect(func(who: String) -> void: _finale.open_parade(who, _session.state))
 	_session.store_changed.connect(_show_home_buttons)
 	_live_screen.closed.connect(func() -> void: _show_screen(_home))
 	_live_screen.claim_requested.connect(_offer_reward)
@@ -1496,7 +1498,7 @@ func _update_dots() -> void:
 	var now := _clock.now_ms(Time.get_ticks_msec())
 	_bottom.buttons["alliance"].set_dot(HudModel.alliance_dot(_session.unread(), HelpModel.open_requests(_session.help, now).size() + (AllianceHomeModel.chests_of(_session.alliance).size() if _session.alliance is Dictionary else 0)))
 	_bottom.buttons["reports"].set_dot(_reports_unseen)
-	_live_button.set_dot(LiveModel.waiting(_live.events, _live.season) > 0)
+	_live_button.set_dot(LiveModel.waiting(_live.events, _live.season) > 0 or SeasonModel.calls(_live.war, _clock.now_ms(Time.get_ticks_msec())))
 	_bottom.buttons["missions"].set_dot(MissionsModel.claimable(_session.missions) > 0)
 	_gifts_button.set_dot(GiftModel.waiting(_session.gifts, now) > 0)
 	_story_button.set_dot(StoryModel.claimable(_session.state, _session.background))

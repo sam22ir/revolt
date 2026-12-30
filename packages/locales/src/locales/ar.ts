@@ -1,3 +1,4 @@
+import { seasonAr } from "./season/ar.ts";
 import { landsAr } from "./lands/ar.ts";
 import { colonialAr } from "./colonial/ar.ts";
 import { livingAr } from "./living/ar.ts";
@@ -61,6 +62,7 @@ export const ar: LocaleShape = {
   },
   reason: {
     ...landsAr.reason,
+    ...seasonAr.reason,
     no_sweep: "لا توجد حملة تمشيط قريبة",
     no_tale: "لا أحد ينتظرك اليوم",
     unknown_option: "هذا الخيار غير ممكن",
@@ -830,6 +832,9 @@ export const ar: LocaleShape = {
   },
   /** The five who live in the camp (scripts/people in the Godot client). In Arabic they speak Darija, as in the recordings. */
   world: landsAr.world,
+  season: seasonAr.season,
+  contest: seasonAr.contest,
+  gear: seasonAr.gear,
   people: {
     todo: "هذا ما علينا فعله:",
     onIt: "نحن لها",

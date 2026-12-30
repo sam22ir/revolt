@@ -11,10 +11,12 @@ signal store_requested
 ## Whether anything can be bought. While it cannot, the pass shows its free side only: nobody is shown a door that does not open.
 var selling := func() -> bool: return true
 
-const TABS: Array[String] = ["events", "pass"]
+const TABS: Array[String] = ["season", "events", "pass"]
 
 var _live: LiveService
-var _tab := "events"
+var _tab := "season"
+## The season's own tab; it keeps itself while the others are drawn again.
+var war := SeasonView.new()
 var _key := ""
 var _now := 0
 var _tabs := {}
@@ -49,10 +51,13 @@ func _ready() -> void:
 			_key = ""
 			_live.load_events()
 			_live.load_pass()
+			_live.load_war()
 			_render())
 
-func setup(live: LiveService) -> void:
+func setup(live: LiveService, session: Session) -> void:
 	_live = live
+	war.setup(live, session)
+	war.claim_requested.connect(func(title: String, items: Array, collect: Callable) -> void: claim_requested.emit(title, items, collect))
 	live.changed.connect(_render)
 
 func refresh() -> void:
@@ -69,6 +74,9 @@ func show_tab(id: String) -> void:
 
 func tick(now: int) -> void:
 	_now = now
+	if _tab == "season":
+		war.tick(now)
+		war.render()
 	for t: Array in _times:
 		(t[0] as Label).text = Loc.t(t[1], {"time": Fmt.duration(maxi(0, int(t[2]) - now))})
 
@@ -77,16 +85,23 @@ func _render() -> void:
 		return
 	set_title(Loc.t("livePage.title"), Loc.t("settings.back"))
 	for id in TABS:
-		(_tabs[id] as Button).text = Loc.t("live.tab." + id)
+		(_tabs[id] as Button).text = Loc.t("season.tab") if id == "season" else Loc.t("live.tab." + id)
 	var key := JSON.stringify([Fmt.lang(), _tab, _live.events.get("events", []) if _tab == "events" else [], _live.season if _tab == "pass" else {}, _live.failed])
 	if key == _key:
+		if _tab == "season":
+			war.render()
 		return
 	_key = key
 	_times = []
 	for child in body.get_children():
 		body.remove_child(child)
-		child.queue_free()
-	if _tab == "events":
+		if child != war:
+			child.queue_free()
+	if _tab == "season":
+		body.add_child(war)
+		war.tick(_now)
+		war.refresh()
+	elif _tab == "events":
 		_render_events()
 	else:
 		_render_pass()

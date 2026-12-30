@@ -1,3 +1,4 @@
+import { seasonFr } from "./season/fr.ts";
 import { landsFr } from "./lands/fr.ts";
 import { colonialFr } from "./colonial/fr.ts";
 import { livingFr } from "./living/fr.ts";
@@ -64,6 +65,7 @@ export const fr: LocaleShape = {
   },
   reason: {
     ...landsFr.reason,
+    ...seasonFr.reason,
     no_sweep: "Aucun ratissage en vue",
     no_tale: "Personne ne vous attend aujourd’hui",
     unknown_option: "Ce choix n’est pas possible",
@@ -833,6 +835,9 @@ export const fr: LocaleShape = {
   },
   /** The five who live in the camp (scripts/people in the Godot client). In Arabic they speak Darija, as in the recordings. */
   world: landsFr.world,
+  season: seasonFr.season,
+  contest: seasonFr.contest,
+  gear: seasonFr.gear,
   people: {
     todo: "Voici ce que nous devons faire :",
     onIt: "Compte sur nous",
