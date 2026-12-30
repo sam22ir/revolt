@@ -7,6 +7,10 @@ import {
   donationMet,
   marchFuelCost,
   raiseBuild,
+  backgroundOfServer,
+  missionDay,
+  RESOURCE_IDS,
+  sparksForDonation,
   startBuild,
   tileKey,
   travelMs,
@@ -170,7 +174,7 @@ export const postBuildDonate = async (ctx: Ctx): Promise<Response> => {
     const before = state.builds.find((b) => b.building === building);
     const after = r.state.builds.find((b) => b.building === building);
     if (before === undefined || after === undefined) throw new Error("donated build vanished");
-    await ledger.change(account.id, (b) => ({ ...b, resources: r.donor }));
+    await ledger.change(account.id, (b) => sparksForDonation({ ...b, resources: r.donor }, RESOURCE_IDS.reduce((n, k) => n + r.accepted[k], 0), missionDay(ctx.now, backgroundOfServer(account.server))));
     outcome = null;
     return [
       ...donationStatements(db, m.allianceId, after, before.donated),

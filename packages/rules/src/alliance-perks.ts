@@ -1,6 +1,6 @@
 import type { AllianceBuildSite } from "./alliance-build.ts";
 import { siteLevel } from "./alliance-site.ts";
-import { ALLIANCE_LESSONS, ALLIANCE_LESSON_IDS, type AllianceLessonId } from "./data/alliance-lessons.ts";
+import { ALLIANCE_LESSONS, ALLIANCE_LESSON_IDS, isAllianceStat, type AllianceLessonId } from "./data/alliance-lessons.ts";
 import { ALLIANCE_BUILDINGS } from "./data/alliance-buildings.ts";
 import { LESSON_STATS } from "./data/villages.ts";
 import { allianceLessonLevel } from "./alliance-lessons.ts";
@@ -29,9 +29,12 @@ export const alliancePerks = (builds: readonly Pick<AllianceBuildSite, "building
   };
   for (const b of builds) {
     const { perk } = ALLIANCE_BUILDINGS[b.building];
-    add(perk.stat, perk.values[siteLevel(b) - 1] ?? 0);
+    if (perk !== null) add(perk.stat, perk.values[siteLevel(b) - 1] ?? 0);
   }
-  for (const id of ALLIANCE_LESSON_IDS) add(ALLIANCE_LESSONS[id].stat, ALLIANCE_LESSONS[id].perLevel * allianceLessonLevel(lessons[id] ?? 0));
+  for (const id of ALLIANCE_LESSON_IDS) {
+    const { stat, perLevel } = ALLIANCE_LESSONS[id];
+    if (!isAllianceStat(stat)) add(stat, perLevel * allianceLessonLevel(lessons[id] ?? 0));
+  }
   return Object.fromEntries(PERK_STATS.filter((s) => sum[s] !== undefined).map((s) => [s, sum[s]])) as AlliancePerks;
 };
 

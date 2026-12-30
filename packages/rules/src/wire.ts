@@ -272,12 +272,25 @@ export interface AllianceView {
   readonly level?: number;
   readonly donationPoints?: number;
   readonly buildingSlots?: number;
+  /** How many lantern posts it may have. They take no building slot. */
+  readonly lanternSlots?: number;
+  /** The army on its way to one of its posts, once seen, and the victories won near it so far. Null when it stays away. */
+  readonly raid?: LanternRaidView | null;
+  /** The lesson its leader marked for everyone, or null. */
+  readonly firstLesson?: string | null;
   readonly lessons?: AllianceLessonsView;
   readonly companions?: readonly CompanionView[];
   readonly chests?: readonly AllianceChestView[];
   readonly today?: AllianceDayView;
   /** What the alliance gives each member now. */
   readonly perks?: AlliancePerks;
+}
+
+export interface LanternRaidView extends MapPoint {
+  readonly post: string;
+  readonly at: number;
+  readonly wins: number;
+  readonly winsNeeded: number;
 }
 
 /** One alliance building as its members see it. */

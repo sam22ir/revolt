@@ -24,7 +24,7 @@ import {
 } from "@revolt/rules";
 import { loadBase, saveBaseStatement } from "./bases.ts";
 import { loadServerZones, loadZones } from "./alliance-zones.ts";
-import { endTogetherStatements } from "./alliance-together.ts";
+import { endTogetherStatements, loadLessonPoints } from "./alliance-together.ts";
 import type { Db, DbStatement } from "./db.ts";
 
 /** A batch that found its condition changed (an assertion row was inserted): nothing was written, so the caller re-reads. */
@@ -113,8 +113,24 @@ export const loadBuildings = async (db: Db, allianceId: string, hq: MapPoint): P
     donationPoints: t?.donation_points ?? 0,
     builds: rows.results.map(siteOf).filter((s): s is AllianceBuildSite => s !== null),
     zones: await loadZones(db, allianceId),
+    lessons: await loadLessonPoints(db, allianceId),
   };
 };
+
+/** The points an alliance has and the lesson its leader marked. */
+export const loadTreasury = async (db: Db, allianceId: string): Promise<{ readonly points: number; readonly firstLesson: string | null }> => {
+  const r = await db.prepare("SELECT donation_points, first_lesson FROM alliance_treasury WHERE alliance_id = ?").bind(allianceId).first<{ donation_points: number; first_lesson: string | null }>();
+  return { points: r?.donation_points ?? 0, firstLesson: r?.first_lesson ?? null };
+};
+
+/** The level the alliance's academy works at; 0 without one. */
+export const loadAcademyLevel = async (db: Db, allianceId: string): Promise<number> =>
+  (await db.prepare("SELECT level FROM alliance_buildings WHERE alliance_id = ? AND building = 'academy'").bind(allianceId).first<{ level: number }>())?.level ?? 0;
+
+export const firstLessonStatement = (db: Db, allianceId: string, lesson: string | null): DbStatement =>
+  db
+    .prepare("INSERT INTO alliance_treasury (alliance_id, donation_points, first_lesson) VALUES (?, 0, ?) ON CONFLICT (alliance_id) DO UPDATE SET first_lesson = excluded.first_lesson")
+    .bind(allianceId, lesson);
 
 /** Every alliance with an HQ on this server, with its buildings: what other alliances claim. */
 export const loadServerBuildings = async (db: Db, server: string, hqs: ReadonlyMap<string, MapPoint>): Promise<Map<string, AllianceBuildings>> => {
@@ -364,6 +380,8 @@ export const endAllianceBuildingsStatements = async (db: Db, world: World, allia
     db.prepare("DELETE FROM alliance_treasury WHERE alliance_id = ?").bind(allianceId),
     db.prepare("DELETE FROM alliance_rally_wins WHERE alliance_id = ?").bind(allianceId),
     db.prepare("DELETE FROM alliance_zones WHERE alliance_id = ?").bind(allianceId),
+    db.prepare("DELETE FROM alliance_lantern_wins WHERE alliance_id = ?").bind(allianceId),
+    db.prepare("DELETE FROM alliance_lantern_raids WHERE alliance_id = ?").bind(allianceId),
     ...endTogetherStatements(db, allianceId),
   ];
 };
@@ -388,7 +406,7 @@ export const buildingViews = (state: AllianceBuildings, marches: readonly Worker
   const territory = allianceTerritoryOf(state);
   const inactive = new Set(territory.inactive.map((b) => b.building));
   const buildings: AllianceBuildingView[] = state.builds.map((b) => {
-    const need = siteNeeds(b);
+    const need = siteNeeds(b, state.lessons);
     const onWay = marches.filter((m) => m.building === b.building && !m.delivered).reduce((n, m) => n + m.count, 0);
     return {
       x: b.x,

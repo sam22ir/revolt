@@ -22,7 +22,7 @@ export interface Guard {
 /** The resources a member can put in a parcel. Support is the people's own, water and fuel stay where they are. */
 export const SENDABLE = ["food", "materiel", "funds"] as const;
 
-export const FRIEND_BLOCK_REASONS = ["nothing_offered", "insufficient", "send_limit", "take_limit", "gifts_full", "guards_full", "no_camp", "own_camp"] as const;
+export const FRIEND_BLOCK_REASONS = ["academy_level", "nothing_offered", "insufficient", "send_limit", "take_limit", "gifts_full", "guards_full", "no_camp", "own_camp"] as const;
 export type FriendBlockReason = (typeof FRIEND_BLOCK_REASONS)[number];
 
 export const sendLimit = (hqLevel: number): number => SEND_PER_LEVEL * Math.max(1, Math.floor(hqLevel));

@@ -1,4 +1,5 @@
-import { ALLIANCE_LESSON_LEVELS, GIVE_COST_PER_LEVEL } from "./data/alliance-lessons.ts";
+import type { LessonPoints } from "./alliance-perks.ts";
+import { ALLIANCE_LESSON_IDS, ALLIANCE_LESSON_LEVELS, ALLIANCE_LESSONS, FIRST_LESSON_BONUS, GIVE_COST_PER_LEVEL, GIVE_POINTS, LESSON_LEVEL_WITHOUT_ACADEMY, type AllianceStat } from "./data/alliance-lessons.ts";
 import { ZERO_RESOURCES, type Resources } from "./resources.ts";
 
 /** The level a lesson has reached with `points` given: 0 to 5. */
@@ -15,3 +16,19 @@ export const giveCost = (hqLevel: number): Resources => {
   const n = Math.max(1, Math.floor(hqLevel));
   return { ...ZERO_RESOURCES, food: GIVE_COST_PER_LEVEL.food * n, materiel: GIVE_COST_PER_LEVEL.materiel * n };
 };
+
+/** The level a lesson may be studied to, with the academy at `academyLevel` (0: none stands). */
+export const lessonTop = (academyLevel: number): number => Math.min(ALLIANCE_LESSON_LEVELS.length, LESSON_LEVEL_WITHOUT_ACADEMY + Math.max(0, Math.floor(academyLevel)));
+
+/** Why nothing more can be given to a lesson now, or null: it is learned to the end, or the academy is too small for its next level. */
+export const lessonBlock = (points: number, academyLevel: number): "lesson_done" | "academy_level" | null => {
+  if (allianceLessonLeft(points) === null) return "lesson_done";
+  return allianceLessonLevel(points) >= lessonTop(academyLevel) ? "academy_level" : null;
+};
+
+/** The points one giving adds: more for the lesson the leader marked. */
+export const givePoints = (first: boolean): number => Math.round(GIVE_POINTS * (1 + (first ? FIRST_LESSON_BONUS : 0)));
+
+/** What the lessons add to one of the alliance's own numbers. */
+export const allianceStat = (stat: AllianceStat, lessons: LessonPoints): number =>
+  ALLIANCE_LESSON_IDS.reduce((sum, id) => sum + (ALLIANCE_LESSONS[id].stat === stat ? ALLIANCE_LESSONS[id].perLevel * allianceLessonLevel(lessons[id] ?? 0) : 0), 0);

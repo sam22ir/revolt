@@ -1,6 +1,8 @@
 import {
   ALLIANCE_NAME_MAX,
   allianceLevelFor,
+  allianceTerritoryOf,
+  tileKey,
   canKick,
   canPerform,
   claimedTiles,
@@ -199,14 +201,17 @@ export const postHq = async (ctx: Ctx): Promise<Response> => {
   const map = ctx.deps.map(ctx.env, account.server);
   const current = await hqOfAlliance(ctx, account.server, m.allianceId);
   const state = current === null ? null : await loadBuildings(db, m.allianceId, current);
-  const lost = state === null ? [] : state.builds.map((b) => b.building);
-  if (lost.length > 0 && confirm !== true) return json({ ok: false, reason: "buildings_will_be_lost", buildings: lost, now: ctx.now });
   const others = [...(await loadServerBuildings(db, account.server, await hqsOfServer(ctx, account.server)))]
     .filter(([k]) => k !== m.allianceId)
     .map(([, v]) => v);
+  const claimed = claimedTiles(others);
+  // A headquarters may slide along the alliance's own ground: what the new place still holds together stands on. The rest is lost.
+  const kept = state === null ? null : allianceTerritoryOf({ ...state, hq: { x, y } }, claimed);
+  const lost = state === null || kept === null ? [] : state.builds.filter((b) => !kept.tiles.has(tileKey(b.x, b.y))).map((b) => b.building);
+  if (lost.length > 0 && confirm !== true) return json({ ok: false, reason: "buildings_will_be_lost", buildings: lost, now: ctx.now });
   // The new territory is the HQ's disc at the alliance's level. Captured zones are kept if they still connect to it.
   const radius = hqRadiusFor(allianceLevelFor(state?.donationPoints ?? 0));
-  const move = moveHq({ x, y, radius }, lost, state?.zones ?? [], claimedTiles(others));
+  const move = moveHq({ x, y, radius }, lost, state?.zones ?? [], claimed, kept?.tiles);
   // Off the map or on a mountain, the map's own check below gives the reason.
   if (!move.ok && move.reason === "tile_taken") return refuse(ctx, "tile_taken");
   const zones = move.ok ? { zonesKept: move.zonesKept, zonesReturned: move.zonesReturned } : { zonesKept: [], zonesReturned: [] };
@@ -215,9 +220,9 @@ export const postHq = async (ctx: Ctx): Promise<Response> => {
   if (zones.zonesReturned.length > 0) await map.releaseZones(m.allianceId, zones.zonesReturned, ctx.now);
   if (lost.length > 0) {
     await commitPlanned(async () => {
-      const marches = await loadWorkerMarches(db, m.allianceId);
-      const statements = await dismantleStatements(db, await loadWorld(db, account.server), m.allianceId, marches, lost, ctx.now);
-      return [...statements, db.prepare("DELETE FROM alliance_buildings WHERE alliance_id = ?").bind(m.allianceId)];
+      const gone = new Set<string>(lost);
+      const marches = (await loadWorkerMarches(db, m.allianceId)).filter((w) => gone.has(w.building));
+      return dismantleStatements(db, await loadWorld(db, account.server), m.allianceId, marches, lost, ctx.now);
     }, db);
     await notifyBuildings(ctx, m.allianceId);
   }

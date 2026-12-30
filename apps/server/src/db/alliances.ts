@@ -1,7 +1,9 @@
 import {
-  MAX_ALLIANCE_MEMBERS,
+  allianceLevelFor,
+  memberCap,
   nameKey,
   type AllianceBlockReason,
+  type AllianceLessonId,
   type AllianceListItem,
   type AllianceMemberView,
   type AllianceRank,
@@ -43,6 +45,18 @@ export const findMembership = async (db: Db, accountId: string): Promise<Members
 
 const RANK_SORT = "CASE m.rank WHEN 'leader' THEN 0 WHEN 'officer' THEN 1 ELSE 2 END";
 
+/** How many members an alliance may have now: by its level and the lesson that makes room. */
+export const loadMemberCap = async (db: Db, allianceId: string): Promise<number> => {
+  const r = await db
+    .prepare(`SELECT (SELECT donation_points FROM alliance_treasury WHERE alliance_id = ?1) AS points, (SELECT points FROM alliance_lessons WHERE alliance_id = ?1 AND lesson = '${ROOM_LESSON}') AS room`)
+    .bind(allianceId)
+    .first<{ points: number | null; room: number | null }>();
+  return capOf(r?.points ?? 0, r?.room ?? 0);
+};
+
+const ROOM_LESSON = "open_tents" satisfies AllianceLessonId;
+const capOf = (points: number, room: number): number => memberCap(allianceLevelFor(points), { [ROOM_LESSON]: room });
+
 /** The alliance as one of its members sees it. Handles only: no account id leaves this function. */
 export const loadAllianceView = async (db: Db, m: Membership, viewerId: string, hq: { x: number; y: number } | null): Promise<AllianceView> => {
   const rows = await db
@@ -53,7 +67,7 @@ export const loadAllianceView = async (db: Db, m: Membership, viewerId: string, 
     .bind(m.allianceId)
     .all<{ account_id: string; rank: AllianceRank; joined_at: number; handle: string }>();
   const members: AllianceMemberView[] = rows.results.map((r) => ({ handle: r.handle, rank: r.rank, joinedAt: r.joined_at, me: r.account_id === viewerId }));
-  return { id: m.allianceId, name: m.allianceName, tag: m.allianceTag, myRank: m.rank, members, maxMembers: MAX_ALLIANCE_MEMBERS, hq };
+  return { id: m.allianceId, name: m.allianceName, tag: m.allianceTag, myRank: m.rank, members, maxMembers: await loadMemberCap(db, m.allianceId), hq };
 };
 
 /** Escapes LIKE wildcards so a search for "50%" means the characters, not a pattern. */
@@ -65,12 +79,13 @@ export const SEARCH_LIMIT = 20;
 export const searchAlliances = async (db: Db, server: string, q: string): Promise<AllianceListItem[]> => {
   const r = await db
     .prepare(
-      `SELECT a.id, a.name, a.tag, (SELECT COUNT(*) FROM alliance_members m WHERE m.alliance_id = a.id) AS members
+      `SELECT a.id, a.name, a.tag, (SELECT COUNT(*) FROM alliance_members m WHERE m.alliance_id = a.id) AS members,
+         (SELECT donation_points FROM alliance_treasury t WHERE t.alliance_id = a.id) AS points, (SELECT points FROM alliance_lessons l WHERE l.alliance_id = a.id AND l.lesson = '${ROOM_LESSON}') AS room
        FROM alliances a WHERE a.server = ? AND a.name_key LIKE ? ESCAPE '\\' ORDER BY members DESC, a.name_key LIMIT ?`,
     )
     .bind(server, likePrefix(nameKey(q)), SEARCH_LIMIT)
-    .all<{ id: string; name: string; tag: string; members: number }>();
-  return r.results.map((x) => ({ ...x, maxMembers: MAX_ALLIANCE_MEMBERS }));
+    .all<{ id: string; name: string; tag: string; members: number; points: number | null; room: number | null }>();
+  return r.results.map((x) => ({ id: x.id, name: x.name, tag: x.tag, members: x.members, maxMembers: capOf(x.points ?? 0, x.room ?? 0) }));
 };
 
 export type CreateResult = { readonly ok: true } | { readonly ok: false; readonly reason: "name_taken" | "tag_taken" | "already_member" };
@@ -100,6 +115,7 @@ export const allianceExists = async (db: Db, id: string, server: string): Promis
 
 /** Joins as a member unless the alliance is full or gone: one guarded statement, so the cap cannot be raced. */
 export const joinAlliance = async (db: Db, accountId: string, allianceId: string, server: string, now: number): Promise<{ ok: true } | { ok: false; reason: AllianceBlockReason }> => {
+  const cap = await loadMemberCap(db, allianceId);
   try {
     const r = await db
       .prepare(
@@ -107,7 +123,7 @@ export const joinAlliance = async (db: Db, accountId: string, allianceId: string
          SELECT ?, ?, 'member', ? WHERE EXISTS (SELECT 1 FROM alliances WHERE id = ? AND server = ?)
            AND (SELECT COUNT(*) FROM alliance_members WHERE alliance_id = ?) < ?`,
       )
-      .bind(accountId, allianceId, now, allianceId, server, allianceId, MAX_ALLIANCE_MEMBERS)
+      .bind(accountId, allianceId, now, allianceId, server, allianceId, cap)
       .run();
     if (r.meta.changes === 1) return { ok: true };
     return { ok: false, reason: (await allianceExists(db, allianceId, server)) ? "alliance_full" : "alliance_gone" };

@@ -1,4 +1,5 @@
 import { isPerkStat } from "./alliance-perks.ts";
+import { isShopOfferId } from "./data/alliance-shop.ts";
 import { MARCH_RESULTS, type BaseState } from "./base-state.ts";
 import { BUILDING_IDS } from "./building-id.ts";
 import { MAX_BUILDING_LEVEL } from "./data/buildings.ts";
@@ -138,6 +139,9 @@ const isSweep = (v: unknown): boolean =>
     isFiniteNumber(v.beaten) &&
     (v.order === null || (isRecord(v.order) && isFiniteNumber(v.order.window) && isSweepChoice(v.order.choice))));
 
+const isSparks = (v: unknown): boolean =>
+  v === undefined || (isRecord(v) && isFiniteNumber(v.have) && v.have >= 0 && isFiniteNumber(v.day) && isFiniteNumber(v.donated) && v.bought !== undefined && isCounts(v.bought, isShopOfferId));
+
 const isTale = (v: unknown): boolean =>
   v === undefined || (isRecord(v) && isFiniteNumber(v.day) && isTaleId(v.id) && typeof v.option === "string" && typeof v.outcome === "string" && isFiniteNumber(v.told));
 
@@ -162,6 +166,7 @@ export const isBaseState = (v: unknown): v is BaseState => {
     isCounts(v.friends, (k) => /^\d$/.test(k)) &&
     isPerks(v.perks) &&
     isGuards(v.guards) &&
+    isSparks(v.sparks) &&
     isQueue(v.queue) &&
     (v.queue2 === undefined || isQueue(v.queue2)) &&
     isTroops(v.troops) &&

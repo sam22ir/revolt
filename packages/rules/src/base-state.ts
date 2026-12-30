@@ -13,6 +13,7 @@ import type { LessonId, NeedKind } from "./data/villages.ts";
 import type { VillageTrust } from "./villages.ts";
 import type { GiftLedger } from "./gifts.ts";
 import type { ItemCounts } from "./items.ts";
+import type { SparkLedger } from "./alliance-shop.ts";
 import type { Guard } from "./alliance-aid.ts";
 import type { AlliancePerks } from "./alliance-perks.ts";
 
@@ -143,6 +144,8 @@ export interface BaseState {
   readonly perks?: AlliancePerks;
   /** Fighters friends lent to this camp (src/alliance-aid.ts). Absent until the first. */
   readonly guards?: readonly Guard[];
+  /** Sparks earned by giving to an alliance, and what they bought today (src/alliance-shop.ts). Absent until the first. */
+  readonly sparks?: SparkLedger;
   readonly resources: Resources;
   readonly levels: Readonly<Record<BuildingId, number>>;
   /** What the first builders are at. */
