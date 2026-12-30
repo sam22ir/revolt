@@ -1,5 +1,6 @@
 import { colonialAr } from "./colonial/ar.ts";
 import { livingAr } from "./living/ar.ts";
+import { togetherAr } from "./together/ar.ts";
 import { guidingAr } from "./guiding/ar.ts";
 import type { LocaleShape } from "../locale-shape.ts";
 
@@ -125,6 +126,19 @@ export const ar: LocaleShape = {
     unknown_building: "هذا المبنى غير موجود",
     wrong_era: "هذا المبنى غير متاح في هذا العصر",
     already_built: "يملك تحالفك هذا المبنى بالفعل",
+    gives_done: "ساهمت بكل ما يمكنك اليوم. عد غدًا",
+    lesson_done: "تعلمتم هذا الدرس حتى النهاية",
+    chest_gone: "لا صندوق في الانتظار",
+    chests_done: "فتحت كل ما يمكنك فتحه من الصناديق اليوم",
+    no_help_open: "لا أحد يحتاج إلى مساعدة الآن",
+    top_level: "بلغ أعلى مستوى",
+    alliance_level: "يجب أن يبلغ التحالف مستوى أعلى أولًا",
+    send_limit: "هذا أكثر مما يمكنك إرساله اليوم",
+    take_limit: "لا يستطيع رفيقك استلام المزيد اليوم",
+    gifts_full: "هدايا رفيقك ممتلئة. عليه أن يفتح بعضها أولًا",
+    guards_full: "يحرس المعسكر ما يكفي من الرفاق",
+    no_camp: "ليس لرفيقك معسكر على الخريطة بعد",
+    own_camp: "هذا معسكرك أنت",
     slots_full: "لا توجد خانة مبانٍ فارغة في تحالفك. ارفع المستوى لإضافة المزيد.",
     no_build: "لم يبدأ بناء هذا المبنى",
     build_done: "اكتمل هذا المبنى بالفعل",
@@ -493,11 +507,13 @@ export const ar: LocaleShape = {
       done: "مكتمل",
     },
     buildingDef: {
-      field_hospital: { name: "مستشفى ميداني", effect: "يعالج {{percent}}% إضافية من الجرحى بعد كل معركة." },
-      command_post: { name: "مركز القيادة", effect: "تحمل الحشود {{riders}} مقاتلين إضافيين وتتجمع أسرع بنسبة {{percent}}%." },
-      training_camp: { name: "معسكر تدريب", effect: "التدريب أسرع بنسبة {{percent}}% للأعضاء القريبين." },
-      radio_tower: { name: "برج اللاسلكي", effect: "يُظهر تحركات جيش الرماد ضمن {{tiles}} خانة." },
-      supply_depot: { name: "مستودع الإمداد", effect: "يسحب الأعضاء {{percent}}% من الماء والوقود المشترك من المستودع." },
+      field_hospital: { name: "مستشفى ميداني", effect: "يتعافى الجرحى أسرع بنسبة {{percent}}% في معسكر كل عضو." },
+      command_post: { name: "مركز القيادة", effect: "الحشود أقوى بنسبة {{percent}}%." },
+      training_camp: { name: "معسكر تدريب", effect: "يتدرب المقاتلون أسرع بنسبة {{percent}}% في معسكر كل عضو." },
+      shared_store: { name: "مخزن مشترك", effect: "تتسع مخازن كل عضو لـ {{percent}}% أكثر." },
+      lookout_tower: { name: "برج المراقبة", effect: "يصمد معسكر كل عضو {{percent}}% أفضل حين يأتي الجيش." },
+      radio_tower: { name: "برج اللاسلكي", effect: "يقدّر كشافة كل عضو الأهداف أفضل بـ {{count}} مستويات." },
+      supply_depot: { name: "مستودع الإمداد", effect: "تحمل أرتال كل عضو {{percent}}% أكثر." },
     },
     hqMoveTitle: "نقل المقر؟",
     hqMoveWarning: "نقل المقر يدمّر مباني التحالف هذه: {{buildings}}.",
@@ -512,7 +528,7 @@ export const ar: LocaleShape = {
     notSent: "لم تُرسل الرسالة: الدردشة غير متصلة.",
   },
   help: {
-    kind: { upgrade: "ترقية", upgrade2: "ترقية", training: "تدريب" },
+    kind: { upgrade: "ترقية", upgrade2: "ترقية", training: "تدريب", healing: "علاج" },
     list: "طلبات المساعدة",
     empty: "لا أحد يحتاج إلى مساعدة الآن.",
     progress: "تمت المساعدة {{count}} من {{max}}",
@@ -1376,6 +1392,7 @@ export const ar: LocaleShape = {
   ...colonialAr,
   ...livingAr,
   ...guidingAr,
+  ...togetherAr,
   language: { en: "English", fr: "Français", ar: "العربية" },
   skill: {
     steady_care: { name: "رعاية ثابتة", desc: "كثيرون ممن كانوا سيُفقدون يعودون جرحى فقط." },

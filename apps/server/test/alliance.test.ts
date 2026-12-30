@@ -278,7 +278,7 @@ test("alliance HQ on the map and the member tag", async () => {
       const outsider = await player(s);
       for (const [viewer, mineFlag] of [[outsider, false], [member, true], [t.leader, true]] as const) {
         const sn = await getMap(s, viewer.token);
-        ex(sn.hqs, `viewer ${viewer.handle}`).toEqual([{ tag: "FL", ...at, mine: mineFlag }]);
+        ex(sn.hqs, `viewer ${viewer.handle}`).toEqual([{ tag: "FL", ...at, mine: mineFlag, level: 1 }]);
       }
       const sn = await getMap(s, outsider.token);
       ex(sn.bases.filter((b) => b.alliance === "FL")).toHaveLength(3);

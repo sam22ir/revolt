@@ -122,6 +122,10 @@ export const allianceTerritoryOf = (state: AllianceBuildings, blocked: ReadonlyS
 export const checkZoneAttack = (state: AllianceBuildings, x: number, y: number, blocked: ReadonlySet<TileKey> = new Set()): TerritoryCheck =>
   checkBuildingSpot(x, y, allianceTerritoryOf(state, blocked).tiles, blocked);
 
+/** A building stands on more than its own tile: the next one leaves a tile between them. */
+export const BUILD_SPACING = 2;
+const tooNear = (a: MapPoint, b: MapPoint): boolean => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) < BUILD_SPACING;
+
 /**
  * Start a build. Leaders only. The kind must belong to this era, be unbuilt, fit the level's slot cap, and sit on a spot
  * that is connected to the territory and not held by another alliance or already used by another build.
@@ -137,7 +141,7 @@ export const startBuild = (
   if (def.era !== input.era) return { ok: false, reason: "wrong_era" };
   if (state.builds.some((b) => b.building === input.building)) return { ok: false, reason: "already_built" };
   if (state.builds.length >= slotsFor(allianceLevelFor(state.donationPoints))) return { ok: false, reason: "slots_full" };
-  if (state.builds.some((b) => b.x === input.x && b.y === input.y)) return { ok: false, reason: "tile_taken" };
+  if ([state.hq, ...state.builds].some((b) => tooNear(b, input))) return { ok: false, reason: "tile_taken" };
   const spot = checkBuildingSpot(input.x, input.y, allianceTerritoryOf(state, blocked).tiles, blocked);
   if (!spot.ok) return spot;
   const site: AllianceBuildSite = {

@@ -133,6 +133,7 @@ export const testMapApi = (tm: TestMap, server: string): MapApi => {
     recallHarvest: (v, marchId, now) => run(now, (s) => s.recallHarvest(v, marchId, now)),
     setHq: (v, x, y, now) => run(now, (s) => s.setHq(v, x, y, now)),
     hqOf: async (allianceId) => tm.host.service.hqOf(allianceId),
+    setHqLevel: (allianceId, level, now) => run(now, (s) => s.setHqLevel(allianceId, level)).then(() => undefined),
     companions: async (v, count, now) => tm.host.service.companions(v, count, now).map(({ name, level, x, y }) => ({ name, level, x, y })),
     baseOf: async (accountId) => tm.host.service.baseOf(accountId),
     hqAllianceIds: async () => tm.host.service.hqAllianceIds(),

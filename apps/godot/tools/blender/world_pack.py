@@ -22,12 +22,13 @@ SHEET = 2048
 
 
 def places():
-    """Every place that is a picture of its own: the country's, the army's posts by size, the camps by level, the sights."""
+    """Every place that is a picture of its own: the country's, the army's posts by size, the camps by level, the sights, the alliance's village."""
+    import world_alliance
     import world_fortress
     import world_places
     import world_posts
     import world_sights
-    return {**world_places.PLACES, **world_posts.POSTS, **world_sights.SIGHTS, **world_fortress.FORTRESS}
+    return {**world_places.PLACES, **world_posts.POSTS, **world_sights.SIGHTS, **world_fortress.FORTRESS, **world_alliance.ALLIANCE}
 
 
 def everything():

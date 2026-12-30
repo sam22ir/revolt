@@ -376,6 +376,45 @@ msgstr "Ce bâtiment n’est pas disponible à cette époque"
 msgid "reason.already_built"
 msgstr "Votre alliance possède déjà ce bâtiment"
 
+msgid "reason.gives_done"
+msgstr "Vous avez donné tout ce que vous pouviez aujourd’hui. Revenez demain"
+
+msgid "reason.lesson_done"
+msgstr "Cette leçon est apprise jusqu’au bout"
+
+msgid "reason.chest_gone"
+msgstr "Aucun coffre n’attend"
+
+msgid "reason.chests_done"
+msgstr "Vous avez ouvert tous les coffres possibles aujourd’hui"
+
+msgid "reason.no_help_open"
+msgstr "Personne n’a besoin d’aide pour le moment"
+
+msgid "reason.top_level"
+msgstr "C’est le niveau le plus haut"
+
+msgid "reason.alliance_level"
+msgstr "L’alliance doit d’abord atteindre un niveau plus haut"
+
+msgid "reason.send_limit"
+msgstr "C’est plus que ce que vous pouvez envoyer aujourd’hui"
+
+msgid "reason.take_limit"
+msgstr "Votre ami ne peut pas recevoir plus aujourd’hui"
+
+msgid "reason.gifts_full"
+msgstr "Les cadeaux de votre ami débordent. Il doit d’abord en ouvrir"
+
+msgid "reason.guards_full"
+msgstr "Assez d’amis montent déjà la garde là-bas"
+
+msgid "reason.no_camp"
+msgstr "Votre ami n’a pas encore de camp sur la carte"
+
+msgid "reason.own_camp"
+msgstr "C’est votre propre camp"
+
 msgid "reason.slots_full"
 msgstr "Votre alliance n’a plus d’emplacement libre. Montez de niveau pour en ajouter."
 
@@ -1562,31 +1601,43 @@ msgid "alliance.buildingDef.field_hospital.name"
 msgstr "Hôpital de campagne"
 
 msgid "alliance.buildingDef.field_hospital.effect"
-msgstr "Soigne {percent} % de blessés en plus après chaque bataille."
+msgstr "Les blessés guérissent {percent} % plus vite dans le camp de chaque membre."
 
 msgid "alliance.buildingDef.command_post.name"
 msgstr "Poste de commandement"
 
 msgid "alliance.buildingDef.command_post.effect"
-msgstr "Les ralliements prennent {riders} troupes de plus et se rassemblent {percent} % plus vite."
+msgstr "Les ralliements frappent {percent} % plus fort."
 
 msgid "alliance.buildingDef.training_camp.name"
 msgstr "Camp d'entraînement"
 
 msgid "alliance.buildingDef.training_camp.effect"
-msgstr "L'entraînement est {percent} % plus rapide pour les membres proches."
+msgstr "Les combattants s'entraînent {percent} % plus vite dans le camp de chaque membre."
+
+msgid "alliance.buildingDef.shared_store.name"
+msgstr "Réserve commune"
+
+msgid "alliance.buildingDef.shared_store.effect"
+msgstr "Les réserves de chaque membre contiennent {percent} % de plus."
+
+msgid "alliance.buildingDef.lookout_tower.name"
+msgstr "Tour de guet"
+
+msgid "alliance.buildingDef.lookout_tower.effect"
+msgstr "Le camp de chaque membre tient {percent} % mieux quand l'armée arrive."
 
 msgid "alliance.buildingDef.radio_tower.name"
 msgstr "Tour radio"
 
 msgid "alliance.buildingDef.radio_tower.effect"
-msgstr "Montre les mouvements de la Légion des cendres dans un rayon de {tiles} cases."
+msgstr "Les guetteurs de chaque membre jugent mieux les cibles de {count} niveaux."
 
 msgid "alliance.buildingDef.supply_depot.name"
 msgstr "Dépôt de ravitaillement"
 
 msgid "alliance.buildingDef.supply_depot.effect"
-msgstr "Les membres puisent {percent} % de l'eau et du carburant communs dans ce dépôt."
+msgstr "Les colonnes de chaque membre portent {percent} % de plus."
 
 msgid "alliance.hqMoveTitle"
 msgstr "Déplacer le QG ?"
@@ -1623,6 +1674,9 @@ msgstr "Amélioration"
 
 msgid "help.kind.training"
 msgstr "Entraînement"
+
+msgid "help.kind.healing"
+msgstr "Soins"
 
 msgid "help.list"
 msgstr "Demandes d’aide"
@@ -4885,6 +4939,9 @@ msgstr "Merci de la part de {camp}"
 msgid "gifts.from.fortress"
 msgstr "De la forteresse que vous avez prise"
 
+msgid "gifts.from.member"
+msgstr "D’un ami"
+
 msgid "gifts.opened"
 msgstr "Pour vous"
 
@@ -5118,6 +5175,240 @@ msgstr "Cherche bonnes bottes, toutes tailles."
 
 msgid "paper.side.three"
 msgstr "Temps : clair sur le col."
+
+msgid "together.tab.home"
+msgstr "Accueil"
+
+msgid "together.tab.village"
+msgstr "Village"
+
+msgid "together.tab.members"
+msgstr "Membres"
+
+msgid "together.tab.chat"
+msgstr "Discussion"
+
+msgid "together.waiting"
+msgstr "On vous attend"
+
+msgid "together.quiet"
+msgstr "Tout est calme"
+
+msgid "together.quietHint"
+msgstr "Personne n’a besoin de vous pour le moment."
+
+msgid "together.chests"
+msgstr "Coffres gagnés par vos amis : {count}"
+
+msgid "together.chestsFrom"
+msgstr "Gagnés par"
+
+msgid "together.chestsOpen"
+msgstr "Tout ouvrir"
+
+msgid "together.helpAll"
+msgstr "Amis à aider : {count}"
+
+msgid "together.helpAllHint"
+msgstr "Une seule pression les aide tous."
+
+msgid "together.helpAllGo"
+msgstr "Aider tout le monde"
+
+msgid "together.askHint"
+msgstr "Vos amis peuvent finir cela plus vite. Chaque main enlève une minute par heure."
+
+msgid "together.giveTitle"
+msgstr "Donner pour une leçon"
+
+msgid "together.giveHint"
+msgstr "Vous pouvez encore donner {count} fois aujourd’hui."
+
+msgid "together.giveGo"
+msgstr "Choisir"
+
+msgid "together.buildDonate"
+msgstr "Il manque encore des vivres."
+
+msgid "together.buildWorkers"
+msgstr "Il manque encore des ouvriers : {count}."
+
+msgid "together.raiseReady"
+msgstr "Il peut passer au niveau {level}."
+
+msgid "together.noHq"
+msgstr "Votre alliance n’a pas encore de quartier général"
+
+msgid "together.noHqLeader"
+msgstr "Choisissez sa place sur la carte. Votre village grandira autour."
+
+msgid "together.noHqMember"
+msgstr "Le chef choisit sa place sur la carte."
+
+msgid "together.perks"
+msgstr "Ce que chaque membre reçoit"
+
+msgid "together.perksNone"
+msgstr "Rien encore. Ce que vous bâtissez et apprenez ensemble aide chaque camp, où qu’il soit."
+
+msgid "together.village"
+msgstr "Notre village"
+
+msgid "together.levelShort"
+msgstr "Niveau {level}"
+
+msgid "together.raise"
+msgstr "Passer au niveau {level}"
+
+msgid "together.raising"
+msgstr "Passage au niveau {level}"
+
+msgid "together.building"
+msgstr "En construction"
+
+msgid "together.next"
+msgstr "Niveau {level} : {effect}"
+
+msgid "together.needAlliance"
+msgstr "L’alliance doit d’abord atteindre le niveau {level}."
+
+msgid "together.leaderRaises"
+msgstr "Le chef peut l’agrandir maintenant."
+
+msgid "together.top"
+msgstr "Au niveau le plus haut."
+
+msgid "together.empty"
+msgstr "Terrain libre"
+
+msgid "together.emptyHint"
+msgstr "Atteignez le niveau suivant pour un bâtiment de plus."
+
+msgid "together.newBuilding"
+msgstr "Nouveau bâtiment"
+
+msgid "together.place"
+msgstr "Le placer sur la carte"
+
+msgid "together.lessons"
+msgstr "Leçons"
+
+msgid "together.lessonsHint"
+msgstr "Chacun donne un peu chaque jour. Ce que nous apprenons sert à tous."
+
+msgid "together.givesLeft"
+msgstr "Reste aujourd’hui : {count} sur {max}"
+
+msgid "together.lessonLeft"
+msgstr "Encore {count} points pour le niveau {level}"
+
+msgid "together.lessonDone"
+msgstr "Apprise jusqu’au bout."
+
+msgid "together.give"
+msgstr "Donner"
+
+msgid "together.companions"
+msgstr "Les camps qui vous tiennent compagnie"
+
+msgid "together.companionsHint"
+msgstr "Dirigés par le jeu. Ils aident aussitôt et marchent avec vos ralliements. Ils s’effacent quand de vrais joueurs arrivent."
+
+msgid "together.byGame"
+msgstr "Ordinateur"
+
+msgid "together.send"
+msgstr "Envoyer des vivres"
+
+msgid "together.guard"
+msgstr "Envoyer des combattants"
+
+msgid "together.sendTitle"
+msgstr "Des vivres pour un ami"
+
+msgid "together.sendHint"
+msgstr "Ils attendent avec les cadeaux de votre ami : rien n’est perdu."
+
+msgid "together.sendLeft"
+msgstr "Vous pouvez encore envoyer {count} aujourd’hui."
+
+msgid "together.guardTitle"
+msgstr "Des combattants pour le camp d’un ami"
+
+msgid "together.guardHint"
+msgstr "Ils montent la garde {hours} heures aux côtés des siens, puis rentrent. Aucun n’est perdu."
+
+msgid "together.guardAt"
+msgstr "En garde au camp de"
+
+msgid "together.guardsHere"
+msgstr "Amis en garde dans votre camp : {count}"
+
+msgid "together.guardsFrom"
+msgstr "Envoyés par"
+
+msgid "together.done"
+msgstr "Envoyé !"
+
+msgid "together.perk.march_speed"
+msgstr "Les colonnes marchent {percent} % plus vite"
+
+msgid "together.perk.train_cost"
+msgstr "L’entraînement coûte {percent} % de moins"
+
+msgid "together.perk.train_time"
+msgstr "L’entraînement est {percent} % plus rapide"
+
+msgid "together.perk.train_batch"
+msgstr "Les casernes forment {percent} % de plus à la fois"
+
+msgid "together.perk.heal_cost"
+msgstr "Les soins coûtent {percent} % de moins"
+
+msgid "together.perk.heal_batch_per_level"
+msgstr "L’infirmerie en soigne {count} de plus par niveau"
+
+msgid "together.perk.heal_time"
+msgstr "Les soins sont {percent} % plus rapides"
+
+msgid "together.perk.carry"
+msgstr "Les colonnes portent {percent} % de plus"
+
+msgid "together.perk.storage"
+msgstr "Les réserves contiennent {percent} % de plus"
+
+msgid "together.perk.forecast_levels"
+msgstr "Les guetteurs jugent mieux les cibles de {count} niveaux"
+
+msgid "together.perk.help_time"
+msgstr "Chaque aide compte {percent} % de plus"
+
+msgid "together.perk.support_rate"
+msgstr "Le soutien populaire grandit {percent} % plus vite"
+
+msgid "together.perk.defence"
+msgstr "Les camps tiennent {percent} % mieux quand l’armée arrive"
+
+msgid "together.perk.rally_force"
+msgstr "Les ralliements frappent {percent} % plus fort"
+
+msgid "together.lesson.swift_paths"
+msgstr "Chemins rapides"
+
+msgid "together.lesson.full_packs"
+msgstr "Sacs pleins"
+
+msgid "together.lesson.common_workshops"
+msgstr "Ateliers communs"
+
+msgid "together.lesson.herb_gardens"
+msgstr "Jardins d’herbes"
+
+msgid "together.lesson.many_hands"
+msgstr "Mille mains"
+
+msgid "together.lesson.one_voice"
+msgstr "Une seule voix"
 
 msgid "language.en"
 msgstr "English"

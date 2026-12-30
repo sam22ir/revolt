@@ -143,6 +143,7 @@ export const livingAr = {
       welcome: "مرحبًا بك في الجبل",
       neighbour: "شكر من {{camp}}",
       fortress: "من الحصن الذي استوليتم عليه",
+      member: "من رفيق",
     },
     opened: "لك",
   },

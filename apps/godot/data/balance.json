@@ -2219,6 +2219,7 @@
       }
     }
   },
+  "allianceBuildSpacing": 2,
   "allianceBuildingGrowth": {
     "maxLevel": 5,
     "cost": [1,2,3.5,5.5,8],
@@ -2273,7 +2274,7 @@
   },
   "help": {
     "reductionMs": 60000,
-    "share": 0.02,
+    "share": 0.016666666666666666,
     "max": 10
   },
   "allianceLevels": [

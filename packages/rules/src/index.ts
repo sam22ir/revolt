@@ -50,6 +50,7 @@ export {
   donationMet,
   hqRadiusFor,
   slotsFor,
+  BUILD_SPACING,
   raiseBuild,
   siteNeeds,
   startBuild,

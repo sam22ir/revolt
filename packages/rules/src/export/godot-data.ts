@@ -40,6 +40,7 @@ import { ALLIANCE_BUILDING_COST_GROWTH, ALLIANCE_BUILDING_MAX_LEVEL, ALLIANCE_BU
 import { ALLIANCE_LESSON_IDS, ALLIANCE_LESSON_LEVELS, ALLIANCE_LESSONS, GIVE_ALLIANCE_POINTS, GIVE_COST_PER_LEVEL, GIVE_POINTS, GIVES_PER_DAY } from "../data/alliance-lessons.ts";
 import { CHESTS_PER_DAY, COMPANIONS_MAX, COMPANIONS_UP_TO, GUARD_STAY_MS, GUARDS_PER_CAMP, SEND_PER_LEVEL, TAKE_PER_LEVEL } from "../data/alliance-aid.ts";
 import { SENDABLE } from "../alliance-aid.ts";
+import { BUILD_SPACING } from "../alliance-build.ts";
 import { ALLIANCE_BUILDING_IDS } from "../alliance-building-id.ts";
 import { DEFAULT_BACKGROUND } from "../background.ts";
 import { SITE_KINDS, SITE_LEVELS, SITE_MAX_HARVEST_MS, SITE_RATE_PER_HOUR, SITE_RESOURCE } from "../data/sites.ts";
@@ -119,6 +120,7 @@ export const buildGodotBalance = (): unknown => ({
   rally: { gatherOptionsMs: [...RALLY_GATHER_OPTIONS_MS], speed: RALLY_SPEED, startRanks: ALLIANCE_RANKS.filter((r) => canPerform(r, "start_rally")) },
   allianceBuildingIds: [...ALLIANCE_BUILDING_IDS],
   allianceBuildings: ALLIANCE_BUILDINGS,
+  allianceBuildSpacing: BUILD_SPACING,
   allianceBuildingGrowth: { maxLevel: ALLIANCE_BUILDING_MAX_LEVEL, cost: ALLIANCE_BUILDING_COST_GROWTH, workers: ALLIANCE_BUILDING_WORKER_GROWTH },
   allianceLessonIds: [...ALLIANCE_LESSON_IDS],
   allianceLessons: ALLIANCE_LESSONS,

@@ -143,6 +143,7 @@ export const livingFr = {
       welcome: "Bienvenue à la montagne",
       neighbour: "Merci de la part de {{camp}}",
       fortress: "De la forteresse que vous avez prise",
+      member: "D’un ami",
     },
     opened: "Pour vous",
   },

@@ -4,13 +4,14 @@ import { findMembership, loadAllianceView, type Membership } from "../db/allianc
 import { buildingViews, loadBuildings, loadDonationPoints, loadWorkerMarches, settleBuildings } from "../db/alliance-buildings.ts";
 import { json } from "../http.ts";
 import { allianceLevelFor, backgroundOfServer, CHESTS_PER_DAY, companionCount, missionDay, slotsFor, type AllianceView, type CompanionView, type MapPoint } from "@revolt/rules";
+import type { HqPlace } from "../map/map-client.ts";
 import type { Ctx } from "./context.ts";
 import { loadChests, loadDay, loadLessons, loadPerks } from "../db/alliance-together.ts";
 import { bestEffort, viewerOf } from "./viewer.ts";
 
 /** The HQ of an alliance on the player's server, or null. Best effort: a missing map answer reads as "no HQ yet". */
-export const hqOfAlliance = async (ctx: Ctx, server: string, allianceId: string): Promise<MapPoint | null> => {
-  let hq: MapPoint | null = null;
+export const hqOfAlliance = async (ctx: Ctx, server: string, allianceId: string): Promise<HqPlace | null> => {
+  let hq: HqPlace | null = null;
   await bestEffort("hq lookup", async () => {
     hq = await ctx.deps.map(ctx.env, server).hqOf(allianceId);
   });
@@ -30,10 +31,12 @@ export const notifyBuildings = (ctx: Ctx, allianceId: string): Promise<void> =>
  * brings due builds up to date first, so a finished march shows as delivered without a separate request.
  */
 export const viewOf = async (ctx: Ctx, account: Account, m: Membership): Promise<AllianceView> => {
-  const hq = await hqOfAlliance(ctx, account.server, m.allianceId);
+  const place = await hqOfAlliance(ctx, account.server, m.allianceId);
+  const hq: MapPoint | null = place === null ? null : { x: place.x, y: place.y };
   const view = await loadAllianceView(ctx.env.DB, m, account.id, hq);
   const points = await loadDonationPoints(ctx.env.DB, m.allianceId);
   const level = allianceLevelFor(points);
+  if (place !== null && place.level !== level) await bestEffort("hq level", () => ctx.deps.map(ctx.env, account.server).setHqLevel(m.allianceId, level, ctx.now));
   const day = await loadDay(ctx.env.DB, account.id, missionDay(ctx.now, backgroundOfServer(account.server)));
   const [lessons, chests] = await Promise.all([loadLessons(ctx.env.DB, m.allianceId), loadChests(ctx.env.DB, account.id, ctx.now, CHESTS_PER_DAY - day.chests)]);
   const levels = {

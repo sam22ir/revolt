@@ -10,6 +10,28 @@
    197
   ]
  },
+ "alliance_hq_2": {
+  "centre": [
+   262.6,
+   232.4
+  ],
+  "px": 3,
+  "size": [
+   572,
+   365
+  ]
+ },
+ "alliance_hq_3": {
+  "centre": [
+   339.0,
+   292.8
+  ],
+  "px": 3,
+  "size": [
+   725,
+   459
+  ]
+ },
  "alliance_hq_modern": {
   "centre": [
    246,
@@ -18,6 +40,127 @@
   "size": [
    493,
    294
+  ]
+ },
+ "ally_command_post_1": {
+  "centre": [
+   147.4,
+   204.0
+  ],
+  "px": 3,
+  "size": [
+   341,
+   275
+  ]
+ },
+ "ally_command_post_2": {
+  "centre": [
+   193.4,
+   285.2
+  ],
+  "px": 3,
+  "size": [
+   428,
+   386
+  ]
+ },
+ "ally_field_hospital_1": {
+  "centre": [
+   145.0,
+   121.0
+  ],
+  "px": 3,
+  "size": [
+   275,
+   188
+  ]
+ },
+ "ally_field_hospital_2": {
+  "centre": [
+   195.4,
+   169.0
+  ],
+  "px": 3,
+  "size": [
+   378,
+   260
+  ]
+ },
+ "ally_lookout_tower_1": {
+  "centre": [
+   120.0,
+   305.8
+  ],
+  "px": 3,
+  "size": [
+   282,
+   375
+  ]
+ },
+ "ally_lookout_tower_2": {
+  "centre": [
+   164.2,
+   312.0
+  ],
+  "px": 3,
+  "size": [
+   368,
+   403
+  ]
+ },
+ "ally_shared_store_1": {
+  "centre": [
+   141.6,
+   174.8
+  ],
+  "px": 3,
+  "size": [
+   295,
+   245
+  ]
+ },
+ "ally_shared_store_2": {
+  "centre": [
+   194.4,
+   187.2
+  ],
+  "px": 3,
+  "size": [
+   419,
+   290
+  ]
+ },
+ "ally_site": {
+  "centre": [
+   134.4,
+   152.2
+  ],
+  "px": 3,
+  "size": [
+   279,
+   230
+  ]
+ },
+ "ally_training_camp_1": {
+  "centre": [
+   144.0,
+   105.2
+  ],
+  "px": 3,
+  "size": [
+   300,
+   176
+  ]
+ },
+ "ally_training_camp_2": {
+  "centre": [
+   197.8,
+   230.0
+  ],
+  "px": 3,
+  "size": [
+   421,
+   331
   ]
  },
  "base_1": {

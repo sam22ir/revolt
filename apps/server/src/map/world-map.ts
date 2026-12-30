@@ -2,7 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import type { CompanionView, HeroLoadout, Tactic, MapPoint, MapSnapshot, Troops } from "@revolt/rules";
 import type { Env } from "../env.ts";
 import { MapHost, type MapSocket } from "./map-host.ts";
-import { MapService, type HqResult, type MapViewer, type RecallHarvestResult, type SendMarchResult } from "./map-service.ts";
+import { MapService, type HqPlace, type HqResult, type MapViewer, type RecallHarvestResult, type SendMarchResult } from "./map-service.ts";
 
 /** The subprotocol a map client asks for; the 101 answer must echo it. */
 export const MAP_PROTOCOL = "revolt.v1";
@@ -112,8 +112,12 @@ export class WorldMap extends DurableObject<Env> {
     });
   }
 
-  async hqOf(_map: string, allianceId: string): Promise<MapPoint | null> {
+  async hqOf(_map: string, allianceId: string): Promise<HqPlace | null> {
     return this.mapHost().service.hqOf(allianceId);
+  }
+
+  async setHqLevel(_map: string, allianceId: string, level: number, now: number): Promise<void> {
+    await this.mapHost().run(now, (s) => s.setHqLevel(allianceId, level));
   }
 
   async companions(_map: string, viewer: MapViewer, count: number, now: number): Promise<CompanionView[]> {

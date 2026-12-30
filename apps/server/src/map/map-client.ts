@@ -1,8 +1,8 @@
 import type { CompanionView, HeroLoadout, MapPoint, MapSnapshot, Tactic, Troops } from "@revolt/rules";
 import type { Env } from "../env.ts";
-import type { HqResult, MapViewer, RecallHarvestResult, SendMarchResult } from "./map-service.ts";
+import type { HqPlace, HqResult, MapViewer, RecallHarvestResult, SendMarchResult } from "./map-service.ts";
 
-export type { MapViewer } from "./map-service.ts";
+export type { HqPlace, MapViewer } from "./map-service.ts";
 
 /**
  * The RPC surface of the WorldMap Durable Object (src/map/world-map.ts), declared here so
@@ -18,7 +18,8 @@ export interface MapStub {
   recallHarvest(map: string, viewer: MapViewer, marchId: string, now: number): Promise<RecallHarvestResult>;
   moveBase(map: string, viewer: MapViewer, now: number): Promise<MapPoint>;
   setHq(map: string, viewer: MapViewer, x: number, y: number, now: number): Promise<HqResult>;
-  hqOf(map: string, allianceId: string): Promise<MapPoint | null>;
+  hqOf(map: string, allianceId: string): Promise<HqPlace | null>;
+  setHqLevel(map: string, allianceId: string, level: number, now: number): Promise<void>;
   companions(map: string, viewer: MapViewer, count: number, now: number): Promise<CompanionView[]>;
   baseOf(map: string, accountId: string): Promise<MapPoint | null>;
   hqAllianceIds(map: string): Promise<string[]>;
@@ -48,7 +49,9 @@ export interface MapApi {
   /** Carries the viewer's camp to a free place nearby. */
   moveBase(viewer: MapViewer, now: number): Promise<MapPoint>;
   setHq(viewer: MapViewer, x: number, y: number, now: number): Promise<HqResult>;
-  hqOf(allianceId: string): Promise<MapPoint | null>;
+  hqOf(allianceId: string): Promise<HqPlace | null>;
+  /** Tells the map how far the alliance has come, so its headquarters is drawn so. */
+  setHqLevel(allianceId: string, level: number, now: number): Promise<void>;
   /** The computer-run camps that keep the viewer's alliance company, `count` at most. */
   companions(viewer: MapViewer, count: number, now: number): Promise<CompanionView[]>;
   /** Where a player's camp stands, or null before it has one. */
@@ -80,6 +83,7 @@ export const durableMap = (env: Env, server: string): MapApi => {
     recallHarvest: (v, marchId, now) => stub.recallHarvest(server, v, marchId, now),
     setHq: (v, x, y, now) => stub.setHq(server, v, x, y, now),
     hqOf: (allianceId) => stub.hqOf(server, allianceId),
+    setHqLevel: (allianceId, level, now) => stub.setHqLevel(server, allianceId, level, now),
     companions: (v, count, now) => stub.companions(server, v, count, now),
     baseOf: (accountId) => stub.baseOf(server, accountId),
     hqAllianceIds: () => stub.hqAllianceIds(server),

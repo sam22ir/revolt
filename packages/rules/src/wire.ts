@@ -40,6 +40,8 @@ export interface MapHqView extends MapPoint {
   /** The alliance's tag (ASCII, the only alliance text drawn on the map canvas). */
   readonly tag: string;
   readonly mine: boolean;
+  /** The alliance's level: its headquarters is drawn as large as it has come. Absent from older servers. */
+  readonly level?: number;
 }
 
 /** A rally gathering or marching. Only the viewer's own alliance sees its rallies; the seed is never sent. */

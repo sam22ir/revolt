@@ -138,6 +138,11 @@ export interface MapViewer {
   readonly companions?: number;
 }
 
+/** An alliance's headquarters, and the alliance level the map draws it at. */
+export interface HqPlace extends MapPoint {
+  readonly level: number;
+}
+
 export type SendMarchReason = MarchBlockReason | "target_gone" | AllianceBlockReason | HarvestBlockReason | AidBlockReason;
 
 /** Why a harvest cannot be called home: not a harvest march, not yet at the site, or its leave is already scheduled. */
@@ -354,6 +359,8 @@ export class MapService {
     if (!has("liberations", "ally")) deps.sql.exec("ALTER TABLE liberations ADD COLUMN ally INTEGER");
     if (!has("rallies", "friends")) deps.sql.exec("ALTER TABLE rallies ADD COLUMN friends TEXT");
     // A map created before command posts worked: how much harder a rally hits.
+    // A map created before the alliance village: how far the alliance has come, so its hall is drawn as large as it is.
+    if (!has("alliance_hqs", "level")) deps.sql.exec("ALTER TABLE alliance_hqs ADD COLUMN level INTEGER NOT NULL DEFAULT 1");
     if (!has("rallies", "force")) deps.sql.exec("ALTER TABLE rallies ADD COLUMN force REAL");
     this.neighbours =
       deps.neighbours === true
@@ -525,7 +532,8 @@ export class MapService {
       villages: this.villagesView(now),
       ...(this.neighbours === null ? {} : { neighbours: this.neighbours.view(now) }),
       zones: zonesOf(Number(this.meta("terrain_seed")), MAP_SIZE).map((z) => ({ id: z.id, x: z.x, y: z.y, radius: z.radius })),
-      hqs: this.rows<{ alliance_id: string; tag: string; x: number; y: number }>("SELECT alliance_id, tag, x, y FROM alliance_hqs ORDER BY alliance_id").map((h) => ({
+      hqs: this.rows<{ alliance_id: string; tag: string; x: number; y: number; level: number }>("SELECT alliance_id, tag, x, y, level FROM alliance_hqs ORDER BY alliance_id").map((h) => ({
+        level: h.level,
         tag: h.tag,
         x: h.x,
         y: h.y,
@@ -779,9 +787,15 @@ export class MapService {
     return { value: { ok: true, hq: { x, y } }, events: [MAP_CHANGED] };
   }
 
-  hqOf(allianceId: string): MapPoint | null {
-    const r = this.rows<MapPoint>("SELECT x, y FROM alliance_hqs WHERE alliance_id = ?", allianceId)[0];
-    return r === undefined ? null : { x: r.x, y: r.y };
+  hqOf(allianceId: string): HqPlace | null {
+    const r = this.rows<HqPlace>("SELECT x, y, level FROM alliance_hqs WHERE alliance_id = ?", allianceId)[0];
+    return r === undefined ? null : { x: r.x, y: r.y, level: r.level };
+  }
+
+  /** The alliance has come to `level`: everyone sees its headquarters so. */
+  setHqLevel(allianceId: string, level: number): MapOp<null> {
+    const changed = this.rows("UPDATE alliance_hqs SET level = ? WHERE alliance_id = ? AND level != ? RETURNING alliance_id", level, allianceId, level).length > 0;
+    return { value: null, events: changed ? [MAP_CHANGED] : [] };
   }
 
   /** Every alliance HQ on this map (alliance buildings read them to find the territory other alliances hold). */

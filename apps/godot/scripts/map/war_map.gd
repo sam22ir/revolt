@@ -81,7 +81,7 @@ func _draw() -> void:
 		if wide > 0.0:
 			marks.append([Iso.tile_center(int(n["x"]), int(n["y"])), func(at: Vector2) -> void: _fort(n, at, wide * k)])
 	for h: Dictionary in snap["hqs"]:
-		marks.append([Iso.tile_center(int(h["x"]), int(h["y"])), func(at: Vector2) -> void: _mark("alliance_hq", at, HALL_PX * k)])
+		marks.append([Iso.tile_center(int(h["x"]), int(h["y"])), func(at: Vector2) -> void: _mark(MapArt.hq_piece(int(h.get("level", 1))), at, HALL_PX * k)])
 	for b: Dictionary in snap["bases"]:
 		if not b["mine"]:
 			marks.append([Iso.tile_to_world(int(b["x"]) + 1.0, int(b["y"]) + 1.0), func(at: Vector2) -> void: _camp(b, at, k)])
