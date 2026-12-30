@@ -1,21 +1,21 @@
 class_name WorldArt
 extends RefCounted
-## The pictures of what stands on the world map (tools/blender/world_props.py): one atlas, art/world/props.webp, whose frames
-## data/world-art.json lists by name. A name is a group and a number ("pines_2"); LandPlan asks for a group.
-
-const ATLAS_PATH := "res://art/world/props.webp"
-const DATA_PATH := "res://data/world-art.json"
+## The pictures of what stands on the world map (tools/blender/world_props.py): one atlas a land (LandLook), art/world/props.webp for the
+## first, whose frames data/world-art.json lists by name. A name is a group and a number ("pines_2"); LandPlan asks for a group.
 
 ## As SpriteBatch takes it: {"texture", "size", "frames": [{x, y, w, h, ax, ay}]}.
 var atlas := {}
+## The land it is of (LandLook).
+var land := LandLook.FIRST
 ## World px per picture px.
 var scale := 0.5
 ## Group name to its frames' indices.
 var groups := {}
 
-static func load_art() -> WorldArt:
+static func load_art(land := LandLook.FIRST) -> WorldArt:
 	var art := WorldArt.new()
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+	art.land = land
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LandLook.props_data(land)))
 	var frames: Array = []
 	var names: Array = (data["frames"] as Dictionary).keys()
 	names.sort()
@@ -28,7 +28,7 @@ static func load_art() -> WorldArt:
 		art.groups[group] = list
 		frames.append(data["frames"][n])
 	art.scale = 1.0 / float(data["px"])
-	art.atlas = {"texture": load(ATLAS_PATH), "size": Vector2(float(data["w"]), float(data["h"])), "frames": frames}
+	art.atlas = {"texture": load(LandLook.dir(land) + "props.webp"), "size": Vector2(float(data["w"]), float(data["h"])), "frames": frames}
 	return art
 
 ## The frame a prop of `group` takes for `pick` (0..1).

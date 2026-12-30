@@ -4,7 +4,7 @@
  * list or a handle namespace. The mechanical ids (buildings, troops, NPC kinds) are shared; names, art, heroes and
  * story are looked up per background.
  */
-export const BACKGROUND_IDS = ["algeria", "vietnam"] as const;
+export const BACKGROUND_IDS = ["algeria", "vietnam", "island"] as const;
 export type BackgroundId = (typeof BACKGROUND_IDS)[number];
 
 /** The fallback for old clients, saves and tests that name no background. */
@@ -16,6 +16,7 @@ export const isBackgroundId = (v: unknown): v is BackgroundId => BACKGROUND_IDS.
 export const BACKGROUND_SERVER: Readonly<Record<BackgroundId, string>> = {
   algeria: "algeria-1",
   vietnam: "vietnam-1",
+  island: "island-1",
 };
 
 /** The server a new account of this background is created on. */

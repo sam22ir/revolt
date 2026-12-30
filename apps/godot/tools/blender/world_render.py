@@ -21,7 +21,9 @@ import camp_kit as ck  # noqa: E402
 import camp_render as cr  # noqa: E402
 import world_land as wl  # noqa: E402
 
-ART = os.path.join(os.getcwd(), "art", "world")
+import world_pack  # noqa: E402
+
+ART = world_pack.ART
 # Picture px per map px of the pieces, and of the cliff strip.
 PX = 2
 QUICK = bool(os.environ.get("DRAFT"))
@@ -31,6 +33,8 @@ def make_land(args):
     import map_ground as mg
     s, mat = cr.setup(), cr.material()
     os.makedirs(ART, exist_ok=True)
+    if world_pack.land() is not None:
+        wl.dress_for(world_pack.land())
     scale, shrink = (PX / wl.WORLD, 1) if QUICK else (2 * PX / wl.WORLD, 2)
     for name in args or ["cliff", "noise"] + list(wl.COLOURS):
         if name == "cliff":
@@ -45,6 +49,11 @@ def make_land(args):
             f = np.linspace(0, 1, b, dtype=np.float32)[None, :, None]
             img = img[:, :(wl.FACE[0] + blend) * PX]
             img[:, :b] = img[:, -b:] * (1 - f) + img[:, :b] * f
+            if world_pack.land() is not None:
+                # The same layers in this land's stone.
+                stone = np.array(ck.rgb(world_pack.land().CLIFF), np.float32)
+                grey = img @ np.array((0.30, 0.59, 0.11), np.float32)
+                img = np.clip(stone * (grey[..., None] / grey.mean()) * 0.98, 0, 1)
             cr.webp(os.path.join(ART, "cliff.webp"), img[:, :-b], 92)
         elif name == "noise":
             # Four fields that tile, each rough at three sizes.

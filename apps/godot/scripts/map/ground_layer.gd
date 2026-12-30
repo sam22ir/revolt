@@ -8,6 +8,10 @@ func _ready() -> void:
 	add_child(_surface)
 
 ## `land` and `features` are GroundField's pictures of the map.
+## The land whose grounds and seas it wears (LandLook).
+func set_land(land: String) -> void:
+	_surface.set_land(land)
+
 func build(size: int, land: Image, features: Image) -> void:
 	_surface.setup(size, land, features)
 

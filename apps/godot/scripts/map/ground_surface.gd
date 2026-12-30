@@ -4,7 +4,6 @@ extends Node2D
 ## of GroundField and the painted grounds and rock (art/world, from tools/blender/world_land.py).
 
 const SHADER: Shader = preload("res://shaders/map_ground.gdshader")
-const DIR := "res://art/world/"
 ## Tiles past the map's edge that are drawn: as far as the camera can ever see.
 const BEYOND := 160.0
 
@@ -13,13 +12,22 @@ var _mat := ShaderMaterial.new()
 
 func _ready() -> void:
 	_mat.shader = SHADER
-	_mat.set_shader_parameter("grounds", load(DIR + "grounds.webp"))
-	_mat.set_shader_parameter("cliff_tex", load(DIR + "cliff.webp"))
-	_mat.set_shader_parameter("noise_tex", load(DIR + "noise.png"))
+	set_land(LandLook.current)
 	_mat.set_shader_parameter("hills_from", GroundField.HILLS)
 	material = _mat
 
 var _features: ImageTexture
+var _land := ""
+
+## Paints it in the grounds and rock of `land`, with the sea where that land has it.
+func set_land(land: String) -> void:
+	if land == _land:
+		return
+	_land = land
+	_mat.set_shader_parameter("grounds", load(LandLook.dir(land) + "grounds.webp"))
+	_mat.set_shader_parameter("cliff_tex", load(LandLook.dir(land) + "cliff.webp"))
+	_mat.set_shader_parameter("noise_tex", load(LandLook.dir(LandLook.FIRST) + "noise.png"))
+	_mat.set_shader_parameter("sea_all", 1.0 if LandLook.is_island(land) else 0.0)
 
 ## A newer picture of the features (the same size), while the roads and rivers are still being drawn in.
 func update_features(features: Image) -> void:

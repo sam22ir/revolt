@@ -162,7 +162,7 @@ func _own(at: Vector2, k: float) -> void:
 	draw_circle(Vector2.ZERO, (25.0 + 3.0 * beat) * k, Color(OWN_WASH, 0.42))
 	draw_arc(Vector2.ZERO, (25.0 + 3.0 * beat) * k, 0.0, TAU, 40, OWN_WASH, 2.0 * k, true)
 	draw_set_transform(Vector2.ZERO)
-	_mark(MapArt.camp_piece(map.own_look), at, OWN_PX * k)
+	_mark(MapArt.camp_piece(map.own_look, map.own_home()), at, OWN_PX * k)
 	FlagCloth.draw(self, at + Vector2(9.0, 6.0) * k, 0.27 * k, _now, 0.0, null, 190.0)
 
 ## A region's name, and under it whether it is free or held.

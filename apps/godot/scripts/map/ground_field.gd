@@ -14,10 +14,17 @@ const FAR := 2.0
 const HILLS := MapGrid.HILLS_FROM
 ## How much greener the coast is than the desert's edge: fertility added at the map's top corner and taken away at its bottom one.
 const LATITUDE := 0.34
+## How much greener a land in the sea is, all over.
+const ISLAND_GREEN := 0.11
 
 ## Fertility with the country's own slope over it: green by the sea, dry by the desert.
-static func with_latitude(fertility: PackedFloat32Array, size: int) -> PackedFloat32Array:
+static func with_latitude(fertility: PackedFloat32Array, size: int, island := false) -> PackedFloat32Array:
 	var out := fertility.duplicate()
+	if island:
+		# Rain falls everywhere: no slope, and all of it greener.
+		for i in out.size():
+			out[i] = clampf(out[i] * 0.95 + ISLAND_GREEN, 0.0, 1.0)
+		return out
 	for y in size:
 		for x in size:
 			var south := float(x + y) / maxf(2.0 * size - 2.0, 1.0)

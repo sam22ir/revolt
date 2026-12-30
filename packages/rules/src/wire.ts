@@ -35,6 +35,8 @@ export interface MapBaseView extends MapPoint {
   readonly alliance: string | null;
   /** How far the camp has come, 1 to 4 (campLook): its picture on the map. Missing until the server has seen the player's base. */
   readonly look?: number;
+  /** The land the player comes from, only when it is not this one: their camp keeps the look of home. */
+  readonly home?: BackgroundId;
 }
 
 export interface MapHqView extends MapPoint {

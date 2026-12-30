@@ -16,7 +16,7 @@ static func _one(kind: String, it: Dictionary, piece: String) -> Dictionary:
 
 static func _camp(kind: String, it: Dictionary, look: int) -> Dictionary:
 	var t := Vector2i(int(it["x"]), int(it["y"]))
-	return _place(kind, it, t, Iso.tile_to_world(t.x + 1.0, t.y + 1.0), MapArt.camp_piece(look), t.x + t.y + float(CAMP_SPAN))
+	return _place(kind, it, t, Iso.tile_to_world(t.x + 1.0, t.y + 1.0), MapArt.camp_piece(look, String(it.get("home", ""))), t.x + t.y + float(CAMP_SPAN))
 
 ## Every place of the snapshot, the farthest first; `ally` holds the buildings of the player's own alliance (WorldMap.set_alliance_zone). `own_look` is how far the player's own camp has come.
 static func all(snapshot: Dictionary, sights: Array = [], own_look := 1) -> Array:

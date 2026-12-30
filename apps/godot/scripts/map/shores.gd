@@ -22,6 +22,8 @@ static func distance(x: int, y: int, size: int) -> int:
 ## Palms, crags and thorny things in the desert, as LandPlan's props: few, in loose groups, thinning out.
 static func desert_props(size: int) -> Array:
 	var out: Array = []
+	if Coast.ring > 0:
+		return out
 	for y in range(0, size + DEEP):
 		for x in range(0, size + DEEP):
 			var d := distance(x, y, size)
@@ -42,7 +44,7 @@ static func desert_props(size: int) -> Array:
 ## The boats: {at: tile coordinates, along: the way they sail (tiles), pick, phase}.
 static func boats(size: int, phases := PackedFloat32Array()) -> Array:
 	var out: Array = []
-	for side in 2:
+	for side in Coast.sides():
 		for n in int(size / float(BOAT_EVERY)):
 			var salt := 180 + side * 10
 			if GroundMath.hash01(n, side, salt) < 0.3:
@@ -52,7 +54,7 @@ static func boats(size: int, phases := PackedFloat32Array()) -> Array:
 			var land := Coast.clear(along, side, phases, 3.4) if phases.size() == 6 else 0.0
 			var off := -land - lerpf(BOAT_NEAR, BOAT_FAR, GroundMath.hash01(n, side, salt + 2))
 			out.append({
-				"at": Vector2(along, off) if side == 0 else Vector2(off, along), "along": Vector2(1, 0) if side == 0 else Vector2(0, 1),
+				"at": Coast.point(along, side, -off), "along": Vector2(1, 0) if side % 2 == 0 else Vector2(0, 1),
 				"pick": GroundMath.hash01(n, side, salt + 3), "phase": GroundMath.hash01(n, side, salt + 4) * TAU,
 			})
 	return out
@@ -61,7 +63,7 @@ static func boats(size: int, phases := PackedFloat32Array()) -> Array:
 ## Nothing stands near a sight of the coast.
 static func coast_props(size: int, phases: PackedFloat32Array, sights: Array) -> Array:
 	var out: Array = []
-	for side in 2:
+	for side in Coast.sides():
 		for n in range(8, size * 2 - 4):
 			var along := n * 0.5
 			var reach := Coast.out(along, side, phases)
@@ -87,6 +89,8 @@ static func coast_props(size: int, phases: PackedFloat32Array, sights: Array) ->
 ## The caravans of the desert: {at (their middle road's start, tiles), along, long (tiles), phase, pace}. They walk past the map's edge, down the screen.
 static func caravans(size: int) -> Array:
 	var out: Array = []
+	if Coast.ring > 0:
+		return out
 	for side in 2:
 		var n := maxi(1, size / 48)
 		for i in n:

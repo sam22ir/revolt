@@ -59,9 +59,14 @@ static func look_of(hq_level: int) -> int:
 		look += 1 if hq_level >= int(from) else 0
 	return look
 
-## A player's camp at its look, 1 to 4.
-static func camp_piece(look: int) -> String:
-	return "base_modern" if CampArt.modern and has("base_modern") else "base_%d" % clampi(look, 1, 4)
+## `name` as `land` (the one shown, when left out) builds it, where it has its own way (tools/blender/land_lanrei.py, land_isla.py).
+static func land_piece(name: String, land := "") -> String:
+	var own := "%s_%s" % [name, LandLook.current if land == "" else land]
+	return own if has(own) else name
+
+## A player's camp at its look, 1 to 4. A camp keeps the look of its `home` land wherever it stands.
+static func camp_piece(look: int, home := "") -> String:
+	return "base_modern" if CampArt.modern and has("base_modern") else land_piece("base_%d" % clampi(look, 1, 4), home)
 
 ## An alliance's headquarters, as large as the alliance has come: levels 1, 2 and 3, then 4 and 5 (tools/blender/world_alliance.py).
 static func hq_piece(level: int) -> String:
@@ -78,4 +83,4 @@ static func ally_piece(building: String, level: int) -> String:
 static func era_piece(name: String) -> String:
 	if CampArt.modern and has(name + "_modern"):
 		return name + "_modern"
-	return name
+	return land_piece(name)

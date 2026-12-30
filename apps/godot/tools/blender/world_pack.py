@@ -11,8 +11,10 @@ import camp_render as cr
 import world_land as wl
 import world_props
 
-ART = os.path.join(os.getcwd(), "art", "world")
-WORK = os.environ.get("WORK", "/tmp/world-pieces")
+# LAND=vietnam or LAND=island draws another land's pictures of the same things (land_lanrei.py, land_isla.py).
+LAND = os.environ.get("LAND", "")
+ART = os.path.join(os.getcwd(), "art", "world", LAND) if LAND else os.path.join(os.getcwd(), "art", "world")
+WORK = os.environ.get("WORK", "/tmp/world-pieces" + ("-" + LAND if LAND else ""))
 # Picture px per map px.
 PX = 3
 # The fortresses are so large that fewer do.
@@ -23,8 +25,21 @@ QUICK = bool(os.environ.get("DRAFT"))
 SHEET = 2048
 
 
+def land():
+    """The module of the land being drawn, or None for the first one."""
+    if LAND == "vietnam":
+        import land_lanrei
+        return land_lanrei
+    if LAND == "island":
+        import land_isla
+        return land_isla
+    return None
+
+
 def places():
     """Every place that is a picture of its own: the country's, the army's posts by size, the camps by level, the sights, the alliance's village."""
+    if land() is not None:
+        return land().PLACES
     import world_alliance
     import world_fortress
     import world_places
@@ -35,6 +50,8 @@ def places():
 
 def everything():
     out = dict(world_props.PROPS)
+    if land() is not None:
+        out = {n: b for n, b in {**out, **land().props()}.items() if n.rsplit("_", 1)[0] not in ("khaima", "caravan")}
     try:
         out.update(places())
     except ImportError:
@@ -107,7 +124,7 @@ def look(args):
 
 def pack(args):
     """The props in one atlas (shelves, tallest first) with data/world-art.json; the places each in a file."""
-    path = os.path.join(os.getcwd(), "data", "world-art.json")
+    path = os.path.join(os.getcwd(), "data", "world-art%s.json" % ("-" + LAND if LAND else ""))
     names = [n for n in world_props.PROPS if os.path.exists(os.path.join(WORK, n + ".npz"))]
     if names:
         parts = {n: load(n) for n in names}
@@ -137,7 +154,8 @@ def pack(args):
     for n in places():
         if os.path.exists(os.path.join(WORK, n + ".npz")):
             img, foot = load(n)
-            cr.webp(os.path.join(os.getcwd(), "art", "map", n + ".webp"), img.astype(np.float32) / 255, 92)
-            data[n] = {"centre": [round(foot[0], 1), round(foot[1], 1)], "size": [img.shape[1], img.shape[0]], "px": round(COARSE.get(n, PX) / LARGER.get(n.split("_")[0], 1.0), 3)}
+            own = n + ("_" + LAND if LAND else "")
+            cr.webp(os.path.join(os.getcwd(), "art", "map", own + ".webp"), img.astype(np.float32) / 255, 92)
+            data[own] = {"centre": [round(foot[0], 1), round(foot[1], 1)], "size": [img.shape[1], img.shape[0]], "px": round(COARSE.get(n, PX) / LARGER.get(n.split("_")[0], 1.0), 3)}
             print("PLACE", n, flush=True)
     json.dump(data, open(path, "w"), indent=1, sort_keys=True)

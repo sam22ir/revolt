@@ -10,7 +10,9 @@ import {
   tacticWaitMs,
   LIBERATION_HOLD_MS,
   LIBERATION_HOLD_PER_WIN_MS,
+  type BackgroundId,
   backgroundOfServer,
+  isBackgroundId,
   checkAid,
   DEFAULT_BACKGROUND,
   PROTECTION_RADIUS,
@@ -134,6 +136,8 @@ export interface MapViewer {
   readonly allianceTag: string | null;
   /** How far their camp has come (campLook), when the caller has read it; left out, the map keeps what it knew. */
   readonly look?: number;
+  /** The land they come from: abroad their camp keeps the look of home. Left out, the map keeps what it knew. */
+  readonly home?: BackgroundId;
   /** For a rally they call: how much harder their alliance makes it hit, and how many computer-run camps keep the alliance company. */
   readonly force?: number;
   readonly companions?: number;
@@ -327,6 +331,12 @@ export class MapService {
   private fortsCache: readonly MapPoint[] | null = null;
   private readonly neighbours: Neighbours | null;
 
+  /** The land this map is, or null for a name no land owns (tests). */
+  private landHere(): BackgroundId | null {
+    const land = String(this.meta("name") ?? "").replace(/^preview-/, "").split("-")[0];
+    return isBackgroundId(land) ? land : null;
+  }
+
   constructor(private readonly deps: MapServiceDeps) {
     for (const s of SCHEMA) deps.sql.exec(s);
     // A map created before rallies has no `rally_id` column; add it once.
@@ -354,6 +364,7 @@ export class MapService {
     if (!this.rows<{ name: string }>("SELECT name FROM pragma_table_info('map_players')").some((c) => c.name === "look")) {
       deps.sql.exec("ALTER TABLE map_players ADD COLUMN look INTEGER");
     }
+    if (!this.rows<{ name: string }>("SELECT name FROM pragma_table_info('map_players')").some((c) => c.name === "home")) deps.sql.exec("ALTER TABLE map_players ADD COLUMN home TEXT");
     // A map created before the neighbours: raiders at a camp's gate, regions a computer-run alliance holds, friends in a rally.
     const has = (table: string, column: string): boolean => this.rows<{ name: string }>(`SELECT name FROM pragma_table_info('${table}')`).some((c) => c.name === column);
     if (!has("npcs", "camp_id")) deps.sql.exec("ALTER TABLE npcs ADD COLUMN camp_id TEXT");
@@ -541,15 +552,16 @@ export class MapService {
   }
 
   snapshot(viewerId: string, now: number): MapSnapshot {
+    const land = this.landHere();
     const mine = this.rows<{ alliance_id: string | null }>("SELECT alliance_id FROM map_players WHERE account_id = ?", viewerId)[0]?.alliance_id ?? null;
     return {
       map: String(this.meta("name") ?? ""),
       terrainSeed: Number(this.meta("terrain_seed")),
       size: MAP_SIZE,
-      bases: this.rows<{ account_id: string; tag: string; x: number; y: number; alliance_tag: string | null; look: number | null }>(
-        `SELECT b.account_id, COALESCE(p.handle, b.tag) AS tag, b.x, b.y, p.alliance_tag, p.look FROM map_bases b
+      bases: this.rows<{ account_id: string; tag: string; x: number; y: number; alliance_tag: string | null; look: number | null; home: BackgroundId | null }>(
+        `SELECT b.account_id, COALESCE(p.handle, b.tag) AS tag, b.x, b.y, p.alliance_tag, p.look, p.home FROM map_bases b
          LEFT JOIN map_players p ON p.account_id = b.account_id ORDER BY b.created_at, b.account_id`,
-      ).map((b) => ({ tag: b.tag, x: b.x, y: b.y, mine: b.account_id === viewerId, alliance: b.alliance_tag, ...(b.look === null ? {} : { look: b.look }) })),
+      ).map((b) => ({ tag: b.tag, x: b.x, y: b.y, mine: b.account_id === viewerId, alliance: b.alliance_tag, ...(b.look === null ? {} : { look: b.look }), ...(b.home === null || b.home === land ? {} : { home: b.home }) })),
       npcs: this.npcViews(),
       // The seed stays on the server until the battle is over.
       marches: this.rows<MarchRow>("SELECT * FROM marches WHERE phase != 'pending' ORDER BY depart_at, id").map((m) => ({
@@ -897,13 +909,14 @@ export class MapService {
 
   /** Stores who the viewer is if that changed; true if it did. One read per call, a write only on change. */
   private touchPlayer(v: MapViewer): boolean {
-    const r = this.rows<{ handle: string; alliance_id: string | null; alliance_tag: string | null; look: number | null }>("SELECT handle, alliance_id, alliance_tag, look FROM map_players WHERE account_id = ?", v.accountId)[0];
+    const r = this.rows<{ handle: string; alliance_id: string | null; alliance_tag: string | null; look: number | null; home: BackgroundId | null }>("SELECT handle, alliance_id, alliance_tag, look, home FROM map_players WHERE account_id = ?", v.accountId)[0];
     const look = v.look ?? r?.look ?? null;
-    if (r !== undefined && r.handle === v.handle && r.alliance_id === v.allianceId && r.alliance_tag === v.allianceTag && r.look === look) return false;
+    const home = v.home ?? r?.home ?? null;
+    if (r !== undefined && r.handle === v.handle && r.alliance_id === v.allianceId && r.alliance_tag === v.allianceTag && r.look === look && r.home === home) return false;
     this.deps.sql.exec(
-      `INSERT INTO map_players (account_id, handle, alliance_id, alliance_tag, look) VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT (account_id) DO UPDATE SET handle = excluded.handle, alliance_id = excluded.alliance_id, alliance_tag = excluded.alliance_tag, look = excluded.look`,
-      v.accountId, v.handle, v.allianceId, v.allianceTag, look,
+      `INSERT INTO map_players (account_id, handle, alliance_id, alliance_tag, look, home) VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT (account_id) DO UPDATE SET handle = excluded.handle, alliance_id = excluded.alliance_id, alliance_tag = excluded.alliance_tag, look = excluded.look, home = excluded.home`,
+      v.accountId, v.handle, v.allianceId, v.allianceTag, look, home,
     );
     return true;
   }

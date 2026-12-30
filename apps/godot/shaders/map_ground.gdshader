@@ -26,6 +26,8 @@ uniform float region_cell = 32.0;
 uniform float far = 0.0;
 // Mist in the low land at daybreak, 0 to 1.
 uniform float mist = 0.0;
+// 1 for a land with the sea on every side (LandLook.is_island): no desert past the lower edges.
+uniform float sea_all = 0.0;
 
 // Slices of `grounds` (tools/blender/world_land.py, COLOURS).
 const float SAND = 0.0;
@@ -92,10 +94,20 @@ float lift_of(float lvl) {
 // How far the land reaches out past the upper edges here, in tiles (Coast.out).
 float coast_out(vec2 t) {
 	bool on_x = -t.y > -t.x;
+	float ends = 1.0;
+	float shift = 0.0;
+	if (sea_all > 0.5) {
+		// Which of the four edges this is past (Coast sides 0 to 3).
+		vec2 low = max(-t, vec2(0.0));
+		vec2 high = max(t - map_size, vec2(0.0));
+		on_x = max(low.y, high.y) > max(low.x, high.x);
+		shift = max(high.x, high.y) > max(low.x, low.y) ? 2.1 : 0.0;
+		ends = smoothstep(2.0, 14.0, map_size - (on_x ? t.x : t.y));
+	}
 	float along = on_x ? t.x : t.y;
-	vec3 p = on_x ? coast_x : coast_y;
+	vec3 p = (on_x ? coast_x : coast_y) + shift;
 	float v = sin(along * 0.105 + p.x) + 0.62 * sin(along * 0.27 + p.y) + 0.26 * sin(along * 0.63 + p.z);
-	return clamp(1.3 + 2.0 * v, 0.0, 5.2) * smoothstep(2.0, 14.0, along);
+	return clamp(1.3 + 2.0 * v, 0.0, 5.2) * smoothstep(2.0, 14.0, along) * ends;
 }
 
 // The hills' own height, 0 to 1, with a round shoulder.
@@ -143,10 +155,10 @@ void fragment() {
 	vec2 t = tile_of(world);
 	float outside = past_edge(t);
 	// Which border is near: the sea past the upper edges, the desert past the lower ones.
-	float north = max(max(-t.x, -t.y), 0.0);
+	float north = sea_all > 0.5 ? outside : max(max(-t.x, -t.y), 0.0);
 	float south = outside * step(north, 0.001);
 	// The desert comes a little way in: how far past the lower edges, below zero inside.
-	float south_by = north > 0.0 ? -9.0 : max(t.x, t.y) - map_size;
+	float south_by = north > 0.0 || sea_all > 0.5 ? -99.0 : max(t.x, t.y) - map_size;
 
 	// The shape of the land moves with the noise, the materials' edges move more. The mountains' noise is read at the foot of the
 	// rock, so a cliff does not shear along its height.

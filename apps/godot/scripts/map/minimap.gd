@@ -55,7 +55,7 @@ func set_snapshot(snap: Dictionary, now_ms: int, regions := PackedInt32Array(), 
 	var size := int(snap["size"])
 	var held := Balance.liberated_regions(snap.get("liberations", []), now_ms).keys()
 	held.sort()
-	var key := "%d|%d|%s|%s" % [seed, size, held, picture != null]
+	var key := "%s|%d|%d|%s|%s" % [snap.get("map", ""), seed, size, held, picture != null]
 	if key != _base_key:
 		_base_key = key
 		_bake(seed, size, held, regions, picture)
@@ -115,12 +115,16 @@ func _draw() -> void:
 	# The sea over the two upper edges, the desert under the two lower ones.
 	var top := PackedColorArray([SEA_FAR, SEA_FAR, SEA, SEA])
 	draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(w, 0.0), Vector2(w, w / 4.0), Vector2(0.0, w / 4.0)]), top)
-	draw_polygon(PackedVector2Array([Vector2(0.0, w / 4.0), Vector2(w, w / 4.0), Vector2(w, w / 2.0), Vector2(0.0, w / 2.0)]), PackedColorArray([DESERT, DESERT, DESERT_FAR, DESERT_FAR]))
+	var island := LandLook.is_island(LandLook.of_map(String(_snap.get("map", ""))))
+	var low := PackedColorArray([SEA, SEA, SEA_FAR, SEA_FAR]) if island else PackedColorArray([DESERT, DESERT, DESERT_FAR, DESERT_FAR])
+	draw_polygon(PackedVector2Array([Vector2(0.0, w / 4.0), Vector2(w, w / 4.0), Vector2(w, w / 2.0), Vector2(0.0, w / 2.0)]), low)
 	# Tile space to the diamond: x grows down-right, y down-left, the top corner at the middle of the top edge.
 	draw_set_transform_matrix(Transform2D(Vector2(w / (2.0 * size), w / (4.0 * size)), Vector2(-w / (2.0 * size), w / (4.0 * size)), Vector2(w / 2.0, 0.0)))
 	draw_texture_rect(_texture, Rect2(0, 0, size, size), false)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	draw_polyline(PackedVector2Array([Vector2(0.0, w / 4.0), Vector2(w / 2.0, 0.0), Vector2(w, w / 4.0)]), COAST, HudTheme.px(1.0), true)
+	if island:
+		draw_polyline(PackedVector2Array([Vector2(0.0, w / 4.0), Vector2(w / 2.0, w / 2.0), Vector2(w, w / 4.0)]), COAST, HudTheme.px(1.0), true)
 	var frame := Rect2(0.0, 0.0, w, w / 2.0)
 	draw_rect(frame, Color(0.15, 0.1, 0.07, 0.95), false, HudTheme.px(3.0))
 	draw_rect(frame, HudTheme.BRASS, false, HudTheme.px(1.2))

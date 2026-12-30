@@ -18,6 +18,8 @@ const LOAD_MARGIN := 900.0
 
 var size: int = 0
 var terrain_seed: int = 0
+## The land of the world this map is (LandLook).
+var land := LandLook.FIRST
 var snapshot: Dictionary = {}
 ## The ids of the villages the player has helped today (their need badge is not drawn). Set with `set_helped_villages`.
 var helped_villages: Dictionary = {}
@@ -190,6 +192,10 @@ func flags() -> PackedByteArray:
 func markers() -> MarchMarkers:
 	return _markers
 
+## The pictures of what grows and stands on this land, or null before the first build.
+func world_art() -> WorldArt:
+	return _art
+
 ## The people on the roads, the sentries and the flags of the freed regions.
 func life() -> MapLife:
 	return _life
@@ -236,6 +242,13 @@ func set_own_look(look: int) -> void:
 	if look != own_look:
 		own_look = look
 		_objects.queue_redraw()
+
+## The land the player's own camp looks like, when it stands on another ("" at home).
+func own_home() -> String:
+	for b: Dictionary in snapshot.get("bases", []):
+		if b["mine"]:
+			return String(b.get("home", ""))
+	return ""
 
 ## The alliance tag of the player's own camp, or null.
 func own_alliance() -> Variant:
@@ -351,8 +364,12 @@ func build(snap: Dictionary) -> void:
 	# One frame so the loading text is drawn before the blocking work below.
 	await get_tree().process_frame
 	t[0] = Time.get_ticks_msec()
-	if _art == null:
-		_art = WorldArt.load_art()
+	land = LandLook.of_map(String(snap.get("map", "")))
+	LandLook.current = land
+	Coast.ring = size if LandLook.is_island(land) else 0
+	if _art == null or _art.land != land:
+		_art = WorldArt.load_art(land)
+	_ground.set_land(land)
 	var grid := MapGrid.compute(terrain_seed, size, region_cell)
 	_terrain = grid["terrain"]
 	_regions = grid["regions"]
@@ -377,22 +394,23 @@ func build(snap: Dictionary) -> void:
 	lap.call("fields")
 	await get_tree().process_frame
 	t[0] = Time.get_ticks_msec()
-	fertility = GroundField.with_latitude(fertility, size)
+	fertility = GroundField.with_latitude(fertility, size, LandLook.is_island(land))
 	_chunk_items = {}
 	_loaded = {}
 	_queue = []
 	_working = -1
-	var land: Image = await _background_result(_background(GroundField.land.bind(size, grid["height"], _terrain, fertility, rocks, grove, _levelled(flags, snap))))
+	var field: Image = await _background_result(_background(GroundField.land.bind(size, grid["height"], _terrain, fertility, rocks, grove, _levelled(flags, snap))))
 	_land = LandPlan.Ground.new()
 	_land.size = size
+	_land.land = land
 	_land.terrain = _terrain
 	_land.flags = flags
 	_land.fertility = fertility
 	_land.rocks = rocks
 	_land.grove = grove
-	_land.relief = LandRelief.Sampler.new(land, size)
+	_land.relief = LandRelief.Sampler.new(field, size)
 	lap.call("land field")
-	_picture = await _background_result(_background(MapPicture.of.bind(_land)))
+	_picture = await _background_result(_background(MapPicture.of.bind(_land, land)))
 	lap.call("picture")
 	var features: Image
 	_fill = null
@@ -408,12 +426,12 @@ func build(snap: Dictionary) -> void:
 	else:
 		features = GroundField.features(size, FeatureShape.wadi_paths(geo["wadis"]), FeatureShape.road_paths(geo["roads"]), geo["oases"])
 	lap.call("feature field")
-	_ground.build(size, land, features)
+	_ground.build(size, field, features)
 	var phases := Coast.phases(terrain_seed)
 	var region_sites := Country.sites(terrain_seed, size, region_cell)
 	_ground.set_country(terrain_seed, region_sites, region_cell)
 	_war.set_centres(Country.centres(_regions, size, region_sites.size()))
-	_sights = Sights.plan(size, region_cell, _regions, _terrain, flags, phases, _held_tiles()) if Sights.known() and not CampArt.modern else []
+	_sights = Sights.plan(size, region_cell, _regions, _terrain, flags, phases, _held_tiles()) if land == LandLook.FIRST and Sights.known() and not CampArt.modern else []
 	_sights_shown = Sights.shown(_sights, _held_tiles(), size)
 	_build_seams()
 	lap.call("ground + seams")
@@ -546,7 +564,7 @@ func apply_snapshot(snap: Dictionary) -> void:
 	if _building:
 		_pending = snap
 		return
-	if int(snap["size"]) != size or int(snap["terrainSeed"]) != terrain_seed:
+	if int(snap["size"]) != size or int(snap["terrainSeed"]) != terrain_seed or LandLook.of_map(String(snap.get("map", ""))) != land:
 		await build(snap)
 		return
 	var occupied_before := occupied_tiles()
