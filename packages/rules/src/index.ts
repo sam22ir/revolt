@@ -19,6 +19,7 @@ export {
 export * from "./data/alliance.ts";
 export * from "./data/lanterns.ts";
 export * from "./data/lands.ts";
+export * from "./expedition.ts";
 export { abroadLoss, abroadProduction, checkLandMove, isAbroad, LAND_BLOCK_REASONS, landingTile, landMoveCost, landServer, sameWorld, worldOf, worldServers, type LandBlockReason } from "./lands.ts";
 export * from "./data/alliance-shop.ts";
 export { lanternRaidOn, lanternWinsNeeded, nearLantern, strikeLantern, type LanternRaid } from "./lantern-raid.ts";
@@ -106,6 +107,7 @@ export {
   type StoryProgress,
   type MapPoint,
   type MarchHeroes,
+  type Expedition,
   type MarchOutcome,
   type MarchResult,
   type MarchState,
@@ -246,6 +248,7 @@ export {
   type ChatMessage,
   type HelpRequestView,
   type MapHqView,
+  type MapOutpostView,
   type RallyView,
   type MapBaseView,
   type MapMarchView,

@@ -13,6 +13,7 @@ type Event =
   | { readonly at: number; readonly kind: "training" }
   | { readonly at: number; readonly kind: "healing" }
   | { readonly at: number; readonly kind: "study" }
+  | { readonly at: number; readonly kind: "landed" }
   | { readonly at: number; readonly kind: "return"; readonly id: string; readonly outcome: MarchOutcome };
 
 /** The earliest event due by `now`. Ties go upgrade (first team, then second), training, healing, study, then marches in order. */
@@ -23,6 +24,7 @@ const nextEvent = (s: BaseState, now: number): Event | null => {
   if (s.training !== null) events.push({ at: s.training.endsAt, kind: "training" });
   if (s.healing !== null) events.push({ at: s.healing.endsAt, kind: "healing" });
   if (s.study !== null) events.push({ at: s.study.endsAt, kind: "study" });
+  if (s.expedition?.homeAt !== undefined) events.push({ at: s.expedition.homeAt, kind: "landed" });
   for (const m of s.marches) {
     if (m.outcome !== null) events.push({ at: m.returnAt, kind: "return", id: m.id, outcome: m.outcome });
     // Safety net: a march the map server never resolved comes home unharmed, without loot.
@@ -57,18 +59,24 @@ const apply = (s: BaseState, e: Event): BaseState => {
     const lesson = s.study.lesson;
     return { ...s, lessons: s.lessons.includes(lesson) ? s.lessons : [...s.lessons, lesson], study: null };
   }
+  if (e.kind === "landed" && s.expedition !== undefined) {
+    const { expedition, ...rest } = s;
+    return { ...rest, troops: addTroops(s.troops, expedition.troops) };
+  }
   if (e.kind === "return") {
+    const march = s.marches.find((m) => m.id === e.id);
+    // Those who left from the expedition camp come back to its tents; the wounded and the spoils go on to the camp at home.
+    const tents = march?.expedition === true ? s.expedition : undefined;
     const cap = storageCapFor(s);
     // Loot fills storage up to the cap, and never lowers an amount already above it.
     const resources = mapResources((id) => Math.max(s.resources[id], Math.min(cap[id], s.resources[id] + e.outcome.loot[id])));
     const home: BaseState = {
       ...s,
       resources,
-      troops: addTroops(s.troops, e.outcome.survivors),
+      ...(tents === undefined ? { troops: addTroops(s.troops, e.outcome.survivors) } : { expedition: { ...tents, troops: addTroops(tents.troops, e.outcome.survivors) } }),
       wounded: addTroops(s.wounded, e.outcome.wounded),
       marches: s.marches.filter((m) => m.id !== e.id),
     };
-    const march = s.marches.find((m) => m.id === e.id);
     return climb(rewardHeroes(home, march, e.outcome), march, e.outcome);
   }
   return s;

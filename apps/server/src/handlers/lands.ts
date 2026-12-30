@@ -2,7 +2,13 @@ import {
   allianceTerritoryOf,
   BACKGROUND_IDS,
   backgroundOfServer,
+  checkExpedition,
   checkLandMove,
+  parseTroops,
+  recallExpedition,
+  startExpedition,
+  type BaseState,
+  type ExpeditionBlockReason,
   isBackgroundId,
   landMoveCost,
   landServer,
@@ -110,6 +116,44 @@ export const postLandMove = async (ctx: Ctx): Promise<Response> => {
   if (server !== account.server) await bestEffort("old camp", () => from.removeAccounts([account.id], ctx.now));
   const moved = (await findAccountById(ctx.env.DB, account.id)) ?? account;
   return json({ ok: true, account: accountView(moved), state: (await currentBase(ctx, moved)).state, at, now: ctx.now });
+};
+
+/** POST /v1/expedition `{ land, troops }` — sends fighters to camp in another land of the world. The tents take their place first, and give it back if the camp could not send them after all. */
+export const postExpedition = async (ctx: Ctx): Promise<Response> => {
+  const body = await readJson(ctx.req);
+  const { account } = await authenticate(ctx);
+  const troops = parseTroops(body.troops);
+  if (!isBackgroundId(body.land) || troops === null) throw new HttpError("bad_request");
+  const land = body.land;
+  const server = landServer(account.server, land);
+  const { state, version, world } = await currentBase(ctx, account);
+  const refuse = (reason: LandBlockReason | ExpeditionBlockReason, now: BaseState = state): Response => json({ ok: false, reason, state: now, now: ctx.now });
+  if (server === account.server) return refuse("same_land");
+  if (!openLands(ctx.env).includes(land)) return refuse("land_closed");
+  const blocked = checkExpedition(state, troops);
+  if (blocked !== null) return refuse(blocked);
+  const map = ctx.deps.map(ctx.env, server);
+  const at = await map.pitch((await viewerFor(ctx, account)).viewer, ctx.now);
+  if (at === null) return refuse("no_room");
+  const sent = startExpedition(state, land, at, troops, ctx.now, world);
+  if (!sent.ok || !(await saveBase(ctx.env.DB, account.id, sent.state, version, ctx.now))) {
+    await map.strike(account.id, ctx.now);
+    if (!sent.ok) return refuse(sent.reason, sent.state);
+    throw new HttpError("conflict");
+  }
+  return json({ ok: true, state: sent.state, now: ctx.now });
+};
+
+/** POST /v1/expedition/home — takes the tents down; the fighters sail home. */
+export const postExpeditionHome = async (ctx: Ctx): Promise<Response> => {
+  const { account } = await authenticate(ctx);
+  const { state, version, world } = await currentBase(ctx, account);
+  const back = recallExpedition(state, ctx.now, world);
+  if (!back.ok) return json({ ok: false, reason: back.reason, state: back.state, now: ctx.now });
+  if (!(await saveBase(ctx.env.DB, account.id, back.state, version, ctx.now))) throw new HttpError("conflict");
+  const land = back.state.expedition?.land;
+  if (land !== undefined) await bestEffort("tents down", () => ctx.deps.map(ctx.env, landServer(account.server, land)).strike(account.id, ctx.now));
+  return json({ ok: true, state: back.state, now: ctx.now });
 };
 
 /** The seed a land's map was made from. */

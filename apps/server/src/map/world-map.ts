@@ -138,6 +138,17 @@ export class WorldMap extends DurableObject<Env> {
     });
   }
 
+  async pitch(map: string, viewer: MapViewer, now: number): Promise<MapPoint | null> {
+    return this.mapHost().run(now, (s) => {
+      s.rememberName(map);
+      return s.pitch(viewer, now);
+    });
+  }
+
+  async strike(_map: string, accountId: string, now: number): Promise<boolean> {
+    return this.mapHost().run(now, (s) => s.strike(accountId));
+  }
+
   async baseOf(_map: string, accountId: string): Promise<MapPoint | null> {
     return this.mapHost().service.baseOf(accountId);
   }

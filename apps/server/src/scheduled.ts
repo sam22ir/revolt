@@ -3,13 +3,17 @@ import { serverTimeline } from "./era.ts";
 import { CLEANUP_MAX_ACCOUNTS, missingAlliances, runCleanup, type OnDeleted } from "./cleanup.ts";
 import { recordStats } from "./db/stats.ts";
 import { pruneLive } from "./db/live-prune.ts";
+import { backgroundOfServer, worldServers } from "@revolt/rules";
 import type { Deps, Env } from "./env.ts";
+import { openLands } from "./handlers/lands.ts";
 
 /** Takes deleted players' camps off the map, and closes the chat and the ground of alliances that end with them. */
 export const removeFromWorld =
   (env: Env, deps: Pick<Deps, "map" | "room">, now: number): OnDeleted =>
   async (server, ids, endedAlliances) => {
     await deps.map(env, server).removeAccounts(ids, now);
+    // Their expeditions stood in the other lands of the world.
+    for (const other of worldServers(server)) if (other !== server && openLands(env).includes(backgroundOfServer(other))) await deps.map(env, other).removeAccounts(ids, now);
     for (const id of endedAlliances) {
       await deps.room(env, id).disband();
       await deps.map(env, server).releaseZones(id, null, now);

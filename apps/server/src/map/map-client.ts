@@ -24,6 +24,8 @@ export interface MapStub {
   peek(map: string, viewerId: string, allianceId: string | null, now: number): Promise<MapSnapshot>;
   settleAt(map: string, viewer: MapViewer, tiles: readonly MapPoint[] | null, now: number): Promise<MapPoint | null>;
   baseOf(map: string, accountId: string): Promise<MapPoint | null>;
+  pitch(map: string, viewer: MapViewer, now: number): Promise<MapPoint | null>;
+  strike(map: string, accountId: string, now: number): Promise<boolean>;
   hqAllianceIds(map: string): Promise<string[]>;
   hqs(map: string): Promise<{ allianceId: string; x: number; y: number }[]>;
   setAlliance(map: string, viewer: MapViewer, now: number): Promise<void>;
@@ -62,6 +64,9 @@ export interface MapApi {
   settleAt(viewer: MapViewer, tiles: readonly MapPoint[] | null, now: number): Promise<MapPoint | null>;
   /** Where a player's camp stands, or null before it has one. */
   baseOf(accountId: string): Promise<MapPoint | null>;
+  /** Pitches the tents of the viewer's expedition, and takes them down. */
+  pitch(viewer: MapViewer, now: number): Promise<MapPoint | null>;
+  strike(accountId: string, now: number): Promise<boolean>;
   hqAllianceIds(): Promise<string[]>;
   /** Every alliance HQ on the map. */
   hqs(): Promise<{ allianceId: string; x: number; y: number }[]>;
@@ -94,6 +99,8 @@ export const durableMap = (env: Env, server: string): MapApi => {
     peek: (viewerId, allianceId, now) => stub.peek(server, viewerId, allianceId, now),
     settleAt: (viewer, tiles, now) => stub.settleAt(server, viewer, tiles, now),
     baseOf: (accountId) => stub.baseOf(server, accountId),
+    pitch: (viewer, now) => stub.pitch(server, viewer, now),
+    strike: (accountId, now) => stub.strike(server, accountId, now),
     hqAllianceIds: () => stub.hqAllianceIds(server),
     hqs: () => stub.hqs(server),
     setAlliance: (v, now) => stub.setAlliance(server, v, now),

@@ -18,7 +18,7 @@ import {
 } from "./data/missions.ts";
 import { DAY_MS } from "./data/events.ts";
 import { FIRST_ERA, type EraId } from "./era-id.ts";
-import { totalTroops } from "./troops.ts";
+import { totalTroops, ZERO_TROOPS } from "./troops.ts";
 
 export const MISSION_BLOCK_REASONS = ["unknown_mission", "not_done", "already_claimed", "not_current"] as const;
 export type MissionBlockReason = (typeof MISSION_BLOCK_REASONS)[number];
@@ -126,7 +126,7 @@ export interface QuestContext {
 }
 
 /** Troops the player has: at home, plus out on marches (wounded and in training do not count). */
-const troopsOwned = (s: BaseState): number => totalTroops(s.troops) + s.marches.reduce((n, m) => n + (m.outcome === null ? totalTroops(m.troops) : totalTroops(m.outcome.survivors)), 0);
+const troopsOwned = (s: BaseState): number => totalTroops(s.troops) + totalTroops(s.expedition?.troops ?? ZERO_TROOPS) + s.marches.reduce((n, m) => n + (m.outcome === null ? totalTroops(m.troops) : totalTroops(m.outcome.survivors)), 0);
 
 /** How far the player is toward a goal, from 0 up to `goalTarget(goal)`. */
 export const goalProgress = (goal: QuestGoal, s: BaseState, ctx: QuestContext): number => {
@@ -145,7 +145,7 @@ export const goalProgress = (goal: QuestGoal, s: BaseState, ctx: QuestContext): 
       case "in_alliance":
         return ctx.inAlliance ? 1 : 0;
       case "troop_type":
-        return s.troops[goal.troop] + s.marches.reduce((n, m) => n + (m.outcome === null ? m.troops[goal.troop] : m.outcome.survivors[goal.troop]), 0);
+        return s.troops[goal.troop] + (s.expedition?.troops[goal.troop] ?? 0) + s.marches.reduce((n, m) => n + (m.outcome === null ? m.troops[goal.troop] : m.outcome.survivors[goal.troop]), 0);
       case "era_victories":
         return s.story.victories - (s.eraJump?.victories ?? 0);
       case "villages_helped":

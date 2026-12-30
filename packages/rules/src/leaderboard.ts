@@ -38,7 +38,7 @@ export const playerPower = (state: BaseState): number => {
   let power = 0;
   for (const b of BUILDING_IDS) power += state.levels[b] * POWER_PER_BUILDING_LEVEL;
   for (const t of TROOP_IDS) {
-    const away = state.marches.reduce((n, m) => n + m.troops[t], 0);
+    const away = (state.expedition?.troops[t] ?? 0) + state.marches.reduce((n, m) => n + m.troops[t], 0);
     power += (state.troops[t] + away) * troopPower(t);
   }
   for (const h of Object.values(state.heroes.owned)) power += (h?.level ?? 0) * POWER_PER_HERO_LEVEL;

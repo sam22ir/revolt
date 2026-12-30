@@ -32,13 +32,14 @@ export const abroadProduction = (state: Pick<BaseState, "abroad">): number => (s
 
 export const landMoveCost = (hqLevel: number): Resources => mapResources((id) => (LAND_MOVE_COST_PER_LEVEL[id] ?? 0) * Math.max(1, Math.floor(hqLevel)));
 
-export const LAND_BLOCK_REASONS = ["same_land", "land_closed", "marches_out", "moved_lately", "no_room", "no_ground", "name_there"] as const;
+export const LAND_BLOCK_REASONS = ["same_land", "land_closed", "marches_out", "moved_lately", "no_room", "no_ground", "name_there", "expedition_out"] as const;
 export type LandBlockReason = (typeof LAND_BLOCK_REASONS)[number] | "insufficient";
 
 /** Why the whole camp cannot leave now, or null. Everyone must be home, and it rests between two moves. */
 export const checkLandMove = (state: BaseState, movedAt: number | null, now: number): LandBlockReason | null => {
   if (movedAt !== null && now < movedAt + LAND_MOVE_REST_MS) return "moved_lately";
   if (state.marches.length > 0) return "marches_out";
+  if (state.expedition !== undefined) return "expedition_out";
   return canAfford(state.resources, landMoveCost(state.levels.hq)) ? null : "insufficient";
 };
 

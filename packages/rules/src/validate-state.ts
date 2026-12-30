@@ -130,7 +130,12 @@ const isMarch = (m: unknown): boolean =>
   (m.guard === undefined || (isRecord(m.guard) && typeof m.guard.handle === "string" && isFiniteNumber(m.guard.until))) &&
   (m.work === undefined || (isRecord(m.work) && typeof m.work.building === "string")) &&
   (m.land === undefined || isBackgroundId(m.land)) &&
+  (m.expedition === undefined || m.expedition === true) &&
   isOutcome(m.outcome);
+
+const isExpedition = (v: unknown): boolean =>
+  v === undefined ||
+  (isRecord(v) && isBackgroundId(v.land) && isPoint(v.at) && isTroops(v.troops) && isFiniteNumber(v.sentAt) && isFiniteNumber(v.arriveAt) && (v.homeAt === undefined || isFiniteNumber(v.homeAt)));
 
 const isSweep = (v: unknown): boolean =>
   v === undefined ||
@@ -170,6 +175,7 @@ export const isBaseState = (v: unknown): v is BaseState => {
     isGuards(v.guards) &&
     isSparks(v.sparks) &&
     (v.abroad === undefined || v.abroad === true) &&
+    isExpedition(v.expedition) &&
     isQueue(v.queue) &&
     (v.queue2 === undefined || isQueue(v.queue2)) &&
     isTroops(v.troops) &&

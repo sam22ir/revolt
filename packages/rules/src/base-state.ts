@@ -112,6 +112,8 @@ export interface MarchState {
   readonly work?: { readonly building: string };
   /** The land it goes to when that is not the one the camp stands in: its places are on that land's map. */
   readonly land?: BackgroundId;
+  /** It left from the expedition camp (src/expedition.ts) and comes back to it. */
+  readonly expedition?: true;
   /** How the march fights (data/tactics.ts). Absent on rallies, harvests, aid and older marches. */
   readonly tactic?: Tactic;
   /** Heroes leading the march, if any. Their battle effects use the levels recorded here. */
@@ -124,6 +126,16 @@ export interface MarchState {
 export interface RaidLedger {
   readonly settledWindow: number;
   readonly shieldUntil: number;
+}
+
+/** The camp's one expedition abroad (src/expedition.ts): where its tents stand, who is in them, and when they landed; `homeAt` once it sails back. */
+export interface Expedition {
+  readonly land: BackgroundId;
+  readonly at: MapPoint;
+  readonly troops: Troops;
+  readonly sentAt: number;
+  readonly arriveAt: number;
+  readonly homeAt?: number;
 }
 
 export interface BaseState {
@@ -147,6 +159,8 @@ export interface BaseState {
   readonly perks?: AlliancePerks;
   /** The camp stands on foreign ground outside its alliance's (src/lands.ts). Kept up to date by the server; absent at home. */
   readonly abroad?: true;
+  /** Fighters camped in another land. Absent without any. */
+  readonly expedition?: Expedition;
   /** Fighters friends lent to this camp (src/alliance-aid.ts). Absent until the first. */
   readonly guards?: readonly Guard[];
   /** Sparks earned by giving to an alliance, and what they bought today (src/alliance-shop.ts). Absent until the first. */

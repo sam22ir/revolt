@@ -39,6 +39,14 @@ export interface MapBaseView extends MapPoint {
   readonly home?: BackgroundId;
 }
 
+/** The tents of a player's expedition from another land. */
+export interface MapOutpostView extends MapPoint {
+  readonly tag: string;
+  readonly mine: boolean;
+  readonly alliance: string | null;
+  readonly home: BackgroundId;
+}
+
 export interface MapHqView extends MapPoint {
   /** The alliance's tag (ASCII, the only alliance text drawn on the map canvas). */
   readonly tag: string;
@@ -195,6 +203,8 @@ export interface MapSnapshot {
   /** Only on `GET /v1/map` (never on the socket): the landmarks, so the client skips computing them. */
   readonly geography?: MapGeographyWire;
   readonly hqs: readonly MapHqView[];
+  /** Expedition camps (src/expedition.ts). Absent when there are none, and from older servers. */
+  readonly outposts?: readonly MapOutpostView[];
   readonly rallies: readonly RallyView[];
   /** Regions held now or earlier this season; the server-wide production bonus follows from these. */
   readonly liberations: readonly LiberationView[];

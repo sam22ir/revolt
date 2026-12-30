@@ -15,5 +15,10 @@ export const SHELTER_GRACE_MS = 24 * HOUR_MS;
 export const LAND_MOVE_COST_PER_LEVEL: Partial<Resources> = { food: 150, funds: 150 };
 export const LAND_MOVE_REST_MS = 12 * HOUR_MS;
 
+/** The expedition camp: from which level of the command post, the price and the fighters the boats carry for each of its levels. */
+export const EXPEDITION_MIN_HQ = 5;
+export const EXPEDITION_COST_PER_LEVEL: Partial<Resources> = { food: 60, funds: 60 };
+export const EXPEDITION_ROOM_PER_LEVEL = 30;
+
 /** How long the sea between two lands takes, whatever sails. */
 export const SAIL_MS = 20 * 60_000;
