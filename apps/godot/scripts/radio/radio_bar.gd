@@ -79,10 +79,11 @@ func _init() -> void:
 	words.add_child(_line)
 	words.add_child(_detail)
 	row.add_child(words)
-	_away.text = "✕"
+	# The sheets' own cross: the game's font has no other.
+	_away.text = "×"
 	_away.custom_minimum_size = Vector2(42.0, 44.0) * HudTheme.SCALE
 	_away.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_away.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY))
+	_away.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BODY + 7.0))
 	_away.pressed.connect(func() -> void: put_away.emit(String(_news.get("id", ""))))
 	row.add_child(_away)
 	# The words take the tap: everything between the radio and the cross.

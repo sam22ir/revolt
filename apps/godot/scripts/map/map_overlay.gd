@@ -341,11 +341,10 @@ func _draw_hq(h: Dictionary) -> void:
 	_draw_piece(MapArt.era_piece("alliance_hq"), c)
 
 func _badge_hq(h: Dictionary) -> void:
-	var c := Iso.tile_center(int(h["x"]), int(h["y"]))
-	var r := 0.62 * Iso.TILE_H
+	# Under it, like every camp's: over it, it lay on the plate of the camp behind.
 	var tag := String(h["tag"])
 	if _tag_re.search(tag) != null:
-		_draw_text(tag, c + Vector2(0, -r - 22), 16, Color("fff8e6"))
+		_draw_plate("[%s]" % tag, Iso.tile_center(int(h["x"]), int(h["y"])) + Vector2(0.0, Iso.TILE_H * 0.72), HQ_OWN if h["mine"] else HQ_OTHER)
 
 ## An alliance building's site: its tile on the ground, sand while it is being built (scaffold lines and a hammer over it), gold when finished
 ## and grey when cut off from the HQ. Its name and progress are in the tap sheet (no canvas text).

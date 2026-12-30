@@ -85,9 +85,9 @@ func test_nothing_to_pay_with_says_why() -> void:
 	assert_true(_heal_button(view).disabled)
 
 func test_the_ring_offers_heal_on_the_infirmary_only() -> void:
-	assert_eq(ActionRing.actions_for("infirmary"), ["upgrade", "info", "heal"])
-	assert_eq(ActionRing.actions_for("watchtower"), ["upgrade", "info"])
-	assert_eq(ActionRing.label_for("heal"), Loc.t("heal.title"))
+	assert_eq(BuildingDock.actions_for("infirmary"), ["upgrade", "heal", "info"])
+	assert_eq(BuildingDock.actions_for("watchtower"), ["upgrade", "info"])
+	assert_eq(BuildingDock.label_for("heal"), Loc.t("heal.button"))
 
 func test_the_new_texts_exist_in_english_and_arabic() -> void:
 	for lang in ["en", "ar"]:

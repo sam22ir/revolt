@@ -251,42 +251,44 @@ func _screen(api: FakeApi, state: Dictionary) -> BaseScreen:
 	screen.setup(session)
 	add_child_autofree(screen)
 	screen.build()
-	screen.add_child(screen.ring)
+	screen.add_child(screen.dock)
 	screen.add_child(screen.card_layer)
 	screen.card_layer.add_child(screen.panel)
 	return screen
 
-func test_tapping_a_building_shows_its_ring_and_a_button_opens_its_card() -> void:
+func test_tapping_a_building_shows_its_board_and_a_button_opens_its_card() -> void:
 	var screen := _screen(FakeApi.new(), _state(_levels()))
 	screen.view.building_tapped.emit("barracks")
 	assert_eq(screen.view.selected, "barracks")
-	assert_true(screen.ring.visible)
-	assert_eq(screen.ring.kinds(), ["upgrade", "info", "train"])
+	assert_true(screen.dock.visible)
+	screen.update(NOW, {"food": 99999.0, "materiel": 99999.0, "funds": 99999.0, "support": 99999.0})
+	assert_eq(screen.dock.kinds(), ["upgrade", "train", "info"])
 	assert_false(screen.panel.is_open(), "the card waits for a button")
-	screen.ring.action.emit("train")
+	screen.dock.action.emit("train")
 	assert_eq(screen.panel.shown_id(), "barracks")
 	assert_eq(screen.panel.mode, "train")
 	assert_true(screen.card_layer.visible)
-	assert_false(screen.ring.visible, "the ring makes way for the card")
+	assert_false(screen.dock.visible, "the board makes way for the card")
 	screen.panel.closed.emit()
 	assert_false(screen.card_layer.visible)
 	assert_eq(screen.view.selected, "", "closing the card deselects")
 
-func test_a_tap_on_the_ground_clears_the_ring() -> void:
+func test_a_tap_on_the_ground_puts_the_board_away() -> void:
 	var screen := _screen(FakeApi.new(), _state(_levels()))
 	screen.view.building_tapped.emit("farm")
 	screen.view.ground_tapped.emit()
-	assert_false(screen.ring.visible)
+	assert_false(screen.dock.visible)
 	assert_eq(screen.view.selected, "")
 
 func test_the_heroes_button_opens_the_heroes_screen() -> void:
 	var screen := _screen(FakeApi.new(), _state(_levels()))
 	watch_signals(screen)
 	screen.view.building_tapped.emit("hero_hall")
-	assert_has(screen.ring.kinds(), "heroes")
-	screen.ring.action.emit("heroes")
+	screen.update(NOW, {})
+	assert_has(screen.dock.kinds(), "heroes")
+	screen.dock.action.emit("heroes")
 	assert_signal_emitted(screen, "heroes_requested")
-	assert_false(screen.ring.visible)
+	assert_false(screen.dock.visible)
 
 func test_hiding_the_screen_closes_the_sheet() -> void:
 	var screen := _screen(FakeApi.new(), _state(_levels()))

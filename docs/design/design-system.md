@@ -84,6 +84,14 @@ The front page (`scripts/paper/`): a first win at a level, a garrison, a win aga
 
 Danger (`DangerModel`): the ring round a target is whole and green when the player should beat it, broken and amber for a hard fight, red with thorns when it is too strong, so it is never told by colour alone.
 
+Marches (`MarchTokens`): one round token each in a short column at the reading start, never a card across the map. The leader's face (or what a harvest brings in), the target on a badge, a ring that fills along the way (gold going out, red in a fight, blue at a site, green coming home from a win) and the time left. A tap opens a small card beside it with Look and Recall.
+
+A chosen building (`CampSpotlight`, `BuildingDock`): the camp goes dark, the building stands over the dark with a gold edge round its own shape, and one board comes up over the tab bar: what it gives, the work in it with a bar and Speed up, the next level's cost, and its buttons. Upgrade is sent at once when everything is there. Nothing floats over the camp's name plates, and the side buttons step aside.
+
+Work in the camp (`CampJobs`): every building with something under way has a bar over its name, with a picture and the time left: gold for an upgrade, green for training, red for healing, blue for a lesson.
+
+How long a free region holds is told on its freed fortress only, and on the player's camp when the army is less than 12 hours away. Not on every card.
+
 ## 7. Content rules for art
 
 - **No faces:** people are small, with no readable faces (GDD §7). This rules out the portrait in the reference.

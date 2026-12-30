@@ -26,13 +26,13 @@ const SHEET_GAP := 16.0
 
 var view := BaseView.new()
 var panel := BuildingPanel.new()
-var ring := ActionRing.new()
+## The board of the tapped building, over the tab bar.
+var dock := BuildingDock.new()
 ## The building card's layer: a dim backdrop that closes the card on a tap and keeps taps off the camp, with the card centred on it.
 var card_layer := Control.new()
 var _backdrop := ColorRect.new()
-## The band between the top HUD and the nav bar, in viewport px (from `refit`): the ring stays inside it.
+## Where the free part of the screen starts, in viewport px (from `refit`).
 var _band_top := 0.0
-var _band_bottom := 0.0
 var layer := CanvasLayer.new()
 ## The live 3D camp (docs/camp-3d-plan.md, phase 2b), when the setting is on and the liberation camp is shown; null is the 2D camp.
 var live: CampLiveView
@@ -81,7 +81,9 @@ func _ready() -> void:
 	panel.closed.connect(deselect)
 	panel.goto_requested.connect(func(building: String) -> void: goto_requested.emit(building))
 	panel.village_requested.connect(func() -> void: village_requested.emit())
-	ring.action.connect(_on_ring_action)
+	dock.action.connect(_on_dock_action)
+	dock.faster.connect(func(job: String) -> void: speed_requested.emit(job))
+	dock.closed.connect(deselect)
 	_backdrop.color = Color(0, 0, 0, 0.45)
 	_backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
 	_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -117,7 +119,7 @@ func set_active(active: bool) -> void:
 	if not active:
 		deselect()
 
-## A tapped building: outlined, with its round buttons over it. The card opens from a button.
+## A tapped building: the camp goes dark round it and its board comes up. The card opens from a button.
 func select(id: String) -> void:
 	if opening:
 		if id == opening_target:
@@ -126,19 +128,32 @@ func select(id: String) -> void:
 	view.set_selected(id)
 	panel.close()
 	_set_card_open(false)
-	ring.show_for(id, int(_session.levels.get(id, 0)) > 0)
+	if not dock.visible:
+		GameSound.play("tap")
+	dock.show_for(id)
+	_bring_into_view.call_deferred(id)
 
-## Opens building `id`'s card on `mode` ("upgrade", "info" or "train"); the ring makes way for it.
+## The board's height is known a moment after it is filled.
+func _bring_into_view(id: String) -> void:
+	for i in 2:
+		if is_inside_tree():
+			await get_tree().process_frame
+	if is_inside_tree() and dock.shown_id == id and dock.is_inside_tree():
+		view.glide_to(id, _band_top + HudTheme.px(64.0), view.get_viewport_rect().size.y - dock.get_global_rect().position.y)
+
+
+## Opens building `id`'s card on `mode` ("upgrade", "info" or "train"); the board makes way for it.
 func open_card(id: String, mode := "upgrade") -> void:
 	view.set_selected(id)
-	ring.hide_ring()
+	dock.hide_dock()
 	panel.open_for(id, mode)
 	_set_card_open(true)
 
-## Closing the card, a tap on empty ground or leaving the screen: nothing selected, no ring, no card.
+## Closing the card, a tap on empty ground or leaving the screen: nothing selected, no board, no card.
 func deselect() -> void:
 	view.set_selected("")
-	ring.hide_ring()
+	dock.hide_dock()
+	view.settle()
 	panel.close()
 	_set_card_open(false)
 
@@ -150,11 +165,13 @@ func _set_card_open(open: bool) -> void:
 	GameSound.play("open" if open else "close")
 	sheet_changed.emit(open)
 
-func _on_ring_action(kind: String) -> void:
-	var id := ring.shown_id
+func _on_dock_action(kind: String) -> void:
+	var id := dock.shown_id
 	if kind == "heroes":
 		deselect()
 		heroes_requested.emit()
+	elif kind == "upgrade_now":
+		_upgrade_at_once(id)
 	else:
 		open_card(id, kind)
 
@@ -162,7 +179,6 @@ func _on_ring_action(kind: String) -> void:
 func refit(viewport: Vector2, top: float, nav: float) -> void:
 	view.apply_fit(viewport, top, nav)
 	_band_top = top
-	_band_bottom = viewport.y - nav
 	# The sheet keeps a gap to the top box and the nav bar; a sheet taller than that scrolls.
 	panel.set_max_height(viewport.y - top - nav - SHEET_GAP * 2.0)
 
@@ -174,9 +190,8 @@ func update(now_ms: int, resources: Dictionary) -> void:
 	view.background = _session.background
 	view.quiet = opening
 	view.set_state(_session.levels, queue, now_ms, _summary(queue, now_ms, resources))
-	if ring.visible:
-		var anchors := view.ring_anchors(ring.shown_id)
-		ring.place(anchors[0], anchors[1], _band_top, _band_bottom)
+	if dock.visible:
+		dock.update_model(BuildingPanelModel.build(dock.shown_id, _session.levels, resources, queue, now_ms, HudModel.rates(_session.levels, _session.liberations, now_ms)), CampJobs.list(_session.state, now_ms), _session.background)
 	if panel.is_open():
 		panel.update_model(BuildingPanelModel.build(panel.shown_id(), _session.levels, resources, queue, now_ms, HudModel.rates(_session.levels, _session.liberations, now_ms)), _session.background)
 		panel.update_training({
@@ -208,6 +223,19 @@ func update(now_ms: int, resources: Dictionary) -> void:
 		})
 		var here: Variant = Builders.at(queue, panel.shown_id())
 		_job_kind = String(here.get("kind", "upgrade")) if here is Dictionary else "upgrade"
+
+## Upgrade on the board, with everything there: sent at once. If the server says no, the card opens and says why.
+func _upgrade_at_once(id: String) -> void:
+	if panel.is_pending():
+		return
+	dock.set_pending(true)
+	panel.set_pending(true)
+	var verdict := await _session.send_intent({"type": "upgrade", "building": id})
+	panel.set_pending(false)
+	dock.set_pending(false)
+	if not verdict["ok"] and dock.shown_id == id:
+		open_card(id, "upgrade")
+		panel.set_notice(String(verdict["reason"]))
 
 func _on_upgrade_pressed(id: String) -> void:
 	# A second press before the sheet is rebuilt (one frame) must not send a second intent.
@@ -266,6 +294,7 @@ func _on_training_help_pressed() -> void:
 ## the story has for the player.
 func _summary(queue: Variant, now_ms: int, resources: Dictionary) -> Dictionary:
 	var summary := CampSummary.build(_session.levels, queue, _session.state, resources)
+	summary["jobs"] = CampJobs.list(_session.state, now_ms)
 	if CampArt.modern or live != null or not (_session.background in ["", "algeria"]) or opening:
 		return summary
 	summary["people"] = true

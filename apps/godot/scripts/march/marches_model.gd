@@ -56,6 +56,19 @@ static func position(m: Dictionary, now: float) -> Dictionary:
 	var g := _fraction(back_from, float(m["returnAt"]), now)
 	return {"leg": "returning", "x": tx + (fx - tx) * g, "y": ty + (fy - ty) * g, "f": g}
 
+## How far along what it does now a march is, 0 to 1: gathering, on the way, at its site or coming home. A fight fills it.
+static func share(m: Dictionary, now: float) -> float:
+	match stage(m, now):
+		"outbound":
+			return _fraction(float(m["departAt"]), float(m["arriveAt"]), now)
+		"at_site":
+			return _fraction(float(m["arriveAt"]), leave_at(m), now)
+		"returning":
+			return _fraction(leave_at(m) if is_harvest(m) else float(m["arriveAt"]), float(m["returnAt"]), now)
+		"fighting":
+			return 1.0
+	return 0.0
+
 ## Whether the fight marker shows at the target now. A harvest is no fight.
 static func battle_flash(m: Dictionary, now: float) -> bool:
 	if is_harvest(m):

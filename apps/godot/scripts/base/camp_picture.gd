@@ -142,6 +142,24 @@ func _stand(id: String) -> void:
 	_standing[id] = {"key": key, "node": node, "shade": CampArt.shade(id, n) if up else null, "shade_rect": CampArt.shade_rect(id, n) if up else Rect2()}
 	_show_reveal()
 
+## Lets a building stand over the dark that falls on the camp (CampSpotlight), or puts it back among the others.
+func lift(id: String, up: bool) -> void:
+	var place := _houses.get_node_or_null(id) as Node2D
+	if place == null:
+		return
+	place.z_as_relative = not up
+	place.z_index = CampSpotlight.Z + 2 if up else 0
+	if not up:
+		place.scale = Vector2.ONE
+		place.position = Vector2.ZERO
+
+## Draws a building `size` times as big, standing where it stood.
+func jump(id: String, size: float, foot: Vector2) -> void:
+	var place := _houses.get_node_or_null(id) as Node2D
+	if place != null:
+		place.scale = Vector2.ONE * size
+		place.position = foot * (1.0 - size)
+
 ## How much of each building shows while the town builds up.
 func _show_reveal() -> void:
 	var ids := CampLayout.buildings()

@@ -38,6 +38,7 @@ static func build(id: String, levels: Dictionary, resources: Dictionary, queue: 
 		model["mode"] = "upgrading"
 		model["job"] = {
 			"toLevel": int(job["toLevel"]),
+			"kind": String(job.get("kind", "upgrade")),
 			"remainingMs": maxi(0, ends - now_ms),
 			"fraction": clampf(float(now_ms - started) / float(maxi(1, ends - started)), 0.0, 1.0),
 		}
