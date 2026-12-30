@@ -4,6 +4,7 @@ import type { World } from "./liberation.ts";
 import { accrue, storageCapFor } from "./production.ts";
 import { mapResources } from "./resources.ts";
 import { addTroops } from "./troops.ts";
+import { bringGear } from "./gear.ts";
 import { climb } from "./ladder.ts";
 import { targetGone } from "./npc-battle.ts";
 
@@ -77,7 +78,7 @@ const apply = (s: BaseState, e: Event): BaseState => {
       wounded: addTroops(s.wounded, e.outcome.wounded),
       marches: s.marches.filter((m) => m.id !== e.id),
     };
-    return climb(rewardHeroes(home, march, e.outcome), march, e.outcome);
+    return bringGear(climb(rewardHeroes(home, march, e.outcome), march, e.outcome), march, e.outcome);
   }
   return s;
 };

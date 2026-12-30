@@ -3,9 +3,9 @@ import type { NpcKind } from "./data/npcs.ts";
 import { mapTroops } from "./troops.ts";
 import { KIND_AGAINST, NIGHT_WAIT_MS, POSTURE_WEIGHTS, POSTURES, TACTIC_EFFECT, TACTIC_MATCH, type Posture, type Tactic, type TacticMatch } from "./data/tactics.ts";
 import { hash32 } from "./rng.ts";
+import { stringSeed } from "./string-seed.ts";
 
-/** Stable 32-bit seed of a string (an id). */
-export const stringSeed = (s: string): number => hash32(...Array.from(s, (ch) => ch.charCodeAt(0)));
+export { stringSeed } from "./string-seed.ts";
 
 /** How the target `npcId` stands. A pure function of its id, so the server, the forecast and the client agree without sending it. */
 export const postureOf = (npcId: string, kind: NpcKind): Posture => {

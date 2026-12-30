@@ -50,6 +50,13 @@ import {
   type GiftPick,
   type ItemCounts,
   type JobKind,
+  isGearSlot,
+  mergeGear,
+  parseGearId,
+  takeOffGear,
+  wearGear,
+  type GearId,
+  type GearSlot,
 } from "@revolt/rules";
 import type { Account } from "../db/accounts.ts";
 import { loadPerks } from "../db/alliance-together.ts";
@@ -81,6 +88,9 @@ export type Intent =
   | { readonly type: "study"; readonly lesson: string }
   | { readonly type: "recruit" }
   | { readonly type: "hero_level"; readonly hero: HeroId }
+  | { readonly type: "gear_wear"; readonly hero: HeroId; readonly piece: GearId }
+  | { readonly type: "gear_off"; readonly hero: HeroId; readonly slot: GearSlot }
+  | { readonly type: "gear_merge"; readonly piece: GearId }
   | { readonly type: "story_claim" }
   | { readonly type: "speedup"; readonly job: HelpKind; readonly tokens: number }
   | { readonly type: "use_items"; readonly job: JobKind; readonly items: ItemCounts }
@@ -96,6 +106,9 @@ export const parseIntent = (body: Record<string, unknown>): Intent => {
   if (type === "recruit" || type === "heal") return { type };
   if (type === "study" && typeof body.lesson === "string" && body.lesson.length > 0 && body.lesson.length <= MAX_TARGET_ID) return { type, lesson: body.lesson };
   if (type === "hero_level" && HERO_IDS.some((id) => id === body.hero)) return { type, hero: body.hero as HeroId };
+  if (type === "gear_wear" && HERO_IDS.some((id) => id === body.hero) && parseGearId(body.piece) !== null) return { type, hero: body.hero as HeroId, piece: body.piece as GearId };
+  if (type === "gear_off" && HERO_IDS.some((id) => id === body.hero) && isGearSlot(body.slot)) return { type, hero: body.hero as HeroId, slot: body.slot };
+  if (type === "gear_merge" && parseGearId(body.piece) !== null) return { type, piece: body.piece as GearId };
   if (type === "train" && TROOP_IDS.some((id) => id === body.troop) && typeof body.count === "number") {
     return { type, troop: body.troop as TroopId, count: body.count };
   }
@@ -242,6 +255,12 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
       });
     case "hero_level":
       return changeBase(ctx, account, (s) => levelUpHero(s, intent.hero), (next) => [missionTick(account.home, ctx.now, "hero_levels", `hero:${intent.hero}:${next.heroes.owned[intent.hero]?.level ?? 0}`, 1)]);
+    case "gear_wear":
+      return changeBase(ctx, account, (s, w) => wearGear(advance(s, ctx.now, w), intent.hero, intent.piece));
+    case "gear_off":
+      return changeBase(ctx, account, (s, w) => takeOffGear(advance(s, ctx.now, w), intent.hero, intent.slot));
+    case "gear_merge":
+      return changeBase(ctx, account, (s, w) => mergeGear(advance(s, ctx.now, w), intent.piece));
     case "story_claim": {
       // Modern chapters wait for the server's jump.
       const era = (await serverTimeline(ctx.env, account.server, ctx.now)).era;

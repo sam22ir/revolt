@@ -1,6 +1,11 @@
 import {
   backgroundOfServer,
   worldServers,
+  CAPITAL_FIELD_DAMAGE,
+  capitalKey,
+  seasonAt,
+  seasonKey,
+  seasonPoints,
   COSMETIC_SLOT,
   EMPTY_PASS,
   fortDamage,
@@ -38,6 +43,14 @@ export const awardStatements = (db: Db, accountId: string, server: string, repor
       .prepare("INSERT OR IGNORE INTO live_awards (march_id, key, account_id, server, points, at) VALUES (?, ?, ?, ?, ?, ?)")
       .bind(report.id, a.key, accountId, server, a.points, report.at),
   );
+  // The season: points for the player, and while the capital is attacked every victory in the country wears its walls down.
+  const running = seasonAt(report.at);
+  const points = report.target.kind === null ? 0 : seasonPoints(report.result, report.target.level);
+  if (running !== null && points > 0 && report.at < running.closesAt) {
+    const row = db.prepare("INSERT OR IGNORE INTO live_awards (march_id, key, account_id, server, points, at) VALUES (?, ?, ?, ?, ?, ?)");
+    stmts.push(row.bind(report.id, seasonKey(running.index), accountId, server, points, report.at));
+    if (report.at >= running.capitalAt) stmts.push(row.bind(report.id, capitalKey(running.index), accountId, server, points * CAPITAL_FIELD_DAMAGE, report.at));
+  }
   // Daily missions count victories over colonial NPC forces only (a gone target has no kind).
   const won = report.result === "victory" && report.target.kind !== null ? missionTick(backgroundOfServer(server), report.at, "npc_victories", `report:${report.id}`, 1) : null;
   if (won !== null) stmts.push(tickStatement(db, accountId, won, report.at));

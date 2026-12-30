@@ -60,6 +60,7 @@ export const drawHero = (roster: HeroRoster, rng: () => number, background: Back
     duplicate: prior !== undefined,
     forced,
     roster: {
+      ...roster,
       owned: { ...roster.owned, [heroId]: owned },
       pity: rarity === "common" ? roster.pity + 1 : 0,
     },

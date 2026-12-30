@@ -3,6 +3,7 @@ import type { BattleModifier } from "./battle.ts";
 import { NO_BATTLE_MODIFIER } from "./battle.ts";
 import { HEROES } from "./data/heroes.ts";
 import { HERO_LEVEL_EFFECT_STEP, HERO_MIN_DAMAGE_TAKEN } from "./data/hero-progression.ts";
+import { wornStat, type Worn } from "./gear.ts";
 import { HERO_IDS, type HeroId } from "./hero-id.ts";
 import type { HeroStat, SkillDef } from "./data/heroes.ts";
 import type { Tactic } from "./data/tactics.ts";
@@ -58,7 +59,12 @@ export const checkLoadout = (state: BaseState, loadout: HeroLoadout): HeroLoadou
 export const snapshotHeroes = (roster: HeroRoster, loadout: HeroLoadout): MarchHeroes => {
   const levels: Partial<Record<HeroId, number>> = {};
   for (const id of loadoutIds(loadout)) levels[id] = roster.owned[id]?.level ?? 1;
-  return { lead: loadout.lead, deputies: [...loadout.deputies], levels };
+  const gear: Partial<Record<HeroId, Worn>> = {};
+  for (const id of loadoutIds(loadout)) {
+    const worn = roster.gear?.worn[id];
+    if (worn !== undefined && Object.keys(worn).length > 0) gear[id] = worn;
+  }
+  return { lead: loadout.lead, deputies: [...loadout.deputies], levels, ...(Object.keys(gear).length === 0 ? {} : { gear }) };
 };
 
 const scaled = (skill: SkillDef, level: number): number => skill.value * (1 + HERO_LEVEL_EFFECT_STEP * (level - 1));
@@ -73,7 +79,10 @@ const activeSkills = (heroes: MarchHeroes): { readonly skill: SkillDef; readonly
 
 /** The heroes' total for one stat, e.g. 0.36 for a march 36% faster. */
 export const heroStat = (heroes: MarchHeroes | undefined, stat: HeroStat): number =>
-  heroes === undefined ? 0 : activeSkills(heroes).reduce((n, s) => (s.skill.stat === stat ? n + s.value : n), 0);
+  heroes === undefined ? 0 : activeSkills(heroes).reduce((n, s) => (s.skill.stat === stat ? n + s.value : n), 0) + gearStat(heroes, stat);
+
+/** What the equipment of everyone on the march adds to `stat`. */
+const gearStat = (heroes: MarchHeroes, stat: HeroStat): number => (heroes.gear === undefined ? 0 : loadoutIds(heroes).reduce((n, id) => n + wornStat(heroes.gear?.[id], stat), 0));
 
 /**
  * The battle modifier for a march's heroes. `attack` raises only the damage of a hero's specialty troops, and so do the skills
@@ -88,6 +97,8 @@ export const heroBattleModifier = (heroes: MarchHeroes | undefined, tactic?: Tac
     if (skill.stat === "attack" || (tactic !== undefined && skill.stat === tactic)) attack[HEROES[hero].specialty] += value;
     else if (skill.stat === "defense") reduction += value;
   }
+  attack[HEROES[heroes.lead].specialty] += gearStat(heroes, "attack");
+  reduction += gearStat(heroes, "defense");
   const care = heroStat(heroes, "care");
   const carry = heroStat(heroes, "carry");
   // Whoever leads the mountain fighters leads the scouts and the saboteurs too.

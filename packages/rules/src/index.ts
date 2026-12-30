@@ -20,6 +20,12 @@ export * from "./data/alliance.ts";
 export * from "./data/lanterns.ts";
 export * from "./data/lands.ts";
 export * from "./expedition.ts";
+export * from "./season.ts";
+export * from "./data/season.ts";
+export * from "./contest.ts";
+export * from "./data/contest.ts";
+export * from "./data/gear.ts";
+export { addGear, GEAR_BLOCK_REASONS, gearFound, gearId, gearValue, isGearSlot, mergeGear, NO_GEAR, parseGearId, takeOffGear, wearGear, wornStat, type Gear, type GearBlockReason, type GearId, type GearResult, type Worn } from "./gear.ts";
 export { abroadLoss, abroadProduction, checkLandMove, isAbroad, LAND_BLOCK_REASONS, landingTile, landMoveCost, landServer, sameWorld, worldOf, worldServers, type LandBlockReason } from "./lands.ts";
 export * from "./data/alliance-shop.ts";
 export { lanternRaidOn, lanternWinsNeeded, nearLantern, strikeLantern, type LanternRaid } from "./lantern-raid.ts";
@@ -249,6 +255,10 @@ export {
   type HelpRequestView,
   type MapHqView,
   type MapOutpostView,
+  type SeasonView,
+  type SeasonNameView,
+  type SeasonFallView,
+  type ContestView,
   type RallyView,
   type MapBaseView,
   type MapMarchView,

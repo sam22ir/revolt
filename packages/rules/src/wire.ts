@@ -1,3 +1,5 @@
+import type { SeasonPhase } from "./season.ts";
+import type { GearId } from "./gear.ts";
 import type { BackgroundId } from "./background.ts";
 /**
  * Shapes the server sends and the client reads for the world map (M3). Types only.
@@ -246,6 +248,8 @@ export interface BattleReport {
   readonly posture?: Posture;
   /** The player's first victory at this level of the ladder: its `firstWin` reward comes home with the march. */
   readonly firstWin?: true;
+  /** A piece of equipment found there; it comes home with the march (src/gear.ts). */
+  readonly gear?: GearId;
 }
 
 /** Server → client messages on the map WebSocket. */
@@ -629,5 +633,61 @@ export interface BestMarchView {
 export interface ScoutView {
   readonly forecast: Forecast | null;
   readonly watchtower: number;
+  readonly now: number;
+}
+
+// --- Seasons and the contest of the alliances ----------------------------------------------------------------------
+
+export interface SeasonNameView {
+  readonly board: "players" | "alliances";
+  readonly rank: number;
+  readonly name: string;
+  readonly tag: string | null;
+  readonly score: number;
+}
+
+export interface SeasonFallView {
+  readonly at: number;
+  readonly name: string;
+  readonly alliance: string | null;
+}
+
+/** GET /v1/season. Before the first season only the first five fields are there. */
+export interface SeasonView {
+  readonly phase: SeasonPhase;
+  readonly index: number;
+  readonly startsAt: number;
+  readonly now: number;
+  readonly past: readonly { readonly season: number; readonly fall?: SeasonFallView; readonly names: readonly SeasonNameView[] }[];
+  readonly capitalAt?: number;
+  readonly closesAt?: number;
+  readonly endsAt?: number;
+  /** Regions held in all the lands, and the players who fought before the capital opened: both make its walls. */
+  readonly held?: number;
+  readonly players?: number;
+  readonly walls?: number;
+  readonly damage?: number;
+  /** The player's own harm to the walls, and their points. */
+  readonly mine?: number;
+  readonly points?: number;
+  readonly step?: number;
+  readonly steps?: readonly { readonly points: number; readonly reward: Reward }[];
+  readonly fallReward?: Reward;
+  /** How the garrison stands today, and when the camp may attack again. */
+  readonly posture?: Posture;
+  readonly readyAt?: number;
+  readonly fall?: SeasonFallView;
+  readonly leaders?: readonly SeasonNameView[];
+  readonly claim?: { readonly season: number; readonly reward: Reward } | null;
+}
+
+export interface ContestView {
+  readonly week: number;
+  readonly endsAt: number;
+  /** The points an alliance needs for a prize. */
+  readonly least: number;
+  readonly rows: readonly { readonly rank: number; readonly name: string; readonly tag: string; readonly points: number; readonly mine: boolean }[];
+  readonly prizes: readonly Reward[];
+  readonly last: { readonly rank: number; readonly points: number; readonly prize: Reward; readonly waits: boolean } | null;
   readonly now: number;
 }

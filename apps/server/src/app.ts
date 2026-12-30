@@ -27,6 +27,8 @@ import { postChests, postFirstLesson, postGive, postShop, postGuard, postSend } 
 import { postHelpAll, postHelpGive, postHelpRequest } from "./handlers/help.ts";
 import { connectMap, getMap, getReports } from "./handlers/map.ts";
 import { getState } from "./handlers/state.ts";
+import { getContest, postContestClaim } from "./handlers/contest.ts";
+import { getSeason, postAssault, postSeasonClaim } from "./handlers/season.ts";
 import { getLands, getWorld, postExpedition, postExpeditionHome, postLandMove } from "./handlers/lands.ts";
 import { postName } from "./handlers/name.ts";
 import { postAccountDelete } from "./handlers/account-delete.ts";
@@ -56,6 +58,11 @@ const ROUTES: Record<string, Handler> = {
   "GET /v1/world": getWorld,
   "POST /v1/land/move": postLandMove,
   "POST /v1/expedition": postExpedition,
+  "GET /v1/season": getSeason,
+  "POST /v1/season/assault": postAssault,
+  "POST /v1/season/claim": postSeasonClaim,
+  "GET /v1/alliance/contest": getContest,
+  "POST /v1/alliance/contest/claim": postContestClaim,
   "POST /v1/expedition/home": postExpeditionHome,
   "GET /v1/reports": getReports,
   "GET /v1/alliances": getAlliances,

@@ -42,6 +42,7 @@ import {
   loadoutIds,
   HQ_MOVE_COOLDOWN_MS,
   isGatherOption,
+  gearFound,
   baseSiteOk,
   isTroops,
   migrateTroops,
@@ -67,6 +68,7 @@ import {
   RALLY_MAX_PARTICIPANTS,
   resolveRally,
   settleMarch,
+  seasonAt,
   snapshotHeroes,
   SITE_RESOURCE,
   startMarch,
@@ -1228,6 +1230,7 @@ export class MapService {
   ): BattleReport {
     const def = npcLevel(m.npc_level);
     const heroes = parseMarchHeroes(m.heroes);
+    const found = gearFound(m.id, m.npc_level, outcome.result);
     return {
       id: m.id,
       at: m.arrive_at,
@@ -1243,6 +1246,7 @@ export class MapService {
       loot: outcome.loot,
       seed: battle === null ? null : seed,
       ...(heroes === undefined ? {} : { heroes: loadoutIds(heroes) }),
+      ...(found === null ? {} : { gear: found }),
     };
   }
 
@@ -1458,6 +1462,11 @@ export class MapService {
   /** The army takes back the regions nobody fought for. A region freed before it struck back starts its time now. */
   private async settleRegions(t: number): Promise<MapEvent[]> {
     this.deps.sql.exec("UPDATE liberations SET held_until = ? WHERE until_at IS NULL AND held_until IS NULL", t + LIBERATION_HOLD_MS);
+    // A new season finds the whole country occupied again. What was freed since it began stays free.
+    const running = seasonAt(t);
+    if (running !== null) {
+      for (const { region } of this.rows<{ region: number }>("SELECT region FROM liberations WHERE until_at IS NULL AND from_at < ? ORDER BY region", running.startsAt)) this.deps.sql.exec("UPDATE liberations SET held_until = ? WHERE region = ? AND until_at IS NULL", t, region);
+    }
     const lost = this.rows<{ region: number }>("SELECT region FROM liberations WHERE until_at IS NULL AND held_until <= ? ORDER BY region", t);
     for (const { region } of lost) await this.closeRegion(region, t);
     return lost.length > 0 ? [MAP_CHANGED] : [];
