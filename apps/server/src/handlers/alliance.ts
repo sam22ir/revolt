@@ -15,6 +15,7 @@ import {
   type AllianceBlockReason,
   type AllianceBuildBlockReason,
 } from "@revolt/rules";
+import { loadBlocked } from "../db/chat-safety.ts";
 import { protocolToken } from "../auth/tokens.ts";
 import { findAccountById, type Account } from "../db/accounts.ts";
 import {
@@ -80,8 +81,8 @@ export const getAlliance = async (ctx: Ctx): Promise<Response> => {
   const { account } = await authenticate(ctx);
   const m = await findMembership(ctx.env.DB, account.id);
   if (m === null) return json({ alliance: null, help: [], now: ctx.now });
-  const [alliance, help] = await Promise.all([viewOf(ctx, account, m), listOpenRequests(ctx.env.DB, m.allianceId, account.id, ctx.now)]);
-  return json({ alliance, help, now: ctx.now });
+  const [alliance, help, blocked] = await Promise.all([viewOf(ctx, account, m), listOpenRequests(ctx.env.DB, m.allianceId, account.id, ctx.now), loadBlocked(ctx.env.DB, account.id)]);
+  return json({ alliance, help, blocked, now: ctx.now });
 };
 
 /** POST /v1/alliance `{ name, tag }` — founds an alliance; the founder is its leader. */

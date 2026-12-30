@@ -18,6 +18,14 @@ export const CHAT_HISTORY = 100;
 export const CHAT_RATE_MAX = 5;
 export const CHAT_RATE_WINDOW_MS = 10_000;
 
+/**
+ * Chat safety: so many different players reporting one within the window silence them for a while. The alliance's officers can put
+ * someone out at any time; this is for when nobody is there.
+ */
+export const REPORTS_TO_MUTE = 3;
+export const REPORT_WINDOW_MS = 24 * 60 * 60_000;
+export const REPORT_MUTE_MS = 24 * 60 * 60_000;
+
 /** One help moves a running job this much closer to done, or by this share of its whole length if that is more: a minute for every hour. */
 export const HELP_REDUCTION_MS = 60_000;
 export const HELP_SHARE = 1 / 60;

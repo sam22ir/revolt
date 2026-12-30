@@ -69,6 +69,12 @@ export const findAccountById = async (db: Db, id: string): Promise<Account | nul
   return r === null ? null : toAccount(r);
 };
 
+/** The account with this public name on a server, or null. */
+export const findAccountByHandle = async (db: Db, server: string, handle: string): Promise<Account | null> => {
+  const r = await db.prepare("SELECT id FROM accounts WHERE server = ? AND handle = ?").bind(server, handle).first<{ id: string }>();
+  return r === null ? null : findAccountById(db, r.id);
+};
+
 export const findAccountByGoogleSub = async (db: Db, sub: string): Promise<Account | null> => {
   const r = await db.prepare(`SELECT ${COLUMNS} FROM accounts WHERE google_sub = ?`).bind(sub).first<AccountRow>();
   return r === null ? null : toAccount(r);

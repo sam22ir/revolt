@@ -207,6 +207,7 @@ const testRoomApi = (room: TestRoom): RoomApi => ({
   },
   memberChanged: async (accountId, rank) => room.host.memberChanged(accountId, rank),
   renamed: async (accountId, handle) => room.host.renamed(accountId, handle),
+  message: async (id) => room.host.message(id),
   notify: async (type) => {
     room.notices.push(type);
     room.host.broadcast({ type });

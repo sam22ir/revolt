@@ -487,6 +487,12 @@ msgstr "Vous participez déjà à ce ralliement"
 msgid "reason.rate_limited"
 msgstr "Vous écrivez trop vite. Patientez un instant."
 
+msgid "reason.muted"
+msgstr "Plusieurs joueurs ont signalé vos messages. Vous pouvez lire, et écrire de nouveau demain."
+
+msgid "reason.message_gone"
+msgstr "Ce message n’est plus là"
+
 msgid "reason.bad_text"
 msgstr "Ce message ne peut pas être envoyé"
 
@@ -1671,6 +1677,24 @@ msgstr "Déplacer le QG ?"
 
 msgid "alliance.hqMoveWarning"
 msgstr "Déplacer le QG détruit ces bâtiments de l'alliance : {buildings}."
+
+msgid "chat.report"
+msgstr "Signaler ce message"
+
+msgid "chat.block"
+msgstr "Masquer ce joueur"
+
+msgid "chat.unblock"
+msgstr "Montrer de nouveau ce joueur"
+
+msgid "chat.menuClose"
+msgstr "Fermer"
+
+msgid "chat.reported"
+msgstr "Signalé. Vous ne verrez plus ce joueur."
+
+msgid "chat.hidden"
+msgstr "Masqué. Vous pouvez le montrer de nouveau dans Membres."
 
 msgid "chat.log"
 msgstr "Discussion de l’alliance"
@@ -3249,6 +3273,24 @@ msgstr "Se déconnecter"
 
 msgid "settings.accountSignOutNote"
 msgstr "Se déconnecter garde votre base enregistrée avec votre compte Google. Reconnectez-vous quand vous voulez, sur n'importe quel téléphone."
+
+msgid "settings.accountDelete"
+msgstr "Supprimer mon compte"
+
+msgid "settings.accountDeleteNote"
+msgstr "Votre camp, vos héros et vos achats sont supprimés pour toujours."
+
+msgid "settings.accountDeleteAsk"
+msgstr "Tout supprimer pour toujours ? Votre camp, vos héros, vos achats et votre nom. Personne ne pourra les rendre, pas même nous."
+
+msgid "settings.accountDeleteYes"
+msgstr "Supprimer pour toujours"
+
+msgid "settings.accountDeleteNo"
+msgstr "Le garder"
+
+msgid "settings.accountDeleteFailed"
+msgstr "Cela n’a pas marché. Vérifiez la connexion et réessayez."
 
 msgid "settings.accountSignOutGuest"
 msgstr "Connectez-vous d'abord avec Google. Une base d'invité est perdue après la déconnexion."

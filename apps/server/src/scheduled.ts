@@ -1,19 +1,30 @@
 import { freezeHall, hallFrozenAt } from "./db/hall.ts";
 import { serverTimeline } from "./era.ts";
-import { CLEANUP_MAX_ACCOUNTS, missingAlliances, runCleanup } from "./cleanup.ts";
+import { CLEANUP_MAX_ACCOUNTS, missingAlliances, runCleanup, type OnDeleted } from "./cleanup.ts";
+import { recordStats } from "./db/stats.ts";
 import { pruneLive } from "./db/live-prune.ts";
 import type { Deps, Env } from "./env.ts";
 
-/** Cron Trigger (wrangler.jsonc `triggers.crons`): daily cleanup at the trigger's scheduled time. */
-export const scheduled = async (scheduledTime: number, env: Env, deps: Pick<Deps, "map" | "room">): Promise<void> => {
-  const r = await runCleanup(env.DB, scheduledTime, CLEANUP_MAX_ACCOUNTS, async (server, ids, endedAlliances) => {
-    await deps.map(env, server).removeAccounts(ids, scheduledTime);
+/** Takes deleted players' camps off the map, and closes the chat and the ground of alliances that end with them. */
+export const removeFromWorld =
+  (env: Env, deps: Pick<Deps, "map" | "room">, now: number): OnDeleted =>
+  async (server, ids, endedAlliances) => {
+    await deps.map(env, server).removeAccounts(ids, now);
     for (const id of endedAlliances) {
       await deps.room(env, id).disband();
-      await deps.map(env, server).releaseZones(id, null, scheduledTime);
-      await deps.map(env, server).removeAlliance(id, scheduledTime);
+      await deps.map(env, server).releaseZones(id, null, now);
+      await deps.map(env, server).removeAlliance(id, now);
     }
-  });
+  };
+
+/** Cron Trigger (wrangler.jsonc `triggers.crons`): daily cleanup at the trigger's scheduled time. */
+export const scheduled = async (scheduledTime: number, env: Env, deps: Pick<Deps, "map" | "room">): Promise<void> => {
+  try {
+    console.log("stats:", JSON.stringify(await recordStats(env.DB, scheduledTime)));
+  } catch (e) {
+    console.error("cleanup: stats failed", e);
+  }
+  const r = await runCleanup(env.DB, scheduledTime, CLEANUP_MAX_ACCOUNTS, removeFromWorld(env, deps, scheduledTime));
   // Leave, kick and disband write D1 first and tell the map best effort; if that call failed, an HQ of an alliance that
   // no longer exists stays on the map. Drop those here (removing an alliance is idempotent).
   const servers = await env.DB.prepare("SELECT DISTINCT server FROM accounts").all<{ server: string }>();

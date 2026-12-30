@@ -1,4 +1,4 @@
-import type { AllianceRank } from "@revolt/rules";
+import type { AllianceRank, ChatMessage } from "@revolt/rules";
 import type { Env } from "../env.ts";
 
 /**
@@ -9,6 +9,8 @@ export interface RoomStub {
   memberChanged(accountId: string, rank: AllianceRank | null): Promise<void>;
   renamed(accountId: string, handle: string): Promise<void>;
   notify(type: "members_changed" | "help_changed" | "buildings_changed"): Promise<void>;
+  /** One message the room still keeps, or null. */
+  message(id: number): Promise<ChatMessage | null>;
   disband(): Promise<void>;
   fetch(req: Request): Promise<Response>;
 }
@@ -33,6 +35,8 @@ export interface RoomApi {
   /** A member chose a new name. */
   renamed(accountId: string, handle: string): Promise<void>;
   notify(type: "members_changed" | "help_changed" | "buildings_changed"): Promise<void>;
+  /** One message the room still keeps, or null. */
+  message(id: number): Promise<ChatMessage | null>;
   disband(): Promise<void>;
 }
 
@@ -50,6 +54,7 @@ export const durableRoom = (env: Env, allianceId: string): RoomApi => {
     memberChanged: (accountId, rank) => stub.memberChanged(accountId, rank),
     renamed: (accountId, handle) => stub.renamed(accountId, handle),
     notify: (type) => stub.notify(type),
+    message: (id) => stub.message(id),
     disband: () => stub.disband(),
   };
 };

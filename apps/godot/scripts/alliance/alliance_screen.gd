@@ -90,6 +90,7 @@ var _perks_rows := VBoxContainer.new()
 var _guards_note := UiKit.note("", "lend_hand")
 var _rallies_rows := VBoxContainer.new()
 var _village := VillagePanel.new()
+var _chat_menu := ChatMenu.new()
 ## The sheet for one building action (start, donate, send workers); it covers the page.
 var _sheet := AllianceBuildingSheet.new()
 ## The sheet for sending a friend supplies or fighters.
@@ -126,7 +127,8 @@ func _init() -> void:
 
 ## The phone's back button: closes the open building sheet, if there is one.
 func step_back() -> bool:
-	var was := _sheet.visible or _friend_sheet.visible
+	var was := _sheet.visible or _friend_sheet.visible or _chat_menu.visible
+	_chat_menu.visible = false
 	_sheet.close()
 	_friend_sheet.close()
 	return was
@@ -173,6 +175,9 @@ func setup(session: Session) -> void:
 	_village.lesson_given.connect(func(id: String) -> void: _tell(await _session.give_lesson(id)))
 	_village.first_marked.connect(func(id: String) -> void: _tell(await _session.mark_first_lesson(id)))
 	_village.bought.connect(func(id: String) -> void: _tell(await _session.buy_with_sparks(id)))
+	add_child(_chat_menu)
+	_chat_menu.report_requested.connect(func(id: int) -> void: _tell_chat(await _session.report_message(id), "chat.reported"))
+	_chat_menu.block_requested.connect(func(handle: String) -> void: _tell_chat(await _session.block_player(handle, true), "chat.hidden"))
 	_village.look_requested.connect(func(tile: Vector2i) -> void: look_requested.emit(tile))
 	# What the player holds decides whether they can give.
 	session.state_changed.connect(func() -> void:
@@ -443,6 +448,16 @@ func _on_card(button: Button, card: Dictionary) -> void:
 		"give":
 			select_tab("village")
 			_village.show_lessons()
+
+## What a report or a hidden player came to, over the chat.
+func _tell_chat(verdict: Dictionary, said: String) -> void:
+	_render_chat()
+	_render_members()
+	if verdict["ok"]:
+		if said != "":
+			show_note(said)
+	elif String(verdict["reason"]) != "":
+		show_note(String(verdict["reason"]))
 
 ## A refusal's reason as the page's note; the cards are then made again, so a held button is free.
 func _tell(verdict: Dictionary) -> void:
@@ -832,6 +847,16 @@ func _member(m: Dictionary, my_rank: String) -> Control:
 		HudTheme.dress(button, "red" if action == "kick" else "wood")
 		button.pressed.connect(_on_member_action.bind(action, handle))
 		strip.add_child(button)
+	if not me:
+		var hidden_now := _session.blocked.has(handle)
+		var hide_button := Button.new()
+		hide_button.text = Loc.t("chat.unblock" if hidden_now else "chat.block")
+		hide_button.focus_mode = Control.FOCUS_NONE
+		HudTheme.dress(hide_button, "wood")
+		hide_button.pressed.connect(func() -> void:
+			hide_button.disabled = true
+			_tell_chat(await _session.block_player(handle, not hidden_now), "chat.hidden" if not hidden_now else ""))
+		strip.add_child(hide_button)
 	group.add_child(strip)
 	row.pressed.connect(func() -> void:
 		_open_member = "" if _open_member == handle else handle
@@ -964,7 +989,11 @@ func _render_chat() -> void:
 	for line: Dictionary in _session.chat:
 		var mine := String(line["handle"]) == me
 		var meta := "%s · %s · %s" % [line["handle"], Loc.t("alliance.rank." + String(line["rank"])), ReportTime.clock(lang, int(line["at"]), _offset_min)]
-		_chat_box.add_child(ChatBubble.new(meta, String(line["text"]), mine))
+		if _session.blocked.has(String(line["handle"])):
+			continue
+		var bubble := ChatBubble.new(meta, String(line["text"]), mine)
+		bubble.pressed.connect(_chat_menu.open.bind(line))
+		_chat_box.add_child(bubble)
 	if stick and is_inside_tree():
 		await get_tree().process_frame
 		_chat_scroll.scroll_vertical = int(_chat_scroll.get_v_scroll_bar().max_value)

@@ -1,4 +1,4 @@
-import type { AllianceRank, AllianceServerMessage } from "@revolt/rules";
+import type { AllianceRank, AllianceServerMessage, ChatMessage } from "@revolt/rules";
 import type { ChatRoom } from "./chat-room.ts";
 
 /** One connected member. The host never sees account ids on the wire: only here, to rate-limit and to find sockets. */
@@ -67,7 +67,7 @@ export class RoomHost {
    * call is best effort, so a kicked player's socket could otherwise keep posting until it reconnected. A failed lookup
    * drops the message rather than letting it through. A member confirmed within the last 30 s is not asked again.
    */
-  async onFrameChecked(socket: RoomSocket, data: unknown, now: number, isMember: (accountId: string) => Promise<boolean>): Promise<void> {
+  async onFrameChecked(socket: RoomSocket, data: unknown, now: number, isMember: (accountId: string) => Promise<boolean | "muted">): Promise<void> {
     // At most one database read per member per MEMBER_RECHECK_MS, however many frames arrive: otherwise one
     // member spamming frames could spend the free tier's D1 reads (the chat rate limit comes after this check).
     const checked = this.checkedAt.get(socket.accountId);
@@ -75,7 +75,7 @@ export class RoomHost {
       this.onFrame(socket, data, now);
       return;
     }
-    let member: boolean;
+    let member: boolean | "muted";
     try {
       member = await isMember(socket.accountId);
     } catch {
@@ -83,6 +83,10 @@ export class RoomHost {
     }
     if (!member) {
       this.memberChanged(socket.accountId, null);
+      return;
+    }
+    if (member === "muted") {
+      socket.send(RoomHost.frame({ type: "error", reason: "muted" }));
       return;
     }
     this.checkedAt.set(socket.accountId, now);
@@ -126,6 +130,11 @@ export class RoomHost {
       s.handle = handle;
       this.ports.persist(s);
     }
+  }
+
+  /** One message still kept, for a report. */
+  message(id: number): ChatMessage | null {
+    return this.chat.message(id);
   }
 
   /** The alliance ended: tell everyone, close the sockets and forget the chat. */

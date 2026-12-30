@@ -487,6 +487,12 @@ msgstr "أنت مشارك في هذا الحشد بالفعل"
 msgid "reason.rate_limited"
 msgstr "أنت تكتب بسرعة كبيرة. انتظر قليلًا."
 
+msgid "reason.muted"
+msgstr "أبلغ عدة لاعبين عن رسائلك. يمكنك القراءة، والكتابة من جديد غدًا."
+
+msgid "reason.message_gone"
+msgstr "لم تعد هذه الرسالة موجودة"
+
 msgid "reason.bad_text"
 msgstr "لا يمكن إرسال هذه الرسالة"
 
@@ -1671,6 +1677,24 @@ msgstr "نقل المقر؟"
 
 msgid "alliance.hqMoveWarning"
 msgstr "نقل المقر يدمّر مباني التحالف هذه: {buildings}."
+
+msgid "chat.report"
+msgstr "أبلغ عن هذه الرسالة"
+
+msgid "chat.block"
+msgstr "أخفِ هذا اللاعب"
+
+msgid "chat.unblock"
+msgstr "أظهر هذا اللاعب من جديد"
+
+msgid "chat.menuClose"
+msgstr "إغلاق"
+
+msgid "chat.reported"
+msgstr "تم الإبلاغ. لن ترى هذا اللاعب بعد الآن."
+
+msgid "chat.hidden"
+msgstr "تم الإخفاء. يمكنك إظهاره من جديد في الأعضاء."
 
 msgid "chat.log"
 msgstr "دردشة التحالف"
@@ -3249,6 +3273,24 @@ msgstr "تسجيل الخروج"
 
 msgid "settings.accountSignOutNote"
 msgstr "تسجيل الخروج يُبقي قاعدتك محفوظة مع حساب Google. سجّل الدخول من جديد في أي وقت وعلى أي هاتف."
+
+msgid "settings.accountDelete"
+msgstr "احذف حسابي"
+
+msgid "settings.accountDeleteNote"
+msgstr "يُحذف معسكرك وأبطالك ومشترياتك نهائيًا."
+
+msgid "settings.accountDeleteAsk"
+msgstr "هل تحذف كل شيء نهائيًا؟ معسكرك وأبطالك ومشترياتك واسمك. لا أحد يستطيع إرجاعها، ولا حتى نحن."
+
+msgid "settings.accountDeleteYes"
+msgstr "احذف نهائيًا"
+
+msgid "settings.accountDeleteNo"
+msgstr "احتفظ به"
+
+msgid "settings.accountDeleteFailed"
+msgstr "لم ينجح ذلك. تحقق من الاتصال ثم أعد المحاولة."
 
 msgid "settings.accountSignOutGuest"
 msgstr "سجّل الدخول بحساب Google أولًا. لا يمكن استعادة قاعدة الضيف بعد تسجيل الخروج."

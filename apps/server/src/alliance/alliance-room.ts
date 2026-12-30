@@ -1,7 +1,8 @@
 import { DurableObject } from "cloudflare:workers";
-import type { AllianceRank, AllianceServerMessage } from "@revolt/rules";
+import type { AllianceRank, AllianceServerMessage, ChatMessage } from "@revolt/rules";
 import type { Env } from "../env.ts";
 import { isMemberOf } from "../db/alliances.ts";
+import { isMuted } from "../db/chat-safety.ts";
 import { ChatRoom } from "./chat-room.ts";
 import { RoomHost, type RoomSocket } from "./room-host.ts";
 
@@ -86,7 +87,7 @@ export class AllianceRoom extends DurableObject<Env> {
     for (const s of this.sockets()) {
       if (this.ws.get(s) !== ws) continue;
       // The socket's rights were checked when it connected; D1 is the truth, so ask again for each message (one cheap read).
-      await this.roomHost().onFrameChecked(s, message, now, (accountId) => isMemberOf(this.env.DB, accountId, this.allianceIds.get(s) ?? ""));
+      await this.roomHost().onFrameChecked(s, message, now, async (accountId) => ((await isMuted(this.env.DB, accountId, now)) ? "muted" : isMemberOf(this.env.DB, accountId, this.allianceIds.get(s) ?? "")));
     }
   }
 
@@ -114,6 +115,10 @@ export class AllianceRoom extends DurableObject<Env> {
   }
 
   /** RPC from the Worker: the alliance ended. */
+  async message(id: number): Promise<ChatMessage | null> {
+    return this.roomHost().message(id);
+  }
+
   async disband(): Promise<void> {
     this.roomHost().disband();
   }

@@ -28,6 +28,11 @@ export class ChatRoom {
       .map((r) => ({ id: r.id, at: r.at, handle: r.handle, rank: r.rank, text: r.text }));
   }
 
+  /** One message still kept, or null. */
+  message(id: number): ChatMessage | null {
+    return this.sql.exec<{ id: number; at: number; handle: string; rank: AllianceRank; text: string }>("SELECT id, at, handle, rank, text FROM messages WHERE id = ?", id)[0] ?? null;
+  }
+
   /** Validates, rate-limits and stores a message. `from` is the sender as the Worker authenticated them. */
   post(from: { readonly accountId: string; readonly handle: string; readonly rank: AllianceRank }, text: unknown, now: number): PostResult {
     const clean = validateChatText(text);

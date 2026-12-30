@@ -487,6 +487,12 @@ msgstr "You are already in that rally"
 msgid "reason.rate_limited"
 msgstr "You are writing too fast. Wait a moment."
 
+msgid "reason.muted"
+msgstr "Several players reported your messages. You can read, and write again tomorrow."
+
+msgid "reason.message_gone"
+msgstr "That message is no longer there"
+
 msgid "reason.bad_text"
 msgstr "That message cannot be sent"
 
@@ -1671,6 +1677,24 @@ msgstr "Move the HQ?"
 
 msgid "alliance.hqMoveWarning"
 msgstr "Moving the HQ destroys these alliance buildings: {buildings}."
+
+msgid "chat.report"
+msgstr "Report this message"
+
+msgid "chat.block"
+msgstr "Hide this player"
+
+msgid "chat.unblock"
+msgstr "Show this player again"
+
+msgid "chat.menuClose"
+msgstr "Close"
+
+msgid "chat.reported"
+msgstr "Reported. You will not see this player any more."
+
+msgid "chat.hidden"
+msgstr "Hidden. You can show them again under Members."
 
 msgid "chat.log"
 msgstr "Alliance chat"
@@ -3249,6 +3273,24 @@ msgstr "Sign out"
 
 msgid "settings.accountSignOutNote"
 msgstr "Signing out keeps your base saved with your Google account. Sign in again any time, on any phone."
+
+msgid "settings.accountDelete"
+msgstr "Delete my account"
+
+msgid "settings.accountDeleteNote"
+msgstr "Your camp, heroes and purchases are deleted for good."
+
+msgid "settings.accountDeleteAsk"
+msgstr "Delete everything for good? Your camp, your heroes, your purchases and your name. Nobody can bring them back, not even us."
+
+msgid "settings.accountDeleteYes"
+msgstr "Delete for good"
+
+msgid "settings.accountDeleteNo"
+msgstr "Keep it"
+
+msgid "settings.accountDeleteFailed"
+msgstr "It did not work. Check the connection and try again."
 
 msgid "settings.accountSignOutGuest"
 msgstr "Sign in with Google first. A guest base cannot be recovered after signing out."
