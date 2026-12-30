@@ -61,7 +61,7 @@ describe("one world", () => {
     const v = await playerOn("vietnam");
     await getMap(server, a.token);
     const seen = await getMap(server, v.token);
-    expect(seen.bases.map((b) => b.mine)).toEqual([false, true]);
+    expect(seen.bases.map((b) => b.mine).sort(), "one of the two is theirs").toEqual([false, true]);
     expect((await getMap(server, a.token)).map).toBe(seen.map);
   });
 

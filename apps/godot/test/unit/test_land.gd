@@ -105,6 +105,7 @@ func test_the_coast_is_greener_than_the_deserts_edge() -> void:
 	assert_gt(wet[99], 0.5)
 
 func test_boats_sail_on_the_sea_and_palms_stand_in_the_desert() -> void:
+	Coast.size = 64
 	var boats := Shores.boats(64)
 	assert_gt(boats.size(), 4)
 	for b: Dictionary in boats:

@@ -50,7 +50,7 @@ const RIVER := {
 	"order": ["hq", "academy", "watchtower", "armory", "barracks", "treasury", "hero_hall", "infirmary", "farm"],
 	"routes": {
 		"road": [Vector2(768, 590), Vector2(700, 608), Vector2(635, 641), Vector2(545, 648), Vector2(460, 618), Vector2(390, 611), Vector2(345, 636), Vector2(328, 665), Vector2(325, 714), Vector2(310, 740), Vector2(295, 797), Vector2(298, 860), Vector2(322, 905), Vector2(344, 938), Vector2(368, 968), Vector2(400, 1004), Vector2(446, 1026), Vector2(505, 1034)],
-		"yard": [Vector2(395, 500), Vector2(392, 560), Vector2(400, 600), Vector2(470, 606)],
+		"yard": [Vector2(395, 514), Vector2(392, 560), Vector2(400, 600), Vector2(470, 606)],
 		"cave": [Vector2(85, 676), Vector2(150, 668), Vector2(240, 672), Vector2(320, 668)],
 	},
 	"standing": [
@@ -72,7 +72,7 @@ const RIVER := {
 	"run": [Vector2(768, 590), Vector2(700, 608), Vector2(635, 641), Vector2(545, 648), Vector2(460, 618), Vector2(390, 611), Vector2(345, 636), Vector2(328, 665), Vector2(325, 714), Vector2(310, 740), Vector2(295, 797), Vector2(298, 860), Vector2(322, 905), Vector2(344, 938), Vector2(368, 968), Vector2(400, 1004), Vector2(446, 1026)],
 	"water_way": [Vector2(250, 880), Vector2(290, 872), Vector2(300, 900), Vector2(330, 925), Vector2(350, 946), Vector2(372, 974), Vector2(420, 1030)],
 	"child_way": [Vector2(300, 700), Vector2(420, 696), Vector2(520, 700)],
-	"child_two": [Vector2(310, 835), Vector2(275, 850), Vector2(285, 895), Vector2(318, 930)],
+	"child_two": [Vector2(310, 835), Vector2(275, 850), Vector2(285, 895), Vector2(292, 906)],
 	"tea": [Vector2(518, 1010), Vector2(552, 962)],
 	"welcome": [Vector2(396, 980), Vector2(388, 1036), Vector2(412, 1046), Vector2(504, 1042), Vector2(490, 1022)],
 	"line": [Vector2(396, 655), Vector2(424, 650), Vector2(452, 648), Vector2(480, 652), Vector2(508, 657)],

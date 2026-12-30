@@ -59,6 +59,7 @@ func test_the_coast_has_capes_and_bays_and_never_enters_the_map() -> void:
 		assert_eq(Coast.out(0.0, 0, p), 0.0, "both edges meet at the top corner")
 
 func test_boats_stay_off_the_land_that_reaches_out() -> void:
+	Coast.size = SIZE
 	var p := Coast.phases(1954)
 	for b: Dictionary in Shores.boats(SIZE, p):
 		var side := 0 if b["at"].y < 0.0 else (1 if b["at"].x < 0.0 else 3)
