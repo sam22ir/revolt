@@ -22,7 +22,7 @@ The **camp screen** follows the same way: `LAND=... camp_render.py` draws each l
 
 ## What is drawn, from the ground up
 
-1. **The land** (`shaders/map_ground.gdshader`, one quad). Six painted grounds that meet along ragged edges; hills that swell softly out of the ground; mountains in terraces of the camp's layered rock; running rivers, pools, roads, stone bridges where a road crosses a river; region borders; and past the edges the sea (north) and the desert (south). It reads two small pictures made by `GroundField`: `land` (height, terraces, fertility, rocks and groves) and `feature` (distance to roads, rivers, pools).
+1. **The land** (`shaders/map_ground.gdshader`, painted into tiles by `GroundSurface`; see "Speed"). Six painted grounds that meet along ragged edges; hills that swell softly out of the ground; mountains in terraces of the camp's layered rock; running rivers, pools, roads, stone bridges where a road crosses a river; region borders; and past the edges the sea (north) and the desert (south). It reads two small pictures made by `GroundField`: `land` (height, terraces, fertility, rocks and groves) and `feature` (distance to roads, rivers, pools).
 2. **Past the edges** (`Shores`, `ShoreView`): fishing boats, desert palms and rocks.
 3. **What stands on the land** (`LandPlan`, `PropLayer`): woods of cedar or oak, olive groves, poplars, reeds and oleanders by the water, farms with their plots, wells, shrines, old columns, flocks. One batch in painter's order.
 4. **Places** (`MapOverlay`, `MapArt`): camps, posts, villages, fields and quarries, alliance halls and the sights, drawn from the back of the map to the front.
@@ -90,6 +90,18 @@ blender -b -P tools/blender/world_render.py -- pack              art/world/props
 `DRAFT=1` is several times quicker and rougher. To add a thing: a builder in `PROPS` under `<group>_<n>`, render, pack; the plan asks for groups, so another number is only more variety. The later era's places (`*_modern`) come from `tools/town/map_pieces.py` and stand on the same land.
 
 To look at the map: `tools/map_shot.gd` (a place, zoom, seed, size, era); in the real game set `MapCamera.css_width` to a phone's (392), or everything looks half as large as on a phone, `tools/map_pieces_shot.gd` (every kind of place).
+
+## Speed (31 Dec 2026)
+
+The map looks as it did, but a phone does far less for each frame. Keep it so:
+
+- **The ground is painted once.** A pixel of the land takes some thirty looks at pictures. `GroundSurface` paints it into tiles of 512 device pixels (`map_ground_bake.gdshader`), at exactly the size it is seen at, one or two a frame and a little ahead of the camera. Each frame `map_ground_live.gdshader` draws the tiles and adds what moves: water, clouds, dust, mist. What has no tile yet is worked out in place (`map_ground.gdshader`), so nothing is ever missing. A new zoom, a freed region or newly drawn roads get a new sheet of tiles; the old one stays until the new one is whole, then fades out. All three shaders share `map_ground.gdshaderinc` and `map_ground_all.gdshaderinc`: whatever moves belongs in the live one too.
+- **Two shared pictures** (`tools/map_sheet.py`, `pnpm art:sheet`): `places.webp` holds every place, disc, plate, letter and need icon; `life.webp` smoke, fire, flags, birds and light as frames. Things drawn one after the other from one picture reach the graphics card as one order; every `draw_circle`, `draw_polygon` or picture of its own costs one each. Draw with `MapSheet`. Run `pnpm art:sheet` after a picture in `art/map` changed (a test says so).
+- **Each place has canvas items of its own** (`MapOverlay`), so moving the camera or a live snapshot draws only what is new or changed.
+- **Small moving things are drawn thirty times a second, in turns** (`MapBeat`), however fast the screen is.
+- **Trees and rocks are worked out on another thread** where there is one (`WorldMap._dress_in_background`); the web page does it in slices.
+
+Before and after on the same machine without a graphics card (720 x 1560, so only the comparison counts): a frame while panning 356 ms and 114 ms, on the country chart 337 ms and 79 ms; drawing orders 1,900 to 4,400 and about 300; the game's own code 6.4 ms and 1.3 ms a frame standing still.
 
 ## Limits
 
