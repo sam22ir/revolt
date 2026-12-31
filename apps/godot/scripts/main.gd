@@ -135,6 +135,7 @@ var _move_sheet := MoveSheet.new()
 ## The phone's notifications while the game is closed.
 var _notices := Notices.new()
 ## When the minimap last took the snapshot (it rebakes only when the liberated regions change).
+var _helped_ms := -1000
 var _minimap_ms := -100000
 var _top_box: Control
 var _screen := "base"
@@ -1929,7 +1930,10 @@ func _process(_delta: float) -> void:
 	if _find_sheet.visible:
 		_lift_find_sheet()
 	if _screen == "map" and _loaded:
-		_map.set_helped_villages(VillageModel.helped_ids(_map.snapshot, _session.state))
+		# A few times a second: it goes through every village.
+		if Time.get_ticks_msec() - _helped_ms > 200:
+			_helped_ms = Time.get_ticks_msec()
+			_map.set_helped_villages(VillageModel.helped_ids(_map.snapshot, _session.state))
 		var own_marches := _own_marches()
 		_map.markers().set_own(own_marches)
 		_map.markers().set_extra(_off_map_marches(own_marches))

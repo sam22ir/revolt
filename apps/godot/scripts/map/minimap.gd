@@ -33,6 +33,7 @@ var _base_key := ""
 var _texture: ImageTexture
 ## The camera's view as four tile points (fractional), or empty.
 var _view: Array = []
+var _sight := Control.new()
 
 func _init() -> void:
 	layout_direction = Control.LAYOUT_DIRECTION_LTR
@@ -41,6 +42,10 @@ func _init() -> void:
 	clip_contents = true
 	custom_minimum_size = Vector2(HudTheme.px(WIDTH), HudTheme.px(WIDTH) / 2.0)
 	tooltip_text = ""
+	_sight.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sight.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_sight.draw.connect(_draw_sight)
+	add_child(_sight)
 
 func width_px() -> float:
 	return custom_minimum_size.x
@@ -64,7 +69,7 @@ func set_snapshot(snap: Dictionary, now_ms: int, regions := PackedInt32Array(), 
 ## Where the camera looks, as the four corners of the free band in tile coordinates.
 func set_view(corners: Array) -> void:
 	_view = corners
-	queue_redraw()
+	_sight.queue_redraw()
 
 ## Texels per tile of the baked picture: enough for a thin border line once it is drawn as a diamond.
 const TEXELS := 4
@@ -160,13 +165,17 @@ func _draw() -> void:
 		draw_circle(p, 3.4 * own, Color(PAPER, 0.95))
 		draw_arc(p, 3.4 * own, 0.0, TAU, 18, BORDER, 0.8 * own, true)
 		FlagCloth.speck(self, p, 5.4 * own)
-	if _view.size() == 4:
+## The free band of the screen, in a node of its own: it moves with the camera, and the rest need not be drawn again for it.
+func _draw_sight() -> void:
+	var w := width_px()
+	var size := int(_snap.get("size", 0))
+	if _view.size() == 4 and size > 0 and _texture != null:
 		var pts := PackedVector2Array()
 		for c: Vector2 in _view:
 			pts.append(MinimapMath.tile_to_minimap(size, c.x, c.y, w))
 		pts.append(pts[0])
-		draw_polyline(pts, Color(BORDER, 0.8), HudTheme.px(2.4), true)
-		draw_polyline(pts, PAPER, HudTheme.px(1.3), true)
+		_sight.draw_polyline(pts, Color(BORDER, 0.8), HudTheme.px(2.4), true)
+		_sight.draw_polyline(pts, PAPER, HudTheme.px(1.3), true)
 
 func _gui_input(event: InputEvent) -> void:
 	# A touch arrives as an emulated mouse press too (the project default), so only the press is read.

@@ -3,7 +3,8 @@ extends RefCounted
 ## The two shared pictures the world map is drawn from over its ground (tools/map_sheet.py): `places` with every place, its discs, plates and
 ## letters, and `life` with smoke, fire, flags, birds and light. What comes one after the other from the same picture reaches the graphics
 ## card as one order, however much it is; a circle, a polygon or a picture of its own in between costs one each, and a phone has few to
-## spend. So the map's layers draw with these.
+## spend. So the map's layers draw with these. `on` is a canvas item's RID (CanvasItem.get_canvas_item), so what stands on the map can have
+## items of its own without a node for each (MapOverlay).
 
 const PLACES := "places"
 const LIFE := "life"
@@ -46,6 +47,13 @@ static func texture(sheet: String) -> Texture2D:
 		_textures[sheet] = load("res://art/world/%s.webp" % sheet)
 	return _textures[sheet]
 
+static var _rids := {}
+
+static func _rid(sheet: String) -> RID:
+	if not _rids.has(sheet):
+		_rids[sheet] = texture(sheet).get_rid()
+	return _rids[sheet]
+
 static func has(sheet: String, name: String) -> bool:
 	data()
 	return (_spots[sheet] as Dictionary).has(name)
@@ -63,26 +71,28 @@ static func piece(name: String) -> AtlasTexture:
 		_pieces[name] = t
 	return _pieces[name]
 
-static func draw(on: CanvasItem, sheet: String, name: String, rect: Rect2, color := Color.WHITE) -> void:
-	on.draw_texture_rect_region(texture(sheet), rect, region(sheet, name), color)
+static func draw(on: RID, sheet: String, name: String, rect: Rect2, color := Color.WHITE) -> void:
+	if _data.is_empty():
+		data()
+	RenderingServer.canvas_item_add_texture_rect_region(on, rect, _rid(sheet), _spots[sheet][name], color)
 
 ## A filled circle, or an oval with `flat` below 1; a ring with the `picture` "ring" (`places` has it).
-static func disc(on: CanvasItem, sheet: String, at: Vector2, radius: float, color: Color, flat := 1.0, picture := "disc") -> void:
+static func disc(on: RID, sheet: String, at: Vector2, radius: float, color: Color, flat := 1.0, picture := "disc") -> void:
 	var half := Vector2(radius, radius * flat) * (DISC_RIM_PLACES if sheet == PLACES else DISC_RIM_LIFE)
 	draw(on, sheet, picture, Rect2(at - half, half * 2.0), color)
 
 ## A name plate `wide` world px across, its upper edge's middle at `top`: a rim in `color` round a dark ground.
-static func plate(on: CanvasItem, top: Vector2, wide: float, color: Color, ground: Color) -> void:
+static func plate(on: RID, top: Vector2, wide: float, color: Color, ground: Color) -> void:
 	for part: Array in [["plate_fill", ground], ["plate_ring", color]]:
 		var from := region(PLACES, part[0])
 		var x := top.x - wide * 0.5
 		var cap := PLATE_CAP * PLATE_PX
 		var middle := wide - PLATE_CAP * 2.0
 		for slice: Array in [[0.0, cap, x, PLATE_CAP], [cap, PLATE_MIDDLE * PLATE_PX, x + PLATE_CAP, middle], [cap + PLATE_MIDDLE * PLATE_PX, cap, x + PLATE_CAP + middle, PLATE_CAP]]:
-			on.draw_texture_rect_region(texture(PLACES), Rect2(slice[2], top.y, slice[3], PLATE_HIGH), Rect2(from.position + Vector2(slice[0], 0.0), Vector2(slice[1], from.size.y)), part[1])
+			RenderingServer.canvas_item_add_texture_rect_region(on, Rect2(slice[2], top.y, slice[3], PLATE_HIGH), _rid(PLACES), Rect2(from.position + Vector2(slice[0], 0.0), Vector2(slice[1], from.size.y)), part[1])
 
 ## Writes `text` with the middle of its line at `at`, in the letters of the sheet; false when it has one the sheet lacks (an Arabic name).
-static func write(on: CanvasItem, font: Font, text: String, at: Vector2, size: float, color: Color) -> bool:
+static func write(on: RID, font: Font, text: String, at: Vector2, size: float, color: Color) -> bool:
 	if not _texts.has(text):
 		_texts[text] = _laid(font, text)
 	if _texts[text] == null:
@@ -90,10 +100,10 @@ static func write(on: CanvasItem, font: Font, text: String, at: Vector2, size: f
 	var line: Array = _texts[text]
 	var k := size / float(data()["glyphPx"])
 	var from := at - Vector2(float(line[0]) * k * 0.5, 0.0)
-	var sheet := texture(PLACES)
+	var sheet := _rid(PLACES)
 	for g: Array in line[1]:
 		var spot: Rect2 = g[0]
-		on.draw_texture_rect_region(sheet, Rect2(from + (g[1] as Vector2) * k, spot.size * k), spot, color)
+		RenderingServer.canvas_item_add_texture_rect_region(on, Rect2(from + (g[1] as Vector2) * k, spot.size * k), sheet, spot, color)
 	return true
 
 ## [how wide, [[its spot, where from the line's start], ...]] in the px of the sheet's letters, or null.
@@ -112,20 +122,20 @@ static func _laid(font: Font, text: String) -> Variant:
 	return [font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, out]
 
 ## A fire `wide` world px across at its foot (FortressAura), `late` ms out of step with the others.
-static func fire(on: CanvasItem, foot: Vector2, wide: float, now_ms: float, late := 0.0) -> void:
+static func fire(on: RID, foot: Vector2, wide: float, now_ms: float, late := 0.0) -> void:
 	var k := wide / 25.0
 	var frame := int(fposmod(now_ms + late, FIRE_MS) / FIRE_MS * FRAMES) % FRAMES
 	draw(on, LIFE, "fire_%d" % frame, Rect2(foot - Vector2(30.0, 70.0) * k, Vector2(60.0, 72.0) * k))
 
 ## A plain flag on its pole (FlagCloth.draw, with a pole of 190).
-static func flag(on: CanvasItem, foot: Vector2, k: float, now_ms: float, color: Color) -> void:
+static func flag(on: RID, foot: Vector2, k: float, now_ms: float, color: Color) -> void:
 	draw(on, LIFE, "pole", Rect2(foot - Vector2(18.0, 198.0) * k, Vector2(36.0, 208.0) * k))
 	var frame := int(fposmod(now_ms, CLOTH_MS) / CLOTH_MS * FRAMES) % FRAMES
 	var lit := Color(color.r * 1.16, color.g * 1.16, color.b * 1.16, color.a)
 	draw(on, LIFE, "cloth_%d" % frame, Rect2(foot + Vector2(2.0 - 2.0, 6.0 - 190.0 - 9.0) * k, Vector2(100.0, 78.0) * k), lit)
 
 ## A beam of light on the ground from `at`: `along` to its far end's middle, `across` from there to its edge.
-static func beam(on: CanvasItem, at: Vector2, along: Vector2, across: Vector2, color: Color) -> void:
-	on.draw_set_transform_matrix(Transform2D(along, across, at))
+static func beam(on: RID, at: Vector2, along: Vector2, across: Vector2, color: Color) -> void:
+	RenderingServer.canvas_item_add_set_transform(on, Transform2D(along, across, at))
 	draw(on, LIFE, "beam", Rect2(0.0, -1.0, 1.0, 2.0), color)
-	on.draw_set_transform_matrix(Transform2D.IDENTITY)
+	RenderingServer.canvas_item_add_set_transform(on, Transform2D.IDENTITY)

@@ -10,6 +10,7 @@ const SHARE := 0.62
 const SPEED := 74.0
 const HEIGHT := 150.0
 
+var _beat := MapBeat.new(0.5)
 var _now := 0.0
 var _view := Rect2()
 var _day := 1.0
@@ -25,7 +26,8 @@ func tick(now_ms: float, view: Rect2, night: float, zoom: float) -> void:
 	_view = view.grow(260.0)
 	_day = 1.0 - smoothstep(0.1, 0.5, night)
 	_zoom = zoom
-	queue_redraw()
+	if _beat.due(now_ms, view, zoom):
+		queue_redraw()
 
 ## The flock of the square (cx, cy) at `now_ms`: {at, heading, birds}, or {} when it has none.
 static func flock(cx: int, cy: int, now_ms: float) -> Dictionary:
@@ -63,5 +65,5 @@ func _bird(at: Vector2, beat: float, fade: float) -> void:
 	var lift := sin(beat) * 6.0 * smoothstep(-0.2, 0.5, sin(beat * 0.13))
 	var up := at - Vector2(0.0, HEIGHT)
 	var frame := clampi(roundi((lift + 6.0) / 12.0 * (MapSheet.STORKS - 1)), 0, MapSheet.STORKS - 1)
-	MapSheet.draw(self, MapSheet.LIFE, "stork_%d" % frame, Rect2(up - Vector2(19.0, 10.0), Vector2(38.0, 20.0)), Color(1.0, 1.0, 1.0, fade))
-	MapSheet.draw(self, MapSheet.LIFE, "stork_shade", Rect2(at + Vector2(70.0, 26.0) - Vector2(16.0, 5.0), Vector2(32.0, 10.0)), Color(1.0, 1.0, 1.0, 0.16 * fade))
+	MapSheet.draw(get_canvas_item(), MapSheet.LIFE, "stork_%d" % frame, Rect2(up - Vector2(19.0, 10.0), Vector2(38.0, 20.0)), Color(1.0, 1.0, 1.0, fade))
+	MapSheet.draw(get_canvas_item(), MapSheet.LIFE, "stork_shade", Rect2(at + Vector2(70.0, 26.0) - Vector2(16.0, 5.0), Vector2(32.0, 10.0)), Color(1.0, 1.0, 1.0, 0.16 * fade))

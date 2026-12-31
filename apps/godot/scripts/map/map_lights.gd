@@ -14,6 +14,7 @@ const LANTERN_TOWER := Vector2(0.0, -92.0)
 const FROM := 0.15
 
 var map: WorldMap
+var _beat := MapBeat.new(0.5)
 var _night := 0.0
 var _view := Rect2()
 var _now := 0.0
@@ -33,7 +34,7 @@ func tick(now_ms: float, view: Rect2, night: float) -> void:
 	_now = now_ms
 	_view = view.grow(160.0)
 	_night = night
-	if night >= FROM or was >= FROM:
+	if (night >= FROM and _beat.due(now_ms, view, 1.0)) or (night < FROM and was >= FROM):
 		queue_redraw()
 
 func _draw() -> void:
@@ -47,7 +48,7 @@ func _draw() -> void:
 		_lamp(Iso.tile_to_world(float(c["x"]) + 1.0, float(c["y"]) + 1.0) + Vector2(0.0, 6.0), 310.0, 0.85)
 	for l: Dictionary in MapPlaces.freed(snap):
 		_lamp(Iso.tile_center(int(l["at"]["x"]), int(l["at"]["y"])), 620.0, 0.8)
-	for v: Dictionary in VillageModel.villages(snap):
+	for v: Dictionary in map.villages():
 		_lamp(Iso.tile_center(int(v["x"]), int(v["y"])), 250.0, 0.85)
 	for h: Dictionary in snap["hqs"]:
 		_lamp(Iso.tile_center(int(h["x"]), int(h["y"])), 260.0, 0.85)
@@ -99,7 +100,7 @@ func _lamp(at: Vector2, wide: float, strength: float) -> void:
 	drawn += 1
 	var flicker := 1.0 + 0.06 * sin(_now / 170.0 + at.x) * sin(_now / 410.0 + at.y)
 	var size := Vector2(wide, wide * 0.62) * flicker
-	MapSheet.draw(self, MapSheet.LIFE, "lamp", Rect2(at - size * 0.5 - Vector2(0.0, 8.0), size), Color(WARM, strength * _night))
+	MapSheet.draw(get_canvas_item(), MapSheet.LIFE, "lamp", Rect2(at - size * 0.5 - Vector2(0.0, 8.0), size), Color(WARM, strength * _night))
 
 ## A beam from `at`, `far` px long on the ground, pointing `turn` turns round (0 to the right, a quarter down the screen), `wide` turns across.
 func _beam(at: Vector2, far: float, turn: float, wide: float, color: Color, strength: float) -> void:
@@ -110,4 +111,4 @@ func _beam(at: Vector2, far: float, turn: float, wide: float, color: Color, stre
 	var edges: Array[Vector2] = []
 	for a: float in [turn - wide * 0.5, turn + wide * 0.5]:
 		edges.append(Vector2(cos(a * TAU), sin(a * TAU) * 0.62 + 0.10) * far)
-	MapSheet.beam(self, at, (edges[0] + edges[1]) * 0.5, (edges[1] - edges[0]) * 0.5, Color(color, strength * _night))
+	MapSheet.beam(get_canvas_item(), at, (edges[0] + edges[1]) * 0.5, (edges[1] - edges[0]) * 0.5, Color(color, strength * _night))

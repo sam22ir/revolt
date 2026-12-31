@@ -12,6 +12,7 @@ const SMOKE := Color(0.62, 0.58, 0.52, 0.5)
 const SHADE := Color(0.1, 0.06, 0.03, 0.28)
 
 var map: WorldMap
+var _beat := MapBeat.new(0.0)
 var _now := 0.0
 var _zoom := 1.0
 var _view := Rect2()
@@ -72,7 +73,8 @@ func tick(now_ms: float, view: Rect2, view_zoom: float, night := 0.0) -> void:
 	_night = night
 	_view = view
 	_zoom = view_zoom
-	queue_redraw()
+	if _beat.due(now_ms, view, view_zoom):
+		queue_redraw()
 
 func _draw() -> void:
 	drawn = 0
@@ -118,7 +120,7 @@ func _draw_roads(seen: Rect2) -> void:
 ## Smoke from the fires of the camps and villages, and a flag at every camp's gate: the country's own over the player's, taller than the rest,
 ## a plain cloth in green for allies and in grey for others.
 func _draw_camps(seen: Rect2) -> void:
-	for v: Dictionary in VillageModel.villages(map.snapshot):
+	for v: Dictionary in map.villages():
 		var at := Iso.tile_center(int(v["x"]), int(v["y"]))
 		if seen.has_point(at):
 			Puffs.draw(self, at + Vector2(-20.0, -40.0), _now / 1000.0, 0.45, fposmod(int(v["x"]) * 0.41, 1.0), 4, SMOKE, 0.7, 90.0, 24.0, 0.9)
@@ -132,7 +134,7 @@ func _draw_camps(seen: Rect2) -> void:
 		if b["mine"]:
 			FlagCloth.draw(self, at + Vector2(50.0, 33.0), 0.52, _now, 0.0, null, 190.0)
 		else:
-			MapSheet.flag(self, at + Vector2(50.0, 33.0), 0.30, _now + seed * 900.0, MapOverlay.BASE_ALLY if ally != null and b.get("alliance") == ally else MapOverlay.BASE_OTHER)
+			MapSheet.flag(get_canvas_item(), at + Vector2(50.0, 33.0), 0.30, _now + seed * 900.0, MapOverlay.BASE_ALLY if ally != null and b.get("alliance") == ally else MapOverlay.BASE_OTHER)
 
 	for c: Dictionary in NeighbourModel.camps(map.snapshot):
 		var at := Iso.tile_to_world(int(c["x"]) + 1.0, int(c["y"]) + 1.0)
@@ -145,7 +147,7 @@ func _draw_camps(seen: Rect2) -> void:
 			Puffs.draw(self, at + Vector2(26.0, 4.0), _now / 1000.0, 0.7, seed + 0.4, 5, Puffs.BURNING, 0.8, 110.0, 24.0, 1.3)
 		else:
 			Puffs.draw(self, at + Vector2(2.0, 8.0), _now / 1000.0, 0.45, seed, 4, SMOKE, 0.7, 110.0, 22.0, 0.9)
-		MapSheet.flag(self, at + Vector2(50.0, 33.0), 0.36, _now + seed * 900.0, NeighbourModel.color(int(c["ally"])))
+		MapSheet.flag(get_canvas_item(), at + Vector2(50.0, 33.0), 0.36, _now + seed * 900.0, NeighbourModel.color(int(c["ally"])))
 		if _night < 0.5:
 			var s := MapLifeModel.sentry(seed, _now)
 			var offset := (s["offset"] as Vector2) * 1.9
@@ -205,7 +207,7 @@ func _worker(at: Vector2, way: int, busy: bool, late: int) -> void:
 	if not FigureLibrary.has("worker"):
 		return
 	drawn += 1
-	MapSheet.disc(self, MapSheet.LIFE, at, 11.0, SHADE, 0.5)
+	MapSheet.disc(get_canvas_item(), MapSheet.LIFE, at, 11.0, SHADE, 0.5)
 	_waiting.append([FigureLibrary.texture("worker", "work"), FigureLibrary.rect("worker", "work", at, FIGURE_SCALE), FigureLibrary.region("worker", "work", way, FigureLibrary.frame_at("worker", "work", int(_now) + late) if busy else 0)])
 
 func _draw_posts(seen: Rect2) -> void:
@@ -255,9 +257,13 @@ func _figure(kind: String, at: Vector2, heading: Vector2, size: float) -> void:
 	if not FigureLibrary.has(kind) or heading.length() < 0.001:
 		return
 	drawn += 1
-	MapSheet.disc(self, MapSheet.LIFE, at, 11.0, SHADE, 0.5)
+	MapSheet.disc(get_canvas_item(), MapSheet.LIFE, at, 11.0, SHADE, 0.5)
 	var way := CampLife.way(heading.normalized())
-	_waiting.append([FigureLibrary.texture(kind, "walk"), FigureLibrary.rect(kind, "walk", at, FIGURE_SCALE * size), FigureLibrary.region(kind, "walk", way, FigureLibrary.frame_at(kind, "walk", int(_now + at.x)))])
+	var card := FigureLibrary.card(kind, "walk")
+	var cell: Vector2 = card["cell"]
+	var frame := posmod(floori((_now + at.x) / 1000.0 * float(card["fps"])), int(card["frames"]))
+	var k := FIGURE_SCALE * size
+	_waiting.append([card["texture"], Rect2(at - (card["foot"] as Vector2) * k, cell * k), Rect2(Vector2(card["columns"][posmod(way, FigureLibrary.WAYS)], frame) * cell, cell)])
 
 ## A flag over each freed region: on the roof of its fortress where the server says where that stands, else in the region's middle. The
 ## country's own, or the colours of the neighbours who hold it.

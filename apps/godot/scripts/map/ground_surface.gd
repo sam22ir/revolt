@@ -166,7 +166,10 @@ func _screen() -> Vector2i:
 func show_view(view: Rect2, scale: float, delta: float) -> void:
 	_rested = _rested + delta if absf(scale / maxf(_last_scale, 0.0001) - 1.0) < 0.0005 else 0.0
 	_last_scale = scale
+	if tiled and _stands(view, scale):
+		return
 	if not tiled:
+		_done = false
 		_full.set_shader_parameter("far", _far)
 		_place.show_pieces([[view, null]])
 		return
@@ -188,6 +191,21 @@ func show_view(view: Rect2, scale: float, delta: float) -> void:
 	_full.set_shader_parameter("far", _shown.far)
 	_live.set_shader_parameter("far", _shown.far)
 	_lay(view, scale)
+	_done = is_settled() and _is_whole(_shown, view.grow(_shown.side * MARGIN))
+	_done_cells = _cells(view)
+
+var _done := false
+var _done_cells: Array = []
+
+## The cells the view and the edge kept ahead of it touch.
+func _cells(view: Rect2) -> Array:
+	var side := _shown.side
+	var far := view.grow(side * MARGIN)
+	return [Vector2i((view.position / side).floor()), Vector2i((view.end / side).ceil()), Vector2i((far.position / side).floor()), Vector2i((far.end / side).ceil())]
+
+## Whether the last frame's drawing still holds: all painted, nothing changed, and the view over the same tiles.
+func _stands(view: Rect2, scale: float) -> bool:
+	return _done and _shown.version == _version and absf(_far - _shown.far) < 0.004 and GroundTiles.drift(scale, _shown.scale) < 1.0005 and _cells(view) == _done_cells
 
 func _new_sheet(scale: float) -> Sheet:
 	var s := Sheet.new()

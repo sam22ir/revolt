@@ -171,8 +171,8 @@ func _mark(piece: String, at: Vector2, wide: float) -> void:
 
 func _fort(n: Dictionary, at: Vector2, wide: float) -> void:
 	forts_drawn += 1
-	MapSheet.disc(self, MapSheet.PLACES, at, wide * 0.56, Color(HELD, 0.32), 0.5)
-	MapSheet.disc(self, MapSheet.PLACES, at, wide * 0.5825, Color(HELD, 0.9), 0.5, "ring")
+	MapSheet.disc(get_canvas_item(), MapSheet.PLACES, at, wide * 0.56, Color(HELD, 0.32), 0.5)
+	MapSheet.disc(get_canvas_item(), MapSheet.PLACES, at, wide * 0.5825, Color(HELD, 0.9), 0.5, "ring")
 	_mark(MapArt.npc_piece(String(n["kind"]), int(n["level"])), at, wide)
 
 func _camp(b: Dictionary, at: Vector2, k: float) -> void:
@@ -184,8 +184,8 @@ func _camp(b: Dictionary, at: Vector2, k: float) -> void:
 func _hut(at: Vector2, k: float, color: Color) -> void:
 	var r := 4.6 * k
 	var box := Rect2(at - Vector2(1.6, 1.8) * r, Vector2(3.2, 3.0) * r)
-	MapSheet.draw(self, MapSheet.PLACES, "hut", box)
-	MapSheet.draw(self, MapSheet.PLACES, "hut_roof", box, color)
+	MapSheet.draw(get_canvas_item(), MapSheet.PLACES, "hut", box)
+	MapSheet.draw(get_canvas_item(), MapSheet.PLACES, "hut_roof", box, color)
 
 ## A neighbour calling for help: a red dot with rings.
 func _alarm(at: Vector2, k: float) -> void:
