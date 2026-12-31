@@ -439,7 +439,7 @@ def small_tree(k, p, top):
 
 # The room each takes on the ground, how tall it is, and whether it shines at night (how high).
 THINGS = {
-    "lamp": (lamp, 14, 66, 48), "banner": (banner, 13, 130, 0), "pennants": (pennants, 11, 90, 0), "crown": (crown, 0, 0, 0), "map_table": (map_table, 46, 34, 0), "cart": (cart, 46, 40, 0),
+    "lamp": (lamp, 14, 66, 48), "banner": (banner, 13, 130, 0), "pennants": (pennants, 11, 90, 0), "crown": (crown, 0, 0, 0), "map_table": (map_table, 46, 34, 0), "cart": (cart, 58, 40, 0),
     "dummies": (dummies, 36, 66, 0), "targets": (targets, 27, 68, 0), "drum": (drum, 21, 52, 0), "anvil": (anvil, 32, 36, 0), "grindstone": (grindstone, 24, 46, 0), "crates": (crates, 33, 46, 0),
     "sacks": (sacks, 30, 40, 0), "jars": (jars, 25, 26, 0), "chest": (chest, 32, 26, 0), "scales": (scales, 32, 58, 0), "rug": (rug, 38, 56, 0), "flowers": (flowers, 30, 24, 0), "herbs": (herbs, 42, 18, 0),
     "herb_rack": (herb_rack, 36, 62, 0), "cistern": (cistern, 34, 74, 0), "coop": (coop, 44, 56, 0), "hives": (hives, 46, 44, 0), "baskets": (baskets, 31, 24, 0), "brazier": (brazier, 18, 56, 48),
@@ -454,14 +454,18 @@ def look_for(level):
     return max(i + 1 for i, first in enumerate(LOOK_FROM) if level >= first)
 
 
-def ways():
-    """The ways people walk and the places things stand, from camp_places.gd: (lines, points, the lanterns among them), in world units."""
-    text = open(os.path.join(os.getcwd(), "scripts", "base", "camp_places.gd")).read()
+def table_of(text):
+    """This land's table in camp_places.gd, read as the data it is."""
     name = {"": "FIRST", "vietnam": "RIVER", "island": "COVE"}[cr.LAND]
     body = text[text.index("const %s := {" % name) + len("const %s := " % name):]
     body = body[:body.index("\n}") + 2]
     body = re.sub(r"Vector2\(([^)]*)\)", r"[\1]", body)
-    table = json.loads(re.sub(r",(\s*[}\]])", r"\1", body))
+    return json.loads(re.sub(r",(\s*[}\]])", r"\1", body))
+
+
+def ways():
+    """The ways people walk and the places things stand, from camp_places.gd: (lines, points, the lanterns among them), in world units."""
+    table = table_of(open(os.path.join(os.getcwd(), "scripts", "base", "camp_places.gd")).read())
     lines = list(table["routes"].values()) + [table[n] for n in ("way_out", "run", "water_way", "child_way", "child_two")]
     points = [s["at"] for s in table["standing"]] + list(table["piles"].values()) + [t["at"] for t in table["tents"]] + [table[n] for n in ("fire", "yamina", "zohra", "salah", "kaddour", "kaddour_night", "letter")]
     for n in ("drill", "wounded", "tea", "welcome", "line", "meeting", "lanterns"):
@@ -541,7 +545,7 @@ def spot(grounds, name, bodies, thing, wall, along, taken):
             # The name plate hangs under the front corner.
             plate = abs(px[0] - corner[0]) < 92 + r and -14 < px[1] - corner[1] < 74 + tall * 0.6
             # A lamp goes where it is dark.
-            if thing == "lamp" and any(math.hypot(px[0] / 2 - a[0], (px[1] / 2 - a[1]) * 2) < 52 for a in grounds.lanterns):
+            if thing == "lamp" and any(math.hypot(px[0] / 2 - a[0], (px[1] / 2 - a[1]) * 2) < 84 for a in grounds.lanterns):
                 continue
             if door or plate or not grounds.clear(p, r, tall, bodies, name, taken):
                 continue

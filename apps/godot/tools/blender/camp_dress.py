@@ -5,6 +5,7 @@ People are drawn over this picture, so nothing tall may stand just below (in fro
 """
 
 import math
+import random
 
 import bpy
 from mathutils import Matrix, Vector, noise
@@ -424,9 +425,9 @@ def dress(land, k):
         x, y = 700 + 150 * u, 424 + 26 * v - 30 * u
         s = k.rng.uniform(14, 24)
         k.stone(at(x, y, HQ) + UPWARD * 0.4, (s, s * 0.8, 3), k.rng.uniform(0, 90), k.shade(ck.QUOIN, 0.08), jitter=0.2, round_=0.6, tex=0.4)
-    for x, y, h in ((846, 158, 170), (912, 176, 215), (966, 232, 190), (1000, 190, 235), (790, 140, 150), (944, 300, 150), (610, 158, 150), (668, 140, 185), (728, 132, 140)):
+    for x, y, h in ((846, 158, 170), (912, 176, 215), (1000, 236, 190), (1040, 196, 235), (790, 140, 150), (1010, 300, 130), (610, 158, 150), (668, 140, 185), (728, 132, 140)):
         cedar(k, at(x, y, HQ), h)
-    for x, y, r in ((900, 250, 20), (985, 300, 22), (560, 200, 22), (250, 420, 16)):
+    for x, y, r in ((330, 402, 15), (985, 300, 22), (560, 200, 22), (262, 404, 16)):
         bush(k, at(x, y, HQ), r, OLIVE)
     # ---- The lookout.
     for x, y, h in ((1172, 392, 200), (1246, 372, 240), (1322, 356, 210), (1404, 350, 190), (1530, 372, 235), (1600, 420, 200), (1200, 440, 150)):
@@ -444,29 +445,29 @@ def dress(land, k):
     old.fence(k, [(250, 1072), (330, 1124), (430, 1164), (470, 1190)], YARD, 30)
     k.sandbags(line([(610, 1262), (668, 1276), (740, 1282)], YARD), 2)
     k.sandbags(line([(1176, 1100), (1262, 1058), (1340, 1018)], YARD), 3)
-    for x, y in ((816, 1238), (880, 1216)):
+    for x, y in ((806, 1250), (876, 1220)):
         k.crate(at(x, y, YARD), (64, 30, 30), 50)
     old.table(k, at(1000, 1130, YARD), (66, 26, 26), 45)
-    k.crate(at(1360, 958, YARD), (34, 28, 26), 40)
-    k.barrel(at(1320, 940, YARD))
-    for x, y in ((640, 930), (900, 1000), (330, 1010)):
+    k.crate(at(1240, 1040, YARD), (34, 28, 26), 40)
+    k.barrel(at(1262, 1018, YARD))
+    for x, y in ((640, 950), (900, 1000), (330, 1010)):
         lantern(k, at(x, y, YARD))
     # A trough at the pool, for the mule.
     p = at(930, 890, YARD)
-    k.obox(p, (22, 58, 14), 45, k.shade(ck.STONE, 0.05), None, 0.8)
-    k.obox(p + UPWARD * 14.2, (15, 50, 0.6), 45, cv.WATER_DEEP, None, 0.0)
-    for x, y, r in ((560, 905, 26), (906, 860, 20), (250, 960, 22), (1120, 880, 20)):
-        bush(k, at(x, y, YARD), r, ck.rgb("7f8f55"), ROSE if x in (906, 1120) else None)
+    k.obox(p, (22, 58, 14), -45, k.shade(ck.STONE, 0.05), None, 0.8)
+    k.obox(p + UPWARD * 14.2, (15, 50, 0.6), -45, cv.WATER_DEEP, None, 0.0)
+    for x, y, r in ((965, 1080, 18), (906, 860, 20), (282, 1000, 20), (1080, 1012, 18)):
+        bush(k, at(x, y, YARD), r, ck.rgb("7f8f55"), ROSE if x in (906, 1080) else None)
     # ---- The hall's ground and the road.
-    for x, y, h in ((60, 1330, 150), (120, 1290, 130), (600, 1400, 125)):
+    for x, y, h in ((60, 1330, 150), (120, 1290, 130), (590, 1440, 110)):
         olive(k, at(x, y, ROAD), h)
-    cart(k, at(700, 1420, ROAD), 15)
+    cart(k, at(534, 1536, ROAD), 15)
     old.logs(k, at(60, 1740, ROAD), at(126, 1772, ROAD) - at(60, 1740, ROAD), 4, 6)
     stack(k, at(36, 1610, ROAD))
     k.crate(at(520, 1580, ROAD), (40, 26, 24), 30)
     k.dry_wall(line([(905, 1484), (800, 1537), (690, 1592), (590, 1646), (510, 1700)], ROAD), courses=3, height=11)
     k.dry_wall(line([(1200, 1332), (1330, 1274), (1450, 1214), (1560, 1168)], ROAD), courses=3, height=11)
-    for x, y in ((520, 1672), (900, 1474), (1290, 1168), (240, 1420)):
+    for x, y in ((520, 1672), (900, 1474), (1330, 1210), (240, 1420)):
         lantern(k, at(x, y, ROAD))
     # ---- The farm.
     old.crops(_On(k, land), (1235, 2190), (1430, 2330), (175, -95), 4, 5, FARM)
@@ -478,7 +479,7 @@ def dress(land, k):
     k.dry_wall(line([(600, 2236), (680, 2300), (750, 2356), (840, 2408), (926, 2430)], FARM), courses=3, height=11)
     well(k, at(560, 2128, FARM))
     stack(k, at(1392, 1920, FARM), 28, 42)
-    for x, y, h in ((1130, 1720, 130), (1216, 1690, 150), (1480, 1640, 150), (1560, 1590, 170), (1580, 1760, 130), (700, 1780, 120), (620, 1800, 100), (450, 2100, 110), (770, 1720, 130)):
+    for x, y, h in ((1130, 1680, 130), (1196, 1658, 120), (1506, 1556, 140), (1590, 1540, 170), (1590, 1760, 130), (772, 1834, 110), (622, 1912, 100), (450, 2100, 110), (742, 1872, 120)):
         olive(k, at(x, y, FARM), h)
     for x, y in ((1500, 1790), (1536, 1776), (1572, 1826)):
         p = at(x, y, FARM)
@@ -486,17 +487,17 @@ def dress(land, k):
         k.lathe(p + Vector((10.5, -10.5, 6)), [(3, 0, None), (3, 4, ck.DARK), (0.1, 4.1, ck.DARK)], ck.DARK, sides=8, tex=0.0)
     for x, y in ((820, 2060), (1060, 2130), (1400, 2060)):
         lantern(k, at(x, y, FARM))
-    for x, y, r in ((800, 1880, 26), (820, 1790, 30), (1040, 1700, 24), (1030, 2200, 20), (916, 2260, 22), (1030, 2400, 20), (900, 2380, 18)):
+    for x, y, r in ((800, 1880, 26), (806, 1836, 22), (1040, 1700, 24), (1030, 2200, 20), (916, 2260, 22), (1030, 2400, 20), (900, 2380, 18)):
         bush(k, at(x, y, FARM), r, ck.rgb("7f8f55"), ROSE)
     # ---- The woods on the left and below.
     for x, y, h in ((26, 540, 190), (96, 560, 160), (-20, 640, 210), (60, 690, 150), (150, 640, 120), (10, 800, 170), (120, 820, 130)):
         cedar(k, at(x, y, SHELF), h)
-    for x, y, h in ((40, 2360, 270), (124, 2392, 300), (214, 2366, 260), (300, 2400, 220), (-30, 2480, 260), (520, 2470, 230), (610, 2500, 250), (700, 2540, 210), (90, 2560, 170)):
+    for x, y, h in ((40, 2360, 270), (124, 2392, 300), (214, 2366, 260), (300, 2400, 220), (-30, 2480, 260), (430, 2470, 230), (516, 2540, 250), (560, 2578, 200), (90, 2560, 170)):
         cedar(k, at(x, y, LOW), h)
     for x, y, r in ((420, 2480, 30), (190, 2540, 26), (470, 2610, 24), (260, 2620, 22)):
         bush(k, at(x, y, LOW), r, ck.rgb("7f8f55"))
-    for x, y, z, h in ((180, 790, SHELF, 60), (70, 880, SHELF, 66), (262, 1130, ROAD, 52), (30, 1840, ROAD, 74), (118, 1866, ROAD, 60), (400, 2080, FARM, 60), (1300, 1390, ROAD, 56),
-                       (1500, 1220, ROAD, 62), (1500, 2440, FARM, 66), (560, 2200, FARM, 48), (1590, 2230, FARM, 62), (330, 2640, LOW, 60), (980, 340, HQ, 48), (210, 1060, YARD, 46), (1440, 1420, FARM, 58)):
+    for x, y, z, h in ((180, 790, SHELF, 60), (70, 880, SHELF, 66), (280, 1250, ROAD, 52), (30, 1840, ROAD, 74), (118, 1866, ROAD, 60), (400, 2080, FARM, 60), (800, 2320, FARM, 50),
+                       (1160, 1352, ROAD, 58), (1500, 2440, FARM, 66), (560, 2200, FARM, 48), (1590, 2230, FARM, 62), (330, 2640, LOW, 60), (306, 384, HQ, 38), (272, 1060, YARD, 46), (1590, 2130, FARM, 58)):
         pear(k, at(x, y, z), h)
     grow(land, k)
 
@@ -514,9 +515,30 @@ class _On:
         return self._land.at(px, py, z)
 
 
+OWN_DICE = ("cedar", "olive", "bush", "pear", "cart", "well", "stack", "dummy", "lantern", "net")
+
+
+def own_dice(make):
+    """A thing that throws dice of its own, by where it stands: moving one, or making it taller, leaves all the others as they were."""
+    def made(k, at, *rest, **more):
+        keep = k.rng
+        p = at if isinstance(at, Vector) else Vector(at[0])
+        k.rng = random.Random(round(p.x) * 7919 + round(p.y) * 104729 + round(p.z))
+        try:
+            return make(k, at, *rest, **more)
+        finally:
+            k.rng = keep
+    return made
+
+
 def kit(land):
     k = ck.Kit(12)
-    dress(land, k)
+    plain = {name: globals()[name] for name in OWN_DICE}
+    globals().update({name: own_dice(make) for name, make in plain.items()})
+    try:
+        dress(land, k)
+    finally:
+        globals().update(plain)
     # Ink ids from 0.5 to 0.8 are the buildings' own (camp_render.py cuts them out of the picture by it): nothing of the ground may have one.
     k.inks = [v - 0.35 if 0.499 < v < 0.801 else v for v in k.inks]
     return k

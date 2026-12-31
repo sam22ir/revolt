@@ -30,6 +30,8 @@ SCAFFOLD = {"hq": (190, 240, 150), "barracks": (185, 245, 140), "armory": (190, 
 
 # The live 3D export stands the farm on a pad of its own; on the painted ground its yard is part of the land.
 FARM_PAD = False
+# Whether the barracks must do without the awning at its side: a path passes there (a land's own plan says so).
+NARROW = False
 
 
 def frame(name, places=None):
@@ -290,7 +292,7 @@ def barracks(k, look):
         sack_pile(k, (d + 26, l - 40, 0))
     if look >= 3:
         k.sandbags([Vector((d + 40, 20, 0)), Vector((d + 44, 90, 0))], 3)
-    if look == 4:
+    if look == 4 and not NARROW:
         awning(k, (-w - 96, 36, 78), (-w - 8, 30, 78), (-w - 10, 94, 92), (-w - 100, 94, 92), sag=8)
 
 
