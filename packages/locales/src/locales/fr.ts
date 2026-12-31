@@ -112,6 +112,7 @@ export const fr: LocaleShape = {
     rally_only: "Seul un ralliement d’alliance peut attaquer cette cible",
     target_gone: "Cette cible a déjà disparu",
     unreachable: "Serveur injoignable. Réessayez.",
+    unreachableStart: "Pas de réponse du serveur. Nouvel essai automatique… Si cela dure, vérifiez votre connexion ou passez du Wi-Fi aux données mobiles (ou l’inverse).",
     unreachableDetail: "Erreur {{result}} · HTTP {{status}}",
     already_member: "Vous êtes déjà dans une alliance",
     not_member: "Vous n’êtes dans aucune alliance",

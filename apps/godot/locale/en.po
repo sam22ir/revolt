@@ -361,6 +361,9 @@ msgstr "That target is already gone"
 msgid "reason.unreachable"
 msgstr "Could not reach the server. Try again."
 
+msgid "reason.unreachableStart"
+msgstr "No answer from the server. Trying again by itself… If it stays like this, check your internet, or switch between Wi-Fi and mobile data."
+
 msgid "reason.unreachableDetail"
 msgstr "Error {result} · HTTP {status}"
 

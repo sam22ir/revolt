@@ -361,6 +361,9 @@ msgstr "اختفى هذا الهدف بالفعل"
 msgid "reason.unreachable"
 msgstr "تعذّر الوصول إلى الخادم. حاول مرة أخرى."
 
+msgid "reason.unreachableStart"
+msgstr "لا يوجد رد من الخادم. نحاول مجددًا تلقائيًا… إذا استمر ذلك فتحقّق من الإنترنت، أو بدّل بين الواي فاي وبيانات الهاتف."
+
 msgid "reason.unreachableDetail"
 msgstr "الخطأ {result} · HTTP {status}"
 
