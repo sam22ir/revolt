@@ -255,6 +255,9 @@ def make_ground(args):
         for c in range(COLS):
             if os.path.exists(tile_path(c, r)) and "again" not in args:
                 continue
+            # Named tiles ("again 1_2 2_2"): only those.
+            if any("_" in a for a in args) and "%d_%d" % (c, r) not in args:
+                continue
             rect = (c * TILE[0], r * TILE[1], TILE[0], TILE[1])
             img, ids = shoot(s, rect, FINE)
             img = camp_ink.shrink(over(img, sky(rect, FINE)), SHRINK)

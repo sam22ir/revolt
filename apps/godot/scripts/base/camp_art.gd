@@ -135,6 +135,57 @@ static func supply_rect(id: String) -> Rect2:
 static func supply_at(id: String) -> Vector2:
 	return _points([_entry(id + "_supply")["at"]])[0]
 
+## What a building has gained by `level` (tools/blender/camp_growth.py), farthest first: {pieces: [{picture, rect}], lamps}. Empty at level 1 and
+## in the modern town.
+static func grown(id: String, level: int) -> Dictionary:
+	var pieces := []
+	var lamps := PackedVector2Array()
+	var key := id + "_gains"
+	if modern or level < 2 or not _has(key):
+		return {"pieces": pieces, "lamps": lamps}
+	var look := look_for(level)
+	var gains := _entries(key)
+	for n in gains.size():
+		var gain: Dictionary = gains[n]
+		if int(gain["level"]) > level:
+			continue
+		if (gain["looks"] as Dictionary).has(str(look)):
+			pieces.append({"picture": dir(home) + "growth/%s_%d_%d.webp" % [id, look, n], "rect": _rect(gain["looks"][str(look)])})
+		lamps.append_array(_points(gain["lamps"]))
+	return {"pieces": pieces, "lamps": lamps}
+
+static func _has(key: String) -> bool:
+	_entry("hq_1")
+	return (_data[data_path(home)] as Dictionary).has(key)
+
+## What moves in the land by itself (tools/blender/camp_scenery.py): the moored boats as [{rect, at}], the sheet of the one that comes and
+## goes as {cell, foot, headings, cols, scale}, and the mill as {hub, side}. Empty where the land has none.
+static func scenery(name: String) -> Texture2D:
+	return load(dir(home) + "scenery/%s.webp" % name)
+
+static func boats() -> Array:
+	var out := []
+	if not modern and _has("boats"):
+		for b: Dictionary in _entries("boats"):
+			out.append({"rect": _rect(b["body"]), "at": _points([b["at"]])[0]})
+	return out
+
+static func _entries(key: String) -> Array:
+	_entry("hq_1")
+	return _data[data_path(home)][key]
+
+static func ferry() -> Dictionary:
+	if modern or not _has("ferry"):
+		return {}
+	var f := _entry("ferry")
+	return {"cell": Vector2(f["cell"][0], f["cell"][1]), "foot": Vector2(f["foot"][0], f["foot"][1]), "headings": int(f["headings"]), "cols": int(f["cols"]), "scale": float(f["scale"])}
+
+static func mill() -> Dictionary:
+	if modern or not _has("mill"):
+		return {}
+	var m := _entry("mill")
+	return {"hub": _points([m["hub"]])[0], "side": float(m["side"]) * WORLD_PER_PX}
+
 static func scaffold(id: String) -> Texture2D:
 	return load(dir(home) + "buildings/%s_scaffold.webp" % id)
 

@@ -1,0 +1,7 @@
+{
+	"about": "Someone fishing with a long cane, on the pier, the bank or a stone by the stream.",
+	"wears": {"coat": "sand", "trousers": "dark_wool", "scarf": "rust", "head": "straw", "hem": "short", "carries": "rod"},
+	"clips": {"idle": {"motion": "Idle", "ease": {"legs": 0.3, "shins": 0.3, "arms": 0}, "frames": 12, "fps": 4, "ways": [0, 4]}},
+	"shadow": 17,
+	"talk": "rest"
+}

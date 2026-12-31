@@ -28,9 +28,9 @@ func _init() -> void:
 		add_child(part)
 
 ## The light at `now_ms`; -1 for the plain painted day (the first minutes, the modern town).
-func show_time(now_ms: int, levels: Dictionary = {}, summary: Dictionary = {}) -> void:
+func show_time(now_ms: int, levels: Dictionary = {}, summary: Dictionary = {}, rain := 0.0) -> void:
 	var light := CampDay.light(now_ms) if now_ms >= 0 else {"tint": Color.WHITE, "night": 0.0}
-	var tint: Color = light["tint"]
+	var tint: Color = (light["tint"] as Color) * Color.WHITE.lerp(CampWeather.CLOUDED, rain)
 	var night := float(light["night"])
 	visible = tint != Color.WHITE or night > 0.0
 	if not visible:
@@ -44,21 +44,28 @@ func show_time(now_ms: int, levels: Dictionary = {}, summary: Dictionary = {}) -
 	(_dark.material as ShaderMaterial).set_shader_parameter("tint", tint)
 	_glow.visible = night > 0.02
 
-## Where the lamps are: the lanterns, the fire, and a window on each front wall of a building that stands.
+## Where the lamps are: the lanterns, the fire, and for each building that stands a window on each front wall and the lamps it has gained. A
+## lantern a building stands in front of gives no light: it would shine through the roof.
 static func lamps(levels: Dictionary, summary: Dictionary) -> Array:
 	var out := []
+	var walls := []
+	for id: String in summary.get("built", []):
+		walls.append(CampArt.outline(id, CampArt.look_for(int(levels.get(id, 1)))))
 	for p in CampPlaces.spots("lanterns"):
-		out.append([p, LANTERN_REACH])
+		if not walls.any(func(wall: PackedVector2Array) -> bool: return Geometry2D.is_point_in_polygon(p, wall)):
+			out.append([p, LANTERN_REACH])
 	if (summary.get("built", []) as Array).has("farm"):
 		out.append([CampPlaces.spot("fire") - Vector2(0, 10), FIRE_REACH])
 	for id: String in summary.get("built", []):
 		var line := CampArt.base(id, CampArt.look_for(int(levels.get(id, 1))))
 		for side: Vector2 in [line[0], line[2]]:
 			out.append([line[1].lerp(side, 0.5) - Vector2(0, 20), WINDOW_REACH])
+		for p: Vector2 in CampArt.grown(id, int(levels.get(id, 1)))["lamps"]:
+			out.append([p, LANTERN_REACH])
 	return out
 
 func _make_mask(levels: Dictionary, summary: Dictionary) -> void:
-	var key := "%s|%s" % [summary.get("built", []), summary.get("looks", {})]
+	var key := "%s|%s|%s" % [CampArt.home, summary.get("built", []), levels]
 	if key == _made_for:
 		return
 	_made_for = key

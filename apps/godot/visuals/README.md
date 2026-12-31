@@ -34,7 +34,7 @@ per direction.
 - **talk**: whose lines it says when tapped (`CampTalk.COUNT`), or leave it out.
 
 `sheets.json` and the `.webp` files are written by the renderer: don't edit them. A test fails when they are out of date, when one figure
-takes more than 11 MB, or when all of them take more than 76 MB.
+takes more than 11 MB, or when all of them take more than 84 MB.
 
 **Where it stands** is in `scripts/base/camp_layout.gd` (`WALKERS`, `STANDING`), or `camp_cast.gd` when it depends on the player's game.
 
@@ -53,6 +53,8 @@ Open the scene in Godot. What you see is what the game shows, and the parts move
 - Drop in parts from `parts/`: `flag/flag.tscn`, `smoke/smoke.tscn`. Move, scale and copy them freely. Smoke in the group `hearth` stops when
   food runs low.
 - **Sways** on the root are boxes where cloth moves in the wind, and **Wind** is how much.
+- The flag is Tamoura's; in the other lands the same part flies `parts/flag/flag_<land>.webp`.
+- What a building gains between its looks is not in these scenes: see "Every upgrade shows" in `art/camp/README.md`.
 - For anything else, add sprites and an `AnimationPlayer` set to autoplay.
 
 `pnpm art:buildings` makes the scenes that are missing and leaves the others alone. A new part is a scene in `parts/`; if its root script

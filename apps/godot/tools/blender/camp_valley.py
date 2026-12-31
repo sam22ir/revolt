@@ -58,7 +58,7 @@ STREAM = [
 POOLS = [((1004, 862, YARD), 62, 34, 15), ((958, 1716, FARM), 60, 26, 16), ((1086, 1306, ROAD), 32, 16, 12)]
 # Trodden ground: (px, py, height, half width, half depth).
 WORN = [(420, 1000, YARD, 210, 150), (700, 1080, YARD, 250, 130), (760, 900, YARD, 110, 60), (1190, 1000, YARD, 150, 90), (930, 1190, YARD, 120, 60), (620, 420, HQ, 270, 90), (830, 400, HQ, 150, 60),
-        (250, 1600, ROAD, 280, 160), (1093, 1985, FARM, 240, 120), (820, 2190, FARM, 150, 80), (1350, 1740, FARM, 150, 80), (1440, 560, MID, 130, 70), (1160, 2140, FARM, 80, 46),
+        (250, 1600, ROAD, 280, 160), (1093, 1985, FARM, 240, 120), (752, 2200, FARM, 150, 80), (1350, 1740, FARM, 150, 80), (1440, 560, MID, 130, 70), (1160, 2140, FARM, 80, 46),
         (220, 1820, ROAD, 60, 30), (1290, 2425, FARM, 60, 26), (330, 2530, LOW, 70, 34), (1200, 584, MID, 60, 30)]
 ROAD_LINE = [(1720, 1000), (1536, 1088), (1400, 1154), (1200, 1258), (1000, 1360), (800, 1452), (610, 1544), (470, 1626), (396, 1690), (376, 1770), (420, 1820)]
 TRACKS = [([(394, 480, HQ), (420, 440, HQ), (560, 430, HQ), (700, 420, HQ)], 24), ([(372, 930, YARD), (520, 1060, YARD), (700, 1100, YARD), (860, 1040, YARD), (980, 1000, YARD)], 26),
@@ -94,6 +94,11 @@ def world(u, b, z):
 def smooth(lo, hi, v):
     t = np.clip((v - lo) / (hi - lo), 0, 1)
     return t * t * (3 - 2 * t)
+
+
+def soften(mask):
+    """A mask whose borders lean over a few of the map's points, so they are drawn as lines and not as teeth."""
+    return camp_ink.blur(camp_ink.blur(mask.astype(np.float32), 1), 2)
 
 
 def curve(points, n=14):
@@ -245,11 +250,15 @@ class Land:
             h = high - tall * (k + 1) + tall * 0 + 5.0 * (1 - smooth(9, 13, lip)) - tall * (1 - smooth(0, 5, lip)) * (k < n - 1) - 5.0 * (1 - smooth(0, 5, lip)) * (k == n - 1)
             h = np.where(d > 0, h, h + d * 1.4)
             top_ = h > z
-            z = np.where(d > 0, h, np.maximum(z, h))
-            here = (d > 12) & (lip > 13) & (r * wide > 3)
+            # Where the land round the fields is higher, it comes down to them as a bank: a sheer cut would be drawn as teeth. A tall one is
+            # a cliff, and stays rock.
+            bank = np.maximum(h, h + (z - h) * (1 - smooth(0, 26, d)))
+            cliff = smooth(60, 90, z - h) * (1 - smooth(20, 26, d))
+            z = np.where(d > 0, bank, np.maximum(z, h))
+            here = (d > 20) & (lip > 13) & (r * wide > 3)
             self.rice = np.where(here, k.astype(np.int32), self.rice)
             self.rice_far = np.where(here, r * wide, self.rice_far)
-            self.field = np.maximum(self.field, smooth(0, 10, d))
+            self.field = np.maximum(self.field, smooth(0, 10, d) * (1 - cliff))
             self.edge = np.where((d > 0) | top_, 20, self.edge)
         return z
 
@@ -269,6 +278,8 @@ class Land:
         self.steep = np.hypot(gb, gu)
         flat = np.maximum(1 - smooth(0.5, 1.0, self.steep), smooth(0.35, 0.7, self.wet) * (1 - smooth(1.6, 2.4, self.steep)))
         flat = np.where(self.soft & (self.steep < 1.35), 1.0, flat)
+        # The map's points are three px apart: a border that jumps from one to the next shows as teeth, one that leans over a few does not.
+        flat = soften(flat)
         big, mid, small = self.big, self.mid, self.small
         worn = np.zeros(self.shape, np.float32)
         for px, py, h, w, d in WORN:
@@ -283,7 +294,7 @@ class Land:
         for points, half in TRACKS:
             near, h = self.along(points)
             worn = np.maximum(worn, np.where(np.abs(z - h) < 30, 1 - smooth(half - 6, half + 6, near + small * 5 + mid * 7), 0))
-        bare = np.maximum(np.maximum(worn, self.trodden), self.road)
+        bare = soften(np.maximum(np.maximum(worn, self.trodden), self.road))
         self.bare = bare
         rice = self.rice >= 0
         # Grass wherever feet, shade and drought leave it: thick by the water, thin and dry on the high ground.
@@ -306,11 +317,19 @@ class Land:
             col = mix(col, tuple(c * 0.90 for c in SAND), beach * smooth(0.2, 0.34, small * np.sin(self.bb * 0.05 + mid * 5)) * 0.7)
             self.green, self.beach = self.green * (1 - beach), beach
             col = mix(col, tuple(c * 0.74 for c in SAND), (1 - smooth(6, 34, self.water)) * beach)
+        # On a face the paint is looked up by height, not by ground depth, or it would run down in streaks.
+        row = np.clip(((z + 1000) / STEP_U).astype(int), 0, 700)
+        cols = np.broadcast_to(np.arange(self.shape[1]), self.shape)
+
+        def face_noise(size, seed, wide=1.0):
+            n = camp_ink.noise2((701, int(self.shape[1] * wide) + 1), size / STEP_U, seed, (0, 0))
+            return n[row, (cols * wide).astype(int)]
         if len(RICE):
             # Low banks across the steps, and what each field holds: a mirror, seedlings, or rice already tall.
             part = (self.uu + self.rice * 71) / 196 + mid * 0.05
             across = np.abs(part - np.floor(part) - 0.5) * 196
             bank = rice & (across < 6)
+            banks = 1 - smooth(4.0, 8.5, across)
             cell = np.floor(part - 0.5).astype(np.int64) * 7 + self.rice * 13
             kind = np.abs(cell * 2654435761 % 97) % 5
             kind = np.where(rice & ~bank, kind, -1)
@@ -318,24 +337,20 @@ class Land:
             glint = smooth(0.16, 0.3, small * np.sin(self.bb * 0.10 + mid * 6))
             sheet = np.asarray(PADDY, np.float32) + (np.asarray(PADDY_DEEP, np.float32) - np.asarray(PADDY, np.float32)) * (1 - smooth(4, 34, self.rice_far))[..., None]
             sheet = mix(sheet, (0.90, 0.95, 0.90), glint * 0.35)
-            col = np.where((kind >= 0)[..., None], sheet, col)
-            earth = (self.field > 0.5) & (kind < 0) & (self.steep < 1.0)
-            col = np.where(earth[..., None], np.asarray(GRASS, np.float32) * (0.98 + 0.10 * small[..., None]), col)
+            turfed = np.asarray(GRASS, np.float32) * (0.98 + 0.10 * small[..., None])
+            earth = (self.field > 0.5) & (self.steep < 1.0)
+            col = np.where(earth[..., None], turfed, col)
+            sheet = mix(sheet, turfed, banks)
+            col = mix(col, sheet, soften(rice.astype(np.float32)))
             self.steep = np.where(self.field > 0.5, np.minimum(self.steep, 0.4 + 0.6 * (self.steep > 1.6)), self.steep)
             riser = (self.field > 0.5) & (self.steep > 0.9)
-            turf = smooth(-0.25, 0.25, mid + small * 0.5)[..., None]
-            col = np.where(riser[..., None], (np.asarray(ck.rgb("a08a52"), np.float32) * (1 - turf) + np.asarray(MOSS, np.float32) * 1.12 * turf) * (1 + 0.12 * small[..., None]), col)
-            flat = np.where(self.field > 0.5, 1.0, flat)
+            turf = smooth(-0.35, 0.05, face_noise(58, 33) + face_noise(19, 34) * 0.6)[..., None]
+            col = mix(col, (np.asarray(ck.rgb("a08a52"), np.float32) * (1 - turf) + np.asarray(MOSS, np.float32) * 1.12 * turf) * (1 + 0.12 * small[..., None]), soften(riser.astype(np.float32)) * (1 - soften(rice.astype(np.float32))))
+            flat = np.maximum(flat, soften((self.field > 0.5).astype(np.float32)))
             self.green = self.green * (1 - (self.field > 0.4))
         col = mix(col, DAMP, (1 - smooth(0, 12, self.water)) * 0.85 * (1 if SAND_BELOW is None else 0.3))
         # The rock: its layers' colours. Everything on a face is looked up by height, not by ground depth, so nothing runs down it in
         # streaks: blocks of a slightly different stone between the joints, and a pale cap under the grass.
-        row = np.clip(((z + 1000) / STEP_U).astype(int), 0, 700)
-        cols = np.broadcast_to(np.arange(self.shape[1]), self.shape)
-
-        def face_noise(size, seed, wide=1.0):
-            n = camp_ink.noise2((701, int(self.shape[1] * wide) + 1), size / STEP_U, seed, (0, 0))
-            return n[row, (cols * wide).astype(int)]
         broad, fine = face_noise(70, 31, 0.5), face_noise(15, 32)
         layer = z / 31 + broad * 0.55 + big * 0.5
         k = np.floor(layer).astype(int)
@@ -349,7 +364,7 @@ class Land:
         rock = mix(rock, GRASS_DRY, ledge * 0.6)
         # What the material needs to paint the rock itself, sharp at any size (rock_material).
         deep = np.clip((z + 700) / 700, 0, 1)
-        self.rocky = (1 - flat) * (1 - ledge * 0.75)
+        self.rocky = soften((1 - flat) * (1 - ledge * 0.75))
         self.tone = (1 + 0.13 * np.clip(block * 5, -1, 1)) * (0.80 + 0.2 * deep)
         self.cap = smooth(-15, -4, self.edge + mid * 5) * (1 - self.mountain)
         rock = rock * (0.80 + 0.2 * deep)[..., None]
@@ -391,8 +406,12 @@ class Land:
         me.polygons.foreach_set("use_smooth", np.ones(len(quads), bool))
         col = me.attributes.new("col", "FLOAT_COLOR", "POINT")
         col.data.foreach_set("color", np.dstack([self.col, np.ones(self.shape, np.float32)]).astype(np.float32).ravel())
+        # The rim's line is ink: it runs where level ground breaks off into rock, never over a grass slope or across a path.
+        rim = np.where(self.mountain, -40, np.clip(self.edge, -40, 40))
+        rim = np.where(self.soft & (self.rocky < 0.5), 40, rim)
+        rim = camp_ink.blur(np.maximum(rim, self.trodden * 60 - 20).astype(np.float32), 2)
         me.attributes.new("tex", "FLOAT", "POINT").data.foreach_set("value", np.where(self.rocky > 0.5, 1.0, 0.45).astype(np.float32).ravel())
-        for key, grid in (("rocky", self.rocky), ("tone", self.tone), ("cap", self.cap), ("rim", np.where(self.mountain, -40, np.clip(self.edge, -40, 40)))):
+        for key, grid in (("rocky", self.rocky), ("tone", self.tone), ("cap", self.cap), ("rim", rim)):
             me.attributes.new(key, "FLOAT", "POINT").data.foreach_set("value", grid.astype(np.float32).ravel())
         me.update(calc_edges=True)
         me.materials.append(rock_material(mat))

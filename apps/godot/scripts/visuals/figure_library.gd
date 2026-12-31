@@ -9,8 +9,8 @@ const WAYS := 8
 ## World units per sheet px (the sheets have 1.5 px per painting px, the world half).
 const SCALE := 1.0 / 3.0
 ## What all the figures may take in the phone's memory, in MB (mipmaps not counted), and one figure alone. A test holds them. Raised from 48 when
-## the camp got its own people (27 Dec 2026); those marked `lazy` (the battle's, a homecoming's) load only when they are first drawn.
-const BUDGET_MB := 76.0
+## the camp got its own people (27 Dec 2026) and to 84 with the animals of the far lands (31 Dec 2026), which are never loaded together; those marked `lazy` (the battle's, a homecoming's) load only when they are first drawn.
+const BUDGET_MB := 84.0
 const BUDGET_ONE_MB := 11.0
 
 static var _figures: Dictionary = {}

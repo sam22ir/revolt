@@ -1,0 +1,8 @@
+{
+	"about": "A big white bird that crosses over the camp. The game draws it high up, with its shade on the ground under it.",
+	"build": "bird",
+	"size": 1.0,
+	"clips": {"walk": {"frames": 10, "fps": 11, "stride": 60, "ways": [0, 1, 3, 4, 5, 7]}},
+	"shadow": 10,
+	"lazy": true
+}

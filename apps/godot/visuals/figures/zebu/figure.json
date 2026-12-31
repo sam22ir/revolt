@@ -1,0 +1,12 @@
+{
+	"about": "The cove camp's humped ox, by the cane.",
+	"build": "cattle",
+	"hide": "d9cdb4",
+	"horns": "8a7a62",
+	"hump": true,
+	"size": 0.9,
+	"clips": {"idle": {"frames": 16, "fps": 4, "ways": [3, 5]}},
+	"shadow": 42,
+	"lazy": true,
+	"tap_width": 2.0
+}

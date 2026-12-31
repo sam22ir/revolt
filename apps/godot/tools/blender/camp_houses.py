@@ -20,7 +20,7 @@ PLACES = {
     # The lookout terrace's tower (it was part of the ground until the watchtower became a building).
     "watchtower": ((1440, 545), land.MID, 0),
     # Open ground on the farm terrace, between the farm and the walled field.
-    "infirmary": ((820, 2194), land.FARM, 4),
+    "infirmary": ((752, 2206), land.FARM, 4),
     # The middle of the barracks yard: where the lessons villages teach are studied.
     "academy": ((930, 1190), land.YARD, 2),
 }
@@ -594,7 +594,7 @@ def infirmary(k, look):
             awning(k, (-w + 10, -70, 70), (-30, -70, 70), (-30, -4, h - 10), (-w + 10, -4, h - 10), sag=9)
             for x in (-w + 30, -64):
                 cot(k, (x, -40, 0), 0, 56, 20)
-        washing(k, (d + 20, l + 10), (-40, l + 30), 4)
+        washing(k, (d - 6, l + 14), (-52, l + 30), 4)
 
 
 BOARD = ck.rgb("39443a")

@@ -14,7 +14,7 @@ import camp_kit as ck
 import camp_terrain as old
 import land_isla as props
 import land_kit as lk
-from camp_plan_lanrei import jar, lk_world, pier, put
+from camp_plan_lanrei import jar, left_out, lk_world, pier, put
 
 UPWARD = Vector((0, 0, 1))
 HILL, FIELD, TOWN, GROVE, CAPE, WATER = 300.0, 120.0, 0.0, -70.0, 40.0, -130.0
@@ -65,13 +65,19 @@ def wall(k, pts, h=26.0):
         k.rod(a + UPWARD * h, b + UPWARD * h, 7.6, 7.6, k.shade(ck.rgb("e2d3b4"), 0.03), None, 8, 0.6)
 
 
+# Boats at anchor off the beach: where on the water (px), turn, scale, and the colours of hull and sail.
+BOATS = [{"kind": "sail", "at": (560, 2500), "turn": 34, "scale": 1.6, "hull": "4f97a8", "cloth": "f3ead6"}, {"kind": "sail", "at": (1080, 2430), "turn": 60, "scale": 1.6, "hull": "dd7f66", "cloth": "efe0c0"},
+         {"kind": "sail", "at": (190, 2420), "turn": 22, "scale": 1.6, "hull": "83b99a", "cloth": "f3ead6"}, {"kind": "rowboat", "at": (960, 2520), "turn": 70, "scale": 1.4, "hull": "dd7f66"}]
+BOAT_Z = WATER - 6
+MILL = (1000, 566, FIELD)
+
+
 def mill(k, at):
-    """The old sugar windmill: a round white tower, a cap of boards, four sails with their last rags of cloth."""
+    """The old sugar windmill: a round white tower and a cap of boards. Its sails turn, so the game draws them (camp_scenery.py)."""
     k.lathe(at, [(54, -8, None), (54, 6, WHITE), (50, 60, WHITE), (43, 130, WHITE), (39, 176, WHITE), (42, 178, ck.QUOIN), (42, 188, ck.QUOIN)], WHITE, sides=26, tex=0.9)
     k.lathe(at, [(55.5, -8, None), (54.6, 22, ck.rgb("4f97a8"))], ck.rgb("4f97a8"), sides=26, tex=0.5)
     k.lathe(at + UPWARD * 186, [(47, 0, None), (40, 22, ck.rgb("8a5a3e")), (24, 46, ck.rgb("8a5a3e")), (4, 60, ck.rgb("7a4d35")), (0.1, 62, ck.rgb("7a4d35"))], ck.rgb("8a5a3e"), sides=22, tex=0.9)
     out = Vector((ck.S45, -ck.S45, 0)) * 1.0
-    along = Vector((ck.S45, ck.S45, 0))
     face = Vector((0.25, -0.97, 0))
     # Door and a small window on the side that is seen.
     d = at + face * 53
@@ -79,8 +85,21 @@ def mill(k, at):
     k.mesh([d - side * 14, d + side * 14, d + side * 14 + UPWARD * 52, d - side * 14 + UPWARD * 52], [[0, 1, 2, 3], [3, 2, 1, 0]], ck.rgb("4a3527"), None, 0.4)
     w = at + face * 45 + UPWARD * 104
     k.mesh([w - side * 9, w + side * 9, w + side * 9 + UPWARD * 22, w - side * 9 + UPWARD * 22], [[0, 1, 2, 3], [3, 2, 1, 0]], ck.DARK, None, 0.1)
-    hub = at + out * 56 + UPWARD * 206
+    hub = mill_hub(at)
     k.rod(at + UPWARD * 206, hub + out * 8, 6, 5, ck.WOOD, None, 9)
+    with left_out(k):
+        sails(k, hub)
+
+
+def mill_hub(at):
+    """What the sails turn about."""
+    return at + Vector((ck.S45, -ck.S45, 0)) * 56 + UPWARD * 206
+
+
+def sails(k, hub):
+    """The mill's four sails with their last rags of cloth, in the upright plane that faces the viewer."""
+    out = Vector((ck.S45, -ck.S45, 0))
+    along = Vector((ck.S45, ck.S45, 0))
     for i in range(4):
         a = math.radians(22 + 90 * i)
         u = along * math.cos(a) + UPWARD * math.sin(a)
@@ -197,7 +216,8 @@ def dressing(land, k):
     cane(k, land, ((952, 790), (1030, 860), (1130, 800), (1052, 736)), FIELD, 6, 9)
     cane(k, land, ((1120, 560), (1200, 610), (1420, 500), (1340, 450)), FIELD, 6, 13)
     cane(k, land, ((1440, 860), (1500, 900), (1620, 830), (1560, 780)), FIELD, 5, 8)
-    with put(k, at(1130, 950, FIELD), -30, 1.0):
+    with left_out(k):
+        # The ox is alive now (visuals/figures/buffalo, as the island has it).
         lk.ox(k, Vector((0, 0, 0)), 0, ck.rgb("d8cdb6"), hump=True, s=2.5)
     dress.cart(k, at(1470, 950, FIELD), 20)
     for x, y, h in ((1490, 520, 220), (1560, 580, 230), (1230, 440, 210), (1440, 440, 230), (1100, 440, 190), (930, 470, 180), (1340, 410, 200), (1560, 700, 190)):
@@ -248,11 +268,12 @@ def dressing(land, k):
     k.crate(sand(690, 2280), (28, 24, 20), 60)
     a, b = sand(770, 2262), k.ground(836, 2540, WATER)
     pier(k, a + UPWARD * 10, b + UPWARD * 26, 50, -170)
-    for x, y, turn, hull, cloth in ((560, 2500, 34, "4f97a8", "f3ead6"), (1080, 2430, 60, "dd7f66", "efe0c0"), (190, 2420, 22, "83b99a", "f3ead6")):
-        with put(k, k.ground(x, y, WATER) - UPWARD * 6, turn, 1.6):
-            props.sail(k, ck.rgb(hull), ck.rgb(cloth))
-    with put(k, k.ground(960, 2520, WATER) - UPWARD * 5, 70, 1.4):
-        rowboat(k, ck.rgb("dd7f66"))
+    with left_out(k):
+        for boat in BOATS:
+            if boat["kind"] == "sail":
+                props.sail(k, ck.rgb(boat["hull"]), ck.rgb(boat["cloth"]))
+            else:
+                rowboat(k, ck.rgb(boat["hull"]))
     for x, y, h, lean in ((120, 2050, 210, 0.34), (470, 2170, 190, 0.3), (620, 2200, 170, -0.3), (1060, 2010, 200, 0.36), (1120, 1880, 190, 0.3), (300, 2120, 200, 0.26)):
         palm(k, sand(x, y), h, lean)
     for x, y in ((240, 2230), (480, 2330), (860, 2330), (1130, 2150), (740, 2240)):

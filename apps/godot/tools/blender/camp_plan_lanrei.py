@@ -52,6 +52,24 @@ STILTS = {"hero_hall": 26.0, "infirmary": 24.0, "academy": 22.0}
 WIDE = 74
 
 
+# Boats at their moorings: where on the water (px), turn, scale and the colour of the mat.
+BOATS = [{"kind": "sampan", "at": (206, 1690), "turn": 96, "scale": 1.6, "cover": "b98f4f"}, {"kind": "sampan", "at": (1240, 1520), "turn": 38, "scale": 1.7, "cover": "c9a15a"}]
+# The pier is kept free for the boat that comes and goes (camp_scenery.py). Four boats were painted here once: that many dice are thrown.
+BOATS_ONCE = ("c9a15a", "b98f4f", "c9a15a", "b98f4f")
+BOAT_Z = -78.0
+
+
+@contextlib.contextmanager
+def left_out(k):
+    """What is modelled inside is thrown away, but its dice stay thrown, so everything after it stays as it was."""
+    sizes = {name: len(getattr(k, name)) for name in ("verts", "faces", "cols", "inks", "texs")}
+    yield
+    for name, n in sizes.items():
+        del getattr(k, name)[n:]
+    for name in ("smooth", "no_shadow"):
+        setattr(k, name, {f for f in getattr(k, name) if f < sizes["faces"]})
+
+
 @contextlib.contextmanager
 def put(k, at, turn=0.0, s=1.0):
     keep = k.frame
@@ -172,9 +190,9 @@ def dressing(land, k):
     # ---- The river.
     cane_bridge(k, at(650, 1424, BANK) + UPWARD * 4, at(590, 1592, BANK) + UPWARD * 2, 44, 34)
     pier(k, at(476, 1800, BANK), at(306, 1764, BANK))
-    for x, y, turn, s, cover in ((262, 1836, 62, 1.7, "c9a15a"), (206, 1690, 96, 1.6, "b98f4f"), (1240, 1520, 38, 1.7, "c9a15a"), (880, 2492, 112, 1.6, "b98f4f")):
-        p = at(x, y, BANK)
-        with put(k, Vector((p.x, p.y, -78)), turn, s):
+    # The boats move, so the game draws them (camp_scenery.py); the same dice are thrown for them here, or every tree after them would change.
+    with left_out(k):
+        for cover in BOATS_ONCE:
             props.sampan(k, ck.rgb(cover))
     for x, y in ((452, 1770), (486, 1836)):
         k.barrel(at(x, y, BANK), 11, 26)
@@ -232,7 +250,8 @@ def dressing(land, k):
         dress.cedar(k, at(x, y, BANK), h)
     for x, y, h in ((1180, 1760, 120), (1500, 1880, 120), (960, 2200, 120), (780, 2210, 120), (1560, 2180, 130)):
         dress.olive(k, at(x, y, BANK), h)
-    with put(k, at(1470, 2250, BANK), 200, 1.0):
+    with left_out(k):
+        # The buffalo is alive now (visuals/figures/buffalo).
         lk.ox(k, Vector((0, 0, 0)), 0, ck.rgb("5b5652"), s=2.6)
     for x, y in ((1010, 2060), (1040, 2072), (1024, 2086)):
         jar(k, at(x, y, BANK), 0.9)

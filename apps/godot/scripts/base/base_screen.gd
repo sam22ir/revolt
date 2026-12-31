@@ -313,6 +313,7 @@ func sound_scene(now_ms: int) -> Dictionary:
 	var out := {"night": 0.0, "people": 1.0, "fire": CampLayout.built(_session.levels, "farm") and not CampArt.modern}
 	if not CampArt.modern and not opening:
 		out["night"] = CampDay.light(now_ms)["night"]
+		out["rain"] = CampWeather.rain(now_ms, CampArt.home)
 	var sites := Builders.sites(_session.upgrades())
 	if not sites.is_empty():
 		out["hammer_at"] = CampLayout.plot_centre(sites[0])
