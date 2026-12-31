@@ -3,11 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2qoy7m71uf2u"
-valid=false
+path="res://.godot/imported/walk.webp-0b49da3bb4f0be9cebbe93651051dd17.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://visuals/figures_island/pack/walk.webp"
+dest_files=["res://.godot/imported/walk.webp-0b49da3bb4f0be9cebbe93651051dd17.ctex"]
 
 [params]
 
