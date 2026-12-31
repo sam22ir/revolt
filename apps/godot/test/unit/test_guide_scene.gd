@@ -15,6 +15,7 @@ func before_each() -> void:
 	_scene.attach_world(view)
 
 func after_each() -> void:
+	CampArt.use_land(LandLook.FIRST)
 	TranslationServer.set_locale("en")
 
 func _buttons() -> Array[Button]:
@@ -96,3 +97,21 @@ func test_a_picture_lands_where_it_was_painted() -> void:
 		var drawn := Rect2(CampArt.supply_at(item) + p.offset * p.scale, p.texture.get_size() * p.scale)
 		assert_almost_eq(drawn.position, CampArt.supply_rect(item).position, Vector2(0.01, 0.01))
 		assert_almost_eq(drawn.size, CampArt.supply_rect(item).size, Vector2(0.01, 0.01))
+
+func test_the_piles_follow_the_land_the_player_chooses_so_each_is_taken_where_it_is_seen() -> void:
+	# The camp is built before the land is chosen: the piles of the first land must not stay behind.
+	_scene.show_guide({"stage": "loot", "loot": []})
+	for land: String in ["vietnam", "island", LandLook.FIRST]:
+		assert_true(CampArt.use_land(land), land)
+		_scene.show_guide({"stage": "loot", "loot": ["sacks"]})
+		await wait_process_frames(2)
+		for item: String in ["crates", "strongbox"]:
+			var pile := _scene._piles[item] as Sprite2D
+			var arrow := _scene._arrows[item] as Node2D
+			assert_true(pile.visible and arrow.visible, "%s in %s" % [item, land])
+			assert_eq(pile.get_meta("world"), CampArt.supply_at(item), "%s in %s" % [item, land])
+			assert_eq(arrow.get_meta("world"), CampArt.supply_at(item), "%s in %s" % [item, land])
+			var tap := _scene._loot[item] as Button
+			assert_true(Rect2(tap.position, tap.size).has_point(_scene._screen_of(CampArt.supply_at(item))), "%s in %s" % [item, land])
+		assert_false((_scene._piles["sacks"] as Sprite2D).visible, "a pile already taken stays taken")
+	assert_eq(_scene._pinned.size(), 6, "no picture of another land's piles is left")
