@@ -25,13 +25,16 @@ PLACES = {
     "academy": ((930, 1190), land.YARD, 2),
 }
 # How big the scaffolding round each is: along the front, along the right, height.
-SCAFFOLD = {"hq": (190, 240, 150), "barracks": (185, 245, 140), "armory": (190, 195, 140), "hero_hall": (240, 355, 190), "treasury": (115, 190, 160),
+SCAFFOLD = {"hq": (190, 240, 150), "barracks": (185, 245, 140), "armory": (190, 112, 145), "hero_hall": (240, 355, 190), "treasury": (115, 190, 160),
             "farm": (240, 285, 165), "watchtower": (110, 110, 250), "infirmary": (160, 140, 120), "academy": (110, 90, 115)}
 
 # The live 3D export stands the farm on a pad of its own; on the painted ground its yard is part of the land.
 FARM_PAD = False
 # Whether the barracks must do without the awning at its side: a path passes there (a land's own plan says so).
 NARROW = False
+# The first camp's cliff stands close behind the yard: its armory is a shallow store against the rock, and its barracks have no back wing.
+# Another land has the room (camp_lands.lay_out).
+CLIFF_BEHIND = True
 
 
 def frame(name, places=None):
@@ -255,7 +258,10 @@ def hq(k, look):
 
 def barracks(k, look):
     w, l, h, ridge = ((150, 196, 100, 54), (176, 232, 108, 62), (176, 240, 150, 62), (180, 240, 152, 64))[look - 1]
-    if look == 4:
+    if look == 4 and CLIFF_BEHIND:
+        k.box(-w * .3, -w * .3 + 26, l * .56, l * .56 + 26, h, h + ridge + 34, ck.PLASTER, None, 0.8)
+        k.box(-w * .3 - 3, -w * .3 + 29, l * .56 - 3, l * .56 + 29, h + ridge + 34, h + ridge + 42, ck.QUOIN, None, 0.8)
+    if look == 4 and not CLIFF_BEHIND:
         keep = k.frame
         k.frame = k.frame @ Matrix.Translation((-w - 10, 96, 0))
         k.gable_house(96, 150, 92, 40, 13)
@@ -286,9 +292,8 @@ def barracks(k, look):
         k.crate((x, y, z), (30, 28, 25), k.rng.uniform(-8, 8))
     jar(k, (-14, -18, 0))
     jar(k, (2, -14, 0), 7)
-    k.barrel((-w + 14, -26, 0))
+    k.barrel((-w + 44, -28, 0))
     if look >= 2:
-        k.barrel((-w + 42, -30, 0))
         sack_pile(k, (d + 26, l - 40, 0))
     if look >= 3:
         k.sandbags([Vector((d + 40, 20, 0)), Vector((d + 44, 90, 0))], 3)
@@ -298,7 +303,9 @@ def barracks(k, look):
 
 def armory(k, look):
     w, l, h = ((160, 165, 100), (185, 190, 116), (185, 194, 120), (190, 200, 128))[look - 1]
-    if look >= 3:
+    if CLIFF_BEHIND:
+        l, h = ((98, 100), (102, 116), (106, 132), (108, 138))[look - 1]
+    if look >= 3 and not CLIFF_BEHIND:
         keep = k.frame
         k.frame = k.frame @ Matrix.Translation((-w + 6, 84, 0))
         flat_block(k, 92, 104, 88)
@@ -311,9 +318,9 @@ def armory(k, look):
         grille(k, "right", l * 0.82, 46, 26, 34)
     for i, (x, y) in enumerate(((-w * .3, l * .55), (-w * .3 + 34, l * .62), (-w * .55, l * .7))[:1 + look]):
         k.crate((x, y, h + 2), (28, 28, 22), i * 8)
-    k.barrel((-w + 8, -24, 0))
-    k.barrel((24, l - 12, 0))
-    for y in (34, 100):
+    # Between the door and the window: the stream runs past the other corner, and the cliff stands behind.
+    k.barrel((-w * 0.3, -18, 0))
+    for y in (34,) if CLIFF_BEHIND else (34, 100):
         for x in (10, 34):
             for dy in (0, 50):
                 k.rod((x, y + dy, 0), (x, y + dy, 26), 2.2, 2.2)
@@ -322,17 +329,13 @@ def armory(k, look):
             k.box(12, 30, y + j * 13, y + j * 13 + 8, 31, 31 + k.rng.uniform(3, 9), k.shade(ck.IRON, 0.25), None, 0.4)
     if look >= 2:
         awning(k, (58, 22, 84), (58, l - 30, 84), (2, l - 30, 104), (2, 22, 104), sag=7, ropes=False)
-    if look >= 3:
-        k.sandbags([Vector((-w - 8, -40, 0)), Vector((-w * 0.8, -56, 0))], 3)
     if look == 4:
         keep = k.frame
-        k.frame = k.frame @ Matrix.Translation((-20, 70, h))
-        k.gable_house(112, 100, 58, 34, 10)
+        k.frame = k.frame @ Matrix.Translation((-20, 20 if CLIFF_BEHIND else 70, h))
+        k.gable_house(112, 80 if CLIFF_BEHIND else 100, 58, 34, 10)
         k.window("right", 50, 18, 22, 26)
         k.window("front", -56, 18, 22, 26)
         k.frame = keep
-        k.box(-w + 10, -w + 42, l - 46, l - 14, 0, h + 92, ck.rgb("a39682"), None, 0.9)
-        k.box(-w + 6, -w + 46, l - 50, l - 10, h + 92, h + 100, ck.QUOIN, None, 0.9)
 
 
 def hero_hall(k, look):
@@ -440,9 +443,6 @@ def farm(k, look):
     slab = [(-w - 60, -110), (100, -110), (100, l + 20), (-w - 60, l + 20)]
     if FARM_PAD:
         k.prism(slab, -14, 3, ck.rgb("8f8377"), None, 0.8, top=ck.rgb("c39a68"))
-    if look >= 3:
-        k.lathe((-w - 22, l * .55, 0), [(52, 0, None), (54, 60, ck.rgb("bcae98")), (52, 128, ck.rgb("bcae98")), (64, 126, ck.SHADE), (30, 168, ck.rgb("b08a4e")), (0.1, 186, ck.rgb("b08a4e"))],
-                ck.rgb("bcae98"), sides=28, tex=0.9)
     if look == 4:
         keep = k.frame
         k.frame = k.frame @ Matrix.Translation((-w - 6, l + 16, 0))
@@ -485,7 +485,6 @@ def farm(k, look):
             r0, z0 = 46 * (1 - f * .85), 60 * f
             a = Vector(at) + Vector((math.cos(t) * r0, math.sin(t) * r0, z0 + 4))
             k.mesh([a + Vector((-1.5, 0, 0)), a + Vector((1.5, 0, 0)), a + Vector((math.cos(t) * 9, math.sin(t) * 9, -10))], [[0, 1, 2]], k.shade(hay, 0.16), ink, 0.3)
-    k.parapet([Vector((96, l - 100, 3)), Vector((98, l - 40, 3)), Vector((96, l + 16, 3))], 40)
 
 
 WHITE = ck.rgb("e7dfcd")

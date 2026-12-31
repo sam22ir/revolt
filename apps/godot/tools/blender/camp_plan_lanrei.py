@@ -252,7 +252,7 @@ def dressing(land, k):
         dress.lantern(k, at(x, y, BANK))
     for x, y, h in ((1160, 1660, 190), (1100, 1690, 150), (1450, 1606, 200), (1520, 1580, 220), (1010, 1620, 150), (1560, 1980, 200), (1500, 2060, 170)):
         dress.cedar(k, at(x, y, BANK), h)
-    for x, y, h in ((1180, 1712, 110), (1500, 1880, 120), (985, 2262, 110), (780, 2210, 120), (1560, 2180, 130)):
+    for x, y, h in ((1180, 1712, 110), (1500, 1880, 120), (848, 2176, 110), (780, 2210, 120), (1560, 2180, 130)):
         dress.olive(k, at(x, y, BANK), h)
     with left_out(k):
         # The buffalo is alive now (visuals/figures/buffalo).

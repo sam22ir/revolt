@@ -214,6 +214,9 @@ def lay_out(plan):
     cv.B0 = -2800
     dress.FALLS, dress.WIDE, dress.SURF, dress.dress = plan.FALLS, plan.WIDE, getattr(plan, "SURF", False), plan.dressing
     houses.NARROW = getattr(plan, "NARROW", False)
+    houses.CLIFF_BEHIND = getattr(plan, "CLIFF_BEHIND", False)
+    if not houses.CLIFF_BEHIND:
+        houses.SCAFFOLD["armory"] = (190, 195, 140)
     houses.PLACES.clear()
     houses.PLACES.update(plan.PLACES)
     supplies.PLACES.clear()

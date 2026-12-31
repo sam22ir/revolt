@@ -53,7 +53,7 @@ class Thing:
 
 
 def record(land):
-    """The camp's things, one by one, as they are put down."""
+    """The camp's things, one by one, as they are put down; and a way to get those of any other kit."""
     things, depth = [], [0]
 
     def watch(owner, name, method=False):
@@ -75,19 +75,23 @@ def record(land):
         setattr(owner, name, made)
     plan = sys.modules.get({"vietnam": "camp_plan_lanrei", "island": "camp_plan_isla"}.get(cr.LAND, ""))
     for owner, names in ((dress, ("cedar", "olive", "bush", "pear", "bridge", "lantern", "net", "cart", "stack", "well", "gallery", "dummy", "grow")), (old, ("rack", "logs", "table", "crops", "fence")),
-                         (ck.Kit, ("crate", "barrel", "rock", "stone", "sandbags", "dry_wall", "lathe", "obox", "prism", "box")),
+                         (ck.Kit, ("crate", "barrel", "rock", "stone", "sandbags", "dry_wall", "parapet", "lathe", "obox", "prism", "box")),
                          (plan, ("towers", "rows", "cane_bridge", "pier", "jar", "tunnel", "fence", "reeds", "wall", "mill", "cane", "rowboat", "drying", "palm"))):
         for name in names:
             if owner is not None and hasattr(owner, name):
                 watch(owner, name)
-    kit = dress.kit(land)
-    out = []
-    for name, k, v0, v1, f0, f1 in things:
-        part = ck.Kit(1)
-        part.verts, part.faces = kit.verts[v0:v1], [[i - v0 for i in f] for f in kit.faces[f0:f1]]
-        if len(part.verts) > 3 and part.faces and all(i < len(part.verts) for f in part.faces for i in f):
-            out.append(Thing(name, part, 0, 0))
-    return out
+
+    def of(make):
+        things.clear()
+        kit = make()
+        out = []
+        for name, k, v0, v1, f0, f1 in things:
+            part = ck.Kit(1)
+            part.verts, part.faces = kit.verts[v0:v1], [[i - v0 for i in f] for f in kit.faces[f0:f1]]
+            if len(part.verts) > 3 and part.faces and all(0 <= i < len(part.verts) for f in part.faces for i in f):
+                out.append(Thing(name, part, 0, 0))
+        return out
+    return of(lambda: dress.kit(land)), of
 
 
 def ground_at(land, p):
@@ -118,7 +122,7 @@ def close(a, b):
 
 def main():
     land = cv.land()
-    things = record(land)
+    things, of = record(land)
     print("CHECK %s: %d things" % (cr.LAND or "algeria", len(things)))
     for t in things:
         for wrong in stands(land, t):
@@ -133,7 +137,18 @@ def main():
                 print("EACH OTHER", a, "|", b, hit)
     for name in houses.PLACES:
         for look in (1, 2, 3, 4):
+            # What belongs to the building: only what stands on the ground beside it (its roofs and shelves do not).
+            for t in of(lambda: houses.kit(name, look)):
+                if t.name in ("crate", "barrel", "sandbags", "lathe", "parapet", "dry_wall", "jar", "stack") and t.low < houses.PLACES[name][1] + 12:
+                    for wrong in stands(land, t):
+                        print("OF THE BUILDING %s %d" % (name, look), t, wrong)
             k = houses.kit(name, look)
+            # The hill behind it must not come through its roof or its upper walls.
+            base = houses.PLACES[name][1]
+            high = [v for v in k.verts if v.z > base + 60]
+            deep = [ground_at(land, v)[0] - v.z for v in high]
+            if sum(d > 4 for d in deep) > 3:
+                print("IN THE HILL %s %d: %d of %d points, up to %d" % (name, look, sum(d > 4 for d in deep), len(high), max(deep)))
             tree = growth.tree_of(k.verts, k.faces)
             for t in solid:
                 hit = len(tree.overlap(t.tree))
