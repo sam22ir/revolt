@@ -87,12 +87,15 @@ var build_times: Array = []
 
 ## Draws in the rest of the roads and riverbeds, a few ms a frame, showing the picture now and then and when it is whole.
 func _process(_delta: float) -> void:
-	# One job a frame: a slice of a chunk's props while any are waiting, else a slice of the roads and riverbeds.
-	if _working >= 0 or not _queue.is_empty():
+	# Off the main thread where there are threads; else one job a frame: a slice of a chunk's props while any are waiting, or a slice of the
+	# roads and riverbeds.
+	if threaded():
+		_dress_in_background()
+	elif _working >= 0 or not _queue.is_empty():
 		_work_chunks()
 		return
 	if _fill == null:
-		set_process(false)
+		set_process(not _dress.is_empty())
 		return
 	var whole := _fill.step(FILL_BUDGET_MS)
 	if whole or Time.get_ticks_msec() - _fill_uploaded_at >= FILL_UPLOAD_MS:
@@ -100,11 +103,63 @@ func _process(_delta: float) -> void:
 		_fill_uploaded_at = Time.get_ticks_msec()
 	if whole:
 		_fill = null
-		set_process(false)
+
+## Whether there are threads to work on beside the game's own (an app has them, the web page does not).
+static func threaded() -> bool:
+	return OS.has_feature("threads")
+
+## The window's props being worked out on another thread ({} for none), and whether a newer window waits for its turn.
+var _dress := {}
+var _dress_again := false
+## Counts the builds: props worked out for an older land are thrown away.
+var _land_id := 0
+
+## Hands the window's props to another thread, all of them in one go: the chunks not worked out yet, the merge into painter's order, and
+## the numbers the graphics card wants. The main thread only swaps the finished batch in.
+func _dress_in_background() -> void:
+	if not _dress.is_empty():
+		if not WorkerThreadPool.is_task_completed(_dress["id"]):
+			return
+		WorkerThreadPool.wait_for_task_completion(_dress["id"])
+		var done := _dress
+		_dress = {}
+		if int(done["land"]) == _land_id:
+			var result: Dictionary = done["result"]
+			_chunk_items.merge(result["items"])
+			if not _dress_again:
+				_props.show_packed(result["packed"], _art, occupied_tiles())
+	if not _dress_again:
+		return
+	_dress_again = false
+	var todo := PackedInt32Array(_queue)
+	_queue = []
+	var have := {}
+	for c: int in _loaded.keys():
+		if _chunk_items.has(c):
+			have[c] = _chunk_items[c]
+		elif not todo.has(c):
+			todo.append(c)
+	_dress = _background(_dressed.bind(_land, _art, size, todo, have, occupied_tiles()))
+	_dress["land"] = _land_id
+
+## Runs on another thread: it reads the land and the pictures' places, and touches nothing that is shown.
+static func _dressed(land: LandPlan.Ground, art: WorldArt, n: int, todo: PackedInt32Array, have: Dictionary, occupied: Dictionary) -> Dictionary:
+	var across := ceili(float(n) / CHUNK)
+	var items := {}
+	for c in todo:
+		var x0 := (c % across) * CHUNK
+		var y0 := (c / across) * CHUNK
+		items[c] = PropLayer.items_for(n, LandPlan.props_in(land, x0, y0, x0 + CHUNK, y0 + CHUNK), art)
+	return {"items": items, "packed": PropLayer.packed(have.values() + items.values(), art.atlas, occupied)}
+
+func _exit_tree() -> void:
+	if not _dress.is_empty():
+		WorkerThreadPool.wait_for_task_completion(_dress["id"])
+		_dress = {}
 
 ## True while the roads and riverbeds, or chunks of props, are still being worked out (tests).
 func is_filling_ground() -> bool:
-	return _fill != null or _working >= 0 or not _queue.is_empty()
+	return _fill != null or _working >= 0 or not _queue.is_empty() or _dress_again or not _dress.is_empty()
 
 func _ready() -> void:
 	_seams.mode = MapOverlay.Mode.SEAMS
@@ -158,6 +213,17 @@ func set_alliance_zone(tiles: Array[Vector2i], buildings: Array, raid := {}) -> 
 var _ally: Array = []
 ## The army on its way to one of the alliance's lanterns (LanternModel.raid), or {}.
 var lantern_raid := {}
+var _places: Array = []
+var _places_of := {}
+var _places_look := -1
+var _places_sights: Array = []
+var _standing_places: Array = []
+var _standing_of := {}
+var _standing_look := -1
+## {a target's id and level: its danger} for the strength at home now.
+var _dangers := {}
+var _villages: Array = []
+var _villages_of := {}
 
 ## The snapshot with the buildings of the player's own alliance in it, so they stand on the map like every other place (MapPlaces).
 func _with_ally(snap: Dictionary) -> Dictionary:
@@ -209,6 +275,30 @@ func war_map() -> WarMap:
 func sights() -> Array:
 	return _sights_shown
 
+## Every place on the map (MapPlaces.all), worked out once for each snapshot.
+func places() -> Array:
+	if not is_same(_places_of, snapshot) or _places_look != own_look or not is_same(_places_sights, _sights_shown):
+		_places_of = snapshot
+		_places_look = own_look
+		_places_sights = _sights_shown
+		_places = MapPlaces.sorted(_standing() + MapPlaces.of_sights(sights()))
+	return _places
+
+## The places of the snapshot but the sights.
+func _standing() -> Array:
+	if not is_same(_standing_of, snapshot) or _standing_look != own_look:
+		_standing_of = snapshot
+		_standing_look = own_look
+		_standing_places = MapPlaces.all(snapshot, [], own_look)
+	return _standing_places
+
+## The snapshot's villages (VillageModel.villages), checked and sorted once for each snapshot.
+func villages() -> Array:
+	if not is_same(_villages_of, snapshot):
+		_villages_of = snapshot
+		_villages = VillageModel.villages(snapshot)
+	return _villages
+
 func sight_at(x: int, y: int) -> Dictionary:
 	return Sights.at(_sights_shown, x, y, size)
 
@@ -222,7 +312,12 @@ func look_of(b: Dictionary) -> int:
 
 ## How dangerous target `n` is for the player's fighters at home (DangerModel), or "" when nothing says so.
 func danger_of(n: Dictionary) -> String:
-	return String(DangerModel.of(n, _home, _worth).get("tone", "")) if _home != null else ""
+	if _home == null:
+		return ""
+	var key := "%s %d" % [n["id"], int(n["level"])]
+	if not _dangers.has(key):
+		_dangers[key] = String(DangerModel.of(n, _home, _worth).get("tone", ""))
+	return _dangers[key]
 
 var _home: Variant = null
 var _worth := {}
@@ -233,6 +328,7 @@ func set_strength(home: Dictionary, worth: Dictionary) -> void:
 		return
 	_home = home
 	_worth = worth
+	_dangers = {}
 	_objects.queue_redraw()
 	_badges.queue_redraw()
 
@@ -403,6 +499,8 @@ func build(snap: Dictionary) -> void:
 	_loaded = {}
 	_queue = []
 	_working = -1
+	_land_id += 1
+	_dress_again = false
 	var field: Image = await _background_result(_background(GroundField.land.bind(size, grid["height"], _terrain, fertility, rocks, grove, _levelled(flags, snap))))
 	_land = LandPlan.Ground.new()
 	_land.size = size
@@ -505,7 +603,9 @@ func set_view(view: Rect2, view_zoom: float) -> void:
 		_loaded[c] = true
 		if not _chunk_items.has(c) and c != _working:
 			_queue.append(c)
-	if _queue.is_empty() and _working < 0:
+	if threaded():
+		_dress_again = true
+	elif _queue.is_empty() and _working < 0:
 		_show_window()
 	set_process(true)
 
@@ -594,6 +694,19 @@ func apply_snapshot(snap: Dictionary) -> void:
 ## The tile indices kept free of props: the ring of tiles around every base (which stands on two by two), NPC, HQ, village and resource
 ## site, since their pictures are wider than their tile. It comes from the snapshot, so props are hidden again when it changes.
 func occupied_tiles() -> Dictionary:
+	if is_same(_occupied_of, snapshot) and is_same(_occupied_sights, _sights_shown):
+		return _occupied
+	_occupied_of = snapshot
+	_occupied_sights = _sights_shown
+	_occupied = _occupied_now()
+	return _occupied
+
+## What occupied_tiles worked out last, and for what. Read by another thread too: replaced, never changed.
+var _occupied := {}
+var _occupied_of := {}
+var _occupied_sights: Array = []
+
+func _occupied_now() -> Dictionary:
 	var out := _held_tiles()
 	for s: Dictionary in _sights_shown:
 		for i in Sights.tiles(s, size):
@@ -603,7 +716,7 @@ func occupied_tiles() -> Dictionary:
 ## The tiles a base, target, hall, village or site stands on, with the ring round it.
 func _held_tiles() -> Dictionary:
 	var out := {}
-	for p: Dictionary in MapPlaces.all(snapshot):
+	for p: Dictionary in _standing():
 		var ground := MapPlaces.ground(p).grow(1)
 		for y in range(maxi(ground.position.y, 0), mini(ground.end.y, size)):
 			for x in range(maxi(ground.position.x, 0), mini(ground.end.x, size)):

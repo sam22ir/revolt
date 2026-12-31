@@ -290,9 +290,7 @@ func _draw_band(path: PackedVector2Array, f: float, outbound: bool, radius: floa
 	for s: Array in slots:
 		var at: Vector2 = s[0]
 		var kind := String(s[2])
-		draw_set_transform(at, 0.0, Vector2(1.0, 0.5))
-		draw_circle(Vector2.ZERO, (13.0 if kind == "mule" else 6.4) * k, Color(0.1, 0.06, 0.03, 0.34))
-		draw_set_transform(Vector2.ZERO)
+		MapSheet.disc(get_canvas_item(), MapSheet.LIFE, at, (13.0 if kind == "mule" else 6.4) * k, Color(0.1, 0.06, 0.03, 0.34), 0.5)
 		if s[3] == "flag":
 			var plain: Variant = null if mine else own.get("cloth", MapOverlay.BASE_OTHER)
 			FlagCloth.draw(self, at + Vector2(4.0, -5.0) * k, 0.29 * k, _now, 0.0, plain, 182.0, -1.0 if (s[1] as Vector2).x > 0.0 else 1.0)

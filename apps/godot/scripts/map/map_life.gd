@@ -9,8 +9,10 @@ const NEAREST_ZOOM := 0.42
 ## The top of a freed fortress's tower, from the middle of its ground (tools/blender/world_fortress.py).
 const ROOF := Vector2(0.0, -156.0)
 const SMOKE := Color(0.62, 0.58, 0.52, 0.5)
+const SHADE := Color(0.1, 0.06, 0.03, 0.28)
 
 var map: WorldMap
+var _beat := MapBeat.new(0.0)
 var _now := 0.0
 var _zoom := 1.0
 var _view := Rect2()
@@ -21,6 +23,8 @@ var _even: Array[PackedVector2Array] = []
 var _centres := {}
 ## How dark it is, 0 to 1 (set before tick).
 var _night := 0.0
+## Figures still to draw: [texture, where, its frame's place in the texture].
+var _waiting: Array = []
 ## How many figures the last drawing had (tests).
 var drawn := 0
 
@@ -69,7 +73,8 @@ func tick(now_ms: float, view: Rect2, view_zoom: float, night := 0.0) -> void:
 	_night = night
 	_view = view
 	_zoom = view_zoom
-	queue_redraw()
+	if _beat.due(now_ms, view, view_zoom):
+		queue_redraw()
 
 func _draw() -> void:
 	drawn = 0
@@ -77,14 +82,19 @@ func _draw() -> void:
 		return
 	var seen := _view.grow(80.0)
 	if _zoom >= NEAREST_ZOOM:
-		_draw_posts(seen)
-		_draw_roads(seen)
-		_draw_camps(seen)
-		_draw_builders(seen)
+		for part: Callable in [_draw_posts, _draw_roads, _draw_camps, _draw_builders]:
+			part.call(seen)
+			_draw_waiting()
 		_draw_lantern_raid(seen)
 	# Far out the chart has its own flags (WarMap).
 	if not WarMap.is_far(_zoom):
 		_draw_flags(_view.grow(260.0))
+
+## The figures of a part come after its smoke, flags and shades, so each of the two reaches the graphics card in one go.
+func _draw_waiting() -> void:
+	for f: Array in _waiting:
+		draw_texture_rect_region(f[0], f[1], f[2])
+	_waiting.clear()
 
 func _draw_roads(seen: Rect2) -> void:
 	for g: Dictionary in MapLifeModel.groups(_lengths, _now):
@@ -110,7 +120,7 @@ func _draw_roads(seen: Rect2) -> void:
 ## Smoke from the fires of the camps and villages, and a flag at every camp's gate: the country's own over the player's, taller than the rest,
 ## a plain cloth in green for allies and in grey for others.
 func _draw_camps(seen: Rect2) -> void:
-	for v: Dictionary in VillageModel.villages(map.snapshot):
+	for v: Dictionary in map.villages():
 		var at := Iso.tile_center(int(v["x"]), int(v["y"]))
 		if seen.has_point(at):
 			Puffs.draw(self, at + Vector2(-20.0, -40.0), _now / 1000.0, 0.45, fposmod(int(v["x"]) * 0.41, 1.0), 4, SMOKE, 0.7, 90.0, 24.0, 0.9)
@@ -124,7 +134,7 @@ func _draw_camps(seen: Rect2) -> void:
 		if b["mine"]:
 			FlagCloth.draw(self, at + Vector2(50.0, 33.0), 0.52, _now, 0.0, null, 190.0)
 		else:
-			FlagCloth.draw(self, at + Vector2(50.0, 33.0), 0.30, _now + seed * 900.0, 0.0, MapOverlay.BASE_ALLY if ally != null and b.get("alliance") == ally else MapOverlay.BASE_OTHER, 190.0)
+			MapSheet.flag(get_canvas_item(), at + Vector2(50.0, 33.0), 0.30, _now + seed * 900.0, MapOverlay.BASE_ALLY if ally != null and b.get("alliance") == ally else MapOverlay.BASE_OTHER)
 
 	for c: Dictionary in NeighbourModel.camps(map.snapshot):
 		var at := Iso.tile_to_world(int(c["x"]) + 1.0, int(c["y"]) + 1.0)
@@ -137,7 +147,7 @@ func _draw_camps(seen: Rect2) -> void:
 			Puffs.draw(self, at + Vector2(26.0, 4.0), _now / 1000.0, 0.7, seed + 0.4, 5, Puffs.BURNING, 0.8, 110.0, 24.0, 1.3)
 		else:
 			Puffs.draw(self, at + Vector2(2.0, 8.0), _now / 1000.0, 0.45, seed, 4, SMOKE, 0.7, 110.0, 22.0, 0.9)
-		FlagCloth.draw(self, at + Vector2(50.0, 33.0), 0.36, _now + seed * 900.0, 0.0, NeighbourModel.color(int(c["ally"])), 190.0)
+		MapSheet.flag(get_canvas_item(), at + Vector2(50.0, 33.0), 0.36, _now + seed * 900.0, NeighbourModel.color(int(c["ally"])))
 		if _night < 0.5:
 			var s := MapLifeModel.sentry(seed, _now)
 			var offset := (s["offset"] as Vector2) * 1.9
@@ -197,10 +207,8 @@ func _worker(at: Vector2, way: int, busy: bool, late: int) -> void:
 	if not FigureLibrary.has("worker"):
 		return
 	drawn += 1
-	draw_set_transform(at, 0.0, Vector2(1.0, 0.5))
-	draw_circle(Vector2.ZERO, 11.0, Color(0.1, 0.06, 0.03, 0.28))
-	draw_set_transform(Vector2.ZERO)
-	draw_texture_rect_region(FigureLibrary.texture("worker", "work"), FigureLibrary.rect("worker", "work", at, FIGURE_SCALE), FigureLibrary.region("worker", "work", way, FigureLibrary.frame_at("worker", "work", int(_now) + late) if busy else 0))
+	MapSheet.disc(get_canvas_item(), MapSheet.LIFE, at, 11.0, SHADE, 0.5)
+	_waiting.append([FigureLibrary.texture("worker", "work"), FigureLibrary.rect("worker", "work", at, FIGURE_SCALE), FigureLibrary.region("worker", "work", way, FigureLibrary.frame_at("worker", "work", int(_now) + late) if busy else 0)])
 
 func _draw_posts(seen: Rect2) -> void:
 	for n: Dictionary in map.snapshot["npcs"]:
@@ -249,11 +257,13 @@ func _figure(kind: String, at: Vector2, heading: Vector2, size: float) -> void:
 	if not FigureLibrary.has(kind) or heading.length() < 0.001:
 		return
 	drawn += 1
-	draw_set_transform(at, 0.0, Vector2(1.0, 0.5))
-	draw_circle(Vector2.ZERO, 11.0, Color(0.1, 0.06, 0.03, 0.28))
-	draw_set_transform(Vector2.ZERO)
+	MapSheet.disc(get_canvas_item(), MapSheet.LIFE, at, 11.0, SHADE, 0.5)
 	var way := CampLife.way(heading.normalized())
-	draw_texture_rect_region(FigureLibrary.texture(kind, "walk"), FigureLibrary.rect(kind, "walk", at, FIGURE_SCALE * size), FigureLibrary.region(kind, "walk", way, FigureLibrary.frame_at(kind, "walk", int(_now + at.x))))
+	var card := FigureLibrary.card(kind, "walk")
+	var cell: Vector2 = card["cell"]
+	var frame := posmod(floori((_now + at.x) / 1000.0 * float(card["fps"])), int(card["frames"]))
+	var k := FIGURE_SCALE * size
+	_waiting.append([card["texture"], Rect2(at - (card["foot"] as Vector2) * k, cell * k), Rect2(Vector2(card["columns"][posmod(way, FigureLibrary.WAYS)], frame) * cell, cell)])
 
 ## A flag over each freed region: on the roof of its fortress where the server says where that stands, else in the region's middle. The
 ## country's own, or the colours of the neighbours who hold it.

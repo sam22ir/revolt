@@ -33,6 +33,8 @@ var _levels: Dictionary = {}
 var _loot: Dictionary = {}
 var _world: BaseView
 var _pictures := false
+## The land whose camp the piles were made for.
+var _piles_of := ""
 var _piles: Dictionary = {}
 ## The infantry at home as the overlay last gave it (the pictures are shown again with it).
 var _home := GuideRaidModel.MAX_HOME
@@ -94,11 +96,43 @@ static func loot_height(item: String) -> float:
 func in_live() -> bool:
 	return _world != null and _world.live != null
 
-## Makes the world pictures once the base layer exists. Does nothing before that, or after.
+## Makes the world pictures once the base layer exists, and the piles again when the camp becomes another land's.
 func _ensure_pictures() -> void:
-	if _pictures or _world == null or _world.layer == null:
+	if _world == null or _world.layer == null:
+		return
+	if _piles_of != CampArt.home:
+		_make_piles()
+	if _pictures:
 		return
 	_pictures = true
+	_ring.closed = true
+	_ring.width = 5.0
+	_ring.joint_mode = Line2D.LINE_JOINT_ROUND
+	_ring.default_color = GLOW
+	_ring.visible = false
+	_world.layer.add_child(_ring)
+	var glow := _ring.create_tween().set_loops()
+	glow.tween_property(_ring, "modulate:a", 0.25, 0.6).set_trans(Tween.TRANS_SINE)
+	glow.tween_property(_ring, "modulate:a", 1.0, 0.6).set_trans(Tween.TRANS_SINE)
+	_pointer = Node2D.new()
+	_pointer.visible = false
+	_pointer.z_index = 2
+	var tip := _arrow_shape()
+	_pointer.add_child(tip)
+	_world.layer.add_child(_pointer)
+	_bob(tip, 0.0)
+
+## The piles and the arrows over them, where the camp of this land has them. Made again when the player's land turns out to be another
+## one (it is chosen after the first camp is built), so the pictures always stand where the taps are.
+func _make_piles() -> void:
+	_piles_of = CampArt.home
+	_framed_for = ""
+	for old: Variant in _piles.values() + _arrows.values():
+		if is_instance_valid(old):
+			_pinned.erase(old)
+			(old as Node).queue_free()
+	_piles.clear()
+	_arrows.clear()
 	for item: String in GuideModel.LOOT:
 		# A small arrow over the pile bobs while it can be tapped: the arrow stands at the pile, its shape bobs above it.
 		var arrow := Node2D.new()
@@ -124,22 +158,6 @@ func _ensure_pictures() -> void:
 		_pin(p, loot_at(item))
 		_world.layer.add_child(p)
 		_piles[item] = p
-	_ring.closed = true
-	_ring.width = 5.0
-	_ring.joint_mode = Line2D.LINE_JOINT_ROUND
-	_ring.default_color = GLOW
-	_ring.visible = false
-	_world.layer.add_child(_ring)
-	var glow := _ring.create_tween().set_loops()
-	glow.tween_property(_ring, "modulate:a", 0.25, 0.6).set_trans(Tween.TRANS_SINE)
-	glow.tween_property(_ring, "modulate:a", 1.0, 0.6).set_trans(Tween.TRANS_SINE)
-	_pointer = Node2D.new()
-	_pointer.visible = false
-	_pointer.z_index = 2
-	var tip := _arrow_shape()
-	_pointer.add_child(tip)
-	_world.layer.add_child(_pointer)
-	_bob(tip, 0.0)
 
 func _bob(shape: Node2D, top: float) -> void:
 	shape.position.y = top
@@ -310,8 +328,9 @@ func _cheer(figure: Node2D) -> void:
 	tw.tween_property(figure, "position", base, CHEER_S).set_trans(Tween.TRANS_SINE)
 
 func _process(_delta: float) -> void:
-	# The base layer may come after the first guide state: the pictures are made, and their stage shown, once it exists.
-	if not _pictures and _world != null and _world.layer != null:
+	# The base layer may come after the first guide state, and the player's land after both: the pictures are made, and their stage
+	# shown, once each is known.
+	if (not _pictures or _piles_of != CampArt.home) and _world != null and _world.layer != null:
 		show_guide(_guide, _levels, _home)
 	if is_visible_in_tree():
 		_place()

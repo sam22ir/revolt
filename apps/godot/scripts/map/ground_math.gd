@@ -27,10 +27,10 @@ static func to_int32(v: int) -> int:
 
 ## A deterministic number in [0, 1) from a tile and a salt (terrain-props.ts hash01). It does not use the map seed.
 static func hash01(x: int, y: int, salt: int) -> float:
-	var h := imul32(x, 374761393) ^ imul32(y, 668265263) ^ imul32(salt, 2147483647)
-	h = imul32(h ^ (h >> 13), 1274126177)
-	h ^= h >> 16
-	return float(h & MASK) / 4294967296.0
+	# imul32 written out: the factors are all below 2^31, so a 32-bit number times one of them stays inside 63 bits.
+	var h := (((x & MASK) * 374761393) ^ ((y & MASK) * 668265263) ^ ((salt & MASK) * 2147483647)) & MASK
+	h = ((h ^ (h >> 13)) * 1274126177) & MASK
+	return float(h ^ (h >> 16)) / 4294967296.0
 
 ## Fertility of every tile as a 64-bit double (rules `fertilityAt`). Geography compares it as a double.
 static func fertility_double(seed: int, size: int) -> PackedFloat64Array:

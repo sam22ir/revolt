@@ -38,7 +38,7 @@ func _draw() -> void:
 	# Looked up when the tile or the snapshot changes, not every frame.
 	if not is_same(_place_for, map.snapshot):
 		_place_for = map.snapshot
-		_place = MapPlaces.named(MapPlaces.all(map.snapshot, map.sights(), map.own_look), _was)
+		_place = MapPlaces.named(map.places(), _was)
 	var place := _place
 	centre = place["centre"] if not place.is_empty() else Iso.tile_center(_was.x, _was.y)
 	half = MapPlaces.half_width(place) if not place.is_empty() else Iso.TILE_W * 0.5

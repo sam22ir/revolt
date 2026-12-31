@@ -37,10 +37,21 @@ static func all(snapshot: Dictionary, sights: Array = [], own_look := 1) -> Arra
 		out.append(_one("hq", h, MapArt.hq_piece(int(h.get("level", 1)))))
 	for a: Dictionary in snapshot.get("ally", []):
 		out.append(_one("ally", a, MapArt.ally_piece(String(a["building"]), int(a.get("level", 0)))))
+	return sorted(out + of_sights(sights))
+
+static func of_sights(sights: Array) -> Array:
+	var out: Array = []
 	for s: Dictionary in sights:
 		out.append(_place("sight", s, Vector2i(int(s["x"]), int(s["y"])), Iso.tile_to_world(s["x"], s["y"]), "sight_" + String(s["id"]), float(s["x"]) + float(s["y"]) + 1.6))
-	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["depth"] < b["depth"])
 	return out
+
+## The places by how far down the map they are, the farthest first. Numbers are sorted, not places: that takes no call for each comparison.
+static func sorted(places: Array) -> Array:
+	var order: Array = []
+	for i in places.size():
+		order.append([places[i]["depth"], i])
+	order.sort()
+	return order.map(func(o: Array) -> Dictionary: return places[o[1]])
 
 ## The regions held now whose fortress the server says the place of.
 static func freed(snapshot: Dictionary) -> Array:

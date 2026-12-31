@@ -1,6 +1,6 @@
 class_name MapArt
 extends RefCounted
-## The map's places, rendered from the Blender models (tools/blender/world_places.py): camps, posts, villages, sites and alliance halls.
+## The map's places, from the shared picture of them (MapSheet), rendered from the Blender models (tools/blender/world_places.py): camps, posts, villages, sites and alliance halls.
 ## Each picture's size, its px per world px and the px its footprint's centre is at come from data/map-art.json.
 
 const DIR := "res://art/map/"
@@ -21,6 +21,8 @@ static func has(name: String) -> bool:
 	return not _entry(name).is_empty()
 
 static func texture(name: String) -> Texture2D:
+	if MapSheet.has(MapSheet.PLACES, name):
+		return MapSheet.piece(name)
 	if not _textures.has(name):
 		_textures[name] = load(DIR + name + ".webp")
 	return _textures[name]

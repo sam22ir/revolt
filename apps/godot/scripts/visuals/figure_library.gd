@@ -21,11 +21,24 @@ static func use_land(land: String) -> void:
 	if land != _land:
 		_land = land
 		_figures = {}
+		_cards = {}
 
 static func _dressed(id: String) -> String:
 	var own := "res://visuals/figures_%s/%s/" % [_land, id]
 	return own if _land != LandLook.FIRST and FileAccess.file_exists(own + "sheets.json") else ROOT + id + "/"
 static var _textures := {}
+static var _cards := {}
+
+## All that drawing one figure of a crowd needs, looked up once: {texture, cell, foot, fps, frames, columns (by way)}.
+static func card(id: String, wanted: String) -> Dictionary:
+	var key := id + "/" + wanted
+	if not _cards.has(key):
+		var c := clip(id, wanted)
+		var columns := PackedInt32Array()
+		for way in WAYS:
+			columns.append(column(c["ways"], way))
+		_cards[key] = {"texture": texture(id, wanted), "cell": c["cell"], "foot": c["foot"], "fps": float(c["fps"]), "frames": int(c["frames"]), "columns": columns}
+	return _cards[key]
 
 static func _all() -> Dictionary:
 	if _figures.is_empty():

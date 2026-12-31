@@ -12,6 +12,7 @@
     "art:process": "node scripts/process-art.mjs",
     "art:terrain": "node scripts/process-terrain.mjs",
     "art:plots": "cd apps/godot && blender -b -P tools/blender/camp_render.py -- plots",
+    "art:sheet": "cd apps/godot && python3 tools/map_sheet.py",
     "art:figure": "cd apps/godot && blender -b -P tools/blender/figure_render.py --",
     "art:buildings": "cd apps/godot && blender -b -P tools/blender/building_scenes.py --",
     "godot:export": "node scripts/export-godot.mjs",

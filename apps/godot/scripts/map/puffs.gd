@@ -19,7 +19,7 @@ static func draw(canvas: CanvasItem, at: Vector2, t_s: float, k: float, seed: fl
 		var a := 0.75 * (1.0 - phase) * minf(1.0, phase * 6.0) * strength
 		var p := at + Vector2(sin(phase * 4.0 + i + seed * 6.0) * 7.0 * k + phase * drift * k, -phase * rise * k)
 		var side := r * 2.7
-		canvas.draw_texture_rect(cloud(), Rect2(p - Vector2(side, side) * 0.5, Vector2(side, side)), false, Color(color, a))
+		MapSheet.draw(canvas.get_canvas_item(), MapSheet.LIFE, "cloud", Rect2(p - Vector2(side, side) * 0.5, Vector2(side, side)), Color(color, a))
 
 static var _cloud: ImageTexture
 

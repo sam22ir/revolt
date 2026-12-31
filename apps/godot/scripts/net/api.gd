@@ -6,6 +6,7 @@ extends Node
 const DEFAULT_BASE_URL := "http://localhost:8787"
 ## The deployed server (docs/deploy.md), which a phone build talks to.
 const LIVE_BASE_URL := "https://revolt-server.nafaa-store.workers.dev"
+const TIMEOUT_S := 20.0
 const SESSION_FILE := "user://session.cfg"
 
 var base_url: String = DEFAULT_BASE_URL
@@ -31,6 +32,8 @@ static func web_base_url(origin: String, hostname: String) -> String:
 
 func request_json(method: HTTPClient.Method, path: String, body: Variant = null) -> Dictionary:
 	var req := HTTPRequest.new()
+	# A dead connection says so in seconds instead of keeping the player waiting without a word.
+	req.timeout = TIMEOUT_S
 	add_child(req)
 	var headers: PackedStringArray = ["content-type: application/json"]
 	if token != "":

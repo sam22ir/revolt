@@ -135,6 +135,7 @@ var _move_sheet := MoveSheet.new()
 ## The phone's notifications while the game is closed.
 var _notices := Notices.new()
 ## When the minimap last took the snapshot (it rebakes only when the liberated regions change).
+var _helped_ms := -1000
 var _minimap_ms := -100000
 var _top_box: Control
 var _screen := "base"
@@ -833,7 +834,7 @@ func _show_error() -> void:
 ## The card in the middle: the failure, or "Loading" while the base or the map waits for its first build; nothing otherwise.
 func _refresh_status() -> void:
 	if _launch_layer != null and _onboarding.loading_shown():
-		_onboarding.show_note(Loc.t("reason.unreachable") if _failed else "")
+		_onboarding.show_note("%s\n%s" % [Loc.t("reason.unreachable"), Loc.t("reason.unreachableDetail", _api.last_failure)] if _failed else "")
 	if _failed:
 		# The failure's codes under the message, so a report from a phone says what went wrong.
 		_status.show_status("offline", Loc.t("reason.unreachable"), Loc.t("reason.unreachableDetail", _api.last_failure))
@@ -1929,7 +1930,10 @@ func _process(_delta: float) -> void:
 	if _find_sheet.visible:
 		_lift_find_sheet()
 	if _screen == "map" and _loaded:
-		_map.set_helped_villages(VillageModel.helped_ids(_map.snapshot, _session.state))
+		# A few times a second: it goes through every village.
+		if Time.get_ticks_msec() - _helped_ms > 200:
+			_helped_ms = Time.get_ticks_msec()
+			_map.set_helped_villages(VillageModel.helped_ids(_map.snapshot, _session.state))
 		var own_marches := _own_marches()
 		_map.markers().set_own(own_marches)
 		_map.markers().set_extra(_off_map_marches(own_marches))
@@ -2173,7 +2177,9 @@ var _new_land := ""
 
 ## With more than one land open, a new player chooses their revolution; else nothing is asked.
 func _choose_land() -> String:
-	var reply: Dictionary = await _api.get_json("/v1/lands")
+	# The tap is answered at once: the loading line, and under it why the server cannot be reached while it is asked again.
+	_onboarding.show_loading()
+	var reply: Dictionary = await _retry_start(_api.get_json.bind("/v1/lands"))
 	var lands := LandChoice.open_lands(reply["data"]) if reply["ok"] else []
 	if lands.size() < 2:
 		return ""

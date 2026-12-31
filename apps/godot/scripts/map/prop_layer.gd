@@ -111,6 +111,70 @@ func show_items(lists: Array, art: WorldArt, occupied: Dictionary) -> void:
 	_next_at = 0
 	set_process(true)
 
+## Everything a window's batch needs, worked out from sorted chunk lists without touching anything shown, so another thread can do it:
+## {sprites, by_tile, hidden, buffer}. The buffer is a MultiMesh's own: 16 numbers a sprite (its place, colour and part of the atlas).
+static func packed(lists: Array, atlas: Dictionary, occupied: Dictionary) -> Dictionary:
+	# Two lists into one, until one is left.
+	while lists.size() > 1:
+		var next: Array = []
+		for i in range(0, lists.size(), 2):
+			next.append(merge([lists[i], lists[i + 1]]) if i + 1 < lists.size() else lists[i])
+		lists = next
+	var items: Array = lists[0] if not lists.is_empty() else []
+	var sprites: Array = []
+	var by_tile := {}
+	var hidden := {}
+	var buffer := PackedFloat32Array()
+	buffer.resize(items.size() * 16)
+	var frames: Array = atlas["frames"]
+	for k in items.size():
+		var s: Dictionary = items[k]["sprite"]
+		var tile: int = items[k]["tile"]
+		sprites.append(s)
+		var at: PackedInt32Array = by_tile.get(tile, PackedInt32Array())
+		at.append(k)
+		by_tile[tile] = at
+		if occupied.has(tile):
+			hidden[tile] = true
+		var p := SpriteBatch.placement(frames[clampi(int(s["frame"]), 0, frames.size() - 1)], s, atlas["size"])
+		var t: Transform2D = p["transform"]
+		var c: Color = p["custom"]
+		var o := k * 16
+		buffer[o] = t.x.x
+		buffer[o + 1] = t.y.x
+		buffer[o + 3] = t.origin.x
+		buffer[o + 4] = t.x.y
+		buffer[o + 5] = t.y.y
+		buffer[o + 7] = t.origin.y
+		buffer[o + 8] = 1.0
+		buffer[o + 9] = 1.0
+		buffer[o + 10] = 1.0
+		buffer[o + 11] = 0.0 if hidden.has(tile) else float(s["alpha"])
+		buffer[o + 12] = c.r
+		buffer[o + 13] = c.g
+		buffer[o + 14] = c.b
+		buffer[o + 15] = c.a
+	return {"sprites": sprites, "by_tile": by_tile, "hidden": hidden, "buffer": buffer, "occupied": occupied}
+
+## Shows what `packed` worked out.
+func show_packed(p: Dictionary, art: WorldArt, occupied: Dictionary) -> void:
+	_cancel_next()
+	var batch := SpriteBatch.new(art.atlas)
+	batch.begin((p["sprites"] as Array).size())
+	if not (p["sprites"] as Array).is_empty():
+		batch.multimesh.buffer = p["buffer"]
+	if _batch != null:
+		_batch.queue_free()
+	_batch = batch
+	add_child(_batch)
+	sorted_sprites = p["sprites"]
+	_by_tile = p["by_tile"]
+	_hidden = p["hidden"]
+	if is_same(occupied, p["occupied"]):
+		_occupied = occupied
+	else:
+		set_occupied(occupied)
+
 ## True while a window's batch is still filling.
 func is_filling() -> bool:
 	return _next != null
