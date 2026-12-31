@@ -5,6 +5,7 @@ pale sand with its boats, and the lookout on a rocky cape.
 camp_lands.py puts these in the place of camp_valley's and camp_houses' own. Points are painting px at a height, as everywhere in the camp."""
 
 import math
+import random
 
 from mathutils import Vector
 import numpy as np
@@ -69,7 +70,8 @@ def wall(k, pts, h=26.0):
 BOATS = [{"kind": "sail", "at": (560, 2500), "turn": 34, "scale": 1.6, "hull": "4f97a8", "cloth": "f3ead6"}, {"kind": "sail", "at": (1080, 2430), "turn": 60, "scale": 1.6, "hull": "dd7f66", "cloth": "efe0c0"},
          {"kind": "sail", "at": (190, 2420), "turn": 22, "scale": 1.6, "hull": "83b99a", "cloth": "f3ead6"}, {"kind": "rowboat", "at": (960, 2520), "turn": 70, "scale": 1.4, "hull": "dd7f66"}]
 BOAT_Z = WATER - 6
-MILL = (1000, 566, FIELD)
+# On the level: the hill's slope reaches as far as x 1048 round a tower this wide.
+MILL = (1068, 592, FIELD)
 
 
 def mill(k, at):
@@ -79,6 +81,14 @@ def mill(k, at):
     k.lathe(at + UPWARD * 186, [(47, 0, None), (40, 22, ck.rgb("8a5a3e")), (24, 46, ck.rgb("8a5a3e")), (4, 60, ck.rgb("7a4d35")), (0.1, 62, ck.rgb("7a4d35"))], ck.rgb("8a5a3e"), sides=22, tex=0.9)
     out = Vector((ck.S45, -ck.S45, 0)) * 1.0
     face = Vector((0.25, -0.97, 0))
+    # A stone foot all round, and slabs before the door; dice of their own, so nothing planted after them changes.
+    keep, k.rng = k.rng, random.Random(12)
+    for i in range(20):
+        a = math.tau * i / 20
+        k.stone(at + Vector((math.cos(a) * 59, math.sin(a) * 59, 5)), (20, 15, 13), math.degrees(a) + 90, k.shade(ck.QUOIN, 0.08), jitter=0.12)
+    for i in range(9):
+        k.stone(at + Vector((k.rng.uniform(-6, 40), -72 - i * 7, 0.6)), (24, 18, 3.4), k.rng.uniform(0, 90), k.shade(ck.QUOIN, 0.08), jitter=0.2, round_=0.6, tex=0.4)
+    k.rng = keep
     # Door and a small window on the side that is seen.
     d = at + face * 53
     side = face.cross(UPWARD)
@@ -212,7 +222,7 @@ def dressing(land, k):
     palm(k, at(520, 830, 120), 170, 0.25)
     dress.cedar(k, at(20, 800, 150), 200)
     # ---- The cane, the mill and the farm.
-    mill(k, at(1000, 566, FIELD))
+    mill(k, at(*MILL))
     cane(k, land, ((952, 790), (1030, 860), (1130, 800), (1052, 736)), FIELD, 6, 9)
     cane(k, land, ((1120, 560), (1200, 610), (1420, 500), (1340, 450)), FIELD, 6, 13)
     cane(k, land, ((1440, 860), (1500, 900), (1620, 830), (1560, 780)), FIELD, 5, 8)
