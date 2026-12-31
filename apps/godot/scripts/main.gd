@@ -834,10 +834,10 @@ func _show_error() -> void:
 ## The card in the middle: the failure, or "Loading" while the base or the map waits for its first build; nothing otherwise.
 func _refresh_status() -> void:
 	if _launch_layer != null and _onboarding.loading_shown():
-		_onboarding.show_note("%s\n%s" % [Loc.t("reason.unreachable"), Loc.t("reason.unreachableDetail", _api.last_failure)] if _failed else "")
+		_onboarding.show_note("%s\n%s" % [Loc.t("reason.unreachableStart"), Loc.t("reason.unreachableDetail", _api.last_failure)] if _failed else "")
 	if _failed:
 		# The failure's codes under the message, so a report from a phone says what went wrong.
-		_status.show_status("offline", Loc.t("reason.unreachable"), Loc.t("reason.unreachableDetail", _api.last_failure))
+		_status.show_status("offline", Loc.t("reason.unreachableStart"), Loc.t("reason.unreachableDetail", _api.last_failure))
 	elif _screen == "base" and not _base.is_built():
 		_status.show_status("hourglass", Loc.t("alliance.loading"))
 	elif _screen == "map" and not _loaded:
@@ -2151,12 +2151,9 @@ func _onboard() -> bool:
 				_onboarding.show_error(String(event[1]))
 			continue
 		# A Google token: the guest account is made first, then linked (the server loads the Google account's own base if it has one).
-		var guest := await _api.ensure_session()
-		if not guest["ok"]:
-			_onboarding.show_error("server:unreachable")
-			continue
-		_session.apply(guest["data"])
-		var linked := await _session.link_google(String(event[1]))
+		var linked := await SignInFlow.new(_api, _session, func(attempt: int) -> void:
+			_onboarding.show_note(Loc.t("reason.unreachableStart"))
+			await get_tree().create_timer(SessionPolicy.start_backoff_ms(attempt) / 1000.0).timeout).run(String(event[1]))
 		if not linked["ok"]:
 			_onboarding.show_error("server:" + String(linked.get("reason", "")))
 			continue

@@ -361,6 +361,9 @@ msgstr "Cette cible a déjà disparu"
 msgid "reason.unreachable"
 msgstr "Serveur injoignable. Réessayez."
 
+msgid "reason.unreachableStart"
+msgstr "Pas de réponse du serveur. Nouvel essai automatique… Si cela dure, vérifiez votre connexion ou passez du Wi-Fi aux données mobiles (ou l’inverse)."
+
 msgid "reason.unreachableDetail"
 msgstr "Erreur {result} · HTTP {status}"
 

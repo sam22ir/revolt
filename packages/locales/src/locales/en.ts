@@ -107,6 +107,7 @@ export const en = {
     rally_only: "Only an alliance rally can take on this target",
     target_gone: "That target is already gone",
     unreachable: "Could not reach the server. Try again.",
+    unreachableStart: "No answer from the server. Trying again by itself… If it stays like this, check your internet, or switch between Wi-Fi and mobile data.",
     unreachableDetail: "Error {{result}} · HTTP {{status}}",
     already_member: "You are already in an alliance",
     not_member: "You are not in an alliance",

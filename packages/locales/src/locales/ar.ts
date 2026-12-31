@@ -109,6 +109,7 @@ export const ar: LocaleShape = {
     rally_only: "لا يمكن مهاجمة هذا الهدف إلا بحشد من التحالف",
     target_gone: "اختفى هذا الهدف بالفعل",
     unreachable: "تعذّر الوصول إلى الخادم. حاول مرة أخرى.",
+    unreachableStart: "لا يوجد رد من الخادم. نحاول مجددًا تلقائيًا… إذا استمر ذلك فتحقّق من الإنترنت، أو بدّل بين الواي فاي وبيانات الهاتف.",
     unreachableDetail: "الخطأ {{result}} · HTTP {{status}}",
     already_member: "أنت عضو في تحالف بالفعل",
     not_member: "أنت لست عضوًا في أي تحالف",
