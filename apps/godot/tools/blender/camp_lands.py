@@ -208,11 +208,15 @@ def lay_out(plan):
     """This land's own camp: its ground, water, paths, dressing and the places of its buildings, instead of the first camp's."""
     import camp_houses as houses
     import camp_supplies as supplies
-    for key in ("LEVELS", "RIDGE", "RICE", "PATHS", "STREAM", "POOLS", "WORN", "ROAD_LINE", "TRACKS", "SEA", "SAND_BELOW", "LUSH"):
+    for key in ("LEVELS", "RIDGE", "RICE", "PATHS", "STREAM", "POOLS", "WORN", "ROAD_LINE", "TRACKS", "DRY", "SEA", "SAND_BELOW", "LUSH"):
         if hasattr(plan, key):
             setattr(cv, key, getattr(plan, key))
     cv.B0 = -2800
     dress.FALLS, dress.WIDE, dress.SURF, dress.dress = plan.FALLS, plan.WIDE, getattr(plan, "SURF", False), plan.dressing
+    houses.NARROW = getattr(plan, "NARROW", False)
+    houses.CLIFF_BEHIND = getattr(plan, "CLIFF_BEHIND", False)
+    if not houses.CLIFF_BEHIND:
+        houses.SCAFFOLD["armory"] = (190, 195, 140)
     houses.PLACES.clear()
     houses.PLACES.update(plan.PLACES)
     supplies.PLACES.clear()

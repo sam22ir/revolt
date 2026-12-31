@@ -126,3 +126,11 @@ func test_each_land_flies_its_own_flag() -> void:
 				seen[(part as FlagPart).texture.resource_path] = land
 		visual.free()
 	assert_eq(seen.size(), 3)
+
+func test_the_mill_stands_clear_of_the_hill_and_the_farm() -> void:
+	CampArt.use_land("island")
+	var hub: Vector2 = CampArt.mill()["hub"]
+	# The hill's slope ends left of here on the level the mill stands on (camp_plan_isla.py).
+	assert_gt(hub.x, 527.0)
+	for look in [1, 2, 3, 4]:
+		assert_false(Geometry2D.is_point_in_polygon(hub, CampArt.outline("farm", look)))

@@ -5,6 +5,7 @@ pale sand with its boats, and the lookout on a rocky cape.
 camp_lands.py puts these in the place of camp_valley's and camp_houses' own. Points are painting px at a height, as everywhere in the camp."""
 
 import math
+import random
 
 from mathutils import Vector
 import numpy as np
@@ -38,7 +39,7 @@ PATHS = [
     # Along the neck to the cape.
     ("ramp", [(1070, 1680, GROVE), (1140, 1650, -44), (1210, 1620, -4), (1290, 1610, CAPE)], 24, 26),
 ]
-STREAM, POOLS, FALLS = [], [], []
+STREAM, POOLS, FALLS, DRY = [], [], [], ()
 SEA, SAND_BELOW, LUSH = (WATER, 3.5), -84.0, 0.30
 WIDE, SURF = 300, True
 WORN = [(470, 560, HILL, 230, 46), (300, 560, HILL, 120, 40), (330, 1280, TOWN, 190, 60), (1130, 1310, TOWN, 170, 50), (700, 1250, TOWN, 150, 60), (1290, 910, FIELD, 210, 50), (520, 1990, GROVE, 250, 60),
@@ -69,7 +70,8 @@ def wall(k, pts, h=26.0):
 BOATS = [{"kind": "sail", "at": (560, 2500), "turn": 34, "scale": 1.6, "hull": "4f97a8", "cloth": "f3ead6"}, {"kind": "sail", "at": (1080, 2430), "turn": 60, "scale": 1.6, "hull": "dd7f66", "cloth": "efe0c0"},
          {"kind": "sail", "at": (190, 2420), "turn": 22, "scale": 1.6, "hull": "83b99a", "cloth": "f3ead6"}, {"kind": "rowboat", "at": (960, 2520), "turn": 70, "scale": 1.4, "hull": "dd7f66"}]
 BOAT_Z = WATER - 6
-MILL = (1000, 566, FIELD)
+# On the level: the hill's slope reaches as far as x 1048 round a tower this wide.
+MILL = (1068, 592, FIELD)
 
 
 def mill(k, at):
@@ -79,6 +81,14 @@ def mill(k, at):
     k.lathe(at + UPWARD * 186, [(47, 0, None), (40, 22, ck.rgb("8a5a3e")), (24, 46, ck.rgb("8a5a3e")), (4, 60, ck.rgb("7a4d35")), (0.1, 62, ck.rgb("7a4d35"))], ck.rgb("8a5a3e"), sides=22, tex=0.9)
     out = Vector((ck.S45, -ck.S45, 0)) * 1.0
     face = Vector((0.25, -0.97, 0))
+    # A stone foot all round, and slabs before the door; dice of their own, so nothing planted after them changes.
+    keep, k.rng = k.rng, random.Random(12)
+    for i in range(20):
+        a = math.tau * i / 20
+        k.stone(at + Vector((math.cos(a) * 59, math.sin(a) * 59, 5)), (20, 15, 13), math.degrees(a) + 90, k.shade(ck.QUOIN, 0.08), jitter=0.12)
+    for i in range(9):
+        k.stone(at + Vector((k.rng.uniform(-6, 40), -72 - i * 7, 0.6)), (24, 18, 3.4), k.rng.uniform(0, 90), k.shade(ck.QUOIN, 0.08), jitter=0.2, round_=0.6, tex=0.4)
+    k.rng = keep
     # Door and a small window on the side that is seen.
     d = at + face * 53
     side = face.cross(UPWARD)
@@ -198,12 +208,12 @@ def dressing(land, k):
         k.stone(at(475 + 140 * u, 554 + 22 * v - 16 * u, HILL) + UPWARD * 0.4, (s, s * 0.8, 3), k.rng.uniform(0, 90), k.shade(WHITE, 0.06), jitter=0.2, round_=0.6, tex=0.4)
     for x, y in ((340, 610), (620, 596), (120, 590)):
         dress.lantern(k, at(x, y, HILL))
-    old.table(k, at(690, 470, HILL), (60, 30, 27), 20)
-    k.crate(at(660, 430, HILL), (32, 26, 24), 12)
-    k.barrel(at(716, 440, HILL))
+    old.table(k, at(700, 502, HILL), (60, 30, 27), 20)
+    k.crate(at(684, 400, HILL), (32, 26, 24), 12)
+    k.barrel(at(722, 420, HILL))
     for x, y, h in ((60, 420, 210), (140, 360, 240), (20, 330, 220), (240, 320, 210), (340, 280, 230), (700, 330, 220), (640, 280, 200), (770, 420, 180), (-20, 520, 220), (430, 250, 200), (520, 240, 230)):
         dress.cedar(k, at(x, y, HILL), h)
-    for x, y, r, f in ((80, 520, 22, 1), (150, 440, 20, None), (730, 530, 22, 1), (30, 580, 22, 1), (770, 480, 20, None)):
+    for x, y, r, f in ((92, 500, 22, 1), (150, 440, 20, None), (730, 530, 22, 1), (30, 580, 22, 1), (770, 480, 20, None)):
         dress.bush(k, at(x, y, HILL), r, None, f)
     # The slope: bushes, and palms that lean with the wind.
     for x, y, z, r, f in ((160, 760, 170, 24, 1), (330, 800, 140, 22, None), (480, 760, 170, 24, 1), (240, 900, 80, 24, None), (440, 900, 70, 22, 1), (80, 880, 90, 24, 1), (880, 640, 170, 22, 1), (640, 760, 200, 20, None)):
@@ -212,14 +222,16 @@ def dressing(land, k):
     palm(k, at(520, 830, 120), 170, 0.25)
     dress.cedar(k, at(20, 800, 150), 200)
     # ---- The cane, the mill and the farm.
-    mill(k, at(1000, 566, FIELD))
-    cane(k, land, ((952, 790), (1030, 860), (1130, 800), (1052, 736)), FIELD, 6, 9)
+    mill(k, at(*MILL))
+    cane(k, land, ((952, 790), (1010, 844), (1074, 806), (1016, 752)), FIELD, 6, 9)
     cane(k, land, ((1120, 560), (1200, 610), (1420, 500), (1340, 450)), FIELD, 6, 13)
-    cane(k, land, ((1440, 860), (1500, 900), (1620, 830), (1560, 780)), FIELD, 5, 8)
+    with left_out(k):
+        # It grew into the farm's porch.
+        cane(k, land, ((1440, 860), (1500, 900), (1620, 830), (1560, 780)), FIELD, 5, 8)
     with left_out(k):
         # The ox is alive now (visuals/figures/buffalo, as the island has it).
         lk.ox(k, Vector((0, 0, 0)), 0, ck.rgb("d8cdb6"), hump=True, s=2.5)
-    dress.cart(k, at(1470, 950, FIELD), 20)
+    dress.cart(k, at(1500, 730, FIELD), 20)
     for x, y, h in ((1490, 520, 220), (1560, 580, 230), (1230, 440, 210), (1440, 440, 230), (1100, 440, 190), (930, 470, 180), (1340, 410, 200), (1560, 700, 190)):
         dress.cedar(k, at(x, y, FIELD), h)
     k.dry_wall(line([(930, 972), (1060, 1000), (1200, 1006), (1340, 990), (1450, 960), (1580, 938)], FIELD), courses=3, height=11)
@@ -229,9 +241,9 @@ def dressing(land, k):
     wall(k, line([(-20, 1462), (90, 1466), (300, 1456), (500, 1440), (700, 1426), (764, 1428)], TOWN))
     wall(k, line([(850, 1430), (980, 1436), (1100, 1442), (1260, 1424), (1390, 1392), (1560, 1360)], TOWN))
     dress.well(k, at(912, 1262, TOWN))
-    for x, y in ((520, 1180), (556, 1200)):
+    for x, y in ((520, 1140), (562, 1232)):
         k.barrel(at(x, y, TOWN))
-    old.rack(k, at(130, 1240, TOWN), at(180, 1216, TOWN) - at(130, 1240, TOWN))
+    old.rack(k, at(110, 1244, TOWN), at(160, 1220, TOWN) - at(110, 1244, TOWN))
     for x, y in ((90, 1300), (140, 1312), (190, 1322)):
         dress.dummy(k, at(x, y, TOWN))
     k.sandbags(line([(1290, 1360), (1350, 1342), (1420, 1322)], TOWN), 2)
@@ -239,14 +251,14 @@ def dressing(land, k):
         dress.lantern(k, at(x, y, TOWN))
     for x, y, h in ((40, 1180, 200), (-20, 1290, 210), (900, 1170, 170), (1330, 1210, 210), (1430, 1190, 230), (1540, 1200, 200)):
         palm(k, at(x, y, TOWN), h, 0.08 if x > 800 else 0.16)
-    for x, y, h in ((1500, 1220, 120), (140, 1130, 120)):
+    for x, y, h in ((1500, 1220, 120), (130, 1086, 120)):
         dress.olive(k, at(x, y, TOWN), h)
-    for x, y, r, f in ((480, 1130, 22, 1), (620, 1130, 18, None), (1000, 1190, 20, 1), (1370, 1250, 22, 1), (40, 1420, 20, 1), (400, 1410, 18, 1), (1000, 1410, 18, 1)):
+    for x, y, r, f in ((480, 1130, 22, 1), (620, 1130, 18, None), (960, 1190, 18, 1), (1370, 1250, 22, 1), (40, 1420, 20, 1), (400, 1424, 18, 1), (1000, 1410, 18, 1)):
         dress.bush(k, at(x, y, TOWN), r, None, f)
     # ---- The hall among the palms.
     for x, y in ((770, 1620), (720, 1960), (1060, 1720), (300, 1990), (860, 2060)):
         dress.lantern(k, at(x, y, GROVE))
-    for x, y, h in ((60, 1640, 250), (130, 1600, 230), (20, 1760, 260), (200, 1700, 240), (110, 1800, 250), (270, 1640, 220), (700, 1580, 220), (1110, 1560, 220), (1060, 1550, 190), (180, 1900, 240), (60, 1910, 220)):
+    for x, y, h in ((60, 1640, 250), (130, 1600, 230), (20, 1760, 260), (200, 1700, 240), (110, 1800, 250), (270, 1640, 220), (700, 1580, 220), (1138, 1566, 200), (988, 1558, 170), (180, 1900, 240), (60, 1910, 220)):
         palm(k, at(x, y, GROVE), h)
     for x, y, r, f in ((260, 1800, 24, 1), (100, 1700, 24, None), (240, 1920, 22, 1), (900, 1600, 20, 1), (720, 1700, 20, None), (760, 2090, 22, 1), (1060, 1900, 20, 1), (380, 2020, 18, None)):
         dress.bush(k, at(x, y, GROVE), r, None, f)
@@ -274,7 +286,11 @@ def dressing(land, k):
                 props.sail(k, ck.rgb(boat["hull"]), ck.rgb(boat["cloth"]))
             else:
                 rowboat(k, ck.rgb(boat["hull"]))
-    for x, y, h, lean in ((120, 2050, 210, 0.34), (470, 2170, 190, 0.3), (620, 2200, 170, -0.3), (1060, 2010, 200, 0.36), (1120, 1880, 190, 0.3), (300, 2120, 200, 0.26)):
+    for x, y, h, lean in ((120, 2050, 210, 0.34), (470, 2170, 190, 0.3), (1060, 2010, 200, 0.36), (1120, 1880, 190, 0.3), (300, 2120, 200, 0.26)):
+        if x == 1060:
+            with left_out(k):
+                # Those round the fire stood in its crown.
+                palm(k, sand(620, 2200), 170, -0.3)
         palm(k, sand(x, y), h, lean)
     for x, y in ((240, 2230), (480, 2330), (860, 2330), (1130, 2150), (740, 2240)):
         s = k.rng.uniform(5, 8)
@@ -287,7 +303,7 @@ def dressing(land, k):
     dress.lantern(k, at(1290, 1660, CAPE))
     palm(k, at(1540, 1640, CAPE), 210, 0.2)
     palm(k, at(1500, 1560, CAPE), 180, 0.1)
-    for x, y, r, f in ((1250, 1560, 20, 1), (1520, 1700, 22, 1), (1330, 1540, 20, None)):
+    for x, y, r, f in ((1250, 1560, 20, 1), (1504, 1724, 20, 1), (1330, 1540, 20, None)):
         dress.bush(k, at(x, y, CAPE), r, None, f)
     k.barrel(at(1490, 1700, CAPE))
     dress.grow(land, k)

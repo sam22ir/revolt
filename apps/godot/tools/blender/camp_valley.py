@@ -55,6 +55,8 @@ STREAM = [
     ([(1086, 1304, ROAD), (1070, 1350, ROAD), (1026, 1402, ROAD), (984, 1462, ROAD)], 18, 13),
     ([(964, 1704, FARM), (908, 1754, FARM), (856, 1840, FARM), (858, 1936, FARM), (906, 2032, FARM), (956, 2122, FARM), (978, 2232, FARM), (962, 2342, FARM), (978, 2452, FARM)], 20, 14),
 ]
+# Reaches that are cut into the land but hold no water: the gorge under the rope bridge, where the stream runs inside the rock.
+DRY = (0,)
 POOLS = [((1004, 862, YARD), 62, 34, 15), ((958, 1716, FARM), 60, 26, 16), ((1086, 1306, ROAD), 32, 16, 12)]
 # Trodden ground: (px, py, height, half width, half depth).
 WORN = [(420, 1000, YARD, 210, 150), (700, 1080, YARD, 250, 130), (760, 900, YARD, 110, 60), (1190, 1000, YARD, 150, 90), (930, 1190, YARD, 120, 60), (620, 420, HQ, 270, 90), (830, 400, HQ, 150, 60),
@@ -70,7 +72,7 @@ TRACKS = [([(394, 480, HQ), (420, 440, HQ), (560, 430, HQ), (700, 420, HQ)], 24)
 RIDGE = [(640, 150, HQ), (760, 120, HQ), (900, 118, HQ), (1010, 150, HQ), (1120, 178, HQ), (1230, 232, HQ), (1320, 300, HQ), (1450, 318, HQ), (1740, 330, HQ), (1740, -900, HQ), (520, -900, HQ)]
 # What only the camps of the far lands have (camp_plan_lanrei.py, camp_plan_isla.py, set by camp_lands.py). A level with a flare above 1 is
 # a soft slope without layers.
-RICE = []  # flooded steps down a slope: (top line, bottom line, their heights, how many)
+RICE = []  # flooded steps down a slope: (top line, bottom line, their heights, how many, whether its sides lean back)
 SEA = None  # (height, ground px out per px down of the beach): everything lower is under the sea
 LUSH = 0.0  # how much greener the soft slopes are
 SAND_BELOW = None  # level ground under this height is beach
@@ -217,10 +219,13 @@ class Land:
         self.wet = np.zeros(self.shape, np.float32)
         self.water = np.full(self.shape, 1e9, np.float32)
         self.water_z = np.zeros(self.shape, np.float32)
-        for points, half, depth in STREAM:
+        for i, (points, half, depth) in enumerate(STREAM):
             near, height = self.along(points)
+            dry = self.wet, self.water, self.water_z
             self.cut(z, near + small * 2 + mid * 3, height, half, depth)
             z = self.z
+            if i in DRY:
+                self.wet, self.water, self.water_z = dry
         for centre, w, h, depth in POOLS:
             c = ub(centre)
             r = np.hypot((self.uu - c[0]) / w, (self.bb - c[1]) / (2 * h))
@@ -237,7 +242,7 @@ class Land:
         self.rice = np.full(self.shape, -1, np.int32)
         self.rice_at = np.zeros(self.shape, np.float32)
         self.rice_far = np.zeros(self.shape, np.float32)
-        for top, bottom, high, low, n in RICE:
+        for top, bottom, high, low, n, bank in RICE:
             up, _ = self.along([(x, y, high) for x, y in top])
             down, _ = self.along([(x, y, low) for x, y in bottom])
             d = self.inside(np.array([ub((x, y, high)) for x, y in top] + [ub((x, y, low)) for x, y in bottom[::-1]]))
@@ -252,10 +257,12 @@ class Land:
             top_ = h > z
             # Where the land round the fields is higher, it comes down to them as a bank: a sheer cut would be drawn as teeth. A tall one is
             # a cliff, and stays rock.
-            bank = np.maximum(h, h + (z - h) * (1 - smooth(0, 26, d)))
-            cliff = smooth(60, 90, z - h) * (1 - smooth(20, 26, d))
-            z = np.where(d > 0, bank, np.maximum(z, h))
-            here = (d > 20) & (lip > 13) & (r * wide > 3)
+            # `bank` makes it lean back more, for sides that fall away from the viewer: sheer, they show as a black line.
+            cliff = smooth(60, 90, z - h) * (1 - smooth(20, 26, d)) * (not bank)
+            reach = 26 + np.clip(z - h, 0, 94) * 0.9 * bool(bank)
+            side = np.maximum(h, h + (z - h) * (1 - smooth(0, reach, d)))
+            z = np.where(d > 0, side, np.maximum(z, h))
+            here = (d > reach * 0.8) & (lip > 13) & (r * wide > 3)
             self.rice = np.where(here, k.astype(np.int32), self.rice)
             self.rice_far = np.where(here, r * wide, self.rice_far)
             self.field = np.maximum(self.field, smooth(0, 10, d) * (1 - cliff))

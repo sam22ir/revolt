@@ -5,10 +5,10 @@
 
 [node name="Armory4" type="Node2D"]
 script = ExtResource("1")
-sways = Array[Rect2]([Rect2(1.07, -80.83, 84.39, 54.63)])
+sways = Array[Rect2]([Rect2(4.15, -62.03, 47.45, 34.12)])
 
 [node name="Body" type="Sprite2D" parent="."]
-position = Vector2(-93.0, -159.5)
+position = Vector2(-73.0, -138.5)
 scale = Vector2(0.333333, 0.333333)
 texture = ExtResource("2")
 centered = false

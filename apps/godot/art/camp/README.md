@@ -63,3 +63,7 @@ The birds and the rain are `camp_sky.gd`; when it rains is `camp_weather.gd` (a 
 The game draws them with `scripts/base/camp_picture.gd`; places and outlines come from `data/camp-art.json`, names and routes from `scripts/base/camp_layout.gd`.
 
 The people, the animals, the cooking fire and the buildings' moving parts are in `visuals/` (see its README).
+
+After moving anything in a camp, or changing a building, run `[LAND=vietnam|island] blender -b -P tools/blender/camp_check.py` from
+`apps/godot`: it names what is sunk, hanging, in the water, inside something else or inside the hill. When a building's picture changes size,
+its scene (`visuals/buildings/<id>/look_<n>.tscn`) needs the new place: `building_scenes.py -- <id>:<look> again`.
