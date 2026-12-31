@@ -9,8 +9,6 @@ const CELL := 1500.0
 const SHARE := 0.62
 const SPEED := 74.0
 const HEIGHT := 150.0
-const INK := Color(0.13, 0.09, 0.07, 0.9)
-const WING := Color("f3ede0")
 
 var _now := 0.0
 var _view := Rect2()
@@ -18,6 +16,9 @@ var _day := 1.0
 var _zoom := 1.0
 ## How many birds the last drawing had (tests).
 var drawn := 0
+
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 func tick(now_ms: float, view: Rect2, night: float, zoom: float) -> void:
 	_now = now_ms
@@ -61,10 +62,6 @@ func _bird(at: Vector2, beat: float, fade: float) -> void:
 	# They glide between beats.
 	var lift := sin(beat) * 6.0 * smoothstep(-0.2, 0.5, sin(beat * 0.13))
 	var up := at - Vector2(0.0, HEIGHT)
-	for wing: float in [-1.0, 1.0]:
-		var elbow := up + Vector2(wing * 7.0, -lift * 0.6 - 1.5)
-		var tip := up + Vector2(wing * 15.0, -lift + 1.0)
-		draw_polyline(PackedVector2Array([up, elbow, tip]), Color(INK, INK.a * fade), 4.6, true)
-		draw_line(up, elbow, Color(WING, fade), 2.4, true)
-		var under := at + Vector2(70.0, 26.0)
-		draw_polyline(PackedVector2Array([under, under + Vector2(wing * 6.0, -1.0), under + Vector2(wing * 13.0, 1.0)]), Color(0.1, 0.06, 0.03, 0.16 * fade), 3.0, true)
+	var frame := clampi(roundi((lift + 6.0) / 12.0 * (MapSheet.STORKS - 1)), 0, MapSheet.STORKS - 1)
+	MapSheet.draw(self, MapSheet.LIFE, "stork_%d" % frame, Rect2(up - Vector2(19.0, 10.0), Vector2(38.0, 20.0)), Color(1.0, 1.0, 1.0, fade))
+	MapSheet.draw(self, MapSheet.LIFE, "stork_shade", Rect2(at + Vector2(70.0, 26.0) - Vector2(16.0, 5.0), Vector2(32.0, 10.0)), Color(1.0, 1.0, 1.0, 0.16 * fade))

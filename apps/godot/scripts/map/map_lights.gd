@@ -17,23 +17,12 @@ var map: WorldMap
 var _night := 0.0
 var _view := Rect2()
 var _now := 0.0
-var _glow: GradientTexture2D
 ## How many lamps the last drawing had (tests).
 var drawn := 0
 
 func setup(m: WorldMap) -> void:
 	map = m
-	var fade := Gradient.new()
-	fade.set_color(0, Color(1, 1, 1, 1))
-	fade.set_color(1, Color(1, 1, 1, 0))
-	fade.add_point(0.35, Color(1, 1, 1, 0.42))
-	_glow = GradientTexture2D.new()
-	_glow.gradient = fade
-	_glow.fill = GradientTexture2D.FILL_RADIAL
-	_glow.fill_from = Vector2(0.5, 0.5)
-	_glow.fill_to = Vector2(1.0, 0.5)
-	_glow.width = 64
-	_glow.height = 64
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	material = add
@@ -110,23 +99,15 @@ func _lamp(at: Vector2, wide: float, strength: float) -> void:
 	drawn += 1
 	var flicker := 1.0 + 0.06 * sin(_now / 170.0 + at.x) * sin(_now / 410.0 + at.y)
 	var size := Vector2(wide, wide * 0.62) * flicker
-	draw_texture_rect(_glow, Rect2(at - size * 0.5 - Vector2(0.0, 8.0), size), false, Color(WARM, strength * _night))
+	MapSheet.draw(self, MapSheet.LIFE, "lamp", Rect2(at - size * 0.5 - Vector2(0.0, 8.0), size), Color(WARM, strength * _night))
 
 ## A beam from `at`, `far` px long on the ground, pointing `turn` turns round (0 to the right, a quarter down the screen), `wide` turns across.
 func _beam(at: Vector2, far: float, turn: float, wide: float, color: Color, strength: float) -> void:
 	if not _view.grow(far).has_point(at):
 		return
 	drawn += 1
-	# Cones one in the other: the light is strongest along its middle and soft at the edges.
-	const CONES := 8
-	for c in CONES:
-		var part := [1.0 - float(c) / CONES, 1.0 / CONES]
-		var pts := PackedVector2Array([at])
-		var cols := PackedColorArray([Color(color, strength * _night * float(part[1]))])
-		const EDGE := 6
-		for i in EDGE + 1:
-			var u := float(i) / EDGE
-			var a := (turn + (u - 0.5) * wide * float(part[0])) * TAU
-			pts.append(at + Vector2(cos(a), sin(a) * 0.62 + 0.10) * far)
-			cols.append(Color(color, 0.0))
-		draw_polygon(pts, cols)
+	# The light is strongest along its middle and soft at the edges.
+	var edges: Array[Vector2] = []
+	for a: float in [turn - wide * 0.5, turn + wide * 0.5]:
+		edges.append(Vector2(cos(a * TAU), sin(a * TAU) * 0.62 + 0.10) * far)
+	MapSheet.beam(self, at, (edges[0] + edges[1]) * 0.5, (edges[1] - edges[0]) * 0.5, Color(color, strength * _night))

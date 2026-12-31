@@ -106,12 +106,22 @@ func _draw() -> void:
 			under[int(n["region"])] = Iso.tile_center(int(n["x"]), int(n["y"])) + Vector2(0.0, 24.0 * k)
 	var home := Iso.tile_to_world(own.x + 1.0, own.y + 1.0) if own.x >= 0 else Vector2(INF, INF)
 	_lands(k, under)
+	var names: Array = []
 	for id in _centres.size():
 		var c: Vector2 = under.get(id, Iso.tile_to_world(_centres[id].x, _centres[id].y))
 		if absf(c.x - home.x) < 62.0 * k and absf(c.y - home.y) < 24.0 * k:
 			c.y = home.y + 25.0 * k
-		if seen.has_point(c):
-			_region(id, c, k, under_free.has(id))
+		if seen.has_point(c) and Country.name_of(id) != "":
+			names.append([id, c])
+	names_drawn = names.size()
+	# The rims of all the names, then their letters, then the flags: each kind is one order to the graphics card.
+	for rim: bool in [true, false]:
+		for n: Array in names:
+			_name(n[0], n[1], k, rim)
+	draw_set_transform(Vector2.ZERO)
+	for n: Array in names:
+		if map.liberated.has(n[0]):
+			_flag_of(n[0], n[1], k, under_free.has(n[0]))
 
 ## The three lands by name, wide and faint under everything else, as on a school map.
 func _lands(k: float, under: Dictionary) -> void:
@@ -161,10 +171,8 @@ func _mark(piece: String, at: Vector2, wide: float) -> void:
 
 func _fort(n: Dictionary, at: Vector2, wide: float) -> void:
 	forts_drawn += 1
-	draw_set_transform(at, 0.0, Vector2(1.0, 0.5))
-	draw_circle(Vector2.ZERO, wide * 0.56, Color(HELD, 0.32))
-	draw_arc(Vector2.ZERO, wide * 0.56, 0.0, TAU, 32, Color(HELD, 0.9), wide * 0.045, true)
-	draw_set_transform(Vector2.ZERO)
+	MapSheet.disc(self, MapSheet.PLACES, at, wide * 0.56, Color(HELD, 0.32), 0.5)
+	MapSheet.disc(self, MapSheet.PLACES, at, wide * 0.5825, Color(HELD, 0.9), 0.5, "ring")
 	_mark(MapArt.npc_piece(String(n["kind"]), int(n["level"])), at, wide)
 
 func _camp(b: Dictionary, at: Vector2, k: float) -> void:
@@ -175,12 +183,9 @@ func _camp(b: Dictionary, at: Vector2, k: float) -> void:
 ## A small house under a coloured roof.
 func _hut(at: Vector2, k: float, color: Color) -> void:
 	var r := 4.6 * k
-	var roof := PackedVector2Array([at + Vector2(-r * 1.25, -r * 0.2), at + Vector2(0.0, -r * 1.5), at + Vector2(r * 1.25, -r * 0.2)])
-	draw_rect(Rect2(at + Vector2(-r * 0.85, -r * 0.2), Vector2(r * 1.7, r * 1.1)), PAPER)
-	draw_rect(Rect2(at + Vector2(-r * 0.85, -r * 0.2), Vector2(r * 1.7, r * 1.1)), INK, false, 0.9 * k)
-	draw_colored_polygon(roof, color)
-	roof.append(roof[0])
-	draw_polyline(roof, INK, 0.9 * k, true)
+	var box := Rect2(at - Vector2(1.6, 1.8) * r, Vector2(3.2, 3.0) * r)
+	MapSheet.draw(self, MapSheet.PLACES, "hut", box)
+	MapSheet.draw(self, MapSheet.PLACES, "hut_roof", box, color)
 
 ## A neighbour calling for help: a red dot with rings.
 func _alarm(at: Vector2, k: float) -> void:
@@ -198,25 +203,28 @@ func _own(at: Vector2, k: float) -> void:
 	_mark(MapArt.camp_piece(map.own_look, map.own_home()), at, OWN_PX * k)
 	FlagCloth.draw(self, at + Vector2(9.0, 6.0) * k, 0.27 * k, _now, 0.0, null, 190.0)
 
-## A region's name, and under it whether it is free or held.
-func _region(id: int, at: Vector2, k: float, over_fortress := false) -> void:
+## How tall a region's name is, in CSS px.
+func _name_css() -> float:
+	return lerpf(NAME_NEAR, NAME_FAR, smoothstep(0.045, 0.16, 0.205 - _zoom))
+
+## A region's name at `at`: its pale rim, or its letters, green where it is free.
+func _name(id: int, at: Vector2, k: float, rim: bool) -> void:
 	var text := Country.name_of(id)
-	if text == "":
-		return
-	names_drawn += 1
-	var free := map.liberated.has(id)
-	var css := lerpf(NAME_NEAR, NAME_FAR, smoothstep(0.045, 0.16, 0.205 - _zoom))
+	var css := _name_css()
 	const SHARP := 4.0
 	var size := roundi(css * SHARP)
 	var wide := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var scale_ := k / SHARP
 	draw_set_transform(at + Vector2(-wide * 0.5 * scale_, css * 0.36 * k), 0.0, Vector2.ONE * scale_)
-	draw_string_outline(FONT, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, roundi(4.4 * SHARP), Color(PAPER, 0.92))
-	draw_string(FONT, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, FREE if free else INK)
-	draw_set_transform(Vector2.ZERO)
-	if free:
-		var plain: Variant = null
-		for l: Dictionary in map.snapshot["liberations"]:
-			if int(l["region"]) == id and l.get("until") == null and l.get("ally") != null:
-				plain = NeighbourModel.color(int(l["ally"]))
-		FlagCloth.draw(self, at + (Vector2(0.0, -40.0) if over_fortress else Vector2(-5.0, -css * 0.62)) * k, 0.16 * k, _now, 0.0, plain)
+	if rim:
+		draw_string_outline(FONT, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, roundi(4.4 * SHARP), Color(PAPER, 0.92))
+	else:
+		draw_string(FONT, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, FREE if map.liberated.has(id) else INK)
+
+## The flag over a free region's name, in the colours of who holds it.
+func _flag_of(id: int, at: Vector2, k: float, over_fortress: bool) -> void:
+	var plain: Variant = null
+	for l: Dictionary in map.snapshot["liberations"]:
+		if int(l["region"]) == id and l.get("until") == null and l.get("ally") != null:
+			plain = NeighbourModel.color(int(l["ally"]))
+	FlagCloth.draw(self, at + (Vector2(0.0, -40.0) if over_fortress else Vector2(-5.0, -_name_css() * 0.62)) * k, 0.16 * k, _now, 0.0, plain)

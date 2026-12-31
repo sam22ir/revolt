@@ -63,15 +63,20 @@ static func cloth(on: CanvasItem, from: Vector2, k: float, now_ms: float, plain:
 		var wave := sin(u * 6.5 - now_ms / 260.0) * 7.0 * u * k
 		upper.append(from + Vector2(u * wide, wave))
 		lower.append(from + Vector2(u * wide, wave + high))
+	# The folds in one shape: each strip has corners of its own, so its light stays flat across it.
+	var points := PackedVector2Array()
+	var colors := PackedColorArray()
+	var order := PackedInt32Array()
 	for i in STEPS:
 		var u := float(i) / STEPS
 		var light := 1.0 + 0.16 * cos(u * 6.5 - now_ms / 260.0)
 		if not own:
-			on.draw_colored_polygon(PackedVector2Array([upper[i], upper[i + 1], lower[i + 1], lower[i]]), _lit(flat, light))
+			_strip(points, colors, order, [upper[i], upper[i + 1], lower[i + 1], lower[i]], _lit(flat, light))
 			continue
 		var split := Vector2(0.0, high * _field())
-		on.draw_colored_polygon(PackedVector2Array([upper[i], upper[i + 1], upper[i + 1] + split, upper[i] + split]), _lit(_upper(), light))
-		on.draw_colored_polygon(PackedVector2Array([upper[i] + split, upper[i + 1] + split, lower[i + 1], lower[i]]), _lit(_band(), light))
+		_strip(points, colors, order, [upper[i], upper[i + 1], upper[i + 1] + split, upper[i] + split], _lit(_upper(), light))
+		_strip(points, colors, order, [upper[i] + split, upper[i + 1] + split, lower[i + 1], lower[i]], _lit(_band(), light))
+	RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), order, points, colors)
 	var edge := upper.duplicate()
 	var under := lower.duplicate()
 	under.reverse()
@@ -81,6 +86,13 @@ static func cloth(on: CanvasItem, from: Vector2, k: float, now_ms: float, plain:
 	if own:
 		var mid := upper[roundi(STEPS * _at().x)] + Vector2(0.0, high * _at().y)
 		emblem(on, mid, 15.0 * k)
+
+static func _strip(points: PackedVector2Array, colors: PackedColorArray, order: PackedInt32Array, corners: Array, color: Color) -> void:
+	var from := points.size()
+	for c: Vector2 in corners:
+		points.append(c)
+		colors.append(color)
+	order.append_array(PackedInt32Array([from, from + 1, from + 2, from, from + 2, from + 3]))
 
 ## What stands on the player's own flag, `reach` px from its middle to its edge.
 static func emblem(on: CanvasItem, mid: Vector2, reach: float) -> void:
