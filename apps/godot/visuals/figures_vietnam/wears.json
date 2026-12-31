@@ -46,6 +46,12 @@
 			"cloak": "teal",
 			"hem": "short"
 		},
+		"fisher": {
+			"coat": "slate",
+			"trousers": "dark_wool",
+			"scarf": "cream",
+			"head": "cone"
+		},
 		"guard": {
 			"coat": "dark_wool",
 			"trousers": "dark_wool",

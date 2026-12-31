@@ -8,6 +8,8 @@ blender -b -P tools/blender/camp_render.py -- water            water.webp, where
 blender -b -P tools/blender/camp_render.py -- looks [id:look]  buildings/ (body, shade, scaffold), cards/, data/camp-art.json
 blender -b -P tools/blender/camp_render.py -- plots [id]       plots/<id>.webp, each building's place before the building, with its tap outline in data/camp-art.json; after `ground again`
 blender -b -P tools/blender/camp_render.py -- supplies [id]    supplies/<id>.webp, the three stacks the villages sent (the guided opening), set into the ground where they will be used; position and place in data/camp-art.json; after `ground again`
+blender -b -P tools/blender/camp_growth.py -- [id]             growth/<id>_<look>_<n>.webp, what a building gains at levels 2 to 10; after the ground and the looks
+blender -b -P tools/blender/camp_scenery.py --                 scenery/, the boats and the mill's sails of a far land (LAND=vietnam or LAND=island)
 blender -b -P tools/blender/camp_render.py -- stills [name]    still/: tent, fire, the loot piles (sacks, crates, chest, small and big) and `plot`, the modern town's plain plot
 ```
 
@@ -39,6 +41,20 @@ At level 0 a building is not a stone ring with nothing in it: its place says wha
 keeps only what differs from the bare ground, so it melts into it: render it again whenever the ground changes. All nine take about four minutes.
 
 To try a change, look at it first: `camp_render.py -- preview /tmp/look.png 0,0,1536,2752 0.7 hq:3,farm:2` (about a minute and a half), or a part of it larger (`560,380,620,560 1.7`). People are drawn over this picture: put nothing tall just in front of where they walk (`CampLayout.ROUTES`), and move the spots in `camp_layout.gd` when the ground under them changes.
+
+## Every upgrade shows (31 Dec 2026)
+
+A building has four looks, at levels 1, 3, 6 and 9. At every other level it gains something small, and keeps it: `GAINS` in
+`tools/blender/camp_growth.py` says what comes when (a lamp, a bed of flowers, a cart, pennants on the roof, banners in the land's colours).
+Each thing finds its own spot by the walls: level, dry, in sight, clear of the building in all its later looks, of its door and name plate, and
+of the ways people walk (`scripts/base/camp_places.gd`, so render again after moving those near a building). `-- plan` prints the spots
+without rendering; `-- preview /tmp/look.png hq:10 1.2` shows one building.
+
+## What moves by itself
+
+The boats at their moorings, the boat that comes and goes and the old mill's sails are left out of the painted ground (`left_out` in the
+`camp_plan_*` files) and drawn by the game: `scripts/base/camp_scenery.gd` says where they are at any time, `camp_scenery_layer.gd` draws them.
+The birds and the rain are `camp_sky.gd`; when it rains is `camp_weather.gd` (a few minutes now and then, the same for everyone in a land).
 
 `camp_terrain.py` is the old camp. The live 3D camp still uses it, and it holds the terraces' heights.
 

@@ -256,6 +256,9 @@ def person(k, spec, j, t):
         put("l", chest + left * 12.5 + up * 13 + fore * 1.5, bend=(0.2, 1.0, -0.2))
     elif carries == "basket":
         put("l", hips + left * 13 + fore * 5 + np.array((0, 0, 9.0)))
+    elif carries == "rod":
+        put("r", hips + fore * 13 - left * 4 + np.array((0, 0, 7.0)))
+        put("l", hips + fore * 17 + left * 1 + np.array((0, 0, 11.0)))
     elif carries == "bow":
         # Hands folded in front, for a minute's silence.
         put("l", hips + fore * 9.5 + left * 1.5 + np.array((0, 0, 4.0)))
@@ -308,6 +311,15 @@ def person(k, spec, j, t):
     elif carries == "staff":
         hand = V(j["hand_r"])
         k.rod((hand.x + 1.0, hand.y - 0.6, 1.0), (hand.x - 1.0, hand.y + 0.4, hand.z + 34), 1.5, 1.4, ck.WOOD, None, 8)
+    elif carries == "rod":
+        # A long cane that dips now and then, its line straight down to the float.
+        hand = V(j["hand_r"])
+        dip = 5.0 * max(0.0, math.sin(math.tau * t)) ** 6
+        butt, tip = hand + Vector((-9, 0, -5)), hand + Vector((43, 3, 27 - dip))
+        mid = butt.lerp(tip, 0.6) + Vector((0, 0, 3.5))
+        k.rod(butt, mid, 1.7, 1.2, ck.rgb("b58f52"), None, 7)
+        k.rod(mid, tip, 1.2, 0.6, ck.rgb("b58f52"), None, 6)
+        k.rod(tip, (tip.x + 1, tip.y, -5), 0.45, 0.45, ck.rgb("e9e2cc"), ck.THIN, 4)
     elif carries == "shoulder_staff":
         hand = V(j["hand_r"])
         back = V(j["shoulder_r"]) + trunk_up * 4 - across * 0.5
@@ -364,6 +376,72 @@ def fire(k, spec, t):
         oval(k, Vector((x, y, z + tall * 0.3)) + lean * 2, (r * 1.8, r * 1.8, tall * 1.15), col, lean, None, 0.0)
 
 
+def cattle(k, spec, t):
+    """A water buffalo, or with `hump` the island's humped ox, grazing: the head goes down to the grass and up again, the tail swings."""
+    hide, horn = ck.rgb(spec["hide"]), ck.rgb(spec.get("horns", "d8cbb0"))
+    dark = tuple(c * 0.72 for c in hide)
+    pale = tuple(min(1.0, c * 1.22) for c in hide)
+    # One ink for all of the hide, so no line is drawn where its parts meet.
+    skin = 0.6
+    breath = 0.5 * math.sin(math.tau * t * 2)
+    z = 40.0
+    for x, side in ((21, 1), (21, -1), (-24, 1), (-24, -1)):
+        knee = Vector((x + (2 if x > 0 else -3), side * 9, 20))
+        k.rod((x, side * 8.5, z - 4), knee, 6.4, 4.4, hide, skin, 12, 0.4)
+        k.rod(knee, (x, side * 9, 4), 4.2, 3.6, dark, None, 12, 0.4)
+        k.rod((x + 0.6, side * 9, 5), (x + 1.4, side * 9, 0), 4.4, 5.0, BOOT, None, 12, 0.2)
+    oval(k, (0, 0, z + breath * 0.4), (62, 31, 32), hide, Vector((0.12, 0, 1)), skin, 0.5, 12, 22)
+    oval(k, (22, 0, z + 3), (30, 29, 31), hide, None, skin, 0.5, 12, 20)
+    oval(k, (-22, 0, z + 2), (28, 29, 29), hide, None, skin, 0.5, 12, 20)
+    if spec.get("hump"):
+        oval(k, (17, 0, z + 18), (19, 14, 17), hide, None, skin, 0.5, 10, 16)
+    # Up for the first part of the round, then down in the grass.
+    down = 0.5 - 0.5 * math.cos(math.tau * min(1.0, max(0.0, (t - 0.25) / 0.75)))
+    chew = 0.8 * math.sin(math.tau * t * 8)
+    neck, head = Vector((30, 0, z + 6)), Vector((52, 2 + chew * 0.4, z + 13)).lerp(Vector((49, 3 + chew, 15)), down)
+    k.rod(neck - Vector((6, 0, 2)), head, 11.5, 7.8, hide, skin, 16, 0.4)
+    face = Vector((0.94, 0, -0.34)).lerp(Vector((0.5, 0, -0.87)), down).normalized()
+    over = Vector((-face.z, 0, face.x)).normalized()
+    if over.z < 0:
+        over = -over
+    k.rod(head - face * 3, head + face * 14, 7.6, 5.2, hide, skin, 16, 0.4)
+    oval(k, head + face * 15, (10, 11, 9), pale if not spec.get("hump") else dark, None, None, 0.3)
+    for side in (1, -1):
+        base = head - face * 2 + over * 5 + Vector((0, side * 4.5, 0))
+        if spec.get("hump"):
+            bend, tip = base + Vector((0, side * 6, 0)) + over * 6, base + Vector((0, side * 7, 0)) + over * 15
+        else:
+            # Wide and swept back, as a buffalo's are.
+            bend, tip = base + Vector((0, side * 14, 0)) - face * 4 + over * 3, base + Vector((0, side * 17, 0)) - face * 15 + over * 9
+        k.rod(base, bend, 2.9, 2.2, horn, None, 9, 0.3)
+        k.rod(bend, tip, 2.2, 0.6, horn, None, 9, 0.3)
+        ear = head - face * 1 + Vector((0, side * 7, 0))
+        k.rod(ear, ear + Vector((-1, side * 9, -2)), 2.6, 1.0, dark, None, 8, 0.3)
+    swing = math.sin(math.tau * t * 2) * 7
+    k.rod((-35, 0, z + 9), (-41, swing * 0.4, z - 8), 1.9, 1.5, dark, None, 8)
+    k.rod((-41, swing * 0.4, z - 8), (-41, swing, z - 23), 1.5, 2.8, dark, None, 8)
+
+
+def bird(k, spec, t):
+    """A big white bird on the wing, black at the wings' ends."""
+    white, black, bill = ck.rgb(spec.get("feathers", "f4efe2")), ck.rgb(spec.get("tips", "3a3632")), ck.rgb("d98a3e")
+    beat = math.sin(math.tau * t)
+    z = 30.0 - beat * 1.6
+    oval(k, (0, 0, z), (22, 8, 7.5), white, None, None, 0.2)
+    k.rod((8, 0, z + 0.5), (17, 0, z + 1.6), 2.6, 1.8, white, None, 9, 0.1)
+    k.rod((17, 0, z + 1.6), (25, 0, z + 0.8), 1.5, 0.4, bill, None, 7, 0.1)
+    k.mesh([(-9, -2.5, z), (-9, 2.5, z), (-21, 4.2, z - 0.4), (-21, -4.2, z - 0.4)], [[0, 1, 2, 3], [3, 2, 1, 0]], white, None, 0.1)
+    for side in (1, -1):
+        # The outer half follows the inner one a little late, as wings do.
+        a, b = 0.62 * beat + 0.10, 0.62 * math.sin(math.tau * t - 0.9) + 0.02
+        elbow = Vector((2, side * 17 * math.cos(a), z + 1.5 + 17 * math.sin(a)))
+        tip = elbow + Vector((-5, side * 19 * math.cos(b), 19 * math.sin(b)))
+        root = Vector((3, side * 2.5, z + 1.5))
+        inner = [root + Vector((5, 0, 0)), elbow + Vector((5, 0, 0)), elbow + Vector((-6, 0, 0)), root + Vector((-7, 0, 0))]
+        k.mesh(inner, [[0, 1, 2, 3], [3, 2, 1, 0]], white, None, 0.1)
+        k.mesh([elbow + Vector((5, 0, 0)), tip + Vector((2, 0, 0)), tip + Vector((-4, 0, 0)), elbow + Vector((-6, 0, 0))], [[0, 1, 2, 3], [3, 2, 1, 0]], black, None, 0.1)
+
+
 def _flames(k, first):
     out = set()
     for i in range(first, len(k.faces)):
@@ -373,4 +451,4 @@ def _flames(k, first):
     return out
 
 
-WITHOUT_BONES = {"mule": mule, "fire": fire}
+WITHOUT_BONES = {"mule": mule, "fire": fire, "cattle": cattle, "bird": bird}

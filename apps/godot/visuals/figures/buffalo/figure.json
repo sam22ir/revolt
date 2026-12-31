@@ -1,0 +1,10 @@
+{
+	"about": "The river camp's buffalo: grazes, looks up, grazes again.",
+	"build": "cattle",
+	"hide": "6a625c",
+	"size": 0.95,
+	"clips": {"idle": {"frames": 16, "fps": 4, "ways": [3, 5]}},
+	"shadow": 44,
+	"lazy": true,
+	"tap_width": 2.0
+}

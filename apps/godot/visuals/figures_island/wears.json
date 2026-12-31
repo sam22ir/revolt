@@ -46,6 +46,12 @@
 			"cloak": "brick",
 			"hem": "short"
 		},
+		"fisher": {
+			"coat": "linen",
+			"trousers": "earth",
+			"scarf": "teal",
+			"head": "palm"
+		},
 		"guard": {
 			"coat": "olive",
 			"trousers": "khaki",

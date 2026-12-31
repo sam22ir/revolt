@@ -7,6 +7,7 @@ its name.
 - `music/` and `ui/`: composed in code by `tools/sound/make_music.py` (a gasba-like flute, a bendir, a plucked string). Nothing sampled, nothing to license.
   `ui/blast.ogg` (a gate giving way) is made the same way by `tools/sound/make_blast.py`.
 - `camp/`: ElevenLabs sound effects (`eleven_text_to_sound_v3`), levelled and made to loop by `tools/sound/build_sounds.py`.
+  `camp/rain.ogg` is made in code (`tools/sound/make_rain.py`).
 - `people/`: the five people's lines in Darija (`<who>_<line>.ogg`, the keys `people.<who>.say.*`), ElevenLabs speech (`eleven_v4`), all in the workspace flow
   https://elevenlabs.io/app/flows/FwFgTcFeVSwVWi3JcfMM . One take per person holds all their lines, `[long pause]` between them; `build_sounds.py` cuts it by the
   word times that come with it. Voices: Salah `wZ6E1XvJnMjmRvpvp2vY` (Amin), Rabah `dbXZnF5pfQqN00XGwlRF` (Ben Chamsou) and Kaddour `tBRg3CVXzLEo4QScAJVD` (Ilyas osm)

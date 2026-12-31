@@ -994,7 +994,7 @@ func _update_sound(now: int) -> void:
 	var beds := SoundModel.beds(_base.view.hearing() if on_base else {}, scene)
 	if not on_base:
 		# The camp is still there behind a page; the map has its own height and wind.
-		beds = {"wind": 0.7 if _screen == "map" else 0.3, "birds": (0.35 if _screen == "map" else 0.2) * (1.0 - float(scene["night"])), "night": 0.3 * float(scene["night"])}
+		beds = {"wind": 0.7 if _screen == "map" else 0.3, "birds": (0.35 if _screen == "map" else 0.2) * (1.0 - float(scene["night"])), "night": 0.3 * float(scene["night"]), "rain": (0.0 if _screen == "map" else 0.25) * float(scene.get("rain", 0.0))}
 	GameSound.scene(beds, SoundModel.track(_screen, float(scene["night"]), CampArt.modern))
 
 ## Fits the base, and the Reports screen, between the HUD and the nav bar; called when either changes size.

@@ -22,6 +22,9 @@ var _houses := Node2D.new()
 var _front := Node2D.new()
 ## The evening, the night and the lamps, over all of it.
 var _light := CampLight.new()
+## The boats and the mill, on the ground; the birds and the rain, over everyone.
+var _scenery := CampSceneryLayer.new()
+var _sky: CampSky
 var _levels: Dictionary = {}
 var _sites: Array = []
 var _summary: Dictionary = {}
@@ -42,7 +45,8 @@ func build() -> void:
 	_shades.draw.connect(_draw_shades)
 	_behind.draw.connect(func() -> void: _draw_figures(_behind, _people[0]))
 	_front.draw.connect(func() -> void: _draw_figures(_front, _people[1]))
-	for part: Node2D in [_ground, _shades, _behind, _houses, _front, _light]:
+	_sky = CampSky.new(_puff)
+	for part: Node2D in [_ground, _scenery, _shades, _behind, _houses, _front, _sky, _light]:
 		add_child(part)
 	_lay_ground()
 	# One place per building, farthest first, so a nearer one is always over the one behind it.
@@ -71,6 +75,7 @@ func _lay_ground() -> void:
 		_water.set_shader_parameter("flow", FLOW.get(CampArt.home, 1.0))
 		stream.material = _water
 		_ground.add_child(stream)
+	_scenery.lay()
 	_ground.queue_redraw()
 
 ## What to draw: building levels, the buildings being upgraded, the time, and what the camp shows of the
@@ -91,7 +96,13 @@ func set_state(levels: Dictionary, sites: Array, now_ms: int, summary: Dictionar
 			visual.tick(now_ms, not summary.get("food_low", false))
 	if _water != null:
 		_water.set_shader_parameter("seconds", fposmod(now_ms / 1000.0, 600.0))
-	_light.show_time(now_ms if summary.get("people", false) else -1, levels, summary)
+	var living := bool(summary.get("people", false)) and not CampArt.modern
+	var rain := CampWeather.rain(now_ms, _land) if living else 0.0
+	_scenery.show_time(now_ms)
+	if living:
+		_sky.show_time(now_ms, _land, rain, float(CampDay.light(now_ms)["night"]))
+	_sky.visible = living
+	_light.show_time(now_ms if summary.get("people", false) else -1, levels, summary, rain)
 	_behind.queue_redraw()
 	_front.queue_redraw()
 	draw_count += 1
@@ -139,6 +150,9 @@ static func _building(id: String, n: int) -> Node2D:
 			body.texture = CampArt.body(id, n)
 			body.position = box.position - visual.position
 			body.scale = box.size / body.texture.get_size()
+			for part in visual.get_children():
+				if part is FlagPart:
+					(part as FlagPart).fly(CampArt.home)
 		return visual
 	return _picture(CampArt.body(id, n), CampArt.body_rect(id, n))
 
@@ -154,7 +168,8 @@ static func _picture(tex: Texture2D, rect: Rect2) -> Sprite2D:
 func _stand(id: String) -> void:
 	var up := built(id)
 	var n := look(id)
-	var key := "%s|%d|%s" % [up, n, _sites.has(id)]
+	var level := int(_levels.get(id, 1))
+	var key := "%s|%d|%s" % [up, level, _sites.has(id)]
 	if _standing.has(id) and _standing[id]["key"] == key:
 		return
 	var place := _houses.get_node(id) as Node2D
@@ -163,6 +178,12 @@ func _stand(id: String) -> void:
 		old.queue_free()
 	var node := _building(id, n) if up else _picture(CampArt.place(id), CampLayout.plot_rect(id))
 	place.add_child(node)
+	if up:
+		var gains := Node2D.new()
+		gains.name = "Gains"
+		for piece: Dictionary in CampArt.grown(id, level)["pieces"]:
+			gains.add_child(_picture(load(piece["picture"]), piece["rect"]))
+		place.add_child(gains)
 	if _sites.has(id):
 		place.add_child(_picture(CampArt.scaffold(id), CampArt.scaffold_rect(id)))
 	_standing[id] = {"key": key, "node": node, "shade": CampArt.shade(id, n) if up else null, "shade_rect": CampArt.shade_rect(id, n) if up else Rect2()}

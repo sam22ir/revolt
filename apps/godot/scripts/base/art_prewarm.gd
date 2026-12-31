@@ -3,7 +3,7 @@ extends RefCounted
 ## Starts loading the camp's pictures on worker threads while the session request is still on the wire, so the later blocking
 ## load() calls in CampArt and CampLife find them already in the resource cache.
 
-const DIRS: Array[String] = ["ground", "buildings", "cards", "still"]
+const DIRS: Array[String] = ["ground", "buildings", "cards", "still", "scenery"]
 
 static func start() -> void:
 	for dir in DIRS:

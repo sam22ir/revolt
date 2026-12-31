@@ -4,7 +4,7 @@ extends RefCounted
 ## view, the time of day and what the camp is doing go in, gains from 0 to 1 come out. Zoomed in on the stream you hear the stream; from
 ## above it is mostly wind and birds.
 
-const BEDS: Array[String] = ["wind", "stream", "fire", "birds", "night", "camp", "hammer", "column"]
+const BEDS: Array[String] = ["wind", "stream", "fire", "birds", "night", "rain", "camp", "hammer", "column"]
 const NEAR := 230.0
 ## Heard this much from anywhere: the fall at the top of the camp carries.
 const STREAM_FAR := 0.16
@@ -12,7 +12,7 @@ const STREAM_FAR := 0.16
 const SILENT := 0.02
 
 ## `view`: {centre (world units the screen's middle shows), zoom (1 = the whole camp)}. `scene`: {night 0 to 1, hammer_at (Vector2 or null),
-## column_at (Vector2 or null), fire (bool), people (0 to 1)}. Empty `view` (no camp on screen) is silence.
+## column_at (Vector2 or null), fire (bool), people (0 to 1), rain (0 to 1)}. Empty `view` (no camp on screen) is silence.
 static func beds(view: Dictionary, scene: Dictionary) -> Dictionary:
 	var out := {}
 	for id in BEDS:
@@ -30,7 +30,10 @@ static func beds(view: Dictionary, scene: Dictionary) -> Dictionary:
 	out["stream"] = maxf(STREAM_FAR, water * lerpf(0.45, 1.0, close))
 	if scene.get("fire", false):
 		out["fire"] = near(at, CampPlaces.spot("fire"), close) * lerpf(0.4, 1.0, close)
-	out["birds"] = (1.0 - night) * lerpf(0.8, 0.5, close)
+	var rain := clampf(float(scene.get("rain", 0.0)), 0.0, 1.0)
+	out["rain"] = rain * 0.8
+	# Nobody sings in the rain.
+	out["birds"] = (1.0 - night) * (1.0 - rain) * lerpf(0.8, 0.5, close)
 	out["night"] = night * 0.9
 	out["camp"] = float(scene.get("people", 1.0)) * lerpf(0.55, 0.35, night) * lerpf(0.7, 0.45, close)
 	for bed: String in ["hammer", "column"]:
