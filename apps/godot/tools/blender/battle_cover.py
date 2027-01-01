@@ -1,5 +1,6 @@
 """What the two sides of the battle picture take cover behind (art/battle/cover.webp): boulders in the colours of each ground, sandbags,
-crates, a dry-stone wall, felled logs, sharpened stakes, all low enough for a kneeling rifle to look over. Run from apps/godot:
+crates, a dry-stone wall, felled logs, sharpened stakes, all low enough for a kneeling rifle to look over, each with the shade it throws; and the
+craters a bundle leaves (the game colours them like the ground they are in). Run from apps/godot:
 
   blender -b -P tools/blender/battle_cover.py              the sheet, and where each piece is in it (data/battle-cover.json)
   DRAFT=1 blender -b -P tools/blender/battle_cover.py      a rough one
@@ -25,8 +26,8 @@ import camp_render as cr  # noqa: E402
 
 DETAIL = 1.7
 # The room of one piece, painting px, and where its middle stands in it.
-ROOM, FOOT = (230, 170), (115, 112)
-COLUMNS = 6
+ROOM, FOOT = (340, 220), (140, 144)
+COLUMNS = 5
 # The front: square to the way ours aim.
 FRONT = 18.0
 MOSS, DARK_STONE, RED_STONE, TAN = ck.rgb("8c9276"), ck.rgb("5d5668"), ck.rgb("b9805f"), ck.rgb("c7a076")
@@ -90,7 +91,37 @@ def stakes(k):
         k.rock(Vector((x, 8, 4)), (w, 30, h * 1.4), col=DARK_STONE, upright=0.4, cuts=8)
 
 
+
+def crater(r, seed):
+    """A bowl of burnt earth with a torn rim, and what it threw out round it."""
+    def make(k):
+        k.rng.seed(seed)
+        n, rings = 44, ((0.0, 0.5), (0.42, 0.6), (0.66, 1.6), (0.86, 8.0), (1.0, 11.5), (1.2, 6.5), (1.5, 1.6), (1.72, 0.05))
+        earth, burnt = ck.rgb("c09468"), ck.rgb("32261f")
+        lump = [1 + k.rng.uniform(-0.09, 0.09) for _ in range(n)]
+        high = [k.rng.uniform(0.55, 1.35) for _ in range(n)]
+        points = [Vector((math.cos(math.tau * i / n) * r * q * lump[i], math.sin(math.tau * i / n) * r * q * lump[i], z * (high[i] if q > 0.7 else 1) * r / 46)) for q, z in rings for i in range(n)]
+        ink = 0.56
+        for a in range(len(rings) - 1):
+            t = (0.0, 0.12, 0.42, 0.72, 0.9, 1.0, 1.0)[a]
+            for i in range(n):
+                streak = 1 - 0.34 * max(0.0, math.sin(i * 2.3) * math.sin(i * 0.9 + 1)) if a > 3 else 1.0
+                col = tuple((b + (e - b) * t) * streak for b, e in zip(burnt, earth))
+                j = (i + 1) % n
+                k.faces.append([len(k.verts) + v for v in (a * n + i, a * n + j, (a + 1) * n + j, (a + 1) * n + i)][::-1])
+                k.cols.append(col)
+                k.inks.append(ink)
+                k.texs.append(0.9)
+        k.verts += [k.frame @ p for p in points]
+        for i in range(int(r * 0.42)):
+            a, q = k.rng.uniform(0, math.tau), k.rng.uniform(0.9, 2.05)
+            big = k.rng.uniform(3, 9) * (1.25 if q < 1.3 else 0.8)
+            k.stone((math.cos(a) * r * q, math.sin(a) * r * q, big * 0.35 + (5 if q < 1.25 else 0)), (big * 1.3, big, big * 0.8), k.rng.uniform(0, 180), k.shade(earth if i % 3 else ck.rgb("6b4e3a"), 0.12), jitter=0.25)
+    return make
+
+
 PIECES = {
+    "crater": crater(34, 41), "crater_b": crater(37, 44), "crater_big": crater(62, 47),
     **{"%s_b" % n: make(c, s) for n, make, c, s in (
         ("boulders_tan", boulders, TAN, 23), ("boulder_tan", boulder, TAN, 25), ("boulders_red", boulders, RED_STONE, 27), ("boulder_red", boulder, RED_STONE, 28),
         ("boulders_moss", boulders, MOSS, 31), ("boulder_moss", boulder, MOSS, 32), ("boulders_dark", boulders, DARK_STONE, 34), ("boulder_dark", boulder, DARK_STONE, 35))},
@@ -112,10 +143,7 @@ def main():
         make(k)
         # Everything stands flat on the ground, however deep it was set.
         k.verts = [Vector((v.x, v.y, max(0.0, v.z))) for v in k.verts]
-        obj = cr.add(name, k, mat)
-        img, _ = cr.shoot(s, (0, 0, *ROOM), scale * cr.SHRINK, 0.62 * 1.1)
-        bpy.data.objects.remove(obj)
-        img = camp_ink.shrink(img, cr.SHRINK)
+        img = cr.sprite(s, mat, k, (0, 0, *ROOM), scale * cr.SHRINK, cr.SHRINK, 0.62 * 1.1)
         seen = np.argwhere(img[..., 3] > 0.01)
         (y0, x0), (y1, x1) = np.maximum(seen.min(0) - 2, 0), seen.max(0) + 3
         cells.append((name, img[y0:y1, x0:x1], (FOOT[0] * scale - x0, FOOT[1] * scale - y0)))

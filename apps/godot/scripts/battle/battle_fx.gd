@@ -116,11 +116,18 @@ static func bundle(on: CanvasItem, puff: Texture2D, s: Dictionary, since: float,
 	on.draw_line(at - turn * 0.85, at + turn * 0.85, Color("9a7648") * light, 4.2, true)
 	on.draw_circle(at + turn * 1.25, 2.6, Color(1.0, 0.95, 0.7))
 
-## The black mark a blast leaves on the ground.
-static func scorch(on: CanvasItem, puff: Texture2D, b: Dictionary, since: float) -> void:
-	if since >= 0.0:
-		var k := 2.0 if b["gate"] else (1.3 if b.get("big", false) else 0.8)
-		soft(on, puff, b["pos"], Vector2(150, 70) * k, Color(0.10, 0.06, 0.04, 0.75 * minf(1.0, since * 6.0)))
+## Smoke that keeps rising from a place, `k` as thick as a burning truck's.
+static func column(on: CanvasItem, at: Vector2, t: float, k: float, color: Color, strength: float) -> void:
+	for i in 7:
+		var f := fposmod(t * 0.26 + i / 7.0, 1.0)
+		var h := GroundMath.hash01(i, 6, 87)
+		cloud(on, at + Vector2(46.0 * f * f + 9.0 * sin(f * 6.0 + i), -190.0 * f) * k, (34.0 + 92.0 * f) * k * (0.85 + 0.3 * h), Color(color, strength * minf(1.0, f * 6.0) * pow(1.0 - f, 1.3)))
+
+## Something burning since a blast, `strong` 0 to 1.
+static func burning(on: CanvasItem, at: Vector2, t: float, strong: float, light: Color) -> void:
+	column(on, at - Vector2(0, 30), t, 1.0, SOOT.lightened(0.12) * light, 0.72 * strong)
+	for part: Array in [[Vector2(-26, 4), 24.0, 0.0], [Vector2(20, 10), 28.0, 210.0], [Vector2(0, 14), 34.0, 90.0]]:
+		MapSheet.fire(on.get_canvas_item(), at + part[0], float(part[1]) * strong, t * 1000.0, part[2])
 
 ## Fire inside, smoke round it and up, earth flying out, a ring of dust along the ground.
 static func blast(on: CanvasItem, puff: Texture2D, b: Dictionary, since: float, light: Color) -> void:
@@ -148,20 +155,6 @@ static func blast(on: CanvasItem, puff: Texture2D, b: Dictionary, since: float, 
 			var v := Vector2((GroundMath.hash01(i, 8, 85) - 0.5) * 420.0, -250.0 - 230.0 * h) * k * 0.8
 			var p := at + v * since + Vector2(0, 620.0 * since * since)
 			on.draw_circle(p, (3.0 + 4.0 * h) * k * 0.8, Color(Color("4a3a2c") * light, 1.0 - since / 1.1))
-
-## The dark hole where a gate was, and its timbers on the ground.
-static func hole(on: CanvasItem, at: Vector2, k: float, since: float, light: Color) -> void:
-	if since < 0.0:
-		return
-	var dark := Color(0.07, 0.04, 0.03, minf(1.0, since * 8.0))
-	var edge := PackedVector2Array()
-	for p: Array in [[-52, 6], [-56, -34], [-44, -78], [-22, -104], [0, -112], [26, -102], [46, -76], [54, -36], [50, 8], [20, 14], [-16, 12]]:
-		edge.append(at + Vector2(p[0], p[1]) * k)
-	on.draw_colored_polygon(edge, dark)
-	for i in 9:
-		var h := GroundMath.hash01(i, 3, 81)
-		var q := at + Vector2((GroundMath.hash01(i, 1, 82) - 0.5) * 170.0, 10.0 + h * 26.0)
-		on.draw_colored_polygon(PackedVector2Array([q + Vector2(-9 - 6 * h, 4), q + Vector2(-4, -8 - 5 * h), q + Vector2(8, -6), q + Vector2(12, 5)]), Color(Color("5a4636") * light, dark.a))
 
 ## The rifle someone let go of, falling and then lying beside them.
 static func dropped(on: CanvasItem, at: Vector2, since: float, ours: bool, size: float, color: Color) -> void:

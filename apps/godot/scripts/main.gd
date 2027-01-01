@@ -1000,14 +1000,14 @@ func _watch_or_open(id: String) -> void:
 	if not _watch(id):
 		_open_report(id)
 
-## What the land is like where a report was fought (BattlePlaces.of), or {} before the map is in.
+## What the land is like where a report was fought (BattlePlaces.of): at home, ours.
 func _land_of(report: Dictionary) -> Dictionary:
 	var target: Variant = report.get("target")
 	if not _loaded or not target is Dictionary or not WireCheck.is_num(target.get("x")) or not WireCheck.is_num(target.get("y")):
-		return {}
+		return {"land": CampArt.home}
 	var x := int(target["x"])
 	var y := int(target["y"])
-	return {"terrain": _map.terrain_at_tile(x, y), "down": float(x + y) / (2.0 * maxi(_map.size, 1))}
+	return {"land": CampArt.home if report.get("sweep") is Dictionary or bool(report.get("atCamp", false)) else LandLook.at(x, y), "terrain": _map.terrain_at_tile(x, y), "down": float(x + y) / (2.0 * maxi(_map.size, 1))}
 
 func _watch(id: String) -> bool:
 	for r: Dictionary in _session.reports:

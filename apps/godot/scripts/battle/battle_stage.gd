@@ -1,7 +1,7 @@
 class_name BattleStage
 extends Control
-## The battle picture itself: the painted ground, the cover, everyone on it and what flies between them, at the moment `seconds` of a plan
-## (BattleModel). It only draws; BattleScene runs the clock. The ground is a picture: it does not mirror in Arabic.
+## The battle picture itself: the land (BattleGround), and on it the cover, the trees and grass, everyone who fights and what flies between
+## them, at the moment `seconds` of a plan (BattleModel). It only draws; BattleScene runs the clock. It does not mirror in Arabic.
 
 ## Picture units per painting px of a figure at its full size, and how fine the figures and the cover are drawn (their sheets' px per painting px).
 const UNIT := 1.05
@@ -12,15 +12,19 @@ const ONCE: Array[String] = ["shoot", "fire", "strike", "hit", "fall", "rise", "
 ## The colour that flies off each kind of cover.
 const STONE := {"tan": Color("c7a076"), "red": Color("b9805f"), "moss": Color("8c9276"), "dark": Color("6d6478"), "sandbags": Color("b59a6c"), "sandbags_short": Color("b59a6c"), "crates": Color("7d583c"), "logs": Color("8a6038"), "wall": Color("c9bda9"), "stakes": Color("54423a")}
 const COVER := "res://data/battle-cover.json"
+const COVER_SHEET := "res://art/battle/cover.webp"
 
 var seconds := 0.0
 var _plan: Dictionary = {}
 var _place: Dictionary = {}
 var _world := Vector2(768, 1152)
 var _keys: Array = []
-var _field: Texture2D
+## The pictures of what stands on the ground, held while the fight is shown.
 var _sheet: Texture2D
+var _wild: Texture2D
+var _stock: Dictionary = {}
 var _puff := CampLife.puff_texture()
+var _ground := BattleGround.new()
 var _picture := Control.new()
 ## Fire and flashes, added to the light of the picture.
 var _lights := Control.new()
@@ -39,7 +43,7 @@ static func pieces() -> Dictionary:
 func _init() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for layer: Control in [_picture, _lights]:
+	for layer: Control in [_ground, _picture, _lights]:
 		layer.set_anchors_preset(Control.PRESET_FULL_RECT)
 		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -53,7 +57,8 @@ func _init() -> void:
 
 ## The pictures a plan needs, to have them ready before it starts.
 static func pictures(plan: Dictionary) -> Array[String]:
-	var out: Array[String] = [BattlePlaces.path(plan["place"]), "res://art/battle/cover.webp"]
+	var out := BattleGround.pictures(plan["ground"])
+	out.append_array([COVER_SHEET, BattleWild.sheet_path(BattlePlaces.land_of(plan["ground"]))])
 	for kind: String in kinds(plan):
 		out.append_array(FigureLibrary.paths_of(kind))
 	return out
@@ -66,11 +71,14 @@ static func kinds(plan: Dictionary) -> Array:
 
 func show_plan(plan: Dictionary) -> void:
 	_plan = plan
-	_place = BattlePlaces.PLACES[plan["place"]]
-	_world = BattlePlaces.world(plan["place"])
+	_place = BattlePlaces.facts(plan["ground"])
+	_world = BattlePlaces.world(plan["ground"])
 	_keys = BattleCamera.keys(plan)
-	_field = load(BattlePlaces.path(plan["place"]))
-	_sheet = load("res://art/battle/cover.webp")
+	_ground.show_plan(plan)
+	_sheet = load(COVER_SHEET)
+	var land := BattlePlaces.land_of(plan["ground"])
+	_wild = load(BattleWild.sheet_path(land))
+	_stock = BattleWild.stock(land)
 	_shot_at = PackedFloat32Array()
 	_struck = []
 	for c: Dictionary in plan["covers"]:
@@ -83,10 +91,15 @@ func show_plan(plan: Dictionary) -> void:
 
 func clear() -> void:
 	_plan = {}
-	_field = null
+	_ground.clear()
 	_sheet = null
+	_wild = null
 
 func redraw() -> void:
+	if not _plan.is_empty():
+		var jolt := BattleModel.shake(_plan, seconds) * 20.0
+		_view = BattleCamera.view(_keys, seconds, size, _world, Vector2(sin(seconds * 61.0), cos(seconds * 47.0)) * jolt)
+		_ground.redraw(seconds, _view, _light())
 	_picture.queue_redraw()
 	_lights.queue_redraw()
 
@@ -95,26 +108,25 @@ func _light() -> Color:
 	return NIGHT if _plan["tactic"] == "night" else _place.get("tint", Color.WHITE)
 
 func _depth(at: Vector2) -> float:
-	return BattlePlaces.depth(_plan["place"], at.y)
+	return BattlePlaces.depth(_plan["ground"], at.y)
 
 func _draw_picture() -> void:
 	if _plan.is_empty():
 		return
 	var t := seconds
-	var jolt := BattleModel.shake(_plan, t) * 20.0
-	_view = BattleCamera.view(_keys, t, _picture.size, _world, Vector2(sin(t * 61.0), cos(t * 47.0)) * jolt)
 	var light := _light()
 	_picture.draw_set_transform_matrix(_view)
-	_picture.draw_texture_rect(_field, Rect2(Vector2.ZERO, _world), false, light)
-	for b: Dictionary in _plan["blasts"]:
-		BattleFx.scorch(_picture, _puff, b, t - float(b["at"]))
-		if b["gate"]:
-			BattleFx.hole(_picture, b["pos"], float(_place.get("hole", 1.0)), t - float(b["at"]), light)
 	# Everything that stands on the ground, the farthest first.
 	var list := []
 	for i in (_plan["covers"] as Array).size():
 		list.append([(_plan["covers"][i]["at"] as Vector2).y, "cover", i])
 	list.append([(_place["flag"] as Vector2).y, "flag", 0])
+	for i in (_place["trees"] as Array).size():
+		list.append([(_place["trees"][i][1] as Vector2).y, "tree", i])
+	for i in (_place["grass"] as Array).size():
+		if BattleGround.torn(_plan, _place["grass"][i][0], t):
+			continue
+		list.append([(_place["grass"][i][0] as Vector2).y, "grass", i])
 	var poses := []
 	for s: Dictionary in _plan["soldiers"]:
 		var p := BattleModel.pose(_plan, s, t)
@@ -129,8 +141,15 @@ func _draw_picture() -> void:
 				_draw_cover(it[2], t, light)
 			"flag":
 				_draw_flag(t)
+			"tree":
+				var tree: Array = _place["trees"][it[2]]
+				BattleWild.draw(_picture, _wild, _stock["pieces"][tree[0]], _stock["px"], tree[1], tree[2], BattleWild.lean(_plan, tree[1], t, 1.0), light)
+			"grass":
+				var tuft: Array = _place["grass"][it[2]]
+				BattleWild.draw(_picture, _wild, _stock["pieces"][BattleWild.tuft(tuft[1], _place["air"])], _stock["px"], tuft[0], tuft[2], BattleWild.lean(_plan, tuft[0], t, 3.2), light, 1)
 			_:
 				_draw_soldier(_plan["soldiers"][it[2]], poses[it[2]], t, light)
+	_draw_burning(t, light)
 	for s: Dictionary in _plan["smokes"]:
 		BattleFx.screen(_picture, s, t - float(s["at"]), light)
 	for s: Dictionary in _fired(t, BattleFx.WISP_S):
@@ -144,6 +163,7 @@ func _draw_picture() -> void:
 	for b: Dictionary in _plan["blasts"]:
 		BattleFx.blast(_picture, _puff, b, t - float(b["at"]), light)
 	_draw_marks(poses, t)
+	BattleWild.birds(_picture, _plan, _place, t, light)
 	BattleFx.air(_picture, _puff, _place["air"], _world, t, light)
 	_picture.draw_set_transform_matrix(Transform2D.IDENTITY)
 	_shade()
@@ -160,18 +180,35 @@ func _stone(shot: Dictionary) -> Color:
 
 func _draw_cover(i: int, t: float, light: Color) -> void:
 	var c: Dictionary = _plan["covers"][i]
-	var facts: Dictionary = pieces()["pieces"][c["piece"]]
 	var at: Vector2 = c["at"]
 	# A shot into it shakes it.
 	var last := _struck[i].bsearch(t, false) - 1
 	if last >= 0 and t - _struck[i][last] < 0.16:
 		var since := t - _struck[i][last]
 		at += Vector2(1.6, -0.8) * sin(since * 90.0) * (1.0 - since / 0.16)
-	var k := UNIT / float(pieces()["px"]) * _depth(at)
+	piece(_picture, c["piece"], at, _depth(at), light)
+
+## A piece of the cover sheet with the shade it throws, its foot at `at`.
+static func piece(on: CanvasItem, name_: String, at: Vector2, size: float, light: Color) -> void:
+	var facts: Dictionary = pieces()["pieces"][name_]
+	var k := UNIT / float(pieces()["px"]) * size
 	var r: Array = facts["rect"]
 	var from := Rect2(r[0], r[1], r[2], r[3])
-	BattleFx.soft(_picture, _puff, at + Vector2(6, 6), Vector2(from.size.x * 1.12, from.size.x * 0.44) * k, CampLife.GROUND_SHADOW * Color(1, 1, 1, 1.25))
-	_picture.draw_texture_rect_region(_sheet, Rect2(at - Vector2(facts["foot"][0], facts["foot"][1]) * k, from.size * k), from, light)
+	on.draw_texture_rect_region(load(COVER_SHEET), Rect2(at - Vector2(facts["foot"][0], facts["foot"][1]) * k, from.size * k), from, light)
+
+## The smoke and fire of what burns: the camp's fire, or what a blast set alight.
+func _draw_burning(t: float, light: Color) -> void:
+	var since := BattleGround.broken(_plan, t)
+	var lit := _place.has("after")
+	if lit and since < 0.0:
+		return
+	for i in (_place["smokes"] as Array).size():
+		var at: Vector2 = _place["smokes"][i]
+		if lit:
+			BattleFx.burning(_picture, at, t, minf(1.0, since * 0.8), light)
+		else:
+			MapSheet.fire(_picture.get_canvas_item(), at + Vector2(0, 20), 22.0, t * 1000.0)
+			BattleFx.column(_picture, at - Vector2(0, 22), t, 0.5, BattleFx.SMOKE * light, 0.30)
 
 func _draw_soldier(s: Dictionary, p: Dictionary, t: float, light: Color) -> void:
 	var card := FigureLibrary.card(s["kind"], p["clip"])
@@ -242,7 +279,7 @@ func _draw_flag(t: float) -> void:
 ## Dark corners, so the eye stays on the fight.
 func _shade() -> void:
 	var s := _picture.size
-	var dark := Color(0.05, 0.02, 0.01, 0.34)
+	var dark := Color(0.05, 0.02, 0.01, 0.24)
 	var none := Color(dark, 0.0)
 	var w := s.x * 0.16
 	_picture.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(w, 0), Vector2(w, s.y), Vector2(0, s.y)]), PackedColorArray([dark, none, none, dark]))
@@ -272,7 +309,13 @@ func _draw_lights() -> void:
 		if since >= 0.0 and since < 1.0:
 			_glow(b["pos"], 430.0 if b["gate"] else (300.0 if b.get("big", false) else 190.0), TORCH, (0.35 + 0.65 * dark) * pow(1.0 - since, 2.0))
 	if _plan["place"] == "fortress":
-		_glow(Vector2(384, 120), 520.0, Color(1.0, 0.25, 0.1), 0.24 + 0.05 * sin(t * 3.0))
+		_glow(Vector2(384, 120), 520.0, Color(1.0, 0.25, 0.1), 0.16 + 0.04 * sin(t * 3.0))
+	for l: Array in _place["lights"]:
+		_glow(l[0], float(l[1]), TORCH, 0.30 * maxf(dark, 0.55) + 0.05 * sin(t * 11.0 + (l[0] as Vector2).x))
+	var burns := BattleGround.broken(_plan, t) if _place.has("after") else -1.0
+	if burns > 0.0:
+		for at: Vector2 in _place["smokes"]:
+			_glow(at, 150.0, TORCH, minf(1.0, burns) * (0.36 * maxf(dark, 0.6) + 0.06 * sin(t * 13.0)))
 	if night:
 		# Torches where they keep watch.
 		for u: float in [-0.9, 0.05, 0.95]:

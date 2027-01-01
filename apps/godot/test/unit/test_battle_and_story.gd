@@ -157,11 +157,52 @@ func test_the_scene_plays_through_and_says_what_it_cost() -> void:
 	scene._more.pressed.emit()
 	assert_signal_emitted_with_parameters(scene, "report_requested", ["r60-75"])
 	assert_false(scene.is_open())
-	for place: String in BattlePlaces.ids():
-		assert_true(ResourceLoader.exists(BattlePlaces.path(place)), place)
-		for line: String in BattlePlaces.PLACES[place]["cover"]:
-			for piece: String in BattlePlaces.PLACES[place]["cover"][line]:
+
+func test_every_ground_has_all_that_the_land_says() -> void:
+	assert_eq(BattlePlaces.ids().size(), 8)
+	for ground: String in BattlePlaces.grounds():
+		for path: String in BattleGround.pictures(ground):
+			assert_true(ResourceLoader.exists(path), path)
+		var g := BattlePlaces.facts(ground)
+		var land := BattlePlaces.land_of(ground)
+		assert_true(ResourceLoader.exists(BattleWild.sheet_path(land)), land)
+		for line: String in g["cover"]:
+			for piece: String in g["cover"][line]:
 				assert_true(BattleStage.pieces()["pieces"].has(piece), piece)
+		for tree: Array in g["trees"]:
+			assert_true(BattleWild.stock(land)["pieces"].has(tree[0]), "%s in %s" % [tree[0], ground])
+		for tuft: Array in g["grass"]:
+			assert_true(BattleWild.stock(land)["pieces"].has(BattleWild.tuft(tuft[1], g["air"])), ground)
+		assert_lt(float(g["theirs"]), float(g["mid"]))
+		assert_lt(float(g["mid"]), float(g["ours"]))
+		assert_eq(bool(g.get("blast") != null), g.has("after"), "%s: what blows up is seen blown up" % ground)
+	for piece: String in BattleGround.CRATERS:
+		assert_true(BattleStage.pieces()["pieces"].has(piece), piece)
+
+func test_every_land_has_its_own_ground_where_it_differs() -> void:
+	for land: String in ["vietnam", "island"]:
+		for place: String in ["pass", "road", "post", "fort", "camp", "forest"]:
+			var own := BattlePlaces.key(place, land)
+			assert_eq(own, "%s_%s" % [place, land])
+			assert_eq(BattlePlaces.land_of(own), land)
+			for line: String in ["theirs", "mid", "ours"]:
+				assert_eq(BattlePlaces.facts(own)[line], BattlePlaces.facts(place)[line])
+		assert_eq(BattlePlaces.key("fortress", land), "fortress", "the same dark walls everywhere")
+	assert_eq(BattlePlaces.key("pass", LandLook.FIRST), "pass")
+	var r := _made(60, 5, 5, 40, 40, "victory")
+	r["target"] = {"kind": "patrol", "level": 3, "x": 5, "y": 5}
+	assert_eq(BattleModel.plan(r, {"land": "island", "terrain": "plain", "down": 0.9})["ground"], "pass_island", "only the first land has dunes")
+
+func test_a_blast_bends_the_trees_away_and_they_come_to_rest() -> void:
+	var plan := {"blasts": [{"at": 10.0, "pos": Vector2(300, 400), "gate": false}]}
+	var still := {"blasts": []}
+	for side: float in [-1.0, 1.0]:
+		var at := Vector2(300 + 120 * side, 400)
+		var pushed := BattleWild.lean(plan, at, 10.1, 1.0) - BattleWild.lean(still, at, 10.1, 1.0)
+		assert_gt(pushed * side, 0.03, "away from it")
+		assert_almost_eq(BattleWild.lean(plan, at, 12.0, 1.0), BattleWild.lean(still, at, 12.0, 1.0), 0.0001)
+	for i in 50:
+		assert_lt(absf(BattleWild.lean(still, Vector2(i * 15, i * 20), i * 0.7, 1.0)), 0.06, "a wind, not a storm")
 
 func test_twice_as_fast_takes_half_as_long() -> void:
 	var took := []
@@ -223,7 +264,7 @@ func test_only_saboteurs_open_a_gate_and_the_officer_falls_last() -> void:
 
 func test_the_camera_never_shows_the_edge_of_the_picture() -> void:
 	for place: String in BattlePlaces.ids():
-		var plan := BattleModel.plan(_made(60, 5, 12, 60, 60, "victory")).merged({"place": place, "held": place == "camp"}, true)
+		var plan := BattleModel.plan(_made(60, 5, 12, 60, 60, "victory")).merged({"place": place, "ground": place, "held": place == "camp"}, true)
 		var keys := BattleCamera.keys(plan)
 		for screen: Vector2 in [Vector2(1080, 2400), Vector2(720, 1280), Vector2(1600, 1200)]:
 			for i in 40:
