@@ -1,0 +1,56 @@
+name: Deploy to production
+
+# Manual only, and only from main: builds the web client, applies the pending D1 migrations and deploys the Worker
+# (`deploy:prod`, docs/deploy.md). Needs the repository secret CLOUDFLARE_API_TOKEN. Roll back with `wrangler rollback`.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never two deploys at once, and never one cut off half-way.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.0
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      - name: Install Godot and its export templates
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          curl -fsSL -o /tmp/godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          curl -fsSL -o /tmp/templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q /tmp/godot.zip -d /tmp/godot && sudo mv "/tmp/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          tpl="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$tpl" && unzip -q /tmp/templates.tpz -d /tmp/templates && mv /tmp/templates/templates/* "$tpl/"
+
+      - name: Build, migrate and deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CI: "true"
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add the repository secret CLOUDFLARE_API_TOKEN first (docs/deploy.md)."
+            exit 1
+          fi
+          pnpm --filter @revolt/server deploy:prod
+
+      - name: The live server answers
+        run: curl -fsS --retry 5 --retry-delay 5 -o /dev/null -w "%{http_code}\n" https://revolt-server.nafaa-store.workers.dev/
