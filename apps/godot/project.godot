@@ -6,11 +6,9 @@ config/name="revolt"
 config/version="0.1.1"
 config/quit_on_go_back=false
 config/icon="res://art/app_icon/icon_512.png"
-run/main_scene="res://scenes/main.tscn"
-boot_splash/bg_color=Color(0.07, 0.04, 0.02, 1)
-boot_splash/image="res://art/boot/splash.png"
-boot_splash/stretch_mode=4
-boot_splash/use_filter=true
+run/main_scene="res://scenes/start.tscn"
+boot_splash/bg_color=Color(0, 0.118, 0.075, 1)
+boot_splash/show_image=false
 config/features=PackedStringArray("4.7", "Mobile")
 
 [autoload]

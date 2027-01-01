@@ -5,8 +5,10 @@ class FakeApi:
 	extends RefCounted
 	var replies: Array = []
 	var asked := 0
-	func ensure_session() -> Dictionary:
+	var land := ""
+	func ensure_session(new_land := "") -> Dictionary:
 		asked += 1
+		land = new_land
 		return replies.pop_front() if not replies.is_empty() else {"ok": true, "status": 200, "data": {}}
 
 class FakeSession:
@@ -40,6 +42,11 @@ func test_a_good_network_needs_one_try() -> void:
 	_session.replies = [YES]
 	assert_eq(await _run(), YES)
 	assert_eq(_waits, [])
+
+func test_the_chosen_land_goes_with_the_new_account() -> void:
+	_session.replies = [YES]
+	await SignInFlow.new(_api, _session, func(_n: int) -> void: pass).run("token", "island")
+	assert_eq(_api.land, "island")
 
 func test_lost_requests_are_asked_again() -> void:
 	_api.replies = [LOST, LOST]

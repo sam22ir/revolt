@@ -1,8 +1,7 @@
 class_name LanguageSetting
 extends RefCounted
 ## The language the player picked in Settings, kept on this device in the same user:// file as the privacy choice
-## (section `language`, key `locale`). Missing or unsupported values fall back to the default (`en`), as before the choice
-## was saved. Pure apart from the file: the caller applies the returned code to TranslationServer.
+## (section `language`, key `locale`). Until one is picked the game speaks the phone's own language when it can, else English. Pure apart from the file: the caller applies the returned code to TranslationServer.
 
 const FILE := "user://settings.cfg"
 const SECTION := "language"
@@ -13,13 +12,15 @@ const DEFAULT := "en"
 static func is_supported(lang: Variant) -> bool:
 	return lang is String and LANGS.has(lang)
 
-## The saved language, or DEFAULT when nothing valid is saved (no file, no key, or an unsupported code).
-static func load_locale(path := FILE) -> String:
+## The saved language; when nothing valid is saved (no file, no key, or an unsupported code) the phone's (`phone`, as "ar" or "ar_DZ"), or DEFAULT.
+static func load_locale(path := FILE, phone := OS.get_locale_language()) -> String:
+	var own := phone.left(2).to_lower()
+	var fallback := own if is_supported(own) else DEFAULT
 	var cfg := ConfigFile.new()
 	if cfg.load(path) != OK:
-		return DEFAULT
-	var value: Variant = cfg.get_value(SECTION, KEY, DEFAULT)
-	return value if is_supported(value) else DEFAULT
+		return fallback
+	var value: Variant = cfg.get_value(SECTION, KEY, fallback)
+	return value if is_supported(value) else fallback
 
 ## Saves a supported language. An unsupported code is refused and nothing is written; returns whether it was saved.
 static func save_locale(lang: String, path := FILE) -> bool:

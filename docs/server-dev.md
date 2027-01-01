@@ -34,6 +34,7 @@ All JSON. The device sends `Authorization: Bearer <token>`; every answer carries
 | `GET /v1/state` | | `{ account, state, now }` — state computed at server time |
 | `POST /v1/intent` | `{ type: "upgrade", building }` | `{ ok, reason?, state, now }` |
 | `POST /v1/auth/google` | `{ idToken }` | `{ token, account, state, now, switched }` |
+| `POST /v1/auth/google/check` | `{ idToken }`, no session | `{ known, now }`: whether that Google account has a camp; writes nothing |
 | `POST /v1/logout` | | `{ ok, now }` — this device's session ends; other devices stay signed in |
 | `POST /v1/intent` | `{ type: "train", troop, count }` | `{ ok, reason?, state, now }` — one barracks batch |
 | `POST /v1/intent` | `{ type: "march", target, troops }` | `{ ok, reason?, state, now }` — `target` is an NPC id from the map; reasons `no_troops`, `not_enough_troops`, `too_many_marches`, `target_gone` |

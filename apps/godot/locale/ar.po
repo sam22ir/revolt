@@ -4219,20 +4219,80 @@ msgstr "الطريق إلى الاستقلال"
 msgid "launch.play"
 msgstr "العب"
 
-msgid "launch.signIn"
-msgstr "هل تلعب بالفعل؟ سجّل الدخول"
+msgid "launch.google"
+msgstr "المتابعة بحساب Google"
 
-msgid "launch.signUp"
-msgstr "إنشاء حساب بواسطة Google"
+msgid "launch.googleNote"
+msgstr "حساب Google يحفظ معسكرك ويعيده إليك على أي هاتف. بدونه يبقى على هذا الهاتف فقط."
 
-msgid "launch.loading"
-msgstr "جارٍ تجهيز المعسكر…"
-
-msgid "onboarding.working"
+msgid "launch.working"
 msgstr "جارٍ تسجيل الدخول…"
 
-msgid "onboarding.failed"
-msgstr "لم ينجح تسجيل الدخول. يمكنك المحاولة مرة أخرى أو الضغط على «العب» للبدء كضيف. ({detail})"
+msgid "launch.signInFailed"
+msgstr "لم ينجح تسجيل الدخول بحساب Google. حاول مرة أخرى، أو اضغط «العب» الآن وأضف Google لاحقًا من الإعدادات."
+
+msgid "launch.signInOffline"
+msgstr "لا رد من الخادم، فلم يتم تسجيل دخولك بعد. تحقّق من الإنترنت وحاول مرة أخرى."
+
+msgid "launch.signedOut"
+msgstr "تم تسجيل خروجك على هذا الهاتف. هل ربطت معسكرك بحساب Google؟ تابع به لتستعيد معسكرك. أما «العب» فيبدأ معسكرًا جديدًا."
+
+msgid "launch.doing.game"
+msgstr "المعسكر يستيقظ…"
+
+msgid "launch.doing.server"
+msgstr "نتصل بالقيادة…"
+
+msgid "launch.doing.camp"
+msgstr "جارٍ تجهيز المعسكر…"
+
+msgid "launch.retry"
+msgstr "حاول الآن"
+
+msgid "launch.trouble.offline.title"
+msgstr "لا يوجد اتصال"
+
+msgid "launch.trouble.offline.text"
+msgstr "تحقّق من الإنترنت، أو بدّل بين الواي فاي وبيانات الهاتف. اللعبة تعيد المحاولة تلقائيًا."
+
+msgid "launch.trouble.server.title"
+msgstr "الخادم لا يجيب"
+
+msgid "launch.trouble.server.text"
+msgstr "الإنترنت عندك سليم، والمشكلة من جهتنا. اللعبة تعيد المحاولة تلقائيًا."
+
+msgid "launch.trouble.crowded.title"
+msgstr "لاعبون كثر في وقت واحد"
+
+msgid "launch.trouble.crowded.text"
+msgstr "ينضم لاعبون جدد كثر من شبكتك. انتظر قليلًا، فاللعبة تعيد المحاولة تلقائيًا."
+
+msgid "launch.trouble.refused.title"
+msgstr "تعذّر بدء اللعبة"
+
+msgid "launch.trouble.refused.text"
+msgstr "حاول مرة أخرى. إذا تكرر الأمر فابحث عن إصدار أحدث من اللعبة."
+
+msgid "launch.tip.1"
+msgstr "معسكرك يعمل وأنت غائب، إلى أن تمتلئ مخازنه."
+
+msgid "launch.tip.2"
+msgstr "المس مقاتليك على الخريطة لتستدعيهم إلى المعسكر أو لتسرّعهم."
+
+msgid "launch.tip.3"
+msgstr "كلما ارتفع مستوى مقر القيادة زاد عدد المسيرات في وقت واحد، حتى أربع."
+
+msgid "launch.tip.4"
+msgstr "في التحالف، يستطيع أصدقاؤك تقصير وقت البناء عندك."
+
+msgid "launch.tip.5"
+msgstr "ساعد القرى، فستثق بك وتعلّمك ما تعرفه."
+
+msgid "launch.tip.6"
+msgstr "هدية تنتظرك كل يوم، وإن فاتك يوم فلن تخسر شيئًا."
+
+msgid "launch.tip.7"
+msgstr "انتبه إلى الأماكن الكبيرة على الخريطة: كلما كبر المكان اشتدت حراسته."
 
 msgid "guide.skip"
 msgstr "تخطي"

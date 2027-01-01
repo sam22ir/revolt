@@ -973,13 +973,48 @@ export const fr: LocaleShape = {
   launch: {
     tagline: "Le chemin de l'indépendance",
     play: "Jouer",
-    signIn: "Déjà en jeu ? Se connecter",
-    signUp: "S'inscrire avec Google",
-    loading: "Préparation du camp…",
-  },
-  onboarding: {
+    google: "Continuer avec Google",
+    googleNote: "Google enregistre votre camp et le retrouve sur tout téléphone. Sans lui, il reste sur ce téléphone seulement.",
     working: "Connexion…",
-    failed: "La connexion n'a pas fonctionné. Vous pouvez réessayer ou appuyer sur « Jouer » pour commencer en invité. ({{detail}})",
+    signInFailed: "La connexion avec Google n'a pas fonctionné. Réessayez, ou appuyez sur « Jouer » et ajoutez Google plus tard dans les Réglages.",
+    signInOffline: "Le serveur ne répond pas : vous n'êtes pas encore connecté. Vérifiez votre connexion et réessayez.",
+    signedOut: "Vous avez été déconnecté sur ce téléphone. Votre camp est lié à Google ? Continuez avec Google pour le retrouver. « Jouer » commence un nouveau camp.",
+    /** What the game does while the bar fills. */
+    doing: {
+      game: "Le camp se réveille…",
+      server: "Appel au quartier général…",
+      camp: "Préparation du camp…",
+    },
+    retry: "Réessayer",
+    /** Why the game cannot start; it tries again by itself. */
+    trouble: {
+      offline: {
+        title: "Pas de connexion",
+        text: "Vérifiez votre connexion, ou passez du Wi-Fi aux données mobiles. Le jeu réessaie tout seul.",
+      },
+      server: {
+        title: "Le serveur ne répond pas",
+        text: "Votre connexion est bonne : le problème vient de nous. Le jeu réessaie tout seul.",
+      },
+      crowded: {
+        title: "Beaucoup de joueurs à la fois",
+        text: "Beaucoup de nouveaux joueurs arrivent depuis votre réseau. Patientez un peu : le jeu réessaie tout seul.",
+      },
+      refused: {
+        title: "Le jeu n'a pas pu démarrer",
+        text: "Réessayez. Si cela se reproduit, cherchez une version plus récente du jeu.",
+      },
+    },
+    /** Shown one at a time while the game loads. */
+    tip: {
+      1: "Votre camp travaille en votre absence, jusqu'à ce que ses réserves soient pleines.",
+      2: "Touchez vos combattants sur la carte pour les rappeler ou les presser.",
+      3: "Plus votre quartier général est haut, plus de colonnes peuvent marcher à la fois : jusqu'à quatre.",
+      4: "Dans une alliance, vos amis peuvent raccourcir vos constructions.",
+      5: "Aidez les villages. Ils vous feront confiance et vous apprendront ce qu'ils savent.",
+      6: "Un cadeau vous attend chaque jour. Un jour manqué ne fait rien perdre.",
+      7: "Repérez les grands lieux sur la carte : plus le lieu est grand, plus sa garde est forte.",
+    },
   },
   guide: {
     skip: "Passer",

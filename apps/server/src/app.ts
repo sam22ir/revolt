@@ -4,7 +4,7 @@ import type { Ctx } from "./handlers/context.ts";
 import { getFort, postFortClaim } from "./handlers/fort.ts";
 import { postEraPreview } from "./handlers/admin.ts";
 import { postPushRegister } from "./handlers/push.ts";
-import { postGoogle } from "./handlers/google.ts";
+import { postGoogle, postGoogleCheck } from "./handlers/google.ts";
 import { createGuest } from "./handlers/guest.ts";
 import { postIntent } from "./handlers/intent.ts";
 import { postLogout } from "./handlers/logout.ts";
@@ -52,6 +52,7 @@ const ROUTES: Record<string, Handler> = {
   "POST /v1/chat/report": postChatReport,
   "POST /v1/intent": postIntent,
   "POST /v1/auth/google": postGoogle,
+  "POST /v1/auth/google/check": postGoogleCheck,
   "POST /v1/logout": postLogout,
   "GET /v1/map": getMap,
   "GET /v1/lands": getLands,

@@ -8,8 +8,13 @@ func before_each() -> void:
 func after_all() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 
-func test_a_missing_file_falls_back_to_english() -> void:
-	assert_eq(LanguageSetting.load_locale(PATH), "en")
+func test_until_one_is_chosen_the_game_speaks_the_phones_language() -> void:
+	assert_eq(LanguageSetting.load_locale(PATH, "ar"), "ar")
+	assert_eq(LanguageSetting.load_locale(PATH, "fr_DZ"), "fr")
+	assert_eq(LanguageSetting.load_locale(PATH, "de"), "en", "a language the game does not speak")
+	assert_eq(LanguageSetting.load_locale(PATH, ""), "en")
+	LanguageSetting.save_locale("en", PATH)
+	assert_eq(LanguageSetting.load_locale(PATH, "ar"), "en", "the player's own choice wins")
 
 func test_a_saved_choice_is_loaded_back() -> void:
 	assert_true(LanguageSetting.save_locale("ar", PATH))
@@ -26,16 +31,16 @@ func test_an_invalid_value_in_the_file_falls_back_to_english() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("language", "locale", "klingon")
 	cfg.save(PATH)
-	assert_eq(LanguageSetting.load_locale(PATH), "en")
+	assert_eq(LanguageSetting.load_locale(PATH, "en"), "en")
 	cfg.set_value("language", "locale", 42)
 	cfg.save(PATH)
-	assert_eq(LanguageSetting.load_locale(PATH), "en", "a non-string is not a language")
+	assert_eq(LanguageSetting.load_locale(PATH, "en"), "en", "a non-string is not a language")
 
 func test_a_file_without_the_language_section_falls_back_to_english() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("privacy", "crash_reports", true)
 	cfg.save(PATH)
-	assert_eq(LanguageSetting.load_locale(PATH), "en")
+	assert_eq(LanguageSetting.load_locale(PATH, "en"), "en")
 
 func test_saving_the_language_keeps_the_privacy_choice_in_the_same_file() -> void:
 	Privacy.set_crash_reports(true, PATH)

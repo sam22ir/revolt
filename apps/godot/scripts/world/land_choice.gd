@@ -3,7 +3,9 @@ extends Control
 ## "Choose your revolution": before a new player's account is made, the lands they may start in, one great picture at a time that breathes
 ## slowly, the others waiting as small pictures below. A closed land shows through fog. Only for a start with more than one open land.
 
-signal chosen(land: String)
+## The land the player begins in, or null when they went back.
+signal answered(land: Variant)
+signal back_pressed
 
 const CREAM := Color("f6e8c8")
 const INK := Color("2a190d")
@@ -18,6 +20,8 @@ var _head := UiKit.label("", UiKit.BIG, CREAM, true)
 var _desc := UiKit.label("", UiKit.BODY + 1.0, CREAM, false, true)
 var _state := UiKit.label("", UiKit.SMALL + 1.0, HudTheme.GOLD, true)
 var _begin := Button.new()
+var _back_button := Button.new()
+var _back_icon := HudIcon.new("back", 26.0)
 var _thumbs := HBoxContainer.new()
 var _t := 0.0
 var _drag := NAN
@@ -28,7 +32,8 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
 	for p: Picture in [_back, _front]:
-		p.set_anchors_preset(Control.PRESET_FULL_RECT)
+		# A little past the screen's edges, where its inked outline is not seen.
+		p.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, -roundi(HudTheme.px(4)))
 		p.radius = 0.0
 		p.rim = Color.TRANSPARENT
 		p.focus = Vector2(0.5, 0.5)
@@ -65,10 +70,33 @@ func _init() -> void:
 	_begin.add_theme_font_size_override("font_size", HudTheme.font(UiKit.BIG))
 	_begin.add_theme_font_override("font", load(UiKit.BOLD))
 	HudTheme.dress(_begin, "green")
-	_begin.pressed.connect(func() -> void: chosen.emit(_land))
+	_begin.pressed.connect(func() -> void: answered.emit(_land))
+	back_pressed.connect(func() -> void: answered.emit(null))
 	foot.add_child(_begin)
 	add_child(foot)
+	_build_back()
 	set_process(false)
+
+func _build_back() -> void:
+	var row := HBoxContainer.new()
+	row.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	row.offset_left = HudTheme.px(14)
+	row.offset_right = -HudTheme.px(14)
+	row.offset_top = HudTheme.px(36)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_back_button.focus_mode = Control.FOCUS_NONE
+	_back_button.custom_minimum_size = Vector2(UiKit.TAP, UiKit.TAP) * HudTheme.SCALE
+	HudTheme.dress(_back_button, "wood")
+	_back_icon.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_back_icon.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_back_icon.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_back_button.add_child(_back_icon)
+	_back_button.pressed.connect(func() -> void: back_pressed.emit())
+	row.add_child(_back_button)
+	add_child(row)
+
+func back_button() -> Button:
+	return _back_button
 
 ## The lands of a GET /v1/lands reply that this build knows; [] for anything else.
 static func open_lands(reply: Variant) -> Array:
@@ -79,6 +107,7 @@ static func open_lands(reply: Variant) -> Array:
 func open(lands: Array) -> void:
 	_open = lands
 	visible = true
+	_back_icon.flip_h = Fmt.lang() == "ar"
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.45)
 	set_process(true)
