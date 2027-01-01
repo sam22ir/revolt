@@ -15,14 +15,14 @@ import {
   type World,
 } from "@revolt/rules";
 import { findAccountById, type Account } from "../db/accounts.ts";
-import { findMembership, memberCount, type Membership } from "../db/alliances.ts";
+import { memberCount, type Membership } from "../db/alliances.ts";
 import { loadBase, saveBaseStatement } from "../db/bases.ts";
 import { isUniqueViolation } from "../db/db.ts";
 import { findRequest, listOpenRequests } from "../db/help.ts";
 import { writeTicks } from "../db/missions.ts";
 import { HttpError, json, readJson } from "../http.ts";
 import { companionsOf } from "./alliance-view.ts";
-import { authenticate, type Ctx } from "./context.ts";
+import { authenticateMember, type Ctx } from "./context.ts";
 import { bestEffort } from "./viewer.ts";
 
 const refuse = (ctx: Ctx, reason: AllianceBlockReason): Response => json({ ok: false, reason, now: ctx.now });
@@ -48,16 +48,18 @@ const helpOnce = (state: BaseState, kind: HelpKind, now: number): { state: BaseS
  * company lend their hand at once, in the same batch.
  */
 export const postHelpRequest = async (ctx: Ctx): Promise<Response> => {
-  const { account } = await authenticate(ctx);
   const { kind } = await readJson(ctx.req);
+  const { account, membership: m } = await authenticateMember(ctx);
   if (!isHelpKind(kind)) throw new HttpError("bad_request");
   const db = ctx.env.DB;
-  const m = await findMembership(db, account.id);
   if (m === null) return refuse(ctx, "not_member");
-  const world = await loadWorld(db, account.server);
-  const companions = (await companionsOf(ctx, account, m, await memberCount(db, m.allianceId))).length;
+  const [world, companions, first] = await Promise.all([
+    loadWorld(db, account.server),
+    memberCount(db, m.allianceId).then(async (n) => (await companionsOf(ctx, account, m, n)).length),
+    loadBase(db, account.id),
+  ]);
   for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
-    const stored = await loadBase(db, account.id);
+    const stored = attempt === 0 ? first : await loadBase(db, account.id);
     if (stored === null) throw new HttpError("not_found");
     let state = advance(stored.state, ctx.now, world);
     const job = helpableJob(state, kind, ctx.now);
@@ -86,7 +88,7 @@ export const postHelpRequest = async (ctx: Ctx): Promise<Response> => {
       if (isAssertFailure(e)) continue;
       throw e;
     }
-    await notifyHelp(ctx, m.allianceId);
+    ctx.later("room notify", () => notifyHelp(ctx, m.allianceId));
     const request: HelpRequestView = { id, handle: account.handle, kind, endsAt, helps, maxHelps: MAX_HELPS_PER_REQUEST, mine: true, helped: false };
     return json({ ok: true, request, ...(helps === 0 ? {} : { state }), now: ctx.now });
   }
@@ -147,7 +149,7 @@ const give = async (ctx: Ctx, account: Account, m: Membership, world: World, req
       if (isAssertFailure(e)) continue;
       throw e;
     }
-    await bestEffort("mission ticks", () =>
+    ctx.later("mission ticks", () =>
       writeTicks(db, account.id, [missionTick(account.home, ctx.now, "helps_given", `help:${req.id}`, 1)], ctx.now),
     );
     return { ok: true, request: { id: req.id, accountId: req.accountId, kind: req.kind, endsAt, helps: req.helps + 1, maxHelps: MAX_HELPS_PER_REQUEST, mine: false, helped: true } };
@@ -157,30 +159,28 @@ const give = async (ctx: Ctx, account: Account, m: Membership, world: World, req
 
 /** POST /v1/help/give `{ requestId }` — one help for one member's job. */
 export const postHelpGive = async (ctx: Ctx): Promise<Response> => {
-  const { account } = await authenticate(ctx);
   const requestId = (await readJson(ctx.req)).requestId;
+  const { account, membership: m } = await authenticateMember(ctx);
   if (typeof requestId !== "string" || requestId.length === 0 || requestId.length > 64) throw new HttpError("bad_request");
-  const m = await findMembership(ctx.env.DB, account.id);
   if (m === null) return refuse(ctx, "not_member");
   const r = await give(ctx, account, m, await loadWorld(ctx.env.DB, account.server), requestId);
   if (!r.ok) return refuse(ctx, r.reason);
-  await notifyHelp(ctx, m.allianceId);
+  ctx.later("room notify", () => notifyHelp(ctx, m.allianceId));
   const { accountId, ...request } = r.request;
   return json({ ok: true, request: { ...request, handle: (await findAccountById(ctx.env.DB, accountId))?.handle ?? "" }, now: ctx.now });
 };
 
 /** POST /v1/help/all — helps every open request the player has not helped yet, HELP_ALL_MAX at a time. `left` says how many still wait. */
 export const postHelpAll = async (ctx: Ctx): Promise<Response> => {
-  const { account } = await authenticate(ctx);
+  const { account, membership: m } = await authenticateMember(ctx);
   const db = ctx.env.DB;
-  const m = await findMembership(db, account.id);
   if (m === null) return refuse(ctx, "not_member");
-  const open = (await listOpenRequests(db, m.allianceId, account.id, ctx.now)).filter((r) => !r.mine && !r.helped && r.helps < r.maxHelps);
+  const [all, world] = await Promise.all([listOpenRequests(db, m.allianceId, account.id, ctx.now), loadWorld(db, account.server)]);
+  const open = all.filter((r) => !r.mine && !r.helped && r.helps < r.maxHelps);
   if (open.length === 0) return refuse(ctx, "no_help_open");
-  const world = await loadWorld(db, account.server);
   let helped = 0;
   // One after the other: two requests can be the same member's, and each changes their base.
   for (const r of open.slice(0, HELP_ALL_MAX)) if ((await give(ctx, account, m, world, r.id)).ok) helped += 1;
-  if (helped > 0) await notifyHelp(ctx, m.allianceId);
+  if (helped > 0) ctx.later("room notify", () => notifyHelp(ctx, m.allianceId));
   return json({ ok: true, helped, left: Math.max(0, open.length - HELP_ALL_MAX), help: await listOpenRequests(db, m.allianceId, account.id, ctx.now), now: ctx.now });
 };

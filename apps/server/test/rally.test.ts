@@ -21,7 +21,7 @@ import {
 import { expect, test } from "vitest";
 import { call, MANY_GUESTS, player, post, team, type Player, type Team } from "./alliance-helpers.ts";
 import { body, HOUR, startServer, T0, type Json, type Server } from "./harness.ts";
-import { getMap, getState, intent, march } from "./map-helpers.ts";
+import { editBase, getMap, getState, intent, march } from "./map-helpers.ts";
 import { LONG, rows } from "./rows.ts";
 
 const GATHER = RALLY_GATHER_OPTIONS_MS[0]!;
@@ -160,6 +160,7 @@ test("rally: starting, permissions, refusals, tampering, secrecy", async () => {
       ex(await startRally(s, tm.leader, npc.id, t(10000)), "too many troops").toMatchObject({ ok: false, reason: "not_enough_troops" });
       ex(await startRally(s, tm.leader, npc.id, ZERO_TROOPS), "no troops").toMatchObject({ ok: false, reason: "no_troops" });
       const near = (await getMap(s, tm.leader.token)).npcs.find((n) => n.level === 1)!;
+      await editBase(s, tm.leader.id, (st) => void ((st.levels as Record<string, number>).hq = 10));
       for (let i = 0; i < MAX_MARCHES; i++) ex((await march(s, tm.leader.token, near.id, t(1))).ok, `march ${i}`).toBe(true);
       ex(await startRally(s, tm.leader, npc.id, t(10)), "march list full").toMatchObject({ ok: false, reason: "too_many_marches" });
       ex((await getMap(s, tm.leader.token)).rallies).toEqual([]);

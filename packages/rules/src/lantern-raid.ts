@@ -49,6 +49,6 @@ export const strikeLantern = (state: AllianceBuildings, raid: LanternRaid): Alli
   builds: state.builds.map((b): AllianceBuildSite => {
     if (b.building !== raid.post || b.completedAt === null) return b;
     const level = siteLevel(b) - 1;
-    return level > 0 ? { ...b, level } : { ...b, level: 0, donated: ZERO_RESOURCES, workers: 0, startedAt: raid.at, finishAt: null, completedAt: null };
+    return level > 0 ? { ...b, level } : { ...b, level: 0, donated: ZERO_RESOURCES, workers: 0, workDone: 0, workAt: null, startedAt: raid.at, finishAt: null, completedAt: null };
   }),
 });

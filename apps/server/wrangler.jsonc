@@ -3,6 +3,9 @@
   "name": "revolt-server",
   "main": "src/index.ts",
   "compatibility_date": "2026-10-01",
+  // The database stands in Milan (D1 "EEUR", served from MXP). A request asks it several things one after the other, so the Worker runs beside it
+  // and not beside the player: one long way instead of many (docs/server-dev.md, "How fast an action answers").
+  "placement": { "region": "aws:eu-south-1" },
   // Daily cleanup (src/cleanup.ts). Locally: `wrangler dev --test-scheduled`, then GET /cdn-cgi/local/scheduled.
   // The era jump's push messages (src/push/era-push.ts) need "*/5 * * * *" here too; it is left out while the modern era is hidden, because the
   // free plan allows five triggers for the whole account. Put it back together with MODERN_ERA "1".

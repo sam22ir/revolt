@@ -1,5 +1,9 @@
 import {
   ALLIANCE_NAME_MAX,
+  BUILD_SPACING,
+  buildingFootprint,
+  footprintGap,
+  hqFootprint,
   allianceLevelFor,
   allianceTerritoryOf,
   tileKey,
@@ -42,7 +46,7 @@ import { loadWorld } from "../db/liberations.ts";
 import { listOpenRequests } from "../db/help.ts";
 import { csv } from "../env.ts";
 import { HttpError, json, readJson } from "../http.ts";
-import { authenticate, authenticateToken, type Ctx } from "./context.ts";
+import { authenticate, authenticateMember, authenticateToken, type Ctx } from "./context.ts";
 import { hqOfAlliance, hqsOfServer, notifyBuildings, ok, okBody, viewOf } from "./alliance-view.ts";
 import { bestEffort, viewerFor, viewerOf } from "./viewer.ts";
 
@@ -51,8 +55,7 @@ type Reason = AllianceBlockReason | AllianceBuildBlockReason;
 const refuse = (ctx: Ctx, reason: Reason): Response => json({ ok: false, reason, now: ctx.now });
 
 /** Tells the room's connected members that membership or ranks changed. */
-const notifyMembers = (ctx: Ctx, allianceId: string): Promise<void> =>
-  bestEffort("room notify", () => ctx.deps.room(ctx.env, allianceId).notify("members_changed"));
+const notifyMembers = (ctx: Ctx, allianceId: string): void => ctx.later("room notify", () => ctx.deps.room(ctx.env, allianceId).notify("members_changed"));
 
 /** Tells the map who a player is now (their alliance tag shows on their base). */
 const syncMap = async (ctx: Ctx, account: Account): Promise<void> => {
@@ -78,8 +81,7 @@ export const getAlliances = async (ctx: Ctx): Promise<Response> => {
 
 /** GET /v1/alliance — the player's alliance and the open help requests of its members. */
 export const getAlliance = async (ctx: Ctx): Promise<Response> => {
-  const { account } = await authenticate(ctx);
-  const m = await findMembership(ctx.env.DB, account.id);
+  const { account, membership: m } = await authenticateMember(ctx);
   if (m === null) return json({ alliance: null, help: [], now: ctx.now });
   const [alliance, help, blocked] = await Promise.all([viewOf(ctx, account, m), listOpenRequests(ctx.env.DB, m.allianceId, account.id, ctx.now), loadBlocked(ctx.env.DB, account.id)]);
   return json({ alliance, help, blocked, now: ctx.now });
@@ -107,7 +109,7 @@ export const postJoinAlliance = async (ctx: Ctx): Promise<Response> => {
   if ((await findMembership(ctx.env.DB, account.id)) !== null) return refuse(ctx, "already_member");
   const r = await joinAlliance(ctx.env.DB, account.id, id, account.server, ctx.now);
   if (!r.ok) return refuse(ctx, r.reason);
-  await notifyMembers(ctx, id);
+  notifyMembers(ctx, id);
   await syncMap(ctx, account);
   return ok(ctx, account);
 };
@@ -127,7 +129,7 @@ export const postLeaveAlliance = async (ctx: Ctx): Promise<Response> => {
     await bestEffort("map alliance removal", () => ctx.deps.map(ctx.env, m.allianceServer).removeAlliance(m.allianceId, ctx.now));
   } else {
     await bestEffort("room leave", () => room.memberChanged(account.id, null));
-    await notifyMembers(ctx, m.allianceId);
+    notifyMembers(ctx, m.allianceId);
   }
   await syncMap(ctx, account);
   return ok(ctx, account);
@@ -175,7 +177,7 @@ const memberAction = (action: MemberAction) => async (ctx: Ctx): Promise<Respons
   }
   // The write lost a race with another change (a rank moved, the member left): the rules said no at the time of writing.
   if (!changed) return refuse(ctx, "no_permission");
-  await notifyMembers(ctx, m.allianceId);
+  notifyMembers(ctx, m.allianceId);
   return ok(ctx, account);
 };
 
@@ -201,14 +203,17 @@ export const postHq = async (ctx: Ctx): Promise<Response> => {
   const db = ctx.env.DB;
   const map = ctx.deps.map(ctx.env, m.allianceServer);
   const current = await hqOfAlliance(ctx, m.allianceServer, m.allianceId);
-  const state = current === null ? null : await loadBuildings(db, m.allianceId, current);
-  const others = [...(await loadServerBuildings(db, m.allianceServer, await hqsOfServer(ctx, m.allianceServer)))]
+  const [state, all] = await Promise.all([
+    current === null ? null : loadBuildings(db, m.allianceId, current),
+    hqsOfServer(ctx, m.allianceServer).then((hqs) => loadServerBuildings(db, m.allianceServer, hqs)),
+  ]);
+  const others = [...all]
     .filter(([k]) => k !== m.allianceId)
     .map(([, v]) => v);
   const claimed = claimedTiles(others);
   // A headquarters may slide along the alliance's own ground: what the new place still holds together stands on. The rest is lost.
   const kept = state === null ? null : allianceTerritoryOf({ ...state, hq: { x, y } }, claimed);
-  const lost = state === null || kept === null ? [] : state.builds.filter((b) => !kept.tiles.has(tileKey(b.x, b.y))).map((b) => b.building);
+  const lost = state === null || kept === null ? [] : state.builds.filter((b) => !kept.tiles.has(tileKey(b.x, b.y)) || footprintGap(hqFootprint({ x, y }), buildingFootprint(b.building, b)) < BUILD_SPACING).map((b) => b.building);
   if (lost.length > 0 && confirm !== true) return json({ ok: false, reason: "buildings_will_be_lost", buildings: lost, now: ctx.now });
   // The new territory is the HQ's disc at the alliance's level. Captured zones are kept if they still connect to it.
   const radius = hqRadiusFor(allianceLevelFor(state?.donationPoints ?? 0));
@@ -225,9 +230,9 @@ export const postHq = async (ctx: Ctx): Promise<Response> => {
       const marches = (await loadWorkerMarches(db, m.allianceId)).filter((w) => gone.has(w.building));
       return dismantleStatements(db, m.allianceId, marches, lost, ctx.now);
     }, db);
-    await notifyBuildings(ctx, m.allianceId);
+    notifyBuildings(ctx, m.allianceId);
   }
-  await notifyMembers(ctx, m.allianceId);
+  notifyMembers(ctx, m.allianceId);
   return json({ ...(await okBody(ctx, account)), buildingsLost: lost, ...zones });
 };
 

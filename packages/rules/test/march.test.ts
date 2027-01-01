@@ -84,7 +84,7 @@ test("startMarch: takes troops out, refusals, march limit, training troops", () 
 
   {
     const e = ex(`allows at most MAX_MARCHES marches out at once`);
-    let s = base();
+    let s = base({ levels: { ...base().levels, hq: 10 } });
     for (let i = 0; i < MAX_MARCHES; i++) s = sent(s, march(t(1), `m${i}`));
     e(startMarch(s, march(t(1), "extra"), T0, NO_WORLD), "one too many").toMatchObject({ ok: false, reason: "too_many_marches" });
   }

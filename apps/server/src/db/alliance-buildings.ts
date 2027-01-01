@@ -1,6 +1,9 @@
 import {
   advance,
   addTroops,
+  crewLeaves,
+  crewMax,
+  wholeWork,
   allianceTerritoryOf,
   deliverWorkers,
   finishBuild,
@@ -13,6 +16,8 @@ import {
   workersWanted,
   ZERO_TROOPS,
   type AllianceBuildSite,
+  type CapturedZone,
+  type LessonPoints,
   type AllianceBuildings,
   type AllianceBuildingView,
   type BaseState,
@@ -23,10 +28,10 @@ import {
   type World,
 } from "@revolt/rules";
 import { loadBase, saveBaseStatement } from "./bases.ts";
-import { loadServerZones, loadZones } from "./alliance-zones.ts";
-import { endTogetherStatements, loadLessonPoints } from "./alliance-together.ts";
-import type { Db, DbStatement } from "./db.ts";
-import { loadWorld } from "./liberations.ts";
+import { loadServerZones, zoneOf, zonesStatement, type ZoneRow } from "./alliance-zones.ts";
+import { endTogetherStatements, lessonPointsOf, lessonPointsStatement } from "./alliance-together.ts";
+import { readAll, type Db, type DbStatement } from "./db.ts";
+import { loadWorld, loadWorldOf } from "./liberations.ts";
 
 /** A batch that found its condition changed (an assertion row was inserted): nothing was written, so the caller re-reads. */
 export const isAssertFailure = (e: unknown): boolean => e instanceof Error && /CHECK constraint failed/i.test(e.message);
@@ -60,6 +65,8 @@ interface BuildRow {
   readonly completed_at: number | null;
   readonly level: number;
   readonly finish_at: number | null;
+  readonly work_done: number;
+  readonly work_at: number | null;
 }
 
 interface MarchRow {
@@ -89,7 +96,7 @@ const parseDonated = (raw: string): Resources => {
 
 const siteOf = (r: BuildRow): AllianceBuildSite | null =>
   isAllianceBuildingId(r.building)
-    ? { building: r.building, x: r.x, y: r.y, donated: parseDonated(r.donated), workers: r.workers, startedAt: r.started_at, completedAt: r.completed_at, level: r.status === "done" ? Math.max(1, r.level) : r.level, finishAt: r.finish_at }
+    ? { building: r.building, x: r.x, y: r.y, donated: parseDonated(r.donated), workers: r.workers, startedAt: r.started_at, completedAt: r.completed_at, level: r.status === "done" ? Math.max(1, r.level) : r.level, finishAt: r.finish_at, workDone: r.work_done, workAt: r.work_at }
     : null;
 
 const marchOf = (r: MarchRow): WorkerMarch => ({
@@ -105,28 +112,44 @@ const marchOf = (r: MarchRow): WorkerMarch => ({
   from: r.from_x === null || r.from_y === null ? null : { x: r.from_x, y: r.from_y },
 });
 
-/** One alliance's buildings and treasury. `hq` comes from the map (the HQ lives there). */
-export const loadBuildings = async (db: Db, allianceId: string, hq: MapPoint): Promise<AllianceBuildings> => {
-  const t = await db.prepare("SELECT donation_points FROM alliance_treasury WHERE alliance_id = ?").bind(allianceId).first<{ donation_points: number }>();
-  const rows = await db.prepare("SELECT * FROM alliance_buildings WHERE alliance_id = ? ORDER BY started_at, building").bind(allianceId).all<BuildRow>();
+/** What an alliance has, as it stands in the database: read together, in one trip. */
+export interface Village {
+  readonly points: number;
+  readonly firstLesson: string | null;
+  readonly builds: readonly AllianceBuildSite[];
+  readonly zones: readonly CapturedZone[];
+  readonly lessons: LessonPoints;
+  readonly crews: readonly WorkerMarch[];
+}
+
+/** The reads of a village, for `readAll`, and what their rows say. */
+export const villageReads = (db: Db, allianceId: string): DbStatement[] => [
+  db.prepare("SELECT donation_points, first_lesson FROM alliance_treasury WHERE alliance_id = ?").bind(allianceId),
+  db.prepare("SELECT * FROM alliance_buildings WHERE alliance_id = ? ORDER BY started_at, building").bind(allianceId),
+  zonesStatement(db, allianceId),
+  lessonPointsStatement(db, allianceId),
+  db.prepare("SELECT * FROM alliance_worker_marches WHERE alliance_id = ? ORDER BY arrive_at, id").bind(allianceId),
+];
+
+export const villageOf = (rows: readonly unknown[][]): Village => {
+  const [treasury, builds, zones, lessons, crews] = rows as [{ donation_points: number; first_lesson: string | null }[], BuildRow[], ZoneRow[], { lesson: string; points: number }[], MarchRow[]];
   return {
-    hq,
-    donationPoints: t?.donation_points ?? 0,
-    builds: rows.results.map(siteOf).filter((s): s is AllianceBuildSite => s !== null),
-    zones: await loadZones(db, allianceId),
-    lessons: await loadLessonPoints(db, allianceId),
+    points: treasury[0]?.donation_points ?? 0,
+    firstLesson: treasury[0]?.first_lesson ?? null,
+    builds: builds.map(siteOf).filter((s): s is AllianceBuildSite => s !== null),
+    zones: zones.map(zoneOf),
+    lessons: lessonPointsOf(lessons),
+    crews: crews.map(marchOf),
   };
 };
 
-/** The points an alliance has and the lesson its leader marked. */
-export const loadTreasury = async (db: Db, allianceId: string): Promise<{ readonly points: number; readonly firstLesson: string | null }> => {
-  const r = await db.prepare("SELECT donation_points, first_lesson FROM alliance_treasury WHERE alliance_id = ?").bind(allianceId).first<{ donation_points: number; first_lesson: string | null }>();
-  return { points: r?.donation_points ?? 0, firstLesson: r?.first_lesson ?? null };
-};
+export const loadVillage = async (db: Db, allianceId: string): Promise<Village> => villageOf(await readAll(db, villageReads(db, allianceId)));
 
-/** The level the alliance's academy works at; 0 without one. */
-export const loadAcademyLevel = async (db: Db, allianceId: string): Promise<number> =>
-  (await db.prepare("SELECT level FROM alliance_buildings WHERE alliance_id = ? AND building = 'academy'").bind(allianceId).first<{ level: number }>())?.level ?? 0;
+/** The same as the rules want it. `hq` comes from the map (the HQ lives there). */
+export const buildingsOf = (v: Village, hq: MapPoint): AllianceBuildings => ({ hq, donationPoints: v.points, builds: v.builds, zones: v.zones, lessons: v.lessons });
+
+/** One alliance's buildings and treasury. */
+export const loadBuildings = async (db: Db, allianceId: string, hq: MapPoint): Promise<AllianceBuildings> => buildingsOf(await loadVillage(db, allianceId), hq);
 
 export const firstLessonStatement = (db: Db, allianceId: string, lesson: string | null): DbStatement =>
   db
@@ -135,12 +158,14 @@ export const firstLessonStatement = (db: Db, allianceId: string, lesson: string 
 
 /** Every alliance with an HQ on this server, with its buildings: what other alliances claim. */
 export const loadServerBuildings = async (db: Db, server: string, hqs: ReadonlyMap<string, MapPoint>): Promise<Map<string, AllianceBuildings>> => {
-  const treasury = await db
-    .prepare("SELECT a.id, COALESCE(t.donation_points, 0) AS points FROM alliances a LEFT JOIN alliance_treasury t ON t.alliance_id = a.id WHERE a.server = ?")
-    .bind(server)
-    .all<{ id: string; points: number }>();
-  const rows = await db.prepare("SELECT * FROM alliance_buildings WHERE server = ?").bind(server).all<BuildRow>();
-  const zones = await loadServerZones(db, server);
+  const [treasury, rows, zones] = await Promise.all([
+    db
+      .prepare("SELECT a.id, COALESCE(t.donation_points, 0) AS points FROM alliances a LEFT JOIN alliance_treasury t ON t.alliance_id = a.id WHERE a.server = ?")
+      .bind(server)
+      .all<{ id: string; points: number }>(),
+    db.prepare("SELECT * FROM alliance_buildings WHERE server = ?").bind(server).all<BuildRow>(),
+    loadServerZones(db, server),
+  ]);
   const out = new Map<string, AllianceBuildings>();
   for (const t of treasury.results) {
     const hq = hqs.get(t.id);
@@ -171,7 +196,7 @@ export const insertBuildStatement = (db: Db, allianceId: string, server: string,
 /** A standing building goes back to being built, for its next level; only while it stands as it was read. */
 export const raiseStatements = (db: Db, allianceId: string, site: AllianceBuildSite): DbStatement[] => [
   db
-    .prepare("UPDATE alliance_buildings SET status = 'building', donated = ?, workers = 0, started_at = ?, finish_at = NULL, completed_at = NULL WHERE alliance_id = ? AND building = ? AND status = 'done' AND level = ?")
+    .prepare("UPDATE alliance_buildings SET status = 'building', donated = ?, workers = 0, work_done = 0, work_at = NULL, started_at = ?, finish_at = NULL, completed_at = NULL WHERE alliance_id = ? AND building = ? AND status = 'done' AND level = ?")
     .bind(donatedJson(site.donated), site.startedAt, allianceId, site.building, siteLevel(site)),
   assertion(db, "changes() = 1"),
 ];
@@ -224,30 +249,26 @@ export class BaseLedger {
   constructor(
     private readonly db: Db,
     private readonly now: number,
+    /** The maps of the accounts the caller knows already: those need not be looked up. */
+    private readonly servers: Readonly<Record<string, string>> = {},
   ) {}
-
-  /** The map the account's camp stands on. */
-  async serverOf(accountId: string): Promise<string> {
-    return (await this.db.prepare("SELECT server FROM accounts WHERE id = ?").bind(accountId).first<{ server: string }>())?.server ?? "";
-  }
 
   /** The freed regions of the map the account's camp stands on. */
   private async worldFor(accountId: string): Promise<World> {
-    const server = await this.serverOf(accountId);
-    const known = this.worlds.get(server);
-    if (known !== undefined) return known;
-    const world = await loadWorld(this.db, server);
-    this.worlds.set(server, world);
-    return world;
+    const server = this.servers[accountId];
+    if (server === undefined) return loadWorldOf(this.db, accountId);
+    const known = this.worlds.get(server) ?? (await loadWorld(this.db, server));
+    this.worlds.set(server, known);
+    return known;
   }
 
   /** The account's base, brought up to `now`, or null if it has none. */
   async get(accountId: string): Promise<BaseState | null> {
     const cached = this.bases.get(accountId);
     if (cached !== undefined) return cached.state;
-    const stored = await loadBase(this.db, accountId);
+    const [stored, world] = await Promise.all([loadBase(this.db, accountId), this.worldFor(accountId)]);
     if (stored === null) return null;
-    this.bases.set(accountId, { state: advance(stored.state, this.now, await this.worldFor(accountId)), version: stored.version, dirty: false });
+    this.bases.set(accountId, { state: advance(stored.state, this.now, world), version: stored.version, dirty: false });
     return this.bases.get(accountId)?.state ?? null;
   }
 
@@ -278,9 +299,18 @@ const troopsOf = (troop: TroopId, count: number): Troops => {
   return t;
 };
 
-/** Sends a worker march's troops home to the sender's base. */
+/** A crew's soldiers are home at once: their building is gone. */
 const sendHome = (ledger: BaseLedger, m: WorkerMarch): Promise<boolean> =>
-  ledger.change(m.accountId, (s) => ({ ...s, troops: addTroops(s.troops, troopsOf(m.troop, m.count)) }));
+  ledger.change(m.accountId, (s) => ({ ...s, troops: addTroops(s.troops, troopsOf(m.troop, m.count)), marches: s.marches.filter((x) => x.id !== m.id) }));
+
+/** A crew sets out for home at `at`. Those sent before crews were marches of the camp get their march now. */
+export const crewHome = (ledger: BaseLedger, m: WorkerMarch, site: MapPoint, at: number, now: number): Promise<boolean> =>
+  ledger.change(m.accountId, (s) => {
+    if (s.marches.some((x) => x.id === m.id)) return crewLeaves(s, m.id, at);
+    return m.from === null
+      ? { ...s, troops: addTroops(s.troops, troopsOf(m.troop, m.count)) }
+      : walkHome(s, { id: m.id, building: m.building, site, from: m.from, troops: troopsOf(m.troop, m.count), departAt: m.departAt, arriveAt: m.arriveAt, finishedAt: at, now });
+  });
 
 export interface SettlePlan {
   readonly statements: DbStatement[];
@@ -288,40 +318,38 @@ export interface SettlePlan {
   readonly changed: boolean;
 }
 
+/** Whether anything of the village is due by `now`: soldiers arrive, or a building is done. */
+export const villageDue = (v: Pick<Village, "builds" | "crews">, now: number): boolean =>
+  v.crews.some((m) => !m.delivered && m.arriveAt <= now) || v.builds.some((b) => b.completedAt === null && (b.finishAt ?? Infinity) <= now);
+
 /**
- * Works out what is due: each arrival adds its strength to its build; the arrival that reaches the need starts the building, and when the
- * workers' time is up it stands and every march of its own sets out for home. A march whose build is gone (or that nobody needed) goes
- * home. Pure apart from reading the senders' bases.
+ * Works out what is due, in the order it happens: soldiers arrive and go to work, and when the work is done the building stands and every
+ * crew of its own sets out for home. A crew that comes too late, or whose building is gone, turns round where it is. Pure apart from
+ * reading the senders' bases.
  */
 const planSettle = async (db: Db, allianceId: string, state: AllianceBuildings, marches: readonly WorkerMarch[], now: number): Promise<SettlePlan> => {
   const ledger = new BaseLedger(db, now);
   const removed = new Set<string>();
   const delivered: string[] = [];
   let s = state;
-  const due = marches.filter((m) => !m.delivered && m.arriveAt <= now);
   const finishedBefore = new Set<string>(state.builds.filter((b) => b.completedAt !== null).map((b) => b.building));
-  for (const m of due) {
-    const site = s.builds.find((b) => b.building === m.building);
-    const r = site !== undefined && site.completedAt === null ? deliverWorkers(s, m.building, m.count, m.arriveAt) : null;
-    if (r === null || !r.ok) {
-      await sendHome(ledger, m);
-      removed.add(m.id);
+  for (const m of marches.filter((x) => !x.delivered && x.arriveAt <= now).sort((a, b) => a.arriveAt - b.arriveAt)) {
+    s = finishBuild(s, m.building, m.arriveAt);
+    const r = deliverWorkers(s, m.building, m.count, m.arriveAt);
+    if (r.ok) {
+      s = r.state;
+      delivered.push(m.id);
       continue;
     }
-    s = r.state;
-    delivered.push(m.id);
+    const site = s.builds.find((b) => b.building === m.building);
+    await (site === undefined ? sendHome(ledger, m) : crewHome(ledger, m, site, m.arriveAt, now));
+    removed.add(m.id);
   }
   for (const b of s.builds) s = finishBuild(s, b.building, now);
-  const finishedNow = new Map(s.builds.filter((b) => b.completedAt !== null && !finishedBefore.has(b.building)).map((b) => [b.building as string, b]));
   for (const m of marches) {
-    const site = finishedNow.get(m.building);
-    if (removed.has(m.id) || site === undefined || site.completedAt === null) continue;
-    const { from } = m;
-    const finishedAt = site.completedAt;
-    if (from === null) await sendHome(ledger, m);
-    else {
-      await ledger.change(m.accountId, (b) => walkHome(b, { id: m.id, building: m.building, site, from, troops: troopsOf(m.troop, m.count), departAt: m.departAt, arriveAt: m.arriveAt, finishedAt, now }));
-    }
+    const site = s.builds.find((b) => b.building === m.building);
+    if (removed.has(m.id) || site === undefined || site.completedAt === null || finishedBefore.has(site.building)) continue;
+    await crewHome(ledger, m, site, Math.max(site.completedAt, m.arriveAt), now);
     removed.add(m.id);
   }
   const statements: DbStatement[] = [];
@@ -330,13 +358,7 @@ const planSettle = async (db: Db, allianceId: string, state: AllianceBuildings, 
     const before = state.builds.find((x) => x.building === b.building);
     if (before === undefined || (before.workers === b.workers && before.completedAt === b.completedAt)) continue;
     changed = true;
-    const status = b.completedAt === null ? "building" : "done";
-    statements.push(
-      db
-        .prepare("UPDATE alliance_buildings SET workers = ?, status = ?, completed_at = ?, level = ?, finish_at = ? WHERE alliance_id = ? AND building = ? AND workers = ? AND status = 'building'")
-        .bind(b.workers, status, b.completedAt, siteLevel(b), b.finishAt ?? null, allianceId, b.building, before.workers),
-    );
-    statements.push(assertion(db, "changes() = 1"));
+    statements.push(...crewStatements(db, allianceId, before, b));
   }
   for (const id of delivered) {
     if (removed.has(id)) continue;
@@ -348,26 +370,39 @@ const planSettle = async (db: Db, allianceId: string, state: AllianceBuildings, 
   return { statements, changed };
 };
 
+/** Writes who is at a build and how far it is, from exactly what was read. */
+export const crewStatements = (db: Db, allianceId: string, before: AllianceBuildSite, site: AllianceBuildSite): DbStatement[] => [
+  db
+    .prepare(
+      `UPDATE alliance_buildings SET workers = ?, status = ?, completed_at = ?, level = ?, finish_at = ?, work_done = ?, work_at = ?
+       WHERE alliance_id = ? AND building = ? AND workers = ? AND work_at IS ? AND status = 'building'`,
+    )
+    .bind(site.workers, site.completedAt === null ? "building" : "done", site.completedAt, siteLevel(site), site.finishAt ?? null, site.workDone ?? 0, site.workAt ?? null, allianceId, site.building, before.workers, before.workAt ?? null),
+  assertion(db, "changes() = 1"),
+];
+
 /**
- * Brings an alliance's builds up to `now`: due worker marches arrive, builds whose time is up stand and send their workers home, and
- * the changes commit in one batch. Returns true if anything changed. Reads never change state on their own, so this is
- * called by the requests that read or act on the alliance. A batch that lost a race is planned again.
+ * Brings a village up to `now` and answers with it: what is due happens, in one batch. `first` is the village as just read, so nothing is
+ * read twice when nothing is due. Reads never change state on their own, so this is called by the requests that read or act on the
+ * alliance. A batch that lost a race is planned again.
  */
-export const settleBuildings = async (db: Db, allianceId: string, hq: MapPoint, now: number): Promise<boolean> => {
+export const settledVillage = async (db: Db, allianceId: string, hq: MapPoint, now: number, first?: Village): Promise<{ readonly village: Village; readonly changed: boolean }> => {
+  let village = first ?? (await loadVillage(db, allianceId));
+  let changed = false;
   for (let attempt = 0; attempt < BUILD_ATTEMPTS; attempt++) {
-    const state = await loadBuildings(db, allianceId, hq);
-    const marches = await loadWorkerMarches(db, allianceId);
-    if (!marches.some((m) => !m.delivered && m.arriveAt <= now) && !state.builds.some((b) => b.completedAt === null && (b.finishAt ?? Infinity) <= now)) return false;
-    const plan = await planSettle(db, allianceId, state, marches, now);
-    if (plan.statements.length === 0) return false;
+    if (!villageDue(village, now)) return { village, changed };
+    const plan = await planSettle(db, allianceId, buildingsOf(village, hq), village.crews, now);
+    if (plan.statements.length === 0) return { village, changed };
     try {
       await db.batch(plan.statements);
-      return plan.changed;
+      changed = changed || plan.changed;
     } catch (e) {
       if (!isAssertFailure(e)) throw e;
     }
+    village = await loadVillage(db, allianceId);
   }
-  throw new Error(`alliance ${allianceId} buildings kept changing`);
+  if (villageDue(village, now)) throw new Error(`alliance ${allianceId} buildings kept changing`);
+  return { village, changed };
 };
 
 /**
@@ -436,6 +471,10 @@ export const buildingViews = (state: AllianceBuildings, marches: readonly Worker
       donationNeed: { ...need.donation },
       workers: b.workers,
       workersNeed: need.workers,
+      workersMax: crewMax(need),
+      work: wholeWork(need),
+      workDone: b.workDone ?? 0,
+      workAt: b.workAt ?? null,
       workersOnWay: onWay,
       active: !inactive.has(b.building),
       level: siteLevel(b),
@@ -451,7 +490,7 @@ export const buildingViews = (state: AllianceBuildings, marches: readonly Worker
   return { buildings, territory: tiles };
 };
 
-/** Worker strength a build still wants, given the strength on the way. */
+/** How many more soldiers find work on a build, given those on the way. */
 export const wantedWorkers = (site: AllianceBuildSite, marches: readonly WorkerMarch[]): number =>
   workersWanted(site, marches.filter((m) => m.building === site.building && !m.delivered).reduce((n, m) => n + m.count, 0));
 

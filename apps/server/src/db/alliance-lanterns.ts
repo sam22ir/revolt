@@ -43,7 +43,7 @@ const settleStatements = (db: Db, allianceId: string, before: AllianceBuildings,
     now.completedAt !== null
       ? db.prepare(`UPDATE alliance_buildings SET level = ? ${guard}`).bind(siteLevel(now), allianceId, raid.post, siteLevel(was))
       : db
-          .prepare(`UPDATE alliance_buildings SET status = 'building', level = 0, donated = ?, workers = 0, started_at = ?, finish_at = NULL, completed_at = NULL ${guard}`)
+          .prepare(`UPDATE alliance_buildings SET status = 'building', level = 0, donated = ?, workers = 0, work_done = 0, work_at = NULL, started_at = ?, finish_at = NULL, completed_at = NULL ${guard}`)
           .bind(donatedJson(now.donated), raid.at, allianceId, raid.post, siteLevel(was)),
   ];
 };
@@ -52,11 +52,11 @@ const settleStatements = (db: Db, allianceId: string, before: AllianceBuildings,
  * The army's visits of yesterday and today that are due: each is settled once, from the victories won near the post while it was on its
  * way. An alliance nobody opened for longer is spared the older ones. True if anything changed.
  */
-export const settleLanterns = async (db: Db, allianceId: string, hq: MapPoint, background: BackgroundId, now: number): Promise<boolean> => {
+export const settleLanterns = async (db: Db, allianceId: string, first: AllianceBuildings, background: BackgroundId, now: number): Promise<boolean> => {
   const today = missionDay(now, background);
   let changed = false;
   for (const day of [today - 1, today]) {
-    const state = await loadBuildings(db, allianceId, hq);
+    const state = changed ? await loadBuildings(db, allianceId, first.hq) : first;
     const raid = lanternRaidOn(allianceId, state, day, background);
     if (raid === null || raid.at > now || (await settled(db, allianceId, day))) continue;
     try {

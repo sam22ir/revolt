@@ -19,8 +19,10 @@ export const LAGOON_MAX = 15;
 export const LAGOON_MARGIN = 6;
 export const LAGOON_MOUTH = 3.5;
 
-/** Marches one player may have out at once. */
-export const MAX_MARCHES = 2;
+/** The command post's level that opens the first, second, third and fourth place for a march: how many groups may be out at once. */
+export const MARCH_PLACES_FROM_HQ: readonly number[] = [1, 1, 4, 7];
+/** The most marches anyone may have out at once. */
+export const MAX_MARCHES = MARCH_PLACES_FROM_HQ.length;
 
 /** Minimum tile distance between a new base and anything already on the map. */
 export const PLACEMENT_SPACING = 2;

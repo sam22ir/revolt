@@ -1,5 +1,17 @@
 import {
   advance,
+  BASE_SPAN,
+  BUILD_CLEARANCE,
+  buildingFootprint,
+  footprintGap,
+  footprintTiles,
+  groundOk,
+  hastenMarch,
+  hqFootprint,
+  TENTS,
+  turnMarch,
+  type Footprint,
+  type MarchOrderBlockReason,
   lessonBonus,
   aidOutcome,
   aidPlan,
@@ -164,7 +176,18 @@ export interface PlacedAt extends MapPoint {
 export interface HqPlace extends MapPoint {
   readonly level: number;
   readonly rallyPlaces: number;
+  /** Its buildings as the map knows them (buildingsKey), so the Worker can tell when it must be told. */
+  readonly buildings: string;
 }
+
+/** A building of an alliance as the map draws it. */
+export interface AllyBuilding extends MapPoint {
+  readonly building: string;
+  readonly level: number;
+}
+
+/** The same buildings at the same places and levels have the same key. */
+export const buildingsKey = (list: readonly AllyBuilding[]): string => [...list].map((b) => `${b.building}:${b.x}:${b.y}:${b.level}`).sort().join("|");
 
 export type SendMarchReason = MarchBlockReason | "target_gone" | AllianceBlockReason | HarvestBlockReason | AidBlockReason;
 
@@ -181,6 +204,12 @@ export type SendMarchResult =
   | { readonly ok: false; readonly reason: SendMarchReason; readonly state: BaseState }
   | { readonly ok: false; readonly error: "not_found" | "conflict" };
 
+/** What an order to a march already out came to (rules: src/march-orders.ts). */
+export type MarchOrderAnswer =
+  | { readonly ok: true; readonly state: BaseState }
+  | { readonly ok: false; readonly reason: MarchOrderBlockReason | RecallHarvestReason; readonly state: BaseState }
+  | { readonly ok: false; readonly error: "not_found" | "conflict" };
+
 export type HqResult = { readonly ok: true; readonly hq: MapPoint } | { readonly ok: false; readonly reason: AllianceBlockReason };
 
 export interface MapServiceDeps {
@@ -191,6 +220,17 @@ export interface MapServiceDeps {
   readonly newId: () => string;
   /** Whether the game's own camps live on this map (src/map/neighbours.ts). */
   readonly neighbours?: boolean;
+}
+
+/** The way of an expedition's fighters, out (`home` false) or back. */
+export interface TentsTrip {
+  readonly id: string;
+  readonly from: MapPoint;
+  readonly to: MapPoint;
+  readonly troops: Troops;
+  readonly departAt: number;
+  readonly arriveAt: number;
+  readonly home: boolean;
 }
 
 /** A march row stuck in `pending` this long (its base write never finished) is checked against the base. */
@@ -226,6 +266,9 @@ const SCHEMA = [
      x INTEGER NOT NULL, y INTEGER NOT NULL, moved_at INTEGER NOT NULL)`,
   // The tents of players' expeditions (rules: src/expedition.ts).
   `CREATE TABLE IF NOT EXISTS outposts (account_id TEXT PRIMARY KEY, x INTEGER NOT NULL, y INTEGER NOT NULL, created_at INTEGER NOT NULL)`,
+  // Every alliance's buildings, as the Worker last told (D1 has the truth): what stands on the map stands there for everyone.
+  `CREATE TABLE IF NOT EXISTS ally_buildings (alliance_id TEXT NOT NULL, building TEXT NOT NULL, x INTEGER NOT NULL, y INTEGER NOT NULL, level INTEGER NOT NULL,
+     PRIMARY KEY (alliance_id, building))`,
   // status: open → done (fought). A rally's participants are its rows in `marches`.
   `CREATE TABLE IF NOT EXISTS rallies (id TEXT PRIMARY KEY, alliance_id TEXT NOT NULL, leader_handle TEXT NOT NULL,
      npc_id TEXT NOT NULL, npc_level INTEGER NOT NULL, from_x INTEGER NOT NULL, from_y INTEGER NOT NULL,
@@ -471,7 +514,7 @@ export class MapService {
    * are closed on the next settle (D1 is async).
    */
   private startAfresh(): void {
-    for (const table of ["map_bases", "npcs", "alliance_hqs", "marches", "rallies", "liberations"]) this.deps.sql.exec(`DELETE FROM ${table}`);
+    for (const table of ["map_bases", "npcs", "alliance_hqs", "ally_buildings", "marches", "rallies", "liberations"]) this.deps.sql.exec(`DELETE FROM ${table}`);
     this.neighbours?.clear();
     this.deps.sql.exec("DELETE FROM meta WHERE key = 'terrain_seed'");
     this.setMeta("close_liberations", 1);
@@ -538,6 +581,13 @@ export class MapService {
     return { value: withGeography ? { ...snap, geography: this.geographyWire() } : snap, events: known || placed.created || gathered ? [MAP_CHANGED] : [] };
   }
 
+  private alliedViews(mine: string | null): Pick<MapSnapshot, "allied"> {
+    const found = this.rows<AllyBuilding & { alliance_id: string; tag: string }>(
+      "SELECT b.alliance_id, b.building, b.x, b.y, b.level, h.tag FROM ally_buildings b JOIN alliance_hqs h ON h.alliance_id = b.alliance_id ORDER BY b.alliance_id, b.building",
+    );
+    return found.length === 0 ? {} : { allied: found.map((b) => ({ building: b.building, x: b.x, y: b.y, level: b.level, tag: b.tag, mine: b.alliance_id === mine })) };
+  }
+
   private hqViews(mine: string | null): MapSnapshot["hqs"] {
     return this.rows<{ alliance_id: string; tag: string; x: number; y: number; level: number }>("SELECT alliance_id, tag, x, y, level FROM alliance_hqs ORDER BY alliance_id").map((h) => ({
       level: h.level,
@@ -551,7 +601,7 @@ export class MapService {
   /** The map without a camp being placed for the viewer: nothing of it is theirs but their alliance's hall. */
   peek(viewerId: string, allianceId: string | null, now: number): MapSnapshot {
     const snap = this.snapshot(viewerId, now);
-    return { ...snap, hqs: this.hqViews(allianceId), geography: this.geographyWire() };
+    return { ...snap, hqs: this.hqViews(allianceId), ...this.alliedViews(allianceId), geography: this.geographyWire() };
   }
 
   /** Sets the viewer's camp down on the first free one of `tiles`. Null when none of them is. */
@@ -588,7 +638,7 @@ export class MapService {
     return this.rows<MapPoint>("SELECT x, y FROM outposts WHERE account_id = ?", accountId)[0] ?? null;
   }
 
-  /** Pitches the tents of the viewer's expedition at `at`, or on the nearest free ground. Null when there is none near. */
+  /** Keeps the ground at `at` (or the nearest free ground) for the tents of the viewer's expedition. Null when there is none near. */
   pitch(viewer: MapViewer, at: MapPoint, now: number): MapOp<PlacedAt | null> {
     const open = this.openGround("");
     const to = open(at) ? at : this.nearest(at, open);
@@ -598,15 +648,91 @@ export class MapService {
     return { value: this.placed(to), events: [MAP_CHANGED] };
   }
 
-  /** Takes the tents down: they have left. */
+  /**
+   * The expedition's fighters walk to their tents, or home from them: a march on the map for everyone to see. The tents are seen once they
+   * are there (`created_at`), and come down as they leave.
+   */
+  walkTents(accountId: string, trip: TentsTrip): MapOp<null> {
+    const { id, from, to, departAt, arriveAt } = trip;
+    this.deps.sql.exec(
+      `INSERT INTO marches (id, account_id, npc_id, npc_level, from_x, from_y, to_x, to_y, troops, seed, depart_at, arrive_at, return_at, phase)
+       VALUES (?, ?, 'tents', 0, ?, ?, ?, ?, ?, 0, ?, ?, ?, 'returning')`,
+      id, accountId, from.x, from.y, to.x, to.y, JSON.stringify(trip.troops), departAt, arriveAt, arriveAt,
+    );
+    if (trip.home) this.deps.sql.exec("DELETE FROM outposts WHERE account_id = ?", accountId);
+    else this.deps.sql.exec("UPDATE outposts SET created_at = ? WHERE account_id = ?", arriveAt, accountId);
+    return { value: null, events: [MAP_CHANGED] };
+  }
+
+  /** Takes the tents down: nobody came, or they have left. */
   strike(accountId: string): MapOp<boolean> {
     const gone = this.rows("DELETE FROM outposts WHERE account_id = ? RETURNING account_id", accountId).length > 0;
     return { value: gone, events: gone ? [MAP_CHANGED] : [] };
   }
 
-  private outpostViews(viewerId: string): Pick<MapSnapshot, "outposts"> {
+  /** Spends the player's rare speed-up on one of their marches (rules: hastenMarch), TENTS for the expedition's. */
+  async hasten(viewer: MapViewer, id: string, now: number): Promise<MapOp<MarchOrderAnswer>> {
+    return this.order(viewer, now, (state) => {
+      const r = hastenMarch(state, id, now, this.world());
+      if (!r.ok) return r;
+      const tents = id === TENTS ? r.state.expedition : undefined;
+      return {
+        ...r,
+        then: () => {
+          if (tents !== undefined) {
+            const end = tents.homeAt ?? tents.arriveAt;
+            this.deps.sql.exec("UPDATE marches SET depart_at = ?, arrive_at = ?, return_at = ? WHERE id = ? AND account_id = ?", tents.sentAt, end, end, tents.march ?? "", viewer.accountId);
+            if (tents.homeAt === undefined) this.deps.sql.exec("UPDATE outposts SET created_at = ? WHERE account_id = ?", end, viewer.accountId);
+          } else if (r.march !== null) this.moveMarchRow(r.march, viewer.accountId);
+        },
+      };
+    });
+  }
+
+  /** Calls one of the player's marches back before it reaches its goal; a harvest at its site comes home with what it has. */
+  async turn(viewer: MapViewer, id: string, now: number): Promise<MapOp<MarchOrderAnswer>> {
+    const row = this.rows<MarchRow>("SELECT * FROM marches WHERE id = ? AND account_id = ?", id, viewer.accountId)[0];
+    if (row !== undefined && row.site_id !== null && row.phase === "at_site") return this.recallHarvest(viewer, id, now);
+    return this.order(viewer, now, (state) => {
+      const r = turnMarch(state, id, now, this.world());
+      if (!r.ok) return r;
+      return {
+        ...r,
+        then: () => {
+          this.moveMarchRow(r.march, viewer.accountId);
+          // It goes for nothing any more: its site is free for others.
+          this.deps.sql.exec("UPDATE marches SET phase = 'returning', site_id = NULL, aid = NULL WHERE id = ? AND account_id = ?", id, viewer.accountId);
+        },
+      };
+    });
+  }
+
+  /** Changes the player's base by an order, in a compare-and-set, and then the map's own copy. */
+  private async order(
+    viewer: MapViewer,
+    now: number,
+    give: (state: BaseState) => { readonly ok: true; readonly state: BaseState; readonly then: () => void } | { readonly ok: false; readonly reason: MarchOrderBlockReason; readonly state: BaseState },
+  ): Promise<MapOp<MarchOrderAnswer>> {
+    for (let i = 0; i < CAS_ATTEMPTS; i++) {
+      const stored = await loadBase(this.deps.db, viewer.accountId);
+      if (stored === null) return { value: { ok: false, error: "not_found" }, events: [] };
+      const r = give(stored.state);
+      if (!r.ok) return { value: { ok: false, reason: r.reason, state: r.state }, events: [] };
+      if (!(await saveBase(this.deps.db, viewer.accountId, r.state, stored.version, now))) continue;
+      r.then();
+      return { value: { ok: true, state: r.state }, events: [MAP_CHANGED] };
+    }
+    return { value: { ok: false, error: "conflict" }, events: [] };
+  }
+
+  private moveMarchRow(m: MarchState, accountId: string): void {
+    this.deps.sql.exec("UPDATE marches SET depart_at = ?, arrive_at = ?, return_at = ?, leave_site_at = COALESCE(?, leave_site_at) WHERE id = ? AND account_id = ?", m.departAt, m.arriveAt, m.returnAt, m.leaveSiteAt ?? null, m.id, accountId);
+  }
+
+  private outpostViews(viewerId: string, now: number): Pick<MapSnapshot, "outposts"> {
     const found = this.rows<{ account_id: string; x: number; y: number; tag: string | null; alliance_tag: string | null; home: BackgroundId | null }>(
-      "SELECT o.account_id, o.x, o.y, p.handle AS tag, p.alliance_tag, p.home FROM outposts o LEFT JOIN map_players p ON p.account_id = o.account_id ORDER BY o.created_at, o.account_id",
+      "SELECT o.account_id, o.x, o.y, p.handle AS tag, p.alliance_tag, p.home FROM outposts o LEFT JOIN map_players p ON p.account_id = o.account_id WHERE o.created_at <= ? ORDER BY o.created_at, o.account_id",
+      now,
     );
     return found.length === 0 ? {} : { outposts: found.map((o) => ({ tag: o.tag ?? "", x: o.x, y: o.y, mine: o.account_id === viewerId, alliance: o.alliance_tag, home: o.home ?? this.landOf(o) })) };
   }
@@ -636,14 +762,18 @@ export class MapService {
         departAt: m.depart_at,
         arriveAt: m.arrive_at,
         returnAt: m.return_at,
-        ...(m.site_id === null || m.leave_site_at === null ? {} : { siteId: m.site_id, leaveSiteAt: m.leave_site_at }),
+        ...(m.site_id === null ? {} : { siteId: m.site_id }),
+        ...(m.leave_site_at === null ? {} : { leaveSiteAt: m.leave_site_at }),
+        // One that leaves its goal as it "arrives" there, and holds no site, never got there.
+        ...(m.site_id === null && m.leave_site_at !== null && m.leave_site_at === m.arrive_at ? { turned: true as const } : {}),
       })),
       sites: this.sitesView(viewerId),
       villages: this.villagesView(now),
       ...(this.neighbours === null ? {} : { neighbours: this.neighbours.view(now) }),
       zones: zonesOf(Number(this.meta("terrain_seed")), MAP_SIZE).map((z) => ({ id: z.id, x: z.x, y: z.y, radius: z.radius })),
       hqs: this.hqViews(mine),
-      ...this.outpostViews(viewerId),
+      ...this.alliedViews(mine),
+      ...this.outpostViews(viewerId, now),
       // Rallies are for the alliance that called them, nobody else.
       rallies: mine === null ? [] : this.rallyViews(mine, viewerId),
       liberations: this.liberationViews(),
@@ -685,7 +815,8 @@ export class MapService {
       marches: ownable(shared.marches, owners("SELECT account_id AS owner FROM marches WHERE phase != 'pending' ORDER BY depart_at, id")),
       sites: ownable(shared.sites ?? [], (shared.sites ?? []).map((s) => holders.get(s.id) ?? "")),
       hqs: ownable(shared.hqs, owners("SELECT alliance_id AS owner FROM alliance_hqs ORDER BY alliance_id")),
-      outposts: ownable(shared.outposts ?? [], owners("SELECT account_id AS owner FROM outposts ORDER BY created_at, account_id")),
+      outposts: ownable(shared.outposts ?? [], this.rows<{ owner: string }>("SELECT account_id AS owner FROM outposts WHERE created_at <= ? ORDER BY created_at, account_id", now).map((r) => r.owner)),
+      allied: ownable(shared.allied ?? [], owners("SELECT b.alliance_id AS owner FROM ally_buildings b JOIN alliance_hqs h ON h.alliance_id = b.alliance_id ORDER BY b.alliance_id, b.building")),
     };
     const alliances = new Map(this.rows<{ account_id: string; alliance_id: string | null }>("SELECT account_id, alliance_id FROM map_players").map((p) => [p.account_id, p.alliance_id]));
     const fixed = new Map(Object.entries(shared).map(([key, value]) => [key, JSON.stringify(value)]));
@@ -695,7 +826,7 @@ export class MapService {
       for (const [key, json] of fixed) {
         let value = json;
         if (key === "bases" || key === "marches" || key === "sites" || key === "outposts") value = own[key](viewerId);
-        else if (key === "hqs" && alliance !== null) value = own.hqs(alliance);
+        else if ((key === "hqs" || key === "allied") && alliance !== null) value = own[key](alliance);
         else if (key === "rallies" && alliance !== null) value = JSON.stringify(this.rallyViews(alliance, viewerId));
         parts.push(`"${key}":${value}`);
       }
@@ -882,15 +1013,16 @@ export class MapService {
     if (!baseSiteOk(seed, x, y)) return { value: { ok: false, reason: "bad_tile" }, events: [] };
     const current = this.rows<{ moved_at: number }>("SELECT moved_at FROM alliance_hqs WHERE alliance_id = ?", viewer.allianceId)[0];
     if (current !== undefined && now - current.moved_at < HQ_MOVE_COOLDOWN_MS) return { value: { ok: false, reason: "hq_cooldown" }, events: [] };
-    const others = [
-      ...this.rows<MapPoint>("SELECT x, y FROM map_bases"),
-      ...this.rows<MapPoint>("SELECT x, y FROM npcs"),
-      ...this.rows<MapPoint>("SELECT x, y FROM alliance_hqs WHERE alliance_id != ?", viewer.allianceId),
-      ...this.sites(),
-      ...this.villages(),
-      ...(this.neighbours?.places() ?? []),
+    const ground = hqFootprint({ x, y });
+    if (!groundOk(seed, ground)) return { value: { ok: false, reason: "bad_tile" }, events: [] };
+    const square = (span: number) => (p: MapPoint): Footprint => ({ x: p.x, y: p.y, span });
+    const others: Footprint[] = [
+      ...[...this.rows<MapPoint>("SELECT x, y FROM map_bases"), ...this.rows<MapPoint>("SELECT x, y FROM outposts"), ...(this.neighbours?.places() ?? [])].map(square(BASE_SPAN)),
+      ...[...this.rows<MapPoint>("SELECT x, y FROM npcs"), ...this.sites(), ...this.villages()].map(square(1)),
+      ...this.rows<MapPoint>("SELECT x, y FROM alliance_hqs WHERE alliance_id != ?", viewer.allianceId).map(hqFootprint),
+      ...this.rows<AllyBuilding>("SELECT building, x, y, level FROM ally_buildings WHERE alliance_id != ?", viewer.allianceId).map((b) => buildingFootprint(b.building, b)),
     ];
-    if (others.some((p) => Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) <= PLACEMENT_SPACING) || this.underFortress(x, y)) return { value: { ok: false, reason: "tile_taken" }, events: [] };
+    if (others.some((f) => footprintGap(f, ground) < BUILD_CLEARANCE) || this.underFortress(x, y)) return { value: { ok: false, reason: "tile_taken" }, events: [] };
     this.deps.sql.exec(
       `INSERT INTO alliance_hqs (alliance_id, tag, x, y, moved_at) VALUES (?, ?, ?, ?, ?)
        ON CONFLICT (alliance_id) DO UPDATE SET x = excluded.x, y = excluded.y, moved_at = excluded.moved_at`,
@@ -901,7 +1033,14 @@ export class MapService {
 
   hqOf(allianceId: string): HqPlace | null {
     const r = this.rows<HqPlace>("SELECT x, y, level, rally_places AS rallyPlaces FROM alliance_hqs WHERE alliance_id = ?", allianceId)[0];
-    return r === undefined ? null : { x: r.x, y: r.y, level: r.level, rallyPlaces: r.rallyPlaces };
+    return r === undefined ? null : { x: r.x, y: r.y, level: r.level, rallyPlaces: r.rallyPlaces, buildings: buildingsKey(this.rows<AllyBuilding>("SELECT building, x, y, level FROM ally_buildings WHERE alliance_id = ?", allianceId)) };
+  }
+
+  /** The alliance's buildings changed: everyone sees them so, and nothing else is set down on their squares. */
+  setBuildings(allianceId: string, list: readonly AllyBuilding[]): MapOp<null> {
+    this.deps.sql.exec("DELETE FROM ally_buildings WHERE alliance_id = ?", allianceId);
+    for (const b of list) this.deps.sql.exec("INSERT INTO ally_buildings (alliance_id, building, x, y, level) VALUES (?, ?, ?, ?, ?)", allianceId, b.building, b.x, b.y, b.level);
+    return { value: null, events: [MAP_CHANGED] };
   }
 
   /** How many may march in one of the alliance's rallies. */
@@ -928,6 +1067,7 @@ export class MapService {
 
   /** An alliance ended: its HQ leaves the map and its former members lose the tag. Rallies already out finish as they are. */
   removeAlliance(allianceId: string): MapOp<null> {
+    this.deps.sql.exec("DELETE FROM ally_buildings WHERE alliance_id = ?", allianceId);
     const hq = this.rows("DELETE FROM alliance_hqs WHERE alliance_id = ? RETURNING alliance_id", allianceId).length;
     const players = this.rows("UPDATE map_players SET alliance_id = NULL, alliance_tag = NULL WHERE alliance_id = ? RETURNING account_id", allianceId).length;
     return { value: null, events: hq + players > 0 ? [MAP_CHANGED] : [] };
@@ -1522,7 +1662,7 @@ export class MapService {
 
   /** What a fortress must keep clear of: everything but the roaming targets, which make room for it (`clearGround`). */
   private besideFortress(): MapPoint[] {
-    return [...this.rows<MapPoint>("SELECT x, y FROM map_bases"), ...this.rows<MapPoint>("SELECT x, y FROM alliance_hqs"), ...this.sites(), ...this.villages(), ...(this.neighbours?.places() ?? [])];
+    return [...this.allyGround(),...this.rows<MapPoint>("SELECT x, y FROM map_bases"), ...this.rows<MapPoint>("SELECT x, y FROM alliance_hqs"), ...this.sites(), ...this.villages(), ...(this.neighbours?.places() ?? [])];
   }
 
   /** One fortress per region, at the tile `strongholdTile` picks. Idempotent. */
@@ -1644,9 +1784,16 @@ export class MapService {
     return this.sitesCache;
   }
 
-  /** Every tile something stands on: bases, NPCs, HQs, resource sites and villages. */
+  /** Every square an alliance's building stands on. */
+  private allyGround(): MapPoint[] {
+    return this.rows<AllyBuilding>("SELECT building, x, y, level FROM ally_buildings").flatMap((b) => footprintTiles(buildingFootprint(b.building, b)));
+  }
+
+  /** Every tile something stands on: bases, tents, NPCs, HQs, alliance buildings, resource sites and villages. */
   private takenTiles(): MapPoint[] {
     return [
+      ...this.allyGround(),
+      ...this.rows<MapPoint>("SELECT x, y FROM outposts"),
       ...this.rows<MapPoint>("SELECT x, y FROM map_bases"),
       ...this.rows<MapPoint>("SELECT x, y FROM npcs"),
       ...this.rows<MapPoint>("SELECT x, y FROM alliance_hqs"),

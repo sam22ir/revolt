@@ -2,10 +2,15 @@ import type { World } from "@revolt/rules";
 import type { Db } from "./db.ts";
 
 /** The regions this server's movement holds or has held, for the production rules. */
-export const loadWorld = async (db: Db, server: string): Promise<World> => {
+export const loadWorld = (db: Db, server: string): Promise<World> => worldWhere(db, "server = ?", server);
+
+/** The same for the map an account's camp stands on. */
+export const loadWorldOf = (db: Db, accountId: string): Promise<World> => worldWhere(db, "server = (SELECT server FROM accounts WHERE id = ?)", accountId);
+
+const worldWhere = async (db: Db, where: string, value: string): Promise<World> => {
   const { results } = await db
-    .prepare("SELECT region, from_at, until_at FROM liberations WHERE server = ?")
-    .bind(server)
+    .prepare(`SELECT region, from_at, until_at FROM liberations WHERE ${where}`)
+    .bind(value)
     .all<{ region: number; from_at: number; until_at: number | null }>();
   return { liberations: results.map((r) => ({ region: r.region, from: r.from_at, until: r.until_at })) };
 };

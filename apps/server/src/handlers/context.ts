@@ -2,12 +2,13 @@ import type { GuideState } from "@revolt/rules";
 import { isAbroad, samePerks, FIRST_ERA, SWEEP_MIN_HQ, nextSweepWarning, settleSweeps, sweepView, type SweepView, advance, applyEraJump, settleRaids, upcomingRaid, type RaidPlan, foldBaseToEra, TROOP_IDS, nextNameChangeAt, type BackgroundId, type BaseState, type World } from "@revolt/rules";
 import { bearerToken } from "../auth/tokens.ts";
 import type { Account } from "../db/accounts.ts";
-import { accountCreatedAt, findAccountById } from "../db/accounts.ts";
+import { accountCreatedAt } from "../db/accounts.ts";
+import { findMembershipByToken, type Membership } from "../db/alliances.ts";
 import { loadPerks } from "../db/alliance-together.ts";
 import { loadBase, saveBase } from "../db/bases.ts";
 import { insertReport } from "../db/reports.ts";
 import { loadWorld } from "../db/liberations.ts";
-import { findSession, touchSession, type Session } from "../db/sessions.ts";
+import { findSession, touchSession, type Session, type SessionAccount } from "../db/sessions.ts";
 import type { Deps, Env } from "../env.ts";
 import { modernEraOpen, serverTimeline } from "../era.ts";
 import { HttpError } from "../http.ts";
@@ -18,6 +19,8 @@ export interface Ctx {
   readonly deps: Deps;
   /** Server time for this request. Read once so a request sees one consistent `now`. */
   readonly now: number;
+  /** Starts work the player does not wait for (boards, mission counts, telling others). A failure is logged, never answered. */
+  readonly later: (label: string, work: () => Promise<unknown>) => void;
 }
 
 export interface AccountView {
@@ -59,18 +62,28 @@ export const authenticate = (ctx: Ctx): Promise<Authed> => authenticateToken(ctx
 /** As `authenticate`, for a token that came some other way (the map WebSocket's subprotocol). */
 export const authenticateToken = async (ctx: Ctx, token: string | null): Promise<Authed> => {
   if (token === null) throw new HttpError("unauthorized");
-  const session = await findSession(ctx.env.DB, token);
-  const account = session === null ? null : await findAccountById(ctx.env.DB, session.accountId);
-  if (session === null || account === null) throw new HttpError("unauthorized");
-  await touchSession(ctx.env.DB, session, ctx.now);
-  return { token, session, account };
+  return signedIn(ctx, token, await findSession(ctx.env.DB, token));
+};
+
+const signedIn = (ctx: Ctx, token: string, found: SessionAccount | null): Authed => {
+  if (found === null) throw new HttpError("unauthorized");
+  ctx.later("session touch", () => touchSession(ctx.env.DB, found.session, ctx.now));
+  return { token, ...found };
+};
+
+/** As `authenticate`, with the alliance the player is in: both in one trip. */
+export const authenticateMember = async (ctx: Ctx): Promise<Authed & { readonly membership: Membership | null }> => {
+  const token = bearerToken(ctx.req);
+  if (token === null) throw new HttpError("unauthorized");
+  const [found, membership] = await Promise.all([findSession(ctx.env.DB, token), findMembershipByToken(ctx.env.DB, token)]);
+  return { ...signedIn(ctx, token, found), membership };
 };
 
 /** The account's base brought up to `now`. Reads never write: `advance` is pure. */
 export const currentBase = async (ctx: Ctx, account: Account): Promise<{ state: BaseState; version: number; world: World; raid: RaidPlan | null; sweep: SweepView | null; sweepNotice: number | null; guide: GuideState }> => {
-  const stored = await loadBase(ctx.env.DB, account.id);
+  // Side by side: what the base is worked out from takes one trip, not four.
+  const [stored, world, perks] = await Promise.all([loadBase(ctx.env.DB, account.id), loadWorld(ctx.env.DB, account.server), loadPerks(ctx.env.DB, account.id)]);
   if (stored === null) throw new HttpError("not_found");
-  const world = await loadWorld(ctx.env.DB, account.server);
   let state = advance(stored.state, ctx.now, world);
   let version = stored.version;
   // Ash Legion raids (modern era, once the base has jumped): settled lazily from the base as it stood when each raid arrived.
@@ -131,7 +144,6 @@ export const currentBase = async (ctx: Ctx, account: Account): Promise<{ state: 
     version += 1;
   }
   // What the player's alliance gives lives on the base, so every rule finds it there. Written only when it changed.
-  const perks = await loadPerks(ctx.env.DB, account.id);
   if (!samePerks(state.perks, perks)) {
     const given = { ...state, perks };
     if (!(await saveBase(ctx.env.DB, account.id, given, version, ctx.now))) return currentBase(ctx, account);

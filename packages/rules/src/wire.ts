@@ -129,8 +129,10 @@ export interface MapMarchView {
   readonly returnAt: number;
   /** A harvest march: the site it holds. Absent for battle marches. */
   readonly siteId?: string;
-  /** A harvest march: when it leaves the site (the window's end, or the recall). Epoch ms. */
+  /** When it leaves its goal for home, where that is not the moment it arrives. Epoch ms. */
   readonly leaveSiteAt?: number;
+  /** It was called home on its way out. */
+  readonly turned?: true;
 }
 
 /**
@@ -188,6 +190,15 @@ export interface MapVillageView {
   readonly day: number;
 }
 
+/** An alliance's building on the map. */
+export interface MapAllyBuildingView extends MapPoint {
+  readonly building: string;
+  /** 0 while it is first built. */
+  readonly level: number;
+  readonly tag: string;
+  readonly mine: boolean;
+}
+
 export interface MapSnapshot {
   readonly map: string;
   /** Seed for `terrainAt`. */
@@ -209,6 +220,8 @@ export interface MapSnapshot {
   readonly hqs: readonly MapHqView[];
   /** Expedition camps (src/expedition.ts). Absent when there are none, and from older servers. */
   readonly outposts?: readonly MapOutpostView[];
+  /** The buildings of every alliance on the map: they stand on their squares for everyone. Absent when there are none, and from older servers. */
+  readonly allied?: readonly MapAllyBuildingView[];
   readonly rallies: readonly RallyView[];
   /** Regions held now or earlier this season; the server-wide production bonus follows from these. */
   readonly liberations: readonly LiberationView[];
@@ -319,15 +332,20 @@ export interface AllianceBuildingView extends MapPoint {
   /** Donated so far, per resource, and the donation the build needs. */
   readonly donated: Readonly<Record<string, number>>;
   readonly donationNeed: Readonly<Record<string, number>>;
-  /** Worker strength delivered, the strength needed, and the troops on their way. */
+  /** The soldiers at the site, how many build it in `buildMs`, and how many are on their way. */
   readonly workers: number;
   readonly workersNeed: number;
   readonly workersOnWay: number;
+  /** The most that find work there, and the work in soldier-milliseconds: all of it, and what was done by `workAt` (src/alliance-work.ts). */
+  readonly workersMax?: number;
+  readonly work?: number;
+  readonly workDone?: number;
+  readonly workAt?: number | null;
   /** False while the building is cut off from the HQ (its territory does not count). */
   readonly active: boolean;
   /** The level it works at now (0 while first built). */
   readonly level?: number;
-  /** Once all the workers are there: when they will be done, and how long they build in all. */
+  /** When the soldiers at the site will be done (null while nobody is there), and how long the number it asks for takes. */
   readonly finishAt?: number | null;
   readonly buildMs?: number;
   readonly marches?: readonly WorkerMarchView[];

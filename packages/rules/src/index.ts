@@ -36,6 +36,10 @@ export * from "./data/alliance-lessons.ts";
 export * from "./data/alliance-aid.ts";
 export { allianceLessonLeft, allianceLessonLevel, allianceStat, giveCost, givePoints, lessonBlock, lessonTop } from "./alliance-lessons.ts";
 export { alliancePerks, isPerkStat, PERK_STATS, samePerks, type AlliancePerks, type LessonPoints, type PerkStat } from "./alliance-perks.ts";
+export * from "./alliance-footprint.ts";
+export * from "./alliance-work.ts";
+export * from "./alliance-crew.ts";
+export * from "./march-orders.ts";
 export { buildNeeds, radiusAt, siteLevel, topLevel } from "./alliance-site.ts";
 export {
   FRIEND_BLOCK_REASONS,
@@ -65,7 +69,9 @@ export {
   claimedTiles,
   workersWanted,
   ALLIANCE_BUILD_BLOCK_REASONS,
+  checkGround,
   deliverWorkers,
+  withdrawWorkers,
   finishBuild,
   donate,
   donationLeft,
@@ -133,8 +139,8 @@ export { HERO_STATS, HEROES, type HeroDef, type HeroStat, type SkillDef } from "
 export * from "./data/hero-progression.ts";
 export { NO_BATTLE_MODIFIER, type BattleModifier } from "./battle.ts";
 export { BUILDINGS, MAX_BUILDING_LEVEL, type BuildingDef, type BuildingLevel } from "./data/buildings.ts";
-export { BASE_EDGE_MARGIN, BASE_MOUNTAIN_CLEARANCE, MAP_SIZE, MARCH_RESCUE_GRACE_MS, MAX_MARCHES, NPC_COUNT_BY_LEVEL, PLACEMENT_SPACING, REGION_CELL, BASE_SPAN, STRONGHOLD_SPACING, STRONGHOLD_SPAN } from "./data/map.ts";
-export { baseSiteOk } from "./base-site.ts";
+export { BASE_EDGE_MARGIN, BASE_MOUNTAIN_CLEARANCE, MAP_SIZE, MARCH_PLACES_FROM_HQ, MARCH_RESCUE_GRACE_MS, MAX_MARCHES, NPC_COUNT_BY_LEVEL, PLACEMENT_SPACING, REGION_CELL, BASE_SPAN, STRONGHOLD_SPACING, STRONGHOLD_SPAN } from "./data/map.ts";
+export { baseSiteOk, groundOk } from "./base-site.ts";
 export { dryGround, isDry } from "./water.ts";
 export { MAX_TARGET_LEVEL, STRONGHOLD_LEVEL, NPC_KINDS, NPC_LEVELS, NPC_RESPAWN_MS, type NpcKind, type NpcLevelDef } from "./data/npcs.ts";
 export { STORAGE_CAPS } from "./data/storage.ts";
@@ -146,6 +152,8 @@ export { M1_IMPORT_MAX_LEVEL } from "./data/m1-import.ts";
 export {
   checkMarch,
   marchesOut,
+  marchPlaceFree,
+  marchPlaces,
   checkTransport,
   marchFuelCost,
   MARCH_BLOCK_REASONS,
@@ -261,6 +269,7 @@ export {
   type ContestView,
   type RallyView,
   type MapBaseView,
+  type MapAllyBuildingView,
   type MapMarchView,
   type MapSiteView,
   type MapZoneView,
@@ -514,7 +523,7 @@ export { builderCount, freeBuilder, isUpgrading, upgradeJobs } from "./builders.
 export { SECOND_BUILDER_HQ } from "./data/builders.ts";
 export { kindsAgainst, BEST_MARGIN, BEST_WIN_RATE, bestHeroes, bestMarch, bestTactic, neededFighters, type BestMarch } from "./best-march.ts";
 export { CAMP_LOOK_FROM, campLook } from "./camp-look.ts";
-export { ITEM_IDS, ITEMS, isItemId, MAX_ITEM_HELD, SPEED_KINDS, SPEED_WORKS_ON, type ItemId, type SpeedItemDef, type SpeedKind } from "./data/items.ts";
+export { ITEM_IDS, ITEMS, isItemId, MARCH_ITEM, MARCH_ITEM_SHARE, MAX_ITEM_HELD, SPEED_KINDS, SPEED_WORKS_ON, type ItemId, type SpeedItemDef, type SpeedKind } from "./data/items.ts";
 export { addItems, bestItems, ITEM_BLOCK_REASONS, itemCount, parseItemCounts, useItems, type ItemBlockReason, type ItemCounts, type UseItemsResult } from "./items.ts";
 export { isJobKind, JOB_KINDS, runningJob, shortenJob, type JobKind, type RunningJob } from "./jobs.ts";
 export { CRATE_EVERY_MS, CRATES, DAILY_GIFTS, FORTRESS_PARCEL, MAX_PARCELS, PARCEL_FROM, thanksFor, WELCOME_PARCEL, type ParcelFrom } from "./data/gifts.ts";

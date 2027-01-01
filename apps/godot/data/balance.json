@@ -2850,12 +2850,13 @@
       }
     }
   },
-  "allianceBuildSpacing": 2,
+  "allianceBuildSpacing": 1,
   "allianceBuildClearance": 1,
   "allianceBuildingGrowth": {
     "maxLevel": 5,
     "cost": [1,2,3.5,5.5,8],
     "workers": [1,1.5,2,2.5,3],
+    "crewMax": 3,
     "ms": [300000,600000,1200000,2400000,3600000]
   },
   "allianceLessonIds": ["open_tents","herb_gardens","many_hands","one_voice","far_lights","sure_masons","great_columns","swift_paths","full_packs","common_workshops"],
@@ -2970,6 +2971,16 @@
         }
       }
     },
+    "quick_march": {
+      "price": 400,
+      "perDay": 1,
+      "level": 4,
+      "reward": {
+        "items": {
+          "march_half": 1
+        }
+      }
+    },
     "big_supplies": {
       "price": 100,
       "perDay": 1,
@@ -2993,7 +3004,7 @@
       }
     }
   },
-  "allianceShopIds": ["supplies","quick_quarter","quick_builders","hero_letters","quick_hour","big_supplies","long_night"],
+  "allianceShopIds": ["supplies","quick_quarter","quick_builders","hero_letters","quick_hour","quick_march","big_supplies","long_night"],
   "allianceGive": {
     "perDay": 5,
     "points": 100,
@@ -3621,7 +3632,10 @@
     "size": 192,
     "regionCell": 32,
     "marchRescueGraceMs": 3600000,
-    "maxMarches": 2,
+    "maxMarches": 4,
+    "marchPlacesFromHq": [1,1,4,7],
+    "hqSpan": 3,
+    "allianceBuildingSpan": 2,
     "npcCountByLevel": [54,44,36,30,12,24,20,17,14,7,10,8,7,6,4],
     "placementSpacing": 2,
     "baseEdgeMargin": 3,
@@ -4824,7 +4838,9 @@
     "nightWaitMs": 60000
   },
   "items": {
-    "ids": ["any_1","any_5","any_15","any_60","any_180","any_480","build_5","build_15","build_60","build_180","train_5","train_15","train_60","heal_5","heal_15","heal_60","study_15","study_60"],
+    "march": "march_half",
+    "marchShare": 0.5,
+    "ids": ["any_1","any_5","any_15","any_60","any_180","any_480","build_5","build_15","build_60","build_180","train_5","train_15","train_60","heal_5","heal_15","heal_60","study_15","study_60","march_half"],
     "table": {
       "any_1": {
         "kind": "any",
@@ -4897,6 +4913,11 @@
       "study_60": {
         "kind": "study",
         "minutes": 60
+      },
+      "march_half": {
+        "kind": "march",
+        "minutes": 0,
+        "share": 0.5
       }
     },
     "worksOn": {
@@ -4904,7 +4925,8 @@
       "build": ["upgrade","upgrade2"],
       "train": ["training"],
       "heal": ["healing"],
-      "study": ["study"]
+      "study": ["study"],
+      "march": []
     }
   },
   "gifts": {
@@ -4969,7 +4991,8 @@
         "items": {
           "any_180": 1,
           "any_60": 2,
-          "build_60": 2
+          "build_60": 2,
+          "march_half": 1
         }
       }
     ],

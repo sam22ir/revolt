@@ -20,4 +20,5 @@ export const timelineOf = (env: EraEnv, server: string, openedAt: number | null,
 
 /** `timelineOf` with the opening read from the database. */
 export const serverTimeline = async (env: Pick<Env, "DB" | "MODERN_ERA">, server: string, now: number): Promise<EraTimeline> =>
-  timelineOf(env, server, await serverOpenedAt(env.DB, server), now);
+  // A hidden era needs no opening date, so nothing is asked.
+  timelineOf(env, server, modernEraOpen(env, server) ? await serverOpenedAt(env.DB, server) : null, now);

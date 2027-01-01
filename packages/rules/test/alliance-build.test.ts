@@ -3,13 +3,19 @@ import {
   ALLIANCE_BUILDING_IDS,
   ALLIANCE_BUILDING_MAX_LEVEL,
   ALLIANCE_BUILDINGS,
+  ALLIANCE_CREW_MAX,
   ALLIANCE_LEVELS,
   ALLIANCE_MAX_LEVEL,
   ALLIANCE_WORKER_TROOP,
   allianceLevelFor,
   allianceTerritoryOf,
   claimedTiles,
+  buildingFootprint,
   deliverWorkers,
+  footprintGap,
+  footprintTiles,
+  hqFootprint,
+  withdrawWorkers,
   finishBuild,
   siteNeeds,
   donate,
@@ -124,10 +130,10 @@ test("startBuild: leaders only, era, unknown and duplicate kinds, slot cap", () 
   }
   {
     const e = ex("slot cap: level 1 allows two buildings");
-    const one = fresh({ builds: [{ building: "field_hospital", x: 53, y: 50, donated: mapResources(() => 0), workers: 0, startedAt: NOW, completedAt: null }, { building: "shared_store", x: 47, y: 50, donated: mapResources(() => 0), workers: 0, startedAt: NOW, completedAt: null }] });
-    e(startBuild(one, { actor: "leader", era: "liberation", building: "training_camp", x: 53, y: 52, now: NOW }), "slots full").toEqual({ ok: false, reason: "slots_full" });
+    const one = fresh({ builds: [{ building: "field_hospital", x: 53, y: 50, donated: mapResources(() => 0), workers: 0, startedAt: NOW, completedAt: null }, { building: "shared_store", x: 46, y: 50, donated: mapResources(() => 0), workers: 0, startedAt: NOW, completedAt: null }] });
+    e(startBuild(one, { actor: "leader", era: "liberation", building: "training_camp", x: 53, y: 53, now: NOW }), "slots full").toEqual({ ok: false, reason: "slots_full" });
     const levelTwo = { ...one, donationPoints: 1000 };
-    e(startBuild(levelTwo, { actor: "leader", era: "liberation", building: "training_camp", x: 53, y: 52, now: NOW }).ok, "level 2 allows three").toBe(true);
+    e(startBuild(levelTwo, { actor: "leader", era: "liberation", building: "training_camp", x: 53, y: 53, now: NOW }).ok, "level 2 allows three").toBe(true);
   }
 });
 
@@ -140,7 +146,7 @@ test("startBuild: placement must be connected, not on another alliance's tiles, 
   }
   {
     const e = ex("a spot on another alliance's tile is refused");
-    e(startBuild(fresh(), { ...leader, x: 52, y: 50 }, new Set([tileKey(52, 50)])), "claimed").toEqual({ ok: false, reason: "tile_taken" });
+    e(startBuild(fresh(), { ...leader, x: 53, y: 50 }, new Set([tileKey(54, 51)])), "claimed, if only a corner of its ground").toEqual({ ok: false, reason: "tile_taken" });
   }
   {
     const e = ex("unfinished builds do not extend territory");
@@ -163,7 +169,7 @@ test("finished buildings extend territory, so the next build can sit beyond them
   }
   {
     const e = ex("the next build can sit touching the finished building");
-    e(startBuild(done, { actor: "leader", era: "liberation", building: "training_camp", x: 57, y: 50, now: NOW }).ok, "connected through the hospital").toBe(true);
+    e(startBuild(done, { actor: "leader", era: "liberation", building: "training_camp", x: 56, y: 50, now: NOW }).ok, "connected through the hospital").toBe(true);
   }
 });
 
@@ -212,60 +218,80 @@ test("donate: clamped per resource to the need and the donor's stock; points fol
   }
 });
 
-test("deliverWorkers: needs the donation first; adds progress; the last one starts the building", () => {
+const donated = (): AllianceBuildings => {
   const s = startBuild(fresh(), { actor: "leader", era: "liberation", building: "field_hospital", x: 53, y: 50, now: NOW });
   if (!s.ok) throw new Error("setup");
-  const need = ALLIANCE_BUILDINGS.field_hospital.workers;
+  const d = donate(s.state, "field_hospital", ALLIANCE_BUILDINGS.field_hospital.donation, rich);
+  if (!d.ok) throw new Error("setup");
+  return d.state;
+};
+const arrive = (s: AllianceBuildings, n: number, at: number): AllianceBuildings => {
+  const r = deliverWorkers(s, "field_hospital", n, at);
+  if (!r.ok) throw new Error(r.reason);
+  return r.state;
+};
+
+test("soldiers build: the first ones start it, more of them are quicker, and what is done stays done", () => {
+  const ready = donated();
+  const need = siteNeeds(ready.builds[0]!);
+  const ends = (s: AllianceBuildings): number | null | undefined => s.builds[0]?.finishAt;
   {
-    const e = ex("workers wait for the donation");
-    e(deliverWorkers(s.state, "field_hospital", need, NOW), "too early").toEqual({ ok: false, reason: "not_ready" });
-  }
-  const ready = finish(s.state, "field_hospital", NOW - 1);
-  {
-    const e = ex("bad strength is refused");
-    const fresh2 = donate(s.state, "field_hospital", ALLIANCE_BUILDINGS.field_hospital.donation, rich);
-    if (!fresh2.ok) throw new Error("setup");
-    for (const bad of [0, -5, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) e(deliverWorkers(fresh2.state, "field_hospital", bad, NOW), `strength ${bad}`).toEqual({ ok: false, reason: "bad_amount" });
-  }
-  {
-    const e = ex("partial progress, then the building time runs, extra is not kept");
-    const fresh2 = donate(s.state, "field_hospital", ALLIANCE_BUILDINGS.field_hospital.donation, rich);
-    if (!fresh2.ok) throw new Error("setup");
-    const half = deliverWorkers(fresh2.state, "field_hospital", 10, NOW);
-    e(half.ok && half.state.builds[0]?.workers, "half").toBe(10);
-    e(half.ok && half.manned, "not all there").toBe(false);
-    e(half.ok && half.state.builds[0]?.finishAt, "nobody builds yet").toBeNull();
-    const over = deliverWorkers(half.ok ? half.state : fresh2.state, "field_hospital", 1e6, NOW + 5);
-    e(over.ok && over.added, "added only what was needed").toBe(need - 10);
-    e(over.ok && over.manned, "all there").toBe(true);
-    if (!over.ok) throw new Error("setup");
-    const at = NOW + 5 + siteNeeds(s.site).ms;
-    e(over.state.builds[0], "at work").toMatchObject({ finishAt: at, completedAt: null });
-    e(finishBuild(over.state, "field_hospital", at - 1), "not before its time").toBe(over.state);
-    e(finishBuild(over.state, "field_hospital", at + 999).builds[0], "stands since they finished").toMatchObject({ level: 1, completedAt: at, finishAt: null });
-    const late = deliverWorkers(over.state, "field_hospital", 5, NOW + 50);
-    e(late.ok && late.state.builds[0]?.finishAt, "one who comes late changes nothing").toBe(at);
-  }
-  {
-    const e = ex("a finished build takes no more workers");
-    e(deliverWorkers(ready, "field_hospital", 1, NOW), "done").toEqual({ ok: false, reason: "build_done" });
+    const e = ex("who may come");
+    const s = startBuild(fresh(), { actor: "leader", era: "liberation", building: "field_hospital", x: 53, y: 50, now: NOW });
+    e(s.ok && deliverWorkers(s.state, "field_hospital", need.workers, NOW), "supplies first").toEqual({ ok: false, reason: "not_ready" });
+    for (const bad of [0, -5, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) e(deliverWorkers(ready, "field_hospital", bad, NOW), `strength ${bad}`).toEqual({ ok: false, reason: "bad_amount" });
+    e(deliverWorkers(finish(s.ok ? s.state : ready, "field_hospital"), "field_hospital", 1, NOW), "done").toEqual({ ok: false, reason: "build_done" });
     e(deliverWorkers(fresh(), "field_hospital", 1, NOW), "no build").toEqual({ ok: false, reason: "no_build" });
+  }
+  {
+    const e = ex("the time follows the number of soldiers");
+    e(ends(arrive(ready, need.workers, NOW)), "those it asks for: its own time").toBe(NOW + need.ms);
+    e(ends(arrive(ready, need.workers / 2, NOW)), "half of them: twice as long").toBe(NOW + 2 * need.ms);
+    e(ends(arrive(ready, need.workers * 2, NOW)), "twice as many: half as long").toBe(NOW + need.ms / 2);
+  }
+  {
+    const e = ex("help on the way");
+    const alone = arrive(ready, need.workers / 2, NOW);
+    const at = NOW + need.ms; // half of the work is done by then
+    const helped = arrive(alone, need.workers / 2, at);
+    e(ends(helped), "the other half goes twice as quick").toBe(at + need.ms / 2);
+    const left = withdrawWorkers(helped, "field_hospital", need.workers, at + need.ms / 4);
+    e(left.builds[0], "they leave: it waits, three quarters done").toMatchObject({ workers: 0, finishAt: null, workDone: 0.75 * need.workers * need.ms });
+    e(ends(arrive(left, need.workers, at + 10 * need.ms)), "and goes on with the next ones").toBe(at + 10 * need.ms + need.ms / 4);
+    e(ends(arrive(alone, 1, NOW - 99_999)), "time that goes backwards undoes nothing").toBeLessThanOrEqual(ends(alone)!);
+  }
+  {
+    const e = ex("done on time");
+    const s = arrive(ready, need.workers, NOW);
+    e(finishBuild(s, "field_hospital", NOW + need.ms - 1), "not before").toBe(s);
+    e(finishBuild(s, "field_hospital", NOW + 99 * need.ms).builds[0], "stands since they finished").toMatchObject({ level: 1, completedAt: NOW + need.ms, finishAt: null });
   }
 });
 
+test("soldiers wanted: as many as find work, less those there and on their way", () => {
+  const site = donated().builds[0]!;
+  const most = ALLIANCE_BUILDINGS.field_hospital.workers * ALLIANCE_CREW_MAX;
+  const e = ex("still wanted");
+  e(workersWanted(site, 0)).toBe(most);
+  e(workersWanted({ ...site, workers: 5 }, 5)).toBe(most - 10);
+  e(workersWanted(site, most + 50)).toBe(0);
+  e(workersWanted(site, Number.NaN)).toBe(most);
+  e(workersWanted(site, -3)).toBe(most);
+});
 
-test("workers wanted: the need less delivered and on the way, never below zero", () => {
-  const b = startBuild(fresh(), { actor: "leader", era: "liberation", building: "field_hospital", x: 50, y: 52, now: NOW });
-  if (!b.ok) throw new Error("setup");
-  const site = b.site;
-  const need = ALLIANCE_BUILDINGS.field_hospital.workers;
-  const e = ex("workers still wanted");
-  e(workersWanted(site, 0)).toBe(need);
-  e(workersWanted(site, 10)).toBe(need - 10);
-  e(workersWanted({ ...site, workers: 5 }, 5)).toBe(need - 10);
-  e(workersWanted(site, need + 50)).toBe(0);
-  e(workersWanted(site, Number.NaN)).toBe(need);
-  e(workersWanted(site, -3)).toBe(need);
+test("footprints: a headquarters takes nine squares, a building four, a lantern one, with a free square between", () => {
+  const e = ex("ground");
+  e(footprintTiles(hqFootprint({ x: 50, y: 50 })).length).toBe(9);
+  e(footprintTiles(buildingFootprint("field_hospital", { x: 50, y: 50 })).map((t) => `${t.x},${t.y}`)).toEqual(["50,50", "51,50", "50,51", "51,51"]);
+  e(footprintTiles(buildingFootprint("lantern_3", { x: 50, y: 50 })).length).toBe(1);
+  e(footprintGap(hqFootprint({ x: 50, y: 50 }), buildingFootprint("academy", { x: 52, y: 50 })), "wall to wall").toBe(0);
+  const at = (building: string, x: number, y: number) => startBuild(fresh(), { actor: "leader", era: "liberation", building, x, y, now: NOW });
+  e(at("field_hospital", 52, 50), "touching the headquarters").toEqual({ ok: false, reason: "tile_taken" });
+  e(at("field_hospital", 53, 50).ok, "a square between").toBe(true);
+  e(at("field_hospital", 48, 50), "its second square would touch").toEqual({ ok: false, reason: "tile_taken" });
+  e(at("field_hospital", 46, 50).ok, "on the other side").toBe(true);
+  e(at("lantern", 52, 50), "a lantern too").toEqual({ ok: false, reason: "tile_taken" });
+  e(at("lantern", 53, 50).ok).toBe(true);
 });
 
 test("claimed tiles: other alliances' territory and build spots, not the own alliance's", () => {
@@ -276,6 +302,6 @@ test("claimed tiles: other alliances' territory and build spots, not the own all
   e(claimed.has(tileKey(20 + ALLIANCE_LEVELS[0]!.hqRadius, 20))).toBe(true);
   e(claimed.has(tileKey(40, 40))).toBe(false);
   const withBuild = fresh({ hq: { x: 20, y: 20 }, builds: [{ building: "command_post", x: 40, y: 40, donated: mapResources(() => 0), workers: 0, startedAt: NOW, completedAt: null }] });
-  e(claimedTiles([withBuild]).has(tileKey(40, 40)), "an unfinished build claims its spot").toBe(true);
+  e([[40, 40], [41, 41]].every(([x, y]) => claimedTiles([withBuild]).has(tileKey(x!, y!))), "an unfinished build claims its ground").toBe(true);
   e(claimedTiles([]).size).toBe(0);
 });

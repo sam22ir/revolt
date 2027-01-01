@@ -15,7 +15,7 @@ export const DAILY_GIFTS: readonly Reward[] = [
   { items: { any_15: 4, heal_15: 2 } },
   { resources: res(900, 900, 700), items: { build_60: 1 } },
   { shards: 4, items: { any_60: 1, study_15: 2 } },
-  { resources: { ...res(2000, 2000, 1500), support: 60 }, shards: 8, items: { any_180: 1, any_60: 2, build_60: 2 } },
+  { resources: { ...res(2000, 2000, 1500), support: 60 }, shards: 8, items: { any_180: 1, any_60: 2, build_60: 2, march_half: 1 } },
 ];
 
 /** How long the villages take to fill the next crate. */
@@ -49,4 +49,4 @@ export const thanksFor = (level: number): Reward => ({
 });
 
 /** For everyone who marched on a region's fortress and won. */
-export const FORTRESS_PARCEL: Reward = { resources: res(2500, 2500, 2000), shards: 6, items: { any_180: 1, any_60: 2, train_60: 2, heal_60: 2 } };
+export const FORTRESS_PARCEL: Reward = { resources: res(2500, 2500, 2000), shards: 6, items: { any_180: 1, any_60: 2, train_60: 2, heal_60: 2, march_half: 1 } };

@@ -20,7 +20,7 @@ export interface Account {
   readonly nameChangedAt: number | null;
 }
 
-interface AccountRow {
+export interface AccountRow {
   readonly id: string;
   readonly google_sub: string | null;
   readonly google_email: string | null;
@@ -35,9 +35,12 @@ interface AccountRow {
 
 const COLUMNS = "id, google_sub, google_email, server, home, land, shelter_until, land_moved_at, handle, name_changed_at";
 
+/** The columns an account is read from, of the table `alias`. */
+export const accountColumns = (alias: string): string => COLUMNS.split(",").map((c) => `${alias}.${c.trim()}`).join(", ");
+
 const homeOf = (r: AccountRow): BackgroundId => (isBackgroundId(r.home) ? r.home : backgroundOfServer(r.server));
 
-const toAccount = (r: AccountRow): Account => ({
+export const toAccount = (r: AccountRow): Account => ({
   id: r.id,
   googleSub: r.google_sub,
   googleEmail: r.google_email,

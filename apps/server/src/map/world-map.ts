@@ -2,7 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import { isBackgroundId, type CompanionView, type HeroLoadout, type Tactic, type MapPoint, type MapSnapshot, type Troops } from "@revolt/rules";
 import type { Env } from "../env.ts";
 import { MapHost, type MapSocket } from "./map-host.ts";
-import { MapService, type HqPlace, type HqResult, type MapViewer, type PlacedAt, type RecallHarvestResult, type SendMarchResult } from "./map-service.ts";
+import { MapService, type AllyBuilding, type HqPlace, type HqResult, type MapViewer, type MarchOrderAnswer, type PlacedAt, type SendMarchResult, type TentsTrip } from "./map-service.ts";
 
 /** The subprotocol a map client asks for; the 101 answer must echo it. */
 export const MAP_PROTOCOL = "revolt.v1";
@@ -98,11 +98,26 @@ export class WorldMap extends DurableObject<Env> {
     });
   }
 
-  async recallHarvest(map: string, viewer: MapViewer, marchId: string, now: number): Promise<RecallHarvestResult> {
+  async hasten(map: string, viewer: MapViewer, marchId: string, now: number): Promise<MarchOrderAnswer> {
     return this.mapHost().run(now, (s) => {
       s.rememberName(map);
-      return s.recallHarvest(viewer, marchId, now);
+      return s.hasten(viewer, marchId, now);
     });
+  }
+
+  async turn(map: string, viewer: MapViewer, marchId: string, now: number): Promise<MarchOrderAnswer> {
+    return this.mapHost().run(now, (s) => {
+      s.rememberName(map);
+      return s.turn(viewer, marchId, now);
+    });
+  }
+
+  async walkTents(_map: string, accountId: string, trip: TentsTrip, now: number): Promise<void> {
+    await this.mapHost().run(now, (s) => s.walkTents(accountId, trip));
+  }
+
+  async setBuildings(_map: string, allianceId: string, list: readonly AllyBuilding[], now: number): Promise<void> {
+    await this.mapHost().run(now, (s) => s.setBuildings(allianceId, list));
   }
 
   async setHq(map: string, viewer: MapViewer, x: number, y: number, now: number): Promise<HqResult> {

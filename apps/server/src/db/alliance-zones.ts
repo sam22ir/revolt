@@ -1,7 +1,7 @@
 import { capturedZoneOf, type CapturedZone } from "@revolt/rules";
 import type { Db, DbStatement } from "./db.ts";
 
-interface ZoneRow {
+export interface ZoneRow {
   readonly alliance_id: string;
   readonly region: number;
   readonly x: number;
@@ -9,10 +9,9 @@ interface ZoneRow {
 }
 
 /** The zones one alliance holds. */
-export const loadZones = async (db: Db, allianceId: string): Promise<CapturedZone[]> => {
-  const r = await db.prepare("SELECT alliance_id, region, x, y FROM alliance_zones WHERE alliance_id = ? ORDER BY region").bind(allianceId).all<ZoneRow>();
-  return r.results.map((z) => capturedZoneOf(z.region, z.x, z.y));
-};
+export const zonesStatement = (db: Db, allianceId: string): DbStatement => db.prepare("SELECT alliance_id, region, x, y FROM alliance_zones WHERE alliance_id = ? ORDER BY region").bind(allianceId);
+
+export const zoneOf = (z: ZoneRow): CapturedZone => capturedZoneOf(z.region, z.x, z.y);
 
 /** Every alliance's zones on this server, keyed by alliance id. */
 export const loadServerZones = async (db: Db, server: string): Promise<Map<string, CapturedZone[]>> => {

@@ -130,7 +130,10 @@ export const testMapApi = (tm: TestMap, server: string): MapApi => {
     joinRally: (v, rallyId, troops, now) => run(now, (s) => s.joinRally(v, rallyId, troops, now)),
     startHarvest: (v, siteId, troops, now) => run(now, (s) => s.startHarvest(v, siteId, troops, now)),
     sendAid: (v, villageId, troops, now) => run(now, (s) => s.sendAid(v, villageId, troops, now)),
-    recallHarvest: (v, marchId, now) => run(now, (s) => s.recallHarvest(v, marchId, now)),
+    hasten: (v, marchId, now) => run(now, (s) => s.hasten(v, marchId, now)),
+    turn: (v, marchId, now) => run(now, (s) => s.turn(v, marchId, now)),
+    walkTents: (accountId, trip, now) => run(now, (s) => s.walkTents(accountId, trip)).then(() => undefined),
+    setBuildings: (allianceId, list, now) => run(now, (s) => s.setBuildings(allianceId, list)).then(() => undefined),
     setHq: (v, x, y, now) => run(now, (s) => s.setHq(v, x, y, now)),
     hqOf: async (allianceId) => tm.host.service.hqOf(allianceId),
     setHqLevel: (allianceId, level, rallyPlaces, now) => run(now, (s) => s.setHqLevel(allianceId, level, rallyPlaces)).then(() => undefined),
@@ -222,6 +225,15 @@ const testRoomApi = (room: TestRoom): RoomApi => ({
   },
 });
 
+/** The same calls, each after a trip to where they are answered. */
+const travelling = <T extends object>(api: T, trip: () => Promise<void>): T =>
+  new Proxy(api, {
+    get: (target, key) => {
+      const f = Reflect.get(target, key) as (...args: unknown[]) => Promise<unknown>;
+      return async (...args: unknown[]) => (await trip(), f(...args));
+    },
+  });
+
 export interface Server {
   /** Server clock, ms. Tests move it; clients never send time. */
   now: number;
@@ -235,6 +247,10 @@ export interface Server {
   readonly map: (name?: string) => TestMap;
   /** The chat room of an alliance, created on first use. */
   readonly room: (allianceId: string) => TestRoom;
+  /** Awaited before every call to a map or a chat room: tests that count trips set it (trips.ts). */
+  trip: () => Promise<void>;
+  /** Called when a request is answered, before what it left for later is done. */
+  answered: () => void;
   /** Fires the map's alarm at the current server time, as the Durable Object would. */
   readonly fireAlarm: (name?: string) => Promise<void>;
   /** Seed for the maps' random source (placement, tags, battle seeds). */
@@ -278,28 +294,34 @@ export const startServer = async (envOverrides: Partial<Env> = {}, opts: { minif
     now: T0,
     google,
     env,
-    request: (method, path, opts = {}) => {
+    request: async (method, path, opts = {}) => {
       const headers = new Headers();
       if (opts.token !== undefined) headers.set("authorization", `Bearer ${opts.token}`);
       if (opts.origin !== undefined) headers.set("origin", opts.origin);
       if (opts.ip !== undefined) headers.set("cf-connecting-ip", opts.ip);
       const body = opts.raw ?? (opts.body === undefined ? undefined : JSON.stringify(opts.body));
       if (opts.headers !== undefined) for (const [k, v] of Object.entries(opts.headers)) headers.set(k, v);
-      return handle(new Request(`http://api.test${path}`, { method, headers, body }), env, {
+      const later: Promise<unknown>[] = [];
+      const answer = await handle(new Request(`http://api.test${path}`, { method, headers, body }), env, {
         now: () => server.now,
         googleKeys: createLocalJWKSet({ keys: [google.jwk] }),
-        map: (_env, name) => testMapApi(server.map(name), name),
-        room: (_env, allianceId) => testRoomApi(server.room(allianceId)),
+        map: (_env, name) => travelling(testMapApi(server.map(name), name), () => server.trip()),
+        room: (_env, allianceId) => travelling(testRoomApi(server.room(allianceId)), () => server.trip()),
         billing: () => server.billing,
         analytics: server.analytics,
         crash: server.crash,
-      });
+      }, (work) => void later.push(work));
+      server.answered();
+      await Promise.all(later);
+      return answer;
     },
     idToken: (sub, email, overrides = {}) => {
       const t = Math.floor(server.now / 1000);
       return signIdToken(google, { sub, email, iat: t, exp: t + 3600, ...overrides });
     },
     dispose,
+    trip: async () => undefined,
+    answered: () => undefined,
     mapSeed: 1,
     neighbours: false,
     billing: localBilling,

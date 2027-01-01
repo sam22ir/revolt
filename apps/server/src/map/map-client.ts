@@ -1,8 +1,9 @@
 import type { CompanionView, HeroLoadout, MapPoint, MapSnapshot, Tactic, Troops } from "@revolt/rules";
 import type { Env } from "../env.ts";
-import type { HqPlace, HqResult, MapViewer, PlacedAt, RecallHarvestResult, SendMarchResult } from "./map-service.ts";
+import type { AllyBuilding, HqPlace, HqResult, MapViewer, MarchOrderAnswer, PlacedAt, SendMarchResult, TentsTrip } from "./map-service.ts";
 
-export type { HqPlace, MapViewer, PlacedAt } from "./map-service.ts";
+export type { AllyBuilding, HqPlace, MapViewer, PlacedAt, TentsTrip } from "./map-service.ts";
+export { buildingsKey } from "./map-service.ts";
 
 /**
  * The RPC surface of the WorldMap Durable Object (src/map/world-map.ts), declared here so
@@ -15,7 +16,10 @@ export interface MapStub {
   joinRally(map: string, viewer: MapViewer, rallyId: string, troops: Troops, now: number): Promise<SendMarchResult>;
   startHarvest(map: string, viewer: MapViewer, siteId: string, troops: Troops, now: number): Promise<SendMarchResult>;
   sendAid(map: string, viewer: MapViewer, villageId: string, troops: Troops, now: number): Promise<SendMarchResult>;
-  recallHarvest(map: string, viewer: MapViewer, marchId: string, now: number): Promise<RecallHarvestResult>;
+  hasten(map: string, viewer: MapViewer, marchId: string, now: number): Promise<MarchOrderAnswer>;
+  turn(map: string, viewer: MapViewer, marchId: string, now: number): Promise<MarchOrderAnswer>;
+  walkTents(map: string, accountId: string, trip: TentsTrip, now: number): Promise<void>;
+  setBuildings(map: string, allianceId: string, list: readonly AllyBuilding[], now: number): Promise<void>;
   moveBase(map: string, viewer: MapViewer, now: number): Promise<PlacedAt>;
   setHq(map: string, viewer: MapViewer, x: number, y: number, now: number): Promise<HqResult>;
   hqOf(map: string, allianceId: string): Promise<HqPlace | null>;
@@ -49,7 +53,13 @@ export interface MapApi {
   joinRally(viewer: MapViewer, rallyId: string, troops: Troops, now: number): Promise<SendMarchResult>;
   startHarvest(viewer: MapViewer, siteId: string, troops: Troops, now: number): Promise<SendMarchResult>;
   sendAid(viewer: MapViewer, villageId: string, troops: Troops, now: number): Promise<SendMarchResult>;
-  recallHarvest(viewer: MapViewer, marchId: string, now: number): Promise<RecallHarvestResult>;
+  /** Orders to a march already out: hurry, and come back. */
+  hasten(viewer: MapViewer, marchId: string, now: number): Promise<MarchOrderAnswer>;
+  turn(viewer: MapViewer, marchId: string, now: number): Promise<MarchOrderAnswer>;
+  /** The expedition's fighters are on their way. */
+  walkTents(accountId: string, trip: TentsTrip, now: number): Promise<void>;
+  /** The alliance's buildings, for everyone to see and to keep clear of. */
+  setBuildings(allianceId: string, list: readonly AllyBuilding[], now: number): Promise<void>;
   /** Carries the viewer's camp to a free place nearby. */
   moveBase(viewer: MapViewer, now: number): Promise<PlacedAt>;
   setHq(viewer: MapViewer, x: number, y: number, now: number): Promise<HqResult>;
@@ -91,7 +101,10 @@ export const durableMap = (env: Env, server: string): MapApi => {
     joinRally: (v, rallyId, troops, now) => stub.joinRally(server, v, rallyId, troops, now),
     startHarvest: (v, siteId, troops, now) => stub.startHarvest(server, v, siteId, troops, now),
     sendAid: (v, villageId, troops, now) => stub.sendAid(server, v, villageId, troops, now),
-    recallHarvest: (v, marchId, now) => stub.recallHarvest(server, v, marchId, now),
+    hasten: (v, marchId, now) => stub.hasten(server, v, marchId, now),
+    turn: (v, marchId, now) => stub.turn(server, v, marchId, now),
+    walkTents: (accountId, trip, now) => stub.walkTents(server, accountId, trip, now),
+    setBuildings: (allianceId, list, now) => stub.setBuildings(server, allianceId, list, now),
     setHq: (v, x, y, now) => stub.setHq(server, v, x, y, now),
     hqOf: (allianceId) => stub.hqOf(server, allianceId),
     setHqLevel: (allianceId, level, rallyPlaces, now) => stub.setHqLevel(server, allianceId, level, rallyPlaces, now),

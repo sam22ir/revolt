@@ -1,6 +1,6 @@
 import { baseSiteOk, ERA_TRANSITION_MS, RALLY_GATHER_OPTIONS_MS, ZERO_TROOPS, type MapNpcView, type MapSnapshot } from "@revolt/rules";
 import { test } from "vitest";
-import { MANY_GUESTS, post, team, type Player } from "./alliance-helpers.ts";
+import { buildNear, MANY_GUESTS, post, team, type Player } from "./alliance-helpers.ts";
 import { body, DAY, type Json, type Server } from "./harness.ts";
 import { editBase, getMap, intent } from "./map-helpers.ts";
 import { LONG, rows } from "./rows.ts";
@@ -50,7 +50,7 @@ test("a build cannot stand on a base, an NPC, a resource site or an HQ", async (
       ex(npc !== undefined, "map has NPCs").toBe(true);
       ex(await build(s, leader, "field_hospital", npc!.x, npc!.y), "on an NPC").toMatchObject({ ok: false, reason: "tile_taken" });
       ex(await build(s, leader, "field_hospital", home.x, home.y), "on the HQ").toMatchObject({ ok: false, reason: "tile_taken" });
-      ex(await build(s, leader, "field_hospital", home.x + 2, home.y), "free tile").toMatchObject({ ok: true });
+      ex((await buildNear(s, leader, "field_hospital", home)).reply, "free ground").toMatchObject({ ok: true });
     },
   });
 }, LONG);
@@ -82,7 +82,7 @@ test("trucks sent to work burn fuel and need it in the modern era", async () => 
       await equip(s, member, 1_000_000);
       await s.env.DB.prepare("UPDATE servers SET opened_at = ?").bind(s.now - ERA_TRANSITION_MS - DAY).run();
       const home = await findHome(s, leader);
-      ex(await build(s, leader, "supply_depot", home.x + 2, home.y), "supply depot in the modern era").toMatchObject({ ok: true });
+      ex((await buildNear(s, leader, "supply_depot", home)).reply, "supply depot in the modern era").toMatchObject({ ok: true });
       await post(s, member, "/v1/alliance/building/donate", { building: "supply_depot", offer: { food: 1e9, materiel: 1e9, funds: 1e9, support: 1e9, water: 1e9, fuel: 0 } });
       await editBase(s, member.id, (st) => {
         st.troops.truck = 10;

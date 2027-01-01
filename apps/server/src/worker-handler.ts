@@ -12,7 +12,7 @@ export const ERA_PUSH_CRON = "*/5 * * * *";
 
 /** The deployed Worker's handler, wrapped by Sentry. Apart from `index.ts` (which also exports the Durable Objects), so tests can import it. */
 export const worker = withSentry(sentryOptions, {
-  fetch: (req: Request, env: Env): Promise<Response> => handle(req, env, deps),
+  fetch: (req: Request, env: Env, run: { readonly waitUntil: (work: Promise<unknown>) => void }): Promise<Response> => handle(req, env, deps, (work) => run.waitUntil(work)),
   scheduled: async (controller: { readonly scheduledTime: number; readonly cron?: string }, env: Env): Promise<void> => {
     // The every-5-minutes trigger only announces the era jump; the daily one does the cleanup.
     if (controller.cron === ERA_PUSH_CRON) await sendEraPushes(env, controller.scheduledTime, fcmSender(env));

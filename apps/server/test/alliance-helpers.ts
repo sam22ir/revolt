@@ -63,3 +63,17 @@ export const connectChat = async (server: Server, p: Player, allianceId: string)
 /** Sends a chat frame as this socket. */
 export const say = (server: Server, allianceId: string, socket: TestRoomSocket, text: unknown): void =>
   server.room(allianceId).host.onFrame(socket, JSON.stringify({ type: "chat", text }), server.now);
+
+/** The leader starts `building` on the first ground near the headquarters that takes it (others stand where the map put them). Answers with the reply and the tile. */
+export const buildNear = async (server: Server, leader: Player, building: string, hq: { readonly x: number; readonly y: number }): Promise<{ readonly reply: Json; readonly at: { readonly x: number; readonly y: number } }> => {
+  let reply: Json = null;
+  for (let r = 2; r <= 5; r++)
+    for (let dy = -r; dy <= r; dy++)
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const at = { x: hq.x + dx, y: hq.y + dy };
+        reply = await post(server, leader, "/v1/alliance/building/start", { building, ...at });
+        if (reply.ok || !["tile_taken", "bad_tile", "not_connected"].includes(reply.reason)) return { reply, at };
+      }
+  return { reply, at: hq };
+};

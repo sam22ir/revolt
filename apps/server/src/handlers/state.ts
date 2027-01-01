@@ -8,7 +8,7 @@ import { backgroundOf, syncSnapshot } from "./live-support.ts";
 export const getState = async (ctx: Ctx): Promise<Response> => {
   const { account } = await authenticate(ctx);
   const { state, world, raid, sweep, sweepNotice, guide } = await currentBase(ctx, account);
-  await syncSnapshot(ctx, account, state);
+  ctx.later("snapshot", () => syncSnapshot(ctx, account, state));
   // One of the camp's people may have something to ask today, once the opening is over.
   const day = missionDay(ctx.now, backgroundOf(account));
   const waiting = guide.stage === "done" ? taleWaiting(state, account.id, day) : null;
