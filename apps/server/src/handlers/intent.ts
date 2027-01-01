@@ -68,9 +68,10 @@ import { speedUpIntent } from "./speedup.ts";
 import { guideIntent } from "./guide.ts";
 import { syncSnapshot } from "./live-support.ts";
 import { HttpError, json, readJson } from "../http.ts";
-import { authenticate, type Ctx } from "./context.ts";
+import { authenticateMember, type Ctx } from "./context.ts";
 import { noteLand } from "./lands.ts";
-import { viewerFor } from "./viewer.ts";
+import { viewerOf } from "./viewer.ts";
+import { marchOrder } from "./march-orders.ts";
 import { zoneAttackRefusal } from "./alliance-zones.ts";
 
 export type Intent =
@@ -82,7 +83,8 @@ export type Intent =
   | { readonly type: "rally_start"; readonly target: string; readonly troops: Troops; readonly gather: number }
   | { readonly type: "rally_join"; readonly rally: string; readonly troops: Troops }
   | { readonly type: "harvest_start"; readonly site: string; readonly troops: Troops }
-  | { readonly type: "harvest_recall"; readonly march: string }
+  | { readonly type: "march_recall" | "march_hasten"; readonly march: string }
+  | { readonly type: "open_gifts"; readonly picks: readonly GiftPick[] }
   | { readonly type: "aid"; readonly village: string; readonly troops: Troops }
   | { readonly type: "heal" }
   | { readonly type: "study"; readonly lesson: string }
@@ -98,6 +100,16 @@ export type Intent =
   | GuideIntent;
 
 const MAX_TARGET_ID = 64;
+
+/** More than can ever wait at once: the day's, the crates, and a full list of parcels. */
+const MAX_GIFTS_AT_ONCE = 40;
+
+const giftPick = (v: unknown): GiftPick | null => {
+  if (typeof v !== "object" || v === null) return null;
+  const { gift, id } = v as { gift?: unknown; id?: unknown };
+  if (gift === "daily" || gift === "crate") return { gift };
+  return gift === "parcel" && typeof id === "string" && id.length > 0 && id.length <= MAX_TARGET_ID ? { gift, id } : null;
+};
 
 /** Only the intent's name, target and counts are read; any other numbers a client sends are ignored. */
 export const parseIntent = (body: Record<string, unknown>): Intent => {
@@ -123,8 +135,14 @@ export const parseIntent = (body: Record<string, unknown>): Intent => {
     const items = parseItemCounts(body.items);
     if (items !== null) return { type, job: body.job, items };
   }
-  if (type === "open_gift" && (body.gift === "daily" || body.gift === "crate")) return { type, pick: { gift: body.gift } };
-  if (type === "open_gift" && body.gift === "parcel" && typeof body.id === "string" && body.id.length > 0 && body.id.length <= MAX_TARGET_ID) return { type, pick: { gift: "parcel", id: body.id } };
+  if (type === "open_gift") {
+    const pick = giftPick(body);
+    if (pick !== null) return { type, pick };
+  }
+  if (type === "open_gifts" && Array.isArray(body.picks) && body.picks.length > 0 && body.picks.length <= MAX_GIFTS_AT_ONCE) {
+    const picks = body.picks.map(giftPick);
+    if (picks.every((p) => p !== null)) return { type, picks };
+  }
   if (type === "march" && typeof body.target === "string" && body.target.length > 0 && body.target.length <= MAX_TARGET_ID) {
     const troops = parseTroops(body.troops);
     // Heroes are optional: absent or null means the march takes none; anything else must parse.
@@ -150,8 +168,9 @@ export const parseIntent = (body: Record<string, unknown>): Intent => {
     const troops = parseTroops(body.troops);
     if (troops !== null) return { type, village: body.village, troops };
   }
-  if (type === "harvest_recall" && typeof body.march === "string" && body.march.length > 0 && body.march.length <= MAX_TARGET_ID) {
-    return { type, march: body.march };
+  // "harvest_recall" is what apps from before every march could be called back send.
+  if ((type === "march_recall" || type === "march_hasten" || type === "harvest_recall") && typeof body.march === "string" && body.march.length > 0 && body.march.length <= MAX_TARGET_ID) {
+    return { type: type === "harvest_recall" ? "march_recall" : type, march: body.march };
   }
   throw new HttpError("bad_request");
 };
@@ -172,17 +191,17 @@ const changeBase = async (
   ticks: (next: BaseState) => (MissionTick | null)[] = () => [],
 ): Promise<Response> => {
   const accountId = account.id;
-  const world = await loadWorld(ctx.env.DB, account.server);
-  const perks = await loadPerks(ctx.env.DB, account.id);
+  const [world, perks, first] = await Promise.all([loadWorld(ctx.env.DB, account.server), loadPerks(ctx.env.DB, account.id), loadBase(ctx.env.DB, account.id)]);
   for (let i = 0; i < ATTEMPTS; i++) {
-    const stored = await loadBase(ctx.env.DB, account.id);
+    const stored = i === 0 ? first : await loadBase(ctx.env.DB, account.id);
     if (stored === null) throw new HttpError("not_found");
     // The alliance may have changed since the base was last read: what it gives now is what counts.
     const result = apply(samePerks(stored.state.perks, perks) ? stored.state : { ...stored.state, perks }, world);
     if (!result.ok) return json({ ok: false, reason: result.reason, state: result.state, liberations: world.liberations, now: ctx.now });
     if (await saveBase(ctx.env.DB, accountId, result.state, stored.version, ctx.now)) {
-      await syncSnapshot(ctx, account, advance(result.state, ctx.now, world));
-      await countTicks(ctx, account, ticks(result.state));
+      const next = result.state;
+      ctx.later("snapshot", () => syncSnapshot(ctx, account, advance(next, ctx.now, world)));
+      ctx.later("mission ticks", () => countTicks(ctx, account, ticks(next)));
       return json({ ok: true, state: result.state, liberations: world.liberations, now: ctx.now, ...(result.ok ? result.extra : undefined) });
     }
   }
@@ -212,8 +231,10 @@ const refusedIntent = async (ctx: Ctx, account: Account, reason: string): Promis
  * Marches go to the server's map, which owns targets and timing.
  */
 export const postIntent = async (ctx: Ctx): Promise<Response> => {
-  const { account } = await authenticate(ctx);
-  const intent = parseIntent(await readJson(ctx.req));
+  const body = await readJson(ctx.req);
+  const { account, membership } = await authenticateMember(ctx);
+  const intent = parseIntent(body);
+  const viewer = viewerOf(account, membership);
   switch (intent.type) {
     case "upgrade": {
       // A building of the modern era (the well, the oil depot) is refused until the server has made the jump.
@@ -280,6 +301,23 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
         return r.ok ? { ok: true, state: r.state, extra: { reward: r.reward } } : r;
       });
     }
+    case "open_gifts": {
+      // All that wait, in one go. One that was taken meanwhile on another phone does not spoil the rest.
+      const background = account.home;
+      return changeBase(ctx, account, (s, w) => {
+        const rewards: unknown[] = [];
+        let state = s;
+        let refused: BaseChange | null = null;
+        for (const pick of intent.picks) {
+          const r = openGift(state, pick, { day: missionDay(ctx.now, background), now: ctx.now, world: w, background });
+          if (r.ok) {
+            state = r.state;
+            rewards.push(r.reward);
+          } else refused ??= r;
+        }
+        return rewards.length === 0 && refused !== null ? refused : { ok: true, state, extra: { rewards } };
+      });
+    }
     case "guide_loot":
     case "guide_next":
     case "guide_skip":
@@ -288,7 +326,6 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
       const res = await changeBase(ctx, account, (s, w) => orderSweep(s, intent.choice, { now: ctx.now, world: w, accountId: account.id }));
       // The camp is paid for and packed: now it goes. If the map cannot be reached the order still stands, and the camp stays put.
       if (intent.choice === "move" && ((await res.clone().json()) as { ok?: boolean }).ok === true) {
-        const { viewer } = await viewerFor(ctx, account);
         const move = async (): Promise<void> => noteLand(ctx, account, (await ctx.deps.map(ctx.env, account.server).moveBase(viewer, ctx.now)).land);
         await move().catch((e: unknown) => ctx.deps.crash.capture(e, { where: "move_base" }));
       }
@@ -299,53 +336,50 @@ export const postIntent = async (ctx: Ctx): Promise<Response> => {
       return changeBase(ctx, account, (s, w) => answerTale(s, intent.option, { accountId: account.id, day: missionDay(ctx.now, background), now: ctx.now, world: w, background }));
     }
     case "march": {
-      const { viewer } = await viewerFor(ctx, account);
       const from = intent.tents ? { ...viewer, tents: true as const } : viewer;
       const r = await ctx.deps.map(ctx.env, account.server).sendMarch(from, intent.target, intent.troops, intent.heroes, ctx.now, intent.tactic);
       if ("error" in r) throw new HttpError(r.error);
       return json({ ...r, now: ctx.now });
     }
     case "rally_start": {
-      const { viewer, membership } = await viewerFor(ctx, account);
       if (membership === null) return refusedIntent(ctx, account, "not_member");
       if (!canPerform(membership.rank, "start_rally")) return refusedIntent(ctx, account, "no_permission");
       const map = ctx.deps.map(ctx.env, account.server);
-      const zone = await zoneAttackRefusal(ctx, account, membership, await map.view(viewer, ctx.now), intent.target);
+      const [zone, perks, members] = await Promise.all([
+        map.view(viewer, ctx.now).then((snap) => zoneAttackRefusal(ctx, account, membership, snap, intent.target)),
+        loadPerks(ctx.env.DB, account.id),
+        memberCount(ctx.env.DB, membership.allianceId),
+      ]);
       if (zone !== null) return refusedIntent(ctx, account, zone);
-      const force = (await loadPerks(ctx.env.DB, account.id)).rally_force ?? 0;
-      const companions = companionCount(await memberCount(ctx.env.DB, membership.allianceId));
+      const force = perks.rally_force ?? 0;
+      const companions = companionCount(members);
       const r = await map.startRally({ ...viewer, force, companions }, intent.target, intent.troops, intent.gather, ctx.now);
       if ("error" in r) throw new HttpError(r.error);
       return json({ ...r, now: ctx.now });
     }
     case "rally_join": {
-      const { viewer, membership } = await viewerFor(ctx, account);
       if (membership === null) return refusedIntent(ctx, account, "not_member");
       const r = await ctx.deps.map(ctx.env, account.server).joinRally(viewer, intent.rally, intent.troops, ctx.now);
       if ("error" in r) throw new HttpError(r.error);
       return json({ ...r, now: ctx.now });
     }
     case "harvest_start": {
-      const { viewer } = await viewerFor(ctx, account);
       const r = await ctx.deps.map(ctx.env, account.server).startHarvest(viewer, intent.site, intent.troops, ctx.now);
       if ("error" in r) throw new HttpError(r.error);
       const sent = r.ok ? r.state.marches.at(-1) : undefined;
-      if (sent !== undefined) await countTicks(ctx, account, [missionTick(account.home, ctx.now, "harvests_started", `harvest:${sent.id}`, 1)]);
+      if (sent !== undefined) ctx.later("mission ticks", () => countTicks(ctx, account, [missionTick(account.home, ctx.now, "harvests_started", `harvest:${sent.id}`, 1)]));
       return json({ ...r, now: ctx.now });
     }
     case "aid": {
-      const { viewer } = await viewerFor(ctx, account);
       const r = await ctx.deps.map(ctx.env, account.server).sendAid(viewer, intent.village, intent.troops, ctx.now);
       if ("error" in r) throw new HttpError(r.error);
       const sent = r.ok ? r.state.marches.at(-1) : undefined;
-      if (sent !== undefined) await countTicks(ctx, account, [missionTick(account.home, ctx.now, "village_visits", `aid:${sent.id}`, 1)]);
+      if (sent !== undefined) ctx.later("mission ticks", () => countTicks(ctx, account, [missionTick(account.home, ctx.now, "village_visits", `aid:${sent.id}`, 1)]));
       return json({ ...r, now: ctx.now });
     }
-    case "harvest_recall": {
-      const { viewer } = await viewerFor(ctx, account);
-      const r = await ctx.deps.map(ctx.env, account.server).recallHarvest(viewer, intent.march, ctx.now);
-      if ("error" in r) throw new HttpError(r.error);
-      return json({ ...r, now: ctx.now });
-    }
+    case "march_recall":
+      return marchOrder(ctx, account, membership, "recall", intent.march);
+    case "march_hasten":
+      return marchOrder(ctx, account, membership, "hasten", intent.march);
   }
 };

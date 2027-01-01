@@ -41,15 +41,15 @@ func test_recall_sends_the_march_id() -> void:
 	var api := FakeApi.new()
 	api.replies = [{"ok": true, "status": 200, "data": {"ok": true, "state": {"resources": {}, "levels": {}, "lastUpdated": 1, "troops": {}, "marches": []}, "now": 9}}]
 	var s := _session(api)
-	var verdict: Dictionary = await s.harvest_recall("m-1")
-	assert_eq(api.posted[0], {"type": "harvest_recall", "march": "m-1"})
+	var verdict: Dictionary = await s.recall_march("m-1")
+	assert_eq(api.posted[0], {"type": "march_recall", "march": "m-1"})
 	assert_true(verdict["ok"])
 
 func test_a_recall_that_finds_no_march_is_not_found_not_an_error() -> void:
 	var api := FakeApi.new()
 	api.replies = [{"ok": false, "status": 404, "data": {"error": "not_found"}}]
 	var s := _session(api)
-	var verdict: Dictionary = await s.harvest_recall("gone")
+	var verdict: Dictionary = await s.recall_march("gone")
 	assert_false(verdict["ok"])
 	assert_eq(verdict["reason"], "not_found")
 	assert_true(s.online, "a 404 is an answer: the connection is fine")
@@ -66,6 +66,6 @@ func test_one_harvest_intent_at_a_time() -> void:
 	var s := _session(api)
 	# A harvest intent already out (the guard is set while one is in flight): nothing more is sent.
 	s._harvest_pending = true
-	var verdict: Dictionary = await s.harvest_recall("m-1")
+	var verdict: Dictionary = await s.recall_march("m-1")
 	assert_eq(verdict["reason"], "", "nothing is sent while one is out")
 	assert_eq(api.posted.size(), 0)

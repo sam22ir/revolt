@@ -13,7 +13,7 @@ export interface AllianceBuildingDef {
   readonly era: EraId;
   /** Resources members must donate for level 1, before workers can be sent. */
   readonly donation: Resources;
-  /** Total worker strength level 1 needs (units of the era's worker troop, see ALLIANCE_WORKER_TROOP). */
+  /** The soldiers that build level 1 in its time (units of the era's worker troop, see ALLIANCE_WORKER_TROOP). */
   readonly workers: number;
   /** Territory radius in tiles that the finished building projects. */
   readonly radius: number;
@@ -31,7 +31,10 @@ export const ALLIANCE_BUILDING_MAX_LEVEL = 5;
 export const ALLIANCE_BUILDING_COST_GROWTH: readonly number[] = [1, 2, 3.5, 5.5, 8];
 export const ALLIANCE_BUILDING_WORKER_GROWTH: readonly number[] = [1, 1.5, 2, 2.5, 3];
 
-/** How long the workers build once all of them are there, for level 1, 2, 3, ... */
+/** More soldiers build quicker, up to this many times the number a level asks for (src/alliance-work.ts). */
+export const ALLIANCE_CREW_MAX = 3;
+
+/** How long the soldiers a level asks for build it, for level 1, 2, 3, ... Fewer take longer, more are quicker. */
 export const ALLIANCE_BUILD_MS: readonly number[] = [5, 10, 20, 40, 60].map((minutes) => minutes * 60_000);
 
 /** A lantern post: cheap, quick, and it carries the alliance's ground with it. A higher one shines further. */

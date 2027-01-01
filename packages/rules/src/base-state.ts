@@ -111,8 +111,15 @@ export interface MarchState {
   readonly aid?: { readonly village: string; readonly need: NeedKind; readonly day: number; readonly cost: Resources };
   /** Fighters lent to a friend's camp (src/alliance-aid.ts): whose, and until when they stay. `target.npcId` is `camp:<name>`, `target.level` 0. */
   readonly guard?: { readonly handle: string; readonly until: number };
-  /** Workers on their way home from a building of the alliance (src/alliance-aid.ts `walkHome`). */
+  /** Soldiers building for the alliance (src/alliance-crew.ts): on their way to it, at work, or on their way home once `outcome` is set. */
   readonly work?: { readonly building: string };
+  /**
+   * When it left its goal for home, where that is not the moment it arrived: a harvest called home or hurried, soldiers done with a building,
+   * a march that turned round (src/march-orders.ts). Epoch ms.
+   */
+  readonly leaveSiteAt?: number;
+  /** It was called home before it reached its goal. */
+  readonly turned?: true;
   /** It left from the expedition camp (src/expedition.ts) and comes back to it. */
   readonly expedition?: true;
   /** An attack on the capital (src/season.ts): it has no place on the map. */
@@ -135,9 +142,13 @@ export interface RaidLedger {
 export interface Expedition {
   readonly at: MapPoint;
   readonly troops: Troops;
+  /** When they set out: for the tents, or for home once `homeAt` is set. */
   readonly sentAt: number;
   readonly arriveAt: number;
   readonly homeAt?: number;
+  /** Where they set out from, and the march the map shows for the way. Absent on those sent before tents were marches. */
+  readonly from?: MapPoint;
+  readonly march?: string;
 }
 
 export interface BaseState {

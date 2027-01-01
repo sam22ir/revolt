@@ -58,7 +58,7 @@ func _draw() -> void:
 		var level := int(a.get("level", 0))
 		if level < 1 or state == AllianceBuildingsModel.MARKER_INACTIVE:
 			continue
-		var c := Iso.tile_center(int(a["x"]), int(a["y"]))
+		var c := AllianceBuildingsModel.centre_of(a)
 		if AllianceBuildingsModel.is_lantern(String(a["building"])):
 			_lamp(c + Vector2(0.0, -30.0), 420.0 + 110.0 * level, 0.8)
 			_lamp(c + (LANTERN_POST if level == 1 else LANTERN_TOWER), 84.0, 1.0)

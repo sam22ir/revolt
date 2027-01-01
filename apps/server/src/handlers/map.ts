@@ -5,13 +5,13 @@ import { latestReports } from "../db/reports.ts";
 import { csv } from "../env.ts";
 import { HttpError, json } from "../http.ts";
 import { noteLand } from "./lands.ts";
-import { authenticate, authenticateToken, type Ctx } from "./context.ts";
-import { bestEffort, viewerFor } from "./viewer.ts";
+import { authenticate, authenticateMember, authenticateToken, type Ctx } from "./context.ts";
+import { bestEffort, viewerFor, viewerOf } from "./viewer.ts";
 
 /** GET /v1/map — the account's server map as they see it. Places their base on first visit. */
 export const getMap = async (ctx: Ctx): Promise<Response> => {
-  const { account } = await authenticate(ctx);
-  const { viewer } = await viewerFor(ctx, account);
+  const { account, membership } = await authenticateMember(ctx);
+  const viewer = viewerOf(account, membership);
   const stored = await loadBase(ctx.env.DB, account.id);
   const seen = stored === null ? viewer : { ...viewer, look: campLook(stored.state.levels.hq) };
   // The first load carries the landmarks; the socket's snapshots never do.

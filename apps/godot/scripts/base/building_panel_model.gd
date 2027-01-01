@@ -9,7 +9,7 @@ extends RefCounted
 ## {"id", "level", "hq", "production": {"resource", "perHour"} | null, "storage": int | null, "mode": "upgrading" | "next" | "max",
 ##  "job": {"toLevel", "remainingMs", "fraction"} | null,
 ##  "next": {"toLevel", "cost": [{"id", "amount", "lacking"}], "durationMs", "production": perHour | null, "storage": int | null,
-##           "ok", "reason", "enough_ms": until the stores hold the cost (0 when they do, NEVER when they cannot), "team": a second team comes with it} | null,
+##           "ok", "reason", "enough_ms": until the stores hold the cost (0 when they do, NEVER when they cannot), "team": a second team comes with it, "march": how many marches at once it brings (0: no more than now)} | null,
 ##  "key": String}
 ## `key` changes exactly when the panel's structure has to be rebuilt; the countdown and the bar are updated without a rebuild.
 static func build(id: String, levels: Dictionary, resources: Dictionary, queue: Variant, now_ms: int, rates: Dictionary = {}) -> Dictionary:
@@ -59,6 +59,7 @@ static func build(id: String, levels: Dictionary, resources: Dictionary, queue: 
 			"ok": bool(check["ok"]),
 			"reason": String(check.get("reason", "")),
 			"enough_ms": enough_ms(check["cost"], resources, rates, Balance.storage_cap(int(levels["hq"]))),
+			"march": MarchModel.places(int(check["toLevel"])) if id == "hq" and MarchModel.places(int(check["toLevel"])) > MarchModel.places(int(levels["hq"])) else 0,
 			"team": id == "hq" and int(check["toLevel"]) == Builders.second_from(),
 		}
 	model["effect"] = effect(id, level, int(model["next"]["toLevel"]) if model["next"] != null else level)

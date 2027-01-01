@@ -20,7 +20,9 @@ const io = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
 export const sqliteDb = (): { db: Db; close: () => void } => {
   const sqlite = new DatabaseSync(":memory:");
   const statement = (sql: string, binds: SQLInputValue[]): DbStatement & { exec: () => unknown } => {
-    const exec = () => ({ meta: { changes: Number(sqlite.prepare(sql).run(...binds).changes) } });
+    const reads = /^\s*(SELECT|WITH)\b/i.test(sql);
+    // D1 answers a SELECT in a batch with its rows.
+    const exec = () => (reads ? { results: sqlite.prepare(sql).all(...binds).map((r) => ({ ...r })), meta: { changes: 0 } } : { meta: { changes: Number(sqlite.prepare(sql).run(...binds).changes) } });
     return {
       bind: (...values) => statement(sql, values.map(toSql)),
       first: async <T = Row>() => {

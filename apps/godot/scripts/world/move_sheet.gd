@@ -18,6 +18,7 @@ var _resources := {}
 var _hq := 1
 var _rest := 0.0
 var _share := 0.5
+var _camp := Vector2i(-1, -1)
 var _busy := false
 var _note := ""
 var _body := VBoxContainer.new()
@@ -39,6 +40,7 @@ func open(what: String, where: Dictionary, camp: Dictionary) -> void:
 	_sheltered = bool(where.get("sheltered", false))
 	_state = camp["state"]
 	_resources = camp["resources"]
+	_camp = camp.get("at", Vector2i(-1, -1))
 	_hq = int(camp["hq"])
 	_home = String(camp["home"])
 	_rest = float(camp.get("rest", 0.0))
@@ -124,8 +126,12 @@ func _render_tents() -> void:
 		_body.add_child(shares)
 		_body.add_child(UiKit.fact("info", Loc.t("world.expeditionRoom", {"count": Fmt.amount(lang, ExpeditionModel.room(_hq))}), HudTheme.TEXT_SECOND))
 		_body.add_child(_price(price))
-		_body.add_child(UiKit.fact("clock", Loc.t("world.expeditionTrip", {"time": Fmt.duration(ExpeditionModel.trip_ms())})))
-	_answers(Loc.t("world.expeditionSend"), not small and count > 0 and LandModel.can_pay(price, _resources), func() -> void: tents_requested.emit(tile, ExpeditionModel.pick(home, count)))
+		_body.add_child(UiKit.fact("clock", Loc.t("world.expeditionTrip", {"time": Fmt.duration(ExpeditionModel.trip_ms(_camp, tile, ExpeditionModel.pick(home, count)))})))
+	# An expedition is a march: it needs a place among them.
+	var full := MarchModel.out_now(_state) >= MarchModel.places(_hq)
+	if full and not small:
+		_body.add_child(UiKit.warning(Loc.t("reason.too_many_marches")))
+	_answers(Loc.t("world.expeditionSend"), not small and not full and count > 0 and LandModel.can_pay(price, _resources), func() -> void: tents_requested.emit(tile, ExpeditionModel.pick(home, count)))
 
 func _price(price: Dictionary) -> Control:
 	var chips: Array = [UiKit.label(Loc.t("world.price"), UiKit.SMALL + 1.0, HudTheme.RING, true)]

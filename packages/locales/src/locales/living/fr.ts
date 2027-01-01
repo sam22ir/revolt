@@ -93,12 +93,15 @@ export const livingFr = {
     train: "Accélérateur d'entraînement",
     heal: "Accélérateur de soins",
     study: "Accélérateur d'étude",
+    march: "Accélérateur de marche",
+    share: "−{{percent}} %",
     desc: {
       any: "Marche sur tout ce qui prend du temps.",
       build: "Réduit le temps d'une amélioration.",
       train: "Réduit le temps d'entraînement.",
       heal: "Réduit le temps des soins.",
       study: "Réduit le temps d'une étude.",
+      march: "Réduit de moitié le chemin restant d’une marche. À utiliser sur une marche de la carte.",
     },
   },
   speed: {

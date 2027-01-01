@@ -219,6 +219,9 @@ func _render(info: Dictionary, own_alliance_name: String) -> void:
 	if not danger.is_empty():
 		_body.add_child(DangerBar.new(danger))
 		_body.add_child(_lookouts(info["npc"]))
+	elif v.has("fighters"):
+		# Who is in the tents: they are a march like any other.
+		_body.add_child(troop_chips(v["fighters"]))
 	elif v["defenders"] is Dictionary:
 		var defence := HBoxContainer.new()
 		defence.add_theme_constant_override("separation", roundi(HudTheme.px(8)))

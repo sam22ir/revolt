@@ -136,13 +136,15 @@ const isMarch = (m: unknown): boolean =>
   isAid(m.aid) &&
   (m.guard === undefined || (isRecord(m.guard) && typeof m.guard.handle === "string" && isFiniteNumber(m.guard.until))) &&
   (m.work === undefined || (isRecord(m.work) && typeof m.work.building === "string")) &&
+  (m.leaveSiteAt === undefined || isFiniteNumber(m.leaveSiteAt)) &&
+  (m.turned === undefined || m.turned === true) &&
   (m.expedition === undefined || m.expedition === true) &&
   (m.capital === undefined || m.capital === true) &&
   isOutcome(m.outcome);
 
 const isExpedition = (v: unknown): boolean =>
   v === undefined ||
-  (isRecord(v) && isPoint(v.at) && isTroops(v.troops) && isFiniteNumber(v.sentAt) && isFiniteNumber(v.arriveAt) && (v.homeAt === undefined || isFiniteNumber(v.homeAt)));
+  (isRecord(v) && isPoint(v.at) && isTroops(v.troops) && isFiniteNumber(v.sentAt) && isFiniteNumber(v.arriveAt) && (v.homeAt === undefined || isFiniteNumber(v.homeAt)) && (v.from === undefined || isPoint(v.from)) && (v.march === undefined || typeof v.march === "string"));
 
 const isSweep = (v: unknown): boolean =>
   v === undefined ||

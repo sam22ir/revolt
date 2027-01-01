@@ -22,6 +22,20 @@ static func phase(e: Dictionary, now: float) -> String:
 static func left(e: Dictionary, now: float) -> float:
 	return maxf(0.0, float(e.get("homeAt", e.get("arriveAt", 0.0))) - now)
 
+## The expedition as a march of the player's (MarchesModel), or {}: walking to its tents, staying in them, or walking home (`homeward`).
+const ID := "tents"
+## Longer than anyone camps.
+const STAY_MS := 3.0e10
+
+static func march(e: Dictionary) -> Dictionary:
+	if e.is_empty() or not e.get("at") is Dictionary:
+		return {}
+	var from: Dictionary = e["from"] if e.get("from") is Dictionary else e["at"]
+	var out := {"id": ID, "mine": true, "from": from, "to": e["at"], "target": (e["at"] as Dictionary).merged({"npcId": ID, "level": 0}), "troops": e.get("troops", {}), "departAt": float(e.get("sentAt", 0.0)), "outcome": null}
+	if e.has("homeAt"):
+		return out.merged({"from": e["at"], "to": from, "homeward": true, "arriveAt": float(e["homeAt"]), "returnAt": float(e["homeAt"])}, true)
+	return out.merged({"arriveAt": float(e["arriveAt"]), "leaveSiteAt": float(e["arriveAt"]) + STAY_MS, "returnAt": float(e["arriveAt"]) + STAY_MS})
+
 static func fighters(e: Dictionary) -> int:
 	var n := 0
 	for id: String in e.get("troops", {}):
@@ -34,8 +48,11 @@ static func min_hq() -> int:
 static func room(hq: int) -> int:
 	return int(_rules()["roomPerLevel"]) * maxi(1, hq)
 
-static func trip_ms() -> float:
-	return float(_rules()["tripMs"])
+## The road to the tents: a march's own, as long as the slowest of them needs.
+static func trip_ms(from := Vector2i(-1, -1), to := Vector2i(-1, -1), troops := {}) -> float:
+	if from.x < 0 or KindModel.count(troops) <= 0:
+		return float(_rules()["tripMs"])
+	return float(MarchModel.travel_ms(from.x, from.y, to.x, to.y, troops))
 
 static func cost(hq: int) -> Dictionary:
 	var out := {}

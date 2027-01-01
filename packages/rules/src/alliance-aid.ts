@@ -1,5 +1,5 @@
 import type { BackgroundId } from "./background.ts";
-import { checkMarch, planMarch } from "./march.ts";
+import { checkTransport, planMarch } from "./march.ts";
 import type { BaseState, MapPoint, MarchState } from "./base-state.ts";
 import { COMPANIONS_MAX, COMPANIONS_UP_TO, GUARD_STAY_MS, GUARDS_PER_CAMP, SEND_PER_LEVEL, TAKE_PER_LEVEL } from "./data/alliance-aid.ts";
 import { MAX_PARCELS } from "./data/gifts.ts";
@@ -79,8 +79,8 @@ export const sendGuard = (
   receiver: BaseState,
   troops: Troops,
   p: { readonly id: string; readonly from: MapPoint; readonly to: MapPoint; readonly fromHandle: string; readonly toHandle: string; readonly now: number },
-): GuardResult<NonNullable<ReturnType<typeof checkMarch>>> => {
-  const reason = checkMarch(sender, troops);
+): GuardResult<NonNullable<ReturnType<typeof checkTransport>>> => {
+  const reason = checkTransport(sender, troops);
   if (reason !== null) return { ok: false, reason };
   const standing = (receiver.guards ?? []).filter((g) => g.until > p.now);
   if (standing.length >= GUARDS_PER_CAMP) return { ok: false, reason: "guards_full" };

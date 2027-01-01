@@ -4,6 +4,8 @@ import {
   alliancePerks,
   ALLIANCE_BUILDING_MAX_LEVEL,
   ALLIANCE_BUILDINGS,
+  ALLIANCE_CREW_MAX,
+  marchesOut,
   allianceLessonLeft,
   allianceLessonLevel,
   allianceTerritoryOf,
@@ -68,7 +70,7 @@ test("a building raised: asks more, keeps working and holding ground meanwhile, 
   expect(alliancePerks(r.state.builds, {}), "still works").toEqual({ heal_time: 0.2 });
   const need = buildNeeds("field_hospital", 2);
   expect(need.donation.food).toBe(600);
-  expect(workersWanted(r.site, 0)).toBe(need.workers);
+  expect(workersWanted(r.site, 0), "room for more than it asks").toBe(need.workers * ALLIANCE_CREW_MAX);
   const d = donate(r.state, "field_hospital", need.donation, mapResources(() => 1e6));
   if (!d.ok) throw new Error(d.reason);
   const w = deliverWorkers(d.state, "field_hospital", need.workers, T0 + 9);
@@ -184,7 +186,7 @@ test("workers walk home from the building when it is done", () => {
   const s = walkHome(out, p);
   expect(isBaseState(s)).toBe(true);
   expect([s.troops.infantry, s.marches[0]?.returnAt]).toEqual([10, T0 + 6000]);
-  expect(checkMarch({ ...s, marches: [...s.marches, ...s.marches, ...s.marches] }, men(5)), "they take no march's place").toBeNull();
+  expect(marchesOut(s), "a march like any other until they are home").toBe(1);
   const home = advance(s, T0 + 6000, NO_WORLD);
   expect([home.troops.infantry, home.marches.length]).toEqual([50, 0]);
   expect(walkHome(out, { ...p, now: T0 + 6000 }), "read later: home already").toMatchObject({ troops: men(50), marches: [] });

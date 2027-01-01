@@ -359,6 +359,21 @@ func refresh_alliance() -> void:
 	_alliance_refreshing = false
 	alliance_refreshed.emit()
 
+## The alliance as an action's answer carries it. Anything newer that is being fetched meanwhile still comes after it.
+func _take_alliance(data: Dictionary) -> void:
+	alliance_known = true
+	var before := AllianceModel.alliance_id(alliance)
+	var news := AllianceBuildingsModel.news_key(alliance)
+	if WireCheck.is_num(data.get("now")):
+		_village_seen = maxf(_village_seen, float(data["now"]))
+	_set_alliance(data["alliance"])
+	if AllianceModel.alliance_id(alliance) != before:
+		help = []
+		refresh_alliance()
+	elif news != "" and news != AllianceBuildingsModel.news_key(alliance):
+		refresh()
+	alliance_refreshed.emit()
+
 ## Asks the alliance for help with the running job of `kind` ("upgrade" or "training"). Returns {"ok", "reason"} like an intent;
 ## "" as the reason means nothing was sent (a request of this kind is already out). The answer's request replaces the one of the
 ## same id in `help`, which is what hides the button; an `already_requested` refusal fetches the alliance again.
@@ -431,7 +446,11 @@ func claim_mission(kind: String, id: String) -> Dictionary:
 	_take(result)
 	var data: Variant = result["data"]
 	if data is Dictionary and data.has("ok"):
-		await load_missions()
+		if bool(data["ok"]):
+			missions = MissionsModel.with_claimed(missions, kind, id)
+			missions_changed.emit()
+		# What comes next is fetched while the reward is already theirs.
+		load_missions()
 		return {"ok": bool(data["ok"]), "reason": String(data.get("reason", ""))}
 	return {"ok": false, "reason": "unreachable" if int(result["status"]) == 0 else "error"}
 ## Asks the watchtower for a forecast (`POST /v1/scout` with ForecastModel.request's body). Returns the ScoutView, or {} when the
@@ -526,22 +545,20 @@ func use_items(job: String, items: Dictionary) -> Dictionary:
 	_items_pending = false
 	return verdict
 
-## Opens gifts one after the other (GiftModel.openable's picks). Good when at least one was opened: one taken meanwhile on another phone does
-## not spoil the rest. The new gifts come with the base that is then fetched.
+## Opens gifts, all of them at once (GiftModel.openable's picks). Good when at least one was opened: one taken meanwhile on another phone does
+## not spoil the rest.
 func open_gifts(picks: Array) -> Dictionary:
 	if _gift_pending:
 		return {"ok": false, "reason": ""}
 	_gift_pending = true
-	var last := {"ok": false, "reason": "error"}
-	var any := false
-	for pick: Dictionary in picks:
-		var intent := {"type": "open_gift"}
-		intent.merge(pick)
-		last = await send_intent(intent)
-		any = any or bool(last["ok"])
-	await refresh()
+	var verdict: Dictionary = await send_intent({"type": "open_gifts", "picks": picks})
+	if verdict["ok"]:
+		gifts = GiftModel.without(gifts, picks, clock.now_ms(ticks.call()))
+		state_changed.emit()
 	_gift_pending = false
-	return {"ok": true, "reason": ""} if any else last
+	# When the next ones come is the server's to say.
+	refresh()
+	return verdict
 
 func answer_tale(option: String) -> Dictionary:
 	if _tale_pending:
@@ -599,10 +616,22 @@ func aid(village_id: String, troops: Dictionary) -> Dictionary:
 func harvest_start(site_id: String, troops: Dictionary) -> Dictionary:
 	return await _harvest_intent({"type": "harvest_start", "site": site_id, "troops": troops}, false)
 
-## Calls a harvest march home now (the intent `harvest_recall`). A 404 (`not_found`) means there is nothing to recall: the march came home or
-## was removed. The caller refreshes the base and shows no error for it. Same verdict as `harvest_start` otherwise.
-func harvest_recall(march_id: String) -> Dictionary:
-	return await _harvest_intent({"type": "harvest_recall", "march": march_id}, true)
+## Calls one of the player's marches home: on its way out it turns round, at its goal it leaves (the intent `march_recall`; the expedition's
+## tents have a request of their own). A 404 (`not_found`) means there is nothing to recall: it came home meanwhile.
+func recall_march(march_id: String) -> Dictionary:
+	if march_id == ExpeditionModel.ID:
+		return await call_expedition_home()
+	return _after_order(await _harvest_intent({"type": "march_recall", "march": march_id}, true))
+
+## Spends the rare march speed-up: half of the way still ahead is gone (the intent `march_hasten`).
+func hasten_march(march_id: String) -> Dictionary:
+	return _after_order(await _harvest_intent({"type": "march_hasten", "march": march_id}, true))
+
+## Soldiers building for the alliance are shown from its view, so that is read again.
+func _after_order(verdict: Dictionary) -> Dictionary:
+	if verdict["ok"] and alliance != null:
+		refresh_alliance()
+	return verdict
 
 func _harvest_intent(intent: Dictionary, not_found_is_gone: bool) -> Dictionary:
 	if _harvest_pending:
@@ -836,7 +865,8 @@ func leave_alliance() -> Dictionary:
 func member_action(action: String, handle: String) -> Dictionary:
 	return await _alliance_post("/v1/alliance/" + action, {"handle": handle})
 
-## A refusal is HTTP 200 with {ok: false, reason}. On success the alliance is fetched again (the reply's view lacks the help requests).
+## A refusal is HTTP 200 with {ok: false, reason}. A success carries the alliance as it is now, which is shown at once; only an answer without it
+## is followed by a fetch. Help requests are not in it, and nothing here changes them but joining or leaving.
 ## A refusal that names alliance buildings (`buildings_will_be_lost`) carries their ids as `buildings`.
 func _alliance_post(path: String, body: Dictionary) -> Dictionary:
 	var result: Dictionary = await api.post_json(path, body)
@@ -844,7 +874,9 @@ func _alliance_post(path: String, body: Dictionary) -> Dictionary:
 	var data: Variant = result["data"]
 	if data is Dictionary and data.has("ok"):
 		var ok := bool(data["ok"])
-		if ok:
+		if ok and data.has("alliance"):
+			_take_alliance(data)
+		elif ok:
 			await refresh_alliance()
 		var verdict := {"ok": ok, "reason": String(data.get("reason", ""))}
 		if data.get("buildings") is Array:

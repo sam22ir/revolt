@@ -21,7 +21,7 @@ import { DatabaseSync } from "node:sqlite";
 import { expect, test } from "vitest";
 import { MapService, PENDING_TIMEOUT_MS } from "../src/map/map-service.ts";
 import type { MapSql } from "../src/map/map-sql.ts";
-import { body, MIN, T0, type Json, type Server, developedGuest } from "./harness.ts";
+import { body, DAY, MIN, T0, type Json, type Server, developedGuest } from "./harness.ts";
 import { editBase, getMap, getState, intent, march, nearestNpc } from "./map-helpers.ts";
 import { LONG, rows } from "./rows.ts";
 import { sqliteDb } from "./sqlite-db.ts";
@@ -171,14 +171,21 @@ test("harvest: the load comes home and is capped by the carry and by storage", a
 
 test("harvest: recall before arrival is refused, at the site it shortens the return, after the leave it is refused", async () => {
   await rows({}, {
-    "a recall before the march has arrived is refused": async (s, ex) => {
+    "a march called back before it arrives turns round, and its site is free for others": async (s, ex) => {
       const p = await developedGuest(s);
       const snap = await getMap(s, p.token);
       const [site] = sitesNear(snap);
       const r = await harvest(s, p.token, site!.id, 5);
       const t = plan(mineOf(snap), site!, 5);
       s.now = t.arriveAt - 1000;
-      ex(await recall(s, p.token, r.state.marches[0].id)).toMatchObject({ ok: false, reason: "not_at_site" });
+      const back = await recall(s, p.token, r.state.marches[0].id);
+      const walked = t.leg - 1000;
+      ex(back).toMatchObject({ ok: true, state: { marches: [{ turned: true, returnAt: s.now + walked, outcome: { result: "target_gone" } }] } });
+      const seen = await getMap(s, p.token);
+      ex(seen.marches[0]).toMatchObject({ turned: true, returnAt: s.now + walked });
+      ex(seen.sites?.find((x) => x.id === site!.id)?.occupied).toBe(false);
+      s.now += walked;
+      ex((await getState(s, p.token)).marches).toEqual([]);
     },
     "a recall at the site brings the march home sooner, one leg after the recall": async (s, ex) => {
       const p = await developedGuest(s);
@@ -203,11 +210,14 @@ test("harvest: recall before arrival is refused, at the site it shortens the ret
       s.now = t.leaveSiteAt;
       ex(await recall(s, p.token, r.state.marches[0].id)).toMatchObject({ ok: false, reason: "already_leaving" });
     },
-    "a battle march is not a harvest, and cannot be recalled as one": async (s, ex) => {
+    "a battle march comes back too, without a fight": async (s, ex) => {
       const p = await developedGuest(s);
       const snap = await getMap(s, p.token);
       const m = await march(s, p.token, nearestNpc(snap).id, troops(2));
-      ex(await recall(s, p.token, m.state.marches[0].id)).toMatchObject({ ok: false, reason: "not_harvest" });
+      ex(await recall(s, p.token, m.state.marches[0].id)).toMatchObject({ ok: true, state: { marches: [{ turned: true }] } });
+      s.now += DAY;
+      await s.fireAlarm();
+      ex((await body(await s.request("GET", "/v1/reports", { token: p.token }))).reports).toEqual([]);
     },
     "another player's march cannot be recalled": async (s, ex) => {
       const a = await developedGuest(s);
@@ -215,7 +225,7 @@ test("harvest: recall before arrival is refused, at the site it shortens the ret
       const snap = await getMap(s, a.token);
       const [site] = sitesNear(snap);
       const r = await harvest(s, a.token, site!.id, 5);
-      ex(await recall(s, b.token, r.state.marches[0].id)).toMatchObject({ error: "not_found" });
+      ex(await recall(s, b.token, r.state.marches[0].id)).toMatchObject({ ok: false, reason: "no_such_march" });
     },
   });
 }, LONG);

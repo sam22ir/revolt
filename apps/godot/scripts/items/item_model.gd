@@ -4,8 +4,8 @@ extends RefCounted
 ## finishes a job with the least waste. The numbers come from the exported balance; the server decides what is spent. Pure.
 
 ## Each kind's colour and small icon.
-const COLORS := {"any": Color("d79a2b"), "build": Color("a8632f"), "train": Color("6f8a35"), "heal": Color("b0452f"), "study": Color("3f7f8c")}
-const ICONS := {"any": "hourglass", "build": "hammer", "train": "train", "heal": "wounded", "study": "book"}
+const COLORS := {"any": Color("d79a2b"), "build": Color("a8632f"), "train": Color("6f8a35"), "heal": Color("b0452f"), "study": Color("3f7f8c"), "march": Color("7a4fa3")}
+const ICONS := {"any": "hourglass", "build": "hammer", "train": "train", "heal": "wounded", "study": "book", "march": "marches"}
 ## The state's field for each job.
 const FIELDS := {"upgrade": "queue", "upgrade2": "queue2", "training": "training", "healing": "healing", "study": "study"}
 const MINUTE_MS := 60_000.0
@@ -22,6 +22,13 @@ static func ms(id: String) -> float:
 static func is_item(id: String) -> bool:
 	return (Balance.data()["items"]["table"] as Dictionary).has(id)
 
+## The one thing that hurries a march, and how many the base holds.
+static func march_item() -> String:
+	return String(Balance.data()["items"]["march"])
+
+static func march_items(state: Dictionary) -> int:
+	return int((state["items"] as Dictionary).get(march_item(), 0)) if state.get("items") is Dictionary else 0
+
 static func works_on(id: String, job: String) -> bool:
 	return (Balance.data()["items"]["worksOn"][kind(id)] as Array).has(job)
 
@@ -33,6 +40,9 @@ static func name_of(id: String) -> String:
 
 ## "15 min", "3 h".
 static func time_text(id: String) -> String:
+	var share: Variant = (Balance.data()["items"]["table"][id] as Dictionary).get("share")
+	if WireCheck.is_num(share):
+		return Loc.t("item.share", {"percent": Fmt.amount(Fmt.lang(), roundi(float(share) * 100.0))})
 	return Fmt.duration(ms(id))
 
 ## The bag of a base's state: {item id: count}, known items only.

@@ -2,8 +2,8 @@ class_name RewardPopup
 extends Control
 ## The moment a reward is earned: over a dimmed screen, a gold burst behind a medal, "Mission complete!", what was done, and the reward
 ## as big tiles that pop in one by one, with a Collect button. Collect sends the claim (the caller's `collect`, which returns
-## {"ok", "reason"}); once the server says yes, each resource flies up into its counter in the top bar and the popup fades. A refusal
-## stays on the card with its reason and the button becomes Close. A tap outside closes it before collecting (nothing is lost: the
+## {"ok", "reason"}) and at once each resource flies up into its counter in the top bar and the popup fades: nobody waits for the answer. Should the
+## server refuse after all, the card comes back with its reason and a Close button. A tap outside closes it before collecting (nothing is lost: the
 ## reward stays to claim). Generic: any reward the game hands out can open it.
 
 signal collected
@@ -33,6 +33,8 @@ var _burst := RewardBurst.new()
 var _medal := HudIcon.new("victory", 92.0)
 var _items: Array = []
 var _collect: Callable
+## Counts what the popup shows, so a flight or an answer of an earlier reward leaves the next one alone.
+var _opened := 0
 ## "open" (waiting for Collect), "collecting", "failed" (the button closes) or "done".
 var state := "done"
 
@@ -94,6 +96,7 @@ func _init() -> void:
 ## ("" hides the warning).
 func open(title_text: String, subtitle_text: String, items: Array, collect: Callable, overflow_building := "") -> void:
 	GameSound.play("reward")
+	_opened += 1
 	_items = items
 	_collect = collect
 	state = "open"
@@ -225,20 +228,26 @@ func _on_button() -> void:
 		return
 	state = "collecting"
 	button.disabled = true
-	button.text = Loc.t("reward.collecting")
+	_opened += 1
+	var mine := _opened
+	_fly_and_close()
 	var verdict: Variant = await _collect.call()
-	if not visible or state != "collecting":
+	# Another reward may be open by now: a late refusal does not take its place.
+	if mine != _opened or state == "open":
 		return
 	var v: Dictionary = verdict if verdict is Dictionary else {}
 	if bool(v.get("ok", false)):
 		state = "done"
 		collected.emit()
-		_fly_and_close()
 		return
 	var reason := String(v.get("reason", ""))
 	if reason == "":
 		close()
 		return
+	_opened += 1
+	visible = true
+	for part: CanvasItem in [_dim, _centre, _card]:
+		part.modulate = Color.WHITE
 	state = "failed"
 	UiKit.set_warning(note, Loc.t("reason." + ("unreachable" if reason == "error" else reason)))
 	note.visible = true
@@ -277,8 +286,9 @@ func _fly_and_close() -> void:
 				on_arrive.call(item)
 			flyer.queue_free())
 		last = t
+	var mine := _opened
 	await last.finished
-	if state == "done" and visible:
+	if mine == _opened and visible and state in ["done", "collecting"]:
 		visible = false
 		closed.emit()
 

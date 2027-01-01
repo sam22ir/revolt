@@ -24,7 +24,7 @@ test("lantern posts carry the ground along, take no building slot, and stop at t
   const full = town({ builds: [post(1, 56, 50), post(2, 61, 50), post(3, 66, 50)] });
   expect(place(full, 71, 50), "three at level 3").toEqual({ ok: false, reason: "lanterns_full" });
   expect(place({ ...full, lessons: { far_lights: 500 } }, 71, 50).ok, "the lesson allows one more").toBe(true);
-  expect(startBuild(full, { actor: "leader", era: "liberation", building: "academy", x: 47, y: 50, now: T0 }).ok, "posts take no slot").toBe(true);
+  expect(startBuild(full, { actor: "leader", era: "liberation", building: "academy", x: 46, y: 50, now: T0 }).ok, "posts take no slot").toBe(true);
   expect(startBuild(town(), { actor: "leader", era: "liberation", building: "lantern_4", x: 56, y: 50, now: T0 })).toEqual({ ok: false, reason: "unknown_building" });
   expect(place(town({ builds: [post(2, 61, 50)] }), 44, 50), "a freed number is used again").toMatchObject({ site: { building: "lantern_1" } });
 });

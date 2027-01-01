@@ -9,8 +9,13 @@ const TINT_OK := Color(0.35, 0.85, 0.45, 0.55)
 const TINT_BAD := Color(0.9, 0.25, 0.2, 0.55)
 
 ## The reason a building centre at `tile` is refused ("" when it may stand there), from AllianceSpotModel.check.
-static func reason(tile: Vector2i, size: int, territory: Dictionary, blocked: Dictionary) -> String:
-	return AllianceSpotModel.check(tile.x, tile.y, size, territory, blocked)
+static func reason(tile: Vector2i, size: int, territory: Dictionary, blocked: Dictionary, span := 1) -> String:
+	return AllianceSpotModel.check(tile.x, tile.y, size, territory, blocked, span)
+
+## The first corner of a building `span` squares across whose middle is nearest to the world point `at`: it stands under the finger.
+static func corner_at(at: Vector2, span: int) -> Vector2i:
+	var t := Iso.world_to_tile(at) - Vector2.ONE * (span - 1) * 0.5
+	return Vector2i(floori(t.x), floori(t.y))
 
 ## True when the ghost may be built on `tile`.
 static func valid(tile: Vector2i, size: int, territory: Dictionary, blocked: Dictionary) -> bool:

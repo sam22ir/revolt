@@ -1,6 +1,6 @@
 class_name AllianceBuildingSheet
 extends Control
-## The sheet over the alliance page for one building action: donate to a build, or send worker troops to it. (Starting a building is
+## The sheet over the alliance page for one building action: donate to a build, or send soldiers to it. (Starting a building is
 ## the map's ghost, see SpotPickBar.) It reads the session (the alliance view, the base's resources and troops) to bound each control,
 ## and asks the session for the action; a refusal's reason shows on the sheet and a success closes it (the session fetches the alliance).
 
@@ -10,9 +10,10 @@ var _session: Session
 var _kind := Kind.DONATE
 var _building := ""
 var _busy := false
-## The controls of the open sheet: the donation per resource, and the workers to send.
+## The controls of the open sheet: the donation per resource, and the soldiers to send.
 var _steppers := {}
 var _workers: Stepper
+var _sooner := UiKit.label("", UiKit.BODY, HudTheme.GOLD, true, true)
 ## Why Give is off on a donation (no stock, or nothing picked yet); empty when Give is on.
 var _why := UiKit.label("", UiKit.SMALL, HudTheme.TEXT_SECOND, false, true)
 var _title := UiKit.label("", UiKit.BODY + 2.0, HudTheme.RING, true, true)
@@ -110,7 +111,8 @@ func _name() -> String:
 func _build_body() -> void:
 	for child in _body.get_children():
 		_body.remove_child(child)
-		child.queue_free()
+		if child != _sooner:
+			child.queue_free()
 	_steppers.clear()
 	match _kind:
 		Kind.DONATE:
@@ -152,17 +154,36 @@ func _build_workers() -> void:
 	var lang := Fmt.lang()
 	_workers = _stepper()
 	_workers.set_maximum(most)
-	_workers.set_value(float(most))
+	# As many as it asks for at least; whoever wants it sooner sends more.
+	var asked := int(p["workers_need"]) - int(p["workers"]) - int(p["workers_on_way"])
+	_workers.set_value(float(mini(most, asked) if asked > 0 else most))
 	_workers.retranslate(Loc.t("alliance.buildings.sendCount"))
 	var worker := AllianceBuildingsModel.worker_troop(_era())
-	_body.add_child(UiKit.label(Loc.t("alliance.buildings.progressWorkers", {"count": Fmt.amount(lang, p["workers"]), "max": Fmt.amount(lang, p["workers_need"])}), UiKit.SMALL, HudTheme.TEXT_SECOND, false, true))
-	_body.add_child(UiKit.label(Loc.t("alliance.buildings.workersNeeded", {"count": Fmt.amount(lang, AllianceBuildingsModel.workers_wanted(b))}), UiKit.BODY, HudTheme.TEXT, false, true))
+	_body.add_child(UiKit.fact("troop_infantry", Loc.t("alliance.buildings.workersNeeded", {"count": Fmt.amount(lang, AllianceBuildingsModel.workers_wanted(b))})))
 	var lock := AllianceBuildingsModel.send_lock(b)
 	if lock != AllianceBuildingsModel.LOCK_NONE:
 		_body.add_child(UiKit.label(Loc.t("alliance.buildings.sendLock." + lock), UiKit.SMALL, HudTheme.TEXT_SECOND, false, true))
 	elif most <= 0:
 		_body.add_child(UiKit.label(Loc.t("alliance.buildings.noTroops", {"troop": Loc.t("troop.%s.name" % worker)}), UiKit.SMALL, HudTheme.TEXT_SECOND, false, true))
+	elif _no_place():
+		_body.add_child(UiKit.warning(Loc.t("reason.too_many_marches")))
 	_body.add_child(_workers)
+	_body.add_child(_sooner)
+	_body.add_child(UiKit.label(Loc.t("raising.faster", {"count": Fmt.amount(lang, int(b.get("workersMax", p["workers_need"])))}), UiKit.SMALL, HudTheme.TEXT_SECOND, false, true))
+
+## Soldiers who leave are a march: every place for one may be taken.
+func _no_place() -> bool:
+	return _session != null and not _session.state.is_empty() and MarchModel.out_now(_session.state) >= MarchModel.places(int((_session.state.get("levels", {}) as Dictionary).get("hq", 1)))
+
+## How long the work takes with those who are there, those on their way and the ones picked.
+func _tell_time() -> void:
+	var b := _building_view()
+	if b.is_empty() or _workers == null or _session == null:
+		return
+	var p := AllianceBuildingsModel.progress(b)
+	var all: int = int(p["workers"]) + int(p["workers_on_way"]) + _workers.value
+	_sooner.visible = all > 0
+	_sooner.text = Loc.t("raising.enough", {"count": Fmt.amount(Fmt.lang(), all), "time": Fmt.duration(AllianceBuildingsModel.time_with(b, all, _session.clock.now_ms(_session.ticks.call())))}) if all > 0 else ""
 
 func _retranslate() -> void:
 	match _kind:
@@ -187,7 +208,8 @@ func _refresh_act() -> void:
 		Kind.WORKERS:
 			_why.visible = false
 			var locked := AllianceBuildingsModel.send_lock(_building_view()) != AllianceBuildingsModel.LOCK_NONE
-			_act.disabled = _busy or locked or _workers == null or _workers.value <= 0
+			_act.disabled = _busy or locked or _workers == null or _workers.value <= 0 or _no_place()
+			_tell_time()
 
 ## Why a donation cannot be given yet: nothing held of what it needs, or nothing picked. "" when Give may be pressed or the donation is done.
 func _donate_reason() -> String:
@@ -216,6 +238,8 @@ func _on_act() -> void:
 		return
 	_busy = true
 	_act.disabled = true
+	var word := _act.text
+	_act.text = Loc.t("orders.sending")
 	_note.visible = false
 	var verdict: Dictionary
 	match _kind:
@@ -224,6 +248,7 @@ func _on_act() -> void:
 		_:
 			verdict = await _session.send_workers(_building, _workers.value)
 	_busy = false
+	_act.text = word
 	if verdict["ok"]:
 		close()
 		return
@@ -231,3 +256,7 @@ func _on_act() -> void:
 	if verdict["reason"] != "":
 		UiKit.set_warning(_note, Loc.t("reason." + String(verdict["reason"])))
 		_note.visible = true
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and is_instance_valid(_sooner) and _sooner.get_parent() == null:
+		_sooner.free()

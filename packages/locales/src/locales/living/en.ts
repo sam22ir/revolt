@@ -93,12 +93,15 @@ export const livingEn = {
     train: "Training speed-up",
     heal: "Healing speed-up",
     study: "Study speed-up",
+    march: "March speed-up",
+    share: "−{{percent}}%",
     desc: {
       any: "Works on everything that takes time.",
       build: "Takes time off a building's upgrade.",
       train: "Takes time off training.",
       heal: "Takes time off nursing the wounded.",
       study: "Takes time off a study.",
+      march: "Halves the way a march still has to go. Tap it on a march on the map.",
     },
   },
   speed: {

@@ -29,6 +29,9 @@ static func info(snapshot: Dictionary, x: int, y: int, terrain: String) -> Dicti
 	var village := VillageModel.village_at(snapshot, x, y)
 	if not village.is_empty():
 		return {"kind": "village", "village": village, "terrain": terrain}
+	for b: Dictionary in AllianceSpotModel.others_of(snapshot):
+		if AllianceBuildingsModel.ground_of(String(b["building"]), Vector2i(int(b["x"]), int(b["y"]))).has_point(Vector2i(x, y)):
+			return {"kind": "allied", "building": b, "terrain": terrain}
 	return {"kind": "empty", "terrain": terrain}
 
 ## The exported table row for a target level (`npcLevel` in the rules), or null.
@@ -55,6 +58,7 @@ static func view(info: Dictionary, x: int, y: int, own_alliance_name: String, ma
 			out["title"] = Loc.t("world.tents")
 			out["desc"] = Loc.t("world.tentsDesc", {"count": Fmt.amount(lang, ExpeditionModel.fighters(ExpeditionModel.of(state)))})
 			out["call_home"] = true
+			out["fighters"] = ExpeditionModel.of(state).get("troops", {})
 			var e := ExpeditionModel.of(state)
 			if ExpeditionModel.phase(e, now) == "leaving":
 				out["desc"] = Loc.t("world.tentsLeaving", {"time": Fmt.duration(ceilf(ExpeditionModel.left(e, now) / 60000.0) * 60000.0)})
@@ -73,6 +77,11 @@ static func view(info: Dictionary, x: int, y: int, own_alliance_name: String, ma
 			var b: Dictionary = info["base"]
 			out["title"] = _camp_title(String(b["tag"]), b.get("alliance"))
 			out["desc"] = Loc.t("map.campDesc")
+		"allied":
+			var far: Dictionary = info["building"]
+			out["title"] = "%s [%s]" % [AllianceBuildingsModel.name_of(String(far["building"])), far["tag"]]
+			out["desc"] = Loc.t("map.alliedDesc" if int(far.get("level", 0)) > 0 else "map.alliedBuilding")
+			out["level"] = int(far["level"]) if int(far.get("level", 0)) > 0 else -1
 		"hq":
 			var h: Dictionary = info["hq"]
 			out["title"] = Loc.t("map.hq", {"tag": String(h["tag"])})

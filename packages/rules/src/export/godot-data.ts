@@ -40,7 +40,8 @@ import { HEROES_BY_BACKGROUND } from "../hero-id.ts";
 import { MAX_DEPUTIES } from "../hero-loadout.ts";
 import { ALLIANCE_RANKS, canPerform } from "../alliance.ts";
 import { HELP_REDUCTION_MS, HELP_SHARE, MAX_HELPS_PER_REQUEST, RALLY_GATHER_OPTIONS_MS, RALLY_SPEED } from "../data/alliance.ts";
-import { ALLIANCE_BUILD_MS, ALLIANCE_BUILDING_COST_GROWTH, ALLIANCE_BUILDING_MAX_LEVEL, ALLIANCE_BUILDING_WORKER_GROWTH, ALLIANCE_BUILDINGS, ALLIANCE_LEVELS, ALLIANCE_WORKER_TROOP } from "../data/alliance-buildings.ts";
+import { ALLIANCE_BUILDING_SPAN, HQ_SPAN } from "../alliance-footprint.ts";
+import { ALLIANCE_BUILD_MS, ALLIANCE_BUILDING_COST_GROWTH, ALLIANCE_CREW_MAX, ALLIANCE_BUILDING_MAX_LEVEL, ALLIANCE_BUILDING_WORKER_GROWTH, ALLIANCE_BUILDINGS, ALLIANCE_LEVELS, ALLIANCE_WORKER_TROOP } from "../data/alliance-buildings.ts";
 import { BUILD_CLEARANCE, LANTERN_SPACING } from "../alliance-build.ts";
 import { LANTERN_WATCH_RADIUS } from "../data/lanterns.ts";
 import { SHOP, SHOP_OFFER_IDS, SPARKS_PER_GIVE } from "../data/alliance-shop.ts";
@@ -52,7 +53,7 @@ import { ALLIANCE_BUILDING_IDS } from "../alliance-building-id.ts";
 import { DEFAULT_BACKGROUND } from "../background.ts";
 import { SITE_KINDS, SITE_LEVELS, SITE_MAX_HARVEST_MS, SITE_RATE_PER_HOUR, SITE_RESOURCE } from "../data/sites.ts";
 import { landOfRegion } from "../lands.ts";
-import { BASE_EDGE_MARGIN, BASE_MOUNTAIN_CLEARANCE, BASE_SPAN, BASE_WATER_CLEARANCE, MAP_SIZE, STRONGHOLD_SPAN, MARCH_RESCUE_GRACE_MS, MAX_MARCHES, NPC_COUNT_BY_LEVEL, PLACEMENT_SPACING, REGION_CELL } from "../data/map.ts";
+import { BASE_EDGE_MARGIN, BASE_MOUNTAIN_CLEARANCE, BASE_SPAN, BASE_WATER_CLEARANCE, MAP_SIZE, STRONGHOLD_SPAN, MARCH_PLACES_FROM_HQ, MARCH_RESCUE_GRACE_MS, MAX_MARCHES, NPC_COUNT_BY_LEVEL, PLACEMENT_SPACING, REGION_CELL } from "../data/map.ts";
 import { hash32 } from "../rng.ts";
 import { regionAt, regionSite } from "../regions.ts";
 import { baseSiteOk } from "../base-site.ts";
@@ -63,7 +64,7 @@ import { terrainAt, valueNoise, type TerrainId } from "../terrain.ts";
 import { MAX_TARGET_LEVEL, NPC_LEVELS, NPC_RESPAWN_MS } from "../data/npcs.ts";
 import { SECOND_BUILDER_HQ } from "../data/builders.ts";
 import { CAMP_LOOK_FROM } from "../camp-look.ts";
-import { ITEM_IDS, ITEMS, SPEED_WORKS_ON } from "../data/items.ts";
+import { ITEM_IDS, ITEMS, MARCH_ITEM, MARCH_ITEM_SHARE, SPEED_WORKS_ON } from "../data/items.ts";
 import { CRATE_EVERY_MS, CRATES, DAILY_GIFTS, thanksFor, WELCOME_PARCEL } from "../data/gifts.ts";
 import { FRIEND_FROM, NEIGHBOUR_ALLIES, STANDING_FROM } from "../data/neighbours.ts";
 import { bestItems } from "../items.ts";
@@ -130,7 +131,7 @@ export const buildGodotBalance = (): unknown => ({
   allianceBuildings: ALLIANCE_BUILDINGS,
   allianceBuildSpacing: BUILD_SPACING,
   allianceBuildClearance: BUILD_CLEARANCE,
-  allianceBuildingGrowth: { maxLevel: ALLIANCE_BUILDING_MAX_LEVEL, cost: ALLIANCE_BUILDING_COST_GROWTH, workers: ALLIANCE_BUILDING_WORKER_GROWTH, ms: ALLIANCE_BUILD_MS },
+  allianceBuildingGrowth: { maxLevel: ALLIANCE_BUILDING_MAX_LEVEL, cost: ALLIANCE_BUILDING_COST_GROWTH, workers: ALLIANCE_BUILDING_WORKER_GROWTH, crewMax: ALLIANCE_CREW_MAX, ms: ALLIANCE_BUILD_MS },
   allianceLessonIds: [...ALLIANCE_LESSON_IDS],
   allianceLessons: ALLIANCE_LESSONS,
   allianceLessonLevels: ALLIANCE_LESSON_LEVELS,
@@ -156,6 +157,9 @@ export const buildGodotBalance = (): unknown => ({
     regionCell: REGION_CELL,
     marchRescueGraceMs: MARCH_RESCUE_GRACE_MS,
     maxMarches: MAX_MARCHES,
+    marchPlacesFromHq: [...MARCH_PLACES_FROM_HQ],
+    hqSpan: HQ_SPAN,
+    allianceBuildingSpan: ALLIANCE_BUILDING_SPAN,
     npcCountByLevel: NPC_COUNT_BY_LEVEL,
     placementSpacing: PLACEMENT_SPACING,
     baseEdgeMargin: BASE_EDGE_MARGIN,
@@ -173,7 +177,7 @@ export const buildGodotBalance = (): unknown => ({
   story: STORY,
   events: EVENTS,
   tactics: { ids: [...TACTICS], postures: [...POSTURES], postureWeights: POSTURE_WEIGHTS, match: TACTIC_MATCH, effect: TACTIC_EFFECT, kinds: KIND_AGAINST, nightWaitMs: NIGHT_WAIT_MS },
-  items: { ids: [...ITEM_IDS], table: ITEMS, worksOn: SPEED_WORKS_ON },
+  items: { march: MARCH_ITEM, marchShare: MARCH_ITEM_SHARE, ids: [...ITEM_IDS], table: ITEMS, worksOn: SPEED_WORKS_ON },
   gifts: { daily: DAILY_GIFTS, crates: CRATES, crateEveryMs: CRATE_EVERY_MS, welcome: WELCOME_PARCEL },
   neighbours: { allies: NEIGHBOUR_ALLIES, standingFrom: [...STANDING_FROM], friendFrom: FRIEND_FROM, thanks: Array.from({ length: MAX_TARGET_LEVEL }, (_, i) => thanksFor(i + 1)) },
   heroStats: [...HERO_STATS],

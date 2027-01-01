@@ -14,6 +14,9 @@ export interface Db {
   batch(statements: DbStatement[]): Promise<unknown[]>;
 }
 
+/** Several reads in one trip to the database: the rows of each, in the order asked. */
+export const readAll = async (db: Db, statements: DbStatement[]): Promise<unknown[][]> => ((await db.batch(statements)) as { readonly results: unknown[] }[]).map((r) => r.results);
+
 /** D1 surfaces constraint violations as errors whose message names the constraint. */
 export const isUniqueViolation = (e: unknown): boolean =>
   e instanceof Error && /UNIQUE constraint failed/i.test(e.message);

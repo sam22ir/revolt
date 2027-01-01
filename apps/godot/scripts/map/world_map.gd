@@ -197,8 +197,8 @@ func set_spot_tiles(tiles: Array[Vector2i]) -> void:
 	_objects.set_spot_tiles(tiles)
 
 ## The ghost of the alliance building being placed, and whether its spot is valid (see MapOverlay.set_ghost).
-func set_ghost(tile: Vector2i, ok: bool) -> void:
-	_objects.set_ghost(tile, ok)
+func set_ghost(tile: Vector2i, ok: bool, building := "") -> void:
+	_objects.set_ghost(tile, ok, building)
 
 ## The viewer's alliance territory (see MapOverlay.set_zone) and the buildings of its village.
 func set_alliance_zone(tiles: Array[Vector2i], buildings: Array, raid := {}) -> void:

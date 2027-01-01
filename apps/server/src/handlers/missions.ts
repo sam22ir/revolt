@@ -44,11 +44,11 @@ const refuse = (ctx: Ctx, reason: MissionBlockReason): Response => json({ ok: fa
 
 /** The base at server time, whether the player is in an alliance, and the server's era: everything a quest goal reads. */
 const questInputs = async (ctx: Ctx, account: Account): Promise<{ state: BaseState; qctx: QuestContext; era: EraId }> => {
-  const stored = await loadBase(ctx.env.DB, account.id);
+  const [stored, world, membership] = await Promise.all([loadBase(ctx.env.DB, account.id), loadWorld(ctx.env.DB, account.server), findMembership(ctx.env.DB, account.id)]);
   if (stored === null) throw new HttpError("not_found");
-  const state = advance(stored.state, ctx.now, await loadWorld(ctx.env.DB, account.server));
+  const state = advance(stored.state, ctx.now, world);
   // The beginner quest chain starts once the guided opening is done.
-  const qctx = { inAlliance: (await findMembership(ctx.env.DB, account.id)) !== null, guideDone: stored.guide.stage === "done" };
+  const qctx = { inAlliance: membership !== null, guideDone: stored.guide.stage === "done" };
   const era = (await serverTimeline(ctx.env, account.server, ctx.now)).era;
   return { state, qctx, era };
 };
@@ -62,11 +62,18 @@ export const getMissions = async (ctx: Ctx): Promise<Response> => {
   const db = ctx.env.DB;
   const bg = backgroundOf(account);
   const day = missionDay(ctx.now, bg);
-  const statuses = dailyMissions(await daySums(db, account.id, day), await claimedDaily(db, account.id, day), await finalPushOn(ctx, account), dailyIdsFor(day));
   const week = missionWeek(day);
-  const goals = weeklyGoals(await spanSums(db, account.id, daysOfWeek(week)), await claimedWeekly(db, account.id, week));
-  const { state, qctx, era } = await questInputs(ctx, account);
-  const claimedIds = await claimedQuests(db, account.id);
+  const [sums, claimed, push, weekSums, weekClaimed, { state, qctx, era }, claimedIds] = await Promise.all([
+    daySums(db, account.id, day),
+    claimedDaily(db, account.id, day),
+    finalPushOn(ctx, account),
+    spanSums(db, account.id, daysOfWeek(week)),
+    claimedWeekly(db, account.id, week),
+    questInputs(ctx, account),
+    claimedQuests(db, account.id),
+  ]);
+  const statuses = dailyMissions(sums, claimed, push, dailyIdsFor(day));
+  const goals = weeklyGoals(weekSums, weekClaimed);
   const chain = questChain(era);
   const q = currentQuest(state, qctx, claimedIds, era);
   const body: MissionsView = {
@@ -94,10 +101,12 @@ export const postMissionClaim = async (ctx: Ctx): Promise<Response> => {
   const day = missionDay(ctx.now, bg);
   if (isWeeklyGoalId(id)) {
     const week = missionWeek(day);
-    const no = checkDailyClaim(weeklyGoals(await spanSums(db, account.id, daysOfWeek(week)), await claimedWeekly(db, account.id, week)), id);
+    const [done, paid] = await Promise.all([spanSums(db, account.id, daysOfWeek(week)), claimedWeekly(db, account.id, week)]);
+    const no = checkDailyClaim(weeklyGoals(done, paid), id);
     return no !== null ? refuse(ctx, no) : payMission(ctx, account, id, WEEKLY_GOALS[id], weeklyClaimKey(week, id));
   }
-  const why = checkDailyClaim(dailyMissions(await daySums(db, account.id, day), await claimedDaily(db, account.id, day), await finalPushOn(ctx, account), dailyIdsFor(day)), id);
+  const [sums, claimed, push] = await Promise.all([daySums(db, account.id, day), claimedDaily(db, account.id, day), finalPushOn(ctx, account)]);
+  const why = checkDailyClaim(dailyMissions(sums, claimed, push, dailyIdsFor(day)), id);
   if (why !== null || !isDailyMissionId(id)) return refuse(ctx, why ?? "unknown_mission");
   return payMission(ctx, account, id, DAILY_MISSIONS[id], dailyClaimKey(day, id));
 };
@@ -129,8 +138,8 @@ export const postQuestClaim = async (ctx: Ctx): Promise<Response> => {
   const { account } = await authenticate(ctx);
   const id = (await readJson(ctx.req)).quest;
   if (typeof id !== "string" || id.length > 64) throw new HttpError("bad_request");
-  const { state, qctx, era } = await questInputs(ctx, account);
-  const why = checkQuestClaim(state, qctx, await claimedQuests(ctx.env.DB, account.id), id, era);
+  const [{ state, qctx, era }, claimed] = await Promise.all([questInputs(ctx, account), claimedQuests(ctx.env.DB, account.id)]);
+  const why = checkQuestClaim(state, qctx, claimed, id, era);
   const quest = QUEST_IDS.find((q) => q === id);
   if (why !== null || quest === undefined) return refuse(ctx, why ?? "unknown_mission");
   const reward = QUESTS[quest].reward;

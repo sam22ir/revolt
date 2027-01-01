@@ -23,8 +23,8 @@ import { loadBuildings } from "../db/alliance-buildings.ts";
 import { saveBase } from "../db/bases.ts";
 import { csv, type Env } from "../env.ts";
 import { HttpError, json, readJson } from "../http.ts";
-import { accountView, authenticate, currentBase, type Ctx } from "./context.ts";
-import { bestEffort, viewerFor } from "./viewer.ts";
+import { accountView, authenticate, authenticateMember, currentBase, type Ctx } from "./context.ts";
+import { bestEffort, viewerFor, viewerOf } from "./viewer.ts";
 
 /** The lands players may go to and start in. All of them where nothing is said (development, tests). */
 export const openLands = (env: Env): readonly BackgroundId[] => (env.LANDS === undefined ? BACKGROUND_IDS : csv(env.LANDS).filter(isBackgroundId));
@@ -90,7 +90,7 @@ export const postLandMove = async (ctx: Ctx): Promise<Response> => {
 /** POST /v1/expedition `{ x, y, troops }` — sends fighters to camp far from home. The tents take their place first, and give it back if the camp could not send them after all. */
 export const postExpedition = async (ctx: Ctx): Promise<Response> => {
   const body = await readJson(ctx.req);
-  const { account } = await authenticate(ctx);
+  const { account, membership } = await authenticateMember(ctx);
   const troops = parseTroops(body.troops);
   if (troops === null) throw new HttpError("bad_request");
   const tile = tileOf(body);
@@ -99,14 +99,18 @@ export const postExpedition = async (ctx: Ctx): Promise<Response> => {
   const blocked = checkExpedition(state, troops);
   if (blocked !== null) return refuse(blocked);
   const map = ctx.deps.map(ctx.env, account.server);
-  const at = await map.pitch((await viewerFor(ctx, account)).viewer, tile, ctx.now);
+  const [at, camp] = await Promise.all([map.pitch(viewerOf(account, membership), tile, ctx.now), map.baseOf(account.id)]);
   if (at === null) return refuse("no_room");
-  const sent = startExpedition(state, at, troops, ctx.now, world);
+  const from = camp ?? at;
+  const march = `tents:${crypto.randomUUID()}`;
+  const sent = startExpedition(state, at, troops, ctx.now, world, from, march);
   if (!sent.ok || !(await saveBase(ctx.env.DB, account.id, sent.state, version, ctx.now))) {
     await map.strike(account.id, ctx.now);
     if (!sent.ok) return refuse(sent.reason, sent.state);
     throw new HttpError("conflict");
   }
+  const trip = sent.state.expedition;
+  if (trip !== undefined) await bestEffort("tents out", () => map.walkTents(account.id, { id: march, from, to: { x: at.x, y: at.y }, troops, departAt: trip.sentAt, arriveAt: trip.arriveAt, home: false }, ctx.now));
   return json({ ok: true, state: sent.state, now: ctx.now });
 };
 
@@ -114,10 +118,17 @@ export const postExpedition = async (ctx: Ctx): Promise<Response> => {
 export const postExpeditionHome = async (ctx: Ctx): Promise<Response> => {
   const { account } = await authenticate(ctx);
   const { state, version, world } = await currentBase(ctx, account);
-  const back = recallExpedition(state, ctx.now, world);
+  const march = `tents:${crypto.randomUUID()}`;
+  const back = recallExpedition(state, ctx.now, world, march);
   if (!back.ok) return json({ ok: false, reason: back.reason, state: back.state, now: ctx.now });
   if (!(await saveBase(ctx.env.DB, account.id, back.state, version, ctx.now))) throw new HttpError("conflict");
-  await bestEffort("tents down", () => ctx.deps.map(ctx.env, account.server).strike(account.id, ctx.now));
+  const map = ctx.deps.map(ctx.env, account.server);
+  const trip = back.state.expedition;
+  await bestEffort("tents down", async () => {
+    const to = trip?.from ?? (await map.baseOf(account.id));
+    if (trip?.homeAt === undefined || to === null) await map.strike(account.id, ctx.now);
+    else await map.walkTents(account.id, { id: march, from: trip.at, to, troops: trip.troops, departAt: trip.sentAt, arriveAt: trip.homeAt, home: true }, ctx.now);
+  });
   return json({ ok: true, state: back.state, now: ctx.now });
 };
 

@@ -108,12 +108,24 @@ const ROUTES: Record<string, Handler> = {
   "POST /v1/admin/era-preview": postEraPreview,
 };
 
-const route = async (req: Request, env: Env, deps: Deps): Promise<Response> => {
+/** Keeps the Worker alive for work whose answer nobody waits for (Cloudflare's `waitUntil`). */
+export type KeepAlive = (work: Promise<unknown>) => void;
+
+/** What a request reads once: its moment, and where it leaves what can wait until the player has their answer. */
+const contextOf = (req: Request, env: Env, deps: Deps, keep: KeepAlive): Ctx => ({
+  req,
+  env,
+  deps,
+  now: deps.now(),
+  later: (label, work) => keep(work().catch((e: unknown) => console.error(`${label} failed`, e))),
+});
+
+const route = async (req: Request, env: Env, deps: Deps, keep: KeepAlive): Promise<Response> => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204 });
   const handler = ROUTES[`${req.method} ${new URL(req.url).pathname}`];
   if (handler === undefined) return errorResponse("not_found");
   try {
-    return await handler({ req, env, deps, now: deps.now() });
+    return await handler(contextOf(req, env, deps, keep));
   } catch (e) {
     if (e instanceof HttpError) return errorResponse(e.code);
     deps.crash.capture(e, { path: new URL(req.url).pathname });
@@ -124,16 +136,23 @@ const route = async (req: Request, env: Env, deps: Deps): Promise<Response> => {
 /** The WebSockets: their 101 answers go back untouched (no CORS for WebSockets). */
 const SOCKETS: Record<string, Handler> = { "/v1/map/ws": connectMap, "/v1/alliance/ws": connectAlliance };
 
-/** The whole API. Entry modules supply the clock, Google keys and the map. */
-export const handle = async (req: Request, env: Env, deps: Deps): Promise<Response> => {
+/** The whole API. Entry modules supply the clock, Google keys and the map, and `keep` for work that outlives the answer (without it, it is waited for). */
+export const handle = async (req: Request, env: Env, deps: Deps, keep?: KeepAlive): Promise<Response> => {
+  const later: Promise<unknown>[] = [];
+  const res = await answer(req, env, deps, keep ?? ((work) => void later.push(work)));
+  await Promise.all(later);
+  return res;
+};
+
+const answer = async (req: Request, env: Env, deps: Deps, keep: KeepAlive): Promise<Response> => {
   const socket = req.method === "GET" ? SOCKETS[new URL(req.url).pathname] : undefined;
   if (socket !== undefined) {
     try {
-      return await socket({ req, env, deps, now: deps.now() });
+      return await socket(contextOf(req, env, deps, keep));
     } catch (e) {
       if (e instanceof HttpError) return errorResponse(e.code);
       throw e;
     }
   }
-  return withCors(req, env, await route(req, env, deps));
+  return withCors(req, env, await route(req, env, deps, keep));
 };

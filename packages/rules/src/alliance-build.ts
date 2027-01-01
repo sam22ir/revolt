@@ -11,6 +11,8 @@ import { ZERO_RESOURCES, type Resources } from "./resources.ts";
 import { allianceTerritory, checkBuildingSpot, growTerritory, TERRITORY_BLOCK_REASONS, tileKey, type TerritoryBlockReason, type TerritoryCheck, type TileKey } from "./alliance-territory.ts";
 import type { CapturedZone } from "./alliance-zones.ts";
 import type { MapPoint } from "./base-state.ts";
+import { buildingFootprint, footprintGap, footprintTiles, hqFootprint, type Footprint } from "./alliance-footprint.ts";
+import { crewMax, workBy, workEndsAt } from "./alliance-work.ts";
 
 /** One alliance building on the map. Each kind is built once, so the kind is its key. */
 export interface AllianceBuildSite extends MapPoint {
@@ -19,10 +21,13 @@ export interface AllianceBuildSite extends MapPoint {
   readonly level?: number;
   /** Resources donated to the build under way (or the last one), per resource. Never above what it asks. */
   readonly donated: Resources;
-  /** Worker strength delivered to it so far. Never above its need. */
+  /** The soldiers at the site now (the ones who built it, once it stands). */
   readonly workers: number;
+  /** The work done by `workAt`, in soldier-milliseconds (src/alliance-work.ts), and when that was counted. Absent before anyone came. */
+  readonly workDone?: number;
+  readonly workAt?: number | null;
   readonly startedAt: number;
-  /** Epoch ms when the workers will be done; null (or absent) until all of them are there. */
+  /** Epoch ms when the soldiers at the site will be done; null (or absent) while nobody is there. */
   readonly finishAt?: number | null;
   /** Epoch ms when the build finished, or null while in progress. */
   readonly completedAt: number | null;
@@ -55,6 +60,7 @@ export const ALLIANCE_BUILD_BLOCK_REASONS = [
   "bad_amount",
   "not_enough_troops",
   "no_hq",
+  "crew_full",
   "not_enough_fuel",
   ...TERRITORY_BLOCK_REASONS,
 ] as const;
@@ -140,13 +146,13 @@ export const allianceTerritoryOf = (state: AllianceBuildings, blocked: ReadonlyS
 export const checkZoneAttack = (state: AllianceBuildings, x: number, y: number, blocked: ReadonlySet<TileKey> = new Set()): TerritoryCheck =>
   checkBuildingSpot(x, y, allianceTerritoryOf(state, blocked).tiles, blocked);
 
-/** A building stands on more than its own tile: the next one leaves a tile between them. */
-export const BUILD_SPACING = 2;
+/** Free tiles between a building's ground and the next one's, or the headquarters'. */
+export const BUILD_SPACING = 1;
 /** Two lantern posts stand at least this far apart, so a chain is worth its length. */
 export const LANTERN_SPACING = 4;
 const apart = (a: MapPoint, b: MapPoint): number => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 
-/** Tiles left free between a building and any camp, post, site, village or headquarters, so none hides another. */
+/** Tiles left free between a building's ground and any camp, post, site, village or headquarters, so none hides another. */
 export const BUILD_CLEARANCE = 1;
 
 /** The tiles round a place `span` tiles wide (its own tile being the first of them) that a building may not take. */
@@ -154,6 +160,15 @@ export const clearTiles = (at: MapPoint, span = 1): TileKey[] => {
   const out: TileKey[] = [];
   for (let dy = -BUILD_CLEARANCE; dy < span + BUILD_CLEARANCE; dy++) for (let dx = -BUILD_CLEARANCE; dx < span + BUILD_CLEARANCE; dx++) out.push(tileKey(at.x + dx, at.y + dy));
   return out;
+};
+
+/** Whether a building may take this ground: every tile of it on the map, nobody else's, and inside or touching the alliance's own. */
+export const checkGround = (f: Footprint, territory: ReadonlySet<TileKey>, blocked: ReadonlySet<TileKey> = new Set()): TerritoryCheck => {
+  for (const t of footprintTiles(f)) {
+    const r = checkBuildingSpot(t.x, t.y, territory, blocked);
+    if (!r.ok) return r;
+  }
+  return { ok: true };
 };
 
 /** The kind a leader asks for to get the next lantern post: which of LANTERN_IDS it becomes is not theirs to say. */
@@ -180,9 +195,10 @@ export const startBuild = (
   if (def.era !== input.era) return { ok: false, reason: "wrong_era" };
   if (state.builds.some((b) => b.building === building)) return { ok: false, reason: "already_built" };
   if (!lantern && state.builds.length - posts.length >= slotsFor(level)) return { ok: false, reason: "slots_full" };
-  if ([state.hq, ...state.builds].some((b) => apart(b, input) < BUILD_SPACING)) return { ok: false, reason: "tile_taken" };
+  const ground = buildingFootprint(building, input);
+  if ([hqFootprint(state.hq), ...state.builds.map((b) => buildingFootprint(b.building, b))].some((f) => footprintGap(f, ground) < BUILD_SPACING)) return { ok: false, reason: "tile_taken" };
   if (lantern && posts.some((b) => apart(b, input) < LANTERN_SPACING)) return { ok: false, reason: "tile_taken" };
-  const spot = checkBuildingSpot(input.x, input.y, allianceTerritoryOf(state, blocked).tiles, blocked);
+  const spot = checkGround(ground, allianceTerritoryOf(state, blocked).tiles, blocked);
   if (!spot.ok) return spot;
   const site: AllianceBuildSite = {
     building,
@@ -208,7 +224,7 @@ export const raiseBuild = (state: AllianceBuildings, input: { readonly actor: Al
   const level = siteLevel(site);
   if (level >= topLevel(site.building)) return { ok: false, reason: "top_level" };
   if (level >= allianceLevelFor(state.donationPoints)) return { ok: false, reason: "alliance_level" };
-  const next: AllianceBuildSite = { ...site, level, donated: ZERO_RESOURCES, workers: 0, startedAt: input.now, finishAt: null, completedAt: null };
+  const next: AllianceBuildSite = { ...site, level, donated: ZERO_RESOURCES, workers: 0, workDone: 0, workAt: null, startedAt: input.now, finishAt: null, completedAt: null };
   return { ok: true, state: { ...state, builds: state.builds.map((b) => (b.building === site.building ? next : b)) }, site: next };
 };
 
@@ -261,26 +277,31 @@ export const donate = (
 };
 
 /**
- * Deliver worker strength to a build whose donation is complete. Progress adds up to the building's worker need. With the last of them
- * there (`manned`) the building begins: it is done `siteNeeds().ms` later (finishBuild). Extra strength is not kept.
+ * Soldiers reach a build at `at` and go to work with those already there: what was done so far is counted, and the end comes sooner
+ * (src/alliance-work.ts). The first of them start it, once its supplies are in. Call finishBuild for `at` first: a build that was done by
+ * then takes nobody.
  */
-export const deliverWorkers = (
-  state: AllianceBuildings,
-  building: string,
-  strength: number,
-  now: number,
-): AllianceBuildResult<{ readonly state: AllianceBuildings; readonly added: number; readonly manned: boolean }> => {
+export const deliverWorkers = (state: AllianceBuildings, building: string, strength: number, at: number): AllianceBuildResult<{ readonly state: AllianceBuildings }> => {
   const site = state.builds.find((b) => b.building === building);
   if (site === undefined) return { ok: false, reason: "no_build" };
   if (site.completedAt !== null) return { ok: false, reason: "build_done" };
   if (!donationMet(site)) return { ok: false, reason: "not_ready" };
   if (!isCount(strength)) return { ok: false, reason: "bad_amount" };
+  return { ok: true, state: withCrew(state, site, site.workers + strength, at) };
+};
+
+/** `count` soldiers leave a build that is not done yet: the work they did stays done. */
+export const withdrawWorkers = (state: AllianceBuildings, building: string, count: number, at: number): AllianceBuildings => {
+  const site = state.builds.find((b) => b.building === building);
+  return site === undefined || site.completedAt !== null ? state : withCrew(state, site, Math.max(0, site.workers - wholeOrZero(count)), at);
+};
+
+/** The build with `workers` soldiers at it from `at` on. */
+const withCrew = (state: AllianceBuildings, site: AllianceBuildSite, workers: number, at: number): AllianceBuildings => {
   const need = siteNeeds(site, state.lessons);
-  const added = Math.min(strength, Math.max(0, need.workers - site.workers));
-  const workers = site.workers + added;
-  const manned = workers >= need.workers;
-  const next: AllianceBuildSite = { ...site, workers, finishAt: site.finishAt ?? (manned ? now + need.ms : null) };
-  return { ok: true, state: { ...state, builds: state.builds.map((b) => (b.building === building ? next : b)) }, added, manned };
+  const crew: AllianceBuildSite = { ...site, workers, workDone: workBy(site, need, at), workAt: Math.max(at, site.workAt ?? at) };
+  const next = { ...crew, finishAt: workEndsAt(crew, need) };
+  return { ...state, builds: state.builds.map((b) => (b.building === site.building ? next : b)) };
 };
 
 /** The build of `building` done, if its workers' time is up by `now`: it stands a level higher, since the moment they finished. Else the state as it was. */
@@ -292,11 +313,8 @@ export const finishBuild = (state: AllianceBuildings, building: string, now: num
   return { ...state, builds: state.builds.map((b) => (b.building === building ? next : b)) };
 };
 
-/** Worker strength a build still wants: its need less what is delivered and what is already on its way (never below 0). */
-export const workersWanted = (site: AllianceBuildSite, onTheWay: number): number => {
-  const need = siteNeeds(site).workers;
-  return Math.max(0, need - site.workers - wholeOrZero(onTheWay));
-};
+/** How many more soldiers find work on a build: the most it has room for, less those there and those on their way (never below 0). */
+export const workersWanted = (site: AllianceBuildSite, onTheWay: number): number => Math.max(0, crewMax(siteNeeds(site)) - site.workers - wholeOrZero(onTheWay));
 
 /**
  * Tiles other alliances hold: their territory, and the spot of each of their builds (a build claims its spot when it starts,
@@ -306,7 +324,7 @@ export const claimedTiles = (others: readonly AllianceBuildings[]): Set<TileKey>
   const out = new Set<TileKey>();
   for (const o of others) {
     for (const k of allianceTerritoryOf(o).tiles) out.add(k);
-    for (const b of o.builds) out.add(tileKey(b.x, b.y));
+    for (const b of o.builds) for (const t of footprintTiles(buildingFootprint(b.building, b))) out.add(tileKey(t.x, t.y));
   }
   return out;
 };

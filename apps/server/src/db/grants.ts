@@ -1,4 +1,4 @@
-import { grantReward, MAX_SPEEDUP_TOKENS_HELD, rewardHasBaseParts, type BackgroundId, type BaseState, type Reward } from "@revolt/rules";
+import { grantReward, NO_WORLD, MAX_SPEEDUP_TOKENS_HELD, rewardHasBaseParts, type BackgroundId, type BaseState, type Reward } from "@revolt/rules";
 import { loadBase } from "./bases.ts";
 import { loadWorld } from "./liberations.ts";
 import type { Db, DbStatement } from "./db.ts";
@@ -49,14 +49,17 @@ export const runGrant = async (db: Db, plan: GrantPlan): Promise<GrantResult> =>
   const admitSql = plan.admit === undefined ? "" : ` AND ${plan.admit.sql}`;
   const admitBinds = plan.admit?.binds ?? [];
   for (let i = 0; i < ATTEMPTS; i++) {
-    const done = await db.prepare("SELECT granted FROM claims WHERE account_id = ? AND key = ?").bind(accountId, key).first<{ granted: number }>();
+    const [done, stored, world] = await Promise.all([
+      db.prepare("SELECT granted FROM claims WHERE account_id = ? AND key = ?").bind(accountId, key).first<{ granted: number }>(),
+      needsBase ? loadBase(db, accountId) : null,
+      needsBase ? loadWorld(db, plan.server) : NO_WORLD,
+    ]);
     if (done?.granted === 1) return { kind: "duplicate" };
     let next: BaseState | null = null;
     let version = 0;
     if (needsBase) {
-      const stored = await loadBase(db, accountId);
       if (stored === null) return { kind: "conflict" };
-      next = grantReward(stored.state, reward, now, await loadWorld(db, plan.server), plan.background);
+      next = grantReward(stored.state, reward, now, world, plan.background);
       version = stored.version;
     }
     const inBatch = { sql: "EXISTS (SELECT 1 FROM claims WHERE account_id = ? AND key = ? AND granted = 2)", binds: [accountId, key] as (string | number)[] };

@@ -16,9 +16,21 @@ static func is_guard(m: Dictionary) -> bool:
 
 ## A march that stays at its goal for a while before it comes home.
 static func stays(m: Dictionary) -> bool:
-	return is_harvest(m) or is_guard(m) or is_work(m)
+	return is_harvest(m) or is_guard(m) or is_work(m) or is_tents(m)
 
-## Workers for a building of the alliance (`work`: which one): there until it is done.
+## The fighters of the expedition on their way to their tents or home from them (ExpeditionModel.march): a march to one place, and no fight.
+static func is_tents(m: Dictionary) -> bool:
+	return String(m.get("id", "")).begins_with("tents")
+
+## The id the player's own list knows a march of the map by: the expedition's road has one of its own there.
+static func own_id(m: Dictionary) -> String:
+	return ExpeditionModel.ID if is_tents(m) else String(m.get("id", ""))
+
+## Called back on its way out: it never reached its goal.
+static func turned(m: Dictionary) -> bool:
+	return m.get("turned") == true
+
+## Soldiers building for the alliance (`work`: which building): there until it is done.
 static func is_work(m: Dictionary) -> bool:
 	return m.get("work") is Dictionary
 
@@ -64,43 +76,92 @@ static func position(m: Dictionary, now: float) -> Dictionary:
 	if now < float(m["arriveAt"]):
 		var f := _fraction(float(m["departAt"]), float(m["arriveAt"]), now)
 		return {"leg": "outbound", "x": fx + (tx - fx) * f, "y": fy + (ty - fy) * f, "f": f}
-	var back_from := float(m["arriveAt"])
-	if stays(m):
-		back_from = leave_at(m)
-		if now < back_from:
-			return {"leg": "at_site", "x": tx, "y": ty, "f": 0.0}
+	var back_from := leave_at(m) if stays(m) or WireCheck.is_num(m.get("leaveSiteAt")) else float(m["arriveAt"])
+	if stays(m) and now < back_from:
+		return {"leg": "at_site", "x": tx, "y": ty, "f": 0.0}
 	var g := _fraction(back_from, float(m["returnAt"]), now)
 	return {"leg": "returning", "x": tx + (fx - tx) * g, "y": ty + (fy - ty) * g, "f": g}
 
 ## How far along what it does now a march is, 0 to 1: gathering, on the way, at its site or coming home. A fight fills it.
 static func share(m: Dictionary, now: float) -> float:
+	# In their tents nothing runs out.
+	if is_tents(m) and stage(m, now) == "at_site":
+		return 1.0
 	match stage(m, now):
 		"outbound":
 			return _fraction(float(m["departAt"]), float(m["arriveAt"]), now)
 		"at_site":
 			return _fraction(float(m["arriveAt"]), leave_at(m), now)
 		"returning":
-			return _fraction(leave_at(m) if stays(m) else float(m["arriveAt"]), float(m["returnAt"]), now)
+			return _fraction(leave_at(m) if stays(m) or WireCheck.is_num(m.get("leaveSiteAt")) else float(m["arriveAt"]), float(m["returnAt"]), now)
 		"fighting":
 			return 1.0
 	return 0.0
 
 ## Whether the fight marker shows at the target now. A harvest is no fight.
 static func battle_flash(m: Dictionary, now: float) -> bool:
-	if stays(m):
+	if stays(m) or turned(m):
 		return false
 	return now >= float(m["arriveAt"]) and now < float(m["arriveAt"]) + BATTLE_FLASH_MS
+
+## Every march of the player's: those of the base's `state`, its soldiers at the alliance's buildings with what `crews` (the alliance's view of
+## them) says of when they will be done, and the expedition.
+static func own(state: Dictionary, crews: Array, now: float) -> Array:
+	var done := {}
+	for c: Dictionary in crews:
+		if c["mine"]:
+			done[String(c["id"])] = c
+	var out: Array = []
+	for m: Dictionary in state.get("marches", []):
+		var crew: Dictionary = done.get(String(m["id"]), {})
+		done.erase(String(m["id"]))
+		out.append(m if crew.is_empty() or m.get("outcome") != null else m.merged({"work": crew["work"]}, true))
+	# Sent before soldiers at a building were a march of the camp.
+	out.append_array(done.values())
+	var tents := ExpeditionModel.march(ExpeditionModel.of(state))
+	if not tents.is_empty() and now < float(tents["returnAt"]):
+		out.append(tents)
+	return out
 
 ## The list's rows for the base's own marches, without one that is already home (`now` is past its return: the server brings a march home
 ## lazily, so the base the client holds can still list it; Phaser advances the state itself, a thin client just leaves it out): {id, kind ("" when the level is unknown; a site kind for a harvest), level, heroes (ids, lead first), stage,
 ## result ("" until the battle, always "" for a harvest), time_key ("" for fighting), ms (to departure, arrival, leaving the site or return),
 ## harvest (bool), resource (the id a harvest brings in, "" otherwise), recallable (a harvest at its site before its leave time)}.
 static func rows(marches: Array, now: float) -> Array:
+	return _rows(marches, now).map(func(r: Dictionary) -> Dictionary: return _with_orders(r, _of(marches, String(r["id"])), now))
+
+static func _of(marches: Array, id: String) -> Dictionary:
+	for m: Dictionary in marches:
+		if String(m["id"]) == id:
+			return m
+	return {}
+
+## What the player may tell the march now: `can_hasten` while it walks, `can_recall` while it can still turn back or leave its goal. A rally, a
+## strike on the capital and the fighters lent to a friend take no orders on their way out (rules: march-orders.ts). `fighters` is how many walk.
+static func _with_orders(r: Dictionary, m: Dictionary, now: float) -> Dictionary:
+	var fixed: bool = m.get("rallyId") != null or m.get("capital") == true or is_guard(m)
+	var st := String(r["stage"])
+	var fighters := 0
+	for n: Variant in (m.get("troops", {}) as Dictionary).values():
+		fighters += int(n)
+	r["fighters"] = fighters
+	r["turned"] = turned(m)
+	if r["turned"]:
+		# It met nobody: no news of a fight.
+		r["result"] = ""
+	r["can_hasten"] = st == "returning" or (st == "outbound" and not fixed)
+	r["can_recall"] = not fixed and (st == "outbound" and m.get("homeward") != true or (st == "at_site" and (is_work(m) or is_tents(m) or (is_harvest(m) and now < leave_at(m)))))
+	return r
+
+static func _rows(marches: Array, now: float) -> Array:
 	var out: Array = []
 	for m: Dictionary in marches:
 		if now >= float(m["returnAt"]):
 			continue
 		var st := stage(m, now)
+		if is_tents(m):
+			out.append(_tents_row(m, st, now))
+			continue
 		if is_harvest(m):
 			out.append(_harvest_row(m, st, now))
 			continue
@@ -165,7 +226,16 @@ static func _guard_row(m: Dictionary, st: String, now: float) -> Dictionary:
 		"harvest": false, "resource": "", "recallable": false,
 	}
 
-## A row for workers: which building, and the time until they are there, done, or home (none while they wait for others).
+## The expedition's row: on the way to the tents, in them, or on the way home.
+static func _tents_row(m: Dictionary, st: String, now: float) -> Dictionary:
+	var home: bool = m.get("homeward") == true
+	return {
+		"id": String(m["id"]), "kind": "", "level": 0, "heroes": [], "stage": "returning" if home and st == "outbound" else st, "result": "", "tents": true,
+		"time_key": "" if st == "at_site" else ("march.returnsIn" if home else "march.arrivesIn"), "ms": float(m["arriveAt"]) - now,
+		"harvest": false, "resource": "", "recallable": false,
+	}
+
+## A row for soldiers who build: which building, and the time until they are there, done, or home (none while they wait for others).
 static func _work_row(m: Dictionary, st: String, now: float) -> Dictionary:
 	var done := float(m["work"].get("finishAt", -1.0))
 	var key := "march.arrivesIn"

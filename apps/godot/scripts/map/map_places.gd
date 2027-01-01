@@ -14,6 +14,10 @@ static func _one(kind: String, it: Dictionary, piece: String) -> Dictionary:
 	var t := Vector2i(int(it["x"]), int(it["y"]))
 	return _place(kind, it, t, Iso.tile_center(t.x, t.y), piece, t.x + t.y + 1.0)
 
+## A place that stands on more squares than the one that names it: its picture is in their middle.
+static func _wide(kind: String, it: Dictionary, piece: String, squares: Rect2i) -> Dictionary:
+	return _place(kind, it, Vector2i(int(it["x"]), int(it["y"])), AllianceBuildingsModel.middle_of(squares), piece, squares.position.x + squares.position.y + (squares.size.x + squares.size.y) * 0.5)
+
 static func _camp(kind: String, it: Dictionary, look: int) -> Dictionary:
 	var t := Vector2i(int(it["x"]), int(it["y"]))
 	return _place(kind, it, t, Iso.tile_to_world(t.x + 1.0, t.y + 1.0), MapArt.camp_piece(look, LandLook.of_camp(it)), t.x + t.y + float(CAMP_SPAN))
@@ -34,10 +38,14 @@ static func all(snapshot: Dictionary, sights: Array = [], own_look := 1) -> Arra
 	for l: Dictionary in freed(snapshot):
 		out.append(_one("freed", {"x": l["at"]["x"], "y": l["at"]["y"], "region": l["region"], "liberation": l}, "fortress_free"))
 	for h: Dictionary in snapshot.get("hqs", []):
-		out.append(_one("hq", h, MapArt.hq_piece(int(h.get("level", 1)))))
-	for a: Dictionary in snapshot.get("ally", []):
-		out.append(_one("ally", a, MapArt.ally_piece(String(a["building"]), int(a.get("level", 0)))))
+		out.append(_wide("hq", h, MapArt.hq_piece(int(h.get("level", 1))), AllianceBuildingsModel.hq_ground(Vector2i(int(h["x"]), int(h["y"])))))
+	for a: Dictionary in alliance_buildings(snapshot):
+		out.append(_wide("ally", a, MapArt.ally_piece(String(a["building"]), int(a.get("level", 0))), AllianceBuildingsModel.ground_of(String(a["building"]), Vector2i(int(a["x"]), int(a["y"])))))
 	return sorted(out + of_sights(sights))
+
+## The buildings of every alliance: the player's own as the alliance page knows them, the others' as the map tells everyone.
+static func alliance_buildings(snapshot: Dictionary) -> Array:
+	return (snapshot.get("ally", []) as Array) + AllianceSpotModel.others_of(snapshot)
 
 static func of_sights(sights: Array) -> Array:
 	var out: Array = []
@@ -63,7 +71,11 @@ static func half_width(place: Dictionary) -> float:
 	match place["kind"]:
 		"base", "neighbour":
 			least = Iso.TILE_W * 0.98
-		"npc", "hq":
+		"hq":
+			least = Iso.TILE_W * 1.3
+		"ally":
+			least = Iso.TILE_W * 0.5 * ground(place).size.x
+		"npc":
 			least = Iso.TILE_W * 0.5 * MapOverlay.NPC_SIZE
 	return maxf(least, MapArt.rect(place["piece"], Vector2.ZERO).size.x * 0.47) if MapArt.has(place["piece"]) else least
 
@@ -102,8 +114,9 @@ static func ground(place: Dictionary) -> Rect2i:
 		"freed":
 			return _fortress(t)
 		"hq":
-			# A great headquarters spreads over the tiles round its own.
-			return Rect2i(t - Vector2i.ONE, Vector2i(3, 3)) if int(place["it"].get("level", 1)) > 3 else Rect2i(t, Vector2i.ONE)
+			return AllianceBuildingsModel.hq_ground(t)
+		"ally":
+			return AllianceBuildingsModel.ground_of(String(place["it"]["building"]), t)
 		"npc":
 			if String(place["it"]["kind"]) == "fortified_line":
 				return _fortress(t)

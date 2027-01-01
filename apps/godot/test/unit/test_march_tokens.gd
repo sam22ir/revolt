@@ -63,8 +63,9 @@ func test_the_cards_countdown_ticks_in_place() -> void:
 	var all := _tokens([_march("a")], 2000.0)
 	_open(all, "a", [_march("a")], 2000.0)
 	var first: Node = all._card.get_child(0)
-	all.update_view([_march("a", {"outcome": {"result": "victory"}})], 6000.0)
+	all.update_view([_march("a")], 3000.0)
 	assert_same(all._card.get_child(0), first)
+	all.update_view([_march("a", {"outcome": {"result": "victory"}})], 6000.0)
 	assert_eq(all._status.text, "%s · %s · %s" % [Loc.t("march.result.victory"), Loc.t("march.phase.returning"), Loc.t("march.returnsIn", {"time": Fmt.duration(3000.0)})])
 
 func test_look_asks_for_that_march_and_a_march_that_came_home_leaves() -> void:
@@ -103,20 +104,67 @@ func _harvest(extra := {}) -> Dictionary:
 func _card_buttons(all: MarchTokens, text: String) -> Array:
 	return all._card.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == text)
 
-func test_a_harvest_at_its_site_can_be_recalled_from_its_card_and_only_there() -> void:
+func _recall(all: MarchTokens) -> Button:
+	return _card_buttons(all, Loc.t("orders.recall"))[0]
+
+func test_a_march_can_be_called_back_on_its_way_out_and_at_its_site() -> void:
 	var all := _tokens([_harvest()], 500.0)
 	watch_signals(all)
 	_open(all, "h1", [_harvest()], 500.0)
-	assert_false(_card_buttons(all, Loc.t("harvest.recall"))[0].visible, "on the way out")
+	assert_true(_recall(all).visible, "on the way out")
 	all.update_view([_harvest()], 3000.0)
-	assert_true(_card_buttons(all, Loc.t("harvest.recall"))[0].visible)
-	_card_buttons(all, Loc.t("harvest.recall"))[0].pressed.emit()
+	assert_true(_recall(all).visible)
+	_recall(all).pressed.emit()
 	assert_signal_emitted_with_parameters(all, "recall_requested", ["h1"])
+	all.update_view([_harvest()], 3000.0)
+	assert_true(_card_buttons(all, Loc.t("orders.sending"))[0].disabled, "its button waits for the answer")
 	all.show_notice("already_leaving")
 	all.update_view([_harvest()], 3000.0)
 	assert_true(_texts(all._card).has(Loc.t("reason.already_leaving")))
 	all.update_view([_harvest()], 6000.0)
-	assert_false(_card_buttons(all, Loc.t("harvest.recall"))[0].visible, "coming home")
+	assert_false(_recall(all).visible, "coming home")
+
+func test_the_rare_speed_up_is_spent_from_the_card_and_without_one_it_says_where_to_get_it() -> void:
+	var all := _tokens([_march("a")], 2000.0)
+	watch_signals(all)
+	var with := func(items: int) -> void: all.update_view([_march("a")], 2000.0, false, {"out": 1, "max": 2, "items": items})
+	_open(all, "a", [_march("a")], 2000.0)
+	with.call(0)
+	_card_buttons(all, Loc.t("orders.hasten", {"count": "0"}))[0].pressed.emit()
+	with.call(0)
+	assert_signal_not_emitted(all, "hasten_requested")
+	assert_true(_texts(all._card).has(Loc.t("orders.where")))
+	with.call(3)
+	_card_buttons(all, Loc.t("orders.hasten", {"count": "3"}))[0].pressed.emit()
+	assert_signal_emitted_with_parameters(all, "hasten_requested", ["a"])
+	assert_eq(all._places.text, Loc.t("orders.places", {"count": "1", "max": "2"}))
+	all.show_notice("")
+	all.update_view([_march("a", {"rallyId": "r"})], 2000.0, false, {"out": 1, "max": 2, "items": 3})
+	assert_eq(_card_buttons(all, Loc.t("orders.hasten", {"count": "3"})).size(), 0, "a rally takes no orders on its way out")
+	assert_false(_recall(all).visible)
+
+func test_the_expedition_is_a_march_among_the_others() -> void:
+	var state := {"marches": [_march("a")], "levels": {"hq": 4}, "expedition": {"at": {"x": 9, "y": 9}, "from": {"x": 1, "y": 1}, "troops": {"infantry": 30, "scout": 5}, "sentAt": 0.0, "arriveAt": 4000.0}}
+	assert_eq([MarchModel.out_now(state), MarchModel.places(4), MarchModel.places(1), MarchModel.places(99), MarchModel.next_place_at(4)], [2, 3, 2, 4, 7])
+	var marches := MarchesModel.own(state, [], 2000.0)
+	var row: Dictionary = MarchesModel.rows(marches, 2000.0)[1]
+	assert_eq([row["id"], row["stage"], row["fighters"], row["can_recall"], row["can_hasten"]], ["tents", "outbound", 35, true, true])
+	row = MarchesModel.rows(marches, 5000.0)[1]
+	assert_eq([row["stage"], row["can_recall"], row["can_hasten"]], ["at_site", true, false])
+	assert_eq(MarchTokens.status_of(row), Loc.t("orders.inTents"))
+	state["expedition"].merge({"sentAt": 6000.0, "homeAt": 9000.0})
+	row = MarchesModel.rows(MarchesModel.own(state, [], 7000.0), 7000.0)[1]
+	assert_eq([row["id"], row["stage"], row["can_recall"], row["can_hasten"]], ["tents", "returning", false, true])
+	assert_eq(MarchesModel.own(state, [], 9500.0).filter(MarchesModel.is_tents), [], "home")
+
+func test_a_march_called_back_is_no_battle() -> void:
+	# Turned after a quarter of the way: home after as long as it walked.
+	var m := _march("a", {"departAt": 1000.0, "arriveAt": -1000.0, "leaveSiteAt": -1000.0, "returnAt": 3000.0, "turned": true, "outcome": {"result": "target_gone"}})
+	var row: Dictionary = MarchesModel.rows([m], 2000.0)[0]
+	assert_eq([row["stage"], row["result"], row["can_recall"]], ["returning", "", false])
+	assert_string_contains(MarchTokens.status_of(row), Loc.t("orders.turned"))
+	assert_false(MarchesModel.battle_flash(m, 2000.0))
+	assert_almost_eq(float(MarchesModel.position(m, 2000.0)["f"]), 0.75, 0.001)
 
 func _markers(marches: Array) -> MarchMarkers:
 	var map: WorldMap = add_child_autofree(WorldMap.new())
@@ -150,3 +198,12 @@ func test_a_malformed_march_on_the_wire_is_skipped_not_drawn() -> void:
 	markers.tick(2000.0, 1.0)
 	await wait_frames(2)
 	assert_gt(markers.draw_count, 0, "the good march still draws and nothing crashes")
+
+func test_a_column_on_the_map_is_picked_and_lit() -> void:
+	var markers := _markers([_march("a", {"mine": true}), _march("far", {"mine": false, "from": {"x": 60, "y": 60}, "to": {"x": 70, "y": 60}})])
+	markers.tick(3000.0, 1.0)
+	for id: String in ["a", "far"]:
+		var m: Dictionary = markers._marches.filter(func(x: Dictionary) -> bool: return x["id"] == id)[0]
+		var tile := RoutePath.point_at(markers._path(m), 0.5)
+		assert_eq(markers.pick(Iso.tile_to_world(tile.x, tile.y)), "a" if id == "a" else "", "only one's own take orders")
+	assert_eq(markers.pick(Vector2(-9000.0, -9000.0)), "")

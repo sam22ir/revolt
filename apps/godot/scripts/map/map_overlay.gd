@@ -58,6 +58,7 @@ var zone_tiles: Array[Vector2i] = []
 var _zone_edge := PackedVector2Array()
 var spot_tiles: Array[Vector2i] = []
 ## The ghost of an alliance building being placed: its tile (AllianceGhostModel.NO_TILE for none) and whether the spot is valid.
+var ghost_building := ""
 var ghost_tile := AllianceGhostModel.NO_TILE
 var ghost_ok := true
 ## The part of the map that is drawn, in world px: what the camera sees and a wide edge round it, so hundreds of places far away cost a
@@ -93,7 +94,7 @@ func _init() -> void:
 	_sorts = {
 		"village": [_draw_village, _badge_village, Callable()], "site": [_draw_site, _badge_site, Callable()], "base": [_draw_base, _badge_base, _ground_base],
 		"neighbour": [_draw_neighbour, _badge_neighbour, _ground_neighbour], "npc": [_draw_npc, _badge_npc, _ground_npc], "freed": [_draw_freed, _badge_none, _ground_freed],
-		"hq": [_draw_hq, _badge_hq, _ground_hq], "ally": [_draw_ally, _badge_ally, Callable()], "sight": [_draw_sight, _badge_none, Callable()],
+		"hq": [_draw_hq, _badge_hq, _ground_hq], "ally": [_draw_ally, _badge_ally, _ground_ally], "sight": [_draw_sight, _badge_none, Callable()],
 	}
 
 func _notification(what: int) -> void:
@@ -499,6 +500,21 @@ func _ground_hq(on: RID, h: Dictionary) -> void:
 	var wide := MapArt.rect(MapArt.hq_piece(int(h.get("level", 1))), Vector2.ZERO).size.x * 0.58
 	for step in 3:
 		_disc(on, Vector2(wide, wide * 0.53) * (1.0 - 0.07 * step), Color(color, 0.16))
+	_squares(on, int(Balance.data()["map"]["hqSpan"]), color)
+
+## The squares a place of an alliance stands on, seen from their middle: nothing else can be put there.
+func _squares(on: RID, span: int, color: Color) -> void:
+	var half := Vector2(Iso.TILE_W, Iso.TILE_H) * 0.5 * span
+	var corners := PackedVector2Array([Vector2(0.0, -half.y), Vector2(half.x, 0.0), Vector2(0.0, half.y), Vector2(-half.x, 0.0)])
+	_fill(on, corners, Color(color, 0.13))
+	_outline(on, corners, Color(color, 0.6), 2.5)
+	for i in range(1, span):
+		var t := float(i) / span
+		_stroke(on, PackedVector2Array([corners[0].lerp(corners[1], t), corners[3].lerp(corners[2], t)]), Color(color, 0.42), 1.5)
+		_stroke(on, PackedVector2Array([corners[0].lerp(corners[3], t), corners[1].lerp(corners[2], t)]), Color(color, 0.42), 1.5)
+
+func _ground_ally(on: RID, b: Dictionary) -> void:
+	_squares(on, AllianceBuildingsModel.span_of(String(b["building"])), HQ_OWN if b.get("mine", true) else HQ_OTHER)
 
 func _badge_hq(on: RID, h: Dictionary) -> void:
 	# Under it, like every camp's: over it, it lay on the plate of the camp behind.
@@ -510,15 +526,19 @@ func _badge_hq(on: RID, h: Dictionary) -> void:
 func _under(piece: String) -> float:
 	return MapArt.rect(piece, Vector2.ZERO).end.y + 6.0
 
-## A building of the player's own alliance: the marked ground while it is first built, then the building itself, grey while it is cut off
-## from the headquarters.
+## A building of an alliance: the marked ground while it is first built, then the building itself, grey while it is cut off from the
+## headquarters.
 func _draw_ally(on: RID, b: Dictionary) -> void:
 	var cut := AllianceBuildingsModel.marker_state(b) == AllianceBuildingsModel.MARKER_INACTIVE
 	_draw_piece(on, MapArt.ally_piece(String(b["building"]), int(b.get("level", 0))), BUILDING_CUT if cut else Color.WHITE)
 
-## Its level, and a hammer beside it while it is built or raised.
+## Its level, and a hammer beside it while it is built or raised. Another alliance's wears that alliance's tag.
 func _badge_ally(on: RID, b: Dictionary) -> void:
 	var level := int(b.get("level", 0))
+	if b.has("tag"):
+		if _tag_re.search(String(b["tag"])) != null:
+			_draw_plate(on, "[%s]" % b["tag"], Vector2(0.0, _under(MapArt.ally_piece(String(b["building"]), level))), HQ_OTHER)
+		return
 	var low := Vector2(0.0, _under(MapArt.ally_piece(String(b["building"]), level)) - 6.0)
 	if AllianceBuildingsModel.marker_state(b) == AllianceBuildingsModel.MARKER_BUILDING:
 		var at := low + Vector2(18.0 if level > 0 else 0.0, 0.0)
@@ -537,20 +557,32 @@ func _outline(on: RID, corners: PackedVector2Array, colour: Color, width: float)
 	closed.append(corners[0])
 	_stroke(on, closed, colour, width)
 
-## The ghost of the building being placed: its tile tinted green when the spot is valid, red when it is refused, with the hammer.
+## The ghost of the building being placed: the squares it will stand on, green when it can and red when it cannot, and the building itself,
+## see-through.
 func _draw_ghost(on: RID) -> void:
 	if ghost_tile == AllianceGhostModel.NO_TILE:
 		return
-	var corners := Iso.footprint(ghost_tile.x, ghost_tile.y, 1, 1)
+	var ground := AllianceBuildingsModel.ground_of(ghost_building, ghost_tile)
+	var corners := Iso.footprint(ground.position.x, ground.position.y, ground.size.x, ground.size.y)
 	var tint := AllianceGhostModel.tint(ghost_ok)
 	_fill(on, corners, tint)
 	_outline(on, corners, Color(tint.r, tint.g, tint.b, 0.95), 3.0)
-	_draw_hammer(on, Iso.tile_center(ghost_tile.x, ghost_tile.y), GHOST_HAMMER_ALPHA)
+	for i in range(1, ground.size.x):
+		var t := float(i) / ground.size.x
+		_stroke(on, PackedVector2Array([corners[0].lerp(corners[1], t), corners[3].lerp(corners[2], t)]), Color(tint.r, tint.g, tint.b, 0.6), 1.5)
+		_stroke(on, PackedVector2Array([corners[0].lerp(corners[3], t), corners[1].lerp(corners[2], t)]), Color(tint.r, tint.g, tint.b, 0.6), 1.5)
+	var middle := AllianceBuildingsModel.middle_of(ground)
+	var piece := MapArt.ally_piece(ghost_building, 1)
+	if MapSheet.has(MapSheet.PLACES, piece) and piece != "ally_site":
+		MapSheet.draw(on, MapSheet.PLACES, piece, MapArt.rect(piece, middle), Color(1.0, 1.0, 1.0, 0.72) if ghost_ok else Color(1.0, 0.6, 0.55, 0.6))
+	else:
+		_draw_hammer(on, middle, GHOST_HAMMER_ALPHA)
 
 ## Sets the ghost of the building being placed (NO_TILE clears it).
-func set_ghost(tile: Vector2i, ok: bool) -> void:
-	if tile == ghost_tile and ok == ghost_ok:
+func set_ghost(tile: Vector2i, ok: bool, building := "") -> void:
+	if tile == ghost_tile and ok == ghost_ok and building == ghost_building:
 		return
+	ghost_building = building
 	ghost_tile = tile
 	ghost_ok = ok
 	queue_redraw()

@@ -53,3 +53,20 @@ static func from_text(parcel: Dictionary) -> String:
 		# The friend's name is player text: after the words, never in a template.
 		return "%s: %s" % [Loc.t("gifts.from.member"), parcel["who"]]
 	return Loc.t("gifts.from." + String(parcel["from"]))
+
+## The gifts without those of `picks` (GiftModel.openable's), as they are right after they were opened.
+static func without(g: Dictionary, picks: Array, now: float) -> Dictionary:
+	if g.is_empty():
+		return g
+	var out := g.duplicate(true)
+	for pick: Dictionary in picks:
+		match String(pick["gift"]):
+			"daily":
+				out["daily"]["ready"] = false
+				if now >= float(out.get("nextDayAt", INF)):
+					out["nextDayAt"] = now + 86_400_000.0
+			"crate":
+				out["crate"]["readyAt"] = now + float(Balance.data()["gifts"]["crateEveryMs"])
+			"parcel":
+				out["parcels"] = (out["parcels"] as Array).filter(func(p: Dictionary) -> bool: return String(p["id"]) != String(pick["id"]))
+	return out

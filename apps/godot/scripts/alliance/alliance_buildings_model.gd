@@ -131,10 +131,51 @@ static func total_of(amounts: Dictionary) -> int:
 static func can_donate(b: Dictionary) -> bool:
 	return String(b.get("status", "")) == STATUS_BUILDING and not bool(progress(b)["donation_met"])
 
-## Worker strength the build still wants: what it needs less what is delivered and what is on the way.
+## How many more soldiers find work on it: the most it has room for (more than it asks, and quicker with them), less those there and on the way.
 static func workers_wanted(b: Dictionary) -> int:
 	var p := progress(b)
-	return maxi(0, int(p["workers_need"]) - int(p["workers"]) - int(p["workers_on_way"]))
+	return maxi(0, int(b.get("workersMax", p["workers_need"])) - int(p["workers"]) - int(p["workers_on_way"]))
+
+## How much of the work is done by `now`, 0 to 1 (rules alliance-work.ts): what was counted last, and what those at the site did since.
+static func work_share(b: Dictionary, now: float) -> float:
+	var whole := float(b.get("work", 0.0))
+	if whole <= 0.0:
+		return 0.0
+	var since := maxf(0.0, now - float(b["workAt"])) if WireCheck.is_num(b.get("workAt")) else 0.0
+	return clampf((float(b.get("workDone", 0.0)) + int(b.get("workers", 0)) * since) / whole, 0.0, 1.0)
+
+## How long the rest of the work takes with `soldiers` at it, in ms; INF with nobody.
+static func time_with(b: Dictionary, soldiers: int, now: float) -> float:
+	return INF if soldiers <= 0 else (1.0 - work_share(b, now)) * float(b.get("work", 0.0)) / minf(soldiers, float(b.get("workersMax", soldiers)))
+
+## What a building under way wants next: "supplies", "soldiers" (nobody is at it or coming), "coming" or "building"; "done" once it stands.
+static func step_of(b: Dictionary) -> String:
+	if String(b.get("status", "")) == STATUS_DONE:
+		return "done"
+	if can_donate(b):
+		return "supplies"
+	if int(b.get("workers", 0)) > 0:
+		return "building"
+	return "coming" if int(b.get("workersOnWay", 0)) > 0 else "soldiers"
+
+## The squares a building stands on (rules alliance-footprint.ts): `building` two by two with its own tile the first corner, a lantern one.
+static func span_of(building: String) -> int:
+	return 1 if is_lantern(building) else int(Balance.data()["map"]["allianceBuildingSpan"])
+
+static func ground_of(building: String, tile: Vector2i) -> Rect2i:
+	return Rect2i(tile, Vector2i.ONE * span_of(building))
+
+## The headquarters' squares round its own tile.
+static func hq_ground(tile: Vector2i) -> Rect2i:
+	var span := int(Balance.data()["map"]["hqSpan"])
+	return Rect2i(tile - Vector2i.ONE * (span / 2), Vector2i.ONE * span)
+
+## The middle of some squares, in the map's world px.
+static func middle_of(ground: Rect2i) -> Vector2:
+	return Iso.tile_to_world(ground.position.x + ground.size.x * 0.5, ground.position.y + ground.size.y * 0.5)
+
+static func centre_of(b: Dictionary) -> Vector2:
+	return middle_of(ground_of(String(b["building"]), Vector2i(int(b["x"]), int(b["y"]))))
 
 ## Workers may be sent once the donation is complete, while the build still wants some.
 static func can_send_workers(b: Dictionary) -> bool:
@@ -178,14 +219,9 @@ static func marker_state(b: Dictionary) -> String:
 		return MARKER_INACTIVE
 	return MARKER_DONE if String(b.get("status", "")) == STATUS_DONE else MARKER_BUILDING
 
-## When the workers of a build will be done (epoch ms), or -1 until all of them are there.
+## When the soldiers at a build will be done (epoch ms), or -1 while nobody is there.
 static func finish_at(b: Dictionary) -> float:
 	return float(b["finishAt"]) if WireCheck.is_num(b.get("finishAt")) and String(b.get("status", "")) == STATUS_BUILDING else -1.0
-
-## How much of the building time is behind, 0 to 1.
-static func built_share(b: Dictionary, now: float) -> float:
-	var whole := float(b.get("buildMs", 0.0))
-	return 0.0 if finish_at(b) < 0.0 or whole <= 0.0 else clampf(1.0 - (finish_at(b) - now) / whole, 0.0, 1.0)
 
 ## The workers out for the alliance's builds as marches (MarchesModel): on their way, then at the site until it is done, then home. `work`
 ## names the building and says when they will be done (-1 while others are still awaited).

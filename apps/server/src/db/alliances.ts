@@ -9,6 +9,7 @@ import {
   type AllianceRank,
   type AllianceView,
 } from "@revolt/rules";
+import { hashToken } from "../auth/tokens.ts";
 import { isUniqueViolation, type Db, type DbStatement } from "./db.ts";
 
 export interface Membership {
@@ -35,13 +36,19 @@ export const isMemberOf = async (db: Db, accountId: string, allianceId: string):
   (await db.prepare("SELECT 1 AS x FROM alliance_members WHERE account_id = ? AND alliance_id = ?").bind(accountId, allianceId).first()) !== null;
 
 /** The alliance an account belongs to, if any. */
-export const findMembership = async (db: Db, accountId: string): Promise<Membership | null> => {
+export const findMembership = (db: Db, accountId: string): Promise<Membership | null> => membershipWhere(db, "m.account_id = ?", accountId);
+
+/** The alliance of whoever holds this session token. */
+export const findMembershipByToken = async (db: Db, token: string): Promise<Membership | null> =>
+  membershipWhere(db, "m.account_id = (SELECT account_id FROM sessions WHERE token_hash = ?)", await hashToken(token));
+
+const membershipWhere = async (db: Db, where: string, value: string): Promise<Membership | null> => {
   const r = await db
     .prepare(
       `SELECT m.alliance_id, a.name, a.tag, a.server, m.rank, m.joined_at FROM alliance_members m
-       JOIN alliances a ON a.id = m.alliance_id WHERE m.account_id = ?`,
+       JOIN alliances a ON a.id = m.alliance_id WHERE ${where}`,
     )
-    .bind(accountId)
+    .bind(value)
     .first<MembershipRow>();
   return r === null ? null : { allianceId: r.alliance_id, allianceName: r.name, allianceTag: r.tag, allianceServer: r.server, rank: r.rank, joinedAt: r.joined_at };
 };
@@ -60,17 +67,25 @@ export const loadMemberCap = async (db: Db, allianceId: string): Promise<number>
 const ROOM_LESSON = "open_tents" satisfies AllianceLessonId;
 const capOf = (points: number, room: number): number => memberCap(allianceLevelFor(points), { [ROOM_LESSON]: room });
 
-/** The alliance as one of its members sees it. Handles only: no account id leaves this function. */
-export const loadAllianceView = async (db: Db, m: Membership, viewerId: string, hq: { x: number; y: number } | null): Promise<AllianceView> => {
-  const rows = await db
+export interface MemberRow {
+  readonly account_id: string;
+  readonly rank: AllianceRank;
+  readonly joined_at: number;
+  readonly handle: string;
+}
+
+export const membersStatement = (db: Db, allianceId: string): DbStatement =>
+  db
     .prepare(
       `SELECT m.account_id, m.rank, m.joined_at, a.handle FROM alliance_members m JOIN accounts a ON a.id = m.account_id
        WHERE m.alliance_id = ? ORDER BY ${RANK_SORT}, m.joined_at, a.handle`,
     )
-    .bind(m.allianceId)
-    .all<{ account_id: string; rank: AllianceRank; joined_at: number; handle: string }>();
-  const members: AllianceMemberView[] = rows.results.map((r) => ({ handle: r.handle, rank: r.rank, joinedAt: r.joined_at, me: r.account_id === viewerId }));
-  return { id: m.allianceId, name: m.allianceName, tag: m.allianceTag, myRank: m.rank, members, maxMembers: await loadMemberCap(db, m.allianceId), hq };
+    .bind(allianceId);
+
+/** The alliance as one of its members sees it, without what it has built. Handles only: no account id leaves this function. */
+export const memberViewOf = (rows: readonly MemberRow[], m: Membership, viewerId: string, cap: number, hq: { x: number; y: number } | null): AllianceView => {
+  const members: AllianceMemberView[] = rows.map((r) => ({ handle: r.handle, rank: r.rank, joinedAt: r.joined_at, me: r.account_id === viewerId }));
+  return { id: m.allianceId, name: m.allianceName, tag: m.allianceTag, myRank: m.rank, members, maxMembers: cap, hq };
 };
 
 /** Escapes LIKE wildcards so a search for "50%" means the characters, not a pattern. */

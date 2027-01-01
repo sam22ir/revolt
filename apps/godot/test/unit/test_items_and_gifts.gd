@@ -98,8 +98,8 @@ func test_gifts_waiting_are_counted_by_the_clock() -> void:
 	assert_eq(GiftModel.parse({"daily": 1}), {})
 
 func test_the_page_opens_everything_in_one_go() -> void:
-	var s := _session({"any_5": 3})
 	for lang: String in ["en", "ar"]:
+		var s := _session({"any_5": 3})
 		TranslationServer.set_locale(lang)
 		var page: GiftsScreen = add_child_autofree(GiftsScreen.new())
 		page.theme = HudTheme.build()
@@ -116,8 +116,9 @@ func test_the_page_opens_everything_in_one_go() -> void:
 		var args: Array = get_signal_parameters(page, "open_requested")
 		assert_true((args[1] as Array).any(func(i: Dictionary) -> bool: return i["kind"] == "item" and i["id"] == "any_5" and int(i["amount"]) == 9), "the same things are added up")
 		await (args[2] as Callable).call()
-	var sent: Array = (s.api as FakeApi).posted.map(func(p: Array) -> String: return "%s %s" % [p[1]["gift"], p[1].get("id", "")])
-	assert_eq(sent.slice(0, 4), ["parcel welcome", "parcel p2", "daily ", "crate "])
+		var posted: Array = (s.api as FakeApi).posted
+		assert_eq(posted[0][1]["type"], "open_gifts", "one trip to the server for all of them")
+		assert_eq((posted[0][1]["picks"] as Array).map(func(p: Dictionary) -> String: return "%s %s" % [p["gift"], p.get("id", "")]), ["parcel welcome", "parcel p2", "daily ", "crate "])
 
 func test_items_are_shown_wherever_a_reward_is() -> void:
 	var items := MissionsModel.reward_items({"resources": {"food": 5}, "items": {"build_60": 2}})

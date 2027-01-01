@@ -1,4 +1,5 @@
 import { hashToken } from "../auth/tokens.ts";
+import { accountColumns, toAccount, type Account, type AccountRow } from "./accounts.ts";
 import type { Db, DbStatement } from "./db.ts";
 
 /** `last_used_at` is refreshed at most this often, to keep D1 writes low. */
@@ -15,13 +16,19 @@ export const insertSession = async (db: Db, token: string, accountId: string, no
     .prepare("INSERT INTO sessions (token_hash, account_id, created_at, last_used_at) VALUES (?, ?, ?, ?)")
     .bind(await hashToken(token), accountId, now, now);
 
-export const findSession = async (db: Db, token: string): Promise<Session | null> => {
+export interface SessionAccount {
+  readonly session: Session;
+  readonly account: Account;
+}
+
+/** The session of a token and its account, or null when either is gone. */
+export const findSession = async (db: Db, token: string): Promise<SessionAccount | null> => {
   const tokenHash = await hashToken(token);
   const r = await db
-    .prepare("SELECT account_id, last_used_at FROM sessions WHERE token_hash = ?")
+    .prepare(`SELECT ${accountColumns("a")}, s.last_used_at FROM sessions s JOIN accounts a ON a.id = s.account_id WHERE s.token_hash = ?`)
     .bind(tokenHash)
-    .first<{ account_id: string; last_used_at: number }>();
-  return r === null ? null : { tokenHash, accountId: r.account_id, lastUsedAt: r.last_used_at };
+    .first<AccountRow & { last_used_at: number }>();
+  return r === null ? null : { session: { tokenHash, accountId: r.id, lastUsedAt: r.last_used_at }, account: toAccount(r) };
 };
 
 /**

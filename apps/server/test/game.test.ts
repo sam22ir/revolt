@@ -17,7 +17,7 @@ import { expect, test } from "vitest";
 import { MIN_ALARM_DELAY_MS } from "../src/map/map-host.ts";
 import { PENDING_TIMEOUT_MS } from "../src/map/map-service.ts";
 import { body, HOUR, startServer, T0, type Json, type Server, developedGuest } from "./harness.ts";
-import { getMap, getState, intent, march, player } from "./map-helpers.ts";
+import { editBase, getMap, getState, intent, march, player } from "./map-helpers.ts";
 import { LONG, rows } from "./rows.ts";
 
 const reports = async (s: Server, token: string): Promise<BattleReport[]> => (await body(await s.request("GET", "/v1/reports", { token }))).reports;
@@ -177,6 +177,7 @@ test("march intent: timing, refusals, tampering, concurrency", async () => {
     },
     [`refuses a march beyond ${MAX_MARCHES} at once`]: async (s, ex) => {
       const p = await player(s);
+      await editBase(s, p.res.account.id, (st) => void ((st.levels as Record<string, number>).hq = 10));
       for (let i = 0; i < MAX_MARCHES; i++) ex((await march(s, p.token, p.npc.id, { infantry: 1 })).ok, `march ${i}`).toBe(true);
       ex(await march(s, p.token, p.npc.id, { infantry: 1 })).toMatchObject({ ok: false, reason: "too_many_marches" });
     },

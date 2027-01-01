@@ -21,7 +21,7 @@ export interface ShopOffer {
   readonly reward: Reward;
 }
 
-export const SHOP_OFFER_IDS = ["supplies", "quick_quarter", "quick_builders", "hero_letters", "quick_hour", "big_supplies", "long_night"] as const;
+export const SHOP_OFFER_IDS = ["supplies", "quick_quarter", "quick_builders", "hero_letters", "quick_hour", "quick_march", "big_supplies", "long_night"] as const;
 export type ShopOfferId = (typeof SHOP_OFFER_IDS)[number];
 export const isShopOfferId = (v: unknown): v is ShopOfferId => SHOP_OFFER_IDS.some((id) => id === v);
 
@@ -31,6 +31,7 @@ export const SHOP: Readonly<Record<ShopOfferId, ShopOffer>> = {
   quick_builders: { price: 60, perDay: 2, level: 2, reward: { items: { build_60: 1 } } },
   hero_letters: { price: 90, perDay: 1, level: 2, reward: { shards: 3 } },
   quick_hour: { price: 80, perDay: 2, level: 4, reward: { items: { any_60: 1 } } },
+  quick_march: { price: 400, perDay: 1, level: 4, reward: { items: { march_half: 1 } } },
   big_supplies: { price: 100, perDay: 1, level: 6, reward: { resources: { food: 2500, materiel: 2500, funds: 1800 } } },
   long_night: { price: 400, perDay: 1, level: 8, reward: { items: { any_480: 1 } } },
 };

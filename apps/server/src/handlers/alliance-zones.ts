@@ -1,5 +1,5 @@
 import { checkZoneAttack, claimedTiles, type AllianceBlockReason, type AllianceBuildBlockReason, type MapSnapshot } from "@revolt/rules";
-import { loadBuildings, loadServerBuildings, settleBuildings } from "../db/alliance-buildings.ts";
+import { buildingsOf, loadServerBuildings, settledVillage } from "../db/alliance-buildings.ts";
 import { loadWorld } from "../db/liberations.ts";
 import type { Account } from "../db/accounts.ts";
 import type { Membership } from "../db/alliances.ts";
@@ -23,9 +23,9 @@ export const zoneAttackRefusal = async (
   const hq = await hqOfAlliance(ctx, m.allianceServer, m.allianceId);
   if (hq === null) return "no_hq";
   const db = ctx.env.DB;
-  await settleBuildings(db, m.allianceId, hq, ctx.now);
-  const own = await loadBuildings(db, m.allianceId, hq);
-  const others = [...(await loadServerBuildings(db, m.allianceServer, await hqsOfServer(ctx, m.allianceServer)))]
+  const [{ village }, all] = await Promise.all([settledVillage(db, m.allianceId, hq, ctx.now), hqsOfServer(ctx, m.allianceServer).then((hqs) => loadServerBuildings(db, m.allianceServer, hqs))]);
+  const own = buildingsOf(village, hq);
+  const others = [...all]
     .filter(([k]) => k !== m.allianceId)
     .map(([, v]) => v);
   const r = checkZoneAttack(own, npc.x, npc.y, claimedTiles(others));

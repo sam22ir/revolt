@@ -1,7 +1,7 @@
 import type { World } from "./liberation.ts";
 import { advance } from "./advance.ts";
 import type { BaseState, MapPoint, MarchOutcome, MarchState } from "./base-state.ts";
-import { MAX_MARCHES } from "./data/map.ts";
+import { MARCH_PLACES_FROM_HQ } from "./data/map.ts";
 import { TROOPS } from "./data/troops.ts";
 import { checkLoadout, HERO_LOADOUT_BLOCK_REASONS, type HeroLoadout, snapshotHeroes } from "./hero-loadout.ts";
 import { COMBAT_TROOP_IDS, TROOP_IDS } from "./troop-id.ts";
@@ -58,22 +58,28 @@ export const marchFuelCost = (troops: Troops): number => {
   return fuel;
 };
 
-/** Marches that take up one of the MAX_MARCHES: fighters standing guard at a friend's camp and workers do not. */
-export const marchesOut = (state: Pick<BaseState, "marches">): number => state.marches.filter((m) => m.guard === undefined && m.work === undefined).length;
+/**
+ * Marches that take up a place: every group out of the camp, the soldiers building for the alliance and those in the tents among them.
+ * Only fighters lent to a friend take none.
+ */
+export const marchesOut = (state: Pick<BaseState, "marches" | "expedition">): number => state.marches.filter((m) => m.guard === undefined).length + (state.expedition === undefined ? 0 : 1);
+
+/** How many marches a camp may have out at once: more as its command post grows. */
+export const marchPlaces = (hqLevel: number): number => MARCH_PLACES_FROM_HQ.filter((from) => hqLevel >= from).length || 1;
+
+/** Whether another march may leave. */
+export const marchPlaceFree = (state: Pick<BaseState, "marches" | "expedition" | "levels">): boolean => marchesOut(state) < marchPlaces(state.levels.hq);
 
 /** Checks a march against an already-advanced state. `loadout` is the heroes it takes, if any; `from` the fighters it is taken from (the expedition camp's, src/expedition.ts). */
 export const checkMarch = (state: BaseState, troops: Troops, loadout: HeroLoadout | null = null, from: Troops = state.troops): MarchBlockReason | null => {
   if (!COMBAT_TROOP_IDS.some((id) => troops[id] > 0)) return "no_troops";
   if (!hasTroops(from, troops)) return "not_enough_troops";
-  if (marchesOut(state) >= MAX_MARCHES) return "too_many_marches";
+  if (!marchPlaceFree(state)) return "too_many_marches";
   if (state.resources.fuel < marchFuelCost(troops)) return "not_enough_fuel";
   return loadout === null ? null : checkLoadout(state, loadout);
 };
 
-/**
- * Checks troops sent to work for an alliance build (worker strength, not a battle): any troop type counts, trucks included,
- * and the vehicles' fuel is paid by the same rule as a march. No march slot is used: workers do not count as marches.
- */
+/** Checks troops that leave without a battle ahead (to a building, to a friend): any type counts, trucks included, and the vehicles' fuel is paid as for a march. */
 export const checkTransport = (state: BaseState, troops: Troops): MarchBlockReason | null => {
   if (!TROOP_IDS.some((id) => troops[id] > 0)) return "no_troops";
   if (!hasTroops(state.troops, troops)) return "not_enough_troops";
