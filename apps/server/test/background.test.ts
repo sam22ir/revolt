@@ -161,6 +161,17 @@ describe("Google sign-in and the background", () => {
     expect(res.account.background).toBe("algeria");
   });
 
+  test("the first screen may ask whether a Google account has a camp, and asking changes nothing", async () => {
+    const check = async (sub: string): Promise<Json> => body(await server.request("POST", "/v1/auth/google/check", { body: { idToken: await server.idToken(sub, `${sub}@example.com`) } }));
+    expect((await check("g-new")).known).toBe(false);
+    expect((await check("g-new")).known).toBe(false);
+    const v = await guestOn("vietnam");
+    await signIn(v.token, "g-new");
+    expect((await check("g-new")).known).toBe(true);
+    const bad = await server.request("POST", "/v1/auth/google/check", { body: { idToken: "nonsense" } });
+    expect((await body(bad)).error).toBe("invalid_google_token");
+  });
+
   test("a device linked to one Google account that signs in with another gets a new account on its own server", async () => {
     const v = await guestOn("vietnam");
     await signIn(v.token, "g-one");

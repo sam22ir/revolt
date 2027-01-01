@@ -4219,20 +4219,80 @@ msgstr "The road to independence"
 msgid "launch.play"
 msgstr "Play"
 
-msgid "launch.signIn"
-msgstr "Already playing? Sign in"
+msgid "launch.google"
+msgstr "Continue with Google"
 
-msgid "launch.signUp"
-msgstr "Sign up with Google"
+msgid "launch.googleNote"
+msgstr "Google saves your camp and brings it back on any phone. Without it, it stays on this phone only."
 
-msgid "launch.loading"
-msgstr "Preparing the camp…"
-
-msgid "onboarding.working"
+msgid "launch.working"
 msgstr "Signing in…"
 
-msgid "onboarding.failed"
-msgstr "Sign-in did not work. You can try again, or tap Play to start as a guest. ({detail})"
+msgid "launch.signInFailed"
+msgstr "Google sign-in did not work. Try again, or press Play now and add Google later in Settings."
+
+msgid "launch.signInOffline"
+msgstr "No answer from the server, so you are not signed in yet. Check your internet and try again."
+
+msgid "launch.signedOut"
+msgstr "You were signed out on this phone. Did you link Google? Continue with it to get your camp back. Play starts a new camp."
+
+msgid "launch.doing.game"
+msgstr "Waking the camp…"
+
+msgid "launch.doing.server"
+msgstr "Calling headquarters…"
+
+msgid "launch.doing.camp"
+msgstr "Preparing the camp…"
+
+msgid "launch.retry"
+msgstr "Try now"
+
+msgid "launch.trouble.offline.title"
+msgstr "No connection"
+
+msgid "launch.trouble.offline.text"
+msgstr "Check your internet, or switch between Wi-Fi and mobile data. The game keeps trying by itself."
+
+msgid "launch.trouble.server.title"
+msgstr "The server is not answering"
+
+msgid "launch.trouble.server.text"
+msgstr "Your internet is fine: the problem is ours. The game keeps trying by itself."
+
+msgid "launch.trouble.crowded.title"
+msgstr "Many players at once"
+
+msgid "launch.trouble.crowded.text"
+msgstr "Many new players are joining from your network. Wait a little: the game keeps trying by itself."
+
+msgid "launch.trouble.refused.title"
+msgstr "The game could not start"
+
+msgid "launch.trouble.refused.text"
+msgstr "Try again. If it happens again, look for a newer version of the game."
+
+msgid "launch.tip.1"
+msgstr "Your camp works while you are away, until its stores are full."
+
+msgid "launch.tip.2"
+msgstr "Tap your fighters on the map to call them home or hurry them."
+
+msgid "launch.tip.3"
+msgstr "The higher your headquarters, the more columns can march at once: up to four."
+
+msgid "launch.tip.4"
+msgstr "In an alliance, your friends can shorten your building time."
+
+msgid "launch.tip.5"
+msgstr "Help the villages. They will trust you, and teach you what they know."
+
+msgid "launch.tip.6"
+msgstr "A gift waits for you every day. Missing a day loses nothing."
+
+msgid "launch.tip.7"
+msgstr "Look for the big places on the map: the bigger the place, the stronger its guard."
 
 msgid "guide.skip"
 msgstr "Skip"

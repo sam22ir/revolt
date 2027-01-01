@@ -133,6 +133,13 @@ func ensure_session(new_land := "") -> Dictionary:
 		cfg.save(SESSION_FILE)
 	return guest
 
+## The saved session's state, and nothing else: a token the server does not know (401) is reported, and no new account is made for it.
+func resume_session() -> Dictionary:
+	var cfg := ConfigFile.new()
+	if cfg.load(SESSION_FILE) == OK:
+		token = String(cfg.get_value("session", "token", ""))
+	return await get_json("/v1/state")
+
 ## Whether this device has a saved session: a first launch, or the start after signing out, has none (the onboarding screen shows).
 func has_saved_token() -> bool:
 	var cfg := ConfigFile.new()

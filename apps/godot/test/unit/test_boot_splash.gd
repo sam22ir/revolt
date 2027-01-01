@@ -1,18 +1,18 @@
 extends GutTest
-## The boot image is the game's own picture (tools/title_splash.gd), not the engine's logo.
+## Before the first scene: no engine logo anywhere, and one colour from the phone's own start screen to the studio's film.
 
-func test_the_boot_image_is_set_and_is_a_png_in_the_project() -> void:
-	var path: String = ProjectSettings.get_setting("application/boot_splash/image", "")
-	assert_ne(path, "", "boot image set")
-	assert_true(path.begins_with("res://art/boot/"), path)
-	assert_eq(path.get_extension(), "png", "the engine takes only PNG here")
-	assert_true(FileAccess.file_exists(path), path)
+func test_the_engines_logo_is_never_shown() -> void:
+	assert_false(bool(ProjectSettings.get_setting("application/boot_splash/show_image", true)))
+	assert_eq(ProjectSettings.get_setting("application/boot_splash/bg_color"), StudioIdent.NIGHT)
 
-func test_the_boot_image_is_a_phone_portrait_that_covers_the_screen() -> void:
-	var path: String = ProjectSettings.get_setting("application/boot_splash/image", "")
-	var image := Image.load_from_file(ProjectSettings.globalize_path(path))
-	assert_not_null(image)
-	assert_eq(image.get_size(), Vector2i(1080, 1920))
-	# 4 is "Cover": the same fit the camp has behind the title, so the two pictures line up on any phone.
-	assert_eq(int(ProjectSettings.get_setting("application/boot_splash/stretch_mode", 1)), 4)
-	assert_true(ProjectSettings.get_setting("application/boot_splash/show_image", true))
+func test_android_has_a_start_icon_and_a_one_colour_icon() -> void:
+	# Left out, Android shows an empty start screen and the engine's robot on phones with themed icons.
+	var cfg := ConfigFile.new()
+	assert_eq(cfg.load("res://export_presets.cfg"), OK)
+	assert_eq(cfg.get_value("preset.1.options", "splash_screen/background_color"), StudioIdent.NIGHT)
+	for key: String in ["splash_screen/icon", "launcher_icons/adaptive_monochrome_432x432"]:
+		var path := String(cfg.get_value("preset.1.options", key, ""))
+		var image := Image.load_from_file(ProjectSettings.globalize_path(path))
+		assert_not_null(image, key)
+		assert_false(image.is_invisible(), key)
+		assert_lt(image.get_pixel(2, 2).a, 0.01, "nothing in the corners, which the phone cuts off")

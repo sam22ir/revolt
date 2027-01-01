@@ -83,3 +83,17 @@ export const postGoogle = async (ctx: Ctx): Promise<Response> => {
   const { state, world, guide } = await currentBase(ctx, target);
   return json({ token: outToken, account: accountView(target), state, guide, liberations: world.liberations, now: ctx.now, switched });
 };
+
+/**
+ * POST /v1/auth/google/check — `{ idToken }`, no session: whether this Google account already has a camp (`{ known }`). The first screen asks
+ * before it signs in, so a new player can choose their land first. It writes nothing, and only the owner of the token learns the answer.
+ */
+export const postGoogleCheck = async (ctx: Ctx): Promise<Response> => {
+  const audiences = csv(ctx.env.GOOGLE_CLIENT_IDS);
+  if (audiences.length === 0) throw new HttpError("google_not_configured");
+  const { idToken } = await readJson(ctx.req);
+  if (typeof idToken !== "string" || idToken.length > 8192) throw new HttpError("bad_request");
+  const who = await verifyGoogleIdToken(idToken, ctx.deps.googleKeys, audiences, ctx.now);
+  if (who === null) throw new HttpError("invalid_google_token");
+  return json({ known: (await findAccountByGoogleSub(ctx.env.DB, who.sub)) !== null, now: ctx.now });
+};

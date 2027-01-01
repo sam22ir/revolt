@@ -38,7 +38,7 @@ var _settings := SettingsPage.new()
 var _billing := Billing.new()
 var _google := GoogleSignIn.new()
 var _google_ready := false
-var _onboarding := OnboardingScreen.new()
+var _onboarding: OnboardingScreen
 var _launch_layer: CanvasLayer
 ## The opening movie (CinematicScene), over the launch screen, while a new player's camp loads under it. Null when not playing.
 var _movie_layer: CanvasLayer
@@ -245,16 +245,38 @@ func _show_home_buttons() -> void:
 func _start() -> void:
 	var started_ms := Time.get_ticks_msec()
 	_refresh_status()
-	if _api.has_saved_token():
-		_open_launch().open_loading()
+	var screen := _open_launch()
+	_sound_the_launch()
+	var known := _api.has_saved_token()
+	if known:
+		screen.open_loading()
 	elif not await _onboard():
 		return
-	var session := await _retry_start(_api.ensure_session.bind(_new_land))
-	if not session["ok"]:
+	screen.set_stage("server")
+	var session := {}
+	while true:
+		session = await _retry_start(_api.resume_session if known else _api.ensure_session.bind(_new_land))
+		if session["ok"]:
+			break
 		_end_movie()
-		_close_launch()
-		_show_error()
-		return
+		if known and int(session["status"]) == 401:
+			# The server no longer knows this phone's session. A new camp is never made without asking: the one they had may come back with Google.
+			known = false
+			_api.forget_token()
+			_failed = false
+			screen.clear_trouble()
+			if not await _onboard(Loc.t("launch.signedOut")):
+				return
+			continue
+		# A refusal does not change by itself: it is said, and asked again when the player wants.
+		_failed = true
+		_refresh_status()
+		await screen.retry_pressed
+	_failed = false
+	screen.clear_trouble()
+	screen.set_stage("camp")
+	# The bar shows the new stage before the camp's building holds the frame.
+	await get_tree().process_frame
 	_session.apply(session["data"])
 	_show_account()
 	_set_opening(GuideModel.is_active(_session.guide))
@@ -267,6 +289,7 @@ func _start() -> void:
 	# the map builds on.
 	if _movie_layer != null:
 		await _movie_done
+	await StudioIdent.over(get_tree())
 	_dissolve_launch()
 	_play_era_reveal()
 	_session.load_reports()
@@ -329,9 +352,24 @@ func _retry_start(request: Callable) -> Dictionary:
 		_refresh_status()
 		if _fps_timer != null:
 			_debug_log("[start] attempt %d failed, status=%d, retrying in %d ms" % [attempt, int(result["status"]), SessionPolicy.start_backoff_ms(attempt)])
-		await get_tree().create_timer(SessionPolicy.start_backoff_ms(attempt) / 1000.0).timeout
+		await _wait_to_retry(attempt)
 		attempt += 1
 	return {}
+
+## The wait before the next try, which "Try now" on the launch screen ends.
+func _wait_to_retry(attempt: int) -> void:
+	var until := Time.get_ticks_msec() + SessionPolicy.start_backoff_ms(attempt)
+	_try_now = false
+	while Time.get_ticks_msec() < until and not _try_now:
+		await get_tree().process_frame
+
+var _try_now := false
+
+## Behind the launch screen: the mountain before anyone is up, once the studio's film has had its say.
+func _sound_the_launch() -> void:
+	await StudioIdent.over(get_tree())
+	if _launch_layer != null and _movie_layer == null:
+		GameSound.scene({"wind": 0.5, "birds": 0.35}, "camp_day")
 
 ## Web only: `?debug=net` prints the live feeds' connection changes and frame types to the browser console (debug aid).
 func _debug_net() -> bool:
@@ -748,10 +786,16 @@ func _go_back() -> void:
 
 ## Closes the topmost thing that is open; false when there is none.
 func _step_back() -> bool:
+	# The studio's film hears the button itself.
+	if StudioIdent.is_up(get_tree()):
+		return true
 	if _movie != null:
 		_movie.skip()
 		return true
 	if _launch_layer != null:
+		if _land_choice != null:
+			_land_choice.back_pressed.emit()
+			return true
 		return false
 	# Any question on the screen is answered with no.
 	for d: KitDialog in _hud_root.find_children("*", "KitDialog", true, false):
@@ -866,8 +910,11 @@ func _show_error() -> void:
 
 ## The card in the middle: the failure, or "Loading" while the base or the map waits for its first build; nothing otherwise.
 func _refresh_status() -> void:
-	if _launch_layer != null and _onboarding.loading_shown():
-		_onboarding.show_note("%s\n%s" % [Loc.t("reason.unreachableStart"), Loc.t("reason.unreachableDetail", _api.last_failure)] if _failed else "")
+	if _launch_layer != null:
+		if _failed:
+			_onboarding.show_trouble(_api.last_failure)
+		else:
+			_onboarding.clear_trouble()
 	if _failed:
 		# The failure's codes under the message, so a report from a phone says what went wrong.
 		_status.show_status("offline", Loc.t("reason.unreachableStart"), Loc.t("reason.unreachableDetail", _api.last_failure))
@@ -1016,8 +1063,10 @@ func _open_sweep() -> void:
 
 ## What the player hears: the battle, the camp from where they look at it, or the wind over the map.
 func _update_sound(now: int) -> void:
-	if _movie_layer != null or _launch_layer != null:
+	if _movie_layer != null:
 		GameSound.scene({}, "")
+		return
+	if _launch_layer != null:
 		return
 	if _battle.is_open():
 		GameSound.scene({"wind": 0.5}, "" if _battle.is_over() else "battle")
@@ -2183,69 +2232,87 @@ func _setup_push() -> void:
 	if plugin.has_signal("token_changed"):
 		plugin.connect("token_changed", func(token: String) -> void: _session.register_push(token, TranslationServer.get_locale().substr(0, 2)))
 
-## The first-launch screen: sign in or sign up with Google, or continue as a guest. Returns true when the start goes on (the account
-## exists and is this device's), false when the scene is restarting on another account.
-func _onboard() -> bool:
+## The first-launch screen: Play as a guest, or go on with Google. `notice` is said over the buttons. Returns true when the start goes on
+## (the account exists or is about to, and is this device's), false when the scene is restarting on another account.
+func _onboard(notice := "") -> bool:
 	_prepare_google()
-	_open_launch().open(_google.available())
-	_onboarding.guest_pressed.connect(func() -> void: _onboard_event.emit("guest", ""))
-	_onboarding.language_selected.connect(_on_language_chosen)
-	for b: Signal in [_onboarding.sign_in_pressed, _onboarding.sign_up_pressed]:
-		b.connect(func() -> void:
-			_onboarding.set_busy()
-			_google.sign_in())
+	var screen := _open_launch()
+	screen.open(_google.available(), notice)
+	var on_guest := func() -> void: _onboard_event.emit("guest", "")
+	var on_google := func() -> void:
+		screen.set_busy()
+		_google.sign_in()
 	var on_token := func(id_token: String) -> void: _onboard_event.emit("token", id_token)
 	var on_failed := func(cancelled: bool, code: String) -> void: _onboard_event.emit("failed", "cancelled" if cancelled else code)
-	_google.id_token_received.connect(on_token)
-	_google.failed.connect(on_failed)
+	var wired := {screen.guest_pressed: on_guest, screen.google_pressed: on_google, screen.language_selected: _on_language_chosen,
+		_google.id_token_received: on_token, _google.failed: on_failed}
+	for s: Signal in wired:
+		s.connect(wired[s])
 	var proceed := true
 	while true:
 		var event: Array = await _onboard_event
-		if event[0] == "guest":
-			_new_land = await _choose_land()
-			break
 		if event[0] == "failed":
 			if event[1] == "cancelled":
-				_onboarding.cancelled()
+				screen.cancelled()
 			else:
-				_onboarding.show_error(String(event[1]))
+				screen.show_error(String(event[1]))
 			continue
-		# A Google token: the guest account is made first, then linked (the server loads the Google account's own base if it has one).
+		var token := String(event[1])
+		# A Google account that has a camp goes straight to it; everyone else chooses their land, and may come back from that.
+		if event[0] == "guest" or await _is_new_google(token):
+			var land: Variant = await _choose_land()
+			if land == null:
+				screen.open(_google.available())
+				continue
+			_new_land = land
+		if event[0] == "guest":
+			break
+		# The guest account is made first, then linked (the server loads the Google account's own base if it has one).
 		var linked := await SignInFlow.new(_api, _session, func(attempt: int) -> void:
-			_onboarding.show_note(Loc.t("reason.unreachableStart"))
-			await get_tree().create_timer(SessionPolicy.start_backoff_ms(attempt) / 1000.0).timeout).run(String(event[1]))
+			screen.show_trouble(_api.last_failure)
+			await _wait_to_retry(attempt)).run(token, _new_land)
 		if not linked["ok"]:
-			_onboarding.show_error("server:" + String(linked.get("reason", "")))
+			screen.clear_trouble()
+			screen.show_error("server:" + String(linked.get("reason", "")))
 			continue
 		proceed = not linked["switched"]
 		break
-	_google.id_token_received.disconnect(on_token)
-	_google.failed.disconnect(on_failed)
+	for s: Signal in wired:
+		s.disconnect(wired[s])
+	# The choice is made: the screen stays (now with its bar) until the base is ready.
+	screen.show_loading()
 	if not proceed:
 		get_tree().reload_current_scene.call_deferred()
 		return false
-	# The choice is made: the screen stays (now with its loading line) until the base is ready.
-	_onboarding.show_loading()
 	_play_movie_once()
 	return true
 
+## Whether the server says this Google account has no camp yet. An older server cannot say, and then nothing is asked.
+func _is_new_google(id_token: String) -> bool:
+	var reply := await _api.post_json("/v1/auth/google/check", {"idToken": id_token})
+	return reply["ok"] and reply["data"] is Dictionary and reply["data"].get("known") == false
+
 ## The land a new player chose to start in, "" when there was no choice to make.
 var _new_land := ""
+## The choice of lands while it is on the screen.
+var _land_choice: LandChoice
 
-## With more than one land open, a new player chooses their revolution; else nothing is asked.
-func _choose_land() -> String:
-	# The tap is answered at once: the loading line, and under it why the server cannot be reached while it is asked again.
+## With more than one land open, a new player chooses their revolution; else nothing is asked ("" comes back). Null: they went back.
+func _choose_land() -> Variant:
+	# The tap is answered at once: the bar, and in its place why the server cannot be reached while it is asked again.
 	_onboarding.show_loading()
+	_onboarding.set_stage("server")
 	var reply: Dictionary = await _retry_start(_api.get_json.bind("/v1/lands"))
 	var lands := LandChoice.open_lands(reply["data"]) if reply["ok"] else []
 	if lands.size() < 2:
 		return ""
-	var choice := LandChoice.new()
-	choice.theme = HudTheme.build()
-	_launch_layer.add_child(choice)
-	choice.open(lands)
-	var land: String = await choice.chosen
-	choice.queue_free()
+	_land_choice = LandChoice.new()
+	_land_choice.theme = HudTheme.build()
+	_launch_layer.add_child(_land_choice)
+	_land_choice.open(lands)
+	var land: Variant = await _land_choice.answered
+	_land_choice.queue_free()
+	_land_choice = null
 	return land
 
 ## A new player's first start: the opening movie plays over the launch screen while the account and the camp load under it. Once per
@@ -2266,6 +2333,7 @@ func _replay_movie() -> void:
 		_start_movie()
 
 func _start_movie() -> void:
+	GameSound.scene({}, "")
 	_movie_layer = CanvasLayer.new()
 	_movie_layer.layer = 110
 	add_child(_movie_layer)
@@ -2283,17 +2351,18 @@ func _end_movie() -> void:
 	_movie = null
 	_movie_done.emit()
 
-## The launch screen's layer, made once, above everything. Returns the screen.
+## The launch screen: the one start.gd put up, or a new one (after a restart, or when this scene is opened by itself).
 func _open_launch() -> OnboardingScreen:
 	if _launch_layer == null:
-		_launch_layer = CanvasLayer.new()
-		_launch_layer.layer = 100
-		add_child(_launch_layer)
-		_onboarding.theme = HudTheme.build()
-		_launch_layer.add_child(_onboarding)
+		_launch_layer = OnboardingScreen.waiting(get_tree())
+		if _launch_layer == null:
+			_launch_layer = OnboardingScreen.make_layer()
+			add_child(_launch_layer)
+		_onboarding = OnboardingScreen.of_layer(_launch_layer)
+		_onboarding.retry_pressed.connect(func() -> void: _try_now = true)
 	return _onboarding
 
-## Takes the launch screen away at once (a failure has to show its card).
+## Takes the launch screen away at once.
 func _close_launch() -> void:
 	if _launch_layer == null:
 		return

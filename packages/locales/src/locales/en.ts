@@ -968,13 +968,48 @@ export const en = {
   launch: {
     tagline: "The road to independence",
     play: "Play",
-    signIn: "Already playing? Sign in",
-    signUp: "Sign up with Google",
-    loading: "Preparing the camp…",
-  },
-  onboarding: {
+    google: "Continue with Google",
+    googleNote: "Google saves your camp and brings it back on any phone. Without it, it stays on this phone only.",
     working: "Signing in…",
-    failed: "Sign-in did not work. You can try again, or tap Play to start as a guest. ({{detail}})",
+    signInFailed: "Google sign-in did not work. Try again, or press Play now and add Google later in Settings.",
+    signInOffline: "No answer from the server, so you are not signed in yet. Check your internet and try again.",
+    signedOut: "You were signed out on this phone. Did you link Google? Continue with it to get your camp back. Play starts a new camp.",
+    /** What the game does while the bar fills. */
+    doing: {
+      game: "Waking the camp…",
+      server: "Calling headquarters…",
+      camp: "Preparing the camp…",
+    },
+    retry: "Try now",
+    /** Why the game cannot start; it tries again by itself. */
+    trouble: {
+      offline: {
+        title: "No connection",
+        text: "Check your internet, or switch between Wi-Fi and mobile data. The game keeps trying by itself.",
+      },
+      server: {
+        title: "The server is not answering",
+        text: "Your internet is fine: the problem is ours. The game keeps trying by itself.",
+      },
+      crowded: {
+        title: "Many players at once",
+        text: "Many new players are joining from your network. Wait a little: the game keeps trying by itself.",
+      },
+      refused: {
+        title: "The game could not start",
+        text: "Try again. If it happens again, look for a newer version of the game.",
+      },
+    },
+    /** Shown one at a time while the game loads. */
+    tip: {
+      1: "Your camp works while you are away, until its stores are full.",
+      2: "Tap your fighters on the map to call them home or hurry them.",
+      3: "The higher your headquarters, the more columns can march at once: up to four.",
+      4: "In an alliance, your friends can shorten your building time.",
+      5: "Help the villages. They will trust you, and teach you what they know.",
+      6: "A gift waits for you every day. Missing a day loses nothing.",
+      7: "Look for the big places on the map: the bigger the place, the stronger its guard.",
+    },
   },
   guide: {
     skip: "Skip",

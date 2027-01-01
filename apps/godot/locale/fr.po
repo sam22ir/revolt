@@ -4219,20 +4219,80 @@ msgstr "Le chemin de l'indépendance"
 msgid "launch.play"
 msgstr "Jouer"
 
-msgid "launch.signIn"
-msgstr "Déjà en jeu ? Se connecter"
+msgid "launch.google"
+msgstr "Continuer avec Google"
 
-msgid "launch.signUp"
-msgstr "S'inscrire avec Google"
+msgid "launch.googleNote"
+msgstr "Google enregistre votre camp et le retrouve sur tout téléphone. Sans lui, il reste sur ce téléphone seulement."
 
-msgid "launch.loading"
-msgstr "Préparation du camp…"
-
-msgid "onboarding.working"
+msgid "launch.working"
 msgstr "Connexion…"
 
-msgid "onboarding.failed"
-msgstr "La connexion n'a pas fonctionné. Vous pouvez réessayer ou appuyer sur « Jouer » pour commencer en invité. ({detail})"
+msgid "launch.signInFailed"
+msgstr "La connexion avec Google n'a pas fonctionné. Réessayez, ou appuyez sur « Jouer » et ajoutez Google plus tard dans les Réglages."
+
+msgid "launch.signInOffline"
+msgstr "Le serveur ne répond pas : vous n'êtes pas encore connecté. Vérifiez votre connexion et réessayez."
+
+msgid "launch.signedOut"
+msgstr "Vous avez été déconnecté sur ce téléphone. Votre camp est lié à Google ? Continuez avec Google pour le retrouver. « Jouer » commence un nouveau camp."
+
+msgid "launch.doing.game"
+msgstr "Le camp se réveille…"
+
+msgid "launch.doing.server"
+msgstr "Appel au quartier général…"
+
+msgid "launch.doing.camp"
+msgstr "Préparation du camp…"
+
+msgid "launch.retry"
+msgstr "Réessayer"
+
+msgid "launch.trouble.offline.title"
+msgstr "Pas de connexion"
+
+msgid "launch.trouble.offline.text"
+msgstr "Vérifiez votre connexion, ou passez du Wi-Fi aux données mobiles. Le jeu réessaie tout seul."
+
+msgid "launch.trouble.server.title"
+msgstr "Le serveur ne répond pas"
+
+msgid "launch.trouble.server.text"
+msgstr "Votre connexion est bonne : le problème vient de nous. Le jeu réessaie tout seul."
+
+msgid "launch.trouble.crowded.title"
+msgstr "Beaucoup de joueurs à la fois"
+
+msgid "launch.trouble.crowded.text"
+msgstr "Beaucoup de nouveaux joueurs arrivent depuis votre réseau. Patientez un peu : le jeu réessaie tout seul."
+
+msgid "launch.trouble.refused.title"
+msgstr "Le jeu n'a pas pu démarrer"
+
+msgid "launch.trouble.refused.text"
+msgstr "Réessayez. Si cela se reproduit, cherchez une version plus récente du jeu."
+
+msgid "launch.tip.1"
+msgstr "Votre camp travaille en votre absence, jusqu'à ce que ses réserves soient pleines."
+
+msgid "launch.tip.2"
+msgstr "Touchez vos combattants sur la carte pour les rappeler ou les presser."
+
+msgid "launch.tip.3"
+msgstr "Plus votre quartier général est haut, plus de colonnes peuvent marcher à la fois : jusqu'à quatre."
+
+msgid "launch.tip.4"
+msgstr "Dans une alliance, vos amis peuvent raccourcir vos constructions."
+
+msgid "launch.tip.5"
+msgstr "Aidez les villages. Ils vous feront confiance et vous apprendront ce qu'ils savent."
+
+msgid "launch.tip.6"
+msgstr "Un cadeau vous attend chaque jour. Un jour manqué ne fait rien perdre."
+
+msgid "launch.tip.7"
+msgstr "Repérez les grands lieux sur la carte : plus le lieu est grand, plus sa garde est forte."
 
 msgid "guide.skip"
 msgstr "Passer"

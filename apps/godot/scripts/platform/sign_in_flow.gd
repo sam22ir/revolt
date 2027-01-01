@@ -16,14 +16,14 @@ func _init(api: Object, session: Object, wait: Callable) -> void:
 	_session = session
 	_wait = wait
 
-## {ok: true, switched} or {ok: false, reason}, as Session.link_google.
-func run(id_token: String) -> Dictionary:
+## {ok: true, switched} or {ok: false, reason}, as Session.link_google. `land` is where a new player starts ("" when none was asked).
+func run(id_token: String, land := "") -> Dictionary:
 	var last := {"ok": false, "reason": "unreachable"}
 	var lost := false
 	for attempt: int in TRIES:
 		if attempt > 0:
 			await _wait.call(attempt - 1)
-		var guest: Dictionary = await _api.ensure_session()
+		var guest: Dictionary = await _api.ensure_session(land)
 		if not guest["ok"]:
 			if not SessionPolicy.is_transient(int(guest["status"])):
 				return {"ok": false, "reason": "error"}
