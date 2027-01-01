@@ -68,7 +68,7 @@ ground changes along the borders of the regions, roads and rivers cross, armies 
   twelve hours; on foreign ground what is round its houses changes to suit the land.
 - **Away from home** production is 20% slower, marches 15% slower and healing 15% slower. **On the ground of the player's own alliance, in any land, there is no penalty.** Fighting strength never
   changes. The price is shown before the move, and there is a day of grace when the ground is lost. A camp that stood on the map before it had three lands pays nothing until it moves.
-- **Expedition camp** (`rules/expedition.ts`): from command post level 5 fighters walk to a tapped tile (20 minutes) and set up a few tents, from which they fight nearby; one at a time, no levels. The home
+- **Expedition camp** (`rules/expedition.ts`): from command post level 5 fighters walk to a tapped tile (as long as any march needs; the expedition is one of the marches) and set up a few tents, from which they fight nearby; one at a time, no levels. The home
   stays where it is. Survivors return to the tents, wounded and spoils go home. A march leaves from the tents when they are nearer than the camp; the player may choose the other.
 - **Alliances mix all lands.** A new player's camp is placed in their home land.
 
@@ -191,6 +191,11 @@ the victories leave one, garrisons always do. Three of a kind are sewn into one 
 ### 4.6 Marches and battles
 
 - A march is sent to a target, travels, resolves a battle on arrival, then returns.
+- **Up to four at once (1 Jan 2027):** two from the first command post, three from level 4, four from level 7 (`MARCH_PLACES_FROM_HQ`). Whatever leaves the camp takes a place: a battle, a
+  harvest, help for a village, soldiers building for the alliance, and an expedition with its tents. Only fighters lent to a friend take none.
+- **Orders on the road (`march-orders.ts`):** a tap on a column, or on its round token, opens its card: who leads, how many walk, how long. It can be called back (it is home after as long as
+  it walked; one at its goal leaves it) or hurried with the **march speed-up**, which halves the way still ahead. That item is very rare: one in the seventh daily gift, one in the parcel of a
+  freed fortress, and one a day for many sparks in the alliance's shop from level 4. It is never sold. A rally, a strike on the capital and lent fighters take no orders on their way out.
 - Battles are resolved by a **deterministic** simulation in the shared rules package (seeded random), so the server and client agree and replays are possible.
 - A report can be watched as a short fight (about ten seconds, `scripts/battle`): the same numbers, no weapon, wound or face shown, and what it cost in plain words.
   It is shown on one of eight painted grounds by what was fought and where: the pass, an ambush on the road, the outpost, the fort's gate, the fortress under the Iron Crown,
@@ -213,8 +218,12 @@ the victories leave one, garrisons always do. Three of a kind are sewn into one 
   each of its three parts pays every member who struck that week.
 - **The alliance's village (30 Dec 2026):** the headquarters stands on the map and grows with the alliance's level (three sizes); round it members raise six buildings, each once, to level 5
   at most and never above the alliance's own level. What a building gives reaches every member wherever their camp is: field hospital (healing), training camp (training), command post
-  (rallies), shared store (storage), watchtower (cover against sweeps). Every level is donated and worked for by the members; a building being raised keeps working. A building keeps a tile's
-  room from the next. Workers walk to the site as a column on the map; when the last of them is there they build for 5, 10, 20, 40 or 60 minutes by level, then walk home. They take no march's place. Data in `data/alliance-buildings.ts`.
+  (rallies), shared store (storage), watchtower (cover against sweeps). Every level is donated and worked for by the members; a building being raised keeps working. Data in `data/alliance-buildings.ts`.
+- **Real ground (1 Jan 2027, `alliance-footprint.ts`):** the headquarters stands on three by three squares, a building on two by two, a lantern post on one; a free square stays between any two, and
+  none stands on a mountain or in water. Nothing else can take those squares. Every alliance's buildings are seen by everyone on the map.
+- **Soldiers build (1 Jan 2027, `alliance-work.ts`, `alliance-crew.ts`):** once its supplies are in, members send soldiers from their camps, each group one of their marches. The work starts when
+  the first arrive. A level is so many soldiers for 5, 10, 20, 40 or 60 minutes; up to three times as many may come, and it is done sooner by as much. No speed-up works on it: only more
+  soldiers. They go home when it is done, or when they are called (what they did stays).
 - **Lantern posts (31 Dec 2026):** the one building an alliance has many of (`lantern_1` to `lantern_15`), and how its ground grows: each lights the ground round it, and the next must touch
   that ground. They take no building slot; how many there may be follows the alliance's level and the lesson "far lights". Three levels, each shining a tile further. A chain cut in the
   middle goes out behind the cut. Every other evening the army comes for the last light of a chain, seen seven hours before; victories won within 12 tiles of it turn it back and leave a

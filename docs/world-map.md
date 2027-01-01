@@ -53,12 +53,18 @@ Below a view zoom of about 0.27 the map becomes a chart. The shader (`far`) turn
 ## The alliance's village (30 Dec 2026)
 
 `tools/blender/world_alliance.py`: the headquarters in three sizes (`MapArt.hq_piece` by the alliance's level, which the server sends with every headquarters), the five buildings in two looks
-(levels 1-2 and 3-5, `MapArt.ally_piece`) and marked ground for one being built. The player's own alliance's buildings come with the alliance's view, not the map's snapshot:
-`WorldMap.set_alliance_zone` lays them into the snapshot as `ally`, so they are places like any other (drawing order, tap, selection, clear ground). The alliance's ground has a line round it.
-`VillagePicture` on the alliance page draws the same pictures as one village.
-Workers on their way are columns like any march (`AllianceBuildingsModel.work_marches`, laid in through `MarchMarkers.set_extra`); while they build, `MapLife` draws three of them at the site, dust and a bar.
+(levels 1-2 and 3-5, `MapArt.ally_piece`) and marked ground for one being built. The player's own alliance's buildings come with the alliance's view:
+`WorldMap.set_alliance_zone` lays them into the snapshot as `ally`, so they are places like any other (drawing order, tap, selection, clear ground). Everyone else's come with the snapshot as `allied`.
+Each stands in the middle of its squares (`AllianceBuildingsModel.ground_of`, `hq_ground`; 2×2, 3×3, a lantern 1×1), which are drawn under it; placing one shows the same squares round the finger. The alliance's ground has a line round it.
+`VillagePicture` on the alliance page draws the same pictures as one village, on a ground of its own (`tools/village_ground.py`): a layer of the map's texture array cannot be read on a phone.
+Soldiers on their way are columns like any march (`AllianceBuildingsModel.work_marches`, laid in through `MarchMarkers.set_extra`); while they build, `MapLife` draws three of them at the site, dust and a bar.
 Lantern posts (`ally_lantern_1`, `_2`) light the ground they make the alliance's after dark (`MapLights`); the one the army is coming for has red rings out to where a victory helps
 (`MapLife._draw_lantern_raid`, `WorldMap.lantern_raid`).
+
+## A march that is tapped (1 Jan 2027)
+
+A tap asks `MarchMarkers.pick` first: a column of the player's own under the finger opens its card (`MarchTokens`) and stands in a ring of light with its road bright (`MarchMarkers.chosen`). `MarchesModel.own`
+puts the camp's marches, its soldiers at the alliance's buildings and the expedition in one list. The expedition's road is a march `tents:<id>` on the server's map; its tents show once it is there.
 
 ## Mood
 

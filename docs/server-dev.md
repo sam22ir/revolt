@@ -185,6 +185,17 @@ curl "http://localhost:8787/cdn-cgi/local/scheduled?cron=0+3+*+*+*"
 
 Why not Better Auth (1.7): its anonymous plugin links by creating a new user and deleting the guest, so the base would have to be moved in a hook. Verifying Google ID tokens ourselves needs no client secret and no redirect handling, a local signing key makes a trivial mock, and the only dependency is `jose`, where Better Auth brings zod, kysely, several database adapters and telemetry.
 
+## How fast an action answers (1 Jan 2027)
+
+What a player waits for is trips, not work. Sending soldiers to a building used to ask the database 54 times, one after the other, and then the app fetched the alliance again with 29 more.
+
+- **Ask at once.** Reads that do not need each other go in one `readAll` (a D1 batch) or one `Promise.all`; `authenticateMember` reads the session, the account and the membership in one trip.
+- **Answer first.** What only others see (boards, mission ticks, the room's notices, telling the map) runs after the answer through `ctx.later`.
+- **Say everything in the answer.** An action on the alliance answers with the alliance and the base as they are now; the app shows that and fetches nothing. `open_gifts` opens every gift in one intent.
+- **Stand beside the data.** The Worker is placed in `aws:eu-south-1` (`placement` in `wrangler.jsonc`), next to the D1 database. If the database ever moves, this must follow it.
+- **Keep the line open.** The app holds up to three connections and reuses them (`scripts/net/http_line.gd`). A question is asked again when a kept line proves dead; an order never is.
+- `test/trips.test.ts` counts the waits of each common action and fails when one grows: 7 for the heaviest, 2 for the base, 3 for the alliance.
+
 ## Tests
 
 - `pnpm --filter @revolt/server test` runs the handlers against Miniflare's local D1 with a fake clock and a local signing key standing in for Google. The map runs in-process (`MapService` + `MapHost` on `node:sqlite`); tests fire its alarm by hand.
