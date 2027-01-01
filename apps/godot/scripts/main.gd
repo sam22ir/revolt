@@ -1712,8 +1712,8 @@ func _open_find() -> void:
 	_find_sheet.open(_map.snapshot, Vector2i(int(floor(t.x)), int(floor(t.y))), _session.state)
 	_update_coords()
 
-## The phone's keyboard covers the bottom of the screen and Godot does not move the view for it: the Find sheet rises above it.
-func _lift_find_sheet() -> void:
+## The phone's keyboard covers the bottom of the screen and Godot does not move the view for it: a sheet with a field to type in rises above it.
+func _lift_over_keyboard(sheet: Control) -> void:
 	var rest := _tile_panel.offset_bottom
 	# The web's display server has no virtual keyboard (and warns on every call).
 	var keyboard := DisplayServer.virtual_keyboard_get_height() if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) else 0
@@ -1721,7 +1721,7 @@ func _lift_find_sheet() -> void:
 	var lift := 0.0
 	if keyboard > 0 and window_h > 0:
 		lift = maxf(0.0, keyboard * get_viewport().get_visible_rect().size.y / window_h + rest)
-	_find_sheet.offset_bottom = rest - lift
+	sheet.offset_bottom = rest - lift
 
 func _close_find() -> void:
 	_find_sheet.close()
@@ -1985,7 +1985,9 @@ func _process(_delta: float) -> void:
 	if _uncover > 0:
 		_uncover_tile()
 	if _find_sheet.visible:
-		_lift_find_sheet()
+		_lift_over_keyboard(_find_sheet)
+	if _move_sheet.visible and _move_sheet.mode == "tents":
+		_lift_over_keyboard(_move_sheet)
 	if _screen == "map" and _loaded:
 		# A few times a second: it goes through every village.
 		if Time.get_ticks_msec() - _helped_ms > 200:

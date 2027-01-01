@@ -15,7 +15,8 @@ const TILE_STAGGER := 0.09
 const FLY := 0.55
 const FADE := 0.22
 
-var title := UiKit.label("", UiKit.BIG + 6.0, HudTheme.GOLD, true)
+## Wraps: a long title ("Chests from your friends' wins: 3") once pushed the whole card past the edge of the screen.
+var title := UiKit.label("", UiKit.BIG + 6.0, HudTheme.GOLD, true, true)
 var subtitle := UiKit.label("", UiKit.BODY + 1.0, HudTheme.TEXT, false, true)
 var button := UiKit.primary_button("")
 var tiles := HFlowContainer.new()

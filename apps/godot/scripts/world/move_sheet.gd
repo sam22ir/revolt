@@ -17,7 +17,12 @@ var _state := {}
 var _resources := {}
 var _hq := 1
 var _rest := 0.0
-var _share := 0.5
+var _count := 0
+## The number of fighters, to type or to step; and the four quick choices, who goes, and how long the road is.
+var count_field: Stepper
+var _shares := {}
+var _who: HFlowContainer
+var _road: HBoxContainer
 var _camp := Vector2i(-1, -1)
 var _busy := false
 var _note := ""
@@ -46,6 +51,7 @@ func open(what: String, where: Dictionary, camp: Dictionary) -> void:
 	_rest = float(camp.get("rest", 0.0))
 	_busy = false
 	_note = ""
+	_count = 0
 	visible = true
 	GameSound.play("open")
 	_render()
@@ -64,6 +70,7 @@ func _render() -> void:
 	for c in _body.get_children():
 		_body.remove_child(c)
 		c.queue_free()
+	_shares.clear()
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", roundi(HudTheme.px(11)))
 	head.add_child(PlacePicture.new("expedition" if mode == "tents" else MapArt.camp_piece(MapArt.look_of(_hq), _home), 76.0))
@@ -110,28 +117,55 @@ func _render_tents() -> void:
 	_body.add_child(UiKit.label(Loc.t("world.expeditionText"), UiKit.BODY, HudTheme.TEXT, false, true))
 	var home: Dictionary = _state.get("troops", {})
 	var most := mini(ExpeditionModel.room(_hq), KindModel.count(home))
-	var count := ceili(most * _share)
+	# Half of them to begin with; then whatever the player chose.
+	_count = clampi(_count if _count > 0 else ceili(most * 0.5), mini(1, most), most)
 	var price := ExpeditionModel.cost(_hq)
 	var small := _hq < ExpeditionModel.min_hq()
 	if small:
 		_body.add_child(UiKit.warning(Loc.t("world.expeditionNeeds", {"level": Fmt.amount(lang, ExpeditionModel.min_hq())})))
 	else:
-		_body.add_child(UiKit.chips([UiKit.label(Loc.t("world.expeditionCount"), UiKit.SMALL + 1.0, HudTheme.RING, true), UiKit.stat_chip("troop_infantry", Fmt.amount(lang, count))]))
+		_body.add_child(UiKit.label(Loc.t("world.expeditionCount"), UiKit.SMALL + 1.0, HudTheme.RING, true))
+		count_field = Stepper.new()
+		count_field.set_maximum(most)
+		count_field.set_value(_count)
+		count_field.retranslate(Loc.t("world.expeditionCount"))
+		count_field.changed.connect(_choose)
+		_body.add_child(count_field)
 		var shares := HBoxContainer.new()
 		shares.add_theme_constant_override("separation", roundi(HudTheme.px(6)))
 		for s: float in [0.25, 0.5, 0.75, 1.0]:
-			_button(shares, Fmt.amount(lang, ceili(most * s)), "blue" if is_equal_approx(s, _share) else "wood", func() -> void:
-				_share = s
-				_render())
+			var n := ceili(most * s)
+			_shares[n] = _button(shares, Fmt.amount(lang, n), "wood", func() -> void: count_field.set_value(n))
 		_body.add_child(shares)
+		_who = UiKit.chips([])
+		_body.add_child(_who)
 		_body.add_child(UiKit.fact("info", Loc.t("world.expeditionRoom", {"count": Fmt.amount(lang, ExpeditionModel.room(_hq))}), HudTheme.TEXT_SECOND))
 		_body.add_child(_price(price))
-		_body.add_child(UiKit.fact("clock", Loc.t("world.expeditionTrip", {"time": Fmt.duration(ExpeditionModel.trip_ms(_camp, tile, ExpeditionModel.pick(home, count)))})))
+		_road = UiKit.fact("clock", "")
+		_body.add_child(_road)
 	# An expedition is a march: it needs a place among them.
 	var full := MarchModel.out_now(_state) >= MarchModel.places(_hq)
 	if full and not small:
 		_body.add_child(UiKit.warning(Loc.t("reason.too_many_marches")))
-	_answers(Loc.t("world.expeditionSend"), not small and not full and count > 0 and LandModel.can_pay(price, _resources), func() -> void: tents_requested.emit(tile, ExpeditionModel.pick(home, count)))
+	_answers(Loc.t("world.expeditionSend"), not small and not full and most > 0 and LandModel.can_pay(price, _resources), func() -> void: tents_requested.emit(tile, ExpeditionModel.pick(home, _count)))
+	if not small:
+		_choose(_count)
+
+## Another number of fighters: what depends on it is set in place, so nothing moves under the finger and the field keeps its keyboard.
+func _choose(count: int) -> void:
+	_count = count
+	var picked := ExpeditionModel.pick(_state.get("troops", {}), count)
+	for n: int in _shares:
+		if is_instance_valid(_shares[n]):
+			HudTheme.dress(_shares[n], "blue" if n == count else "wood")
+	for child in _who.get_children():
+		_who.remove_child(child)
+		child.queue_free()
+	for id: String in picked:
+		if int(picked[id]) > 0:
+			_who.add_child(UiKit.stat_chip("troop_" + id, Fmt.amount(Fmt.lang(), int(picked[id]))))
+	for l: Label in _road.find_children("*", "Label", true, false):
+		l.text = Loc.t("world.expeditionTrip", {"time": Fmt.duration(ExpeditionModel.trip_ms(_camp, tile, picked))})
 
 func _price(price: Dictionary) -> Control:
 	var chips: Array = [UiKit.label(Loc.t("world.price"), UiKit.SMALL + 1.0, HudTheme.RING, true)]

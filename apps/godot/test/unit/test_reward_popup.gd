@@ -108,3 +108,12 @@ func test_arabic_texts_exist() -> void:
 	for key: String in ["reward.missionDone", "reward.questDone", "reward.collect", "reward.collecting", "reward.close", "reward.overflow", "reward.itemShards", "reward.itemTokens", "reward.itemPassXp"]:
 		assert_ne(Loc.t(key), key, key)
 	TranslationServer.set_locale("en")
+
+func test_a_long_title_wraps_and_the_card_stays_on_the_screen() -> void:
+	for lang: String in ["en", "ar"]:
+		TranslationServer.set_locale(lang)
+		popup.theme = HudTheme.build()
+		popup.open(Loc.t("together.chests", {"count": Fmt.amount(lang, 12)}), "", ITEMS + ITEMS, _collect)
+		await wait_process_frames(3)
+		assert_almost_eq(popup._card.size.x, HudTheme.px(310), 2.0, "no wider than it was made " + lang)
+	TranslationServer.set_locale("en")
