@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cv0apcptk0odk"
-path="res://.godot/imported/desert.webp-152393dab408067feef56af910a9e036.ctex"
+uid="uid://q66futx1tbj3"
+path="res://.godot/imported/post.webp-0714c1fe4a4ca251ebd3a80f6b8340ad.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/battle/desert.webp"
-dest_files=["res://.godot/imported/desert.webp-152393dab408067feef56af910a9e036.ctex"]
+source_file="res://art/battle/ground/post.webp"
+dest_files=["res://.godot/imported/post.webp-0714c1fe4a4ca251ebd3a80f6b8340ad.ctex"]
 
 [params]
 

@@ -202,7 +202,8 @@ the victories leave one, garrisons always do. Three of a kind are sewn into one 
   fire, reload, move up from cover to cover, and charge. **What is seen is what was sent:** every kind of fighter in its own clothes and in its share of the army, every hero who went, the larger army
   larger, and exactly those hurt or lost in the report go down; the wounded get up when it is over. Scouts fire from the flanks, saboteurs carry the bundles, and a gate is blown open only when
   saboteurs were there and it was won. The plan shows: an ambush lies in wait for a column that walks into it, a night attack creeps up to their torches, a dug-in enemy is behind cover from the start, and in an
-  army sweep it is ours who hold the wall. Seven painted grounds by what was fought and where. It can run twice as fast, be skipped, or be seen again.
+  army sweep it is ours who hold the wall. Eight battlegrounds by what was fought and where, in the look of the land it lies in: real land like the camp's and
+  the map's, with steps of rock, water that runs, trees and grass that move in the wind and bend from a blast; a bundle leaves a crater, a gate is blown in, a truck burns. It can run twice as fast, be skipped, or be seen again.
 - **Rifles are drawn (the user's decision, 1 Jan 2027).** Plain ones of no army. Still never a wound, blood, a face or insignia: a hit is a puff of dust, and who does not get up is not shown for long.
 - **On the world map** the same fight is seen small for a few seconds when a column arrives: ours take cover, fire and charge, or are thrown back; a beaten post falls only then, with our flag over it. A sign over
   it opens the fight to watch. **A march that helps a village never fights:** the loads are set down, the people are glad, and for labour they are seen at work until they leave.

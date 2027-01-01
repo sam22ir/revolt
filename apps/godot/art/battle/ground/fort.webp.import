@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bce4luxqj3uvb"
-path="res://.godot/imported/forest.webp-eb11d14c16e2bea3864504e70731f04a.ctex"
+uid="uid://2ip5eg6xb2dh"
+path="res://.godot/imported/fort.webp-fddc15281995c088e2e601689c03d50f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/battle/forest.webp"
-dest_files=["res://.godot/imported/forest.webp-eb11d14c16e2bea3864504e70731f04a.ctex"]
+source_file="res://art/battle/ground/fort.webp"
+dest_files=["res://.godot/imported/fort.webp-fddc15281995c088e2e601689c03d50f.ctex"]
 
 [params]
 

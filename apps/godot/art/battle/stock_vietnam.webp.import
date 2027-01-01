@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmlaiuu0oxtys"
-path="res://.godot/imported/post.webp-51ecfb375fdab74213c6078bc29add17.ctex"
+uid="uid://d1ndhllp41dc0"
+path="res://.godot/imported/stock_vietnam.webp-3f4bfd31318c54e810ab82bdafc5b020.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/battle/post.webp"
-dest_files=["res://.godot/imported/post.webp-51ecfb375fdab74213c6078bc29add17.ctex"]
+source_file="res://art/battle/stock_vietnam.webp"
+dest_files=["res://.godot/imported/stock_vietnam.webp-3f4bfd31318c54e810ab82bdafc5b020.ctex"]
 
 [params]
 

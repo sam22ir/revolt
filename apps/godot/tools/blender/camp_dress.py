@@ -327,13 +327,14 @@ def dummy(k, at):
     k.stone(at + UPWARD * 61, (13, 13, 15), 0, ck.SACK, jitter=0.06, round_=1.0, tex=0.5)
 
 
-def grow(land, k):
-    """What grows by itself: tufts and flowers in the grass, stones at the foot of the rock, bushes on the ledges."""
+def grow(land, k, tufts=2300, pebbles=120, foot=210):
+    """What grows by itself: tufts and flowers in the grass, stones at the foot of the rock, bushes on the ledges. The camp's own amounts; a
+    smaller piece of land wants fewer."""
     rng = np.random.default_rng(5)
     n, m = land.shape
     open_ = (land.field < 0.4) & (land.flat > 0.9) & (land.water > 10) & (land.bare < 0.12)
     ii, jj = np.where(open_ & (land.green > 0.5))
-    for q in rng.choice(len(ii), min(len(ii), 2300), replace=False):
+    for q in rng.choice(len(ii), min(len(ii), tufts), replace=False):
         i, j = ii[q], jj[q]
         p = cv.world(land.u[j], land.b[i], float(land.z[i, j]))
         k.tuft(p, float(rng.uniform(8, 15)) * (1.25 if land.wet[i, j] > 0.3 else 1.0))
@@ -353,14 +354,14 @@ def grow(land, k):
     rise = np.zeros_like(land.z)
     rise[:-step] = land.z[step:] - land.z[:-step]
     ii, jj = np.where((land.field < 0.4) & (land.flat > 0.9) & (rise > 34) & (land.water > 14) & (land.bare < 0.3))
-    for q in rng.choice(len(ii), min(len(ii), 210), replace=False):
+    for q in rng.choice(len(ii), min(len(ii), foot), replace=False):
         i, j = ii[q], jj[q]
         s = float(rng.choice((10, 14, 20, 30, 44), p=(0.3, 0.3, 0.22, 0.13, 0.05)))
         p = cv.world(land.u[j], land.b[i], float(land.z[i, j]))
         k.rock(p + UPWARD * s * 0.22, (s * 1.5, s * 1.2, s), upright=0.35, col=ck.rgb("c7a076"), cuts=8)
     # Pebbles on bare ground.
     ii, jj = np.where((land.flat > 0.9) & (land.bare > 0.5) & (land.water > 14) & (land.road < 0.2))
-    for q in rng.choice(len(ii), min(len(ii), 120), replace=False):
+    for q in rng.choice(len(ii), min(len(ii), pebbles), replace=False):
         i, j = ii[q], jj[q]
         s = float(rng.uniform(4, 9))
         k.rock(cv.world(land.u[j], land.b[i], float(land.z[i, j]) + s * 0.2), (s * 1.5, s, s), upright=0.3, col=ck.rgb("c4a57f"), cuts=5)

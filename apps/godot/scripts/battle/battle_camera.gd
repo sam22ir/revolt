@@ -12,7 +12,7 @@ const SLOW_END_S := 0.5
 
 ## [[seconds, look, zoom]] in order.
 static func keys(plan: Dictionary) -> Array:
-	var ground: Dictionary = BattlePlaces.PLACES[plan["place"]]
+	var ground: Dictionary = BattlePlaces.facts(plan["ground"])
 	var theirs := float(ground["theirs"])
 	var mid := float(ground["mid"])
 	var ours := float(ground["ours"])
@@ -42,7 +42,8 @@ static func keys(plan: Dictionary) -> Array:
 	out.append([maxf(end - 0.1, float(out[-1][0]) + 0.3), Vector2(x - 8.0, clash), 1.72])
 	var flag: Vector2 = ground["flag"]
 	if plan["win"] and not held:
-		out.append([end + 1.5, Vector2(lerpf(x, flag.x, 0.5), flag.y + 210.0), 1.1])
+		# Far enough back to see what was blown open behind the flag.
+		out.append([end + 1.5, Vector2(lerpf(x, flag.x, 0.5), flag.y + 120.0), 1.05])
 	elif plan["win"]:
 		# Low on the picture, and the card will cover the lower part of the screen.
 		out.append([end + 1.5, Vector2(lerpf(x, flag.x, 0.3), ours + 60.0), 1.6])

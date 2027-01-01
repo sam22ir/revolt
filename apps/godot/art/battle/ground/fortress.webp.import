@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://drunja7dclyp3"
-path="res://.godot/imported/road.webp-0dd22e313301397a975fa3caede8e5bd.ctex"
+uid="uid://c2p3ix3ovnf54"
+path="res://.godot/imported/fortress.webp-185a1767230d185ca25c43e6296c8b80.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/battle/road.webp"
-dest_files=["res://.godot/imported/road.webp-0dd22e313301397a975fa3caede8e5bd.ctex"]
+source_file="res://art/battle/ground/fortress.webp"
+dest_files=["res://.godot/imported/fortress.webp-185a1767230d185ca25c43e6296c8b80.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7jrkvr2sd5ti"
-path="res://.godot/imported/field.webp-07689937a5e098c57b87781a4efa93d4.ctex"
+uid="uid://2ivs8w72aoal"
+path="res://.godot/imported/pass.webp-21e61e3a05cfe69798ee43cbe1005671.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/battle/field.webp"
-dest_files=["res://.godot/imported/field.webp-07689937a5e098c57b87781a4efa93d4.ctex"]
+source_file="res://art/battle/ground/pass.webp"
+dest_files=["res://.godot/imported/pass.webp-21e61e3a05cfe69798ee43cbe1005671.ctex"]
 
 [params]
 

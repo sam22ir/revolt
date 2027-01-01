@@ -15,21 +15,22 @@ const FADE_S := 0.9
 static func can_show(report: Dictionary) -> bool:
 	return String(report.get("result", "")) in ["victory", "defeat"] and BattleCast.count(report.get("sent")) > 0 and BattleCast.count(report.get("defenders")) > 0
 
-## Everything the picture needs: {place, win, seconds, fight_at, charge_at, end_at, soldiers, covers, shots, blasts, throws, smokes, blows,
+## Everything the picture needs: {place, ground (BattlePlaces.key), win, seconds, fight_at, charge_at, end_at, soldiers, covers, shots, blasts, throws, smokes, blows,
 ## shouts (lists of BattleSim's, in the order they happen), kinds ([[troop, sent, out]]), heroes, lost, wounded, defeated, sent, faced,
 ## hero, foe_kind, foe_level, loot}. {} when there is nothing to show. `land`: BattlePlaces.of.
 static func plan(report: Dictionary, land: Dictionary = {}) -> Dictionary:
 	if not can_show(report):
 		return {}
 	var place := BattlePlaces.of(report, land)
+	var ground := BattlePlaces.key(place, String(land.get("land", "")))
 	var win := String(report["result"]) == "victory"
 	var sent := BattleCast.count(report["sent"])
 	var faced := BattleCast.count(report["defenders"])
 	var drawn := BattleCast.sides(sent, faced)
 	var how := ReportsModel.plan_of(report)
 	var sim := BattleSim.new()
-	sim.place = place
-	sim.ground = BattlePlaces.PLACES[place]
+	sim.place = ground
+	sim.ground = BattlePlaces.facts(ground)
 	sim.win = win
 	sim.held = bool(sim.ground.get("home", false))
 	sim.tactic = String(how.get("tactic", ""))
@@ -50,7 +51,7 @@ static func plan(report: Dictionary, land: Dictionary = {}) -> Dictionary:
 			heroes.append(s["hero"])
 	var loot: Variant = report.get("loot")
 	return {
-		"place": place, "win": win, "raid": report.get("raid") is Dictionary, "sweep": ReportsModel.sweep_of(report), "tactic": sim.tactic, "held": sim.held,
+		"place": place, "ground": ground, "win": win, "raid": report.get("raid") is Dictionary, "sweep": ReportsModel.sweep_of(report), "tactic": sim.tactic, "held": sim.held,
 		"fight_at": float(sim.at["fight"]), "charge_at": float(sim.at["charge"]), "end_at": float(sim.at["end"]), "seconds": float(sim.at["end"]) + END_S,
 		"soldiers": sim.soldiers, "covers": sim.covers, "shots": sim.shots, "blasts": sim.blasts, "throws": sim.throws, "smokes": sim.smokes, "blows": sim.blows, "shouts": sim.shouts,
 		"lost": BattleCast.count(report.get("lost")), "wounded": BattleCast.count(report.get("wounded")), "defeated": BattleCast.count(report.get("defendersKilled")), "sent": sent, "faced": faced,
