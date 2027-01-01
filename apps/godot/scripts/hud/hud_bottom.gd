@@ -75,4 +75,5 @@ func refresh_language() -> void:
 	for id: String in buttons:
 		buttons[id].set_label(Loc.t("nav." + id))
 		buttons[id].place_dot(Fmt.lang())
+	switch.place_dot(Fmt.lang())
 	switch.set_label(Loc.t("nav." + _target))

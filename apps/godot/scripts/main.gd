@@ -15,6 +15,15 @@ const HANGING := 36.0
 ## The building card's gap to the screen's sides, in viewport px.
 const CARD_SIDE := 24
 
+## The player's language. First of all the members, because finding it also sets the game to read from the left while the rest of them, and the
+## HUD, are made; _ready turns it to this language once everything stands in the tree. What is placed by hand in Arabic before it is in the
+## tree lands a screen's width away: the top bar was empty on every start in Arabic (1 Jan 2027).
+var _language := _made_from_the_left()
+
+static func _made_from_the_left() -> String:
+	TranslationServer.set_locale("en")
+	return LanguageSetting.load_locale()
+
 ## Everything that is heard (GameSound): made first, so every button that joins after it knocks.
 var _sound := GameSound.new()
 var _talk := TalkCard.new()
@@ -163,8 +172,6 @@ func _ready() -> void:
 			or bool(ProjectSettings.get_setting("revolt/dev/iso_test_on_start", false)):
 		get_tree().change_scene_to_file.call_deferred("res://scenes/dev/camp_live.tscn")
 		return
-	# The player's saved language first, so the HUD, the name picker and the story are built in it (Arabic mirrors from the start).
-	TranslationServer.set_locale(LanguageSetting.load_locale())
 	add_child(_sound)
 	_chapters_told = int(EraSeen.load_seen("told"))
 	_drawn_era = EraSeen.load_seen("drawn")
@@ -207,7 +214,7 @@ func _ready() -> void:
 	add_child(_base)
 	add_child(_era_sky)
 	_build_hud()
-	_apply_language(TranslationServer.get_locale().substr(0, 2))
+	_apply_language(_language)
 	_show_screen("base")
 	_start()
 
@@ -2360,6 +2367,7 @@ func _open_launch() -> OnboardingScreen:
 			add_child(_launch_layer)
 		_onboarding = OnboardingScreen.of_layer(_launch_layer)
 		_onboarding.retry_pressed.connect(func() -> void: _try_now = true)
+		_onboarding.refresh()
 	return _onboarding
 
 ## Takes the launch screen away at once.
