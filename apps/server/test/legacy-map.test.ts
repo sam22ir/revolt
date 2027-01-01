@@ -88,4 +88,33 @@ describe("a map from before the ladder", () => {
     expect(sql.exec("SELECT id, level FROM npcs ORDER BY id")).toEqual(before);
     close();
   });
+
+  test("things that grew onto each other's squares are set apart once: targets go elsewhere, a player's camp stays", () => {
+    const sqlite = new DatabaseSync(":memory:");
+    const sql: MapSql = { exec: (q, ...b) => sqlite.prepare(q).all(...b) as never };
+    const { db, close } = sqliteDb();
+    let n = 0;
+    let r = 0;
+    const deps = { sql, db, random: () => (r = (r * 9301 + 49297) % 233280) / 233280, newId: () => `id-${++n}` };
+    const first = new MapService(deps);
+    const { at } = first.ensureBase({ accountId: "acc", handle: "AAAAAA", allianceId: null, allianceTag: null } as never, T0);
+    // A garrison of the third size right behind the camp, and one that a march is on its way to; both were one square before.
+    const near = (id: string, x: number): void => void sql.exec("UPDATE npcs SET x = ?, y = ? WHERE id = ?", x, at.y, id);
+    const [a, b] = sql.exec<{ id: string }>("SELECT id FROM npcs WHERE level = 15 AND region_id IS NULL ORDER BY id").map((t) => t.id);
+    near(a!, at.x - 2);
+    near(b!, at.x + 3);
+    sql.exec(
+      `INSERT INTO marches (id, account_id, npc_id, npc_level, from_x, from_y, to_x, to_y, troops, seed, depart_at, arrive_at, return_at, phase)
+       VALUES ('m9', 'acc', ?, 15, 1, 1, 0, 0, '{}', 0, ?, ?, ?, 'outbound')`,
+      b!, T0, T0 + 1000, T0 + 2000,
+    );
+    sql.exec("DELETE FROM meta WHERE key = 'upkeep'");
+    new MapService(deps);
+    expect(sql.exec("SELECT 1 FROM npcs WHERE id = ?", a!), "it touched the camp").toHaveLength(0);
+    expect(sql.exec("SELECT 1 FROM npcs WHERE id = ?", b!), "somebody marches on it").toHaveLength(1);
+    expect(sql.exec<{ n: number }>("SELECT COUNT(*) AS n FROM npcs WHERE level = 15 AND region_id IS NULL")[0]!.n).toBe(NPC_COUNT_BY_LEVEL[14]);
+    expect(sql.exec("SELECT x, y FROM map_bases WHERE account_id = 'acc'")).toEqual([{ x: at.x, y: at.y }]);
+    expect(JSON.parse(String(sql.exec<{ value: string }>("SELECT value FROM meta WHERE key = 'sights'")[0]!.value))).toHaveLength(5);
+    close();
+  });
 });

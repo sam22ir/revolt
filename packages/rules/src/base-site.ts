@@ -1,4 +1,4 @@
-import { footprintTiles, type Footprint } from "./alliance-footprint.ts";
+import { footprintTiles, type Footprint } from "./footprint.ts";
 import { BASE_EDGE_MARGIN, BASE_MOUNTAIN_CLEARANCE, BASE_SPAN, BASE_WATER_CLEARANCE, MAP_SIZE } from "./data/map.ts";
 import { ZONE_CLEARANCE } from "./data/zones.ts";
 import { terrainAt } from "./terrain.ts";

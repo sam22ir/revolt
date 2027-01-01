@@ -6,7 +6,7 @@ extends RefCounted
 const IDS: Array[String] = ["upgrade", "upgrade2", "training", "march"]
 const ICONS := {"upgrade": "hammer", "upgrade2": "hammer", "training": "train", "march": "marches"}
 
-## [{"id", "icon", "state": "idle" | "busy" | "help" | "locked", "left" (ms), "fraction" (0 to 1), "count" (marches), "level" (what opens a
+## [{"id", "icon", "state": "idle" | "busy" | "working" | "help" | "locked", "left" (ms), "fraction" (0 to 1), "count" (marches), "level" (what opens a
 ## locked one)}] in IDS' order. `askable` are the jobs the alliance may still be asked about (HelpModel.can_ask).
 static func signs(state: Dictionary, levels: Dictionary, now: int, askable: Array = []) -> Array:
 	var out: Array = []
@@ -42,6 +42,8 @@ static func _march(state: Dictionary, now: int) -> Dictionary:
 		if not m is Dictionary or now >= int(m["returnAt"]):
 			continue
 		out["count"] += 1
+		if MarchesModel.open_ended(m) and now >= float(m["arriveAt"]):
+			continue
 		var arrive := float(m["arriveAt"])
 		var from := float(m["departAt"]) if now < arrive else arrive
 		var to := arrive if now < arrive else float(m["returnAt"])
@@ -50,7 +52,8 @@ static func _march(state: Dictionary, now: int) -> Dictionary:
 			out["left"] = int(to) - now
 			out["fraction"] = 1.0 if to <= from else clampf((float(now) - from) / (to - from), 0.0, 1.0)
 	if out["count"] > 0:
-		out["state"] = "busy"
+		# Only soldiers who build are out: they stay until it is done, and nobody waits for them at the gate.
+		out["state"] = "busy" if next < INF else "working"
 	return out
 
 ## What the sign says under its picture: the time in its biggest unit, or its word.
@@ -60,6 +63,8 @@ static func text(sign_: Dictionary) -> String:
 			return Loc.t("sign.level", {"level": Fmt.amount(Fmt.lang(), sign_["level"])})
 		"help":
 			return Loc.t("sign.help")
+		"working":
+			return Loc.t("together.atWork")
 		"busy":
 			return short_time(float(sign_["left"]))
 	return Loc.t("sign.idle")

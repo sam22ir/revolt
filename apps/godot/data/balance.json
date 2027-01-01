@@ -3637,11 +3637,19 @@
     "hqSpan": 3,
     "allianceBuildingSpan": 2,
     "npcCountByLevel": [54,44,36,30,12,24,20,17,14,7,10,8,7,6,4],
-    "placementSpacing": 2,
+    "placementSpacing": 1,
     "baseEdgeMargin": 3,
     "baseMountainClearance": 1,
     "baseWaterClearance": 1,
     "baseSpan": 2,
+    "spans": {
+      "tents": 1,
+      "village": 2,
+      "site": 1,
+      "sight": 4
+    },
+    "npcSpans": [1,1,1,1,2,2,2,1,2,2,2,2,2,2,3,5],
+    "npcSizeFrom": [6,11],
     "strongholdSpan": 5,
     "zoneClearance": 2,
     "campLookFrom": [4,7,10]

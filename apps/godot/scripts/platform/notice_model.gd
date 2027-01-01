@@ -28,7 +28,8 @@ static func plan(state: Dictionary, now_ms: int, sweep_at: int, amounts: Diction
 			_add(out, pair[1], int(state[pair[0]]["endsAt"]) - now_ms, {})
 	for m: Variant in state.get("marches", []):
 		if m is Dictionary and not m.has("aid"):
-			_add(out, "march", int(m["returnAt"]) - now_ms, {})
+			if not MarchesModel.open_ended(m):
+				_add(out, "march", int(m["returnAt"]) - now_ms, {})
 	var full := full_in_ms(state, amounts, rates)
 	if full >= FULL_LEAST_MS:
 		_add(out, "full", full, {})

@@ -30,6 +30,23 @@ static func grid_for(size: int, terrain: PackedInt32Array, flags: PackedByteArra
 			g.set_point_weight_scale(Vector2i(x, y), w)
 	return g
 
+## A square something stands on costs this many times more: a column goes round a camp or a village that is not its goal.
+const STANDING := 5.0
+
+## Sets the cost of every square `places` stand on (MapPlaces), after giving those of the last time (`before`: square to cost) theirs back.
+static func go_round(g: AStarGrid2D, before: Dictionary, places: Array) -> void:
+	for at: Vector2i in before:
+		g.set_point_weight_scale(at, before[at])
+	before.clear()
+	for p: Dictionary in places:
+		var ground := MapPlaces.ground(p)
+		for y in range(ground.position.y, ground.end.y):
+			for x in range(ground.position.x, ground.end.x):
+				var at := Vector2i(x, y)
+				if g.region.has_point(at) and not before.has(at) and not g.is_point_solid(at):
+					before[at] = g.get_point_weight_scale(at)
+					g.set_point_weight_scale(at, float(before[at]) * STANDING)
+
 static func _by_mountain(terrain: PackedInt32Array, size: int, x: int, y: int) -> bool:
 	for dy in range(-1, 2):
 		for dx in range(-1, 2):

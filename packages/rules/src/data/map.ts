@@ -24,13 +24,16 @@ export const MARCH_PLACES_FROM_HQ: readonly number[] = [1, 1, 4, 7];
 /** The most marches anyone may have out at once. */
 export const MAX_MARCHES = MARCH_PLACES_FROM_HQ.length;
 
-/** Minimum tile distance between a new base and anything already on the map. */
-export const PLACEMENT_SPACING = 2;
+/** Free tiles kept between the squares of a new camp, hall or target and those of anything already on the map. */
+export const PLACEMENT_SPACING = 1;
+
+/** Free tiles kept round roaming targets and new players' camps while the map has room for it, so they do not crowd together. */
+export const SCATTER_SPACING = 2;
 
 /** Tiles along each map edge where no base or alliance HQ goes, so none stands against the frontier fence. */
 export const BASE_EDGE_MARGIN = 3;
 
-/** A camp stands on this many tiles by this many, its own tile being the first of them. */
+/** A camp stands on this many tiles by this many, its own tile being the first of them (see `squaresOf`; every other size is in data/footprints.ts and alliance-footprint.ts). */
 export const BASE_SPAN = 2;
 
 /** Dry tiles between a base, alliance HQ or target and the nearest river or pool, so nothing stands in the water. */
@@ -39,8 +42,11 @@ export const BASE_WATER_CLEARANCE = 1;
 /** A region's fortress stands on this many tiles by this many, its own tile being the middle one. */
 export const STRONGHOLD_SPAN = 5;
 
-/** Tiles kept free between a region's fortress (from its middle tile) and anything else. */
+/** Tiles between the middle of a region's fortress and the nearest square of anything else when it is placed. */
 export const STRONGHOLD_SPACING = 5;
+
+/** Free tiles kept between a fortress's squares and anything set down later. */
+export const STRONGHOLD_CLEARANCE = 2;
 
 /** Tiles between a base or alliance HQ and the nearest mountain, so the rock never hides it. */
 export const BASE_MOUNTAIN_CLEARANCE = 1;

@@ -889,6 +889,15 @@ msgstr "{count} cases"
 msgid "map.coords"
 msgstr "X {x} · Y {y}"
 
+msgid "map.square"
+msgstr "1 case"
+
+msgid "map.hqNeeds"
+msgstr "Le quartier général demande {count} cases sur {count} libres. Il ne tient pas ici."
+
+msgid "map.squares"
+msgstr "{count} × {count} cases"
+
 msgid "map.loading"
 msgstr "Chargement de la carte…"
 

@@ -32,6 +32,7 @@ import {
   neighbourTarget,
   NPC_RESPAWN_MS,
   planMarch,
+  npcSpan,
   tilesApart,
   ZERO_TROOPS,
   type BaseState,
@@ -46,8 +47,8 @@ export interface NeighbourPorts {
   readonly sql: MapSql;
   readonly random: () => number;
   readonly newId: () => string;
-  /** A free place `least` to `reach` tiles from `at`, or anywhere without `at`; null when there is none. */
-  readonly place: (at: MapPoint | null, least: number, reach: number) => MapPoint | null;
+  /** A free place for something `span` squares across (a camp without it), `least` to `reach` tiles from `at`, or anywhere without `at`; null when there is none. */
+  readonly place: (at: MapPoint | null, least: number, reach: number, span?: number) => MapPoint | null;
   /** The fortress of `region` falls to the computer-run alliance `ally`. */
   readonly take: (region: number, npcId: string, ally: number, t: number) => Promise<void>;
 }
@@ -385,10 +386,11 @@ export class Neighbours {
     const near = this.camps().filter((c) => tilesApart(c, base) <= CALL_REACH);
     if (near.some((c) => calling.includes(c.id))) return;
     const camp = this.pick(near.filter((c) => c.hurt_until <= t).sort((a, b) => tilesApart(a, base) - tilesApart(b, base)).slice(0, NEIGHBOURS_EACH));
-    const at = camp === null ? null : this.ports.place(camp, 3, 4);
+    const level = callLevel(base.look ?? 1, this.ports.random());
+    const at = camp === null ? null : this.ports.place(camp, 3, 5, npcSpan(level));
     if (camp === null || at === null) return;
     const id = this.ports.newId();
-    this.ports.sql.exec("INSERT INTO npcs (id, level, x, y, respawn_at, region_id, camp_id, until) VALUES (?, ?, ?, ?, NULL, NULL, ?, ?)", id, callLevel(base.look ?? 1, this.ports.random()), at.x, at.y, camp.id, t + CALL_WAITS_MS);
+    this.ports.sql.exec("INSERT INTO npcs (id, level, x, y, respawn_at, region_id, camp_id, until) VALUES (?, ?, ?, ?, NULL, NULL, ?, ?)", id, level, at.x, at.y, camp.id, t + CALL_WAITS_MS);
     out.added.push(id);
     out.changed = true;
   }

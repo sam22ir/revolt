@@ -1,4 +1,6 @@
 import {
+  campFootprint,
+  footprintGap,
   baseSiteOk,
   CALL_FIRST_MS,
   CALL_WAITS_MS,
@@ -18,7 +20,7 @@ import {
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { HOUR, MIN, startServer, type Json, type Server, type TestSocket } from "./harness.ts";
 import { fighter } from "./live-helpers.ts";
-import { editBase, getMap, getState, intent, march } from "./map-helpers.ts";
+import { editBase, getMap, getState, groundOf, intent, march } from "./map-helpers.ts";
 import { body } from "./harness.ts";
 
 const LONG = 60_000;
@@ -58,8 +60,7 @@ describe("the neighbours", () => {
     const mine = snap.bases.find((b) => b.mine)!;
     expect(camps.filter((c) => tilesApart(c, mine) <= NEIGHBOUR_REACH).length).toBeGreaterThanOrEqual(NEIGHBOURS_EACH);
     for (const c of camps) expect(baseSiteOk(snap.terrainSeed, c.x, c.y), `${c.x},${c.y}`).toBe(true);
-    const all = [...camps, ...snap.bases, ...snap.npcs, ...snap.sites!, ...snap.villages!];
-    for (const c of camps) expect(all.filter((p) => p !== c && tilesApart(p, c) <= 2), c.id).toEqual([]);
+    for (const c of camps) expect(groundOf(snap).filter((f) => footprintGap(f, campFootprint(c)) < 1), c.id).toEqual([campFootprint(c)]);
     // Fortresses stand clear of everything.
     const forts = snap.npcs.filter((n) => n.region !== null);
     expect(forts.length).toBe(regionsOf(snap.terrainSeed).length);

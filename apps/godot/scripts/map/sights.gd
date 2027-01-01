@@ -1,7 +1,8 @@
 class_name Sights
 extends RefCounted
-## The seven sights of Tamoura (tools/blender/world_sights.py): one of each, each in a region of its own. Looks only: nothing is
-## placed by the server and no rule knows them, so a sight takes ground that nobody holds and is not drawn while something stands there.
+## The seven sights of Tamoura (tools/blender/world_sights.py): one of each, each in a region of its own. The server places those inland
+## (rules sights.ts) and keeps their ground free; one where a camp stood before that is not drawn while the camp is there. An older server sends
+## none, and they are placed here on ground nobody holds.
 ##
 ## A sight is {id, x, y (its middle, in tiles; outside the map on the coast), span (how many tiles across), edge}.
 
@@ -13,13 +14,18 @@ const COASTAL: Array = [["lighthouse", 24, true], ["port", 30, false]]
 const COAST_SIDE := 1
 
 ## The sights of a map. `taken` holds the tile indices where something already stands when the map is built.
-static func plan(size: int, cell: int, regions: PackedInt32Array, terrain: PackedInt32Array, flags: PackedByteArray, phases: PackedFloat32Array, taken: Dictionary) -> Array:
+static func plan(size: int, cell: int, regions: PackedInt32Array, terrain: PackedInt32Array, flags: PackedByteArray, phases: PackedFloat32Array, taken: Dictionary, sent: Variant = null) -> Array:
 	var out: Array = []
 	var n := ceili(float(size) / cell)
 	if n < 6:
 		return out
 	var used := {}
-	for s: Array in INLAND:
+	if sent is Array:
+		for s: Variant in sent:
+			# It is named by the second of its four squares; its middle is the corner after that.
+			if s is Dictionary and MapArt.has("sight_" + String(s.get("id", ""))) and WireCheck.is_num(s.get("x")) and WireCheck.is_num(s.get("y")):
+				out.append({"id": String(s["id"]), "x": float(s["x"]) + 1.0, "y": float(s["y"]) + 1.0, "span": SPAN, "edge": false})
+	for s: Array in INLAND if not sent is Array else []:
 		for region: int in s[1]:
 			if used.has(region):
 				continue

@@ -1,4 +1,4 @@
-import { campLook, geographyOf, MAP_SIZE, ZONE_CLEARANCE, ZONE_SITES, zoneAt, zonesOf, STRONGHOLD_LEVEL, NPC_COUNT_BY_LEVEL, NPC_LEVELS, regionAt, regionsOf } from "@revolt/rules";
+import { campFootprint, campLook, footprintGap, groundOk, npcFootprint, sightFootprint, SIGHT_IDS, siteFootprint, villageFootprint, type Footprint, geographyOf, MAP_SIZE, ZONE_CLEARANCE, ZONE_SITES, zoneAt, zonesOf, STRONGHOLD_LEVEL, NPC_COUNT_BY_LEVEL, NPC_LEVELS, regionAt, regionsOf } from "@revolt/rules";
 import { test } from "vitest";
 import { type Server, developedGuest } from "./harness.ts";
 import { getMap, march, player } from "./map-helpers.ts";
@@ -47,11 +47,29 @@ test("map snapshot: placement, visibility, NPCs, strongholds, regions, no leaks"
       const tiles = new Set([...snap.npcs, ...snap.bases].map((p) => `${p.x},${p.y}`));
       ex(tiles.size, "no two share a tile").toBe(snap.npcs.length + snap.bases.length);
     },
+    "everything stands on squares of its own, with a free one between, on good ground": async (s, ex) => {
+      const snap = await getMap(s, (await developedGuest(s)).token);
+      await getMap(s, (await developedGuest(s)).token);
+      const places: [string, Footprint][] = [
+        ...snap.bases.map((b): [string, Footprint] => [`camp ${b.tag}`, campFootprint(b)]),
+        ...(snap.neighbours?.camps ?? []).map((c): [string, Footprint] => [`neighbour ${c.id}`, campFootprint(c)]),
+        ...snap.npcs.map((n): [string, Footprint] => [`${n.kind} ${n.level} ${n.id}`, npcFootprint(n)]),
+        ...(snap.sites ?? []).map((x): [string, Footprint] => [x.id, siteFootprint(x)]),
+        ...(snap.villages ?? []).map((v): [string, Footprint] => [v.id, villageFootprint(v)]),
+        ...(snap.geography?.sights ?? []).map((v): [string, Footprint] => [`sight ${v.id}`, sightFootprint(v)]),
+      ];
+      ex(snap.geography?.sights?.map((x) => x.id)).toEqual(SIGHT_IDS);
+      const crowded: string[] = [];
+      places.forEach(([a, f], i) => places.slice(i + 1).forEach(([b, g]) => footprintGap(f, g) < 1 && crowded.push(`${a} and ${b}`)));
+      ex(crowded).toEqual([]);
+      const rough = places.filter(([name, f]) => !name.startsWith("sight") && !groundOk(snap.terrainSeed, f)).map(([name]) => name);
+      ex(rough).toEqual([]);
+    },
     "the first load carries the landmarks as the rules place them": async (s, ex) => {
       const snap = await getMap(s, (await developedGuest(s)).token);
       const g = geographyOf(snap.terrainSeed, snap.size);
       const flat = (path: readonly { x: number; y: number }[]): number[] => path.flatMap((t) => [t.x, t.y]);
-      ex(snap.geography).toEqual({ wadis: g.wadis.map(flat), roads: g.roads.map(flat), oases: flat(g.oases), lagoon: flat(g.lagoon) });
+      ex(snap.geography).toEqual({ wadis: g.wadis.map(flat), roads: g.roads.map(flat), oases: flat(g.oases), lagoon: flat(g.lagoon), sights: snap.geography?.sights });
     },
     "the map lists its contested zones, and each zone's rich sites name their zone": async (s, ex) => {
       const snap = await getMap(s, (await developedGuest(s)).token);

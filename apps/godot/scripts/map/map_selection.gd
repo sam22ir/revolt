@@ -1,8 +1,8 @@
 class_name MapSelection
 extends Node2D
 ## What is selected on the map, marked round its whole ground: a soft light on the land, a thin line and four bright corners that breathe.
-## As wide as the picture of what stands there (MapPlaces.half_width), one tile for empty land. Drawn anew each frame only while something
-## is selected.
+## As wide as the squares it stands on, with the lines between them, one square for empty land. Drawn anew each frame only while something is
+## selected.
 
 const LIGHT := Color(1.0, 0.95, 0.72)
 const INK := Color("2b2219")
@@ -41,7 +41,8 @@ func _draw() -> void:
 		_place = MapPlaces.named(map.places(), _was)
 	var place := _place
 	centre = place["centre"] if not place.is_empty() else Iso.tile_center(_was.x, _was.y)
-	half = MapPlaces.half_width(place) if not place.is_empty() else Iso.TILE_W * 0.5
+	var span := MapPlaces.ground(place).size.x if not place.is_empty() else 1
+	half = Iso.TILE_W * 0.5 * span
 	# It closes in on the thing as it is picked, then breathes.
 	var land := 1.0 + 0.35 * pow(1.0 - minf(_since / 0.22, 1.0), 2.0)
 	var breath := 1.0 + 0.025 * sin(_since * 4.2)
@@ -50,6 +51,11 @@ func _draw() -> void:
 	var glow := 0.10 + 0.05 * sin(_since * 4.2)
 	draw_colored_polygon(pts, Color(LIGHT, glow))
 	draw_colored_polygon(diamond(centre, r * 0.9), Color(LIGHT, glow * 0.4))
+	var inside := MapGround.lines(span)
+	for i in inside.size():
+		inside[i] = centre + inside[i] * (r / half)
+	if inside.size() > 1:
+		draw_multiline(inside, Color(LIGHT, 0.38), 1.5)
 	var ring := pts.duplicate()
 	ring.append(pts[0])
 	draw_polyline(ring, Color(INK, 0.45), 5.0, true)

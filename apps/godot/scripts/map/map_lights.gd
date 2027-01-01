@@ -43,13 +43,13 @@ func _draw() -> void:
 		return
 	var snap := map.snapshot
 	for b: Dictionary in snap["bases"]:
-		_lamp(Iso.tile_to_world(float(b["x"]) + 1.0, float(b["y"]) + 1.0) + Vector2(0.0, 6.0), 250.0 if b.has("tents") else 330.0, 0.42 if b.has("tents") else 0.95)
+		_lamp(MapGround.centre("base", b) + Vector2(0.0, 6.0), 250.0 if b.has("tents") else 330.0, 0.42 if b.has("tents") else 0.95)
 	for c: Dictionary in NeighbourModel.camps(snap):
 		_lamp(Iso.tile_to_world(float(c["x"]) + 1.0, float(c["y"]) + 1.0) + Vector2(0.0, 6.0), 310.0, 0.85)
 	for l: Dictionary in MapPlaces.freed(snap):
 		_lamp(Iso.tile_center(int(l["at"]["x"]), int(l["at"]["y"])), 620.0, 0.8)
 	for v: Dictionary in map.villages():
-		_lamp(Iso.tile_center(int(v["x"]), int(v["y"])), 250.0, 0.85)
+		_lamp(MapGround.centre("village", v), 250.0, 0.85)
 	for h: Dictionary in snap["hqs"]:
 		_lamp(Iso.tile_center(int(h["x"]), int(h["y"])), 260.0, 0.85)
 	# A lantern lights the whole of the ground it makes the alliance's; the other buildings have a fire.
@@ -74,7 +74,7 @@ func _draw() -> void:
 			"ksar", "gorge", "port", "oasis":
 				_lamp(at + Vector2(0.0, -26.0), 330.0, 0.8)
 	for n: Dictionary in snap["npcs"]:
-		var at := Iso.tile_center(int(n["x"]), int(n["y"]))
+		var at := MapGround.centre("npc", n)
 		var kind := String(n["kind"])
 		var tier := MapArt.tier(int(n["level"]))
 		if kind == "fortified_line" and not CampArt.modern:

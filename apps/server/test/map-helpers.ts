@@ -1,4 +1,7 @@
-import { tileDistance, type MapNpcView, type MapSnapshot } from "@revolt/rules";
+import {
+  baseSiteOk, buildingFootprint, campFootprint, footprintGap, groundOk, hqFootprint, npcFootprint, sightFootprint, siteFootprint, tentsFootprint, tileDistance, villageFootprint,
+  type Footprint, type MapNpcView, type MapSnapshot,
+} from "@revolt/rules";
 import { body, developedGuest, newGuest, type Device, type Json, type Server } from "./harness.ts";
 
 export const getMap = async (server: Server, token: string): Promise<MapSnapshot> => body(await server.request("GET", "/v1/map", { token }));
@@ -37,3 +40,21 @@ export const player = async (server: Server): Promise<Device & { res: Json; npc:
   const snap = await getMap(server, d.token);
   return { ...d, snap, npc: nearestNpc(snap) };
 };
+
+/** Whether a headquarters fits on (x, y): every place of the map keeps its own squares and a free one round them. */
+export const hqFits = (snap: MapSnapshot, x: number, y: number): boolean => {
+  const ground = hqFootprint({ x, y });
+  return baseSiteOk(snap.terrainSeed, x, y) && groundOk(snap.terrainSeed, ground) && groundOf(snap).every((f) => footprintGap(f, ground) >= 2);
+};
+
+/** The squares of everything in a snapshot. */
+export const groundOf = (snap: MapSnapshot): Footprint[] => [
+  ...[...snap.bases, ...(snap.neighbours?.camps ?? [])].map(campFootprint),
+  ...(snap.outposts ?? []).map(tentsFootprint),
+  ...snap.npcs.map(npcFootprint),
+  ...(snap.sites ?? []).map(siteFootprint),
+  ...(snap.villages ?? []).map(villageFootprint),
+  ...(snap.geography?.sights ?? []).map(sightFootprint),
+  ...snap.hqs.map(hqFootprint),
+  ...(snap.allied ?? []).map((b) => buildingFootprint(b.building, b)),
+];

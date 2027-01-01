@@ -37,6 +37,10 @@ export * from "./data/alliance-aid.ts";
 export { allianceLessonLeft, allianceLessonLevel, allianceStat, giveCost, givePoints, lessonBlock, lessonTop } from "./alliance-lessons.ts";
 export { alliancePerks, isPerkStat, PERK_STATS, samePerks, type AlliancePerks, type LessonPoints, type PerkStat } from "./alliance-perks.ts";
 export * from "./alliance-footprint.ts";
+export * from "./footprint.ts";
+export * from "./map-footprint.ts";
+export * from "./data/footprints.ts";
+export { placeSights, SIGHT_IDS, type MapSight, type SightId } from "./sights.ts";
 export * from "./alliance-work.ts";
 export * from "./alliance-crew.ts";
 export * from "./march-orders.ts";
@@ -59,7 +63,6 @@ export {
   allianceTerritoryOf,
   allianceLevelFor,
   BUILD_CLEARANCE,
-  clearTiles,
   LANTERN_KIND,
   LANTERN_SPACING,
   lanternCap,
@@ -139,7 +142,7 @@ export { HERO_STATS, HEROES, type HeroDef, type HeroStat, type SkillDef } from "
 export * from "./data/hero-progression.ts";
 export { NO_BATTLE_MODIFIER, type BattleModifier } from "./battle.ts";
 export { BUILDINGS, MAX_BUILDING_LEVEL, type BuildingDef, type BuildingLevel } from "./data/buildings.ts";
-export { BASE_EDGE_MARGIN, BASE_MOUNTAIN_CLEARANCE, MAP_SIZE, MARCH_PLACES_FROM_HQ, MARCH_RESCUE_GRACE_MS, MAX_MARCHES, NPC_COUNT_BY_LEVEL, PLACEMENT_SPACING, REGION_CELL, BASE_SPAN, STRONGHOLD_SPACING, STRONGHOLD_SPAN } from "./data/map.ts";
+export { BASE_EDGE_MARGIN, BASE_MOUNTAIN_CLEARANCE, MAP_SIZE, MARCH_PLACES_FROM_HQ, MARCH_RESCUE_GRACE_MS, MAX_MARCHES, NPC_COUNT_BY_LEVEL, PLACEMENT_SPACING, SCATTER_SPACING, STRONGHOLD_CLEARANCE, REGION_CELL, BASE_SPAN, STRONGHOLD_SPACING, STRONGHOLD_SPAN } from "./data/map.ts";
 export { baseSiteOk, groundOk } from "./base-site.ts";
 export { dryGround, isDry } from "./water.ts";
 export { MAX_TARGET_LEVEL, STRONGHOLD_LEVEL, NPC_KINDS, NPC_LEVELS, NPC_RESPAWN_MS, type NpcKind, type NpcLevelDef } from "./data/npcs.ts";

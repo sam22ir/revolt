@@ -889,6 +889,15 @@ msgstr "{count} tiles"
 msgid "map.coords"
 msgstr "X {x} · Y {y}"
 
+msgid "map.square"
+msgstr "1 square"
+
+msgid "map.hqNeeds"
+msgstr "The headquarters needs {count} × {count} free squares. It does not fit here."
+
+msgid "map.squares"
+msgstr "{count} × {count} squares"
+
 msgid "map.loading"
 msgstr "Loading the map…"
 

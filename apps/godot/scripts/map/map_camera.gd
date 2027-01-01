@@ -36,6 +36,8 @@ static var css_width := 0.0
 var _touches := {}
 var _mouse_down := false
 var _tap := TapTracker.new()
+## Whether the press that began this tap reached the map: no HUD control took it.
+var _press_free := false
 var _release_tap := false
 var _release_pos := Vector2.ZERO
 
@@ -99,6 +101,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			_release_tap = false
+			_press_free = false
 			_touches[event.index] = event.position
 			_tap.press(event.index, event.position, Time.get_ticks_msec(), _touches.size(), _slop())
 			press_started.emit(event.position)
@@ -112,6 +115,7 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			_release_tap = false
+			_press_free = false
 			_tap.press(-2, event.position, Time.get_ticks_msec(), 1, _slop())
 			press_started.emit(event.position)
 		else:
@@ -125,9 +129,14 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	# `_input` decided whether the release ends a tap; it counts only when no HUD control took the event (this is `_unhandled_input`).
 	var released: bool = (event is InputEventScreenTouch and not event.pressed) or (event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed)
+	# So must the press have been. A button that takes the press and makes its panel anew is gone when the finger lifts: the release then falls
+	# through to the map, which took it for a tap on the land and shut the panel.
+	if (event is InputEventScreenTouch or (event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION and event.button_index == MOUSE_BUTTON_LEFT)) and event.pressed:
+		_press_free = true
 	if released and _release_tap:
 		_release_tap = false
-		tapped.emit(_release_pos)
+		if _press_free:
+			tapped.emit(_release_pos)
 	if event is InputEventScreenDrag:
 		_on_screen_drag(event)
 	elif event is InputEventMouseButton:

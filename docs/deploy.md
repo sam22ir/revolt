@@ -29,6 +29,7 @@ Production has not been changed by the Godot work. Do these in order, and only w
 
 **Pending (1 Jan 2027):** `0023_builders.sql` adds two columns (`work_done`, `work_at`) to `alliance_buildings`. It must be applied before the new Worker. The app that is installed now keeps working with the new Worker;
 the new app needs the new Worker (`open_gifts`, `march_hasten`, `march_recall`), so install it after the deploy.
+The map sets itself right at its first start after the deploy (`UPKEEP` 3: real squares for everything): some targets move, and a few villages step aside. Nothing to run by hand.
 
 **Migration numbering:** the files must be numbered `0001`–`0010` with no repeats or gaps. `apps/server/test/migrations.test.ts` checks this in `pnpm test`. `0006_live.sql` is the number that `docs/deploy.md` and `docs/godot-migration.md` refer to, so it keeps its name. `0006_liberations.sql` was renamed to `0010_liberations.sql` before any remote apply: wrangler records applied migrations by filename, and a file that was never applied remotely can be renamed safely. If `0006_liberations` was in fact applied remotely, the rename would make wrangler try to create `liberations` again and fail; check with step 2 first.
 

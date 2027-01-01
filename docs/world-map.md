@@ -61,6 +61,32 @@ Soldiers on their way are columns like any march (`AllianceBuildingsModel.work_m
 Lantern posts (`ally_lantern_1`, `_2`) light the ground they make the alliance's after dark (`MapLights`); the one the army is coming for has red rings out to where a victory helps
 (`MapLife._draw_lantern_raid`, `WorldMap.lantern_raid`).
 
+## Everything stands on real squares (1 Jan 2027)
+
+Every picture was measured against the tiles (96 world px wide) and given the squares it needs: `rules/data/footprints.ts` and `data/map.ts`, exported in `balance.json` (`map.spans`, `map.npcSpans`).
+
+| Place | Squares |
+| --- | --- |
+| Camp (a player's or a neighbour's) | 2 x 2 |
+| Expedition tents | 1 x 1 |
+| Village | 2 x 2 |
+| Field or quarry | 1 x 1 |
+| Patrol | 1 x 1, and 2 x 2 from level 11 |
+| Convoy, outpost | 1 x 1, and 2 x 2 from level 6 |
+| Garrison | 2 x 2, and 3 x 3 from level 11 |
+| A region's fortress (taken or not) | 5 x 5 |
+| Headquarters, alliance building, lantern | 3 x 3, 2 x 2, 1 x 1 |
+| A sight inland | 4 x 4 (the lighthouse and the port stand in the sea, past the map) |
+
+- **One rule for which squares** (`squaresOf`, `MapGround.squares`): the tile that names a place is its middle, or the first of the middle ones.
+- **One rule for free ground** on the server (`MapService.roomFor` over `standing()`): every square on good, dry land, one free square to anything else, two to a fortress. Targets and new
+  players' camps try for two first. `upkeep` sets an older map right once: targets that touch something go and come back elsewhere; a player's camp moves only if it shares a square with something.
+- **Sights are the server's now** (`rules/sights.ts`): placed after the fortresses, kept in the map's `meta`, sent with the landmarks, and nothing can be put on them.
+- **Villages** keep their number and trust; those whose four squares met a road, a rock or a river stepped aside, at most five tiles.
+- **The client** draws each picture to fit its squares (`MapArt.fit`), rules the squares on the ground in the owner's or the danger's colour (quietly for what is nobody's), selects and taps by them, says them on
+  the card, and lets columns go round what stands in their way and halt at its edge (`RoutePath.go_round`, `MarchMarkers.to_edge`). A rally reaches a fortress when the alliance's ground touches any of its squares.
+- A new kind of place needs a span in `data/footprints.ts`, a footprint in `map-footprint.ts`, a line in `standing()` and one in `MapGround.span_of`.
+
 ## A march that is tapped (1 Jan 2027)
 
 A tap asks `MarchMarkers.pick` first: a column of the player's own under the finger opens its card (`MarchTokens`) and stands in a ring of light with its road bright (`MarchMarkers.chosen`). `MarchesModel.own`

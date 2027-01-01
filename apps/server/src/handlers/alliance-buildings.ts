@@ -1,11 +1,15 @@
 import {
   ALLIANCE_WORKER_TROOP,
-  BASE_SPAN,
   BUILD_CLEARANCE,
   buildingFootprint,
   canPerform,
   claimedTiles,
-  clearTiles,
+  campFootprint,
+  npcFootprint,
+  sightFootprint,
+  siteFootprint,
+  tentsFootprint,
+  villageFootprint,
   donate,
   donationMet,
   footprintTiles,
@@ -59,18 +63,21 @@ const lagoonTiles = (snap: MapSnapshot): string[] => {
 };
 
 /**
- * Tiles a build cannot take: every camp, post, resource site, village and headquarters on the map, and every other alliance's building, with
+ * Tiles a build cannot take: every camp, post, resource site, village, sight and headquarters on the map, and every other alliance's building, with
  * the ground close round them; and the lagoon. The alliance's own headquarters and buildings are the rules' to keep clear (startBuild).
  */
 const occupiedTiles = (snap: MapSnapshot): Set<string> => {
-  const ring = (f: Footprint): string[] => footprintTiles(f, BUILD_CLEARANCE).map((t) => tileKey(t.x, t.y));
-  return new Set([
-    ...lagoonTiles(snap),
-    ...[...snap.bases, ...(snap.neighbours?.camps ?? []), ...(snap.outposts ?? [])].flatMap((p) => clearTiles(p, BASE_SPAN)),
-    ...[...snap.npcs, ...(snap.sites ?? []), ...(snap.villages ?? [])].flatMap((p) => clearTiles(p)),
-    ...snap.hqs.filter((h) => !h.mine).flatMap((h) => ring(hqFootprint(h))),
-    ...(snap.allied ?? []).filter((b) => !b.mine).flatMap((b) => ring(buildingFootprint(b.building, b))),
-  ]);
+  const places: Footprint[] = [
+    ...[...snap.bases, ...(snap.neighbours?.camps ?? [])].map(campFootprint),
+    ...(snap.outposts ?? []).map(tentsFootprint),
+    ...snap.npcs.map(npcFootprint),
+    ...(snap.sites ?? []).map(siteFootprint),
+    ...(snap.villages ?? []).map(villageFootprint),
+    ...(snap.geography?.sights ?? []).map(sightFootprint),
+    ...snap.hqs.filter((h) => !h.mine).map(hqFootprint),
+    ...(snap.allied ?? []).filter((b) => !b.mine).map((b) => buildingFootprint(b.building, b)),
+  ];
+  return new Set([...lagoonTiles(snap), ...places.flatMap((f) => footprintTiles(f, BUILD_CLEARANCE)).map((t) => tileKey(t.x, t.y))]);
 };
 
 type Reason = AllianceBlockReason | AllianceBuildBlockReason | MarchOrderBlockReason | "too_many_marches";

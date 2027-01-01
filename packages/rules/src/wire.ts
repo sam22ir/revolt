@@ -145,6 +145,8 @@ export interface MapGeographyWire {
   readonly oases: readonly number[];
   /** The lagoon's tiles. Older servers sent none. */
   readonly lagoon?: readonly number[];
+  /** The sights inland, which hold their ground for everyone (src/sights.ts). Older servers sent none, and the client placed them itself. */
+  readonly sights?: readonly { readonly id: string; readonly x: number; readonly y: number }[];
 }
 
 /** A camp the game runs (src/neighbours.ts). */

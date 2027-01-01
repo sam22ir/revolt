@@ -121,20 +121,20 @@ func _draw_roads(seen: Rect2) -> void:
 ## a plain cloth in green for allies and in grey for others.
 func _draw_camps(seen: Rect2) -> void:
 	for v: Dictionary in map.villages():
-		var at := Iso.tile_center(int(v["x"]), int(v["y"]))
+		var at := MapGround.centre("village", v)
 		if seen.has_point(at):
 			Puffs.draw(self, at + Vector2(-20.0, -40.0), _now / 1000.0, 0.45, fposmod(int(v["x"]) * 0.41, 1.0), 4, SMOKE, 0.7, 90.0, 24.0, 0.9)
 	var ally: Variant = map.own_alliance()
 	for b: Dictionary in map.snapshot["bases"]:
-		var at := Iso.tile_to_world(int(b["x"]) + 1.0, int(b["y"]) + 1.0)
+		var at := MapGround.centre("base", b)
 		if not seen.has_point(at):
 			continue
 		var seed := fposmod(int(b["x"]) * 0.23 + int(b["y"]) * 0.57, 1.0)
 		Puffs.draw(self, at + Vector2(2.0, 8.0), _now / 1000.0, 0.45, seed, 4, SMOKE, 0.7, 110.0, 22.0, 0.9)
 		if b["mine"]:
-			FlagCloth.draw(self, at + Vector2(50.0, 33.0), 0.52, _now, 0.0, null, 190.0)
+			FlagCloth.draw(self, at + Vector2(50.0, 33.0) * (0.56 if b.has("tents") else 1.0), 0.34 if b.has("tents") else 0.52, _now, 0.0, null, 190.0)
 		else:
-			MapSheet.flag(get_canvas_item(), at + Vector2(50.0, 33.0), 0.30, _now + seed * 900.0, MapOverlay.BASE_ALLY if ally != null and b.get("alliance") == ally else MapOverlay.BASE_OTHER)
+			MapSheet.flag(get_canvas_item(), at + Vector2(50.0, 33.0) * (0.56 if b.has("tents") else 1.0), 0.22 if b.has("tents") else 0.30, _now + seed * 900.0, MapOverlay.BASE_ALLY if ally != null and b.get("alliance") == ally else MapOverlay.BASE_OTHER)
 
 	for c: Dictionary in NeighbourModel.camps(map.snapshot):
 		var at := Iso.tile_to_world(int(c["x"]) + 1.0, int(c["y"]) + 1.0)
@@ -212,7 +212,7 @@ func _worker(at: Vector2, way: int, busy: bool, late: int) -> void:
 
 func _draw_posts(seen: Rect2) -> void:
 	for n: Dictionary in map.snapshot["npcs"]:
-		var at := Iso.tile_center(int(n["x"]), int(n["y"]))
+		var at := MapGround.centre("npc", n)
 		if not seen.has_point(at):
 			continue
 		var seed := fposmod(int(n["x"]) * 0.37 + int(n["y"]) * 0.61, 1.0)

@@ -114,9 +114,32 @@ func _path(m: Dictionary) -> PackedVector2Array:
 	var p := RoutePath.route(map.route_grid(), Vector2i(int(m["from"]["x"]), int(m["from"]["y"])), Vector2i(int(m["to"]["x"]), int(m["to"]["y"])))
 	if map.base_at(Vector2i(int(m["from"]["x"]), int(m["from"]["y"]))):
 		p = from_gate(p, Vector2i(int(m["from"]["x"]), int(m["from"]["y"])))
+	p = to_edge(p, map.ground_at(Vector2i(int(m["to"]["x"]), int(m["to"]["y"]))))
 	if id != "":
 		_paths[id] = p
 	return p
+
+## The way to something larger than a square ends where its squares begin: a column halts before the walls, not among the roofs.
+static func to_edge(path: PackedVector2Array, squares: Rect2i) -> PackedVector2Array:
+	if squares.size.x <= 1 or path.size() < 2:
+		return path
+	var wall := Rect2(squares).grow(0.12)
+	var i := path.size() - 1
+	while i >= 0 and wall.has_point(path[i]):
+		i -= 1
+	if i < 0 or i == path.size() - 1:
+		return path
+	var out := path[i]
+	var in_ := path[i + 1]
+	for k in 7:
+		var half := (out + in_) * 0.5
+		if wall.has_point(half):
+			in_ = half
+		else:
+			out = half
+	var cut := path.slice(0, i + 1)
+	cut.append(out)
+	return cut
 
 func setup(m: WorldMap) -> void:
 	map = m
@@ -179,7 +202,7 @@ func _draw() -> void:
 	var t_s := _now / 1000.0
 	for c: Dictionary in _raided():
 		# Raiders at a neighbour's gate: the fight goes on until someone comes.
-		var foe := Iso.tile_center(int(c["npc"]["x"]), int(c["npc"]["y"]))
+		var foe := MapGround.centre("npc", c["npc"])
 		var gate := Iso.tile_to_world(int(c["camp"]["x"]) + 1.0, int(c["camp"]["y"]) + 1.0)
 		var there := foe.lerp(gate, 0.42)
 		if not far and (not _view.has_area() or _view.grow(120.0).has_point(there)):
@@ -190,7 +213,7 @@ func _draw() -> void:
 		if m.has("ally") and _view.has_area() and not _view.intersects(_reach_of(m)):
 			continue
 		var own: Dictionary = _own.get(MarchesModel.own_id(m), {}) if m.get("mine") == true else {}
-		var target := Iso.tile_center(int(m["to"]["x"]), int(m["to"]["y"]))
+		var target := MapGround.middle(map.ground_at(Vector2i(int(m["to"]["x"]), int(m["to"]["y"]))))
 		var since := _now - float(m["arriveAt"])
 		# Smoke over a colonial post the player's column beat, dying away (GDD §6: fire on colonial targets only).
 		if own.get("result", "") == "victory" and not MarchesModel.stays(m) and not MarchesModel.turned(m) and since >= 0.0 and since < SMOKE_MS:

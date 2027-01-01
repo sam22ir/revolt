@@ -2,7 +2,7 @@ import { baseSiteOk, MAX_ALLIANCE_MEMBERS, terrainAt, type MapSnapshot } from "@
 import { test } from "vitest";
 import { call, connectChat, create, join, mine, MANY_GUESTS, player, post, team, type Player } from "./alliance-helpers.ts";
 import { HOUR, T0, type Json, type Server } from "./harness.ts";
-import { getMap } from "./map-helpers.ts";
+import { getMap, hqFits } from "./map-helpers.ts";
 import { LONG, rows } from "./rows.ts";
 
 const act = (s: Server, p: { token: string }, what: string, handle: unknown): Promise<Json> => post(s, p.token, `/v1/alliance/${what}`, { handle });
@@ -261,9 +261,7 @@ test("alliance HQ on the map and the member tag", async () => {
     for (let x = 0; x < snap.size; x++) for (let y = 0; y < snap.size; y++) if (wanted(x, y)) return { x, y };
     throw new Error("no tile");
   };
-  const clearOf = (snap: MapSnapshot) => (x: number, y: number): boolean =>
-    baseSiteOk(snap.terrainSeed, x, y) &&
-    [...snap.bases, ...snap.npcs, ...snap.hqs].every((p) => Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) > 2);
+  const clearOf = (snap: MapSnapshot) => (x: number, y: number): boolean => hqFits(snap, x, y);
   await rows(MANY_GUESTS, {
     "only the leader places it; everyone sees it; the alliance tag shows on members' bases": async (s, ex) => {
       const t = await team(s, 3);
