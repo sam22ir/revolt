@@ -11,6 +11,7 @@ const MEDALLION_MINE := Color("e0b040")
 const MEDALLION_OTHER := Color(0.96, 0.92, 0.84, 0.7)
 const MEDALLION_RETURN := Color("9fb0d0")
 const INK := Color("2b2a24")
+const CHOSEN := Color("ffd866")
 ## A column's order: who walks where, [figure, how far behind the leader, how far to the side], in disc widths. The leader goes ahead, the
 ## flag behind them, then the fighters two by two, and the mules with the loads. A column of n is the first n of COLUMN_JOINS.
 const COLUMN_SLOTS := {
@@ -48,6 +49,8 @@ var _view := Rect2()
 ## The player's own marches from the base state, by id: {"figures": int, "result": "victory"|"defeat"|"", "troops": {id: int}}.
 var _own := {}
 var _faces := {}
+## The player's march whose card is open ("" for none): its column stands in a ring of light and its road is bright.
+var chosen := ""
 ## How many times it drew (tests use it).
 var draw_count := 0
 
@@ -186,11 +189,11 @@ func _draw() -> void:
 			continue
 		if m.has("ally") and _view.has_area() and not _view.intersects(_reach_of(m)):
 			continue
-		var own: Dictionary = _own.get(String(m.get("id", "")), {})
+		var own: Dictionary = _own.get(MarchesModel.own_id(m), {}) if m.get("mine") == true else {}
 		var target := Iso.tile_center(int(m["to"]["x"]), int(m["to"]["y"]))
 		var since := _now - float(m["arriveAt"])
 		# Smoke over a colonial post the player's column beat, dying away (GDD §6: fire on colonial targets only).
-		if own.get("result", "") == "victory" and not MarchesModel.is_harvest(m) and since >= 0.0 and since < SMOKE_MS:
+		if own.get("result", "") == "victory" and not MarchesModel.stays(m) and not MarchesModel.turned(m) and since >= 0.0 and since < SMOKE_MS:
 			var seed := fposmod(float(m["to"]["x"]) * 0.37 + float(m["to"]["y"]) * 0.11, 1.0)
 			Puffs.draw(self, target + Vector2(-6.0 * k, -26.0 * k), t_s, k, seed, 7, Puffs.BURNING, minf(1.0, 1.4 * (1.0 - since / SMOKE_MS)), 150.0, 26.0, 1.7)
 		var pos := MarchesModel.position(m, _now)
@@ -201,10 +204,13 @@ func _draw() -> void:
 		var mine := bool(m.get("mine", false))
 		var outbound: bool = pos["leg"] == "outbound"
 		var f := float(pos["f"]) if outbound else 1.0 - float(pos["f"])
-		_draw_route(path, f, outbound, ROUTE_MINE if mine else (Color(NeighbourModel.color(int(m["ally"])), 0.5) if m.has("ally") else ROUTE_OTHER), k)
+		var lit := mine and chosen != "" and chosen == MarchesModel.own_id(m)
+		_draw_route(path, f, outbound, CHOSEN if lit else ROUTE_MINE if mine else (Color(NeighbourModel.color(int(m["ally"])), 0.5) if m.has("ally") else ROUTE_OTHER), k)
 		var tile := RoutePath.point_at(path, f)
 		var at := Iso.tile_to_world(tile.x, tile.y)
 		var color := (MEDALLION_MINE if mine else MEDALLION_OTHER) if outbound else MEDALLION_RETURN
+		if lit:
+			_draw_light(at, radius)
 		if CampArt.modern:
 			_draw_disc(at, radius, color)
 		var way := RoutePath.heading_at(path, f) * (1.0 if outbound else -1.0)
@@ -218,6 +224,42 @@ func _draw() -> void:
 			_draw_column(at, radius, heading.normalized(), walkers, MarchColumn.tint(mine, CampArt.modern))
 		if MarchesModel.battle_flash(m, _now):
 			_draw_clash(target, since, k)
+
+## The ring of light round the chosen column, breathing slowly.
+func _draw_light(at: Vector2, radius: float) -> void:
+	var r := radius * (2.5 + 0.18 * sin(_now / 260.0))
+	draw_set_transform(at, 0.0, Vector2(1.0, 0.5))
+	draw_circle(Vector2.ZERO, r, Color(CHOSEN, 0.24))
+	draw_arc(Vector2.ZERO, r, 0.0, TAU, 40, INK, radius * 0.3)
+	draw_arc(Vector2.ZERO, r, 0.0, TAU, 40, CHOSEN, radius * 0.17)
+	draw_set_transform(Vector2.ZERO)
+
+## The player's march whose column is under `world`, or "": its figures, those who walk behind, or the leader's face over them. A thumb's
+## worth of room round each, however far the map is zoomed.
+func pick(world: Vector2) -> String:
+	var k := maxf(1.0, 1.0 / _zoom)
+	var reach := MEDALLION_PX / _zoom * 0.75
+	var best := ""
+	var nearest := reach
+	for m: Variant in _marches:
+		if not _well_formed(m) or m.get("mine") != true:
+			continue
+		var pos := MarchesModel.position(m, _now)
+		if not pos["leg"] in ["outbound", "returning"]:
+			continue
+		var outbound: bool = pos["leg"] == "outbound"
+		var path := _path(m)
+		var f := float(pos["f"]) if outbound else 1.0 - float(pos["f"])
+		var tile := RoutePath.point_at(path, f)
+		var at := Iso.tile_to_world(tile.x, tile.y)
+		var way := RoutePath.heading_at(path, f) * (1.0 if outbound else -1.0)
+		var back := -(Iso.tile_to_world(way.x, way.y) - Iso.tile_to_world(0.0, 0.0)).normalized() * MEDALLION_PX / _zoom
+		for spot: Vector2 in [at, at + back, at + back * 2.0, at - Vector2(0.0, 27.0 * k), at - Vector2(0.0, 54.0 * k)]:
+			var d := spot.distance_to(world)
+			if d < nearest:
+				nearest = d
+				best = MarchesModel.own_id(m)
+	return best
 
 ## The box a column can be in, with room for its way round.
 static func _reach_of(m: Dictionary) -> Rect2:

@@ -302,6 +302,8 @@ func _build_next(m: Dictionary, lang: String, id: String) -> void:
 	_add_stats(body, m, lang, n)
 	if n["team"]:
 		body.add_child(UiKit.fact("builders", Loc.t("panel.secondBuilder"), HudTheme.GOLD))
+	if int(n["march"]) > 0:
+		body.add_child(UiKit.fact("marches", Loc.t("orders.nextPlace", {"count": Fmt.amount(lang, int(n["march"]))}), HudTheme.GOLD))
 	var items: Array = []
 	for cost: Dictionary in n["cost"]:
 		items.append(UiKit.cost_chip(cost["id"], Fmt.amount(lang, cost["amount"]), cost["lacking"]))

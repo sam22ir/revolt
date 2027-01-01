@@ -40,6 +40,21 @@ static func travel_ms(from_x: float, from_y: float, to_x: float, to_y: float, tr
 	var dist := sqrt(dx * dx + dy * dy)
 	return maxi(1000, int(ceil((dist / s) * 60000.0)))
 
+## Marches that take a place (rules marchesOut): every group out of the camp, those in the tents too; fighters lent to a friend take none.
+static func out_now(state: Dictionary) -> int:
+	return (state.get("marches", []) as Array).filter(func(m: Dictionary) -> bool: return not m.has("guard")).size() + (0 if ExpeditionModel.of(state).is_empty() else 1)
+
+## How many may be out at once with a command post of this level (rules marchPlaces).
+static func places(hq: int) -> int:
+	return maxi(1, (Balance.data()["map"]["marchPlacesFromHq"] as Array).filter(func(from: Variant) -> bool: return hq >= int(from)).size())
+
+## The command post's level that opens one more place than `hq` has, or 0 when there are no more.
+static func next_place_at(hq: int) -> int:
+	for from: Variant in Balance.data()["map"]["marchPlacesFromHq"]:
+		if int(from) > hq:
+			return int(from)
+	return 0
+
 static func carry(troops: Dictionary) -> int:
 	var total := 0
 	for id: String in Balance.data()["troopIds"]:
@@ -70,7 +85,7 @@ static func check(state: Dictionary, troops: Dictionary, loadout: Variant) -> St
 	for id: String in Balance.data()["troopIds"]:
 		if int(troops.get(id, 0)) > int(home.get(id, 0)):
 			return "not_enough_troops"
-	if (state.get("marches", []) as Array).filter(func(m: Dictionary) -> bool: return not m.has("guard")).size() >= int(Balance.data()["map"]["maxMarches"]):
+	if out_now(state) >= places(int((state.get("levels", {}) as Dictionary).get("hq", 1))):
 		return "too_many_marches"
 	if int(state.get("resources", {}).get("fuel", 0)) < fuel_cost(troops):
 		return "not_enough_fuel"

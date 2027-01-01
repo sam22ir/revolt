@@ -185,7 +185,7 @@ func _draw_builders(seen: Rect2) -> void:
 	for b: Dictionary in map.snapshot.get("ally", []):
 		if String(b.get("status", "")) != AllianceBuildingsModel.STATUS_BUILDING or int(b.get("workers", 0)) <= 0:
 			continue
-		var at := Iso.tile_center(int(b["x"]), int(b["y"]))
+		var at := AllianceBuildingsModel.centre_of(b)
 		if not seen.has_point(at):
 			continue
 		var busy := AllianceBuildingsModel.finish_at(b) > 0.0
@@ -197,7 +197,7 @@ func _draw_builders(seen: Rect2) -> void:
 		if busy:
 			var bar := Rect2(at + Vector2(-34.0, -74.0), Vector2(68.0, 9.0))
 			draw_rect(bar.grow(2.0), Color(0.08, 0.05, 0.03, 0.9))
-			draw_rect(Rect2(bar.position, Vector2(bar.size.x * AllianceBuildingsModel.built_share(b, _now), bar.size.y)), Color("9cc24a"))
+			draw_rect(Rect2(bar.position, Vector2(bar.size.x * AllianceBuildingsModel.work_share(b, _now), bar.size.y)), Color("9cc24a"))
 
 ## Where they stand round a site, the way each faces, and how far their work is out of step.
 const BUILDERS: Array = [[Vector2(-36.0, 14.0), 1, 0], [Vector2(34.0, 16.0), 3, 370], [Vector2(-2.0, 32.0), 6, 760]]

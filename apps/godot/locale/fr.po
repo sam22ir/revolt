@@ -332,7 +332,7 @@ msgid "reason.not_enough_troops"
 msgstr "Pas assez de troupes à la base"
 
 msgid "reason.too_many_marches"
-msgstr "Tous les emplacements de marche sont occupés"
+msgstr "Toutes vos marches sont en route. Un poste de commandement plus élevé en ouvre d’autres, jusqu’à 4."
 
 msgid "reason.not_enough_fuel"
 msgstr "Pas assez de carburant pour les véhicules"
@@ -347,7 +347,19 @@ msgid "reason.not_at_site"
 msgstr "La marche n’est pas encore sur le site"
 
 msgid "reason.already_leaving"
-msgstr "La marche quitte déjà le site"
+msgstr "Elle est déjà sur le chemin du retour"
+
+msgid "reason.no_such_march"
+msgstr "Cette marche est déjà rentrée"
+
+msgid "reason.march_fixed"
+msgstr "Cette marche ne reçoit pas d’ordres à l’aller"
+
+msgid "reason.not_moving"
+msgstr "Cette marche n’est pas en route"
+
+msgid "reason.crew_full"
+msgstr "Ce bâtiment a tous les soldats qu’il peut accueillir"
 
 msgid "reason.not_harvest"
 msgstr "Cette marche n’est pas une récolte"
@@ -494,7 +506,7 @@ msgid "reason.nothing_offered"
 msgstr "Rien à donner"
 
 msgid "reason.not_ready"
-msgstr "Le bâtiment a besoin de ses dons avant l’envoi des ouvriers"
+msgstr "Le bâtiment a besoin de ses dons avant l’envoi des soldats"
 
 msgid "reason.not_connected"
 msgstr "Cet emplacement doit toucher le territoire de votre alliance"
@@ -906,6 +918,12 @@ msgstr "Camp {tag} [{alliance}]"
 
 msgid "map.hq"
 msgstr "QG d’alliance [{tag}]"
+
+msgid "map.alliedDesc"
+msgstr "Un bâtiment de cette alliance. Rien d’autre ne peut occuper ses cases."
+
+msgid "map.alliedBuilding"
+msgstr "Cette alliance bâtit ici."
 
 msgid "map.hqDesc"
 msgstr "Le quartier général d’une alliance."
@@ -1613,7 +1631,7 @@ msgid "alliance.buildings.progressDonation"
 msgstr "Dons : {count} sur {max}"
 
 msgid "alliance.buildings.progressWorkers"
-msgstr "Ouvriers : {count} sur {max}"
+msgstr "Soldats : {count} sur {max}"
 
 msgid "alliance.buildings.onTheWay"
 msgstr "{count} en route"
@@ -1637,7 +1655,7 @@ msgid "alliance.buildings.donationDone"
 msgstr "Les dons sont complets."
 
 msgid "alliance.buildings.ghostHint"
-msgstr "Touchez une case pour déplacer le fantôme. Le vert est un emplacement valide."
+msgstr "Touchez la carte ou faites-le glisser. En vert, il peut se dresser là."
 
 msgid "alliance.buildings.buildHere"
 msgstr "Construire ici"
@@ -1646,7 +1664,7 @@ msgid "alliance.buildings.cancelGhost"
 msgstr "Annuler"
 
 msgid "alliance.buildings.spotOk"
-msgstr "Emplacement valide."
+msgstr "Il peut se dresser ici."
 
 msgid "alliance.buildings.spotReason.off_map"
 msgstr "Hors de la carte."
@@ -1658,10 +1676,10 @@ msgid "alliance.buildings.spotReason.not_connected"
 msgstr "L'emplacement doit toucher le territoire de l'alliance."
 
 msgid "alliance.buildings.sendLock.donate_first"
-msgstr "Donnez d'abord le don complet."
+msgstr "Il lui faut d’abord toutes ses ressources."
 
 msgid "alliance.buildings.sendLock.nothing"
-msgstr "Plus d'ouvriers ne sont nécessaires."
+msgstr "Il a tous les soldats qu’il peut accueillir."
 
 msgid "alliance.buildings.sendLock.done"
 msgstr "Ce bâtiment est terminé."
@@ -1676,25 +1694,25 @@ msgid "alliance.buildings.slotsFull"
 msgstr "Tous les emplacements de bâtiments sont occupés. Atteignez le niveau suivant pour en construire davantage."
 
 msgid "alliance.buildings.sendWorkers"
-msgstr "Envoyer des ouvriers"
+msgstr "Envoyer des soldats"
 
 msgid "alliance.buildings.sendTitle"
-msgstr "Envoyer des ouvriers à {name}"
+msgstr "Des soldats pour {name}"
 
 msgid "alliance.buildings.sendHint"
-msgstr "Les ouvriers sont des {troop}. Ils restent sur place jusqu'à la fin des travaux, puis rentrent."
+msgstr "Vos {troop} marchent jusqu’au chantier, bâtissent jusqu’au bout, puis rentrent. C’est l’une de vos marches."
 
 msgid "alliance.buildings.sendCount"
-msgstr "Ouvriers à envoyer"
+msgstr "Soldats à envoyer"
 
 msgid "alliance.buildings.send"
 msgstr "Envoyer"
 
 msgid "alliance.buildings.workersNeeded"
-msgstr "Il manque encore {count} ouvriers."
+msgstr "De la place pour {count} soldats de plus."
 
 msgid "alliance.buildings.noWorkersNeeded"
-msgstr "Plus aucun ouvrier n'est nécessaire."
+msgstr "Plus aucun soldat n’est nécessaire."
 
 msgid "alliance.buildings.noTroops"
 msgstr "Aucun {troop} à la base."
@@ -6184,6 +6202,12 @@ msgstr "Accélérateur de soins"
 msgid "item.study"
 msgstr "Accélérateur d'étude"
 
+msgid "item.march"
+msgstr "Accélérateur de marche"
+
+msgid "item.share"
+msgstr "−{percent} %"
+
 msgid "item.desc.any"
 msgstr "Marche sur tout ce qui prend du temps."
 
@@ -6198,6 +6222,9 @@ msgstr "Réduit le temps des soins."
 
 msgid "item.desc.study"
 msgstr "Réduit le temps d'une étude."
+
+msgid "item.desc.march"
+msgstr "Réduit de moitié le chemin restant d’une marche. À utiliser sur une marche de la carte."
 
 msgid "speed.title"
 msgstr "Accélérer"
@@ -6599,7 +6626,7 @@ msgid "together.buildDonate"
 msgstr "Il manque encore des vivres."
 
 msgid "together.buildWorkers"
-msgstr "Il manque encore des ouvriers : {count}."
+msgstr "Des soldats peuvent le bâtir : place pour {count}."
 
 msgid "together.raiseReady"
 msgstr "Il peut passer au niveau {level}."
@@ -6635,7 +6662,7 @@ msgid "together.building"
 msgstr "En construction"
 
 msgid "together.workersFor"
-msgstr "Ouvriers pour {building}"
+msgstr "Soldats au chantier : {building}"
 
 msgid "together.atWork"
 msgstr "Au travail"
@@ -6644,13 +6671,13 @@ msgid "together.doneIn"
 msgstr "Fini dans {time}"
 
 msgid "together.waitMore"
-msgstr "Attendent d’autres ouvriers"
+msgstr "Sur le chantier"
 
 msgid "together.comingIn"
 msgstr "En route : {count} · là dans {time}"
 
 msgid "together.atIt"
-msgstr "Les ouvriers bâtissent"
+msgstr "Les soldats bâtissent"
 
 msgid "together.takes"
 msgstr "Les travaux durent {time} une fois tous arrivés."
@@ -6871,6 +6898,9 @@ msgstr "Une heure pour tout"
 msgid "together.shop.offer.big_supplies"
 msgstr "Une caravane pleine"
 
+msgid "together.shop.offer.quick_march"
+msgstr "Une route rapide"
+
 msgid "together.shop.offer.long_night"
 msgstr "Une longue nuit"
 
@@ -6963,6 +6993,129 @@ msgstr "Mille mains"
 
 msgid "together.lesson.one_voice"
 msgstr "Une seule voix"
+
+msgid "orders.places"
+msgstr "{count} / {max}"
+
+msgid "orders.soldiers"
+msgstr "Soldats : {count}"
+
+msgid "orders.hasten"
+msgstr "Accélérer ({count})"
+
+msgid "orders.recall"
+msgstr "Rappeler"
+
+msgid "orders.sending"
+msgstr "Envoi…"
+
+msgid "orders.inTents"
+msgstr "Installés dans leurs tentes"
+
+msgid "orders.turned"
+msgstr "Rappelés"
+
+msgid "orders.where"
+msgstr "Réduit de moitié le chemin restant. Très rare : le septième cadeau du jour, une forteresse libérée ou la boutique de l’alliance."
+
+msgid "orders.noneOut"
+msgstr "Ceci accélère une marche en route. Envoyez-en une, puis touchez-la sur la carte."
+
+msgid "orders.nextPlace"
+msgstr "Une marche de plus à la fois : {count} en tout"
+
+msgid "orders.placeAt"
+msgstr "Le poste de commandement de niveau {level} ouvre une marche de plus."
+
+msgid "orders.placesLine"
+msgstr "Marches en cours : {count} sur {max}"
+
+msgid "raising.steps.place"
+msgstr "Lieu"
+
+msgid "raising.steps.supplies"
+msgstr "Vivres"
+
+msgid "raising.steps.soldiers"
+msgstr "Soldats"
+
+msgid "raising.steps.done"
+msgstr "Prêt"
+
+msgid "raising.title"
+msgstr "Comment bâtir ensemble"
+
+msgid "raising.ok"
+msgstr "Compris"
+
+msgid "raising.how"
+msgstr "Comment ça marche ?"
+
+msgid "raising.supplies"
+msgstr "Chacun peut donner. Il faut des ressources avant de commencer les travaux."
+
+msgid "raising.needs"
+msgstr "Il attend des soldats. Les vôtres y marchent, bâtissent et rentrent une fois fini."
+
+msgid "raising.coming"
+msgstr "Des soldats sont en route. Les travaux commencent à l’arrivée des premiers."
+
+msgid "raising.faster"
+msgstr "Plus de soldats finissent plus tôt, jusqu’à {count}. Aucun accélérateur ne marche ici."
+
+msgid "raising.full"
+msgstr "Il a tous les soldats qu’il peut accueillir."
+
+msgid "raising.atWork"
+msgstr "Soldats au travail : {count} · fini dans {time}"
+
+msgid "raising.enough"
+msgstr "Avec {count} soldats : environ {time} de travail"
+
+msgid "raising.call"
+msgstr "Demander des soldats à l’alliance"
+
+msgid "raising.callText"
+msgstr "Il nous faut des soldats à notre bâtiment : {building}"
+
+msgid "raising.called"
+msgstr "Demandé dans le chat"
+
+msgid "raising.open"
+msgstr "Ouvrir les leçons"
+
+msgid "raising.back"
+msgstr "Village"
+
+msgid "raising.lessonsLeft"
+msgstr "Vous pouvez encore donner {count} fois aujourd’hui"
+
+msgid "raising.lanternsRow"
+msgstr "Debout : {count} sur {max}"
+
+msgid "raising.sparksRow"
+msgstr "Vos étincelles : {count}"
+
+msgid "raising.fort"
+msgstr "Le grand fort"
+
+msgid "raising.fortHint"
+msgstr "Une cible pour toute l’alliance, nouvelle chaque semaine"
+
+msgid "raising.squares"
+msgstr "Occupe {count} cases sur {count} sur la carte"
+
+msgid "raising.guide.place"
+msgstr "Le chef choisit un lieu sur notre terrain. Chaque bâtiment occupe de vraies cases de la carte."
+
+msgid "raising.guide.supplies"
+msgstr "Chaque membre donne des ressources, un peu chacun."
+
+msgid "raising.guide.soldiers"
+msgstr "Les membres envoient des soldats de leur camp. Ils y marchent et bâtissent ; chaque groupe est l’une de vos marches."
+
+msgid "raising.guide.sooner"
+msgstr "Aucun accélérateur ne marche ici. Seuls plus de soldats finissent plus tôt."
 
 msgid "language.en"
 msgstr "English"

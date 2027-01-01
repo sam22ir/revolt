@@ -71,7 +71,7 @@ func _middle() -> Vector2:
 func show_march(r: Dictionary, share: float) -> void:
 	id = String(r["id"])
 	var heroes: Array = r["heroes"]
-	var key := "%s|%s|%s|%s|%s" % [r["kind"], heroes, r["harvest"], r.has("friend"), r.has("work")]
+	var key := "%s|%s|%s|%s|%s" % [r["kind"], heroes, r["harvest"], r.has("friend"), "%s|%s" % [r.has("work"), r.has("tents")]]
 	if key != _key:
 		_key = key
 		var face := Picture.texture_of("heroes/" + String(heroes[0])) if not heroes.is_empty() else null
@@ -87,7 +87,7 @@ func show_march(r: Dictionary, share: float) -> void:
 		_tone = tone
 		_share = share
 		queue_redraw()
-	var text := Fmt.duration(float(r["ms"])) if String(r["time_key"]) != "" else ("…" if r.has("work") else Loc.t("march.phase.fighting"))
+	var text := Fmt.duration(float(r["ms"])) if String(r["time_key"]) != "" else ("…" if r.has("work") else Fmt.amount(Fmt.lang(), int(r["fighters"])) if r.has("tents") else Loc.t("march.phase.fighting"))
 	if text != _time.text:
 		_time.text = text
 		_time.reset_size()
@@ -99,6 +99,8 @@ static func icon_of(r: Dictionary) -> String:
 		return SitesModel.kind_resource(String(r["kind"]))
 	if r.has("work"):
 		return "hammer"
+	if r.has("tents"):
+		return "base"
 	if r.has("friend"):
 		return "lend_hand"
 	if r.has("capital"):

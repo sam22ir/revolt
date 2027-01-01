@@ -177,14 +177,17 @@ func test_workers_march_then_build_then_walk_home() -> void:
 	var a := _alliance({"buildings": [b]})
 	var out: Dictionary = AllianceBuildingsModel.work_marches(a)[0]
 	assert_eq([MarchesModel.stage(out, 5000.0), MarchesModel.stage(out, 30000.0)], ["outbound", "at_site"])
-	assert_eq(MarchTokens.status_of(MarchesModel.rows([out], 30000.0)[0]), Loc.t("together.waitMore"), "there, and waiting for the others")
+	assert_eq(MarchTokens.status_of(MarchesModel.rows([out], 30000.0)[0]), Loc.t("together.waitMore"), "there, before the server has said when they will be done")
 	assert_string_contains(MarchTokens.title_of(MarchesModel.rows([out], 5000.0)[0]), Loc.t("alliance.buildingDef.field_hospital.name"))
 	assert_eq(MarchToken.icon_of(MarchesModel.rows([out], 5000.0)[0]), "hammer")
 	assert_eq(AllianceBuildingsModel.next_due(a, 2000.0), 21000.0)
 	b.merge({"workers": 40, "workersOnWay": 0, "finishAt": 321000.0}, true)
 	var busy: Dictionary = AllianceBuildingsModel.work_marches(a)[0]
 	assert_eq([MarchesModel.stage(busy, 200000.0), MarchesModel.stage(busy, 322000.0)], ["at_site", "returning"])
-	assert_almost_eq(AllianceBuildingsModel.built_share(b, 171000.0), 0.5, 0.001)
+	b.merge({"work": 40.0 * 300000.0, "workDone": 0.0, "workAt": 21000.0, "workersMax": 120}, true)
+	assert_almost_eq(AllianceBuildingsModel.work_share(b, 171000.0), 0.5, 0.001)
+	assert_almost_eq(AllianceBuildingsModel.time_with(b, 80, 171000.0), 75000.0, 1.0, "twice the soldiers, half the time")
+	assert_eq(AllianceBuildingsModel.time_with(b, 0, 171000.0), INF)
 	assert_eq(AllianceBuildingsModel.next_due(a, 21000.0), 321000.0)
 	assert_eq(AllianceBuildingsModel.next_due(a, 321000.0), -1.0)
 	var home := {"id": "w", "target": {"npcId": "site:field_hospital", "level": 0, "x": 8, "y": 5}, "from": {"x": 1, "y": 1}, "troops": {"infantry": 40}, "departAt": 1000.0, "arriveAt": 21000.0, "returnAt": 341000.0,

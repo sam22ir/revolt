@@ -9,11 +9,11 @@ signal picked(building: String)
 const ROOM := Vector2(560.0, 340.0)
 const HALL := Vector2(280.0, 172.0)
 const SPOTS: Array[Vector2] = [Vector2(88.0, 108.0), Vector2(474.0, 106.0), Vector2(70.0, 246.0), Vector2(206.0, 302.0), Vector2(490.0, 246.0), Vector2(354.0, 302.0)]
-const PATH := Color(0.86, 0.72, 0.5, 0.5)
 const EMPTY := Color(0.32, 0.27, 0.16, 0.22)
+const NAME_PX := 17
 const LIGHT := Color("fff2b8")
-## The grass among the map's grounds.
-const GRASS := 2
+## Grass with trodden earth under the hall and the places (tools/village_ground.py, which has the same ROOM, HALL and SPOTS).
+const GROUND := "res://art/world/village_ground.webp"
 ## The buildings beside the hall, a little smaller than on the map.
 const NEAR := 0.94
 
@@ -21,8 +21,7 @@ const NEAR := 0.94
 var places: Array = []
 var level := 1
 var chosen := ""
-## The map's grass, one picture for every village drawn.
-static var _ground: Texture2D
+var _ground := load(GROUND) as Texture2D
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
@@ -53,9 +52,7 @@ func _draw() -> void:
 	var frame := HudTheme.flat(PlacePicture.GRASS, 10.0, HudTheme.BUTTON_INK, 1.4)
 	draw_style_box(frame, Rect2(Vector2.ZERO, size))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * k)
-	_draw_ground()
-	for p: Dictionary in places:
-		draw_line(HALL + (p["at"] - HALL) * 0.25, HALL + (p["at"] - HALL) * 0.82, PATH, 13.0, true)
+	draw_texture_rect(_ground, Rect2(Vector2.ZERO, ROOM), false)
 	var things: Array = places.map(func(p: Dictionary) -> Array: return [p["at"], p])
 	things.append([HALL, {}])
 	things.sort_custom(func(a: Array, b: Array) -> bool: return a[0].y < b[0].y)
@@ -64,21 +61,13 @@ func _draw() -> void:
 			_piece(MapArt.hq_piece(level), HALL)
 		else:
 			_place(t[1])
+	for p: Dictionary in places:
+		_name(p)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# Its frame over the edge of the grass.
 	var rim := HudTheme.flat(Color(0, 0, 0, 0), 4.0, HudTheme.BUTTON_INK, 2.4)
 	rim.draw_center = false
 	draw_style_box(rim, Rect2(Vector2.ZERO, size))
-
-## The map's own grass under it, darker towards the edge.
-func _draw_ground() -> void:
-	if _ground == null:
-		var picture := (load("res://art/world/grounds.webp") as TextureLayered).get_layer_data(GRASS)
-		if picture.is_compressed():
-			picture.decompress()
-		_ground = ImageTexture.create_from_image(picture)
-	var side := float(_ground.get_width())
-	draw_texture_rect_region(_ground, Rect2(Vector2.ZERO, ROOM), Rect2(0.0, 0.0, side, side * ROOM.y / ROOM.x))
 
 func _place(p: Dictionary) -> void:
 	var at: Vector2 = p["at"]
@@ -100,6 +89,17 @@ func _place(p: Dictionary) -> void:
 			draw_texture_rect(hammer, Rect2(at + Vector2(21, 9), Vector2.ONE * 26.0), false)
 	if int(p["level"]) > 0:
 		_number(at + Vector2(-34, 24), int(p["level"]))
+
+## Its name under it: a newcomer knows what each place is for before tapping it.
+func _name(p: Dictionary) -> void:
+	var font := load(UiKit.BOLD) as Font
+	var text := Loc.t("alliance.buildingDef.%s.name" % p["id"])
+	var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_PX).x
+	var at: Vector2 = p["at"] + Vector2(0.0, 45.0)
+	at.y = minf(at.y, ROOM.y - 7.0)
+	at.x = clampf(at.x - wide * 0.5, 6.0, ROOM.x - wide - 6.0)
+	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_PX, 6, Color(0.1, 0.07, 0.04, 0.9))
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_PX, LIGHT if String(p["id"]) == chosen else Color("fff8e6"))
 
 func _number(at: Vector2, n: int) -> void:
 	draw_circle(at, 14.0, Color(0.1, 0.07, 0.04, 0.88))

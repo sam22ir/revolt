@@ -95,3 +95,17 @@ static func reward_items(reward: Variant, pass_xp := 0) -> Array:
 ## Milliseconds until the daily reset, never below 0.
 static func reset_in(view: Dictionary, now: int) -> int:
 	return maxi(0, int(view.get("resetsAt", now)) - now) if is_view(view) else 0
+
+## The view with a mission, a weekly goal or the quest marked claimed: what the page shows until the server has said what comes next.
+static func with_claimed(view: Dictionary, kind: String, id: String) -> Dictionary:
+	var out := view.duplicate(true)
+	if kind == "quest":
+		if out.get("quest") is Dictionary and String(out["quest"].get("id", "")) == id:
+			out["quest"]["claimed"] = true
+			out["quest"]["done"] = false
+		return out
+	for list: String in ["daily", "weekly"]:
+		for m: Variant in out.get(list, []) if out.get(list) is Array else []:
+			if m is Dictionary and String(m.get("id", "")) == id:
+				m["claimed"] = true
+	return out

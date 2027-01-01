@@ -332,7 +332,7 @@ msgid "reason.not_enough_troops"
 msgstr "عدد المقاتلين في القاعدة غير كافٍ"
 
 msgid "reason.too_many_marches"
-msgstr "جميع خانات الحملات مشغولة"
+msgstr "كل حملاتك في الخارج. رفع مركز القيادة يفتح المزيد، حتى 4."
 
 msgid "reason.not_enough_fuel"
 msgstr "الوقود غير كافٍ للمركبات"
@@ -347,7 +347,19 @@ msgid "reason.not_at_site"
 msgstr "الحملة لم تصل إلى الموقع بعد"
 
 msgid "reason.already_leaving"
-msgstr "الحملة تغادر الموقع بالفعل"
+msgstr "إنها في طريق العودة بالفعل"
+
+msgid "reason.no_such_march"
+msgstr "عادت هذه الحملة بالفعل"
+
+msgid "reason.march_fixed"
+msgstr "لا تتلقى هذه الحملة أوامر وهي ذاهبة"
+
+msgid "reason.not_moving"
+msgstr "هذه الحملة ليست في الطريق"
+
+msgid "reason.crew_full"
+msgstr "في هذا المبنى كل الجنود الذين يتسع لهم"
 
 msgid "reason.not_harvest"
 msgstr "هذه الحملة ليست حصادًا"
@@ -494,7 +506,7 @@ msgid "reason.nothing_offered"
 msgstr "لا شيء لتقديمه"
 
 msgid "reason.not_ready"
-msgstr "يحتاج المبنى إلى التبرعات أولًا قبل إرسال العمال"
+msgstr "يحتاج المبنى إلى التبرعات أولًا قبل إرسال الجنود"
 
 msgid "reason.not_connected"
 msgstr "يجب أن يلامس هذا الموقع أراضي تحالفك"
@@ -906,6 +918,12 @@ msgstr "المعسكر {tag} [{alliance}]"
 
 msgid "map.hq"
 msgstr "مقر التحالف [{tag}]"
+
+msgid "map.alliedDesc"
+msgstr "مبنى لهذا التحالف. لا يمكن لشيء آخر أن يشغل مربعاته."
+
+msgid "map.alliedBuilding"
+msgstr "هذا التحالف يبني هنا."
 
 msgid "map.hqDesc"
 msgstr "المقر الرئيسي لتحالف."
@@ -1613,7 +1631,7 @@ msgid "alliance.buildings.progressDonation"
 msgstr "التبرعات: {count} من {max}"
 
 msgid "alliance.buildings.progressWorkers"
-msgstr "العمال: {count} من {max}"
+msgstr "الجنود: {count} من {max}"
 
 msgid "alliance.buildings.onTheWay"
 msgstr "{count} في الطريق"
@@ -1637,7 +1655,7 @@ msgid "alliance.buildings.donationDone"
 msgstr "اكتملت التبرعات."
 
 msgid "alliance.buildings.ghostHint"
-msgstr "اضغط مربعًا لتحريك الشبح. الأخضر مكان صالح."
+msgstr "المس الخريطة أو اسحبه. حيث يصير أخضر يمكن بناؤه."
 
 msgid "alliance.buildings.buildHere"
 msgstr "ابنِ هنا"
@@ -1646,7 +1664,7 @@ msgid "alliance.buildings.cancelGhost"
 msgstr "إلغاء"
 
 msgid "alliance.buildings.spotOk"
-msgstr "مكان صالح."
+msgstr "يمكن بناؤه هنا."
 
 msgid "alliance.buildings.spotReason.off_map"
 msgstr "خارج الخريطة."
@@ -1658,10 +1676,10 @@ msgid "alliance.buildings.spotReason.not_connected"
 msgstr "يجب أن يلامس المكان أرض التحالف."
 
 msgid "alliance.buildings.sendLock.donate_first"
-msgstr "قدّم التبرع كاملًا أولًا."
+msgstr "يحتاج إلى كل موارده أولًا."
 
 msgid "alliance.buildings.sendLock.nothing"
-msgstr "لا حاجة إلى عمال أكثر."
+msgstr "فيه كل الجنود الذين يتسع لهم."
 
 msgid "alliance.buildings.sendLock.done"
 msgstr "هذا المبنى مكتمل."
@@ -1676,25 +1694,25 @@ msgid "alliance.buildings.slotsFull"
 msgstr "كل خانات المباني مشغولة. ارفع المستوى لبناء المزيد."
 
 msgid "alliance.buildings.sendWorkers"
-msgstr "إرسال عمال"
+msgstr "إرسال جنود"
 
 msgid "alliance.buildings.sendTitle"
-msgstr "إرسال عمال إلى {name}"
+msgstr "جنود إلى {name}"
 
 msgid "alliance.buildings.sendHint"
-msgstr "العمال من {troop}. يبقون في الموقع حتى يكتمل البناء ثم يعودون."
+msgstr "يمشي {troop} إلى الموقع ويبنون حتى يكتمل ثم يعودون. هم حملة من حملاتك."
 
 msgid "alliance.buildings.sendCount"
-msgstr "عدد العمال المرسلين"
+msgstr "عدد الجنود المرسلين"
 
 msgid "alliance.buildings.send"
 msgstr "إرسال"
 
 msgid "alliance.buildings.workersNeeded"
-msgstr "ما زال ينقص {count} من العمال."
+msgstr "يتسع لمزيد من الجنود: {count}."
 
 msgid "alliance.buildings.noWorkersNeeded"
-msgstr "لا حاجة لمزيد من العمال."
+msgstr "لا حاجة لمزيد من الجنود."
 
 msgid "alliance.buildings.noTroops"
 msgstr "لا يوجد {troop} في القاعدة."
@@ -6184,6 +6202,12 @@ msgstr "تسريع العلاج"
 msgid "item.study"
 msgstr "تسريع الدراسة"
 
+msgid "item.march"
+msgstr "تسريع الحملات"
+
+msgid "item.share"
+msgstr "−{percent}٪"
+
 msgid "item.desc.any"
 msgstr "يعمل على كل ما يحتاج وقتًا."
 
@@ -6198,6 +6222,9 @@ msgstr "يقلّص وقت علاج الجرحى."
 
 msgid "item.desc.study"
 msgstr "يقلّص وقت الدراسة."
+
+msgid "item.desc.march"
+msgstr "يقطع نصف ما بقي من طريق الحملة. استعمله على حملة في الخريطة."
 
 msgid "speed.title"
 msgstr "تسريع"
@@ -6599,7 +6626,7 @@ msgid "together.buildDonate"
 msgstr "ما زال يحتاج إلى مؤن."
 
 msgid "together.buildWorkers"
-msgstr "ما زال يحتاج إلى عمال: {count}."
+msgstr "يستطيع الجنود بناءه، المتسع: {count}."
 
 msgid "together.raiseReady"
 msgstr "يمكن رفعه إلى المستوى {level}."
@@ -6635,7 +6662,7 @@ msgid "together.building"
 msgstr "قيد البناء"
 
 msgid "together.workersFor"
-msgstr "عمال إلى {building}"
+msgstr "جنود يبنون: {building}"
 
 msgid "together.atWork"
 msgstr "يعملون"
@@ -6644,13 +6671,13 @@ msgid "together.doneIn"
 msgstr "ينتهون بعد {time}"
 
 msgid "together.waitMore"
-msgstr "ينتظرون عمالًا آخرين"
+msgstr "في الموقع"
 
 msgid "together.comingIn"
 msgstr "في الطريق: {count} · يصلون بعد {time}"
 
 msgid "together.atIt"
-msgstr "العمال يبنون الآن"
+msgstr "الجنود يبنون الآن"
 
 msgid "together.takes"
 msgstr "يستغرق البناء {time} بعد وصولهم جميعًا."
@@ -6871,6 +6898,9 @@ msgstr "ساعة لأي عمل"
 msgid "together.shop.offer.big_supplies"
 msgstr "قافلة كاملة"
 
+msgid "together.shop.offer.quick_march"
+msgstr "طريق سريع"
+
 msgid "together.shop.offer.long_night"
 msgstr "ليلة طويلة"
 
@@ -6963,6 +6993,129 @@ msgstr "أيادٍ كثيرة"
 
 msgid "together.lesson.one_voice"
 msgstr "صوت واحد"
+
+msgid "orders.places"
+msgstr "{count} / {max}"
+
+msgid "orders.soldiers"
+msgstr "الجنود: {count}"
+
+msgid "orders.hasten"
+msgstr "تسريع ({count})"
+
+msgid "orders.recall"
+msgstr "استدعاء"
+
+msgid "orders.sending"
+msgstr "جارٍ الإرسال…"
+
+msgid "orders.inTents"
+msgstr "يخيّمون في خيامهم"
+
+msgid "orders.turned"
+msgstr "تم استدعاؤها"
+
+msgid "orders.where"
+msgstr "يقطع نصف الطريق المتبقي. نادر جدًا: من هدية اليوم السابع، أو حصن محرَّر، أو متجر التحالف."
+
+msgid "orders.noneOut"
+msgstr "هذا يسرّع حملة في الطريق. أرسل حملة ثم المسها على الخريطة."
+
+msgid "orders.nextPlace"
+msgstr "حملة إضافية في الوقت نفسه: {count} في المجموع"
+
+msgid "orders.placeAt"
+msgstr "مركز القيادة بالمستوى {level} يفتح حملة إضافية."
+
+msgid "orders.placesLine"
+msgstr "الحملات الخارجة: {count} من {max}"
+
+msgid "raising.steps.place"
+msgstr "المكان"
+
+msgid "raising.steps.supplies"
+msgstr "المؤن"
+
+msgid "raising.steps.soldiers"
+msgstr "الجنود"
+
+msgid "raising.steps.done"
+msgstr "جاهز"
+
+msgid "raising.title"
+msgstr "كيف نبني معًا"
+
+msgid "raising.ok"
+msgstr "فهمت"
+
+msgid "raising.how"
+msgstr "كيف يعمل هذا؟"
+
+msgid "raising.supplies"
+msgstr "يمكن للجميع التبرع. يحتاج المبنى إلى الموارد قبل أن يبدأ العمل."
+
+msgid "raising.needs"
+msgstr "ينتظر الجنود. يمشي جنودك إليه ويبنون، ثم يعودون عند الانتهاء."
+
+msgid "raising.coming"
+msgstr "الجنود في الطريق. يبدأ العمل بوصول أولهم."
+
+msgid "raising.faster"
+msgstr "المزيد من الجنود يُنهيه أسرع، حتى {count}. لا ينفع أي تسريع هنا."
+
+msgid "raising.full"
+msgstr "فيه كل الجنود الذين يتسع لهم."
+
+msgid "raising.atWork"
+msgstr "الجنود العاملون: {count} · ينتهي خلال {time}"
+
+msgid "raising.enough"
+msgstr "بعدد {count} من الجنود: نحو {time} من العمل"
+
+msgid "raising.call"
+msgstr "اطلب جنودًا من التحالف"
+
+msgid "raising.callText"
+msgstr "نحتاج جنودًا في مبنانا: {building}"
+
+msgid "raising.called"
+msgstr "طُلب في الدردشة"
+
+msgid "raising.open"
+msgstr "افتح الدروس"
+
+msgid "raising.back"
+msgstr "القرية"
+
+msgid "raising.lessonsLeft"
+msgstr "مرات العطاء المتبقية اليوم: {count}"
+
+msgid "raising.lanternsRow"
+msgstr "القائمة: {count} من {max}"
+
+msgid "raising.sparksRow"
+msgstr "شراراتك: {count}"
+
+msgid "raising.fort"
+msgstr "الحصن الكبير"
+
+msgid "raising.fortHint"
+msgstr "هدف للتحالف كله، جديد كل أسبوع"
+
+msgid "raising.squares"
+msgstr "يشغل {count} × {count} من مربعات الخريطة"
+
+msgid "raising.guide.place"
+msgstr "يختار القائد مكانًا على أرضنا. كل مبنى يشغل مربعات حقيقية على الخريطة."
+
+msgid "raising.guide.supplies"
+msgstr "كل عضو يتبرع بالموارد، القليل من كل واحد."
+
+msgid "raising.guide.soldiers"
+msgstr "يرسل الأعضاء جنودًا من معسكراتهم. يمشون إلى الموقع ويبنون، وكل مجموعة حملة من حملاتك."
+
+msgid "raising.guide.sooner"
+msgstr "لا ينفع أي تسريع هنا. المزيد من الجنود وحده يُنهي البناء أسرع."
 
 msgid "language.en"
 msgstr "English"

@@ -7,6 +7,8 @@ const DIR := "res://art/map/"
 const DATA_PATH := "res://data/map-art.json"
 ## Picture px per world px, for an entry that does not say.
 const SCALE := 3.0
+## A picture drawn larger than it was made for: the first headquarters stands on its nine squares.
+const GROWN := {"alliance_hq": 1.65}
 
 static var _data: Dictionary = {}
 ## Kept, so a picture is read from disk once.
@@ -30,7 +32,7 @@ static func texture(name: String) -> Texture2D:
 ## Where piece `name` is drawn when its footprint's centre is at `centre`.
 static func rect(name: String, centre: Vector2) -> Rect2:
 	var e := _entry(name)
-	var px: float = e.get("px", SCALE)
+	var px: float = float(e.get("px", SCALE)) / float(GROWN.get(name, 1.0))
 	return Rect2(centre - Vector2(e["centre"][0], e["centre"][1]) / px, Vector2(e["size"][0], e["size"][1]) / px)
 
 ## The piece a resource site shows.

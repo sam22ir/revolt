@@ -454,10 +454,17 @@ func _on_map_tapped(screen: Vector2) -> void:
 	if _screen != "map" or not _loaded or _map.snapshot.is_empty():
 		return
 	if _spot_building != "":
-		var spot := MapPicker.tile_under(_map.size, _camera.world_at(screen))
+		var spot := _spot_at(screen)
 		if spot != AllianceGhostModel.NO_TILE:
 			_move_ghost(spot)
 		return
+	# A column on the road is over the ground: it is asked first.
+	var march := _map.markers().pick(_camera.world_at(screen))
+	if march != "":
+		_select_tile(Vector2i(-1, -1))
+		_march_tokens.choose(march)
+		return
+	_march_tokens.dismiss()
 	var tile := _tile_at(screen)
 	var site := _alliance_building_at(tile)
 	if site != "":
@@ -474,15 +481,20 @@ func _tile_at(screen: Vector2) -> Vector2i:
 func _on_map_pressed(screen: Vector2) -> void:
 	if _spot_building == "" or _screen != "map" or _spot_bar.get_global_rect().has_point(screen):
 		return
-	if _ghost_tile != AllianceGhostModel.NO_TILE and MapPicker.tile_under(_map.size, _camera.world_at(screen)) == _ghost_tile:
+	if _ghost_tile != AllianceGhostModel.NO_TILE and AllianceBuildingsModel.ground_of(_spot_building, _ghost_tile).has_point(MapPicker.tile_under(_map.size, _camera.world_at(screen))):
 		_ghost_drag = true
 		_camera.pan_blocked = true
+
+## Where the ghost goes for a finger there: its squares lie round the finger. NO_TILE off the map.
+func _spot_at(screen: Vector2) -> Vector2i:
+	var at := _camera.world_at(screen)
+	return AllianceGhostModel.NO_TILE if MapPicker.tile_under(_map.size, at).x < 0 else AllianceGhostModel.corner_at(at, AllianceBuildingsModel.span_of(_spot_building))
 
 ## The held pointer over the ghost's drag: the ghost follows the tile under it; the tint and Build here update at each step.
 func _on_map_dragged(screen: Vector2) -> void:
 	if not _ghost_drag:
 		return
-	var tile := MapPicker.tile_under(_map.size, _camera.world_at(screen))
+	var tile := _spot_at(screen)
 	if tile != AllianceGhostModel.NO_TILE and tile != _ghost_tile:
 		_move_ghost(tile)
 
@@ -497,7 +509,7 @@ func _alliance_building_at(tile: Vector2i) -> String:
 	if not a is Dictionary or not a.get("buildings") is Array:
 		return ""
 	for b: Variant in a["buildings"]:
-		if b is Dictionary and int(b.get("x", -1)) == tile.x and int(b.get("y", -1)) == tile.y:
+		if b is Dictionary and AllianceBuildingsModel.ground_of(String(b.get("building", "")), Vector2i(int(b.get("x", -9)), int(b.get("y", -9)))).has_point(tile):
 			return String(b.get("building", ""))
 	return ""
 
@@ -512,24 +524,26 @@ func _start_spot_pick(building: String) -> void:
 	_spot_territory = AllianceSpotModel.tile_set(AllianceBuildingsModel.territory_tiles(a.get("territory")))
 	var builds: Array = a["buildings"] if a.get("buildings") is Array else []
 	_spot_blocked = AllianceSpotModel.blocked_set(_map.snapshot, builds, building)
-	_spot_valid = AllianceSpotModel.valid_tiles(_map.size, _spot_territory, _spot_blocked)
+	_spot_blocked.merge(AllianceSpotModel.rough_ground(_spot_territory, _map.size, int(_map.snapshot["terrainSeed"]), _map.flags()))
+	var span := AllianceBuildingsModel.span_of(building)
+	_spot_valid = AllianceSpotModel.valid_tiles(_map.size, _spot_territory, _spot_blocked, span)
 	var hq: Variant = a.get("hq")
 	var hq_tile := Vector2i(int(hq["x"]), int(hq["y"])) if hq is Dictionary else Vector2i(0, 0)
 	_select_tile(Vector2i(-1, -1))
 	_show_screen("map")
-	_map.set_spot_tiles(_spot_valid)
+	_map.set_spot_tiles(AllianceSpotModel.lit_squares(_spot_valid, span))
 	_spot_bar.show_for(AllianceBuildingsModel.name_of(building))
 	var start := AllianceGhostModel.default_tile(hq_tile, _spot_valid)
 	_move_ghost(start)
 	# Centre the map on the ghost, so the spot is in view when placement starts.
 	if start != AllianceGhostModel.NO_TILE:
-		_camera.focus_world(Iso.tile_to_world(start.x + 0.5, start.y + 0.5))
+		_camera.focus_world(AllianceBuildingsModel.middle_of(AllianceBuildingsModel.ground_of(building, start)))
 
 ## Puts the ghost on `tile` (any tile on the map): the map tints it green or red, and the bar says whether Build here may be pressed.
 func _move_ghost(tile: Vector2i) -> void:
 	_ghost_tile = tile
-	var reason := AllianceGhostModel.reason(tile, _map.size, _spot_territory, _spot_blocked)
-	_map.set_ghost(tile, reason == AllianceSpotModel.REASON_OK)
+	var reason := AllianceGhostModel.reason(tile, _map.size, _spot_territory, _spot_blocked, AllianceBuildingsModel.span_of(_spot_building))
+	_map.set_ghost(tile, reason == AllianceSpotModel.REASON_OK, _spot_building)
 	_spot_bar.set_spot(tile, reason)
 
 ## "Build here": starts the building at the ghost's tile. A refusal's reason shows on the bar; a success ends the placement.
@@ -633,13 +647,12 @@ func _open_harvest_sheet(site: Dictionary) -> void:
 		return
 	_march_sheet.open(site, from, "harvest")
 
-## Calls a harvest march home (the Recall button on the tile sheet, `from_tile`, or in the marches list), then fetches the base again.
+## Calls a march home (the button on the tile sheet, `from_tile`, or on the march's card), then fetches the base again.
 ## "not_found" means there was nothing to recall (it came home already): no message. Any other refusal shows its reason on the sheet
 ## that sent it, and only there (the tile sheet only while it still shows that tile).
 func _recall_harvest(march_id: String, from_tile: bool) -> void:
 	var tile := _tile_panel.tile()
-	var verdict: Dictionary = await _session.harvest_recall(march_id)
-	_session.refresh()
+	var verdict: Dictionary = await _session.recall_march(march_id)
 	_tile_panel.refresh()
 	var reason := ""
 	if not (verdict["ok"] or verdict["reason"] in ["", "not_found"]):
@@ -649,6 +662,26 @@ func _recall_harvest(march_id: String, from_tile: bool) -> void:
 			_tile_panel.show_notice(reason)
 	else:
 		_march_tokens.show_notice(reason)
+
+## Spends one of the rare march speed-ups on a march that is out.
+func _hasten_march(march_id: String) -> void:
+	var verdict: Dictionary = await _session.hasten_march(march_id)
+	if verdict["ok"]:
+		GameSound.play("march")
+	_march_tokens.show_notice("" if verdict["ok"] or verdict["reason"] in ["", "not_found"] else _said(verdict))
+
+## A speed-up tapped in the bag: most open the sheet of what runs now; the one for marches goes to a march on the map.
+func _use_item(id: String) -> void:
+	if id != ItemModel.march_item():
+		_speed_sheet.open("", id)
+		return
+	for r: Dictionary in MarchesModel.rows(_own_marches(), _clock.now_ms(Time.get_ticks_msec())):
+		if r["can_hasten"]:
+			_show_screen("map")
+			_look_at_march(String(r["id"]))
+			_march_tokens.choose.call_deferred(String(r["id"]))
+			return
+	_news.say(Loc.t("orders.noneOut"))
 
 ## One chat line from the player, as a frame on the alliance socket; false when the socket is not open.
 func _send_chat(text: String) -> bool:
@@ -1182,13 +1215,13 @@ func _build_hud() -> void:
 	_bag_screen.setup(_session)
 	_bag_screen.closed.connect(func() -> void: _show_screen(_home))
 	_hud_root.add_child(_bag_screen)
-	_bag_screen.item_requested.connect(func(id: String) -> void: _speed_sheet.open("", id))
+	_bag_screen.item_requested.connect(_use_item)
 	_gifts_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_gifts_screen.visible = false
 	_gifts_screen.setup(_session)
 	_gifts_screen.closed.connect(func() -> void: _show_screen(_home))
 	_gifts_screen.open_requested.connect(_offer_reward)
-	_gifts_screen.item_requested.connect(func(id: String) -> void: _speed_sheet.open("", id))
+	_gifts_screen.item_requested.connect(_use_item)
 	_hud_root.add_child(_gifts_screen)
 	_gifts_button.pressed.connect(func() -> void: _show_screen("gifts"))
 	_speed_sheet.setup(_session)
@@ -1291,6 +1324,7 @@ func _build_hud() -> void:
 			_march_sheet.open(v, from, "aid"))
 	_tile_panel.recall_requested.connect(func(march_id: String) -> void: _recall_harvest(march_id, true))
 	_march_tokens.recall_requested.connect(func(march_id: String) -> void: _recall_harvest(march_id, false))
+	_march_tokens.hasten_requested.connect(_hasten_march)
 	_alliance_screen.rally_join_requested.connect(func(rally: Dictionary) -> void: _open_march_sheet(RallyModel.npc_of(rally), "rally_join", rally))
 	_alliance_screen.pick_map_requested.connect(_start_spot_pick)
 	_alliance_screen.look_requested.connect(func(tile: Vector2i) -> void:
@@ -1555,15 +1589,25 @@ func _place_march_tokens() -> void:
 
 ## Where a march of the player's is now, on the map.
 func _look_at_march(id: String) -> void:
-	for m: Dictionary in (_map.snapshot.get("marches", []) as Array) + _map.markers().extra():
-		if String(m["id"]) == id:
+	for m: Dictionary in _own_marches() + (_map.snapshot.get("marches", []) as Array):
+		if MarchesModel.own_id(m) == id:
+			if not m.has("to"):
+				m = m.merged({"to": m["target"]})
 			var at := MarchesModel.position(m, _clock.now_ms(Time.get_ticks_msec()))
 			_select_tile(Vector2i(-1, -1))
 			_look_at_tile(Vector2i(int(at["x"]), int(at["y"])), false)
 
-## The player's marches: the camp's own, and their workers out for the alliance.
+## The player's marches: the camp's own, their soldiers building for the alliance (who know from it when they will be done) and the
+## expedition.
 func _own_marches() -> Array:
-	return (_session.state.get("marches", []) as Array) + AllianceBuildingsModel.work_marches(_session.alliance).filter(func(m: Dictionary) -> bool: return m["mine"])
+	var now := _clock.now_ms(Time.get_ticks_msec())
+	return MarchesModel.own(_session.state, AllianceBuildingsModel.work_marches(_session.alliance), now)
+
+## How many marches are out, how many may be, and how many of the rare march speed-ups are in the bag.
+func _march_limits() -> Dictionary:
+	if _session.state.is_empty():
+		return {}
+	return {"out": MarchModel.out_now(_session.state), "max": MarchModel.places(int(_session.levels.get("hq", 1))), "items": ItemModel.march_items(_session.state)}
 
 ## The columns the server's map does not send: the player's guards and workers, and the workers of the other members.
 func _off_map_marches(own: Array) -> Array:
@@ -1683,7 +1727,7 @@ func _close_find() -> void:
 func _ask_to_move(what: String, tile: Vector2i) -> void:
 	_tile_panel.visible = false
 	_move_sheet.open(what, {"tile": tile, "land": LandLook.at(tile.x, tile.y), "sheltered": _alliance_ground().has(tile)}, {
-		"state": _session.state, "resources": _amounts_now(), "hq": int(_session.levels.get("hq", 1)), "home": _session.background,
+		"state": _session.state, "resources": _amounts_now(), "hq": int(_session.levels.get("hq", 1)), "home": _session.background, "at": _map.own_base_tile(),
 		"rest": LandModel.rest_left(_session.account.get("landMovedAt"), _clock.now_ms(Time.get_ticks_msec())),
 	})
 
@@ -1954,7 +1998,8 @@ func _process(_delta: float) -> void:
 			_minimap_ms = Time.get_ticks_msec()
 			_map_tools.minimap.set_snapshot(_map.snapshot, now, _map.region_grid(), _map.land_picture())
 			_find_sheet.set_snapshot(_map.snapshot)
-		_march_tokens.update_view(own_marches, now, _march_sheet.is_open() or _neighbours_sheet.visible or _move_sheet.visible or _find_sheet.visible)
+		_march_tokens.update_view(own_marches, now, _march_sheet.is_open() or _neighbours_sheet.visible or _move_sheet.visible or _find_sheet.visible or _spot_building != "", _march_limits())
+		_map.markers().chosen = _march_tokens.open_card()
 	else:
 		_march_tokens.visible = false
 	var askable := ["upgrade", "upgrade2", "training"].filter(func(kind: String) -> bool: return HelpModel.can_ask(_session.alliance, _session.help, kind, now))

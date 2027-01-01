@@ -1,8 +1,9 @@
 class_name VillagePanel
 extends ScrollContainer
-## The Village tab of the alliance page: how far the alliance is, and four parts to choose from. The village is one picture to tap
-## (VillagePicture) with the place that was tapped, what it gives and what it wants; the lanterns, the academy and the shop have panels of
-## their own. It draws what the session holds and asks the screen for every action; the server decides.
+## The Village tab of the alliance page, one thing under the other: how far the alliance is, its village as one picture to tap (VillagePicture),
+## the place that was tapped with the step it is at and the one thing to do about it, and three rows that open the lessons, the lanterns and
+## the shop as pages of their own, each with the way back on top. It draws what the session holds and asks the screen for every action; the
+## server decides.
 
 ## kind: "build" (choose its place on the map), "donate", "workers", "raise" or "hq" (choose the headquarters' place).
 signal action_requested(kind: String, building: String)
@@ -10,8 +11,11 @@ signal lesson_given(id: String)
 signal first_marked(id: String)
 signal bought(id: String)
 signal look_requested(tile: Vector2i)
+## The player asks the others for soldiers at a building.
+signal call_requested(building: String)
 
-const PARTS: Array[String] = ["village", "lanterns", "academy", "shop"]
+## The pages behind the village, with the icon of their rows.
+const ROOMS := {"academy": "book", "lanterns": "lantern", "shop": "spark"}
 
 const MUTED := HudTheme.TEXT_SECOND
 const FILLED := Color("7d9a3a")
@@ -23,8 +27,10 @@ var part := "village"
 var lanterns := LanternPanel.new()
 var academy := AcademyPanel.new()
 var shop := ShopPanel.new()
-var _parts := HBoxContainer.new()
-var _dots := {}
+var guide := VillageGuide.new()
+var _back := Button.new()
+var _rooms := {}
+var _called := {}
 var _state := {}
 var _now := 0.0
 var _alliance := {}
@@ -33,6 +39,7 @@ var _held := {}
 var _hq := 1
 var _key := ""
 var _box := VBoxContainer.new()
+var _ask := Button.new()
 var _title := UiKit.label("", UiKit.TITLE, HudTheme.BUTTON_TEXT, true)
 var _next := UiKit.label("", UiKit.SMALL, MUTED, false, true)
 var _level_bar := SegmentBar.new()
@@ -51,17 +58,40 @@ func _init() -> void:
 	var head := UiKit.card()
 	var top := UiKit.card_body(head)
 	top.add_theme_constant_override("separation", roundi(HudTheme.px(5)))
-	top.add_child(_title)
+	var line := HBoxContainer.new()
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(_title)
+	_ask.focus_mode = Control.FOCUS_NONE
+	_ask.mouse_filter = Control.MOUSE_FILTER_PASS
+	_ask.text = "?"
+	_ask.custom_minimum_size = Vector2.ONE * HudTheme.px(36)
+	HudTheme.dress(_ask, "wood")
+	_ask.pressed.connect(func() -> void:
+		guide.visible = not guide.visible
+		scroll_vertical = 0)
+	line.add_child(_ask)
+	top.add_child(line)
 	top.add_child(_level_bar)
 	top.add_child(_next)
-	_parts.add_theme_constant_override("separation", roundi(HudTheme.px(5)))
-	var group := ButtonGroup.new()
-	for id: String in PARTS:
-		_parts.add_child(_part_button(id, group))
-	_box.add_child(_parts)
+	# The way back from a page behind the village.
+	_back.focus_mode = Control.FOCUS_NONE
+	_back.mouse_filter = Control.MOUSE_FILTER_PASS
+	_back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_back.custom_minimum_size.y = HudTheme.px(UiKit.TAP)
+	HudTheme.dress(_back, "wood")
+	_back.pressed.connect(show_part.bind("village"))
+	_box.add_child(_back)
+	guide.visible = not VillageGuide.was_read()
+	_homes.add_child(guide)
 	_homes.add_child(head)
 	_homes.add_child(picture)
 	_homes.add_child(_place)
+	for id: String in ROOMS:
+		var row := ListRow.new(ROOMS[id], true, 40.0)
+		row.trailing.add_child(UiKit.label(UiKit.arrow(), UiKit.TITLE, HudTheme.RING, true))
+		row.pressed.connect(show_part.bind(id))
+		_rooms[id] = row
+		_homes.add_child(row)
 	for home: VBoxContainer in [_homes, _place]:
 		home.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		home.add_theme_constant_override("separation", roundi(HudTheme.px(8)))
@@ -75,32 +105,20 @@ func _init() -> void:
 	show_part(part)
 	picture.picked.connect(choose)
 
-## One of the four parts.
-func _part_button(id: String, group: ButtonGroup) -> Button:
-	var button := Button.new()
-	button.name = id
-	button.text = Loc.t("together.rooms." + id)
-	button.toggle_mode = true
-	button.button_group = group
-	button.focus_mode = Control.FOCUS_NONE
-	button.mouse_filter = Control.MOUSE_FILTER_PASS
-	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.clip_text = true
-	button.custom_minimum_size.y = HudTheme.px(UiKit.TAP)
-	HudTheme.dress(button, "wood", "amber")
-	button.pressed.connect(show_part.bind(id))
-	_dots[id] = button
-	return button
-
 func show_part(id: String) -> void:
 	part = id
-	for one: String in _dots:
-		(_dots[one] as Button).set_pressed_no_signal(one == id)
 	_homes.visible = id == "village"
+	_back.visible = id != "village"
 	lanterns.visible = id == "lanterns"
 	academy.visible = id == "academy"
 	shop.visible = id == "shop"
 	scroll_vertical = 0
+
+## Leaves a page behind the village; false when the village itself is showing.
+func step_back() -> bool:
+	var was := part != "village"
+	show_part("village")
+	return was
 
 ## Opens the card of a building (or of its empty place); a lantern's is its row among the others.
 func choose(id: String) -> void:
@@ -180,8 +198,27 @@ func _draw_all() -> void:
 	lanterns.show_alliance(_alliance, _now)
 	academy.show_alliance(_alliance, _held, _hq)
 	shop.show_alliance(_alliance, _state)
-	for id: String in _dots:
-		(_dots[id] as Button).text = Loc.t("together.rooms." + id)
+	_back.text = "%s %s" % ["→" if is_layout_rtl() else "←", Loc.t("raising.back")]
+	if _lang != Fmt.lang():
+		_lang = Fmt.lang()
+		guide.draw_words()
+	_draw_rooms()
+
+var _lang := Fmt.lang()
+
+## The rows of the pages behind the village, each with the one number that matters there.
+func _draw_rooms() -> void:
+	var lang := Fmt.lang()
+	var subs := {
+		"academy": Loc.t("raising.lessonsLeft", {"count": Fmt.amount(lang, AllianceHomeModel.gives_left(_alliance))}),
+		"lanterns": Loc.t("raising.lanternsRow", {"count": Fmt.amount(lang, LanternModel.posts(_alliance).size()), "max": Fmt.amount(lang, LanternModel.room_for(_alliance))}),
+		"shop": Loc.t("raising.sparksRow", {"count": Fmt.amount(lang, ShopModel.sparks(_state))}),
+	}
+	var titles := {"academy": "together.lessons", "lanterns": "together.rooms.lanterns", "shop": "together.shop.title"}
+	for id: String in _rooms:
+		var row: ListRow = _rooms[id]
+		row.title.text = Loc.t(titles[id])
+		row.subtitle.text = subs[id]
 
 func _draw_level() -> void:
 	var lang := Fmt.lang()
@@ -194,7 +231,6 @@ func _draw_level() -> void:
 	_level_bar.parts = [[1.0 if top else float(int(s["points"]) - from), LEARNED]]
 	_level_bar.queue_redraw()
 	_next.text = Loc.t("alliance.buildings.topLevel") if top else Loc.t("alliance.buildings.nextLevel", {"points": Fmt.amount(lang, int(s["next_points"]) - int(s["points"])), "level": Fmt.amount(lang, int(s["level"]) + 1)})
-	_next.text += " · " + Loc.t("alliance.buildings.slotsLine", {"used": Fmt.amount(lang, s["slots_used"]), "total": Fmt.amount(lang, s["slots_total"])})
 
 func _leader() -> bool:
 	return String(_alliance.get("myRank", "")) == "leader"
@@ -233,6 +269,8 @@ func _building_card(id: String) -> Control:
 	words.add_child(UiKit.label(AllianceBuildingsModel.effect_text(id, maxi(level, 1)), UiKit.BODY, HudTheme.TEXT, false, true))
 	head.add_child(words)
 	body.add_child(head)
+	if b.is_empty() or String(b["status"]) == AllianceBuildingsModel.STATUS_BUILDING:
+		body.add_child(StepStrip.new("" if b.is_empty() else AllianceBuildingsModel.step_of(b)))
 	if b.is_empty():
 		_empty_place(body, id)
 	elif String(b["status"]) == AllianceBuildingsModel.STATUS_BUILDING:
@@ -243,50 +281,81 @@ func _building_card(id: String) -> Control:
 
 func _empty_place(body: VBoxContainer, id: String) -> void:
 	var s := AllianceBuildingsModel.level_summary(_alliance)
+	if int(s["slots_used"]) >= int(s["slots_total"]):
+		body.add_child(_say(Loc.t("together.emptyHint")))
+		return
+	body.add_child(_say("%s %s" % [Loc.t("raising.guide.place" if _leader() else "together.noHqMember"), Loc.t("raising.squares", {"count": Fmt.amount(Fmt.lang(), AllianceBuildingsModel.span_of(id))})]))
 	var need := AllianceBuildingsModel.first_need(id)
 	body.add_child(UiKit.chips(need.keys().filter(func(r: String) -> bool: return int(need[r]) > 0).map(func(r: String) -> Control: return UiKit.cost_chip(r, Fmt.amount(Fmt.lang(), need[r]), false))))
-	if int(s["slots_used"]) >= int(s["slots_total"]):
-		body.add_child(UiKit.label(Loc.t("together.emptyHint"), UiKit.SMALL + 0.5, MUTED, false, true))
-	elif _leader():
+	if _leader():
 		body.add_child(_button(Loc.t("together.place"), "build", id))
-	else:
-		body.add_child(UiKit.label(Loc.t("together.noHqMember"), UiKit.SMALL + 0.5, MUTED, false, true))
 
+func _say(text: String) -> Label:
+	return UiKit.label(text, UiKit.BODY, HudTheme.TEXT, false, true)
+
+## A building under way: what it waits for in one sentence, how far that is, and the button for it.
 func _under_way(body: VBoxContainer, b: Dictionary) -> void:
 	var lang := Fmt.lang()
+	var id := String(b["building"])
 	var p := AllianceBuildingsModel.progress(b)
-	if AllianceBuildingsModel.finish_at(b) > 0.0:
-		# Everyone is there: only the time counts now.
-		body.add_child(UiKit.fact("hammer", Loc.t("together.atIt")))
+	var step := AllianceBuildingsModel.step_of(b)
+	if step == "supplies":
+		body.add_child(_say(Loc.t("raising.supplies")))
+		body.add_child(SegmentBar.new(1.0, [[clampf(float(p["donation_fraction"]), 0.0, 1.0), FILLED]]))
+		body.add_child(UiKit.label(Loc.t("alliance.buildings.progressDonation", {"count": Fmt.amount(lang, p["donation_given"]), "max": Fmt.amount(lang, p["donation_total"])}), UiKit.SMALL + 0.5, MUTED))
+		body.add_child(_button(Loc.t("alliance.buildings.donate"), "donate", id))
+		return
+	if step == "building" or AllianceBuildingsModel.work_share(b, _now) > 0.0:
 		var bar := SegmentBar.new(1.0, [[0.0, FILLED]])
 		body.add_child(bar)
-		var left := UiKit.label("", UiKit.BODY, HudTheme.RING, true)
-		body.add_child(left)
 		_running.append(func(now: float) -> void:
-			left.text = Loc.t("together.doneIn", {"time": Fmt.duration(maxf(0.0, AllianceBuildingsModel.finish_at(b) - now))})
-			bar.parts = [[AllianceBuildingsModel.built_share(b, now), FILLED]]
+			bar.parts = [[AllianceBuildingsModel.work_share(b, now), FILLED]]
 			bar.queue_redraw())
-		return
-	for line: Array in [["progressDonation", p["donation_given"], p["donation_total"], p["donation_fraction"]], ["progressWorkers", p["workers"], p["workers_need"], p["workers_fraction"]]]:
-		body.add_child(UiKit.label(Loc.t("alliance.buildings." + String(line[0]), {"count": Fmt.amount(lang, line[1]), "max": Fmt.amount(lang, line[2])}), UiKit.SMALL + 0.5, HudTheme.TEXT))
-		body.add_child(SegmentBar.new(1.0, [[clampf(float(line[3]), 0.0, 1.0), FILLED]]))
+	if step == "building":
+		var left := UiKit.label("", UiKit.BODY, HudTheme.RING, true, true)
+		body.add_child(left)
+		_running.append(func(now: float) -> void: left.text = Loc.t("raising.atWork", {"count": Fmt.amount(lang, int(b["workers"])), "time": Fmt.duration(maxf(0.0, AllianceBuildingsModel.finish_at(b) - now))}))
+	else:
+		body.add_child(_say(Loc.t("raising.coming" if step == "coming" else "raising.needs")))
 	if int(p["workers_on_way"]) > 0:
 		var coming := UiKit.label("", UiKit.SMALL + 0.5, HudTheme.RING, true, true)
 		body.add_child(coming)
-		var last := 0.0
-		for m: Variant in b.get("marches", []) if b.get("marches") is Array else []:
-			last = maxf(last, float(m["arriveAt"]))
-		_running.append(func(now: float) -> void: coming.text = Loc.t("together.comingIn", {"count": Fmt.amount(lang, p["workers_on_way"]), "time": Fmt.duration(maxf(0.0, last - now))}))
-	if WireCheck.is_num(b.get("buildMs")):
-		body.add_child(UiKit.label(Loc.t("together.takes", {"time": Fmt.duration(float(b["buildMs"]))}), UiKit.SMALL, MUTED, false, true))
-	if AllianceBuildingsModel.can_donate(b):
-		body.add_child(_button(Loc.t("alliance.buildings.donate"), "donate", String(b["building"])))
-	elif AllianceBuildingsModel.can_send_workers(b):
-		body.add_child(_button(Loc.t("alliance.buildings.sendWorkers"), "workers", String(b["building"])))
+		var marches: Array = b["marches"] if b.get("marches") is Array else []
+		_running.append(func(now: float) -> void:
+			var first := INF
+			for m: Dictionary in marches:
+				if float(m["arriveAt"]) > now:
+					first = minf(first, float(m["arriveAt"]))
+			coming.text = Loc.t("together.comingIn", {"count": Fmt.amount(lang, p["workers_on_way"]), "time": Fmt.duration(maxf(0.0, first - now) if first < INF else 0.0)}))
+	if not AllianceBuildingsModel.can_send_workers(b):
+		body.add_child(UiKit.label(Loc.t("raising.full"), UiKit.SMALL + 0.5, MUTED, false, true))
+	else:
+		body.add_child(UiKit.label(Loc.t("raising.faster", {"count": Fmt.amount(lang, int(b.get("workersMax", p["workers_need"])))}), UiKit.SMALL + 0.5, MUTED, false, true))
+		body.add_child(_button(Loc.t("alliance.buildings.sendWorkers"), "workers", id))
+		var call := Button.new()
+		call.text = Loc.t("raising.called" if _called.has(id) else "raising.call")
+		call.disabled = _called.has(id)
+		call.focus_mode = Control.FOCUS_NONE
+		call.mouse_filter = Control.MOUSE_FILTER_PASS
+		call.custom_minimum_size.y = HudTheme.px(UiKit.TAP)
+		HudTheme.dress(call, "wood")
+		call.pressed.connect(func() -> void: call_requested.emit(id))
+		body.add_child(call)
+	for set_time: Callable in _running:
+		set_time.call(_now)
+
+## The call for soldiers went out to the chat: once for each building while the page lives, so nobody floods it.
+func called(id: String) -> void:
+	_called[id] = true
+	redraw()
 
 func _standing(body: VBoxContainer, b: Dictionary, level: int) -> void:
 	var lang := Fmt.lang()
 	var id := String(b["building"])
+	if id == "academy":
+		var lessons := UiKit.go_button(Loc.t("raising.open"))
+		lessons.pressed.connect(show_lessons)
+		body.add_child(lessons)
 	var lock := AllianceBuildingsModel.raise_lock(b, int(_alliance.get("level", 1)))
 	if lock == "top":
 		body.add_child(UiKit.label(Loc.t("together.top"), UiKit.SMALL + 0.5, MUTED, false, true))

@@ -86,6 +86,8 @@ var _quiet := EmptyState.new("victory")
 var _rallies_head := UiKit.label("", UiKit.BODY + 1.0, HudTheme.RING, true)
 var _help_head := UiKit.label("", UiKit.BODY + 1.0, HudTheme.RING, true)
 var _perks_card := UiKit.section("effects")
+var _perks_fold := ListRow.new("effects", true, 40.0)
+var _fort_fold := ListRow.new("npc_fortified_line", true, 40.0)
 var _perks_rows := VBoxContainer.new()
 var _guards_note := UiKit.note("", "lend_hand")
 var _rallies_rows := VBoxContainer.new()
@@ -131,6 +133,8 @@ func step_back() -> bool:
 	_chat_menu.visible = false
 	_sheet.close()
 	_friend_sheet.close()
+	if not was and _joined.visible and _tab == "village":
+		return _village.step_back()
 	return was
 
 func _ready() -> void:
@@ -186,6 +190,7 @@ func setup(session: Session) -> void:
 	add_child(_chat_menu)
 	_chat_menu.report_requested.connect(func(id: int) -> void: _tell_chat(await _session.report_message(id), "chat.reported"))
 	_chat_menu.block_requested.connect(func(handle: String) -> void: _tell_chat(await _session.block_player(handle, true), "chat.hidden"))
+	_village.call_requested.connect(_call_for_soldiers)
 	_village.look_requested.connect(func(tile: Vector2i) -> void: look_requested.emit(tile))
 	# What the player holds decides whether they can give.
 	session.state_changed.connect(func() -> void:
@@ -198,6 +203,7 @@ func setup(session: Session) -> void:
 func setup_live(live: LiveService) -> void:
 	_live = live
 	fort.setup(live)
+	live.changed.connect(_open_for_prize)
 
 func _on_chat_changed() -> void:
 	_update_chat_badge()
@@ -350,8 +356,28 @@ func _build_home() -> void:
 	_quiet.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_perks_rows.add_theme_constant_override("separation", roundi(HudTheme.px(4)))
 	UiKit.card_body(_perks_card).add_child(_perks_rows)
-	for part: Control in [_cards_box, _quiet, _guards_note, _rallies_head, _rallies_rows, _help_head, _help_rows, _perks_card, fort]:
+	for part: Control in [_cards_box, _quiet, _guards_note, _rallies_head, _rallies_rows, _help_head, _help_rows]:
 		box.add_child(part)
+	# What is only good to know stays shut until it is asked for, so the page is short.
+	for pair: Array in [[_perks_fold, _perks_card], [_fort_fold, fort]]:
+		var row: ListRow = pair[0]
+		var inside: Control = pair[1]
+		inside.visible = false
+		row.trailing.add_child(UiKit.label("+", UiKit.BIG, HudTheme.RING, true))
+		row.pressed.connect(_fold.bind(row, inside))
+		box.add_child(row)
+		box.add_child(inside)
+
+func _fold(row: ListRow, inside: Control) -> void:
+	inside.visible = not inside.visible
+	(row.trailing.get_child(0) as Label).text = "−" if inside.visible else "+"
+	if inside == fort and inside.visible:
+		fort.refresh()
+
+## A prize of the fort that waits is never hidden.
+func _open_for_prize() -> void:
+	if not fort.visible and FortModel.is_view(_live.fort) and (_live.fort["parts"] as Array).any(func(p: Dictionary) -> bool: return FortModel.part_state(_live.fort, p) == "ready"):
+		_fold(_fort_fold, fort)
 
 ## Called every frame while the screen shows: the Help tab's rows are rebuilt only when what they show changes (the language, or
 ## a request's id, kind, helps, mine, helped, or the open set), and only the countdown texts change per frame, so a Help button is
@@ -685,6 +711,10 @@ func _retranslate() -> void:
 	_rallies_head.text = Loc.t("rally.list")
 	_help_head.text = Loc.t("help.list")
 	UiKit.section_title(_perks_card).text = Loc.t("together.perks")
+	_perks_fold.title.text = Loc.t("together.perks")
+	_perks_fold.subtitle.visible = false
+	_fort_fold.title.text = Loc.t("raising.fort")
+	_fort_fold.subtitle.text = Loc.t("raising.fortHint")
 	UiKit.section_title(_companions_card).text = Loc.t("together.companions")
 	_companions_hint.text = Loc.t("together.companionsHint")
 	fort.refresh()
@@ -799,6 +829,13 @@ func _on_building_action(kind: String, building: String) -> void:
 			_tell(await _session.raise_building(building))
 		_:
 			_sheet.open(kind, building)
+
+## Asks for soldiers at a building where everybody reads it: the alliance's chat, in the player's own name and language.
+func _call_for_soldiers(building: String) -> void:
+	if bool(send_chat.call(Loc.t("raising.callText", {"building": AllianceBuildingsModel.name_of(building)}))):
+		_village.called(building)
+	else:
+		show_note("chat.notSent")
 
 ## Shows the Village tab (after a build starts on the map), with the card of `building` open.
 func show_buildings(building := "") -> void:
