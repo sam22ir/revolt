@@ -130,6 +130,12 @@ func choose(id: String) -> void:
 	chosen = id
 	_key = ""
 	_draw_all()
+	# Its card comes into view under the picture.
+	if is_inside_tree():
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if part == "village" and not guide.visible:
+			ensure_control_visible(_place)
 
 ## Draws the tab from the alliance view. `era` is the server's era now, `held` the resources in store, `hq` the player's command post,
 ## `state` the player's camp (its sparks).

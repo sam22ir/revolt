@@ -6,7 +6,7 @@ extends Control
 signal picked(building: String)
 
 ## The picture's own size, in the map's world px; it is scaled to the page's width.
-const ROOM := Vector2(560.0, 340.0)
+const ROOM := Vector2(560.0, 364.0)
 const HALL := Vector2(280.0, 172.0)
 const SPOTS: Array[Vector2] = [Vector2(88.0, 108.0), Vector2(474.0, 106.0), Vector2(70.0, 246.0), Vector2(206.0, 302.0), Vector2(490.0, 246.0), Vector2(354.0, 302.0)]
 const EMPTY := Color(0.32, 0.27, 0.16, 0.22)
@@ -85,17 +85,17 @@ func _place(p: Dictionary) -> void:
 	if p["state"] == "building":
 		var hammer := HudIcon.load_texture("hammer")
 		if hammer != null:
-			draw_circle(at + Vector2(34, 22), 16.0, Color(0.1, 0.07, 0.04, 0.85))
-			draw_texture_rect(hammer, Rect2(at + Vector2(21, 9), Vector2.ONE * 26.0), false)
+			draw_circle(at + Vector2(44, 4), 16.0, Color(0.1, 0.07, 0.04, 0.85))
+			draw_texture_rect(hammer, Rect2(at + Vector2(31, -9), Vector2.ONE * 26.0), false)
 	if int(p["level"]) > 0:
-		_number(at + Vector2(-34, 24), int(p["level"]))
+		_number(at + Vector2(-44, 6), int(p["level"]))
 
 ## Its name under it: a newcomer knows what each place is for before tapping it.
 func _name(p: Dictionary) -> void:
 	var font := load(UiKit.BOLD) as Font
 	var text := Loc.t("alliance.buildingDef.%s.name" % p["id"])
 	var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_PX).x
-	var at: Vector2 = p["at"] + Vector2(0.0, 45.0)
+	var at: Vector2 = p["at"] + Vector2(0.0, 50.0)
 	at.y = minf(at.y, ROOM.y - 7.0)
 	at.x = clampf(at.x - wide * 0.5, 6.0, ROOM.x - wide - 6.0)
 	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_PX, 6, Color(0.1, 0.07, 0.04, 0.9))

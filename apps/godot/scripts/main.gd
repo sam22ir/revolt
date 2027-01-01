@@ -1868,7 +1868,7 @@ func _go_home() -> void:
 ## The minimap's view outline and the base arrow follow the camera; the corner hides under a sheet.
 func _update_map_tools() -> void:
 	var on := _loaded and _screen == "map" and not _tile_panel.visible and not _find_sheet.visible and not _neighbours_sheet.visible and not _move_sheet.visible and not _march_sheet.is_open()
-	_map_tools.visible = on
+	_map_tools.visible = on and _spot_building == ""
 	if not on or _top_box == null:
 		return
 	var vp := get_viewport().get_visible_rect().size
@@ -1896,7 +1896,7 @@ func _update_coords() -> void:
 	var where := Country.name_of(_map.region_at_tile(clampi(int(t.x), 0, maxi(_map.size - 1, 0)), clampi(int(t.y), 0, maxi(_map.size - 1, 0)))) if _loaded else ""
 	if where != "":
 		_coords.text = "%s\n%s" % [where, _coords.text]
-	_coords.visible = _loaded and _screen == "map" and not _tile_panel.visible and not _find_sheet.visible and not _neighbours_sheet.visible and not _move_sheet.visible
+	_coords.visible = _loaded and _screen == "map" and _spot_building == "" and not _tile_panel.visible and not _find_sheet.visible and not _neighbours_sheet.visible and not _move_sheet.visible
 	_update_map_tools()
 
 func _process(_delta: float) -> void:

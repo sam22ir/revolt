@@ -12,7 +12,7 @@ from scipy.ndimage import gaussian_filter
 
 ART = Path(__file__).resolve().parent.parent / "art" / "world"
 # The same as ROOM, HALL and SPOTS in village_picture.gd.
-ROOM = (560, 340)
+ROOM = (560, 364)
 HALL = (280, 172)
 SPOTS = [(88, 108), (474, 106), (70, 246), (206, 302), (490, 246), (354, 302)]
 SCALE = 2

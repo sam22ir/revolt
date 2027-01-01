@@ -510,8 +510,8 @@ func _squares(on: RID, span: int, color: Color) -> void:
 	_outline(on, corners, Color(color, 0.6), 2.5)
 	for i in range(1, span):
 		var t := float(i) / span
-		_stroke(on, PackedVector2Array([corners[0].lerp(corners[1], t), corners[3].lerp(corners[2], t)]), Color(color, 0.22), 1.5)
-		_stroke(on, PackedVector2Array([corners[0].lerp(corners[3], t), corners[1].lerp(corners[2], t)]), Color(color, 0.22), 1.5)
+		_stroke(on, PackedVector2Array([corners[0].lerp(corners[1], t), corners[3].lerp(corners[2], t)]), Color(color, 0.42), 1.5)
+		_stroke(on, PackedVector2Array([corners[0].lerp(corners[3], t), corners[1].lerp(corners[2], t)]), Color(color, 0.42), 1.5)
 
 func _ground_ally(on: RID, b: Dictionary) -> void:
 	_squares(on, AllianceBuildingsModel.span_of(String(b["building"])), HQ_OWN if b.get("mine", true) else HQ_OTHER)
@@ -573,8 +573,8 @@ func _draw_ghost(on: RID) -> void:
 		_stroke(on, PackedVector2Array([corners[0].lerp(corners[3], t), corners[1].lerp(corners[2], t)]), Color(tint.r, tint.g, tint.b, 0.6), 1.5)
 	var middle := AllianceBuildingsModel.middle_of(ground)
 	var piece := MapArt.ally_piece(ghost_building, 1)
-	if MapArt.has(piece) and piece != "ally_site":
-		RenderingServer.canvas_item_add_texture_rect(on, MapArt.rect(piece, middle), MapArt.texture(piece).get_rid(), false, Color(1.0, 1.0, 1.0, 0.72) if ghost_ok else Color(1.0, 0.6, 0.55, 0.6))
+	if MapSheet.has(MapSheet.PLACES, piece) and piece != "ally_site":
+		MapSheet.draw(on, MapSheet.PLACES, piece, MapArt.rect(piece, middle), Color(1.0, 1.0, 1.0, 0.72) if ghost_ok else Color(1.0, 0.6, 0.55, 0.6))
 	else:
 		_draw_hammer(on, middle, GHOST_HAMMER_ALPHA)
 
