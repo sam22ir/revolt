@@ -5,42 +5,36 @@ extends RefCounted
 ##
 ## A place is {kind, it (its entry in the snapshot), tile (the one that names it), centre (world px), piece, depth}.
 
-const CAMP_SPAN := 2
-
 static func _place(kind: String, it: Dictionary, tile: Vector2i, centre: Vector2, piece: String, depth: float) -> Dictionary:
 	return {"kind": kind, "it": it, "tile": tile, "centre": centre, "piece": piece, "depth": depth}
 
-static func _one(kind: String, it: Dictionary, piece: String) -> Dictionary:
-	var t := Vector2i(int(it["x"]), int(it["y"]))
-	return _place(kind, it, t, Iso.tile_center(t.x, t.y), piece, t.x + t.y + 1.0)
-
-## A place that stands on more squares than the one that names it: its picture is in their middle.
-static func _wide(kind: String, it: Dictionary, piece: String, squares: Rect2i) -> Dictionary:
-	return _place(kind, it, Vector2i(int(it["x"]), int(it["y"])), AllianceBuildingsModel.middle_of(squares), piece, squares.position.x + squares.position.y + (squares.size.x + squares.size.y) * 0.5)
+## A place in the middle of its squares (MapGround).
+static func _on(kind: String, it: Dictionary, piece: String) -> Dictionary:
+	var squares := MapGround.of(kind, it)
+	return _place(kind, it, Vector2i(int(it["x"]), int(it["y"])), MapGround.middle(squares), piece, squares.position.x + squares.position.y + squares.size.x)
 
 static func _camp(kind: String, it: Dictionary, look: int) -> Dictionary:
-	var t := Vector2i(int(it["x"]), int(it["y"]))
-	return _place(kind, it, t, Iso.tile_to_world(t.x + 1.0, t.y + 1.0), MapArt.camp_piece(look, LandLook.of_camp(it)), t.x + t.y + float(CAMP_SPAN))
+	return _on(kind, it, "expedition" if it.has("tents") and MapArt.has("expedition") else MapArt.camp_piece(look, LandLook.of_camp(it)))
 
 ## Every place of the snapshot, the farthest first; `ally` holds the buildings of the player's own alliance (WorldMap.set_alliance_zone). `own_look` is how far the player's own camp has come.
 static func all(snapshot: Dictionary, sights: Array = [], own_look := 1) -> Array:
 	var out: Array = []
 	for v: Dictionary in VillageModel.villages(snapshot):
-		out.append(_one("village", v, MapArt.era_piece("village_" + String(v["kind"]), LandLook.under(v))))
+		out.append(_on("village", v, MapArt.era_piece("village_" + String(v["kind"]), LandLook.under(v))))
 	for s: Dictionary in SitesModel.sites(snapshot):
-		out.append(_one("site", s, MapArt.site(String(s["kind"]), int(s["level"]), LandLook.under(s))))
+		out.append(_on("site", s, MapArt.site(String(s["kind"]), int(s["level"]), LandLook.under(s))))
 	for b: Dictionary in snapshot.get("bases", []):
 		out.append(_camp("base", b, own_look if b["mine"] else int(b.get("look", 1))))
 	for c: Dictionary in NeighbourModel.camps(snapshot):
 		out.append(_camp("neighbour", c, int(c.get("look", 1))))
 	for n: Dictionary in snapshot.get("npcs", []):
-		out.append(_one("npc", n, MapArt.npc_piece(String(n["kind"]), int(n["level"]))))
+		out.append(_on("npc", n, MapArt.npc_piece(String(n["kind"]), int(n["level"]))))
 	for l: Dictionary in freed(snapshot):
-		out.append(_one("freed", {"x": l["at"]["x"], "y": l["at"]["y"], "region": l["region"], "liberation": l}, "fortress_free"))
+		out.append(_on("freed", {"x": l["at"]["x"], "y": l["at"]["y"], "region": l["region"], "liberation": l}, "fortress_free"))
 	for h: Dictionary in snapshot.get("hqs", []):
-		out.append(_wide("hq", h, MapArt.hq_piece(int(h.get("level", 1))), AllianceBuildingsModel.hq_ground(Vector2i(int(h["x"]), int(h["y"])))))
+		out.append(_on("hq", h, MapArt.hq_piece(int(h.get("level", 1)))))
 	for a: Dictionary in alliance_buildings(snapshot):
-		out.append(_wide("ally", a, MapArt.ally_piece(String(a["building"]), int(a.get("level", 0))), AllianceBuildingsModel.ground_of(String(a["building"]), Vector2i(int(a["x"]), int(a["y"])))))
+		out.append(_on("ally", a, MapArt.ally_piece(String(a["building"]), int(a.get("level", 0)))))
 	return sorted(out + of_sights(sights))
 
 ## The buildings of every alliance: the player's own as the alliance page knows them, the others' as the map tells everyone.
@@ -65,29 +59,15 @@ static func sorted(places: Array) -> Array:
 static func freed(snapshot: Dictionary) -> Array:
 	return (snapshot.get("liberations", []) as Array).filter(func(l: Dictionary) -> bool: return l.get("until") == null and l.get("at") is Dictionary)
 
-## Half the width of the ground a place takes, in world px: as wide as its picture, and never less than its own tiles.
+## Half the width of what a place shows, in world px: its squares, or its picture where that is wider.
 static func half_width(place: Dictionary) -> float:
-	var least := Iso.TILE_W * 0.5
-	match place["kind"]:
-		"base", "neighbour":
-			least = Iso.TILE_W * 0.98
-		"hq":
-			least = Iso.TILE_W * 1.3
-		"ally":
-			least = Iso.TILE_W * 0.5 * ground(place).size.x
-		"npc":
-			least = Iso.TILE_W * 0.5 * MapOverlay.NPC_SIZE
+	var least := Iso.TILE_W * 0.5 * maxi(1, MapGround.span_of(place["kind"], place["it"]))
 	return maxf(least, MapArt.rect(place["piece"], Vector2.ZERO).size.x * 0.47) if MapArt.has(place["piece"]) else least
 
 ## Whether `world` is on the place: on its ground, or on what rises over it.
 static func hit(place: Dictionary, world: Vector2) -> bool:
 	var d: Vector2 = world - place["centre"]
 	var half := half_width(place)
-	# A sight spreads over all its tiles, wider than its stones.
-	if place["kind"] == "sight" and not place["it"]["edge"]:
-		var t := Iso.world_to_tile(world) - Vector2(float(place["it"]["x"]), float(place["it"]["y"]))
-		if t.x >= -2.0 and t.x < 2.0 and t.y >= -2.0 and t.y < 2.0:
-			return true
 	if absf(d.x) / half + absf(d.y) / (half * Iso.TILE_H / Iso.TILE_W) < 1.0:
 		return true
 	if place["kind"] == "npc" and world.distance_to(place["centre"] + MapOverlay.badge_offset(place["it"])) <= MapPicker.BADGE_RADIUS:
@@ -105,25 +85,8 @@ static func named(places: Array, tile: Vector2i) -> Dictionary:
 			return places[i]
 	return {}
 
-## The tiles a place's picture stands on, as a square: its first corner and how many across. Nothing else is to grow there.
+## The squares a place stands on. Nothing else is to grow there.
 static func ground(place: Dictionary) -> Rect2i:
-	var t: Vector2i = place["tile"]
-	match place["kind"]:
-		"base", "neighbour":
-			return Rect2i(t, Vector2i(CAMP_SPAN, CAMP_SPAN))
-		"freed":
-			return _fortress(t)
-		"hq":
-			return AllianceBuildingsModel.hq_ground(t)
-		"ally":
-			return AllianceBuildingsModel.ground_of(String(place["it"]["building"]), t)
-		"npc":
-			if String(place["it"]["kind"]) == "fortified_line":
-				return _fortress(t)
-			if String(place["it"]["kind"]) == "garrison" and MapArt.tier(int(place["it"]["level"])) == 3:
-				return Rect2i(t, Vector2i(2, 2))
-	return Rect2i(t, Vector2i.ONE)
-
-static func _fortress(middle: Vector2i) -> Rect2i:
-	var span := int(Balance.data()["map"]["strongholdSpan"])
-	return Rect2i(middle - Vector2i.ONE * (span / 2), Vector2i(span, span))
+	if place["kind"] == "sight":
+		return Rect2i(place["tile"] - Vector2i.ONE * (Sights.SPAN / 2), Vector2i.ONE * Sights.SPAN) if not place["it"]["edge"] else Rect2i(place["tile"], Vector2i.ONE)
+	return MapGround.of(place["kind"], place["it"])

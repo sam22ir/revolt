@@ -5,10 +5,10 @@ import { body, DAY, type Json, type Server } from "./harness.ts";
 import { editBase, getMap, intent } from "./map-helpers.ts";
 import { LONG, rows } from "./rows.ts";
 
-/** A tile where the alliance HQ can stand: the server accepts it. */
+/** A tile where the alliance HQ can stand, south of the lagoon, whose shore may leave no room for a building: the server accepts it. */
 const findHome = async (s: Server, p: Player): Promise<{ x: number; y: number }> => {
   const snap: MapSnapshot = await getMap(s, p.token);
-  for (let y = 12; y < snap.size - 12; y += 3)
+  for (let y = 66; y < snap.size - 12; y += 3)
     for (let x = 12; x < snap.size - 12; x += 3) {
       if (!baseSiteOk(snap.terrainSeed, x, y)) continue;
       if ((await post(s, p, "/v1/alliance/hq", { x, y })).ok === true) return { x, y };

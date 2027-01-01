@@ -889,6 +889,15 @@ msgstr "المسافة {count}"
 msgid "map.coords"
 msgstr "س {x} · ص {y}"
 
+msgid "map.square"
+msgstr "مربع واحد"
+
+msgid "map.hqNeeds"
+msgstr "يحتاج المقر إلى {count} × {count} مربعات خالية. لا يتسع له هذا المكان."
+
+msgid "map.squares"
+msgstr "{count} × {count} مربعات"
+
 msgid "map.loading"
 msgstr "جارٍ تحميل الخريطة…"
 

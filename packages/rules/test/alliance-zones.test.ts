@@ -21,8 +21,8 @@ const chain = [capturedZoneOf(1, 26, 20), capturedZoneOf(2, 30, 20), capturedZon
 
 test("a zone is attackable only where its stronghold touches the alliance's territory", () => {
   const s = state([]);
-  expect(checkZoneAttack(s, 27, 20), "two tiles beyond the HQ disc").toEqual({ ok: false, reason: "not_connected" });
-  expect(checkZoneAttack(s, 26, 20), "touching the disc edge").toEqual({ ok: true });
+  expect(checkZoneAttack(s, 29, 20), "two tiles between the HQ disc and the fortress's nearest square").toEqual({ ok: false, reason: "not_connected" });
+  expect(checkZoneAttack(s, 28, 20), "its nearest square touches the disc edge").toEqual({ ok: true });
   expect(checkZoneAttack(s, 40, 20, new Set([tileKey(40, 20)])), "held by another alliance").toEqual({ ok: false, reason: "tile_taken" });
   expect(checkZoneAttack(s, -1, 20), "off the map").toEqual({ ok: false, reason: "off_map" });
 });
@@ -32,7 +32,7 @@ test("captured zones join the territory and chain through each other", () => {
   expect(t.zonesHeld, "the chain is held").toEqual([1, 2]);
   expect(t.zonesCut, "the far zone is cut off").toEqual([3]);
   expect(t.tiles.has(tileKey(33, 20)), "zone 2's far edge is territory").toBe(true);
-  expect(checkZoneAttack(state(chain), 34, 20), "next to the chain's end").toEqual({ ok: true });
+  expect(checkZoneAttack(state(chain), 36, 20), "next to the chain's end").toEqual({ ok: true });
   expect(checkZoneAttack(state(chain), 40, 20), "beyond the chain").toEqual({ ok: false, reason: "not_connected" });
   expect(claimedTiles([state(chain)]).has(tileKey(33, 20)), "other alliances see the zone's tiles as claimed").toBe(true);
 });

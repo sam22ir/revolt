@@ -50,6 +50,8 @@ var _war := WarMap.new()
 ## The sights of the country for this map (Sights.plan), and those shown now that places have come and gone.
 var _sights: Array = []
 var _sights_shown: Array = []
+## Where the server says the sights inland are, or null.
+var _sights_sent: Variant = null
 ## How far the player's own camp has come (MapArt.look_of), from their own base; others' looks come with the snapshot.
 var own_look := 1
 var _art: WorldArt
@@ -377,7 +379,29 @@ func ground_layer() -> GroundLayer:
 func route_grid() -> AStarGrid2D:
 	if _route_grid == null and size > 0 and _terrain.size() == size * size and _flags.size() == size * size:
 		_route_grid = RoutePath.grid_for(size, _terrain, _flags)
+		_walked_round = {}
+		_walked_for = []
+	if _route_grid != null and not is_same(_walked_for, places()):
+		_walked_for = places()
+		RoutePath.go_round(_route_grid, _walked_round, _walked_for)
 	return _route_grid
+
+## The squares columns go round because something stands there, with what the land under them costs; and the places they were taken from.
+var _walked_round := {}
+var _walked_for: Array = []
+
+## The squares of what the tile `at` names, or that one square when nothing stands there.
+func ground_at(at: Vector2i) -> Rect2i:
+	if not is_same(_ground_of, places()):
+		_ground_of = places()
+		_grounds = {}
+		for p: Dictionary in _ground_of:
+			if p["kind"] != "sight":
+				_grounds[p["tile"]] = MapPlaces.ground(p)
+	return _grounds.get(at, Rect2i(at, Vector2i.ONE))
+
+var _grounds := {}
+var _ground_of: Array = []
 
 ## The whole land as a small picture, one px a tile, for the minimap (null until the map is built).
 func land_picture() -> Image:
@@ -472,6 +496,7 @@ func build(snap: Dictionary) -> void:
 	t[0] = Time.get_ticks_msec()
 	# The server sends the landmarks with the first map; without them (an old server, a test) they are computed here.
 	var sent: Variant = Geography.from_wire(size, snap.get("geography"))
+	_sights_sent = (snap["geography"] as Dictionary).get("sights") if snap.get("geography") is Dictionary else null
 	var geo: Dictionary = sent if sent != null else Geography.build(terrain_seed, size, region_cell, _terrain, _regions)
 	var flags := Geography.with_oasis_front(geo["flags"], geo["oases"], size)
 	lap.call("geography")
@@ -534,7 +559,7 @@ func build(snap: Dictionary) -> void:
 	var region_sites := Country.sites(terrain_seed, size, region_cell)
 	_ground.set_country(terrain_seed, region_sites, region_cell)
 	_war.set_centres(Country.centres(_regions, size, region_sites.size()))
-	_sights = Sights.plan(size, region_cell, _regions, _terrain, flags, phases, _held_tiles()) if not CampArt.modern else []
+	_sights = Sights.plan(size, region_cell, _regions, _terrain, flags, phases, _held_tiles(), _sights_sent) if not CampArt.modern else []
 	_sights_shown = Sights.shown(_sights, _held_tiles(), size)
 	_build_seams()
 	lap.call("ground + seams")

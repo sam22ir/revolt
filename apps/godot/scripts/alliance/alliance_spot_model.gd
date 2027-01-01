@@ -93,18 +93,18 @@ static func tile_set(tiles: Array) -> Dictionary:
 			out[key(t.x, t.y)] = true
 	return out
 
-## The tiles the map already holds, which a building spot may not take: every HQ, NPC, resource site, village and camp with the ground close round it,
+## The tiles the map already holds, which a building spot may not take: every HQ, target, resource site, village, sight and camp, each on its own squares (MapGround), with the ground close round it,
 ## and the alliance's own build spots; `building` is what is being placed, and lanterns keep further from each other. Other alliances' territory is not known here; the server refuses those spots.
-static func blocked_set(snapshot: Dictionary, builds: Array, building := "") -> Dictionary:
+static func blocked_set(snapshot: Dictionary, builds: Array, building := "", sights: Array = []) -> Dictionary:
 	var out := {}
 	var near := int(Balance.data().get("allianceBuildClearance", 1))
-	for list: Array in [snapshot.get("npcs", []), snapshot.get("villages", []), SitesModel.sites(snapshot)]:
-		for p: Variant in list:
-			if p is Dictionary:
-				_keep_clear(out, Rect2i(_tile(p), Vector2i.ONE), near)
-	for b: Variant in (snapshot.get("bases", []) as Array) + NeighbourModel.camps(snapshot):
-		if b is Dictionary:
-			_keep_clear(out, Rect2i(_tile(b), Vector2i.ONE * MapOverlay.BASE_SPAN), near)
+	for s: Dictionary in sights:
+		if not s["edge"]:
+			_keep_clear(out, Rect2i(int(s["x"]) - Sights.SPAN / 2, int(s["y"]) - Sights.SPAN / 2, Sights.SPAN, Sights.SPAN), near)
+	for pair: Array in [["npc", snapshot.get("npcs", [])], ["village", snapshot.get("villages", [])], ["site", SitesModel.sites(snapshot)], ["base", snapshot.get("bases", [])], ["neighbour", NeighbourModel.camps(snapshot)]]:
+		for p: Variant in pair[1]:
+			if p is Dictionary and p.has("x") and p.has("y"):
+				_keep_clear(out, MapGround.of(pair[0], p), near)
 	for h: Variant in snapshot.get("hqs", []):
 		if h is Dictionary:
 			_keep_clear(out, AllianceBuildingsModel.hq_ground(_tile(h)), near)

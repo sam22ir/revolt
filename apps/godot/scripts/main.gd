@@ -523,7 +523,7 @@ func _start_spot_pick(building: String) -> void:
 	_spot_home = _home
 	_spot_territory = AllianceSpotModel.tile_set(AllianceBuildingsModel.territory_tiles(a.get("territory")))
 	var builds: Array = a["buildings"] if a.get("buildings") is Array else []
-	_spot_blocked = AllianceSpotModel.blocked_set(_map.snapshot, builds, building)
+	_spot_blocked = AllianceSpotModel.blocked_set(_map.snapshot, builds, building, _map.sights())
 	_spot_blocked.merge(AllianceSpotModel.rough_ground(_spot_territory, _map.size, int(_map.snapshot["terrainSeed"]), _map.flags()))
 	var span := AllianceBuildingsModel.span_of(building)
 	_spot_valid = AllianceSpotModel.valid_tiles(_map.size, _spot_territory, _spot_blocked, span)
@@ -1603,6 +1603,10 @@ func _own_marches() -> Array:
 	var now := _clock.now_ms(Time.get_ticks_msec())
 	return MarchesModel.own(_session.state, AllianceBuildingsModel.work_marches(_session.alliance), now)
 
+## Whether the sheet of a tile is so tall that it reaches the marches' tokens: they step aside for it.
+func _tile_panel_over_tokens() -> bool:
+	return _tile_panel.visible and _tile_panel.get_global_rect().position.y < _march_tokens.global_position.y + _march_tokens.height()
+
 ## How many marches are out, how many may be, and how many of the rare march speed-ups are in the bag.
 func _march_limits() -> Dictionary:
 	if _session.state.is_empty():
@@ -1747,13 +1751,22 @@ func _update_ground(now: float) -> void:
 	_session.from_tents = two and ExpeditionModel.leaves_from_tents(e, now, own, tile) != _other_front
 	_tile_panel.two_fronts = two
 	_tile_panel.from_tents = _session.from_tents
-	var free := MapMath.base_site_ok(_map.terrain_seed, _map.size, tile.x, tile.y, _map.snapshot.get("zones", []), _map.flags())
+	var free := _tile_panel.sight.is_empty() and MapMath.base_site_ok(_map.terrain_seed, _map.size, tile.x, tile.y, _map.snapshot.get("zones", []), _map.flags())
 	var has_ground: bool = _session.alliance is Dictionary and _session.alliance.get("hq") is Dictionary
 	var abroad := own.x >= 0 and LandLook.at(own.x, own.y) != _session.background
 	# The server says whether the camp loses anything (a camp from before the map had three lands does not until it moves).
 	var loses := bool(_session.state.get("abroad", false))
 	var on_ours := _alliance_ground().has(own)
-	_tile_panel.ground = {"can_move": free, "can_pitch": e.is_empty(), "to_alliance": has_ground and not on_ours, "abroad": abroad and (loses or on_ours), "sheltered": not loses}
+	# Worked out when the tile or what stands on the map changes, not every frame.
+	if tile != _hq_fits_at or not is_same(_hq_fits_for, _map.places()):
+		_hq_fits_at = tile
+		_hq_fits_for = _map.places()
+		_hq_fits = MapGround.fits(AllianceBuildingsModel.hq_ground(tile), _hq_fits_for, int(Balance.data()["allianceBuildClearance"]), true)
+	_tile_panel.ground = {"can_move": free, "hq_fits": _hq_fits, "can_pitch": e.is_empty(), "to_alliance": has_ground and not on_ours, "abroad": abroad and (loses or on_ours), "sheltered": not loses}
+
+var _hq_fits := true
+var _hq_fits_at := Vector2i(-1, -1)
+var _hq_fits_for: Array = []
 
 ## The tile marches leave from now: the tents', or the camp's.
 func _front_tile() -> Vector2i:
@@ -1998,7 +2011,7 @@ func _process(_delta: float) -> void:
 			_minimap_ms = Time.get_ticks_msec()
 			_map_tools.minimap.set_snapshot(_map.snapshot, now, _map.region_grid(), _map.land_picture())
 			_find_sheet.set_snapshot(_map.snapshot)
-		_march_tokens.update_view(own_marches, now, _march_sheet.is_open() or _neighbours_sheet.visible or _move_sheet.visible or _find_sheet.visible or _spot_building != "", _march_limits())
+		_march_tokens.update_view(own_marches, now, _march_sheet.is_open() or _neighbours_sheet.visible or _move_sheet.visible or _find_sheet.visible or _spot_building != "" or _tile_panel_over_tokens(), _march_limits())
 		_map.markers().chosen = _march_tokens.open_card()
 	else:
 		_march_tokens.visible = false

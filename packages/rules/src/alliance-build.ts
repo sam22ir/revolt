@@ -11,7 +11,9 @@ import { ZERO_RESOURCES, type Resources } from "./resources.ts";
 import { allianceTerritory, checkBuildingSpot, growTerritory, TERRITORY_BLOCK_REASONS, tileKey, type TerritoryBlockReason, type TerritoryCheck, type TileKey } from "./alliance-territory.ts";
 import type { CapturedZone } from "./alliance-zones.ts";
 import type { MapPoint } from "./base-state.ts";
-import { buildingFootprint, footprintGap, footprintTiles, hqFootprint, type Footprint } from "./alliance-footprint.ts";
+import { buildingFootprint, hqFootprint } from "./alliance-footprint.ts";
+import { STRONGHOLD_SPAN } from "./data/map.ts";
+import { footprintGap, footprintTiles, squaresOf, type Footprint } from "./footprint.ts";
 import { crewMax, workBy, workEndsAt } from "./alliance-work.ts";
 
 /** One alliance building on the map. Each kind is built once, so the kind is its key. */
@@ -143,8 +145,13 @@ export const allianceTerritoryOf = (state: AllianceBuildings, blocked: ReadonlyS
  * Can an alliance attack a colonial zone whose stronghold is at (x, y)? The stronghold's tile must be on the map, not held by
  * another alliance, and inside or touching the alliance's territory. Zones captured earlier count as territory.
  */
-export const checkZoneAttack = (state: AllianceBuildings, x: number, y: number, blocked: ReadonlySet<TileKey> = new Set()): TerritoryCheck =>
-  checkBuildingSpot(x, y, allianceTerritoryOf(state, blocked).tiles, blocked);
+export const checkZoneAttack = (state: AllianceBuildings, x: number, y: number, blocked: ReadonlySet<TileKey> = new Set()): TerritoryCheck => {
+  const territory = allianceTerritoryOf(state, blocked).tiles;
+  const middle = checkBuildingSpot(x, y, territory, blocked);
+  if (middle.ok || middle.reason !== "not_connected") return middle;
+  // The fortress is as wide as its squares: reaching any of them is reaching it.
+  return footprintTiles(squaresOf({ x, y }, STRONGHOLD_SPAN)).some((t) => checkBuildingSpot(t.x, t.y, territory, blocked).ok) ? { ok: true } : middle;
+};
 
 /** Free tiles between a building's ground and the next one's, or the headquarters'. */
 export const BUILD_SPACING = 1;
@@ -154,13 +161,6 @@ const apart = (a: MapPoint, b: MapPoint): number => Math.max(Math.abs(a.x - b.x)
 
 /** Tiles left free between a building's ground and any camp, post, site, village or headquarters, so none hides another. */
 export const BUILD_CLEARANCE = 1;
-
-/** The tiles round a place `span` tiles wide (its own tile being the first of them) that a building may not take. */
-export const clearTiles = (at: MapPoint, span = 1): TileKey[] => {
-  const out: TileKey[] = [];
-  for (let dy = -BUILD_CLEARANCE; dy < span + BUILD_CLEARANCE; dy++) for (let dx = -BUILD_CLEARANCE; dx < span + BUILD_CLEARANCE; dx++) out.push(tileKey(at.x + dx, at.y + dy));
-  return out;
-};
 
 /** Whether a building may take this ground: every tile of it on the map, nobody else's, and inside or touching the alliance's own. */
 export const checkGround = (f: Footprint, territory: ReadonlySet<TileKey>, blocked: ReadonlySet<TileKey> = new Set()): TerritoryCheck => {

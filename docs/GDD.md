@@ -173,6 +173,7 @@ the victories leave one, garrisons always do. Three of a kind are sewn into one 
 
 - Tile grid with coordinates, one map per server (one server = one background, see §5).
 - Map contents: player bases, NPC targets with levels (outposts, patrols, convoys, fortified positions), resource sites, alliance HQs, region borders.
+- **Everything takes real squares (1 Jan 2027):** from one (a field, a patrol, tents) to five by five (a region's fortress); a stronger post is larger, and nothing else can stand on those squares. Sizes in `docs/world-map.md`.
 - Regions start under colonial control; alliances liberate them by clearing NPC strongholds, and liberated regions give server-wide bonuses.
 - **The army comes back (29 Dec 2026):** a freed region is held for four days; every victory in it adds eight hours. When nobody fights there it is lost again and can be
   freed again. A freed region flies a flag, its land greens and no patrol walks its roads; the tile sheet says how long it holds.

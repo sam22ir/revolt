@@ -27,12 +27,16 @@ func test_a_site_tile_taps_the_site_tile_and_a_camp_on_it_wins() -> void:
 	assert_eq(MapPicker.pick(snap, SIZE, Iso.tile_center(6, 6)), Vector2i(6, 6), "a site is the tile under the finger")
 	assert_eq(MapPicker.pick(snap, SIZE, Iso.tile_center(11, 11)), Vector2i(10, 10), "a camp's square is tested before the tile")
 
-func test_a_targets_diamond_is_wider_than_its_tile() -> void:
-	var snap := _snap([], [_npc(10, 10)])
-	var c := Iso.tile_center(10, 10)
-	var half_w := Iso.TILE_W * 0.5 * MapOverlay.NPC_SIZE
-	assert_eq(MapPicker.pick(snap, SIZE, c + Vector2(half_w - 2.0, 0)), Vector2i(10, 10), "near the diamond's side tip, beyond the tile's own edge")
-	assert_ne(MapPicker.pick(snap, SIZE, c + Vector2(half_w + 20.0, 0)), Vector2i(10, 10), "outside the diamond")
+func test_a_target_is_tapped_on_every_square_it_stands_on() -> void:
+	for level in [1, 6, 15]:
+		var post := _npc(10, 10).merged({"kind": {1: "patrol", 6: "convoy", 15: "garrison"}[level], "level": level}, true)
+		var snap := _snap([], [post])
+		var ground := MapGround.of("npc", post)
+		assert_eq(ground.size.x, {1: 1, 6: 2, 15: 3}[level])
+		for y in range(ground.position.y, ground.end.y):
+			for x in range(ground.position.x, ground.end.x):
+				assert_eq(MapPicker.pick(snap, SIZE, Iso.tile_center(x, y)), Vector2i(10, 10), "level %d, square %d,%d" % [level, x, y])
+		assert_eq(MapPicker.pick(snap, SIZE, Iso.tile_center(ground.end.x, ground.end.y)), ground.end, "the land in front of it is land")
 
 func test_the_level_badge_taps_its_target() -> void:
 	var snap := _snap([], [_npc(10, 10)])

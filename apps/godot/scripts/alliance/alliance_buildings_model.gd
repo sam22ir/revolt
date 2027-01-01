@@ -163,16 +163,15 @@ static func span_of(building: String) -> int:
 	return 1 if is_lantern(building) else int(Balance.data()["map"]["allianceBuildingSpan"])
 
 static func ground_of(building: String, tile: Vector2i) -> Rect2i:
-	return Rect2i(tile, Vector2i.ONE * span_of(building))
+	return MapGround.squares(tile, span_of(building))
 
 ## The headquarters' squares round its own tile.
 static func hq_ground(tile: Vector2i) -> Rect2i:
-	var span := int(Balance.data()["map"]["hqSpan"])
-	return Rect2i(tile - Vector2i.ONE * (span / 2), Vector2i.ONE * span)
+	return MapGround.squares(tile, int(Balance.data()["map"]["hqSpan"]))
 
 ## The middle of some squares, in the map's world px.
 static func middle_of(ground: Rect2i) -> Vector2:
-	return Iso.tile_to_world(ground.position.x + ground.size.x * 0.5, ground.position.y + ground.size.y * 0.5)
+	return MapGround.middle(ground)
 
 static func centre_of(b: Dictionary) -> Vector2:
 	return middle_of(ground_of(String(b["building"]), Vector2i(int(b["x"]), int(b["y"]))))

@@ -20,17 +20,17 @@ export const dryGround = (seed: number, x: number, y: number, span: number, reac
 const DRY_REACH = 5;
 
 /**
- * Places that keep their number while those that would stand in or against a river step aside: to the nearest tile `ok` accepts, in rings,
- * always the same one. A place with nowhere to go `spacing` tiles from the others becomes null.
+ * Places that keep their number while those that do not fit where they were picked (by default: would stand in or against a river) step aside: to
+ * the nearest tile `ok` accepts and that `fits`, in rings, always the same one. A place with nowhere to go `spacing` tiles from the others becomes null.
  */
-export const stepAside = <T extends { readonly x: number; readonly y: number }>(g: Geography, picks: readonly T[], spacing: number, ok: (x: number, y: number) => boolean): (T | null)[] => {
-  const out: (T | null)[] = picks.map((p) => (isDry(g, p.x, p.y, 1, 1) ? p : null));
+export const stepAside = <T extends { readonly x: number; readonly y: number }>(g: Geography, picks: readonly T[], spacing: number, ok: (x: number, y: number) => boolean, fits: (x: number, y: number) => boolean = (x, y) => isDry(g, x, y, 1, 1)): (T | null)[] => {
+  const out: (T | null)[] = picks.map((p) => (fits(p.x, p.y) ? p : null));
   picks.forEach((p, i) => {
     for (let r = 1; r <= DRY_REACH && out[i] === null; r++) {
       for (let y = p.y - r; y <= p.y + r && out[i] === null; y++) {
         for (let x = p.x - r; x <= p.x + r && out[i] === null; x++) {
           if (Math.max(Math.abs(x - p.x), Math.abs(y - p.y)) !== r || x < 0 || y < 0 || x >= g.size || y >= g.size) continue;
-          if (!ok(x, y) || !isDry(g, x, y, 1, 1)) continue;
+          if (!ok(x, y) || !fits(x, y)) continue;
           if (out.some((q, j) => j !== i && q !== null && Math.max(Math.abs(q.x - x), Math.abs(q.y - y)) < spacing)) continue;
           out[i] = { ...p, x, y };
         }

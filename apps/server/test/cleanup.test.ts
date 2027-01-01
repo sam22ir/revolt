@@ -1,17 +1,17 @@
-import { baseSiteOk, type MapSnapshot } from "@revolt/rules";
+import type { MapSnapshot } from "@revolt/rules";
 import { test, vi } from "vitest";
 import { runCleanup, STALE_GUEST_MS } from "../src/cleanup.ts";
 import { scheduled } from "../src/scheduled.ts";
 import { join, MANY_GUESTS, player, post, team, type Player } from "./alliance-helpers.ts";
 import { body, DAY, HOUR, T0, testMapApi, type Server, developedGuest } from "./harness.ts";
-import { getMap } from "./map-helpers.ts";
+import { getMap, hqFits } from "./map-helpers.ts";
 import { LONG, rows } from "./rows.ts";
 
 /** A tile clear of mountains, bases, targets and HQs where an HQ may go. */
 const findFreeTile = (snap: MapSnapshot, wanted: (x: number, y: number) => boolean = () => true): { x: number; y: number } => {
   for (let x = 0; x < snap.size; x++) {
     for (let y = 0; y < snap.size; y++) {
-      const clear = baseSiteOk(snap.terrainSeed, x, y) && [...snap.bases, ...snap.npcs, ...snap.hqs].every((p) => Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) > 2);
+      const clear = hqFits(snap, x, y);
       if (clear && wanted(x, y)) return { x, y };
     }
   }

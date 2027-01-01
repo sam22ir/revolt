@@ -274,6 +274,9 @@ func _head(info: Dictionary, v: Dictionary) -> Control:
 	var facts: Array = [UiKit.label(String(v["coords"]), UiKit.SMALL, HudTheme.TEXT_SECOND)]
 	if region != "":
 		facts.push_front(UiKit.label(region + "  ·", UiKit.SMALL, HudTheme.TEXT_SECOND))
+	var across := MapGround.span_of("sight", {}) if not sight.is_empty() and info["kind"] == "empty" else TileModel.span_of(info)
+	if across > 0:
+		facts.append(UiKit.label("·  " + Loc.t("map.squares" if across > 1 else "map.square", {"count": Fmt.amount(Fmt.lang(), across)}), UiKit.SMALL, HudTheme.TEXT_SECOND))
 	if int(v["level"]) >= 0:
 		facts.push_front(UiKit.badge(Loc.t("panel.level", {"level": Fmt.amount(Fmt.lang(), v["level"])}), Color("575148")))
 	words.add_child(UiKit.chips(facts))
@@ -369,7 +372,10 @@ func _actions(info: Dictionary, v: Dictionary) -> HFlowContainer:
 			quick.disabled = sending
 			quick.size_flags_stretch_ratio = 1.7
 		_action(row, Loc.t("danger.choose") if row.get_child_count() > 0 else Loc.t("map.sendMarch"), "wood" if row.get_child_count() > 0 or not danger.is_empty() else "green", func() -> void: march_requested.emit(info["npc"]))
-	if info["kind"] == "empty" and TileModel.can_place_hq(_rank) and MapMath.base_site_ok(int(_snapshot.get("terrainSeed", 0)), int(_snapshot.get("size", 0)), _tile.x, _tile.y, _snapshot.get("zones", []), flags):
+	if info["kind"] == "empty" and sight.is_empty() and TileModel.can_place_hq(_rank) and MapMath.base_site_ok(int(_snapshot.get("terrainSeed", 0)), int(_snapshot.get("size", 0)), _tile.x, _tile.y, _snapshot.get("zones", []), flags):
+		if not ground.get("hq_fits", true):
+			_body.add_child(UiKit.label(Loc.t("map.hqNeeds", {"count": Fmt.amount(Fmt.lang(), MapGround.span_of("hq", {}))}), UiKit.SMALL + 1.0, HudTheme.TEXT_SECOND, false, true))
+	if info["kind"] == "empty" and sight.is_empty() and ground.get("hq_fits", true) and TileModel.can_place_hq(_rank) and MapMath.base_site_ok(int(_snapshot.get("terrainSeed", 0)), int(_snapshot.get("size", 0)), _tile.x, _tile.y, _snapshot.get("zones", []), flags):
 		var place := _action(row, Loc.t(TileModel.hq_button_key(_snapshot)), "green", func() -> void:
 			_notice = ""
 			hq_requested.emit(_tile))

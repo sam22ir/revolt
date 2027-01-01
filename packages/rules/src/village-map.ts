@@ -5,7 +5,9 @@ import type { MapPoint } from "./base-state.ts";
 import { regionsOf } from "./regions.ts";
 import { hash32 } from "./rng.ts";
 import { terrainAt } from "./terrain.ts";
-import { stepAside } from "./water.ts";
+import { footprintTiles } from "./footprint.ts";
+import { villageFootprint } from "./map-footprint.ts";
+import { isDry, stepAside } from "./water.ts";
 import { zonesOf } from "./zones.ts";
 
 /** A village on the map. `id` is `village:<index>`, numbered in row-major scan order. */
@@ -51,6 +53,11 @@ export const placeVillages = (seed: number, geography: Geography, sites: readonl
   picks.sort((a, b) => a.y - b.y || a.x - b.x);
   // Numbered first, then those against the water step aside, so a village keeps its id and its people's trust.
   const free = new Set(candidates.map((c) => c.y * size + c.x));
-  const dry = stepAside(geography, picks, VILLAGE_MIN_SPACING, (x, y) => free.has(y * size + x));
+  // So do those whose squares (VILLAGE_SPAN across) would lie on a road, a mountain or beside a river.
+  const ground = (x: number, y: number): boolean => {
+    const f = villageFootprint({ x, y });
+    return footprintTiles(f).every((t) => t.x < size && t.y < size && ((geography.flags[t.y * size + t.x] ?? 0) & BLOCKED_FLAGS) === 0 && terrainAt(seed, t.x, t.y) !== "mountain") && isDry(geography, f.x, f.y, f.span, 1);
+  };
+  const dry = stepAside(geography, picks, VILLAGE_MIN_SPACING, (x, y) => free.has(y * size + x), ground);
   return dry.flatMap((p, i) => (p === null ? [] : [{ id: `village:${i}`, kind: VILLAGE_KINDS[i % VILLAGE_KINDS.length]!, x: p.x, y: p.y }]));
 };

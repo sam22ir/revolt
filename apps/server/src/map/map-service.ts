@@ -67,7 +67,21 @@ import {
   placeSites,
   PLACEMENT_SPACING,
   isOnMap,
+  campFootprint,
+  npcFootprint,
+  npcSpan,
+  placeSights,
+  SCATTER_SPACING,
+  sightFootprint,
+  siteFootprint,
+  squaresOf,
+  STRONGHOLD_CLEARANCE,
   STRONGHOLD_SPACING,
+  STRONGHOLD_SPAN,
+  tentsFootprint,
+  TENTS_SPAN,
+  villageFootprint,
+  type MapSight,
   addParcel,
   befriend,
   FORTRESS_PARCEL,
@@ -241,10 +255,8 @@ export const NEIGHBOUR_BEAT_MS = 12_000;
 /** How far a camp that moves goes, in tiles: far enough to be gone, near enough to know the paths. */
 const MOVE_LEAST = 5;
 const MOVE_REACH = 12;
-/** Tiles round a fortress's middle where nothing else is put. */
-const FORTRESS_CLEAR = STRONGHOLD_SPACING - 1;
 /** Raise it when the upkeep of a map (`upkeep`) or the ground rules it checks (`baseSiteOk`, the terrain) change, so every map has it done once more. */
-const UPKEEP = 2;
+const UPKEEP = 3;
 /** `respawn_at` of a cleared stronghold: never reached by the clock. */
 const STRONGHOLD_DOWN = Number.MAX_SAFE_INTEGER;
 
@@ -389,8 +401,9 @@ export class MapService {
   private sitesCache: readonly MapSite[] | null = null;
   private geographyCache: Geography | null = null;
   private villagesCache: readonly MapVillage[] | null = null;
+  private sightsCache: readonly MapSight[] | null = null;
   /** Where the fortresses stand. They only move in `upkeep`. */
-  private fortsCache: readonly MapPoint[] | null = null;
+  private fortsCache: readonly Footprint[] | null = null;
   private readonly neighbours: Neighbours | null;
 
   /** The land (rules: src/lands.ts) a tile lies in. */
@@ -447,7 +460,7 @@ export class MapService {
             sql: deps.sql,
             random: deps.random,
             newId: deps.newId,
-            place: (at, least, reach) => this.placeNear(at, least, reach),
+            place: (at, least, reach, span) => this.placeNear(at, least, reach, span),
             take: (region, npcId, ally, t) => this.liberate(region, this.rows<NpcRow>("SELECT * FROM npcs WHERE id = ?", npcId)[0]!, null, t, ally),
           })
         : null;
@@ -478,6 +491,7 @@ export class MapService {
     if (this.meta("terrain_seed") === null) this.setMeta("terrain_seed", this.randomU32());
     this.moveStrongholds();
     this.ensureStrongholds();
+    this.setSights();
     const clear = this.clearGround();
     this.fillNpcs();
     this.moveMisplaced();
@@ -486,19 +500,20 @@ export class MapService {
   }
 
   /**
-   * Moves any base, alliance HQ or computer-run camp that `baseSiteOk` refuses (placed before the rule, or before it changed) to a free
-   * tile. Marches already out keep their timing and the start they were drawn from.
+   * Moves any base, alliance HQ or computer-run camp that `baseSiteOk` refuses (placed before the rule, or before it changed), and any camp whose
+   * squares lie on something else's, to a free tile. A player's camp on a sight stays: the sight makes room for it. Marches already out keep their timing and the start they were drawn from.
    */
   private moveMisplaced(): void {
     const seed = Number(this.meta("terrain_seed"));
     const tables: [string, string][] = [["map_bases", "account_id"], ["alliance_hqs", "alliance_id"], ...(this.neighbours === null ? [] : [["neighbours", "id"] as [string, string]])];
     for (const [table, key] of tables) {
       for (const r of this.rows<{ id: string; x: number; y: number }>(`SELECT ${key} AS id, x, y FROM ${table}`)) {
-        if (baseSiteOk(seed, r.x, r.y)) continue;
+        const camp = campFootprint(r);
+        if (baseSiteOk(seed, r.x, r.y) && (table === "alliance_hqs" || !this.standing({ [table === "map_bases" ? "account" : "neighbour"]: r.id, sights: table === "map_bases" }).some((f) => footprintGap(f, camp) < 0))) continue;
         let at: MapPoint;
         try {
           // Not far from where it was, else anywhere in the same land.
-          at = this.placeNear(r, 1, 24) ?? this.freeTile(this.takenTiles(), this.landOf(r));
+          at = this.placeNear(r, 1, 24) ?? this.freeTile(this.standing(), BASE_SPAN, this.landOf(r));
         } catch {
           // A full map keeps the old place rather than failing to load.
           continue;
@@ -521,6 +536,8 @@ export class MapService {
     this.sitesCache = null;
     this.geographyCache = null;
     this.fortsCache = null;
+    this.villagesCache = null;
+    this.sightsCache = null;
   }
 
   /** The server name shown in snapshots; remembered from the first call that names it. */
@@ -617,12 +634,18 @@ export class MapService {
     return { value: this.placed(to), events: [MAP_CHANGED] };
   }
 
-  /** Whether a camp or tents of this player may be set down on a tile. Their own old place does not stand in the way. */
-  private openGround(accountId: string): (p: MapPoint) => boolean {
+  /** Whether a camp of this player (or tents, `span` squares across) may be set down on a tile. Their own old camp does not stand in the way. */
+  private openGround(accountId: string, span = BASE_SPAN): (p: MapPoint) => boolean {
+    return this.roomFor(span, this.standing({ account: accountId }), PLACEMENT_SPACING);
+  }
+
+  /** Whether something `span` squares across fits on a tile: on good ground, `gap` free tiles from everything in `taken`, and further from a fortress. */
+  private roomFor(span: number, taken: readonly Footprint[], gap: number): (p: MapPoint) => boolean {
     const seed = Number(this.meta("terrain_seed"));
-    const own = this.baseOf(accountId);
-    const taken = this.takenTiles().filter((t) => own === null || t.x !== own.x || t.y !== own.y);
-    return (p) => baseSiteOk(seed, p.x, p.y) && !this.underFortress(p.x, p.y) && taken.every((t) => Math.max(Math.abs(t.x - p.x), Math.abs(t.y - p.y)) > PLACEMENT_SPACING);
+    return (p) => {
+      const f = squaresOf(p, span);
+      return baseSiteOk(seed, p.x, p.y) && groundOk(seed, f) && !this.underFortress(f) && taken.every((t) => footprintGap(t, f) >= gap);
+    };
   }
 
   /** The free ground nearest to a tapped tile, in the same land: the map is full of targets, and a player should not have to look for the gap. */
@@ -640,7 +663,7 @@ export class MapService {
 
   /** Keeps the ground at `at` (or the nearest free ground) for the tents of the viewer's expedition. Null when there is none near. */
   pitch(viewer: MapViewer, at: MapPoint, now: number): MapOp<PlacedAt | null> {
-    const open = this.openGround("");
+    const open = this.openGround("", TENTS_SPAN);
     const to = open(at) ? at : this.nearest(at, open);
     if (to === undefined) return { value: null, events: [] };
     this.touchPlayer(viewer);
@@ -1015,14 +1038,7 @@ export class MapService {
     if (current !== undefined && now - current.moved_at < HQ_MOVE_COOLDOWN_MS) return { value: { ok: false, reason: "hq_cooldown" }, events: [] };
     const ground = hqFootprint({ x, y });
     if (!groundOk(seed, ground)) return { value: { ok: false, reason: "bad_tile" }, events: [] };
-    const square = (span: number) => (p: MapPoint): Footprint => ({ x: p.x, y: p.y, span });
-    const others: Footprint[] = [
-      ...[...this.rows<MapPoint>("SELECT x, y FROM map_bases"), ...this.rows<MapPoint>("SELECT x, y FROM outposts"), ...(this.neighbours?.places() ?? [])].map(square(BASE_SPAN)),
-      ...[...this.rows<MapPoint>("SELECT x, y FROM npcs"), ...this.sites(), ...this.villages()].map(square(1)),
-      ...this.rows<MapPoint>("SELECT x, y FROM alliance_hqs WHERE alliance_id != ?", viewer.allianceId).map(hqFootprint),
-      ...this.rows<AllyBuilding>("SELECT building, x, y, level FROM ally_buildings WHERE alliance_id != ?", viewer.allianceId).map((b) => buildingFootprint(b.building, b)),
-    ];
-    if (others.some((f) => footprintGap(f, ground) < BUILD_CLEARANCE) || this.underFortress(x, y)) return { value: { ok: false, reason: "tile_taken" }, events: [] };
+    if (this.standing({ alliance: viewer.allianceId }).some((f) => footprintGap(f, ground) < BUILD_CLEARANCE) || this.underFortress(ground)) return { value: { ok: false, reason: "tile_taken" }, events: [] };
     this.deps.sql.exec(
       `INSERT INTO alliance_hqs (alliance_id, tag, x, y, moved_at) VALUES (?, ?, ?, ?, ?)
        ON CONFLICT (alliance_id) DO UPDATE SET x = excluded.x, y = excluded.y, moved_at = excluded.moved_at`,
@@ -1115,7 +1131,7 @@ export class MapService {
   ensureBase(viewer: MapViewer, now: number): { at: MapPoint; created: boolean } {
     const found = this.rows<{ x: number; y: number }>("SELECT x, y FROM map_bases WHERE account_id = ?", viewer.accountId)[0];
     if (found !== undefined) return { at: { x: found.x, y: found.y }, created: false };
-    const at = this.freeTile(this.takenTiles(), viewer.home ?? null);
+    const at = this.freeTile(this.standing(), BASE_SPAN, viewer.home ?? null);
     this.deps.sql.exec("INSERT INTO map_bases (account_id, tag, x, y, created_at) VALUES (?, ?, ?, ?, ?)", viewer.accountId, viewer.handle, at.x, at.y, now);
     return { at, created: true };
   }
@@ -1644,25 +1660,24 @@ export class MapService {
    */
   moveBase(viewer: MapViewer, now: number): MapOp<PlacedAt> {
     const { at } = this.ensureBase(viewer, now);
-    const seed = Number(this.meta("terrain_seed"));
-    const taken = this.takenTiles();
-    const free = (x: number, y: number): boolean => baseSiteOk(seed, x, y) && !this.underFortress(x, y) && taken.every((p) => Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) > PLACEMENT_SPACING);
+    const taken = this.standing();
+    const free = this.roomFor(BASE_SPAN, taken, PLACEMENT_SPACING);
     // It hides in the land it is in: nobody is chased over a border.
     const land = this.landOf(at);
     const near: MapPoint[] = [];
     for (let y = at.y - MOVE_REACH; y <= at.y + MOVE_REACH; y++) {
       for (let x = at.x - MOVE_REACH; x <= at.x + MOVE_REACH; x++) {
-        if (Math.max(Math.abs(x - at.x), Math.abs(y - at.y)) >= MOVE_LEAST && free(x, y) && this.landOf({ x, y }) === land) near.push({ x, y });
+        if (Math.max(Math.abs(x - at.x), Math.abs(y - at.y)) >= MOVE_LEAST && free({ x, y }) && this.landOf({ x, y }) === land) near.push({ x, y });
       }
     }
-    const to = near.length > 0 ? near[Math.floor(this.deps.random() * near.length)]! : this.freeTile(taken, land);
+    const to = near.length > 0 ? near[Math.floor(this.deps.random() * near.length)]! : this.freeTile(taken, BASE_SPAN, land);
     this.deps.sql.exec("UPDATE map_bases SET x = ?, y = ? WHERE account_id = ?", to.x, to.y, viewer.accountId);
     return { value: this.placed(to), events: [MAP_CHANGED] };
   }
 
-  /** What a fortress must keep clear of: everything but the roaming targets, which make room for it (`clearGround`). */
+  /** What a fortress must keep clear of: every square of everything but the roaming targets, which make room for it (`clearGround`). */
   private besideFortress(): MapPoint[] {
-    return [...this.allyGround(),...this.rows<MapPoint>("SELECT x, y FROM map_bases"), ...this.rows<MapPoint>("SELECT x, y FROM alliance_hqs"), ...this.sites(), ...this.villages(), ...(this.neighbours?.places() ?? [])];
+    return this.standing({ npcs: true, sights: true }).flatMap((f) => footprintTiles(f));
   }
 
   /** One fortress per region, at the tile `strongholdTile` picks. Idempotent. */
@@ -1676,6 +1691,7 @@ export class MapService {
     for (const { id } of missing) {
       const at = strongholdTile(seed, id, taken, STRONGHOLD_SPACING);
       if (at === null) continue;
+      taken.push(...footprintTiles(squaresOf(at, STRONGHOLD_SPAN)));
       const held = this.rows("SELECT 1 FROM liberations WHERE region = ? AND until_at IS NULL", id).length > 0;
       this.deps.sql.exec("INSERT INTO npcs (id, level, x, y, respawn_at, region_id) VALUES (?, ?, ?, ?, ?, ?)", this.deps.newId(), STRONGHOLD_LEVEL, at.x, at.y, held ? STRONGHOLD_DOWN : null, id);
     }
@@ -1694,30 +1710,41 @@ export class MapService {
     this.setMeta("fortress_ground", 1);
   }
 
-  /** Roaming targets that stand in the water, or on a fortress's ground, go; others take their place elsewhere. One somebody is marching on stays, and the answer is false. */
+  /**
+   * Roaming targets that stand in the water, or whose squares touch a fortress's ground or anything else's, go; others take their place elsewhere.
+   * One somebody is marching on stays, and the answer is false.
+   */
   private clearGround(): boolean {
     const seed = Number(this.meta("terrain_seed"));
     const wanted = new Set(this.rows<{ npc_id: string }>("SELECT npc_id FROM marches UNION SELECT npc_id FROM rallies").map((r) => r.npc_id));
-    const bad = this.rows<NpcRow>("SELECT id, level, x, y, region_id FROM npcs WHERE region_id IS NULL AND camp_id IS NULL").filter((n) => !baseSiteOk(seed, n.x, n.y) || this.underFortress(n.x, n.y));
-    for (const n of bad) if (!wanted.has(n.id)) this.deps.sql.exec("DELETE FROM npcs WHERE id = ?", n.id);
-    return bad.every((n) => !wanted.has(n.id));
+    const kept = this.standing({ npcs: true });
+    let clear = true;
+    // Those that must stay have their ground first; then the strongest, which are the fewest and the largest.
+    const all = this.rows<NpcRow>("SELECT id, level, x, y, region_id FROM npcs WHERE region_id IS NULL AND camp_id IS NULL ORDER BY level DESC, id");
+    for (const n of [...all.filter((n) => wanted.has(n.id)), ...all.filter((n) => !wanted.has(n.id))]) {
+      const f = npcFootprint(n);
+      const fits = baseSiteOk(seed, n.x, n.y) && groundOk(seed, f) && !this.underFortress(f) && kept.every((k) => footprintGap(k, f) >= PLACEMENT_SPACING);
+      if (fits || wanted.has(n.id)) kept.push(f);
+      else this.deps.sql.exec("DELETE FROM npcs WHERE id = ?", n.id);
+      clear = clear && (fits || !wanted.has(n.id));
+    }
+    return clear;
   }
 
-  /** Whether (x, y) is on or against the ground of a region's fortress. */
-  private underFortress(x: number, y: number): boolean {
-    this.fortsCache ??= this.rows<MapPoint>("SELECT x, y FROM npcs WHERE region_id IS NOT NULL");
-    return this.fortsCache.some((f) => Math.abs(f.x - x) <= FORTRESS_CLEAR && Math.abs(f.y - y) <= FORTRESS_CLEAR);
+  /** Whether these squares lie on or close to the ground of a region's fortress. */
+  private underFortress(f: Footprint): boolean {
+    this.fortsCache ??= this.rows<MapPoint>("SELECT x, y FROM npcs WHERE region_id IS NOT NULL").map((p) => squaresOf(p, STRONGHOLD_SPAN));
+    return this.fortsCache.some((fort) => footprintGap(fort, f) < STRONGHOLD_CLEARANCE);
   }
 
-  /** A free place `least` to `reach` tiles from `at` (anywhere on the map without `at`), or null. */
-  private placeNear(at: MapPoint | null, least: number, reach: number): MapPoint | null {
-    const seed = Number(this.meta("terrain_seed"));
-    const taken = this.takenTiles();
+  /** A free place for something `span` squares across, `least` to `reach` tiles from `at` (anywhere on the map without `at`), or null. */
+  private placeNear(at: MapPoint | null, least: number, reach: number, span = BASE_SPAN): MapPoint | null {
+    const free = this.roomFor(span, this.standing(), PLACEMENT_SPACING);
     for (let i = 0; i < 160; i++) {
       const x = at === null ? Math.floor(this.deps.random() * MAP_SIZE) : at.x - reach + Math.floor(this.deps.random() * (2 * reach + 1));
       const y = at === null ? Math.floor(this.deps.random() * MAP_SIZE) : at.y - reach + Math.floor(this.deps.random() * (2 * reach + 1));
       if (at !== null && Math.max(Math.abs(x - at.x), Math.abs(y - at.y)) < least) continue;
-      if (baseSiteOk(seed, x, y) && !this.underFortress(x, y) && taken.every((p) => Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) > PLACEMENT_SPACING)) return { x, y };
+      if (free({ x, y })) return { x, y };
     }
     return null;
   }
@@ -1750,14 +1777,14 @@ export class MapService {
   private fillNpcs(): string[] {
     const added: string[] = [];
     // One list for the whole fill (a full map places hundreds), kept up to date as targets go down.
-    const taken = this.takenTiles();
+    const taken = this.standing();
     const count = this.countByLevel();
     NPC_COUNT_BY_LEVEL.forEach((target, i) => {
       const level = i + 1;
       const have = count.get(level) ?? 0;
       for (let k = have; k < target; k++) {
-        const at = this.freeTile(taken);
-        taken.push(at);
+        const at = this.freeTile(taken, npcSpan(level));
+        taken.push(npcFootprint({ ...at, level }));
         const id = this.deps.newId();
         added.push(id);
         this.deps.sql.exec("INSERT INTO npcs (id, level, x, y, respawn_at, region_id) VALUES (?, ?, ?, ?, NULL, NULL)", id, level, at.x, at.y);
@@ -1775,7 +1802,7 @@ export class MapService {
   private geographyWire(): MapGeographyWire {
     const flat = (path: readonly MapPoint[]): number[] => path.flatMap((t) => [t.x, t.y]);
     const g = this.geography();
-    return { wadis: g.wadis.map(flat), roads: g.roads.map(flat), oases: flat(g.oases), lagoon: flat(g.lagoon) };
+    return { wadis: g.wadis.map(flat), roads: g.roads.map(flat), oases: flat(g.oases), lagoon: flat(g.lagoon), sights: this.sights() };
   }
 
   /** Every resource site of the map (see `placeSites`), cached for the life of this service. */
@@ -1784,38 +1811,51 @@ export class MapService {
     return this.sitesCache;
   }
 
-  /** Every square an alliance's building stands on. */
-  private allyGround(): MapPoint[] {
-    return this.rows<AllyBuilding>("SELECT building, x, y, level FROM ally_buildings").flatMap((b) => footprintTiles(buildingFootprint(b.building, b)));
+  /** The sights inland (`placeSights`): worked out in `upkeep`, once the fortresses stand, and kept. */
+  private sights(): readonly MapSight[] {
+    this.sightsCache ??= JSON.parse(String(this.meta("sights") ?? "[]")) as MapSight[];
+    return this.sightsCache;
   }
 
-  /** Every tile something stands on: bases, tents, NPCs, HQs, alliance buildings, resource sites and villages. */
-  private takenTiles(): MapPoint[] {
+  private setSights(): void {
+    const forts = this.rows<MapPoint>("SELECT x, y FROM npcs WHERE region_id IS NOT NULL").map((p) => squaresOf(p, STRONGHOLD_SPAN));
+    const at = placeSights(Number(this.meta("terrain_seed")), this.geography(), [...forts, ...this.sites().map(siteFootprint), ...this.villages().map(villageFootprint)]);
+    this.setMeta("sights", JSON.stringify(at));
+    this.sightsCache = at;
+  }
+
+  /**
+   * The squares of everything on the map: camps, tents, targets and fortresses, headquarters and alliances' buildings, sites, villages and sights.
+   * `but` leaves some of it out: one player's camp, one computer-run camp, one alliance's places, all targets, all sights.
+   */
+  private standing(but: { readonly account?: string; readonly neighbour?: string; readonly alliance?: string; readonly npcs?: boolean; readonly sights?: boolean } = {}): Footprint[] {
+    const camps = this.neighbours === null ? [] : this.rows<MapPoint>("SELECT x, y FROM neighbours WHERE id != ?", but.neighbour ?? "");
     return [
-      ...this.allyGround(),
-      ...this.rows<MapPoint>("SELECT x, y FROM outposts"),
-      ...this.rows<MapPoint>("SELECT x, y FROM map_bases"),
-      ...this.rows<MapPoint>("SELECT x, y FROM npcs"),
-      ...this.rows<MapPoint>("SELECT x, y FROM alliance_hqs"),
-      ...this.sites(),
-      ...this.villages(),
-      ...(this.neighbours?.places() ?? []),
+      ...this.rows<MapPoint>("SELECT x, y FROM map_bases WHERE account_id != ?", but.account ?? "").map(campFootprint),
+      ...camps.map(campFootprint),
+      ...this.rows<MapPoint>("SELECT x, y FROM outposts").map(tentsFootprint),
+      ...(but.npcs === true ? [] : this.rows<{ x: number; y: number; level: number }>("SELECT x, y, level FROM npcs").map(npcFootprint)),
+      ...this.rows<MapPoint>("SELECT x, y FROM alliance_hqs WHERE alliance_id != ?", but.alliance ?? "").map(hqFootprint),
+      ...this.rows<AllyBuilding>("SELECT building, x, y, level FROM ally_buildings WHERE alliance_id != ?", but.alliance ?? "").map((b) => buildingFootprint(b.building, b)),
+      ...this.sites().map(siteFootprint),
+      ...this.villages().map(villageFootprint),
+      ...(but.sights === true ? [] : this.sights().map(sightFootprint)),
     ];
   }
 
-  /** A random tile where a base may stand (`baseSiteOk`), at least PLACEMENT_SPACING from anything in `taken` (by default, everything). */
-  private freeTile(taken: readonly MapPoint[] = this.takenTiles(), land: BackgroundId | null = null): MapPoint {
-    const seed = Number(this.meta("terrain_seed"));
-    const free = (x: number, y: number, spacing: number): boolean =>
-      baseSiteOk(seed, x, y) && taken.every((p) => Math.max(Math.abs(p.x - x), Math.abs(p.y - y)) > spacing);
-    for (let i = 0; i < 500; i++) {
-      const x = Math.floor(this.deps.random() * MAP_SIZE);
-      const y = Math.floor(this.deps.random() * MAP_SIZE);
-      if (land !== null && this.landOf({ x, y }) !== land) continue;
-      if (free(x, y, PLACEMENT_SPACING) && !this.underFortress(x, y)) return { x, y };
+  /** A random tile for something `span` squares across, well apart from everything in `taken`; closer on a crowded map. */
+  private freeTile(taken: readonly Footprint[], span: number, land: BackgroundId | null = null): MapPoint {
+    for (const gap of [SCATTER_SPACING, PLACEMENT_SPACING]) {
+      const free = this.roomFor(span, taken, gap);
+      for (let i = 0; i < 500; i++) {
+        const p = { x: Math.floor(this.deps.random() * MAP_SIZE), y: Math.floor(this.deps.random() * MAP_SIZE) };
+        if (land !== null && this.landOf(p) !== land) continue;
+        if (free(p)) return p;
+      }
     }
-    // Crowded map: take any tile nobody stands on.
-    for (let x = 0; x < MAP_SIZE; x++) for (let y = 0; y < MAP_SIZE; y++) if (free(x, y, 0)) return { x, y };
+    // Take any ground nobody stands on.
+    const free = this.roomFor(span, taken, 0);
+    for (let x = 0; x < MAP_SIZE; x++) for (let y = 0; y < MAP_SIZE; y++) if (free({ x, y })) return { x, y };
     throw new Error("map full");
   }
 

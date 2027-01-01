@@ -43,6 +43,8 @@ import { HELP_REDUCTION_MS, HELP_SHARE, MAX_HELPS_PER_REQUEST, RALLY_GATHER_OPTI
 import { ALLIANCE_BUILDING_SPAN, HQ_SPAN } from "../alliance-footprint.ts";
 import { ALLIANCE_BUILD_MS, ALLIANCE_BUILDING_COST_GROWTH, ALLIANCE_CREW_MAX, ALLIANCE_BUILDING_MAX_LEVEL, ALLIANCE_BUILDING_WORKER_GROWTH, ALLIANCE_BUILDINGS, ALLIANCE_LEVELS, ALLIANCE_WORKER_TROOP } from "../data/alliance-buildings.ts";
 import { BUILD_CLEARANCE, LANTERN_SPACING } from "../alliance-build.ts";
+import { NPC_SIZE_FROM, SIGHT_SPAN, SITE_SPAN, TENTS_SPAN, VILLAGE_SPAN } from "../data/footprints.ts";
+import { npcSpan } from "../map-footprint.ts";
 import { LANTERN_WATCH_RADIUS } from "../data/lanterns.ts";
 import { SHOP, SHOP_OFFER_IDS, SPARKS_PER_GIVE } from "../data/alliance-shop.ts";
 import { ALLIANCE_LESSON_IDS, ALLIANCE_LESSON_LEVELS, ALLIANCE_LESSONS, GIVE_ALLIANCE_POINTS, GIVE_COST_PER_LEVEL, GIVE_POINTS, GIVES_PER_DAY, FIRST_LESSON_BONUS, LESSON_LEVEL_WITHOUT_ACADEMY } from "../data/alliance-lessons.ts";
@@ -166,6 +168,9 @@ export const buildGodotBalance = (): unknown => ({
     baseMountainClearance: BASE_MOUNTAIN_CLEARANCE,
     baseWaterClearance: BASE_WATER_CLEARANCE,
     baseSpan: BASE_SPAN,
+    spans: { tents: TENTS_SPAN, village: VILLAGE_SPAN, site: SITE_SPAN, sight: SIGHT_SPAN },
+    npcSpans: NPC_LEVELS.map((d) => npcSpan(d.level)),
+    npcSizeFrom: [...NPC_SIZE_FROM],
     strongholdSpan: STRONGHOLD_SPAN,
     zoneClearance: ZONE_CLEARANCE,
     campLookFrom: CAMP_LOOK_FROM,

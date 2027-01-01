@@ -126,6 +126,17 @@ static func view(info: Dictionary, x: int, y: int, own_alliance_name: String, ma
 			out["desc"] = Loc.t("terrain.lagoonDesc" if info["terrain"] == "lagoon" else "map.nothingHere")
 	return out
 
+## How many squares across the thing on the tile stands on, or 0 for bare land (MapGround).
+static func span_of(info: Dictionary) -> int:
+	match info["kind"]:
+		"own", "camp":
+			return MapGround.span_of("base", info["base"])
+		"allied":
+			return MapGround.span_of("ally", info["building"])
+		"freed", "neighbour", "npc", "hq", "site", "village":
+			return MapGround.span_of(info["kind"], info.get(info["kind"], {}))
+	return 0
+
 ## "Fortress of the Black Ridge", or the plain word where the region has no name.
 static func fortress_title(region: Variant) -> String:
 	var name_ := Country.name_of(int(region)) if region != null else ""

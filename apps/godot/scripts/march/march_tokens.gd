@@ -129,6 +129,13 @@ func show_notice(reason: String) -> void:
 func open_card() -> String:
 	return _open
 
+## How far down the tokens reach, in px.
+func height() -> float:
+	var low := 0.0
+	for one: MarchToken in _tokens.values():
+		low = maxf(low, one.position.y + one.size.y)
+	return low
+
 ## Opens the card of a march that has its token: its column was tapped on the map.
 func choose(id: String) -> void:
 	if _tokens.has(id) and _open != id:

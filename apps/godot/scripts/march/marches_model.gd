@@ -34,6 +34,10 @@ static func turned(m: Dictionary) -> bool:
 static func is_work(m: Dictionary) -> bool:
 	return m.get("work") is Dictionary
 
+## Soldiers at a building whose work is not done: nobody knows yet when they come home, and `returnAt` only says "long after any build".
+static func open_ended(m: Dictionary) -> bool:
+	return is_work(m) and m.get("outcome") == null and not WireCheck.is_num(m.get("leaveSiteAt"))
+
 ## Whether the map draws the march from what the phone holds: the server's map does not know guards and workers.
 static func off_the_map(m: Dictionary) -> bool:
 	return is_guard(m) or is_work(m)
