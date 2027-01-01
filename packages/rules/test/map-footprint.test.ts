@@ -18,21 +18,20 @@ test("a target's squares grow with the ladder, and the fortress is the largest t
   expect(npcSpan(99), "a level nobody knows").toBe(1);
 });
 
-test("villages, sites and sights share no square and stand on dry, open ground", () => {
-  for (const seed of [1, 7, 1234567]) {
-    const g = geographyOf(seed, MAP_SIZE);
-    const sites = placeSites(seed, g);
-    const villages = placeVillages(seed, g, sites);
-    const fixed = [...sites.map(siteFootprint), ...villages.map(villageFootprint)];
-    const sights = placeSights(seed, g, fixed);
-    expect(sights.map((s) => s.id)).toEqual([...SIGHT_IDS]);
-    expect(placeSights(seed, g, fixed), "always the same").toEqual(sights);
-    for (const v of villages) expect(groundOk(seed, villageFootprint(v)), v.id).toBe(true);
-    const all = [...fixed, ...sights.map(sightFootprint)];
-    // One check for all the pairs: there are hundreds of thousands, and an `expect` for each took seconds.
-    const close: unknown[] = [];
-    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) if (footprintGap(all[i]!, all[j]!) < 1) close.push([all[i], all[j]]);
-    expect(close).toEqual([]);
-    for (const s of sights) for (const t of footprintTiles(sightFootprint(s))) expect(g.flags[t.y * MAP_SIZE + t.x]! & (1 | 2 | 4 | 64), s.id).toBe(0);
-  }
+// A test for each map: making one takes half a second, and three in one test ran out of time on a busy machine.
+test.each([1, 7, 1234567])("villages, sites and sights share no square and stand on dry, open ground (map %i)", (seed) => {
+  const g = geographyOf(seed, MAP_SIZE);
+  const sites = placeSites(seed, g);
+  const villages = placeVillages(seed, g, sites);
+  const fixed = [...sites.map(siteFootprint), ...villages.map(villageFootprint)];
+  const sights = placeSights(seed, g, fixed);
+  expect(sights.map((s) => s.id)).toEqual([...SIGHT_IDS]);
+  expect(placeSights(seed, g, fixed), "always the same").toEqual(sights);
+  for (const v of villages) expect(groundOk(seed, villageFootprint(v)), v.id).toBe(true);
+  const all = [...fixed, ...sights.map(sightFootprint)];
+  // One check for all the pairs: there are hundreds of thousands.
+  const close: unknown[] = [];
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) if (footprintGap(all[i]!, all[j]!) < 1) close.push([all[i], all[j]]);
+  expect(close).toEqual([]);
+  for (const s of sights) for (const t of footprintTiles(sightFootprint(s))) expect(g.flags[t.y * MAP_SIZE + t.x]! & (1 | 2 | 4 | 64), s.id).toBe(0);
 });
