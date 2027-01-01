@@ -13,13 +13,17 @@ export interface Trips {
   calls: number;
 }
 
+/** Waiting longer never joins what follows: whoever needs an answer first has not asked yet. */
+const QUIET_MS = 8;
+
 export const countTrips = (inner: Db): Trips => {
   let waiting: (() => void)[] = [];
   let pumping = false;
-  const pump = (seen: number, quiet: number): void => {
-    // Released once nobody else asks for anything: those asked for together travel together.
-    if (waiting.length > seen || quiet > 0) {
-      setImmediate(() => pump(waiting.length, waiting.length > seen ? 2 : quiet - 1));
+  // Released once nobody has asked for anything for a few ms: those asked for together travel together. Turns of the event loop would not
+  // do: one that first hashes its token does so on another thread, and a busy machine lets many turns pass meanwhile.
+  const pump = (seen: number): void => {
+    if (waiting.length > seen) {
+      setTimeout(() => pump(waiting.length), QUIET_MS);
       return;
     }
     const go = waiting;
@@ -34,7 +38,7 @@ export const countTrips = (inner: Db): Trips => {
       waiting.push(resolve);
       if (!pumping) {
         pumping = true;
-        setImmediate(() => pump(0, 2));
+        setTimeout(() => pump(waiting.length), QUIET_MS);
       }
     });
   };
