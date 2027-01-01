@@ -1,5 +1,5 @@
 {
-	"about": "The hero at the head of our line in the battle picture: a pale cloak over the coat, no face, no weapon.",
+	"about": "A hero in the battle picture: a pale cloak over the coat, no face.",
 	"wears": {
 		"coat": "olive",
 		"trousers": "khaki",
@@ -8,44 +8,128 @@
 		"hem": "long",
 		"cloak": "sand"
 	},
+	"detail": 1.7,
+	"turn": 18,
+	"shadow": 17,
+	"lazy": true,
+	"room": [
+		120,
+		140
+	],
 	"clips": {
 		"walk": {
 			"motion": "Running_A",
+			"gun": "port",
+			"lean": 0.22,
 			"ease": {
-				"legs": 0.25,
-				"shins": 0.35
+				"legs": 0.2,
+				"shins": 0.3
 			},
 			"frames": 8,
 			"ways": [
-				0,
-				4
+				1,
+				5
 			]
 		},
-		"push": {
-			"motion": "Block_Attack",
-			"frames": 8,
-			"fps": 11,
+		"crouch": {
+			"motion": "fight:crouch",
+			"frames": 4,
+			"fps": 4,
 			"ways": [
-				0
+				1
+			]
+		},
+		"shoot": {
+			"motion": "fight:shoot",
+			"frames": 11,
+			"fps": 13,
+			"once": true,
+			"ways": [
+				1
+			]
+		},
+		"reload": {
+			"motion": "fight:reload",
+			"frames": 6,
+			"fps": 9,
+			"ways": [
+				1
+			]
+		},
+		"fire": {
+			"motion": "fight:fire",
+			"frames": 8,
+			"fps": 12,
+			"once": true,
+			"ways": [
+				1
+			]
+		},
+		"strike": {
+			"motion": "fight:strike",
+			"frames": 8,
+			"fps": 12,
+			"once": true,
+			"ways": [
+				1
+			]
+		},
+		"hit": {
+			"motion": "Hit_B",
+			"gun": "trail",
+			"to": 0.7,
+			"frames": 5,
+			"fps": 12,
+			"once": true,
+			"ways": [
+				1
 			]
 		},
 		"fall": {
-			"motion": "Lie_Down",
+			"motion": "Death_A",
+			"flat": true,
+			"to": 0.85,
 			"frames": 8,
-			"fps": 10,
+			"fps": 12,
+			"once": true,
 			"ways": [
-				0
+				1
 			]
 		},
 		"cheer": {
-			"motion": "Cheer",
-			"frames": 10,
-			"fps": 11,
+			"motion": "fight:cheer",
+			"frames": 8,
+			"fps": 10,
 			"ways": [
 				7
 			]
+		},
+		"stand": {
+			"motion": "fight:stand",
+			"frames": 4,
+			"fps": 3,
+			"ways": [
+				1
+			]
+		},
+		"rise": {
+			"motion": "Lie_StandUp",
+			"flat": true,
+			"frames": 7,
+			"fps": 7,
+			"once": true,
+			"ways": [
+				1
+			]
+		},
+		"order": {
+			"motion": "fight:order",
+			"frames": 7,
+			"fps": 11,
+			"once": true,
+			"ways": [
+				1
+			]
 		}
-	},
-	"shadow": 17,
-	"lazy": true
+	}
 }

@@ -313,8 +313,9 @@ export const ar: LocaleShape = {
     cancel: "إلغاء",
     listTitle: "الحملات",
     entry: "{{name}} · المستوى {{level}}",
-    phase: { gathering: "ينتظرون في المعسكر", outbound: "في الطريق", fighting: "في القتال", returning: "في طريق العودة", at_site: "في الموقع" },
+    phase: { gathering: "ينتظرون في المعسكر", outbound: "في الطريق", fighting: "في القتال", returning: "في طريق العودة", at_site: "في الموقع", helping: "يساعدون القرية" },
     departsIn: "تنطلق بعد {{time}}",
+    leavesVillageIn: "يغادرون القرية بعد {{time}}",
     leavesSiteIn: "تغادر الموقع بعد {{time}}",
     harvesting: "حصاد: {{resource}}",
     arrivesIn: "تصل بعد {{time}}",
@@ -917,6 +918,7 @@ export const ar: LocaleShape = {
     wounded: "الجرحى في طريقهم إلى الزهرة: {{count}}.",
     unhurt: "الجميع عائدون.",
     home: "رجوع",
+    again: "شاهدها من جديد",
     report: "التقرير الكامل",
   },
   camp: {

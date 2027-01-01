@@ -1,15 +1,25 @@
 class_name BattleHud
 extends Control
-## Over the fight: each side with its face, its name and how many still stand, on a bar that shrinks towards its own edge; the name of the
-## place as it opens; and the shouts. The two sides stand as they do on the field, so it does not mirror; the words in it read their own way.
+## Over the fight: each side with its face, its name and how many still stand, on a bar that shrinks towards its own edge; under ours, who
+## was sent: each kind with its number, and the other heroes; the name of the place as it opens; the shouts; and the two buttons, faster
+## and skip. The two sides keep their places, so it does not mirror; the words in it read their own way.
+
+signal skipped
+signal sped
 
 const OURS := Color("e0a233")
 const THEIRS := Color("b8402c")
 const HIGH := 62.0
+## The row of who was sent, and the picture of each.
+const ROW := 26.0
 
 var _title := UiKit.label("", UiKit.BIG + 8.0, Color("fff3d2"), true)
 var _shout := UiKit.label("", UiKit.BIG + 16.0, HudTheme.GOLD, true)
-var _skip := UiKit.label("", UiKit.SMALL + 1.0, Color(1, 1, 1, 0.8), true)
+var _skip := Button.new()
+var _speed := Button.new()
+## Who was sent: [icon, label, troop id].
+var _sent: Array = []
+var _heroes: Array[Texture2D] = []
 var _names: Array[Label] = []
 var _counts: Array[Label] = []
 var _faces: Array[Texture2D] = [null, null]
@@ -33,12 +43,20 @@ func _init() -> void:
 			add_child(l)
 		_names.append(name_)
 		_counts.append(count)
-	for l: Label in [_title, _shout, _skip]:
-		_outlined(l, 6.0 if l != _skip else 3.0)
+	for l: Label in [_title, _shout]:
+		_outlined(l, 6.0)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if l != _skip else TextServer.AUTOWRAP_OFF
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		add_child(l)
+	for b: Button in [_speed, _skip]:
+		HudTheme.dress(b, "wood")
+		b.focus_mode = Control.FOCUS_NONE
+		add_child(b)
+	_speed.text = "×2"
+	_speed.toggle_mode = true
+	_speed.pressed.connect(func() -> void: sped.emit())
+	_skip.pressed.connect(func() -> void: skipped.emit())
 	resized.connect(_place)
 
 static func _outlined(l: Label, wide: float) -> void:
@@ -59,6 +77,21 @@ func open(plan: Dictionary) -> void:
 	_shout.text = ""
 	_said = ""
 	_title.modulate.a = 0.0
+	for row: Array in _sent:
+		(row[1] as Label).queue_free()
+	_sent = []
+	_heroes = []
+	for id: String in plan["kinds"]:
+		var n := UiKit.label("", UiKit.SMALL + 1.0, Color("fff3d2"), true)
+		_outlined(n, 3.0)
+		n.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		add_child(n)
+		_sent.append([HudIcon.load_texture("troop_" + id), n, id])
+	for hero: String in (plan["heroes"] as Array).slice(1):
+		_heroes.append(HudIcon.load_texture("hero_" + hero))
+	for b: Button in [_speed, _skip]:
+		b.visible = true
+		b.modulate.a = 1.0
 	visible = true
 	modulate.a = 1.0
 	_place()
@@ -69,9 +102,19 @@ func open(plan: Dictionary) -> void:
 	_tween.tween_interval(1.25)
 	_tween.tween_property(_title, "modulate:a", 0.0, 0.35)
 
-## How many still stand, of how many.
-func set_numbers(ours: int, ours_all: int, theirs: int, theirs_all: int, delta: float) -> void:
+func set_fast(fast: bool) -> void:
+	_speed.set_pressed_no_signal(fast)
+	_speed.text = "×1" if fast else "×2"
+
+## How many of each side, and of each kind of ours, still stand at a moment of the plan.
+func set_numbers(plan: Dictionary, t: float, delta: float) -> void:
 	var lang := Fmt.lang()
+	var ours := BattleModel.standing(plan, "ours", t)
+	var theirs := BattleModel.standing(plan, "theirs", t)
+	var ours_all := int(plan["sent"])
+	var theirs_all := int(plan["faced"])
+	for row: Array in _sent:
+		(row[1] as Label).text = Fmt.amount(lang, BattleModel.standing(plan, "ours", t, row[2]))
 	_counts[0].text = Fmt.amount(lang, ours)
 	_counts[1].text = Fmt.amount(lang, theirs)
 	_part = [float(ours) / maxi(ours_all, 1), float(theirs) / maxi(theirs_all, 1)]
@@ -94,12 +137,12 @@ func shout(text: String) -> void:
 	t.tween_interval(0.75)
 	t.tween_property(_shout, "modulate:a", 0.0, 0.3)
 
-## The result's card is coming: the place's words go.
+## The result's card is coming: the buttons go.
 func end() -> void:
-	create_tween().tween_property(_skip, "modulate:a", 0.0, 0.2)
+	for b: Button in [_speed, _skip]:
+		b.visible = false
 
 func _place() -> void:
-	_skip.modulate.a = 1.0
 	var half := size.x * 0.5
 	var face := HudTheme.px(HIGH)
 	var pad := HudTheme.px(8)
@@ -117,10 +160,19 @@ func _place() -> void:
 		_counts[i].size = Vector2(wide, HudTheme.px(24))
 	_title.position = Vector2(HudTheme.px(16), size.y * 0.22)
 	_title.size = Vector2(size.x - HudTheme.px(32), HudTheme.px(80))
-	_shout.position = Vector2(HudTheme.px(10), size.y * 0.27)
-	_shout.size = Vector2(size.x - HudTheme.px(20), HudTheme.px(90))
-	_skip.position = Vector2(0, size.y - HudTheme.px(40))
-	_skip.size = Vector2(size.x, HudTheme.px(24))
+	_shout.position = Vector2(HudTheme.px(10), HudTheme.px(HIGH + ROW + 22))
+	_shout.size = Vector2(size.x - HudTheme.px(20), HudTheme.px(64))
+	var x_ := pad
+	for row: Array in _sent:
+		var n: Label = row[1]
+		n.position = Vector2(x_ + HudTheme.px(ROW + 3), HudTheme.px(HIGH + 15))
+		n.size = Vector2(HudTheme.px(44), HudTheme.px(ROW))
+		x_ += HudTheme.px(ROW + 42)
+	var high := HudTheme.px(42)
+	_speed.size = Vector2(HudTheme.px(64), high)
+	_speed.position = Vector2(HudTheme.px(14), size.y - high - HudTheme.px(20))
+	_skip.size = Vector2(HudTheme.px(104), high)
+	_skip.position = Vector2(size.x - _skip.size.x - HudTheme.px(14), size.y - high - HudTheme.px(20))
 	queue_redraw()
 
 func _draw() -> void:
@@ -129,7 +181,7 @@ func _draw() -> void:
 	var pad := HudTheme.px(8)
 	var top := HudTheme.px(10)
 	# A shade behind it all, so it reads on sand and on night alike.
-	draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), Vector2(size.x, face * 1.9), Vector2(0, face * 1.9)]), PackedColorArray([Color(0, 0, 0, 0.62), Color(0, 0, 0, 0.62), Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.0)]))
+	draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), Vector2(size.x, face * 2.3), Vector2(0, face * 2.3)]), PackedColorArray([Color(0, 0, 0, 0.62), Color(0, 0, 0, 0.62), Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.0)]))
 	for i in 2:
 		var c := OURS if i == 0 else THEIRS
 		var x := pad + face * 0.8 if i == 0 else half + HudTheme.px(9)
@@ -150,6 +202,23 @@ func _draw() -> void:
 		draw_circle(mid, face * 0.5 - HudTheme.px(4), Color("3a2a1c"))
 		if _faces[i] != null:
 			_disc(_faces[i], mid, face * 0.5 - HudTheme.px(4.5), i == 0 and _names[0].text != Loc.t("fight.ours"))
+
+	var at := Vector2(pad + HudTheme.px(ROW * 0.5), HudTheme.px(HIGH + 15 + ROW * 0.5))
+	for row: Array in _sent:
+		_small(row[0], at, false)
+		at.x += HudTheme.px(ROW + 42)
+	for hero in _heroes:
+		_small(hero, at, true)
+		at.x += HudTheme.px(ROW + 8)
+
+## One of those who were sent: a kind of fighter, or another hero.
+func _small(picture: Texture2D, mid: Vector2, hero: bool) -> void:
+	var r := HudTheme.px(ROW * 0.5)
+	draw_circle(mid, r + HudTheme.px(1.5), Color(0.08, 0.05, 0.03))
+	draw_circle(mid, r, OURS if hero else Color("6b5a3c"))
+	draw_circle(mid, r - HudTheme.px(1.5), Color("3a2a1c"))
+	if picture != null:
+		_disc(picture, mid, r - HudTheme.px(1.8), hero)
 
 ## A picture cut to a circle; a portrait by its upper part, where the face is.
 func _disc(picture: Texture2D, mid: Vector2, r: float, portrait: bool) -> void:

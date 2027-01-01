@@ -503,6 +503,10 @@ func _on_map_tapped(screen: Vector2) -> void:
 		if spot != AllianceGhostModel.NO_TILE:
 			_move_ghost(spot)
 		return
+	# The sign over a fight is over everything.
+	var fight := _map.markers().pick_fight(_camera.world_at(screen))
+	if fight != "" and _watch(fight):
+		return
 	# A column on the road is over the ground: it is asked first.
 	var march := _map.markers().pick(_camera.world_at(screen))
 	if march != "":

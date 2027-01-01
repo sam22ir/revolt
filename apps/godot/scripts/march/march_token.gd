@@ -71,7 +71,7 @@ func _middle() -> Vector2:
 func show_march(r: Dictionary, share: float) -> void:
 	id = String(r["id"])
 	var heroes: Array = r["heroes"]
-	var key := "%s|%s|%s|%s|%s" % [r["kind"], heroes, r["harvest"], r.has("friend"), "%s|%s" % [r.has("work"), r.has("tents")]]
+	var key := "%s|%s|%s|%s|%s" % [r["kind"], heroes, r["harvest"], r.has("friend"), "%s|%s|%s" % [r.has("work"), r.has("tents"), r.get("need", "")]]
 	if key != _key:
 		_key = key
 		var face := Picture.texture_of("heroes/" + String(heroes[0])) if not heroes.is_empty() else null
@@ -101,6 +101,8 @@ static func icon_of(r: Dictionary) -> String:
 		return "hammer"
 	if r.has("tents"):
 		return "base"
+	if r.has("village"):
+		return String(VillageModel.NEED_ICONS.get(r["need"], "lend_hand"))
 	if r.has("friend"):
 		return "lend_hand"
 	if r.has("capital"):

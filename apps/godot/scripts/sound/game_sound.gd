@@ -13,7 +13,7 @@ const MUSIC_DB := -9.0
 const DUCK_DB := -8.0
 ## Seconds for a bed or the music to come and go.
 const FADE := 1.6
-const POOL := 6
+const POOL := 12
 ## The same sound again within this many ms is one sound.
 const TOO_SOON_MS := 60
 
@@ -72,14 +72,14 @@ func _on_node_added(node: Node) -> void:
 		(node as BaseButton).pressed.connect(func() -> void: _play("tap", 0.0))
 
 ## A one-shot: an interface sound (audio/ui) or one of the camp's (audio/camp).
-static func play(id: String, db := 0.0) -> void:
+static func play(id: String, db := 0.0, pitch := 1.0) -> void:
 	if _box != null:
-		_box._play(id, db)
+		_box._play(id, db, pitch)
 
 static func path_of(id: String) -> String:
 	return UI % id if ResourceLoader.exists(UI % id) else CAMP % id
 
-func _play(id: String, db: float) -> void:
+func _play(id: String, db: float, pitch := 1.0) -> void:
 	var now := Time.get_ticks_msec()
 	if now - int(_last.get(id, -1000)) < TOO_SOON_MS:
 		return
@@ -91,6 +91,7 @@ func _play(id: String, db: float) -> void:
 		if not p.playing:
 			p.stream = load(path)
 			p.volume_db = db
+			p.pitch_scale = pitch
 			p.play()
 			return
 

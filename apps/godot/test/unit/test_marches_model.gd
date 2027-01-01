@@ -91,12 +91,46 @@ func test_a_harvest_is_no_fight_and_a_row_without_leave_time_uses_the_travel_leg
 	assert_eq(MarchesModel.stage(m, 8999.0), "at_site")
 	assert_eq(MarchesModel.stage(m, 9000.0), "returning", "returnAt 13000 less the 4000 travel leg")
 
-func test_the_fight_marker_shows_for_five_seconds_after_arrival() -> void:
-	var m := _march()
+func test_the_fight_shows_for_a_few_seconds_after_arrival() -> void:
+	var m := _march({"arriveAt": 5000.0, "returnAt": 65000.0})
 	assert_false(MarchesModel.battle_flash(m, 4999.0))
 	assert_true(MarchesModel.battle_flash(m, 5000.0))
-	assert_true(MarchesModel.battle_flash(m, 9999.0))
-	assert_false(MarchesModel.battle_flash(m, 10000.0))
+	assert_true(MarchesModel.battle_flash(m, 5000.0 + MarchesModel.FIGHT_MS - 1.0))
+	assert_false(MarchesModel.battle_flash(m, 5000.0 + MarchesModel.FIGHT_MS))
+
+func test_a_column_is_seen_to_fight_before_it_walks_home_and_is_home_on_time() -> void:
+	for home: float in [65000.0, 9000.0]:
+		var m := _march({"departAt": 1000.0, "arriveAt": 5000.0, "returnAt": home})
+		assert_eq(MarchesModel.seen(m, 3000.0), MarchesModel.position(m, 3000.0), "on the way out nothing changes")
+		assert_eq(MarchesModel.seen(m, 5100.0)["leg"], "at_site")
+		var hold := MarchesModel.hold_ms(m)
+		assert_lte(hold, (home - 5000.0) * 0.5, "a short way home keeps most of its time")
+		assert_almost_eq(float(MarchesModel.seen(m, 5000.0 + hold)["f"]), 0.0, 0.001)
+		assert_almost_eq(float(MarchesModel.seen(m, home - 1.0)["f"]), 1.0, 0.001)
+		assert_eq(MarchesModel.seen(m, home)["leg"], "done")
+
+func test_help_for_a_village_is_no_fight() -> void:
+	# As the base says it, and as the map says it.
+	for aid: Variant in [{"village": "village:7", "need": "labor", "day": 3, "cost": {}}, "labor"]:
+		var m := _march({"departAt": 1000.0, "arriveAt": 5000.0, "returnAt": 29000.0, "aid": aid, "target": {"npcId": "village:7", "level": 0}})
+		assert_false(MarchesModel.battle_flash(m, 5001.0))
+		assert_eq(MarchesModel.stage(m, 2000.0), "outbound")
+		assert_eq(MarchesModel.stage(m, 10000.0), "at_site", "they work there")
+		assert_eq(MarchesModel.stage(m, 26000.0), "returning")
+		assert_eq(MarchesModel.need_of(m), "labor")
+		var row: Dictionary = MarchesModel.rows([m], 10000.0)[0]
+		assert_eq([row["stage"], row["result"], row["kind"]], ["at_site", "", ""])
+		for lang: String in ["en", "ar", "fr"]:
+			TranslationServer.set_locale(lang)
+			assert_false(MarchTokens.status_of(row).contains(Loc.t("march.phase.fighting")), lang)
+			assert_string_contains(MarchTokens.status_of(row), Loc.t("march.phase.helping"))
+			assert_false(MarchTokens.title_of(row).contains("."), MarchTokens.title_of(row))
+		TranslationServer.set_locale("en")
+		assert_eq(MarchToken.icon_of(row), "hammer")
+	# Food is handed over at once: on the way home from that moment, and never fighting.
+	var food := _march({"departAt": 1000.0, "arriveAt": 5000.0, "returnAt": 9000.0, "aid": {"village": "village:0", "need": "food"}})
+	assert_eq(MarchesModel.stage(food, 5000.0), "returning")
+	assert_eq(MarchesModel.rows([food], 2000.0)[0]["village"], Balance.data()["villages"]["kinds"][0])
 
 func test_a_march_that_is_already_home_has_no_row() -> void:
 	assert_eq(MarchesModel.rows([_march()], 9000.0), [])

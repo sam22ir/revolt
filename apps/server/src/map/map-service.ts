@@ -321,6 +321,8 @@ interface MarchRow {
   readonly site_id: string | null;
   /** When a harvest march leaves its site (window end, or the recall). Null for battle marches. */
   readonly leave_site_at: number | null;
+  /** Help for a village: its {village, need, day, cost}, as JSON. Null for every other march. */
+  readonly aid: string | null;
 }
 
 interface RallyRow {
@@ -787,6 +789,8 @@ export class MapService {
         returnAt: m.return_at,
         ...(m.site_id === null ? {} : { siteId: m.site_id }),
         ...(m.leave_site_at === null ? {} : { leaveSiteAt: m.leave_site_at }),
+        // Help for a village: no fight there. The leg is the same both ways, so the rest of the time is its stay.
+        ...(m.aid == null ? {} : { aid: (JSON.parse(m.aid) as NonNullable<MarchState["aid"]>).need, leaveSiteAt: Math.max(m.arrive_at, m.return_at - (m.arrive_at - m.depart_at)) }),
         // One that leaves its goal as it "arrives" there, and holds no site, never got there.
         ...(m.site_id === null && m.leave_site_at !== null && m.leave_site_at === m.arrive_at ? { turned: true as const } : {}),
       })),

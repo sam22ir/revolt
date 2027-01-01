@@ -22,6 +22,7 @@ from mathutils import Matrix  # noqa: E402
 import camp_ink  # noqa: E402
 import camp_kit as ck  # noqa: E402
 import camp_render as cr  # noqa: E402
+import figure_fight as fight  # noqa: E402
 import figure_parts as parts  # noqa: E402
 import figure_pose as fp  # noqa: E402
 
@@ -51,10 +52,28 @@ def load(name):
     return spec
 
 
-def place(k, col, row, way, size):
-    at = k.ground(col * ROOM[0] + FEET[0], row * ROOM[1] + FEET[1], 0.0)
+def place(k, col, row, way, size, turn=0.0, cell=(ROOM, FEET)):
+    (w, h), feet = cell
+    at = k.ground(col * w + feet[0], row * h + feet[1], 0.0)
     # Screen right is the ground direction (1, 1): 45 degrees.
-    k.frame = Matrix.Translation(at) @ Matrix.Rotation(math.radians(45 + 45 * way), 4, "Z") @ Matrix.Scale(size, 4)
+    k.frame = Matrix.Translation(at) @ Matrix.Rotation(math.radians(45 + 45 * way + turn), 4, "Z") @ Matrix.Scale(size, 4)
+
+
+def room(spec):
+    """The room for one picture and the feet in it; "room" in a figure.json makes it smaller (quicker) or larger than usual."""
+    w, h = spec.get("room", ROOM)
+    return (w, h), ((w // 2, h - ROOM[1] + FEET[1]) if "room" in spec else FEET)
+
+
+def px(spec):
+    """Sheet px per painting px. "detail" in a figure.json draws it finer than the camp's people: the battle shows its figures nearer."""
+    return cr.OUT * float(spec.get("detail", 1.0))
+
+
+def joints(clip, t):
+    if clip["motion"].startswith("fight:") or any(k in clip for k in ("gun", "flat", "from", "to", "lean")):
+        return fight.pose(clip, t)
+    return fp.pose(clip["motion"], t, float(clip.get("calm", 1.0)), clip.get("ease"))
 
 
 def draw_clip(s, mat, name, spec, clip, ways):
@@ -66,23 +85,25 @@ def draw_clip(s, mat, name, spec, clip, ways):
         k = ck.Kit(1, ck.BODY)
         for r, f in enumerate(frames):
             for c, way in enumerate(ways):
-                place(k, c, r, way, float(spec.get("size", 1.0)))
+                place(k, c, r, way, float(spec.get("size", 1.0)), float(spec.get("turn", 0.0)), room(spec))
                 # The same dice for every cell, so cloth and colours do not flicker from frame to frame.
                 k.rng.seed(sum(map(ord, name)))
                 if spec.get("build"):
                     parts.WITHOUT_BONES[spec["build"]](k, spec, f / n)
                 else:
-                    parts.person(k, spec["wears"], fp.pose(clip["motion"], f / n, float(clip.get("calm", 1.0)), clip.get("ease")), f / n)
+                    # A clip played once ends on its last pose; one that goes round stops a frame short of its first.
+                    parts.person(k, {**spec["wears"], **clip.get("wears", {})}, joints(clip, f / (n - 1 if clip.get("once") else n)), f / n)
         obj = cr.add("figures", k, mat)
-        img, _ = cr.shoot(s, (0, 0, ROOM[0] * len(ways), ROOM[1] * len(frames)), cr.FINE, INK_WEIGHT)
+        img, _ = cr.shoot(s, (0, 0, room(spec)[0][0] * len(ways), room(spec)[0][1] * len(frames)), px(spec) * cr.SHRINK, INK_WEIGHT * max(1.0, float(spec.get("detail", 1.0)) * 0.85))
         bpy.data.objects.remove(obj)
         rows.append(camp_ink.shrink(img, cr.SHRINK))
     return np.concatenate(rows)
 
 
-def cut(sheet, frames, ways):
+def cut(sheet, frames, ways, scale, cell):
     """The sheet cut to the smallest cell that holds every picture, and where the feet are in that cell."""
-    w, h = int(ROOM[0] * cr.OUT), int(ROOM[1] * cr.OUT)
+    (w, h), feet = cell
+    w, h = int(w * scale), int(h * scale)
     cells = sheet[:h * frames, :w * ways].reshape(frames, h, ways, w, 4).transpose(0, 2, 1, 3, 4)
     seen = np.argwhere(cells[..., 3].max((0, 1)) > 0.01)
     (y0, x0), (y1, x1) = np.maximum(seen.min(0) - 2, 0), np.minimum(seen.max(0) + 3, (h, w))
@@ -91,7 +112,7 @@ def cut(sheet, frames, ways):
     cells = cells[:, :, y0:y1, x0:x1]
     ch, cw = int(y1 - y0), int(x1 - x0)
     out = cells.transpose(0, 2, 1, 3, 4).reshape(ch * frames, cw * ways, 4)
-    return out, [cw, ch], [round(FEET[0] * cr.OUT - float(x0), 1), round(FEET[1] * cr.OUT - float(y0), 1)]
+    return out, [cw, ch], [round(feet[0] * scale - float(x0), 1), round(feet[1] * scale - float(y0), 1)]
 
 
 def render(s, mat, name):
@@ -99,7 +120,7 @@ def render(s, mat, name):
     os.makedirs(os.path.join(OUT, name), exist_ok=True)
     for clip_name, clip in spec["clips"].items():
         ways = clip.get("ways", list(range(8)))
-        sheet, cell, foot = cut(draw_clip(s, mat, name, spec, clip, ways), int(clip["frames"]), len(ways))
+        sheet, cell, foot = cut(draw_clip(s, mat, name, spec, clip, ways), int(clip["frames"]), len(ways), px(spec), room(spec))
         cr.webp(os.path.join(OUT, name, clip_name + ".webp"), sheet, 92)
         entry = {"cell": cell, "foot": foot}
         if "stride" in clip:
@@ -129,7 +150,7 @@ def draft(s, mat, args):
     ways = [int(v) for v in args[3].split(",")] if len(args) > 3 else [0, 5, 6]
     img = draw_clip(s, mat, name, spec, clip, ways)
     # Time runs to the right.
-    w, h = int(ROOM[0] * cr.OUT), int(ROOM[1] * cr.OUT)
+    w, h = int(room(spec)[0][0] * px(spec)), int(room(spec)[0][1] * px(spec))
     n = clip["frames"]
     cells = img[:h * n, :w * len(ways)].reshape(n, h, len(ways), w, 4).transpose(2, 1, 0, 3, 4).reshape(h * len(ways), w * n, 4)
     a = cells[..., 3:]

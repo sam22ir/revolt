@@ -133,6 +133,8 @@ export interface MapMarchView {
   readonly leaveSiteAt?: number;
   /** It was called home on its way out. */
   readonly turned?: true;
+  /** It brings a village what it needs (which need): nobody fights there, and it leaves at `leaveSiteAt`. Absent from older servers. */
+  readonly aid?: NeedKind;
 }
 
 /**

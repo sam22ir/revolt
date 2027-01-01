@@ -11,6 +11,7 @@ import camp_kit as ck
 import figure_pose as fp
 
 SKIN, BOOT = ck.rgb("9c6f50"), ck.rgb("40322a")
+RIFLE = ck.rgb("6b4630")
 # The words a figure.json may use for its colours; a hex code ("8b7458") works too.
 CLOTH = {
     "wool": "7a6650", "dark_wool": "59493a", "linen": "cbbd9f", "olive": "74704f", "khaki": "8a7a58", "sand": "b9a67f",
@@ -220,6 +221,27 @@ def held(k, hand, axis, length, r, col, back=0.0):
     return a + axis * length
 
 
+def rifle(k, butt, muzzle):
+    """A plain rifle of no army: a long dark barrel in a wooden stock."""
+    way = (muzzle - butt).normalized()
+    low = Vector((0, 0, -1)) - way * way.dot(Vector((0, 0, -1)))
+    low = low.normalized() if low.length > 0.01 else Vector((1, 0, 0))
+    k.rod(butt + low * 2.4, butt + way * 11, 2.9, 2.0, RIFLE, None, 8, 0.4)
+    k.rod(butt + way * 11, butt + way * 33, 2.0, 1.6, RIFLE, None, 8, 0.4)
+    k.rod(butt + way * 30, muzzle, 1.3, 1.15, ck.IRON, None, 8, 0.2)
+    k.rod(butt + way * 14 - low * 1.2, butt + way * 20 - low * 1.2, 1.5, 1.5, ck.IRON, None, 6, 0.2)
+
+
+def bundle(k, at):
+    """The wrapped bundle a saboteur sets at a gate."""
+    keep = k.frame
+    k.frame = keep @ Matrix.Translation(at)
+    k.box(-5, 5, -7, 7, -4.5, 4.5, ck.rgb("8a6a44"), None, 0.5)
+    for y in (-3.4, 3.4):
+        k.box(-5.5, 5.5, y - 1, y + 1, -5, 5, BOOT, None, 0.2)
+    k.frame = keep
+
+
 def person(k, spec, j, t):
     """A person: `spec` is the "wears" of a figure.json, `j` the joints, `t` the clip's phase (for what is not in the clip)."""
     j = dict(j)
@@ -290,6 +312,28 @@ def person(k, spec, j, t):
         oval(k, bag, (10.5, 4.6, 9.5), colour(spec["satchel"]), trunk_up, None, 0.4)
         k.rod(bag + trunk_up * 4, V(chest) + across * 7.0 + trunk_up * 4, 1.0, 1.0, BOOT, ck.THIN, 6)
 
+    if "gun" in j:
+        # A plain rifle of no army: a long dark barrel in a wooden stock.
+        butt, muzzle = V(j["gun"][0]), V(j["gun"][1])
+        way = (muzzle - butt).normalized()
+        low = Vector((0, 0, -1)) - way * way.dot(Vector((0, 0, -1)))
+        low = low.normalized() if low.length > 0.01 else Vector((1, 0, 0))
+        k.rod(butt + low * 2.2, butt + way * 11, 2.7, 1.9, RIFLE, None, 8, 0.4)
+        k.rod(butt + way * 11, butt + way * 33, 1.9, 1.5, RIFLE, None, 8, 0.4)
+        k.rod(butt + way * 30, muzzle, 1.15, 1.0, ck.IRON, None, 8, 0.2)
+        k.rod(butt + way * 14 - low * 1.0, butt + way * 20 - low * 1.0, 1.5, 1.5, ck.IRON, None, 6, 0.2)
+    if spec.get("charge") and j.get("charge") is not False:
+        # The bundle a saboteur sets.
+        mid = (V(j["hand_l"]) + V(j["hand_r"])) * 0.5
+        k.frame, keep = k.frame @ Matrix.Translation(mid), k.frame
+        k.box(-4.5, 4.5, -6.5, 6.5, -4, 4, ck.rgb("8a6a44"), None, 0.5)
+        for y in (-3.2, 3.2):
+            k.box(-4.9, 4.9, y - 0.9, y + 0.9, -4.4, 4.4, BOOT, None, 0.2)
+        k.frame = keep
+    if "gun" in j:
+        rifle(k, V(j["gun"][0]), V(j["gun"][1]))
+    if spec.get("charge"):
+        bundle(k, (V(j["hand_l"]) + V(j["hand_r"])) * 0.5)
     if carries == "crate":
         keep = k.frame
         k.frame = keep @ Matrix.Translation(V(box))

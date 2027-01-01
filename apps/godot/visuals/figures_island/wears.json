@@ -142,6 +142,24 @@
 			"trousers": "dark_wool",
 			"scarf": "brick",
 			"head": "palm"
+		},
+		"marksman": {
+			"coat": "linen",
+			"trousers": "linen",
+			"scarf": "brick",
+			"head": "palm"
+		},
+		"sapper": {
+			"coat": "slate",
+			"trousers": "dark_wool",
+			"scarf": "brick",
+			"head": "hair"
+		},
+		"raider": {
+			"coat": "olive",
+			"trousers": "khaki",
+			"scarf": "brick",
+			"head": "palm"
 		}
 	}
 }

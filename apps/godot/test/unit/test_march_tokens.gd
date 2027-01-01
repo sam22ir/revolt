@@ -229,3 +229,35 @@ func test_a_rally_waits_inside_its_camp_until_it_leaves() -> void:
 	assert_eq(markers.pick(Iso.tile_to_world(gate.x, gate.y)), "")
 	markers.tick(5001.0, 1.0)
 	assert_eq(markers.pick(Iso.tile_to_world(gate.x, gate.y)), "r", "on the road from the moment it leaves")
+
+func test_a_march_to_a_village_is_help_even_when_an_older_server_does_not_say_so() -> void:
+	var markers := _markers([_march("v", {"mine": true}), _march("n", {"to": {"x": 40, "y": 40}})])
+	markers.map.snapshot["villages"] = [{"id": "village:3", "kind": Balance.data()["villages"]["kinds"][3], "x": 32, "y": 53, "need": "care", "day": 4}]
+	markers.tick(5500.0, 1.0)
+	var all := {}
+	for m: Dictionary in markers._marches:
+		all[m["id"]] = m
+	assert_false(MarchesModel.battle_flash(all["v"], 5500.0))
+	assert_eq(MarchesModel.need_of(all["v"]), "care")
+	assert_true(MarchesModel.battle_flash(all["n"], 5500.0))
+	await wait_process_frames(2)
+	assert_gt(markers.draw_count, 0)
+
+func test_a_beaten_post_stands_until_the_fight_on_the_map_is_won_and_the_fight_can_be_watched() -> void:
+	var m := _march("a", {"mine": true, "returnAt": 65000.0})
+	var markers := _markers([m])
+	markers.map.snapshot["npcs"] = [{"id": "n", "kind": "outpost", "level": 7, "x": 32, "y": 53}]
+	markers.tick(4000.0, 1.0)
+	# The server takes it off the map the moment the column arrives.
+	markers.map.snapshot = {"marches": [m], "npcs": []}
+	markers.tick(5200.0, 1.0)
+	assert_eq(markers._posts[Vector2i(32, 53)]["level"], 7)
+	assert_eq(markers.pick_fight(markers.map.ground_at(Vector2i(32, 53)).position), "", "no report yet")
+	markers.set_own([m.merged({"troops": {"infantry": 40}, "outcome": {"result": "victory"}}, true)])
+	markers.tick(7000.0, 1.0)
+	await wait_process_frames(2)
+	var sign_: Vector2 = markers._watchable()[1]
+	assert_eq(markers.pick_fight(sign_), "a")
+	assert_eq(markers.pick_fight(sign_ + Vector2(400, 0)), "")
+	markers.tick(5000.0 + MarchMarkers.WATCH_MS + 1.0, 1.0)
+	assert_eq(markers.pick_fight(sign_), "", "old news")

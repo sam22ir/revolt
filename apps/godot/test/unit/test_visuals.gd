@@ -2,6 +2,8 @@ extends GutTest
 ## The folders in visuals/ (visuals/README.md): every figure can be drawn and fits the phone's memory, and every building's scene is in
 ## step with the pictures and the tap outlines the rest of the game uses.
 
+const BATTLE: Array[String] = ["fighter", "marksman", "sapper", "champion", "legion", "officer"]
+
 func _folders(path: String) -> Array:
 	var out := []
 	for entry in ResourceLoader.list_directory(path):
@@ -28,12 +30,17 @@ func test_every_sheet_is_the_size_its_settings_say() -> void:
 
 func test_the_figures_stay_in_the_memory_budget() -> void:
 	var total := 0.0
+	var battle := 0.0
 	for id: String in FigureLibrary.ids():
 		var mb := FigureLibrary.megabytes(id)
 		assert_lte(mb, FigureLibrary.BUDGET_ONE_MB, "%s takes %.1f MB: fewer frames or directions" % [id, mb])
-		if String(FigureLibrary.clip(id, "")["path"]).begins_with(FigureLibrary.ROOT):
+		if id in BATTLE:
+			# Only the battle picture shows them, and it lets go of them when it closes.
+			battle += mb
+		elif String(FigureLibrary.clip(id, "")["path"]).begins_with(FigureLibrary.ROOT):
 			total += mb
-	gut.p("figures: %.1f MB" % total)
+	gut.p("figures: %.1f MB, the battle's %.1f MB" % [total, battle])
+	assert_lte(battle, FigureLibrary.BUDGET_BATTLE_MB, "the battle's")
 	assert_lte(total, FigureLibrary.BUDGET_MB, "all together")
 
 func test_a_missing_clip_or_direction_falls_back_instead_of_failing() -> void:
