@@ -1019,7 +1019,7 @@ msgid "march.entry"
 msgstr "{name} · المستوى {level}"
 
 msgid "march.phase.gathering"
-msgstr "في التجمّع"
+msgstr "ينتظرون في المعسكر"
 
 msgid "march.phase.outbound"
 msgstr "في الطريق"

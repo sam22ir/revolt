@@ -62,6 +62,10 @@ static func stage(m: Dictionary, now: float) -> String:
 		return "gathering"
 	return "outbound" if now < float(m["arriveAt"]) else "fighting"
 
+## Whether its fighters are still in their camp: a rally that gathers leaves only when the gathering ends.
+static func waits(m: Dictionary, now: float) -> bool:
+	return now < float(m["departAt"])
+
 static func _fraction(from: float, to: float, now: float) -> float:
 	if to <= from:
 		return 1.0

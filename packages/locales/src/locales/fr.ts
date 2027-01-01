@@ -316,7 +316,7 @@ export const fr: LocaleShape = {
     cancel: "Annuler",
     listTitle: "Marches",
     entry: "{{name}} · niveau {{level}}",
-    phase: { gathering: "Rassemblement", outbound: "En route", fighting: "Au combat", returning: "Retour", at_site: "Sur le site" },
+    phase: { gathering: "En attente au camp", outbound: "En route", fighting: "Au combat", returning: "Retour", at_site: "Sur le site" },
     departsIn: "Départ dans {{time}}",
     leavesSiteIn: "Quitte le site dans {{time}}",
     harvesting: "Récolte : {{resource}}",
