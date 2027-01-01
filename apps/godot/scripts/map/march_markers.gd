@@ -20,6 +20,10 @@ const COLUMN_SLOTS := {
 }
 const COLUMN_JOINS: Array[String] = ["lead", "flag", "mule", "a1", "a2", "b1", "b2", "last", "mule2", "c1", "c2"]
 const FIGURE_DISCS := 1.75
+## Where a rally's fighters stand in the yard of their camp until it leaves: [figure, tiles from the camp's own tile]. More troops, more of them.
+const YARD: Array = [["guard", 1.3, 1.3], ["guard", 1.02, 1.42], ["guard", 1.52, 1.12], ["sitting", 1.2, 1.62], ["guard", 1.58, 1.46], ["sitting", 0.86, 1.18]]
+## Their size against those on the road at the map's usual zoom: they belong to the camp, and grow and shrink with it.
+const YARD_SCALE := 0.62
 ## The sheet px that FIGURE_DISCS discs stand for.
 const FIGURE_PX := 168.0
 const BATTLE := Color("d0573a")
@@ -219,6 +223,11 @@ func _draw() -> void:
 		if own.get("result", "") == "victory" and not MarchesModel.stays(m) and not MarchesModel.turned(m) and since >= 0.0 and since < SMOKE_MS:
 			var seed := fposmod(float(m["to"]["x"]) * 0.37 + float(m["to"]["y"]) * 0.11, 1.0)
 			Puffs.draw(self, target + Vector2(-6.0 * k, -26.0 * k), t_s, k, seed, 7, Puffs.BURNING, minf(1.0, 1.4 * (1.0 - since / SMOKE_MS)), 150.0, 26.0, 1.7)
+		if MarchesModel.waits(m, _now):
+			# A rally that gathers: nobody is on the road yet.
+			if not far:
+				_draw_waiting(m, own)
+			continue
 		var pos := MarchesModel.position(m, _now)
 		# Done, or a harvest waiting at its site: nothing to draw on the road (the site marker shows it).
 		if pos["leg"] == "done" or pos["leg"] == "at_site":
@@ -248,6 +257,23 @@ func _draw() -> void:
 		if MarchesModel.battle_flash(m, _now):
 			_draw_clash(target, since, k)
 
+## The figures of a rally that waits in its camp, and where each stands in the world: the nearer ones last.
+static func waiting(m: Dictionary, figures: int) -> Array:
+	var out: Array = []
+	for who: Array in YARD.slice(0, clampi(figures, 2, YARD.size())):
+		out.append([who[0], Iso.tile_to_world(float(m["from"]["x"]) + float(who[1]), float(m["from"]["y"]) + float(who[2]))])
+	out.sort_custom(func(a: Array, b: Array) -> bool: return a[1].y < b[1].y)
+	return out
+
+## A rally that gathers: its fighters stand and sit in the yard of their own camp until it is time to leave.
+func _draw_waiting(m: Dictionary, own: Dictionary) -> void:
+	var scale_ := MEDALLION_PX * FIGURE_DISCS / FIGURE_PX * YARD_SCALE
+	for who: Array in waiting(m, int(own.get("figures", 4))):
+		var at: Vector2 = who[1]
+		var kind := String(who[0])
+		MapSheet.disc(get_canvas_item(), MapSheet.LIFE, at, 6.4 * YARD_SCALE, Color(0.1, 0.06, 0.03, 0.34), 0.5)
+		draw_texture_rect_region(FigureLibrary.texture(kind, "idle"), FigureLibrary.rect(kind, "idle", at, scale_), FigureLibrary.region(kind, "idle", 0, FigureLibrary.frame_at(kind, "idle", _now, roundi(at.x))))
+
 ## The ring of light round the chosen column, breathing slowly.
 func _draw_light(at: Vector2, radius: float) -> void:
 	var r := radius * (2.5 + 0.18 * sin(_now / 260.0))
@@ -265,7 +291,7 @@ func pick(world: Vector2) -> String:
 	var best := ""
 	var nearest := reach
 	for m: Variant in _marches:
-		if not _well_formed(m) or m.get("mine") != true:
+		if not _well_formed(m) or m.get("mine") != true or MarchesModel.waits(m, _now):
 			continue
 		var pos := MarchesModel.position(m, _now)
 		if not pos["leg"] in ["outbound", "returning"]:

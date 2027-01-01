@@ -1019,7 +1019,7 @@ msgid "march.entry"
 msgstr "{name} · level {level}"
 
 msgid "march.phase.gathering"
-msgstr "Gathering"
+msgstr "Waiting in camp"
 
 msgid "march.phase.outbound"
 msgstr "Marching out"

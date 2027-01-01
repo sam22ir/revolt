@@ -207,3 +207,25 @@ func test_a_column_on_the_map_is_picked_and_lit() -> void:
 		var tile := RoutePath.point_at(markers._path(m), 0.5)
 		assert_eq(markers.pick(Iso.tile_to_world(tile.x, tile.y)), "a" if id == "a" else "", "only one's own take orders")
 	assert_eq(markers.pick(Vector2(-9000.0, -9000.0)), "")
+
+func test_a_rally_waits_inside_its_camp_until_it_leaves() -> void:
+	var m := _march("r", {"mine": true, "rallyId": "x", "departAt": 5000, "arriveAt": 9000, "returnAt": 13000})
+	assert_true(MarchesModel.waits(m, 4999.0))
+	assert_false(MarchesModel.waits(m, 5000.0))
+	# In the yard: within the camp's own two by two squares, however many there are.
+	var yard := Rect2(float(m["from"]["x"]), float(m["from"]["y"]), 2.0, 2.0)
+	for n: int in [1, 4, 50]:
+		var all := MarchMarkers.waiting(m, n)
+		assert_between(all.size(), 2, MarchMarkers.YARD.size())
+		for who: Array in all:
+			assert_true(FigureLibrary.clips_of(who[0]).has("idle"), "%s stands or sits still" % who[0])
+			assert_true(yard.grow(-0.2).has_point(Iso.world_to_tile(who[1])), "inside the walls")
+	# Its card is opened from its token; on the map a tap there is a tap on the camp.
+	var markers := _markers([m])
+	markers.tick(3000.0, 1.0)
+	await wait_process_frames(2)
+	assert_gt(markers.draw_count, 0)
+	var gate: Vector2 = markers._path(m)[0]
+	assert_eq(markers.pick(Iso.tile_to_world(gate.x, gate.y)), "")
+	markers.tick(5001.0, 1.0)
+	assert_eq(markers.pick(Iso.tile_to_world(gate.x, gate.y)), "r", "on the road from the moment it leaves")

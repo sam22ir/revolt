@@ -214,7 +214,7 @@ the victories leave one, garrisons always do. Three of a kind are sewn into one 
 
 - Create/join, ranks (leader, officers, members), alliance chat, alliance HQ on the map.
 - Help: members tap to shorten each other's timers.
-- Rallies: several members join one march against a large NPC target.
+- Rallies: several members join one march against a large NPC target. While a rally gathers, everyone's fighters wait inside their own camp; they take the road together when the gathering ends.
 - **The great fort (29 Dec 2026):** one fort a week for the whole alliance. Every battle a member wins wears it down by the target's level (half more with the right plan), and
   each of its three parts pays every member who struck that week.
 - **The alliance's village (30 Dec 2026):** the headquarters stands on the map and grows with the alliance's level (three sizes); round it members raise six buildings, each once, to level 5

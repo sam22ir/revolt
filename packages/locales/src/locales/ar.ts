@@ -313,7 +313,7 @@ export const ar: LocaleShape = {
     cancel: "إلغاء",
     listTitle: "الحملات",
     entry: "{{name}} · المستوى {{level}}",
-    phase: { gathering: "في التجمّع", outbound: "في الطريق", fighting: "في القتال", returning: "في طريق العودة", at_site: "في الموقع" },
+    phase: { gathering: "ينتظرون في المعسكر", outbound: "في الطريق", fighting: "في القتال", returning: "في طريق العودة", at_site: "في الموقع" },
     departsIn: "تنطلق بعد {{time}}",
     leavesSiteIn: "تغادر الموقع بعد {{time}}",
     harvesting: "حصاد: {{resource}}",
