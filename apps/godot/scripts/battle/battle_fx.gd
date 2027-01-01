@@ -142,7 +142,7 @@ static func blast(on: CanvasItem, puff: Texture2D, b: Dictionary, since: float, 
 		var life := clampf(1.0 - since / (1.7 + 1.4 * h), 0.0, 1.0)
 		var hot := clampf(1.0 - since * 2.6, 0.0, 1.0)
 		cloud(on, at + out - Vector2(0, 62.0 * since * (0.5 + h)), (52.0 + 74.0 * minf(1.0, since * 1.6)) * k, Color((SOOT * light).lerp(FIRE, hot), 0.85 * life))
-	if since > 0.07 and since < 1.1:
+	if since > 0.15 and since < 1.1:
 		for i in 15:
 			var h := GroundMath.hash01(i, 9, 84)
 			var v := Vector2((GroundMath.hash01(i, 8, 85) - 0.5) * 420.0, -250.0 - 230.0 * h) * k * 0.8

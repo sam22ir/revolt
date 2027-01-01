@@ -68,7 +68,9 @@ static func view(keys_: Array, t: float, screen: Vector2, world: Vector2, jolt :
 	var now := at(keys_, t)
 	var look: Vector2 = now[0]
 	look += Vector2(5.0 * sin(t * 0.9), 3.0 * sin(t * 1.3))
-	var fit := cover * float(now[1])
+	# A wide screen shows less of the height as it is: it closes in less, so both lines stay in the picture.
+	var tall := clampf((screen.y / cover / world.y - 0.5) / 0.4, 0.0, 1.0)
+	var fit := cover * lerpf(1.0, float(now[1]), tall)
 	var offset := (screen * Vector2(0.5, LOOK_Y) - look * fit + jolt).clamp(screen - world * fit, Vector2.ZERO)
 	return Transform2D(0.0, Vector2.ONE * fit, 0.0, offset)
 
