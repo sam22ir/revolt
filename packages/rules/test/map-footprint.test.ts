@@ -29,7 +29,10 @@ test("villages, sites and sights share no square and stand on dry, open ground",
     expect(placeSights(seed, g, fixed), "always the same").toEqual(sights);
     for (const v of villages) expect(groundOk(seed, villageFootprint(v)), v.id).toBe(true);
     const all = [...fixed, ...sights.map(sightFootprint)];
-    all.forEach((a, i) => all.slice(i + 1).forEach((b) => expect(footprintGap(a, b)).toBeGreaterThanOrEqual(1)));
+    // One check for all the pairs: there are hundreds of thousands, and an `expect` for each took seconds.
+    const close: unknown[] = [];
+    for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) if (footprintGap(all[i]!, all[j]!) < 1) close.push([all[i], all[j]]);
+    expect(close).toEqual([]);
     for (const s of sights) for (const t of footprintTiles(sightFootprint(s))) expect(g.flags[t.y * MAP_SIZE + t.x]! & (1 | 2 | 4 | 64), s.id).toBe(0);
   }
 });
