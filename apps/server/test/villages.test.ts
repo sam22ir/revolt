@@ -80,6 +80,18 @@ describe("aid marches", () => {
     expect(m.returnAt - m.arriveAt).toBe(m.arriveAt - m.departAt + LABOR_MS);
   });
 
+  test("everyone's map says it is help, and until when it stays", async () => {
+    const f = await fighter(server);
+    const other = await fighter(server);
+    await stock(f);
+    const { v } = await findNeed(f, "labor");
+    const m = (await aid(f, v.id, { infantry: LABOR_TROOPS })).state.marches.at(-1);
+    const seen = { aid: "labor", leaveSiteAt: m.arriveAt + LABOR_MS };
+    for (const who of [f, other]) expect((await getMap(server, who.token)).marches.find((x) => x.id === m.id)).toMatchObject(seen);
+    await arrive(f, m);
+    expect((await getMap(server, other.token)).marches.find((x) => x.id === m.id)).toMatchObject(seen);
+  });
+
   test("protection is not an aid march; beating a target nearby answers it", async () => {
     const f = await fighter(server);
     await stock(f);

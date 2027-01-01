@@ -1,52 +1,126 @@
 {
-	"about": "The officer at the head of the army's line in the battle picture: a dark cloak, no insignia, no face.",
+	"about": "Who leads the Ash Legion in the battle picture: a dark cloak over ash-red, no insignia, no face.",
 	"wears": {
-		"coat": "dark_wool",
+		"coat": "6a5046",
 		"trousers": "dark_wool",
 		"scarf": "ash",
 		"head": "cap",
-		"cap": "dark_wool",
+		"cap": "5a4038",
 		"hem": "long",
-		"cloak": "ash"
+		"cloak": "8a4c42"
 	},
+	"detail": 1.7,
+	"turn": 18,
+	"shadow": 17,
+	"lazy": true,
+	"room": [
+		120,
+		140
+	],
 	"clips": {
 		"walk": {
 			"motion": "Running_A",
+			"gun": "port",
+			"lean": 0.22,
 			"ease": {
-				"legs": 0.25,
-				"shins": 0.35
+				"legs": 0.2,
+				"shins": 0.3
 			},
 			"frames": 8,
 			"ways": [
-				0,
-				4
+				1,
+				5
 			]
 		},
-		"push": {
-			"motion": "Block_Attack",
-			"frames": 8,
-			"fps": 11,
+		"crouch": {
+			"motion": "fight:crouch",
+			"frames": 4,
+			"fps": 4,
 			"ways": [
-				4
+				5
+			]
+		},
+		"shoot": {
+			"motion": "fight:shoot",
+			"frames": 11,
+			"fps": 13,
+			"once": true,
+			"ways": [
+				5
+			]
+		},
+		"reload": {
+			"motion": "fight:reload",
+			"frames": 6,
+			"fps": 9,
+			"ways": [
+				5
+			]
+		},
+		"fire": {
+			"motion": "fight:fire",
+			"frames": 8,
+			"fps": 12,
+			"once": true,
+			"ways": [
+				5
+			]
+		},
+		"strike": {
+			"motion": "fight:strike",
+			"frames": 8,
+			"fps": 12,
+			"once": true,
+			"ways": [
+				5
+			]
+		},
+		"hit": {
+			"motion": "Hit_B",
+			"gun": "trail",
+			"to": 0.7,
+			"frames": 5,
+			"fps": 12,
+			"once": true,
+			"ways": [
+				5
 			]
 		},
 		"fall": {
-			"motion": "Lie_Down",
+			"motion": "Death_A",
+			"flat": true,
+			"to": 0.85,
 			"frames": 8,
-			"fps": 10,
+			"fps": 12,
+			"once": true,
 			"ways": [
-				4
+				5
 			]
 		},
 		"cheer": {
-			"motion": "Cheer",
-			"frames": 10,
+			"motion": "fight:cheer",
+			"frames": 8,
+			"fps": 10,
+			"ways": [
+				5
+			]
+		},
+		"stand": {
+			"motion": "fight:stand",
+			"frames": 4,
+			"fps": 3,
+			"ways": [
+				5
+			]
+		},
+		"order": {
+			"motion": "fight:order",
+			"frames": 7,
 			"fps": 11,
+			"once": true,
 			"ways": [
 				5
 			]
 		}
-	},
-	"shadow": 17,
-	"lazy": true
+	}
 }

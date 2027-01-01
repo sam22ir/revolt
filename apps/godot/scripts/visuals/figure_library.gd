@@ -12,6 +12,8 @@ const SCALE := 1.0 / 3.0
 ## the camp got its own people (27 Dec 2026) and to 84 with the animals of the far lands (31 Dec 2026), which are never loaded together; those marked `lazy` (the battle's, a homecoming's) load only when they are first drawn.
 const BUDGET_MB := 84.0
 const BUDGET_ONE_MB := 11.0
+## And those of the battle picture together, which it loads when it opens and lets go of when it closes (release).
+const BUDGET_BATTLE_MB := 58.0
 
 static var _figures: Dictionary = {}
 ## The land whose people are drawn: those it dresses its own way have their sheets in visuals/figures_<land>/ (visuals/README.md).
@@ -84,7 +86,7 @@ static func _read(id: String) -> Dictionary:
 		return {}
 	return {
 		"clips": clips, "first": clips.keys()[0], "shadow": float(figure.get("shadow", 17.0)),
-		"talk": String(figure.get("talk", "")), "tap_width": float(figure.get("tap_width", 1.0)), "lazy": bool(figure.get("lazy", false)),
+		"talk": String(figure.get("talk", "")), "tap_width": float(figure.get("tap_width", 1.0)), "lazy": bool(figure.get("lazy", false)), "detail": float(figure.get("detail", 1.0)),
 	}
 
 static func ids() -> Array:
@@ -122,6 +124,27 @@ static func texture(id: String, wanted: String) -> Texture2D:
 	if not _textures.has(path):
 		_textures[path] = load(path)
 	return _textures[path]
+
+## The sheets of one figure.
+static func paths_of(id: String) -> Array[String]:
+	var out: Array[String] = []
+	for name: String in clips_of(id):
+		out.append(String(clip(id, name)["path"]))
+	return out
+
+## Lets go of a figure's pictures, for those only one picture uses (the battle's): they come back when they are next drawn.
+static func release(id: String) -> void:
+	for name: String in clips_of(id):
+		_textures.erase(String(clip(id, name)["path"]))
+		_cards.erase(id + "/" + name)
+
+## Sheet px per painting px ("detail" in figure.json draws it finer than the 1.5 of the camp's people).
+static func px_of(id: String) -> float:
+	return 1.5 * float(_all()[id]["detail"])
+
+## How far a cycle of its run carries, in painting px.
+static func stride_of(id: String) -> float:
+	return float(clip(id, "walk")["stride"]) * 2.0
 
 ## The column of a sheet for a direction: its own, or the nearest one the clip was rendered for.
 static func column(ways: Array, dir: int) -> int:

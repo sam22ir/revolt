@@ -1033,8 +1033,14 @@ msgstr "Returning"
 msgid "march.phase.at_site"
 msgstr "At the site"
 
+msgid "march.phase.helping"
+msgstr "Helping the village"
+
 msgid "march.departsIn"
 msgstr "Leaves in {time}"
+
+msgid "march.leavesVillageIn"
+msgstr "Leaves the village in {time}"
 
 msgid "march.leavesSiteIn"
 msgstr "Leaves the site in {time}"
@@ -4012,6 +4018,9 @@ msgstr "Everyone is coming home."
 msgid "battle.home"
 msgstr "Back"
 
+msgid "battle.again"
+msgstr "Watch again"
+
 msgid "battle.report"
 msgstr "The full report"
 
@@ -6440,13 +6449,28 @@ msgid "fight.place.desert"
 msgstr "At the edge of the dunes"
 
 msgid "fight.charge"
-msgstr "Forward!"
+msgstr "Charge!"
 
 msgid "fight.gate"
 msgstr "The gate is down!"
 
 msgid "fight.skip"
-msgstr "Tap to skip"
+msgstr "Skip"
+
+msgid "fight.spotted"
+msgstr "They have seen us!"
+
+msgid "fight.ambush"
+msgstr "Ambush!"
+
+msgid "fight.cover"
+msgstr "Take cover!"
+
+msgid "fight.hold"
+msgstr "Hold the wall!"
+
+msgid "fight.forward"
+msgstr "Move up!"
 
 msgid "leave.ask"
 msgstr "Do you want to leave the game? The camp keeps working while you are away."

@@ -1033,8 +1033,14 @@ msgstr "في طريق العودة"
 msgid "march.phase.at_site"
 msgstr "في الموقع"
 
+msgid "march.phase.helping"
+msgstr "يساعدون القرية"
+
 msgid "march.departsIn"
 msgstr "تنطلق بعد {time}"
+
+msgid "march.leavesVillageIn"
+msgstr "يغادرون القرية بعد {time}"
 
 msgid "march.leavesSiteIn"
 msgstr "تغادر الموقع بعد {time}"
@@ -4012,6 +4018,9 @@ msgstr "الجميع عائدون."
 msgid "battle.home"
 msgstr "رجوع"
 
+msgid "battle.again"
+msgstr "شاهدها من جديد"
+
 msgid "battle.report"
 msgstr "التقرير الكامل"
 
@@ -6440,13 +6449,28 @@ msgid "fight.place.desert"
 msgstr "على حافة الكثبان"
 
 msgid "fight.charge"
-msgstr "إلى الأمام!"
+msgstr "هجوم!"
 
 msgid "fight.gate"
 msgstr "سقط الباب!"
 
 msgid "fight.skip"
-msgstr "المس للتخطي"
+msgstr "تخطَّ"
+
+msgid "fight.spotted"
+msgstr "لقد رأونا!"
+
+msgid "fight.ambush"
+msgstr "كمين!"
+
+msgid "fight.cover"
+msgstr "احتموا!"
+
+msgid "fight.hold"
+msgstr "اثبتوا عند السور!"
+
+msgid "fight.forward"
+msgstr "تقدّموا!"
 
 msgid "leave.ask"
 msgstr "هل تريد الخروج من اللعبة؟ يواصل المخيم عمله في غيابك."

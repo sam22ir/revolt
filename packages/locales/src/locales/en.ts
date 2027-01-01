@@ -311,8 +311,9 @@ export const en = {
     cancel: "Cancel",
     listTitle: "Marches",
     entry: "{{name}} · level {{level}}",
-    phase: { gathering: "Waiting in camp", outbound: "Marching out", fighting: "Fighting", returning: "Returning", at_site: "At the site" },
+    phase: { gathering: "Waiting in camp", outbound: "Marching out", fighting: "Fighting", returning: "Returning", at_site: "At the site", helping: "Helping the village" },
     departsIn: "Leaves in {{time}}",
+    leavesVillageIn: "Leaves the village in {{time}}",
     leavesSiteIn: "Leaves the site in {{time}}",
     harvesting: "Harvesting {{resource}}",
     arrivesIn: "Arrives in {{time}}",
@@ -915,6 +916,7 @@ export const en = {
     wounded: "{{count}} are wounded and on their way to Zohra.",
     unhurt: "Everyone is coming home.",
     home: "Back",
+    again: "Watch again",
     report: "The full report",
   },
   camp: {

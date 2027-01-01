@@ -239,6 +239,8 @@ static func title_of(r: Dictionary) -> String:
 		return Loc.t("world.tents")
 	if r.has("work"):
 		return Loc.t("together.workersFor", {"building": AllianceBuildingsModel.name_of(String(r["work"]))})
+	if r.has("village"):
+		return Loc.t("village.%s.name" % r["village"]) if r["village"] != "" else Loc.t("march.phase.helping")
 	if r.has("friend"):
 		return "%s %s" % [Loc.t("together.guardAt"), r["friend"]]
 	if r.has("capital"):
@@ -252,7 +254,7 @@ static func status_of(r: Dictionary) -> String:
 		return Loc.t("orders.inTents")
 	if r["turned"]:
 		return "%s · %s" % [Loc.t("orders.turned"), Loc.t("march.returnsIn", {"time": Fmt.duration(float(r["ms"]))})]
-	var phase := "together.atWork" if r.has("work") and r["stage"] == "at_site" else "together.onGuard" if r.has("friend") and r["stage"] == "at_site" else "march.phase." + String(r["stage"])
+	var phase := "together.atWork" if r.has("work") and r["stage"] == "at_site" else "together.onGuard" if r.has("friend") and r["stage"] == "at_site" else "march.phase.helping" if r.has("village") and r["stage"] == "at_site" else "march.phase." + String(r["stage"])
 	var text := Loc.t(phase) if r["result"] == "" else "%s · %s" % [Loc.t("march.result." + String(r["result"])), Loc.t("march.phase.returning")]
 	if r.has("work") and r["time_key"] == "":
 		text = Loc.t("together.waitMore")

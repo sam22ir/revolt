@@ -142,6 +142,24 @@
 			"trousers": "dark_wool",
 			"scarf": "cream",
 			"head": "cone"
+		},
+		"marksman": {
+			"coat": "earth",
+			"trousers": "dark_wool",
+			"scarf": "teal",
+			"head": "cone"
+		},
+		"sapper": {
+			"coat": "slate",
+			"trousers": "dark_wool",
+			"scarf": "teal",
+			"head": "hair"
+		},
+		"raider": {
+			"coat": "olive",
+			"trousers": "olive",
+			"scarf": "teal",
+			"head": "cone"
 		}
 	}
 }

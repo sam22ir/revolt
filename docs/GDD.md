@@ -198,9 +198,14 @@ the victories leave one, garrisons always do. Three of a kind are sewn into one 
   it walked; one at its goal leaves it) or hurried with the **march speed-up**, which halves the way still ahead. That item is very rare: one in the seventh daily gift, one in the parcel of a
   freed fortress, and one a day for many sparks in the alliance's shop from level 4. It is never sold. A rally, a strike on the capital and lent fighters take no orders on their way out.
 - Battles are resolved by a **deterministic** simulation in the shared rules package (seeded random), so the server and client agree and replays are possible.
-- A report can be watched as a short fight (about ten seconds, `scripts/battle`): the same numbers, no weapon, wound or face shown, and what it cost in plain words.
-  It is shown on one of eight painted grounds by what was fought and where: the pass, an ambush on the road, the outpost, the fort's gate, the fortress under the Iron Crown,
-  the camp's own gate, the forest, the dunes. The hero who leads and the officer meet in front, stones and torches fly, a gate gives way only to a victory, the flag goes up.
+- **A report can be watched as a firefight (1 Jan 2027, `scripts/battle`, about a quarter of a minute).** Both sides take cover (rocks, sandbags, crates, a wall, logs, whatever the ground has), rise,
+  fire, reload, move up from cover to cover, and charge. **What is seen is what was sent:** every kind of fighter in its own clothes and in its share of the army, every hero who went, the larger army
+  larger, and exactly those hurt or lost in the report go down; the wounded get up when it is over. Scouts fire from the flanks, saboteurs carry the bundles, and a gate is blown open only when
+  saboteurs were there and it was won. The plan shows: an ambush lies in wait for a column that walks into it, a night attack creeps up to their torches, a dug-in enemy is behind cover from the start, and in an
+  army sweep it is ours who hold the wall. Seven painted grounds by what was fought and where. It can run twice as fast, be skipped, or be seen again.
+- **Rifles are drawn (the user's decision, 1 Jan 2027).** Plain ones of no army. Still never a wound, blood, a face or insignia: a hit is a puff of dust, and who does not get up is not shown for long.
+- **On the world map** the same fight is seen small for a few seconds when a column arrives: ours take cover, fire and charge, or are thrown back; a beaten post falls only then, with our flag over it. A sign over
+  it opens the fight to watch. **A march that helps a village never fights:** the loads are set down, the people are glad, and for labour they are seen at work until they leave.
 - **Battle plans (29 Dec 2026):** a target is on the road, resting or dug in, as the lookouts see. A march goes as an ambush, a night attack (a minute's wait for the dark)
   or an assault; each beats one posture (+30% attack, 25% less damage), is even with another and is met by the third (−15%, +15%). Numbers in `data/tactics.ts`.
 - **Army sweeps (29 Dec 2026):** from command post level 3 the army may come for the camp, at most once a day, seen two hours ahead (more with a higher watchtower). The

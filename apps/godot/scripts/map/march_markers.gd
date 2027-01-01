@@ -35,7 +35,10 @@ const SMOKE_MS := 75000.0
 ## Most figures in one column, and the troops each extra one stands for.
 const MAX_FIGURES := 11
 const TROOPS_PER_FIGURE := 22
-const FLASH := Color(1.0, 0.86, 0.45)
+## How long after it began a fight of the player's can be watched by tapping its sign on the map, in ms.
+const WATCH_MS := 45000.0
+## How long our flag stands over a post we beat.
+const FLAG_MS := 32000.0
 
 var map: WorldMap
 var _now := 0.0
@@ -53,8 +56,12 @@ var _view := Rect2()
 ## The player's own marches from the base state, by id: {"figures": int, "result": "victory"|"defeat"|"", "troops": {id: int}}.
 var _own := {}
 var _faces := {}
+## Kept while they show, like the faces.
+var _icons := {}
 ## The player's march whose card is open ("" for none): its column stands in a ring of light and its road is bright.
 var chosen := ""
+## The targets the columns go to, as they stood before they were beaten: the server takes a beaten post off the map at once.
+var _posts := {}
 ## How many times it drew (tests use it).
 var draw_count := 0
 
@@ -174,7 +181,31 @@ func _gather() -> void:
 		_marches = []
 	elif not is_same(_snap_for, map.snapshot):
 		_snap_for = map.snapshot
-		_marches = (map.snapshot["marches"] as Array) + NeighbourModel.marches(map.snapshot) + _extra
+		_marches = ((map.snapshot["marches"] as Array) + NeighbourModel.marches(map.snapshot) + _extra).map(_known_as_help)
+		var posts := {}
+		for m: Variant in _marches:
+			if _well_formed(m):
+				var tile := Vector2i(int(m["to"]["x"]), int(m["to"]["y"]))
+				var npc := _post_at(tile)
+				if not npc.is_empty() or _posts.has(tile):
+					posts[tile] = npc if not npc.is_empty() else _posts[tile]
+		_posts = posts
+
+## The target that stands on a tile now, or {}.
+func _post_at(tile: Vector2i) -> Dictionary:
+	for n: Variant in map.snapshot.get("npcs", []):
+		if n is Dictionary and int(n.get("x", -1)) == tile.x and int(n.get("y", -1)) == tile.y:
+			return n
+	return {}
+
+## Help on its way to a village, where the server did not say so (an older one): nothing else goes to a village.
+func _known_as_help(m: Variant) -> Variant:
+	if not _well_formed(m) or MarchesModel.stays(m) or MarchesModel.turned(m):
+		return m
+	for v: Dictionary in map.villages():
+		if int(v["x"]) == int(m["to"]["x"]) and int(v["y"]) == int(m["to"]["y"]):
+			return (m as Dictionary).merged({"aid": String(v["need"])})
+	return m
 
 ## The neighbours under attack now, as [the raiders' tile, the camp] pairs.
 func _raided() -> Array:
@@ -210,7 +241,9 @@ func _draw() -> void:
 		var gate := Iso.tile_to_world(int(c["camp"]["x"]) + 1.0, int(c["camp"]["y"]) + 1.0)
 		var there := foe.lerp(gate, 0.42)
 		if not far and (not _view.has_area() or _view.grow(120.0).has_point(there)):
-			_draw_clash(there, fposmod(_now, 2.0e6) * 0.5, minf(k, 1.4), 0.7)
+			MapFight.draw(self, there, fposmod(_now, 2.0e6), signf(foe.x - gate.x) if foe.x != gate.x else 1.0, minf(k, 1.4), _figure_px(minf(k, 1.4)), 0.0, 4, 4, -1, true)
+	# Where a fight or an unloading shows. Several columns of one rally arrive together: one fight.
+	var fought := {}
 	for m: Variant in _marches:
 		if not _well_formed(m):
 			continue
@@ -220,16 +253,29 @@ func _draw() -> void:
 		var target := MapGround.middle(map.ground_at(Vector2i(int(m["to"]["x"]), int(m["to"]["y"]))))
 		var since := _now - float(m["arriveAt"])
 		# Smoke over a colonial post the player's column beat, dying away (GDD §6: fire on colonial targets only).
-		if own.get("result", "") == "victory" and not MarchesModel.stays(m) and not MarchesModel.turned(m) and since >= 0.0 and since < SMOKE_MS:
+		if own.get("result", "") == "victory" and not MarchesModel.stays(m) and not MarchesModel.turned(m) and since >= MapFight.DECIDED and since < SMOKE_MS:
 			var seed := fposmod(float(m["to"]["x"]) * 0.37 + float(m["to"]["y"]) * 0.11, 1.0)
 			Puffs.draw(self, target + Vector2(-6.0 * k, -26.0 * k), t_s, k, seed, 7, Puffs.BURNING, minf(1.0, 1.4 * (1.0 - since / SMOKE_MS)), 150.0, 26.0, 1.7)
+			# Our flag over it for a while.
+			if not far and since < FLAG_MS:
+				FlagCloth.draw(self, target + Vector2(0, 8) * k, 0.42 * k, _now, 1.0 - smoothstep(400.0, 1000.0, since - MapFight.DECIDED) * (1.0 - smoothstep(FLAG_MS - 900.0, FLAG_MS, since)))
 		if MarchesModel.waits(m, _now):
 			# A rally that gathers: nobody is on the road yet.
 			if not far:
 				_draw_waiting(m, own)
 			continue
-		var pos := MarchesModel.position(m, _now)
-		# Done, or a harvest waiting at its site: nothing to draw on the road (the site marker shows it).
+		var pos := MarchesModel.seen(m, _now)
+		if far and MarchesModel.battle_flash(m, _now):
+			BattleFx.star(self, target, (8.0 + 3.0 * sin(since / 70.0)) * k, since / 200.0, 1.0)
+		if not far and since >= 0.0 and MarchesModel.battle_flash(m, _now) and not fought.has(target):
+			fought[target] = true
+			_draw_fight(m, own, target, since, k, _figure_px(k))
+		elif not far and MarchesModel.is_aid(m) and since >= 0.0 and pos["leg"] == "at_site":
+			var bring := HudIcon.load_texture(String(VillageModel.NEED_ICONS.get(MarchesModel.need_of(m), "lend_hand"))) as Texture2D
+			_icons[MarchesModel.need_of(m)] = bring
+			fought[target] = true
+			MapFight.draw_help(self, target, since, _now < MarchesModel.leave_at(m), k, _figure_px(k), bring)
+		# Done, fighting, or a harvest waiting at its site: nothing to draw on the road (the site marker shows it).
 		if pos["leg"] == "done" or pos["leg"] == "at_site":
 			continue
 		var path := _path(m)
@@ -254,8 +300,14 @@ func _draw() -> void:
 		elif heading.length() > 0.001:
 			var walkers := MarchColumn.walkers(own.get("troops", {}), int(own.get("figures", 2)))
 			_draw_column(at, radius, heading.normalized(), walkers, MarchColumn.tint(mine, CampArt.modern))
-		if MarchesModel.battle_flash(m, _now):
-			_draw_clash(target, since, k)
+	if not far:
+		_draw_watch(k)
+	if fought.is_empty() and _raided().is_empty():
+		MapFight.release()
+
+## World units per px of the column's sheets, at the size a column has.
+func _figure_px(k: float) -> float:
+	return MEDALLION_PX * k * FIGURE_DISCS / FIGURE_PX
 
 ## The figures of a rally that waits in its camp, and where each stands in the world: the nearer ones last.
 static func waiting(m: Dictionary, figures: int) -> Array:
@@ -293,7 +345,7 @@ func pick(world: Vector2) -> String:
 	for m: Variant in _marches:
 		if not _well_formed(m) or m.get("mine") != true or MarchesModel.waits(m, _now):
 			continue
-		var pos := MarchesModel.position(m, _now)
+		var pos := MarchesModel.seen(m, _now)
 		if not pos["leg"] in ["outbound", "returning"]:
 			continue
 		var outbound: bool = pos["leg"] == "outbound"
@@ -415,29 +467,74 @@ func _draw_face(face: Texture2D, at: Vector2, r: float, k: float) -> void:
 		uvs.append((Vector2(size.x * 0.5, side * 0.44) + d * side * 0.42) / size)
 	draw_polygon(pts, PackedColorArray([Color.WHITE]), uvs, face)
 
-## The fight at the target for a few seconds after arrival: dust kicked up all round it, and shots flashing in the dust.
-func _draw_clash(at: Vector2, since_ms: float, k: float, steady := 0.0) -> void:
-	var fade := steady if steady > 0.0 else 1.0 - clampf(since_ms / MarchesModel.BATTLE_FLASH_MS, 0.0, 1.0)
-	for j in 7:
-		var a := TAU * j / 7.0
-		Puffs.draw(self, at + Vector2(cos(a) * 34.0, sin(a) * 15.0 - 4.0) * k, since_ms / 1000.0 * 1.7, k, j * 0.31, 3, Puffs.DUST, minf(1.0, fade * 1.7), 34.0, 8.0, 1.25)
-	var tick_n := floori(since_ms / 110.0)
-	for j in 5:
-		var h := GroundMath.hash01(tick_n, j, 91)
-		if h > 0.5:
-			continue
-		var p := at + Vector2((GroundMath.hash01(tick_n, j, 92) - 0.5) * 78.0 * k, (GroundMath.hash01(tick_n, j, 93) - 0.7) * 36.0 * k)
-		_flash(p, (7.0 + h * 12.0) * k, h * 9.0, fade)
+## The fight at the target after a column arrives (MapFight): a beaten post falls only when it is won, and dust and smoke hang over it.
+func _draw_fight(m: Dictionary, own: Dictionary, target: Vector2, since: float, k: float, px: float) -> void:
+	var tile := Vector2i(int(m["to"]["x"]), int(m["to"]["y"]))
+	var post: Dictionary = _posts.get(tile, {})
+	var stands := not _post_at(tile).is_empty()
+	# One's own result comes with the report; anyone's shows in whether the post still stands.
+	var won := 1 if own.get("result", "") == "victory" or (not stands and not post.is_empty()) else (0 if own.get("result", "") == "defeat" or (stands and since > MapFight.DECIDED) else -1)
+	if not stands and not post.is_empty():
+		var left := MapFight.post(since)
+		if left > 0.0:
+			var piece := MapArt.npc_piece(String(post["kind"]), int(post["level"]))
+			if MapArt.has(piece):
+				var box := MapArt.rect(piece, target)
+				# It goes down into its own dust.
+				var high := box.size.y * left
+				draw_texture_rect_region(MapArt.texture(piece), Rect2(box.position.x, box.end.y - high, box.size.x, high), _whole(piece), Color(1, 1, 1, minf(1.0, left * 2.0)))
+	var side := signf(Iso.tile_center(int(m["from"]["x"]), int(m["from"]["y"])).x - target.x)
+	var troops := 0
+	for n: Variant in (own.get("troops", {}) as Dictionary).values():
+		troops += int(n)
+	MapFight.draw(self, target, since, side if side != 0.0 else -1.0, k, px, _girth(m), MapFight.figures(troops if troops > 0 else 60), 3 + clampi(int(post.get("level", 4)) / 4, 0, 3), won)
+	if won == 1 and since > MapFight.DECIDED - 100.0:
+		var b := (since - MapFight.DECIDED + 100.0) / 1000.0
+		for j in 9:
+			var a := TAU * j / 9.0
+			Puffs.draw(self, target + Vector2(cos(a) * 40.0, sin(a) * 18.0) * k, b * 2.0 + 0.4, k, j * 0.23, 3, Puffs.DUST, clampf(2.2 - b, 0.0, 1.0), 44.0, 8.0, 1.7)
+	elif won == -1 or since < MapFight.DECIDED:
+		for j in 4:
+			Puffs.draw(self, target + Vector2(-30.0 + 20.0 * j, 12.0) * k, since / 1000.0, k, j * 0.31, 2, Puffs.DUST, 0.5, 26.0, 8.0, 1.0)
 
-## A shot's flash: a ragged star, hot in the middle, in a soft light.
-func _flash(at: Vector2, r: float, turn: float, fade: float) -> void:
-	draw_circle(at, r * 1.9, Color(FLASH, 0.16 * fade))
-	draw_circle(at, r * 1.25, Color(FLASH, 0.22 * fade))
-	for part: Array in [[1.0, Color("e8862c")], [0.72, FLASH], [0.42, Color(1.0, 1.0, 0.93)]]:
-		var star := PackedVector2Array()
-		for i in 14:
-			star.append(at + Vector2.from_angle(turn + TAU * i / 14.0) * r * float(part[0]) * (1.0 + 0.35 * sin(i * 2.7 + turn) if i % 2 == 0 else 0.44))
-		draw_colored_polygon(star, Color(part[1], fade))
+## How far to the side the ground of a march's target reaches from its middle, as its picture fills it.
+func _girth(m: Dictionary) -> float:
+	var ground := map.ground_at(Vector2i(int(m["to"]["x"]), int(m["to"]["y"])))
+	return (Iso.tile_to_world(ground.size.x, 0.0) - Iso.tile_to_world(0.0, 0.0)).x * 0.5
+
+static func _whole(piece: String) -> Rect2:
+	return Rect2(Vector2.ZERO, MapArt.texture(piece).get_size())
+
+## The player's fight that can be watched now, as its report came: [the march, where its sign stands], or [] when there is none.
+func _watchable() -> Array:
+	for m: Variant in _marches:
+		if not _well_formed(m) or m.get("mine") != true or MarchesModel.stays(m) or MarchesModel.turned(m):
+			continue
+		var since := _now - float(m["arriveAt"])
+		var own: Dictionary = _own.get(String(m.get("id", "")), {})
+		if since > 1500.0 and since < WATCH_MS and String(own.get("result", "")) in ["victory", "defeat"]:
+			return [m, MapGround.middle(map.ground_at(Vector2i(int(m["to"]["x"]), int(m["to"]["y"])))) - Vector2(0.0, 74.0 * maxf(1.0, 1.0 / _zoom))]
+	return []
+
+## The march whose fight is watched by a tap at `world`, or "".
+func pick_fight(world: Vector2) -> String:
+	if map == null or map.snapshot.is_empty() or WarMap.is_far(_zoom):
+		return ""
+	var w := _watchable()
+	return String(w[0]["id"]) if not w.is_empty() and world.distance_to(w[1]) < MEDALLION_PX / _zoom * 0.9 else ""
+
+## A round sign over the fight: tap it to watch.
+func _draw_watch(k: float) -> void:
+	var w := _watchable()
+	if w.is_empty():
+		return
+	var at: Vector2 = w[1]
+	var r := (15.0 + 0.8 * sin(_now / 210.0)) * k
+	draw_colored_polygon(PackedVector2Array([at + Vector2(-5.0 * k, r * 0.8), at + Vector2(5.0 * k, r * 0.8), at + Vector2(0.0, r + 7.0 * k)]), INK)
+	draw_circle(at, r + 1.6 * k, INK)
+	draw_circle(at, r, MEDALLION_MINE)
+	draw_circle(at, r - 2.4 * k, Color("7a2f1f"))
+	draw_colored_polygon(PackedVector2Array([at + Vector2(-4.4, -6.4) * k, at + Vector2(7.4, 0.0) * k, at + Vector2(-4.4, 6.4) * k]), Color("fff3d2"))
 
 ## A flat disc on the ground.
 func _draw_disc(at: Vector2, radius: float, color: Color) -> void:

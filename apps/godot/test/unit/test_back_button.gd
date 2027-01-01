@@ -21,7 +21,7 @@ func test_back_in_a_fight_goes_to_its_end_and_then_home() -> void:
 	watch_signals(scene)
 	scene.open({"id": "b", "result": "victory", "sent": {"infantry": 30}, "defenders": {"infantry": 10}, "defendersKilled": {"infantry": 10}, "rounds": 3})
 	scene.step_back()
-	for i in 20:
+	for i in 60:
 		scene._process(0.1)
 	assert_true(scene.is_over())
 	scene.step_back()

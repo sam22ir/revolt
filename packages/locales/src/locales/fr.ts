@@ -316,8 +316,9 @@ export const fr: LocaleShape = {
     cancel: "Annuler",
     listTitle: "Marches",
     entry: "{{name}} · niveau {{level}}",
-    phase: { gathering: "En attente au camp", outbound: "En route", fighting: "Au combat", returning: "Retour", at_site: "Sur le site" },
+    phase: { gathering: "En attente au camp", outbound: "En route", fighting: "Au combat", returning: "Retour", at_site: "Sur le site", helping: "Aide au village" },
     departsIn: "Départ dans {{time}}",
+    leavesVillageIn: "Quitte le village dans {{time}}",
     leavesSiteIn: "Quitte le site dans {{time}}",
     harvesting: "Récolte : {{resource}}",
     arrivesIn: "Arrivée dans {{time}}",
@@ -920,6 +921,7 @@ export const fr: LocaleShape = {
     wounded: "{{count}} blessés sont en route vers Zohra.",
     unhurt: "Tout le monde rentre.",
     home: "Retour",
+    again: "Revoir",
     report: "Le rapport complet",
   },
   camp: {

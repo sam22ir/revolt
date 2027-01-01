@@ -3,8 +3,9 @@ extends RefCounted
 ## Where each march is and what the list says about it, as `marchStage` (ui/marches-list.ts) and `marchPosition` (scene/world-layout.ts)
 ## work it out from the timestamps alone (golden cases in data/marches-fixtures.json). Pure functions of (march, now): nothing ticks.
 
-## How long the battle marker shows at the target after a column arrives (Phaser's BATTLE_FLASH_MS).
-const BATTLE_FLASH_MS := 5000
+## How long the map shows the fight at the target after a column arrives, and the unloading at a village.
+const FIGHT_MS := 7600.0
+const UNLOAD_MS := 5200.0
 
 ## A harvest march holds a resource site (`siteId`, docs/resource-sites-plan.md): no battle, its own stages and no result text.
 static func is_harvest(m: Dictionary) -> bool:
@@ -14,9 +15,17 @@ static func is_harvest(m: Dictionary) -> bool:
 static func is_guard(m: Dictionary) -> bool:
 	return m.get("guard") is Dictionary
 
+## Help on its way to a village (`aid`: what it needs, or in the base's own list what was sent): nobody fights there.
+static func is_aid(m: Dictionary) -> bool:
+	return m.get("aid") is Dictionary or String(m.get("aid", "") if m.get("aid") is String else "") != ""
+
+## What the village needed: "food", "funds", "care" or "labor".
+static func need_of(m: Dictionary) -> String:
+	return String(m["aid"].get("need", "")) if m.get("aid") is Dictionary else String(m.get("aid", ""))
+
 ## A march that stays at its goal for a while before it comes home.
 static func stays(m: Dictionary) -> bool:
-	return is_harvest(m) or is_guard(m) or is_work(m) or is_tents(m)
+	return is_harvest(m) or is_guard(m) or is_work(m) or is_tents(m) or is_aid(m)
 
 ## The fighters of the expedition on their way to their tents or home from them (ExpeditionModel.march): a march to one place, and no fight.
 static func is_tents(m: Dictionary) -> bool:
@@ -106,11 +115,32 @@ static func share(m: Dictionary, now: float) -> float:
 			return 1.0
 	return 0.0
 
-## Whether the fight marker shows at the target now. A harvest is no fight.
+## Whether the fight shows at the target now. Harvests, builders and help for a village fight nobody.
 static func battle_flash(m: Dictionary, now: float) -> bool:
 	if stays(m) or turned(m):
 		return false
-	return now >= float(m["arriveAt"]) and now < float(m["arriveAt"]) + BATTLE_FLASH_MS
+	return now >= float(m["arriveAt"]) and now < float(m["arriveAt"]) + hold_ms(m)
+
+## How long a column is seen at its target before it is seen on the way home: the fight, or the unloading. A short way home keeps most of its time.
+static func hold_ms(m: Dictionary) -> float:
+	var leave := leave_at(m) if stays(m) else float(m["arriveAt"])
+	return minf(FIGHT_MS if not stays(m) else UNLOAD_MS, maxf(0.0, (float(m["returnAt"]) - leave) * 0.45))
+
+## Where the map shows a march: `position`, but a fight and an unloading take the time they are seen to take. It leaves a little late, walks a
+## little faster and is home when the server says.
+static func seen(m: Dictionary, now: float) -> Dictionary:
+	var at := position(m, now)
+	if at["leg"] != "returning" or turned(m) or is_harvest(m) or is_guard(m) or is_work(m) or is_tents(m):
+		return at
+	var leave := leave_at(m) if is_aid(m) else float(m["arriveAt"])
+	var hold := hold_ms(m)
+	if now < leave + hold:
+		return {"leg": "at_site", "x": float(m["to"]["x"]), "y": float(m["to"]["y"]), "f": 0.0}
+	var f := _fraction(leave + hold, float(m["returnAt"]), now)
+	at["f"] = f
+	at["x"] = lerpf(float(m["to"]["x"]), float(m["from"]["x"]), f)
+	at["y"] = lerpf(float(m["to"]["y"]), float(m["from"]["y"]), f)
+	return at
 
 ## Every march of the player's: those of the base's `state`, its soldiers at the alliance's buildings with what `crews` (the alliance's view of
 ## them) says of when they will be done, and the expedition.
@@ -179,12 +209,11 @@ static func _rows(marches: Array, now: float) -> Array:
 		if is_work(m):
 			out.append(_work_row(m, st, now))
 			continue
+		if is_aid(m):
+			out.append(_aid_row(m, st, now))
+			continue
 		var def: Variant = TileModel.npc_def(int(m["target"]["level"]))
-		var heroes: Array = []
-		if m.get("heroes") is Dictionary:
-			heroes.append(String(m["heroes"]["lead"]))
-			for d: Variant in m["heroes"].get("deputies", []):
-				heroes.append(String(d))
+		var heroes := _heroes_of(m)
 		var time_key := ""
 		var ms := 0.0
 		match st:
@@ -242,6 +271,29 @@ static func _tents_row(m: Dictionary, st: String, now: float) -> Dictionary:
 		"time_key": "" if st == "at_site" else ("march.returnsIn" if home else "march.arrivesIn"), "ms": float(m["arriveAt"]) - now,
 		"harvest": false, "resource": "", "recallable": false,
 	}
+
+## A row for help on its way to a village: which village (`village`, its kind) and what it brings (`need`), and no word of a fight.
+static func _aid_row(m: Dictionary, st: String, now: float) -> Dictionary:
+	var key := {"outbound": "march.arrivesIn", "at_site": "march.leavesVillageIn"}.get(st, "march.returnsIn") as String
+	var until := float(m["arriveAt"]) if st == "outbound" else (leave_at(m) if st == "at_site" else float(m["returnAt"]))
+	return {
+		"id": String(m["id"]), "kind": "", "level": 0, "heroes": _heroes_of(m), "stage": st, "result": "", "village": _village_of(m), "need": need_of(m),
+		"time_key": key, "ms": until - now, "harvest": false, "resource": "", "recallable": false,
+	}
+
+## The kind of the village a march helps: a village's id ends with its number, and the kinds go round (rules village-map.ts).
+static func _village_of(m: Dictionary) -> String:
+	var n := String(m["aid"].get("village", "")).get_slice(":", 1) if m.get("aid") is Dictionary else ""
+	var kinds: Array = Balance.data()["villages"]["kinds"]
+	return String(kinds[int(n) % kinds.size()]) if n.is_valid_int() else ""
+
+static func _heroes_of(m: Dictionary) -> Array:
+	var heroes: Array = []
+	if m.get("heroes") is Dictionary:
+		heroes.append(String(m["heroes"]["lead"]))
+		for d: Variant in m["heroes"].get("deputies", []):
+			heroes.append(String(d))
+	return heroes
 
 ## A row for soldiers who build: which building, and the time until they are there, done, or home (none while they wait for others).
 static func _work_row(m: Dictionary, st: String, now: float) -> Dictionary:

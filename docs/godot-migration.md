@@ -243,3 +243,15 @@ A new top bar, the messenger (`scripts/news/`) in place of five pop-ups, danger 
 newspaper's front page: `docs/design/design-system.md` says what each is for. Client only: no server or save change. Played against the mock server in English
 and Arabic, from a one-tap march to the front page. **Pending on a phone:** the share menu (`SharePicture` calls Android's own through `JavaClassWrapper` and the
 template's `FileProvider`), and how the signs feel under a thumb.
+
+## The fights (1 Jan 2027, branch `better-fights`)
+
+- **Who and what:** `BattleCast` (the report's numbers as figures), `BattleSim` (the fight worked out in steps of 50 ms before it is shown, dice seeded by the report), `BattleModel` (the plan, and what
+  anyone does at any moment), `BattlePlaces` (the lines, the cover and the light of each ground). All pure; a plan takes about 10 ms.
+- **The picture:** `BattleStage` draws, `BattleCamera` looks, `BattleFx` is fire, smoke and dust, `BattleHud` names, counts and holds the two buttons, `BattleScene` runs the clock, the sounds and the card at the end.
+  The pictures load beside the game behind a curtain with the name of the place, and are let go when it closes (`FigureLibrary.release`, its own budget in `test_visuals.gd`).
+- **Figures:** `fighter`, `marksman`, `sapper`, `champion` and `legion`, `officer`, seen from the diagonals, movements in `tools/blender/figure_fight.py`; `raider` and `sentry` are the map's. Cover is
+  `tools/blender/battle_cover.py`. Sounds: `tools/sound/make_fight.py`. `Haptics` trembles for a gate and the end (Android's vibrate permission, no question asked).
+- **The map:** `MapFight`, drawn by `MarchMarkers`. `MarchesModel.seen` keeps a column at its target while the fight shows and has it home when the server says. `MapMarchView.aid` (server) says a march is help for a
+  village; with an older server the client knows it by where it goes.
+- Pending: a real phone (frame rate, how the sounds and the tremble feel), a native read of the new Arabic and French, and the server's deploy for `aid` (until then other players' help is known only by its goal).
